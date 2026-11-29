@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现入口 · HC-CIE Track 2</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告页面"><a href="index.html">研究报告</a> <a href="math.html">公式与差分</a> <a href="spectra.html">固定材料谱</a> <a href="inputs.html">归档输入</a> <a href="protocol.html">冻结合同</a> <a href="addendum.html">补充条件</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>复现入口</h1>
+<p>在 Inv_SLAM 工作区保留本目录的相对位置。原始归档、各观测指纹、读取键、冻结数据切分与作者见<a href="inputs.html">输入合同</a>和<a href="inputs_manifest.json">输入登记</a>。所需科学 Python 模块为 NumPy、SciPy、Matplotlib、threadpoolctl。Mac 原环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。XINAN 为 Python 3.10.9、NumPy 2.2.6、SciPy 1.15.3，沿用本地库版本的纯 Python threadpoolctl。每进程固定 BLAS/FFT 默认单线程。单机复现允许各方法的墙钟不同，计费前缀按新运行实测值重算。</p>
+<p>从本目录执行。若参考源码不在默认 Git worktree，将含冻结提交的仓库路径作为 setup_reproduction.sh 的参数。</p>
+<pre><code class="language-sh">bash setup_reproduction.sh
+track_python=../../../Gaussian/.venv_nn/bin/python
+&quot;$track_python&quot; -B inputs_model.py prepare-clean
+&quot;$track_python&quot; -B verify_inputs.py
+&quot;$track_python&quot; -B verify_math.py
+&quot;$track_python&quot; -B verify_solver_wiring.py
+&quot;$track_python&quot; -B audit_current_space.py
+&quot;$track_python&quot; -B astra_material_spectra.py
+&quot;$track_python&quot; -B astra_material_spectra.py --native-high
+&quot;$track_python&quot; -B archive_ring_spectra.py
+&quot;$track_python&quot; -B plot_complex_plane.py
+&quot;$track_python&quot; -B run_study.py all --workers 6
+&quot;$track_python&quot; -B run_archive_controls.py run --workers 3
+&quot;$track_python&quot; -B score_study.py all
+&quot;$track_python&quot; -B run_archive_controls.py score
+&quot;$track_python&quot; -B make_figures.py all
+&quot;$track_python&quot; -B audit_drift.py
+&quot;$track_python&quot; -B compare_legacy.py
+&quot;$track_python&quot; -B audit_physical_outputs.py
+&quot;$track_python&quot; -B summarize_evidence.py
+</code></pre>
+<p><code>all</code> 对 707 个唯一主轨迹逐个做原物理审计。630 条盆地含 7 条和长程共用的轨迹。附加的 18 条归档控制结果置于 <code>results/archive_runs</code>。每一条完成的工作留下 NPZ 与 JSON，重复运行以两文件都存在作为跳过依据。已有失败可用 <code>--retry-failed</code>。需要任意单组时用 <code>run_study.py long</code>、<code>basin</code> 或 <code>measured</code>，配 <code>--cases</code>、<code>--arms</code>、<code>--start</code> 精确定位。新输出用 <code>--output</code>，评分显式用 <code>--input</code>。评分器要求所选套件的所有预定运行先落盘。</p>
+<p><code>results/runs</code> 的 <code>materials</code>、<code>train_predictions</code> 是每次实际完成的原物理审计对应的材料和端口预测。每条 <code>trace</code> 带更新号、代理参数、原物理目标、前向方程残差、CPU、墙钟、按 RHS 算的 FFT/IFFT 和 LU 次数。长程及归档双环的 <code>material_path_float32</code> 为每步图像误差绘图压缩表示，选点和表格用 float64 的原材料。每次迭代的 <code>series</code> 字段名在回执内。留出预测只在评分期生成。</p>
+<p>远端仅运行完整的合成案例组。<code>stage_remote.py</code> 产生含公共归档、算法与必要参考源码的 ZIP，无材料标签、无实测。保留原相对目录布局解压后，给 <code>run_study.py basin</code> 传入确切案例清单。两端保留成功与失败队列日志。评分时把远端已完成的预测及回执复制到本地 <code>results/runs</code> 后统一从封存数组算指标。</p></main><footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · 2026-11-29</footer>
+</body></html>
