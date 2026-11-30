@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track D 复现</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Track D 报告"><a href="index.html">总览</a> <a href="sub1_unified_operator/index.html">D1 连续算子</a> <a href="sub2_interleaved_hardware/index.html">D2 布阵</a> <a href="sub2_interleaved_hardware/theory.html">布阵公式</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="design.html">开分前复核</a> <a href="audit.html">结果复核</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1 id="track-d">Track D 复现</h1>
+<p>从 Inv_SLAM 根目录运行。建议先看每条的冻结合同、模型输入白名单和逐对象登记。持有原 Fresnel 文件与现有父研究公开观测的人可以重建全部比较。各主脚本都把在线输入和离线评分拆成独立入口。完整的本轮代码、表和图保存在项目外置盘本目录及既有 B1 项目的公开复现包。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">原研究手册</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/hc_cie_tap_campaign_20261130/inputs.html">TAP Campaign 父输入</a></p>
+<h2 id="d1">D1 连续剂量</h2>
+<p>同一个 <code>supplement_online</code> 便携输入的 332 个 ID、260 份实际观测。归档的旧路由和本轮两臂评分均从确切 ID 映射。D1 复现文档给出装载器、CUDA 路径、旧方法名、原物理检查点和源/接收离线评分。 <a href="sub1_unified_operator/FREEZE_D1_ZH.md">D1 冻结</a> · <a href="sub1_unified_operator/REPRODUCE_D1_ZH.md">D1 运行命令</a> · <a href="sub1_unified_operator/OBSERVATION_LEDGER.csv">D1 名册</a></p>
+<p>公开包内的父研究目录中，<code>supplement_online_synthetic</code> 是位级相同的合成盲输入视图。可将它传给 <code>run_d1.py --bundle</code> 直接重放合成子矩阵。完整混合输入的实测部分按父研究及原 Fresnel 说明获取，生成后由同一入口重放。</p>
+<h2 id="d2">D2 二维</h2>
+<p>二维与 Track 4 使用相同的标量 TM 圆盘 VIE 正演和 11 月 29 日的 Soft-Visible、R8 NIE 源模块。<code>acquire.py</code> 先重放 SRAP 96² 和 Austria 150² 的父材料，再生细网观测。复现包里的 <code>synthetic_public_compact.npz</code> 可以按底下的 <code>compact.py restore</code> 命令直接复用本轮归档公共观测。细网材料的公开来源和取法见冻结文档；各臂 32²，真值只供离线评分。 <a href="sub2_interleaved_hardware/synthetic/FREEZE_ZH.md">二维冻结</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/srap-cie-array-study-20261121">SRAP 父研究</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/hc_cie_tap_campaign_20261130/">TAP 父研究</a></p>
+<pre><code class="language-sh">study=.artifacts/hc_cie_large_scale_20261130/track_D
+synth=&quot;$study/sub2_interleaved_hardware/synthetic&quot;
+python=Gaussian/.venv_nn/bin/python
+&quot;$python&quot; -B &quot;$synth/acquire.py&quot; --output &quot;$synth/replay&quot; --workers 3
+# 或从已归档的盲训练数据重放
+# &quot;$python&quot; -B &quot;$synth/compact.py&quot; restore synthetic_public_compact.npz &quot;$synth/replay&quot;
+# cp -a &quot;$synth/run/offline&quot; &quot;$synth/replay/&quot;
+&quot;$python&quot; -B &quot;$synth/invert.py&quot; --output &quot;$synth/replay&quot; --workers 3 --label local
+&quot;$python&quot; -B &quot;$synth/evaluate.py&quot; --output &quot;$synth/replay&quot; --workers 3
+&quot;$python&quot; -B &quot;$synth/figures_d2.py&quot; --output &quot;$synth/replay&quot; --figures &quot;$synth/replay_figures&quot;
+</code></pre>
+<p>跨机分片用 <code>--objects</code> 指定完整物体。原账 Mac 跑 Austria 和 s2d_001–004，XINAN 跑 s2d_005–012。Windows 从 <code>transport.py send</code> 生成便携数据和已用源码，<code>windows_cpu.cmd</code> 启动后返回检查点。把返回结果和 <code>COMPLETION_windows.json</code> 合并到 <code>run</code> 才开放原评分。生成与材料评分全程使用一个原 Maxwell 方程。<code>report_d2.py</code> 的正式时钟表读取前述 Mac 和 Windows 的已保留收据；在单机重放下直接取 <code>METRICS.csv</code> 的时间列和本机 <code>COMPLETION_local.json</code>。 <a href="sub2_interleaved_hardware/theory.html">二维几何判据</a></p>
+<h2 id="d2_1">D2 暗室与三维</h2>
+<p>Fresnel 的两年原数据先依 IOP 及 Fresnel 归档下载说明取得。<code>prepare_d2.py</code> 从原频点与实际逐源掩码生成等独立边训练视图及相同的源、接收、双未见交集。四方法逐频盲反演，预测封存后计算复场差。原 <code>.exp</code> 作者与许可条款沿官方发布。 <a href="sub2_interleaved_hardware/fresnel/REPRODUCE_ZH.md">D2 Fresnel 完整命令</a> · <a href="https://www.fresnel.fr/3Ddatabase/">Fresnel 原始实验网站</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">2005 实验标定论文</a></p>
+<p>三维 <code>simulate.py</code> 使用已有双极化全文矢量 DDA，细网 24³、逆解 12³，CPU 和 CUDA 的实际操作分别计时。<code>invert.py</code> 只读带噪数据和公开几何，封存后再运行 <code>score.py</code> 和 <code>figures.py</code>。 <a href="sub2_interleaved_hardware/vector/README.md">D2 三维完整命令</a></p></main>
+<footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · 2026-11-30</footer></body></html>

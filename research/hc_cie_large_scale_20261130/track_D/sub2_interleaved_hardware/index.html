@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D2 · 等独立端口的交错、互质步长和异半径布阵</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Track D 报告"><a href="../index.html">总览</a> <a href="../sub1_unified_operator/index.html">D1 连续算子</a> <a href="index.html" aria-current="page">D2 布阵</a> <a href="theory.html">布阵公式</a> <a href="../reproduce.html">复现</a> <a href="../design.html">开分前复核</a> <a href="../audit.html">结果复核</a> <a href="../handoff.html">交接</a></nav></header>
+<main><h1 id="d2">D2 · 等独立端口的交错、互质步长和异半径布阵</h1>
+<p><strong>交错布阵补上连续分区的角向缺口，常常改善成像，布局排序会随频率、算法和预算变化。</strong> 2D 等 64 边时，交错相较连续让两种反演器的短预算全图误差都改善 12/12。3D 等 128 条位置边时，螺旋的全图和独立复场改善也为 12/12。Fresnel 四法的 10 秒配置平均均获益，30 秒重放时 SOM 在六个 2005 条件都变差。量化判据适合先删掉盲区明显的候选，最后用真实近场谱和独立复场验收。</p>
+<h2 id="_1">工程师使用的三行判据</h2>
+<p>\[
+ U_\Gamma=\{\{(x_t,p_t),(x_r,p_r)\}:\text{实际校准端口边}\},\quad |U_\Gamma|=M .
+\]
+\[
+ q_e=k(\hat x_t+\hat x_r),\qquad \Delta q_j=2\pi/L_j,\quad A_\Gamma=\#\operatorname{round}(q_e/\Delta q)\,\prod_j\Delta q_j .
+\]
+\[
+ \Gamma^*=\mathop{\arg\max}_{\Gamma:\,|U_\Gamma|=M}\operatorname{lex}\left(\sigma_{\min}\big[\mathcal R C_{\eta,\Gamma}^{-1/2}{\cal J}_{0,\Gamma}\Phi\big],\ A_\Gamma\right) .
+\]</p>
+<p>先在机械、馈线、功率、频率与极化合同内枚举布阵，每个物理坐标和极化组合只用一次互易测量。然后用几何公式把测量边投到空间波数图，成像域宽度 \(L_j\) 定义 Fourier 格宽。对于圆弧，测量波数方向等于收发角的均值，连续分区的均值角仅横跨 48°–132°，奇偶交错达到 6°–174°。最后用标定的有限距离空场 \(B_t,S_r\) 和复噪声加权，比较一组固定材料任务中最弱方向的可辨程度。当前二维取实 5×5 余弦空间，三维用 27 个归一化实任务。Ewald 面积用于同分处理和查找方向缺口。有限距离、幅相不平衡或三维极化能改变最弱模态。完整的边集仅作读取重排时两项都不变。 <a href="theory.html">推导、标定与适用范围</a> · <a href="https://doi.org/10.1016/0030-4018(69)90052-2">Wolf 衍射层析原论文</a> · <a href="https://www.mdpi.com/1424-8220/21/14/4724">多静态线性谱采样</a></p>
+<p>在半弧台架上，16 位先铺成交错支架，再掂量互质和异半径的机械节距。互质臂是第 \((4.5+3j)\) 与 \(4j\) 个角格，步长互质，相邻真实安装间距最低约 1.40 cm。它没有额外自产的物理读数。异半径臂把同一角度的发射和接收分别放在 0.21 m 和 0.29 m，共用另一项异半径连续对照，用来区分角分配和距离。真实耦合和发射参考面由台架标定。 <a href="https://authors.library.caltech.edu/records/anq2a-6kk18">互质差分协阵列原论文</a> · <a href="synthetic/figures/ewald_and_layouts_6GHz.pdf">五布局阵元与 Ewald 原图</a></p>
+<h2 id="_2">二维合成</h2>
+<p>12 个 SRAP 独立母材料的细网峰值对比度依次取 2.5、3 和 6，另加 Austria 一个几何模板的三个对比度。96² 或 150² 的细网全波产生读数，32² 盲反演。每臂 8 发、8 收，八个等时 TX 脉冲共单位系数能量。5%、10%、20%、30% 噪声以同一空场 Born 盘的 RMS 为标尺，逐通道绝对方差在每等级跨布局匹配。每个条件给 Soft-Visible CIE 和 NIE 各跑五布局，主矩阵 1,560 臂。四个固定对象另做异半径连续和长日程。所有布局用一套共同、训练以外的五发五收复场作独立检验。 <a href="synthetic/FREEZE_ZH.md">冻结方案</a> · <a href="synthetic/index.html">全布局逐格盲成像</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>6 GHz 布阵</th>
+<th style="text-align: right;">占格 / 64 边</th>
+<th style="text-align: right;">最弱实材料 Born 谱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连续分区</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.03730</td>
+</tr>
+<tr>
+<td>奇偶交错</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0.11992</td>
+</tr>
+<tr>
+<td>互质步长</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">0.11114</td>
+</tr>
+<tr>
+<td>异半径交错</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0.12479</td>
+</tr>
+<tr>
+<td>固定平衡随机</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0.15367</td>
+</tr>
+</tbody>
+</table></div>
+<p>互质与交错在 6 GHz 的分辨能力代理都优于连续。固定随机在这一个频带的最弱 Born 值反而最大。不同频率的优先布阵可以变化，异半径交错领先 4 和 8 GHz 的五个主布局。这些差别先于盲反演计算。 <a href="synthetic/figures/near_field_born_three_bands.pdf">4/6/8 GHz 全近场谱</a> · <a href="synthetic/run/GEOMETRY.json">绝对噪声、布局和候选账</a></p>
+<p>12 件 SRAP 每件先合并三强度、四噪声，再比较与连续的相对 L2。每阶段最多 100 步的结果如下。各格为物体胜数和配对中位误差下降百分比。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>布阵相对连续</th>
+<th>Soft-Visible CIE 全图 / 内部 / 留出</th>
+<th>NIE 全图 / 内部 / 留出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交错</td>
+<td>12/12 · 9.9% / 12/12 · 11.2% / 10/12 · 8.8%</td>
+<td>12/12 · 27.4% / 11/12 · 21.6% / 10/12 · 9.2%</td>
+</tr>
+<tr>
+<td>互质步长</td>
+<td>12/12 · 6.3% / 12/12 · 7.8% / 8/12 · 1.4%</td>
+<td>12/12 · 23.9% / 12/12 · 12.6% / 9/12 · 1.9%</td>
+</tr>
+<tr>
+<td>异半径交错</td>
+<td>12/12 · 9.1% / 12/12 · 10.3% / 11/12 · 10.1%</td>
+<td>12/12 · 27.7% / 11/12 · 21.9% / 10/12 · 11.1%</td>
+</tr>
+<tr>
+<td>平衡随机</td>
+<td>10/12 · 1.9% / 9/12 · 1.4% / 5/12 · −2.5%</td>
+<td>12/12 · 20.8% / 11/12 · 13.9% / 11/12 · 10.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>交错相对连续的全图收益 95% 区间为 Soft [8.3%, 13.9%]、NIE [22.7%, 34.8%]。在五布局中，6 GHz 白化最弱谱最大的随机切分，在全图分别输给交错 12/12 和 11/12。异半径交错与等半径交错的 Ewald 箱、角度、时隙完全相同，异半径让 NIE 的留出中位再改善 1.17%，Soft 的内部中位反而退化 0.50%。相对连续的互质阵留出改善两个区间都跨零，互质步长也带来 1.40 cm 的物理近邻间隔。 <a href="synthetic/index.html">全部分层及同色标</a> · <a href="synthetic/figures/blind_soft_short_all_layouts.pdf">短预算 Soft 图</a> · <a href="synthetic/figures/blind_nie_short_all_layouts.pdf">短预算 NIE 图</a></p>
+<p>在 χ=6 的强度档，交错的 Soft 全图中位获益从 χ=2.5 的 13.4% 缩至 3.3%，NIE 独立复场仅 6/12 胜且相对中位 −0.36%。固定的三个 SRAP 在相同 χ=3、10% 时重放 500 步每阶段。交错的 Soft 全图与独立复场均 0/3，NIE 分别 3/3 与 2/3。轻校正后这些胜数维持。绝对噪声档在原五布局和强度中的实际读数相对值另存，跨所有二维记录为 6.68%–68.28%。这些配对支持先用交错削弱缺角，同时保留物理和算法的失败边界。 <a href="synthetic/figures/paired_noise_contrast_l2.pdf">跨噪声与强度</a> · <a href="synthetic/figures/blind_soft_long_all_layouts.pdf">500 步图</a> · <a href="synthetic/run/METRICS.csv">逐臂次数和费用</a></p>
+<h2 id="fresnel">Fresnel 实物档案</h2>
+<p>2001 的单介质离轴圆柱和双介质圆柱在两次正式文件中的共 24 个 TM 频率条件复用原始读数，其中 4/8 GHz 复测归到各自原实物。2005 记录 27 个泡沫/介质配置 TM 条件，另外 17 个外置金属/泡沫条件在同一有界实材料模型中检验模型失配。每频对比连续和交错，同时采用 Soft-CIE、Hard-CIE、NIE 和 SOM。保留原测的逐源接收孔径，先去同半径物理互易重边。源与收半径为 0.72 m 和 0.76 m 的 2001 同角位置保留为不同端点。未见源、未见收及双未见的真实复读数相同于两臂。原始 TM 以外文件及不适用条目逐一列入 140 行数据清点。 <a href="fresnel/REPRODUCE_ZH.md">Fresnel 复现入口</a> · <a href="https://www.fresnel.fr/3Ddatabase/">原始实验</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">2005 标定说明</a></p>
+<p>原 Track 4 的 30 CPU 秒，两个模型的原始未见源为 8/8，NIE 的原始未见收为 7/8。下一轮的两件 2001 连续遮挡例中，Soft/Hard 的源、收误差均为零散射基准 1.000。旧原频 DR 在单柱的源、收分别为 0.167/0.102，双柱为 0.167/0.114。求解方法本身能改变连续布局的失败端点。本轮使用更严格的未见源且未见接收的同一交集，报告四个求解器。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/hc_cie_tap_campaign_20261130/results/paired_final.md">父研究的配对表</a></p>
+<p><strong>四个反演器的配置等权平均都获益，但逐配置、逐频没有共同全胜。</strong> 51 个全介质扫描先平均同频重复，再在各实物内平均频率，最后五个配置等权。10 CPU 秒的原始端点，在相同双留出真实复场上的相对 L2 改变如下（正值表示交错误差更低）。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>反演器</th>
+<th style="text-align: right;">连续 → 交错</th>
+<th style="text-align: right;">配置胜数</th>
+<th style="text-align: right;">51 扫描胜数</th>
+<th style="text-align: right;">配对平均差 [95%]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">0.919 → 0.762</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">39/51</td>
+<td style="text-align: right;">+0.157 [0.119, 0.188]</td>
+</tr>
+<tr>
+<td>Hard-CIE</td>
+<td style="text-align: right;">0.903 → 0.785</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">36/51</td>
+<td style="text-align: right;">+0.118 [−0.041, 0.232]</td>
+</tr>
+<tr>
+<td>NIE</td>
+<td style="text-align: right;">0.935 → 0.719</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">38/51</td>
+<td style="text-align: right;">+0.216 [0.080, 0.309]</td>
+</tr>
+<tr>
+<td>SOM</td>
+<td style="text-align: right;">1.070 → 0.945</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">35/51</td>
+<td style="text-align: right;">+0.125 [−0.094, 0.292]</td>
+</tr>
+</tbody>
+</table></div>
+<p>五个配置的符号检验即使全胜，双侧精确 \(p\) 也为 0.0625。将三个共享泡沫/塑料系列的 2005 介质配置并作一组后，四种算法的等权平均改善仍为 +0.155、+0.139、+0.228、+0.198。所有算法的源单侧和收单侧原始记录均为五配置全胜。SOM 严格负例来自 8 GHz 泡沫内嵌塑料柱，尽管交错的 Ewald 占格增至 2.03 倍、单位噪声最弱近场谱增至 185.4 倍，双未见误差由 1.181 增至 3.691。4 GHz 双介质柱泡沫体则从 1.644 降至 0.143。四套算法的原始盲图、轻校正和原复场都按同色标与独立读数公开。档案的两个布局匹配独立边数和发射姿态数，接收总姿态、真实发射功率和逐端口重复噪声无法按合成合同控制。 <a href="fresnel/index.html">完整实测报告</a> · <a href="fresnel/figures/material_low_positive.png">同色标实测正例</a> · <a href="fresnel/figures/material_mid_negative.png">同色标实测反例</a> · <a href="fresnel/figures/frequency_differences.pdf">频段比分</a></p>
+<p>同一个外置塑料柱加泡沫柱也会随频点翻转。5 GHz 的四法都获益，9 GHz 的四法都变差。例如 9 GHz 的 Soft、Hard、NIE、SOM 原始双留出分别为 0.844→1.023、0.746→0.943、0.863→0.939、0.505→1.375。 <a href="fresnel/figures/fresnel_same_object_frequency_reversal.pdf">同一实物双频与四法同色标图</a></p>
+<p><strong>长预算否定了四法的平均收益可跨时限推广。</strong> 预先用 Track 4 的八个历史频次重跑 64 臂。10 秒检查点与 30 秒终点来自同一台机器、同一条轨迹。30 秒的共同双未见复场平均差为 Soft +0.129、Hard +0.111、NIE +0.169、SOM <strong>−0.577</strong>。SOM 的配对胜数从 3/8 降为 2/8。同一个布局继续迭代时，有 39/64 臂的训练误差下降而双未见预测变差。 10 秒全频条件的四法配置平均正值仅支持该档案合同下的结果。 <a href="fresnel/long30/index.html">30 秒冻结对照及原分数</a></p>
+<p>10 秒下的 Soft-CIE 136 臂均停在第一阶段，预定的 30 秒子组 16 个布局也都停在第一阶段。30 秒下 Hard-CIE 的 4/16 与 NIE 的 12/16 到达第三阶段。两档结果评价的是实际可支付的盲预测，完整的逐臂停止和时间已归档。 <a href="fresnel/COSTS.json">预算内原阶段与候选</a> · <a href="fresnel/long30/BUDGET_SUMMARY.json">30 秒阶段记录</a></p>
+<h2 id="dda">三维双极化 DDA</h2>
+<p>同一 12 件 SRAP 矢量母材料各做半球/柱面、连续/螺旋四个条件。每个表面固定四环、每环六位置，用相同端点，仅交换每环的收发角色。八个发射位置各用两正交切向极化发等能偶极脉冲，实际每臂 128 条无向位置边、512 个极化复读数。合成采用 24³ 真矢量 DDA，统一在 12³ 用全物理有界更新在 RTX 4060 反演，所有臂均完成 32 个接受步。独立的新发、新收在训练支架之外，四臂共用。 <a href="vector/README.md">冻结和完整命令</a> · <a href="vector/index.html">三维结果</a></p>
+<p>半球由 10 个占格增至 18 个，柱面由 8 个增至 18 个，共同全波数球为 27 个格。两种螺旋布局都覆盖其候选支架能触及的 18 个格。分析用 27 维实材料有限距离 Born，半球最弱模态由 77.60 至 162.30，柱面由 49.15 至 123.22。空间谱、三切面、三维半峰 IoU 和外推复场共同评估，多个几何读取同一体素材料时仍只计一件。 <a href="vector/geometry/summary.json">三维几何账</a></p>
+<p><strong>两种表面在物体内配对后，螺旋的全图、内部和未见复场误差均改善 12/12。</strong> 全图相对 L2 的物体配对中位下降 0.0884（95% 区间 [0.0269, 0.1073]），内部下降 0.0711（[0.0305, 0.0997]），同一双留出复场下降 0.0440（[0.0192, 0.0954]）。半峰体 IoU 改善 9/12、其余三件持平，中位增加 0.1355。半球单独的全图为 10/12，柱面为 12/12。半球对象 03 的体 IoU 增加且留出下降，全图 L2 却从 0.707 增至 0.745。闭壳 00 的封闭腔仍缺失，06–08 分离体的半峰体 IoU 四臂均为零。三维检验覆盖一种全波反演、12 件已曝光母材料、一个频点与两种仿真表面。 <a href="vector/evaluation/paired_summary.json">三维物体配对</a> · <a href="vector/figures/cylinder_11_material.png">三切面和体素正例</a> · <a href="vector/figures/hemisphere_00_material.png">闭壳与内部反例</a> · <a href="vector/figures/ewald_3d_coverage.png">3D Ewald 覆盖图</a></p></main>
+<footer><a href="REPORT_D2_ZH.md">Markdown 原文</a> · 2026-11-30</footer></body></html>

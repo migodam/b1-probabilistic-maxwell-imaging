@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D1 单一连续虚损的三臂消融</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Track D 报告"><a href="../index.html">总览</a> <a href="index.html" aria-current="page">D1 连续算子</a> <a href="../sub2_interleaved_hardware/index.html">D2 布阵</a> <a href="../sub2_interleaved_hardware/theory.html">布阵公式</a> <a href="../reproduce.html">复现</a> <a href="../design.html">开分前复核</a> <a href="../audit.html">结果复核</a> <a href="../handoff.html">交接</a></nav></header>
+<main><h1 id="d1">D1 单一连续虚损的三臂消融</h1>
+<p>96 件原观测按物体配对，新连续算子相对旧路由的全图 L2 差为 1.041 [0.8086, 1.291]，相对完全同实现的零剂量为 -0.02145 [-0.1019, 0.04653]。负差表示连续算子误差较低。本轮冻结实现未达到替代旧路由所需的成像表现。</p>
+<p>共 332 个归档 ID、260 个不同观测。封存 520 个新预测和 0 个最终计算失败。离线评分失败 0 个。
+96 件由 R13 48 件、R14 24 件与 SRAP 24 件组成。Austria 六条件为同一几何族，噪声组 16 个条件有两个物体簇。SRAP 六阵列共 72 条原观测。Fresnel 2001 是两件实物的四条 2 GHz 配平观测。2005 是三件实物的六条原观测及十二条配平观测，频率和连续/交错布局按实物聚合。母材料和历史评分均已曝光，本次反演进程只接收训练读数与公开仪器算子。</p>
+<h2 id="_1">方法与对照</h2>
+<p>旧 <code>avl_repaired</code> 按原源码辨识实际分支。去别名后原频 DR 152，封顶 CIE 100，无损 Hard-CIE 8。旧版在 \(0&lt;\lVert\mathrm{FFT}(G_0)\rVert_\infty&lt;\beta_0\) 且反演格点数 ≤2304 时执行原频 DR，数据球半径由训练接收谱尾部估计。其余走三阶段 CIE。计算虚拟接收入射被真实发射张成空间覆盖的能量比 c，以及实际逐源接收块的保留奇异值稳定比 s，按 \((1-c)s^2\ge0.5\) 保留硬锁并关闭剂量。其余 CIE 用历史电尺寸窗和 DPCS 实材料读出来限制虚拟吸收。
+旧源码含尾球不可达回退，实际归档逐 ID 另外登记。Fresnel 六条经典观测均为无损 Hard，2001 配平观测实际走原频 DR。</p>
+<p>新算法仅用同一组实盒材料投影和软数据近端。对开放收发边构造白化实 Born 矩阵 A，在 25 个固定实余弦模态上令 F=AᵀA。可观测因子为 det(F)/det(I+F)，岭解诱导的一阶内场扰动相对功率为 u。将两因子与电尺寸窗组合，得</p>
+<pre><code class="language-text">alpha0 L = det(F)/det(I+F) * u/(1+u) * (kL)^2/((kL)^2+(2*pi)^2) / (1+(kL/17)^10)
+</code></pre>
+<p>剂量随小尺寸、低加载和任一所测方向退化而平滑趋零。电尺寸窗也限制极大尺寸的剂量。有限 25 方向的弱可观测不等同于未知物体自身的全波遮挡证书。额定剂量分三阶段取 1、1/4、0，零剂量对照在同一实现乘 0。原频 Toeplitz 核只对传播滞后乘指数衰减，入射、接收及自项保留原物理。统一算法的两个投影均由实际掩码和公开盒给定。独立真值和留出始终在封预测后读取。</p>
+<p>连续臂起始剂量的最小值、中位数、最大值为 8.496e-11、0.06756、0.4528。固定数据且单独减小接收算子增益的诊断显示，在中等衰减时岭模型会把同一读数解释为更强的内部加载。例如 Fresnel 2001 的初始剂量先从 0.070 升至 0.496，再随接收算子趋零而归零。共同重标定接收、数据及噪声坐标则保持剂量。两种干预仅使用公开算子和训练读数。</p>
+<p>固定相对惩罚 \(w=\sqrt{2\lVert B\rVert^2/M}/\sigma_w\) 对实际端口施加软近端。在缩放流 x=J/6 的坐标下，对公开入射 b、反射点 (p,q) 及 Gα 求解</p>
+<pre><code class="language-text">min_x ||x-p||² + ||b+6 Gα x-q||² + ||w(6 S x-Y)||²
+</code></pre>
+<p>对 \(H=I+(6G_\alpha)^*(6G_\alpha)=LL^*\)，先在双精度中预计算法向分解和三角白化后各接收块的薄 SVD。由 \(L^{-1}T^*=U\Sigma V^*\) 及 \(z=L^{-1}[p+(6G_\alpha)^*(q-b)]\)，在旋转坐标用 \(z+U[(\Sigma/(1+\Sigma^2))V^*y-(\Sigma^2/(1+\Sigma^2))U^*z]\)，随后以 \(L^{-*}\) 左乘得到流。这里 T、y 是实际接收和数据乘同一权后的量。整个仿射近端在双精度内执行，场和流回到公共迭代状态时才舍入为单精度。双精度搭建和各次近端计入现场费用。
+同一设备调度为三段各 100 次，每 50 次按原频全波和共同 smooth/TV 目标核查。最小合格目标选点，另保存末点。旧路由的 DR 分支做 300 次，CIE 分支做 900 次且有不同更新及前端投影。旧 DR 材料档保留原频目标选点和末点，CIE 另保留第 0 段材料。归档逐次原频评分仍在，按任意时间截点复算材料或留出误差需要当时未保存的材料。旧组沿用原点选取及实际已付时间。新组独立保留全部审计材料检查点、原频目标及墙钟。
+新旧差属于完整方案差，下表的连续对零剂量才隔离虚损增量。
+两个公开资格点上，Woodbury 与直接 fp64 法方程的最大相对差为 2.96e-09，混合精度与完全 fp64 投影的最大相对差为 3.53e-08。零剂量核与原频核逐元素相等。
+XINAN 对四病例、两剂量的公共资格共 8/8 通过。最大混合精度场流差为 3.63e-08，最大相对近端梯度为 2.85e-06。改写公开场景标签的 9 步资格输出逐元素一致。当仅余 8 条复读数时，25 方向行列式及剂量均为零。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>96 件原观测，高质量门</th>
+<th style="text-align: right;">材料数</th>
+<th style="text-align: right;">高质量</th>
+<th style="text-align: right;">失控</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archived router</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Continuous dose</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td>Zero dose</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">27</td>
+</tr>
+</tbody>
+</table></div>
+<p>先按物体平均连续误差与 IoU，高质量为 L2≤0.5 且 IoU≥0.7，失控为 L2&gt;1.5。</p>
+<h2 id="_2">等复读数掩码的剂量诊断</h2>
+<p>同一件公开训练原场内保留原发射列，每源留下相同读数。集中掩码取最短共同覆盖弧，分散掩码取原合法接收的等序分位。2001 的发收半径不同。2005 从已去互易的配平训练档取子集。噪声的公共参考取原接收谱尾估计与两子集工作下限的较大值。试验保持原复场样本，工作尺度两臂同步倍增。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>归档</th>
+<th>子掩码</th>
+<th style="text-align: right;">复读数</th>
+<th style="text-align: right;">接收覆盖弧</th>
+<th style="text-align: right;">公共工作噪声</th>
+<th style="text-align: right;">O</th>
+<th style="text-align: right;">u</th>
+<th style="text-align: right;">初始剂量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2001 单柱</td>
+<td>集中</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">130°</td>
+<td style="text-align: right;">0.006106</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.2232</td>
+<td style="text-align: right;">0.09232</td>
+</tr>
+<tr>
+<td>2001 单柱</td>
+<td>分散</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">170°</td>
+<td style="text-align: right;">0.006106</td>
+<td style="text-align: right;">0.9914</td>
+<td style="text-align: right;">0.2099</td>
+<td style="text-align: right;">0.09157</td>
+</tr>
+<tr>
+<td>2005 Twin 8 GHz</td>
+<td>集中</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">137°</td>
+<td style="text-align: right;">0.000862</td>
+<td style="text-align: right;">0.04418</td>
+<td style="text-align: right;">1.099e+04</td>
+<td style="text-align: right;">4.78e-05</td>
+</tr>
+<tr>
+<td>2005 Twin 8 GHz</td>
+<td>分散</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">177°</td>
+<td style="text-align: right;">0.000862</td>
+<td style="text-align: right;">0.6437</td>
+<td style="text-align: right;">266.2</td>
+<td style="text-align: right;">0.0006939</td>
+</tr>
+</tbody>
+</table></div>
+<p>2001 分散布局提高 O，加载下降令公共噪声参考下的剂量略减。共同把工作尺度加倍后，两布局剂量顺序反转。2005 中集中掩码的岭加载极端偏大，但较弱的 25 方向覆盖压低了剂量。这些剂量都受电尺寸窗约束。该诊断只涉及归档观测上的局部 Born 量，未增加预测或外推真实物体遮挡程度。</p>
+<p><a href="results/figures/mask_scale.png">工作噪声敏感性图</a> · <a href="MASK_GEOMETRY_DIAGNOSTIC.json">逐脉冲实际掩码与谱代理</a></p>
+<h2 id="_3">配对差和不确定性</h2>
+<p>连续减对照，误差负值为改善。区间按独立物体配对重采样 10,000 次。单物体缺少统计自由度；两三件的区间只描述现有样本。多亚组区间未作多重比较校正。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>指标</th>
+<th style="text-align: right;">观测/物体</th>
+<th style="text-align: right;">连续−旧路由，95% CI</th>
+<th style="text-align: right;">连续−零剂量，95% CI</th>
+<th style="text-align: right;">剂量胜/负/平</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 件原观测</td>
+<td>rel_l2</td>
+<td style="text-align: right;">120/96</td>
+<td style="text-align: right;">1.041 [0.8086, 1.291]</td>
+<td style="text-align: right;">-0.02145 [-0.1019, 0.04653]</td>
+<td style="text-align: right;">32/35/29</td>
+</tr>
+<tr>
+<td>96 件满/半配平</td>
+<td>rel_l2</td>
+<td style="text-align: right;">192/96</td>
+<td style="text-align: right;">1.05 [0.8173, 1.302]</td>
+<td style="text-align: right;">-0.01908 [-0.09881, 0.04653]</td>
+<td style="text-align: right;">33/45/18</td>
+</tr>
+<tr>
+<td>R13/R14 原 72 件，同 300 更新</td>
+<td>rel_l2</td>
+<td style="text-align: right;">72/72</td>
+<td style="text-align: right;">0.4813 [0.383, 0.5837]</td>
+<td style="text-align: right;">0.009585 [-0.0259, 0.04373]</td>
+<td style="text-align: right;">22/21/29</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>rel_l2</td>
+<td style="text-align: right;">48/48</td>
+<td style="text-align: right;">0.4607 [0.3479, 0.5791]</td>
+<td style="text-align: right;">-0.00157 [-0.04639, 0.0416]</td>
+<td style="text-align: right;">16/13/19</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>rel_l2</td>
+<td style="text-align: right;">24/24</td>
+<td style="text-align: right;">0.5225 [0.3339, 0.7336]</td>
+<td style="text-align: right;">0.0319 [-0.02674, 0.09072]</td>
+<td style="text-align: right;">6/8/10</td>
+</tr>
+<tr>
+<td>SRAP 满环</td>
+<td>rel_l2</td>
+<td style="text-align: right;">24/24</td>
+<td style="text-align: right;">3.442 [3.002, 3.88]</td>
+<td style="text-align: right;">0.03096 [-0.2889, 0.3441]</td>
+<td style="text-align: right;">11/13/0</td>
+</tr>
+<tr>
+<td>SRAP 半环</td>
+<td>rel_l2</td>
+<td style="text-align: right;">24/24</td>
+<td style="text-align: right;">2.001 [1.224, 2.844]</td>
+<td style="text-align: right;">-0.2601 [-0.6816, 0.0551]</td>
+<td style="text-align: right;">6/5/13</td>
+</tr>
+<tr>
+<td>SRAP 六阵列</td>
+<td>rel_l2</td>
+<td style="text-align: right;">72/24</td>
+<td style="text-align: right;">2.676 [2.185, 3.197]</td>
+<td style="text-align: right;">-0.05067 [-0.2502, 0.1246]</td>
+<td style="text-align: right;">9/15/0</td>
+</tr>
+<tr>
+<td>SRAP 120°</td>
+<td>rel_l2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4.283 [2.584, 5.707]</td>
+<td style="text-align: right;">-0.06242 [-0.249, 0.1381]</td>
+<td style="text-align: right;">3/2/1</td>
+</tr>
+<tr>
+<td>SRAP 柱源弧阵</td>
+<td>rel_l2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.001402 [-0.2297, 0.1396]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/6</td>
+</tr>
+<tr>
+<td>SRAP 对侧线</td>
+<td>rel_l2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4.576 [3.659, 5.265]</td>
+<td style="text-align: right;">0.5051 [0.2547, 0.7324]</td>
+<td style="text-align: right;">1/5/0</td>
+</tr>
+<tr>
+<td>SRAP 同侧线</td>
+<td>rel_l2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.03187 [-0.158, 0.1605]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/6</td>
+</tr>
+<tr>
+<td>Austria 六条件</td>
+<td>rel_l2</td>
+<td style="text-align: right;">6/1</td>
+<td style="text-align: right;">0.9535</td>
+<td style="text-align: right;">0.1063</td>
+<td style="text-align: right;">0/1/0</td>
+</tr>
+<tr>
+<td>噪声扫描</td>
+<td>rel_l2</td>
+<td style="text-align: right;">16/2</td>
+<td style="text-align: right;">0.7505 [0.2401, 1.261]</td>
+<td style="text-align: right;">0.2025 [0.0463, 0.3587]</td>
+<td style="text-align: right;">0/2/0</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>rel_l2</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">0.5902 [0.2934, 0.8869]</td>
+<td style="text-align: right;">0.04652 [0.03469, 0.05835]</td>
+<td style="text-align: right;">0/2/0</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>rel_l2</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">1.02 [0.3092, 1.732]</td>
+<td style="text-align: right;">0.4445 [0.01822, 0.8707]</td>
+<td style="text-align: right;">0/2/0</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>rel_l2</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">0.9522 [0.3671, 1.537]</td>
+<td style="text-align: right;">-0.006551 [-0.1454, 0.1323]</td>
+<td style="text-align: right;">1/1/0</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>rel_l2</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">0.439 [-0.009429, 0.8875]</td>
+<td style="text-align: right;">0.3255 [0, 0.651]</td>
+<td style="text-align: right;">0/1/1</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>held_source_primary</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">0.8626 [0.8581, 0.8672]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/2</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>held_receiver_res</td>
+<td style="text-align: right;">4/2</td>
+<td style="text-align: right;">0.901 [0.9005, 0.9016]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/2</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>held_source_primary</td>
+<td style="text-align: right;">12/3</td>
+<td style="text-align: right;">0.2693 [0.2227, 0.3452]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/3</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>held_receiver_res</td>
+<td style="text-align: right;">12/3</td>
+<td style="text-align: right;">0.3384 [0.197, 0.5075]</td>
+<td style="text-align: right;">0 [0, 0]</td>
+<td style="text-align: right;">0/0/3</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原六组</td>
+<td>held_source_primary</td>
+<td style="text-align: right;">6/3</td>
+<td style="text-align: right;">0.7207 [0.2202, 1.286]</td>
+<td style="text-align: right;">0.03005 [6.815e-06, 0.08837]</td>
+<td style="text-align: right;">0/3/0</td>
+</tr>
+</tbody>
+</table></div>
+<p>纯剂量在原 96 件上的背景 L2 差为 -0.0946 [-0.2, -0.003771]，IoU 差为 -0.03855 [-0.07659, -0.002091]。在同 300 步的 R13/R14 原 72 件，内部材料误差差为 0.04717 [0.002991, 0.09342]。背景范数的减小伴随重叠和目标内部的损失。对侧线的全图误差上升，原六个 Fresnel 的去互易源误差按三个对象平均也有小幅上升。</p>
+<p>表内完整条件、内部与背景误差、IoU、原频训练误差和单件差值见 <code>results/PAIRED.json</code>。六条经典实测优先采用去互易的留出源；16 条配平实测使用两类真实留出。没有真值材料图的实物只用预测复场进行定量比较。</p>
+<h2 id="austria">Austria 六个重复条件</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>观测</th>
+<th style="text-align: right;">旧路由 L2</th>
+<th style="text-align: right;">连续 L2</th>
+<th style="text-align: right;">零剂量 L2</th>
+<th style="text-align: right;">原阶段门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>austria_eps3p5_400MHz_limited180</td>
+<td style="text-align: right;">0.3069</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.33</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz</td>
+<td style="text-align: right;">0.2614</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz_sparse8tx</td>
+<td style="text-align: right;">0.7003</td>
+<td style="text-align: right;">2.984</td>
+<td style="text-align: right;">2.548</td>
+<td style="text-align: right;">0.7951</td>
+</tr>
+<tr>
+<td>austria_eps5p5_400MHz</td>
+<td style="text-align: right;">0.7081</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.723</td>
+</tr>
+<tr>
+<td>austria_eps7_400MHz</td>
+<td style="text-align: right;">0.6486</td>
+<td style="text-align: right;">1.788</td>
+<td style="text-align: right;">1.587</td>
+<td style="text-align: right;">0.687</td>
+</tr>
+<tr>
+<td>austria_eps3p5_600MHz</td>
+<td style="text-align: right;">0.4257</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.4282</td>
+</tr>
+</tbody>
+</table></div>
+<p>按原门计数，旧路由 6/6、连续 0/6、零剂量 0/6。前两条件用严格小于。全部属于同一几何族。</p>
+<h2 id="_4">逐实测观测</h2>
+<p>单元顺序为旧路由 / 连续 / 零剂量。原六组的接收留出在本合同中缺失。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>归档 ID</th>
+<th style="text-align: right;">未见源相对复场误差</th>
+<th style="text-align: right;">未见接收相对复场误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fresnel_2001_dielTM_dec8f_2GHz__continuous</td>
+<td style="text-align: right;">0.1675 / 1 / 1</td>
+<td style="text-align: right;">0.1019 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2001_dielTM_dec8f_2GHz__interleaved</td>
+<td style="text-align: right;">0.1164 / 1 / 1</td>
+<td style="text-align: right;">0.09496 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2001_twodielTM_8f_2GHz__continuous</td>
+<td style="text-align: right;">0.1666 / 1 / 1</td>
+<td style="text-align: right;">0.1139 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2001_twodielTM_8f_2GHz__interleaved</td>
+<td style="text-align: right;">0.09891 / 1 / 1</td>
+<td style="text-align: right;">0.08514 / 1 / 1</td>
+</tr>
+<tr>
+<td>FoamTwinDielTM_8GHz_13tx</td>
+<td style="text-align: right;">0.2566 / 0.8073 / 0.8073</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>FoamTwinDielTM_8GHz_6tx</td>
+<td style="text-align: right;">0.299 / 1.059 / 1.059</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>FoamDielIntTM_6GHz_6tx</td>
+<td style="text-align: right;">0.1322 / 0.5862 / 0.5826</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>FoamDielIntTM_8GHz_6tx</td>
+<td style="text-align: right;">0.9954 / 0.9818 / 0.9818</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>FoamDielExtTM_6GHz_6tx</td>
+<td style="text-align: right;">0.2221 / 1.377 / 1.319</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>FoamDielExtTM_8GHz_6tx</td>
+<td style="text-align: right;">0.4302 / 1.848 / 1.729</td>
+<td style="text-align: right;">— / — / —</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamTwinDielTM_6GHz__continuous</td>
+<td style="text-align: right;">1.003 / 1 / 1</td>
+<td style="text-align: right;">0.8747 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamTwinDielTM_6GHz__interleaved</td>
+<td style="text-align: right;">0.1777 / 1 / 1</td>
+<td style="text-align: right;">0.1506 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamTwinDielTM_8GHz__continuous</td>
+<td style="text-align: right;">1.044 / 1 / 1</td>
+<td style="text-align: right;">1.049 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamTwinDielTM_8GHz__interleaved</td>
+<td style="text-align: right;">0.8155 / 1 / 1</td>
+<td style="text-align: right;">0.6821 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielIntTM_6GHz__continuous</td>
+<td style="text-align: right;">0.9068 / 1 / 1</td>
+<td style="text-align: right;">0.9614 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielIntTM_6GHz__interleaved</td>
+<td style="text-align: right;">0.1994 / 1 / 1</td>
+<td style="text-align: right;">0.1093 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielIntTM_8GHz__continuous</td>
+<td style="text-align: right;">1.046 / 1 / 1</td>
+<td style="text-align: right;">1.115 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielIntTM_8GHz__interleaved</td>
+<td style="text-align: right;">0.9567 / 1 / 1</td>
+<td style="text-align: right;">1.026 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielExtTM_6GHz__continuous</td>
+<td style="text-align: right;">0.8124 / 1 / 1</td>
+<td style="text-align: right;">0.6052 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielExtTM_6GHz__interleaved</td>
+<td style="text-align: right;">0.2012 / 1 / 1</td>
+<td style="text-align: right;">0.1312 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielExtTM_8GHz__continuous</td>
+<td style="text-align: right;">0.9452 / 1 / 1</td>
+<td style="text-align: right;">0.9233 / 1 / 1</td>
+</tr>
+<tr>
+<td>fresnel_2005_FoamDielExtTM_8GHz__interleaved</td>
+<td style="text-align: right;">0.6606 / 1 / 1</td>
+<td style="text-align: right;">0.3103 / 1 / 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>旧闸门的原六条 Fresnel 指标另按原合同保留完整原留出源，包含少数反向重复。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">旧口径源留出中位误差</th>
+<th style="text-align: right;">Twin 6 源误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archived router</td>
+<td style="text-align: right;">0.2776</td>
+<td style="text-align: right;">0.2993</td>
+</tr>
+<tr>
+<td>Continuous dose</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">1.061</td>
+</tr>
+<tr>
+<td>Zero dose</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">1.061</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">原图与端口复核</h2>
+<p>材料图首两行分别取新两臂全图 L2 差最负和最正的归档条件。SRAP 020 半环的剂量增量让全图 L2 由 4.447 减至 1.000，因为原频审计改选了空气初值。Austria 3.5 半环在 30% 噪声时则从空气选点换成接近材料上界的伪影，L2 从 1.000 升到 3.599。Austria 7 的两种新图都出现强背景斑块，旧图保留主要环体。相同色标显示低误差方向上的变化也可能只是压掉背景。R13 0044 在三个臂分别得 1.104、1.084、1.110 的全图 L2，连续臂小幅改善了全图误差，和旧臂相比 IoU 仍由 0.269 下降至 0.236。</p>
+<p>16 条配平 Fresnel 的两个新臂均按原频目标选回零材料。两种留出的新预测均为零散射，相对复场误差同时为 1。端口图用各实际留出矩阵的最大实测幅值归一，保留原合法读数掩码。</p>
+<p><a href="results/figures/heldout_ports.png">实际留出复场的逐端口误差图</a></p>
+<h2 id="_6">同机实付成本</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align: right;">不同观测</th>
+<th style="text-align: right;">合计 CPU 秒</th>
+<th style="text-align: right;">合计墙钟秒</th>
+<th style="text-align: right;">墙钟中位数</th>
+<th style="text-align: right;">原频合格/失败审计</th>
+<th style="text-align: right;">总更新</th>
+<th style="text-align: right;">选回初值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archived router</td>
+<td style="text-align: right;">260</td>
+<td style="text-align: right;">1150</td>
+<td style="text-align: right;">1210</td>
+<td style="text-align: right;">5.292</td>
+<td style="text-align: right;">3116/0</td>
+<td style="text-align: right;">142800</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td>Continuous dose</td>
+<td style="text-align: right;">260</td>
+<td style="text-align: right;">1910</td>
+<td style="text-align: right;">2113</td>
+<td style="text-align: right;">3.987</td>
+<td style="text-align: right;">1820/0</td>
+<td style="text-align: right;">78000</td>
+<td style="text-align: right;">137</td>
+</tr>
+<tr>
+<td>Zero dose</td>
+<td style="text-align: right;">260</td>
+<td style="text-align: right;">1914</td>
+<td style="text-align: right;">2112</td>
+<td style="text-align: right;">3.955</td>
+<td style="text-align: right;">1820/0</td>
+<td style="text-align: right;">78000</td>
+<td style="text-align: right;">124</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>旧路由实际分支</th>
+<th style="text-align: right;">不同观测</th>
+<th style="text-align: right;">每例更新</th>
+<th>实际复精度</th>
+<th style="text-align: right;">合计墙钟秒</th>
+<th style="text-align: right;">墙钟中位秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lossless_DR</td>
+<td style="text-align: right;">152</td>
+<td style="text-align: right;">300</td>
+<td>complex128</td>
+<td style="text-align: right;">866</td>
+<td style="text-align: right;">5.423</td>
+</tr>
+<tr>
+<td>capped_CIE</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">900</td>
+<td>complex64</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">2.761</td>
+</tr>
+<tr>
+<td>lossless_Hard_CIE</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">900</td>
+<td>complex64</td>
+<td style="text-align: right;">48.44</td>
+<td style="text-align: right;">5.791</td>
+</tr>
+</tbody>
+</table></div>
+<p>历史和新均使用 XINAN 同一设备，各自实际并发与精度见原回执。新两臂的公共迭代状态为 complex64，仿射近端为 complex128。DR 与 CIE 的一次更新代表不同的算子工作。历史主表墙钟取原实付记录，新主表取设备上下文到完整选点返回的墙钟。共同输入读取与预测落盘另有收据。12:30（SGT）主线程检查到 XINAN 同时还有两个任务的 GPU 上下文。这些墙钟反映实际过程开支。隔离速度比需要同负载、同工作合同的计时。
+新组连续与零剂量的投影器搭建合计分别是 443.9 和 440.8 墙钟秒。各自实际的双精度接收 SVD 次数为 1263 和 1263。</p>
+<p><a href="FREEZE_D1_ZH.md">冻结</a> · <a href="REPRODUCE_D1_ZH.md">复现</a> · <a href="qualification/PROXIMAL_CUDA.json">XINAN 近端资格</a> · <a href="CONCURRENCY_NOTE_ZH.md">同机负载记录</a> · <a href="OBSERVATION_LEDGER.csv">原观测配对账</a> · <a href="results/SCORES.csv">全部评分</a> · <a href="results/PAIRED.json">配对置信区间</a> · <a href="results/PAIRED_OBJECTS.csv">逐物体差值</a> · <a href="results/EXECUTION_LEDGER.json">主队列和失格尝试费用</a> · <a href="results/figures/dose.png">剂量图</a> · <a href="results/figures/paired_material.png">配对图</a> · <a href="results/figures/materials.png">材料和实物同色标图</a></p></main>
+<footer><a href="REPORT_D1_ZH.md">Markdown 原文</a> · 2026-11-30</footer></body></html>

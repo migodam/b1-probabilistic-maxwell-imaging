@@ -1,0 +1,35 @@
+{
+  "claim": "Under identical unoriented physical edge counts, antenna resources, isolated emitted pulse energy and absolute readout noise, interleaved source/receiver geometry increases useful material-frequency coverage and may improve 3D blind vector imaging. Geometry-only coverage, noise-whitened material modes and images are each evaluated.",
+  "scope": "Exposed project-generated SRAP srap_vector12 materials. IDs srap_vector_00 to srap_vector_11. Existing 24^3 material truth and volume-averaged 12^3 truth, independent materials counted once. Four new observations per material, paired by geometry. No case fit affects geometry or task definition.",
+  "objects": [0,1,2,3,4,5,6,7,8,9,10,11],
+  "width_lambda": 0.6,
+  "fine_n": 24,
+  "coarse_n": 12,
+  "k_lambda": 6.283185307179586,
+  "surfaces": ["hemisphere", "cylinder"],
+  "layouts": ["contiguous", "helical"],
+  "training_pool": {
+    "description": "Four rings of six equispaced sites. Hemisphere radius 0.9 lambda. Cylinder radius sqrt(0.9^2 - z_min^2) and the same ring heights. Ring heights 0.9*[0.125,0.375,0.625,0.875]. Azimuth 2*pi*a/6. Per physical site fixed orthogonal unit tangent dipoles, azimuthal plus meridional (hemisphere) or axial (cylinder).",
+    "contiguous": "Transmit at angular slot indices 0 and 1 across every ring, receive at the four complementary slots.",
+    "helical": "At ring index j transmit from opposite slots j mod 6 and (j+3) mod 6, receive at all other slots. Radius and height per Tx/Rx role stay identical within each surface.",
+    "pulse_power": "One unit dipole per pulse with same duration, 8 sites x 2 polarizations = 16 pulses. Unit vacuum emitted energy per pulse and sum 16. 16 receiving sites x 2 polarizations per pulse; 128 unique unordered physical edges and 512 unique complex polarization channels. Source-major order. Coupled feed hardware absent."
+  },
+  "double_holdout": "Fixed unseen Tx and unseen Rx for all four arms. Radius 1.05 lambda. Four normalized heights [0.15,0.35,0.60,0.80]; azimuth turn fractions Tx [0.07,0.30,0.56,0.78], Rx [0.18,0.42,0.67,0.93]. Orthogonal tangent dipoles as hemisphere. 16 unique unseen physical edges, 64 complex polarization channels. Score clean physical fields once per material; these arrays are independent of the training layouts and excluded from inversion.",
+  "noise_rms": 0.00842261355519918,
+  "noise_seed": 933810,
+  "noise": "Absolute complex RMS 0.00842261355519918 in original SRAP units, inherited from Track 4 independent 12^3 Born calibration sphere. No per-object or per-array rescale. Circular independent Gaussian over 32x16 slots, one random seed 933810 + parent object index reused across four geometry/layout arms of one object. Clean heldout field used only in scoring.",
+  "task_space": "27 real DCT products indices (0,1,2)^3 on the full 0.6-lambda reconstruction cube, normalized to unit integrated material L2 using voxel volume. Realify exact finite-distance vector Born tensor with component noise sigma_complex/sqrt(2). Record full spectra, smallest SNR per physical unit task, and spectrum independent of Q as supplemental.",
+  "q_rule": "q=k*(unit(tx)+unit(rx)); bin with nearest Cartesian cell centers at spacing 2*pi/L. Global denominator counts Cartesian cells intersecting the radius-2k ball and is shared by both geometries. Supplemental denominator counts boxes reachable by any distinct-position pair in that geometry's fixed pool. Polarization labels are counted in physical complex readings but do not replicate q points.",
+  "inverse": {
+    "method": "Track 4 full physical real-box L-BFGS-B with original dyadic FFT-BiCGSTAB and true objective/adjoint. No trained priors, no postfit alternatives.",
+    "initial_chi": 0.25,
+    "accepted_cap": 32,
+    "box": [0,4],
+    "maxls": 24,
+    "ftol": 1e-10,
+    "gtol": 1e-06,
+    "solve_tol": 2e-06,
+    "hardware": "Single RTX4060 with ordered paired jobs, true CPU and GPU wall and actual solve counts. One work unit per arm plus isolated scoring."
+  },
+  "score": "Seal all 48 finite predictions first. Relative material L2, support-internal and background components, half-peak volume IoU and cavity counts, own measured residual and common held-out clean Rx-by-Tx complex error. Use objective-matched same-grid comparison; report raw signed gains, descriptive 95% paired object bootstrap ranges and selected same-scale three cuts and volume, including a closed shell. No data-dependent inclusion, no test-dependent geometry tuning."
+}
