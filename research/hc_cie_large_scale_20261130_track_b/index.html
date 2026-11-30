@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>密阵单频 4λ–8λ 成像：区域分解与虚拟聚焦</title><style>
+:root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+color:#172431;background:#f6f8f9;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:19px 0;border-bottom:1px solid #d8e0e6}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:7px}
+a{color:#215d86;text-underline-offset:.19em}a[aria-current]{color:#172431;font-weight:680}
+main{padding:28px 0 44px}main p,main li{max-width:98ch}
+h1,h2,h3{line-height:1.3;margin:1.15em 0 .55em}h1{font-size:clamp(26px,4vw,43px);margin:.2em 0 .6em}
+h2{border-top:1px solid #d8e0e6;padding-top:19px;margin-top:36px}
+.scroller{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:7px 10px;border:1px solid #d8e0e6;white-space:nowrap;text-align:left;
+font-variant-numeric:tabular-nums}th{background:#e9f1f8;font-weight:650}
+img{max-width:100%;height:auto;border:1px solid #d8e0e6;background:#fff}
+code{font-family:ui-monospace,monospace;font-size:.9em}
+pre{overflow:auto;padding:13px;background:#e9f1f8}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+footer{border-top:1px solid #d8e0e6;padding:14px 0 25px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="报告与证据"><a href="index.html" aria-current="page">中文报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">输入与盲法</a> <a href="registry.html">实验登记</a> <a href="numerics.html">算子与聚焦</a> <a href="phase.html">相位诊断</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>密阵单频 4λ–8λ 成像：区域分解与虚拟聚焦</h1>
+<p><strong>裁决为 NO-GO，未达到主算子条件。</strong> 160 次封存反演覆盖 16 件独立材料、两档配对噪声。以下电尺寸以成像方域宽计，材料实际跨度在观测表单列。</p>
+<ul>
+<li><strong>B1 · DDM-VL-CIE</strong>，跨噪声稳定成功 <strong>0/16</strong>。5% 噪声达标 0/16，10% 噪声达标 0/16。4λ、6λ、8λ 均没有跨噪声稳定成功，上限无法从本轮建立。</li>
+<li><strong>B2 · VE-VL-CIE</strong>，跨噪声稳定成功 <strong>0/16</strong>。5% 噪声达标 0/16，10% 噪声达标 0/16。4λ、6λ、8λ 均没有跨噪声稳定成功，上限无法从本轮建立。</li>
+</ul>
+<p>确认组未触发追加的 180° 半环条件，本轮盲测覆盖满环。</p>
+<h2>单频状态与局部提议</h2>
+<p>令 \(G_0,S,B\) 分别为原频体传播、接收和入射。\(P_p\) 是窗口注入，\(m_p\) 是窗内总材料。\(H_p\) 用原频背景求解，\(u_p\) 是相对于背景的局部附加电流。下式同时给出 B1 与 B2。</p>
+<p>\[\begin{aligned}A_b&amp;=I-\operatorname{diag}(m_b)G_0,\quad J_b=A_b^{-1}\operatorname{diag}(m_b)B,\quad E_b=B+G_0J_b,\quad R=Y-SJ_b,\\u_p&amp;=\(m_p-P_p^*m_b\)\odot(P_p^*E_b+P_p^*G_{k+i\alpha}P_pu_p),\quad R\simeq H_pu_p,\quad H_p=SA_b^{-1}P_p,\\W_p&amp;=\operatorname{qr}\{w_{p,j}\},\quad w_{p,j}=\arg\min_{b_{p,j}w=1}\big(\|B_{\rm out}w\|^2/n+\eta\|w\|^2\big),\quad (E_b,R)\mapsto(E_bW_p,RW_p),\\m_{\rm next}&amp;=\Pi_{[0,6]}\left[m_b+0.7\sum_p P_p\{a_p\odot\(m_p-P_p^*m_b\)\}\right],\quad \sum_p P_pa_p=\mathbf 1,\\m_{\rm pick}&amp;=\arg\min_{m\ {\rm paid}}\left[\|F_0(m)-Y\|_F^2/(2\|Y\|_F^2)+\mathcal R(m)\right].\end{aligned}\]</p>
+<p>窗口边长 2λ，滑移 1.5λ，窗口交接用归一化正弦平方权。CIE 逐像素使用总材料分母 \(1+\beta m_p\)，允许 \(m_p-P_p^*m_b\) 正负双向。B1 用原发射列，B2 用四个正交源组合。B1/B2 每扫的背景固定，整域原频状态合格后再刷新背景。前三次扫掠的虚损深度按窗口边长乘 α 取 1、0.25、0，随后保持无损。精确局部 Green 是 \(P_p^*G_0A_b^{-1}P_p\)，主试验把它近似为有耗的自由空间窗内传播。原频背景照明和畸变辐射依旧由原方程计算。该选择使大网格可跑，也保留了窗外返回波的近似误差这一限制。原频评分正则项为 1e-4 的弱平滑加 TV。 <a href="numerics.html">窗口公式和正负扰动复核</a></p>
+<p>虚拟照明沿用同频场的线性叠加。白噪声下薄 QR 让四列的协方差为 σ²I，保留的是原始发射方向的一部分。Xu 等的 FBE-CIE-I 引入低空间频率电流基；本轮 FBE-CIE 是同合同的空间带宽延拓实现，用同一实材料盒与原频资格来隔离频带机制。 <a href="https://arxiv.org/abs/2012.15252">Bevacqua 与 Isernia</a> · <a href="https://doi.org/10.1109/TMTT.2020.2978165">Xu 等的 FBE-CIE-I</a> · <a href="https://arxiv.org/abs/2211.15618">Zhong 等的多尺度差分 CIE</a></p>
+<h2>观测、盲法与时间</h2>
+<p>细网格用不同格距、格心位移与面积求积生成单频复场，反演只读单份带噪训练复场。5% 与 10% 是同一件材料的配对视图。两级噪声、未见发射及未见接收角均由离线评分器单独处理。所有选择先按原始全矩阵物理目标封存，后评分真值。历史压力试验的 0/448 来自 8 个独立材料、64 个视图与 7 臂。该试验用较少角度，本轮特别提高角采样。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/hc_cie_tap_campaign_20261130/">历史压力总表</a> · <a href="inputs.html">观测和逐源生成审计</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方域</th>
+<th style="text-align: right;">独立材料</th>
+<th>反演 → 生成网格</th>
+<th style="text-align: right;">发射 × 接收</th>
+<th style="text-align: right;">2ka</th>
+<th style="text-align: right;">材料半峰直径 λ</th>
+<th style="text-align: right;">粗细网格端口差（中位 / 最大）</th>
+<th style="text-align: right;">每臂上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4λ</td>
+<td style="text-align: right;">5</td>
+<td>64² → 128²</td>
+<td style="text-align: right;">40 × 48</td>
+<td style="text-align: right;">35.54</td>
+<td style="text-align: right;">2.33–3.32</td>
+<td style="text-align: right;">11.4% / 37.4%</td>
+<td style="text-align: right;">80 s</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td style="text-align: right;">5</td>
+<td>96² → 192²</td>
+<td style="text-align: right;">56 × 64</td>
+<td style="text-align: right;">53.31</td>
+<td style="text-align: right;">3.56–5.12</td>
+<td style="text-align: right;">26.7% / 44.7%</td>
+<td style="text-align: right;">140 s</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td style="text-align: right;">6</td>
+<td>128² → 256²</td>
+<td style="text-align: right;">76 × 80</td>
+<td style="text-align: right;">71.09</td>
+<td style="text-align: right;">4.84–7.16</td>
+<td style="text-align: right;">24.2% / 60.9%</td>
+<td style="text-align: right;">210 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>4λ 开发先行，完成后开展 6λ 开发。按两个尺寸的开发观测原物理目标，全域 VL 冻结 αL=1.0。局部定标在 6λ 对照比较共享剩余端口与独立提议，两机制两件的平均相对收益为 -2.8%，正式选用每扫的同一原残差。第二个控制保持四列数目、用固定随机正交组合，损耗关闭与小秩背景返回控制也保留在开发表。运行采用零材料、统一盒与统一弱先验，无已知轮廓和多频延拓。 <a href="FROZEN.json">冻结参数</a> · <a href="results/dev4.csv">4λ 开发表</a> · <a href="results/dev6.csv">6λ 开发表</a></p>
+<p>正式反演在 <strong>XINAN</strong> 的同一类处理器上按观测轮转五臂。8 个单线程工作进程，Windows 处理器掩码 0x5555。稀疏预条件时的同一四阶九点 Helmholtz 因子可复用给每个发射与互易接收，采用 batch_bicgstab，按原 VIE 每源残差 ≤1e-08 审计。合格候选总数 1058，重新计算选择目标最大差 5.6e-16。实付 20,623.7 CPU 秒、23,652.7 条目累计墙钟秒、11,502,906 次二维 FFT/IFFT，整批墙钟 3,212.5 秒。候选原频计费包含未完成尝试。独立离线原频留出预测合格 160/160。 <a href="physical_verification.json">物理算子核查</a> · <a href="results/metrics.csv">端口结果和费用</a></p>
+<h2>成像相变与配对比较</h2>
+<p>高质量按材料 L2≤0.50 且半峰 IoU≥0.70。相变图每格显示两档噪声均达标的物体数/独立物体数，横轴是方域电尺寸，纵轴是材料峰值。</p>
+<p><img alt="稳定成像相变图" src="figures/phase_boundary.png" /></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">4λ 稳定 /5</th>
+<th style="text-align: right;">6λ 稳定 /5</th>
+<th style="text-align: right;">8λ 稳定 /6</th>
+<th style="text-align: right;">全组材料 L2</th>
+<th style="text-align: right;">内部 L2</th>
+<th style="text-align: right;">空域 L2</th>
+<th style="text-align: right;">半峰 IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>Global VL-CIE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>FBE-CIE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.960</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>B1 · DDM-VL-CIE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.921</td>
+<td style="text-align: right;">0.066</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>B2 · VE-VL-CIE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>连续指标先对同一对象的 5%、10% 取平均，再在对象间取中位。空域用真峰 10% 以下的格点，材料误差归一化见源码。端口误差保留复振幅和相位。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">原物理训练 L2</th>
+<th style="text-align: right;">未见发射 L2</th>
+<th style="text-align: right;">未见发射和接收 L2</th>
+<th style="text-align: right;">CPU 秒</th>
+<th style="text-align: right;">墙钟秒</th>
+<th style="text-align: right;">2D 变换</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.850</td>
+<td style="text-align: right;">122.9</td>
+<td style="text-align: right;">140.3</td>
+<td style="text-align: right;">39,451</td>
+</tr>
+<tr>
+<td>Global VL-CIE</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.846</td>
+<td style="text-align: right;">122.5</td>
+<td style="text-align: right;">140.4</td>
+<td style="text-align: right;">40,322</td>
+</tr>
+<tr>
+<td>FBE-CIE</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">126.4</td>
+<td style="text-align: right;">140.4</td>
+<td style="text-align: right;">42,542</td>
+</tr>
+<tr>
+<td>B1 · DDM-VL-CIE</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">123.6</td>
+<td style="text-align: right;">140.1</td>
+<td style="text-align: right;">196,317</td>
+</tr>
+<tr>
+<td>B2 · VE-VL-CIE</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">124.7</td>
+<td style="text-align: right;">140.3</td>
+<td style="text-align: right;">24,468</td>
+</tr>
+</tbody>
+</table></div>
+<p>下表给出在第三阶段内至少完成一次原频审计的观测数。它也反映大尺寸端口审计消耗，所有最终交付的材料都按原频重新正演。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">4λ /10</th>
+<th style="text-align: right;">6λ /10</th>
+<th style="text-align: right;">8λ /12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>Global VL-CIE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>FBE-CIE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>B1 · DDM-VL-CIE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>B2 · VE-VL-CIE</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="材料、端口与费用随尺寸变化" src="figures/accuracy_and_cost.png" /></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方域</th>
+<th>方法</th>
+<th>该尺寸最强全局臂</th>
+<th style="text-align: right;">材料 L2 配对中位差</th>
+<th style="text-align: right;">材料胜数</th>
+<th style="text-align: right;">内外同胜</th>
+<th style="text-align: right;">独占稳定成功</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4λ</td>
+<td>B1 · DDM-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">+0.0553</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>4λ</td>
+<td>B2 · VE-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">+0.1083</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>B1 · DDM-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">-0.0132</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>B2 · VE-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">+0.0595</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>B1 · DDM-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">-0.0085</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>B2 · VE-VL-CIE</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">+0.0350</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>最强全局臂是在该尺寸离线按对象材料 L2 中位值决定的比较参照，线上每臂仍只用原始端口目标。另从支出最少的同组 CPU 截止处按原目标重选，查共享负载对结论的影响。</p>
+<ul>
+<li>B1 · DDM-VL-CIE 在共同 CPU 前缀相对 Soft-CIE 的材料中位差为 -0.0093。16 个对象总体稳定成功率的单侧精确 95% 上界为 17.1%，该概率口径须假设对象可交换。</li>
+<li>B2 · VE-VL-CIE 在共同 CPU 前缀相对 Soft-CIE 的材料中位差为 +0.0575。16 个对象总体稳定成功率的单侧精确 95% 上界为 17.1%，该概率口径须假设对象可交换。</li>
+</ul>
+<p>五种方法在任一噪声档都没有高质量结果。全表最好材料 L2 为 0.788，最高半峰 IoU 为 0.138，两个极值各自统计。B1 在 6λ 和 8λ 的正收益集中在内部，背景误差同时下降的对象为零。4λ 的 B1 总体分布中位值略低，按同一对象配对后中位差为 +0.055。独立终审从封存的材料数组逐条复算全图 L2 与 IoU。 <a href="ASTRA_FINAL_B_ZH.md">独立终审</a></p>
+<p>B2 的 77 个非零材料候选全部通过原频状态方程审计，原选择目标范围仍为 0.745–1.229，高于空气初值的 0.500。因此 32 个观测均选回空气。8λ 的正式 B2 未能在上限内完成第三扫的资格，这一点限制了对完整无损续跑的归因。</p>
+<p>封存后在两个 8λ 的 5% 噪声已曝光观测上保持 210 秒上限，从第一扫即关闭虚损。结果为B_C11（2 个合格非零提议，其中最低 Φ 1.034，选择 Φ 0.500，材料 L2 1.000，IoU 0.000，205.1 CPU 秒）、B_C16（2 个合格非零提议，其中最低 Φ 0.942，选择 Φ 0.500，材料 L2 1.000，IoU 0.000，205.2 CPU 秒）。这是两条已曝光的时间匹配复核，所用主机相同，外部负载另行发生。 <a href="results/lossless_probe.csv">零损复核逐例账本</a></p>
+<h2>同色标实例</h2>
+<p>所有图都使用同一对比度色标 [0,6]。下面三例依次为本地机制相对全局臂的最佳配对差、一件闭环、最高对比 8λ 中的一个大例。全部 16 件与两档噪声在图册逐张呈现。</p>
+<p><img alt="独立材料的同色标盲成像" src="figures/same_color_examples.png" /></p>
+<p><a href="figures/material_atlas.pdf">32 个观测的同色标图册</a> · <a href="figures/phase_boundary.pdf">相变图 PDF</a></p>
+<ul>
+<li><strong>最佳配对差 B_C06</strong>，χ 峰值 2.5，噪声 5%。B1 · DDM-VL-CIE 材料、内部、空域、IoU 为 0.888 / 0.883 / 0.096 / 0.058，Soft-CIE 为 0.957 / 0.956 / 0.057 / 0.000。原端口误差为 0.855 与 0.872，粗细网格差 14.0%。</li>
+<li><strong>闭环 B_C02</strong>，χ 峰值 3.1，噪声 5%。B1 · DDM-VL-CIE 材料、内部、空域、IoU 为 1.000 / 1.000 / 0.012 / 0.000，Global VL-CIE 为 0.888 / 0.887 / 0.049 / 0.000。原端口误差为 1.000 与 0.878，粗细网格差 10.4%。</li>
+<li><strong>高对比 8λ B_C16</strong>，χ 峰值 5.0，噪声 10%。B1 · DDM-VL-CIE 材料、内部、空域、IoU 为 0.962 / 0.962 / 0.029 / 0.000，Soft-CIE 为 0.962 / 0.962 / 0.016 / 0.000。原端口误差为 0.860 与 0.886，粗细网格差 60.9%。</li>
+</ul>
+<h2>聚焦是路径改造，窗外响应仍然存在</h2>
+<p>用本轮 40、56、76 个发射角优化任意源权，中央 2λ 方窗可容纳的最大入射能量分别为 <strong>53.3%、35.7%、26.9%</strong>。正式四列权按半径 .75λ 聚焦，4λ、6λ、8λ 中央圈内占比分别 <strong>31.85%、21.06%、15.78%</strong>。8λ 要包住 80% 权重能量需要半径 <strong>3.53λ</strong>。短虚拟斑周围依旧有照明，强散射还会把窗外波带回总场。</p>
+<p>单接收器源噪声方差为 \(\sigma^2\) 时，单虚拟源的方差为 \(\sigma^2\|w\|_2^2\)。同点场幅下，相对匹配相位的标准差倍率 \(\sqrt{n_T}\|w\|_2\) 可以超过 1。白化后的投影信号只保留全阵列白化信号在该子空间的能量。在四件开发材料上，5%、10% 原噪声的投影 SNR 分别为约 26.0–29.8、20.0–23.8 dB，与条件功率计算相差最多 0.45 dB。8λ 曲线只使用公开几何。</p>
+<p><img alt="聚焦半径和信噪比" src="figures/focus_snr.png" /></p>
+<p><a href="figures/focus_snr_points.csv">聚焦原数据和曲线</a> · <a href="numerics.html">数学与四列核查</a></p>
+<h2>相位回绕、模型误差和适用范围</h2>
+<p>在 4λ 开发件 B_P01，沿真材料比例 t 的原频端口误差在空气点先上升，真值方向的初始导数在带噪细网、无噪细网、无噪粗网分别为 +1.257、+1.242、+1.188。六个固定源的稳定端口有 66/169 条在材料轴上越过一整圈，离散误差曲线在 t=.3 附近存在中途极小，流程选空气仍能取得更低的物理目标。6λ 的 B_P03、B_P04 在空气点真方向初导数分别为 −1.071、−2.772，但路径随后仍出现局部极值。粗网无噪声对照也保留了这些极值。这把相位障碍定位到具体材料方向，并表明它的初始符号会随材料变化。</p>
+<p><img alt="全波相位展开与真材料轴的误差" src="figures/phase_wrap/heterogeneous_phase_diagnostic.png" /></p>
+<p>在 B_P01 的独立有符号窗扰动中，精确背景窗口复原全端口改动的相对误差为 5.51e-11。保留精确背景收发，只用裸窗传播时端口改动误差为 4.23%，再加入局部虚损为 6.25%。另外，6λ 开发件 B_P03 在固定八个端口发射下，取消细格平移改变细网复场 1.08%，与粗格复场的差仍约 42%。这两条证据分别限定了局部算子近似和粗模型的解释范围。2λ 空气窗在峰值 χ=2.5–5 的均匀目标内部跨越约 3.7–4.9 个介质波长，而原始相位与窗外回波依然参与数据。</p>
+<p>当前裁决约束的是本轮材料族、角度密度、噪声、零初值与实际时钟下的两套简化机制。作为历史尺度参照，方域约 2.67λ 的 Austria 半环在全域 VL 的档案分数为材料 L2 0.316、IoU 0.824。历史对象、设备与观测合同不同，本轮两条局部机制的有效上限仍须按上述独立盲测计。 <a href="phase.html">相位重放</a> · <a href="P03_UNSHIFT_DIAGNOSTIC.json">细格平移控制</a> · <a href="results/common_cpu_scores.csv">共同 CPU 前缀</a></p>
+<h2>复现与交接</h2>
+<p><a href="results/metrics.csv">逐观测评分与实际费用</a> · <a href="results/summary.json">按对象统计</a> · <a href="results/confirmation/SEALED_PREDICTIONS.json">原频选点封存</a> · <a href="reproduce.html">复现入口</a> · <a href="handoff.html">交接</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/track-b-single-frequency-20261130">封存数组与实际在线观测</a></p></main>
+<footer><a href="REPORT_B_ZH.md">Markdown 原文</a> · 单频大电尺寸 Track B · 2026-11-30</footer>
+</body></html>

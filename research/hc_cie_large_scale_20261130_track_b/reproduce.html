@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现单频大电尺寸试验</title><style>
+:root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+color:#172431;background:#f6f8f9;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:19px 0;border-bottom:1px solid #d8e0e6}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:7px}
+a{color:#215d86;text-underline-offset:.19em}a[aria-current]{color:#172431;font-weight:680}
+main{padding:28px 0 44px}main p,main li{max-width:98ch}
+h1,h2,h3{line-height:1.3;margin:1.15em 0 .55em}h1{font-size:clamp(26px,4vw,43px);margin:.2em 0 .6em}
+h2{border-top:1px solid #d8e0e6;padding-top:19px;margin-top:36px}
+.scroller{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:7px 10px;border:1px solid #d8e0e6;white-space:nowrap;text-align:left;
+font-variant-numeric:tabular-nums}th{background:#e9f1f8;font-weight:650}
+img{max-width:100%;height:auto;border:1px solid #d8e0e6;background:#fff}
+code{font-family:ui-monospace,monospace;font-size:.9em}
+pre{overflow:auto;padding:13px;background:#e9f1f8}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+footer{border-top:1px solid #d8e0e6;padding:14px 0 25px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="报告与证据"><a href="index.html">中文报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">输入与盲法</a> <a href="registry.html">实验登记</a> <a href="numerics.html">算子与聚焦</a> <a href="phase.html">相位诊断</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>复现单频大电尺寸试验</h1>
+<p>主运行只需要 NumPy、SciPy 和 threadpoolctl。绘图另需 Matplotlib，网页另需 Python-Markdown。代码在 Python 3.13 的 Apple M4 与已有的 XINAN Windows 研究主机上运行。源文件按本目录结构放齐，新运行的候选写入 <code>results/replay</code>。</p>
+<pre><code class="language-bash">python3 -m pip install -r requirements.txt
+./reproduce.sh replay
+</code></pre>
+<p>可用 <code>TRACK_B_PYTHON</code> 指定现有 Python 环境，<code>TRACK_B_WORKERS</code> 指定并发。每条反演进程单线程。墙钟方案写在 <a href="FROZEN.json">冻结参数</a>，不同机器的完成步数和截止时刻会自然变化。要逐元素重放生成器，参照 <a href="GENERATION_PORTABILITY.json">生成器便携核查</a>。正式反演所用设备、顺序和 CPU 掩码见已封存的 <code>results/confirmation/RUN_SCHEDULE.json</code>。</p>
+<p>已有生成数据与候选后，<code>./reproduce.sh score</code> 重算原频可用候选的归档选择、盲评材料和留出端口。已有评分后，<code>./reproduce.sh figures</code> 仅根据封存材料重做图与按对象的统计。单次公开反演入口接一个观测文件。<code>batch.py</code> 运行某物体的五臂时轮转方法顺序。</p>
+<p>发布附件 <code>synthetic_online.zip</code> 含本轮实际训练端口，<code>evidence.zip</code> 含封存选点、逐源资格和离线材料及留出场。解压到源码目录后可从 <code>score</code> 或 <code>figures</code> 开始。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/track-b-single-frequency-20261130">同项目发布附件</a></p>
+<pre><code class="language-bash">python3 -B run_inversion.py data/online/B_P01_n05.npz soft results/example \
+  --config FROZEN.json --seconds 80
+python3 -B astra_window_replay.py
+python3 -B focus_diagnostics.py
+</code></pre>
+<p><a href="inputs.html">输入协议</a>记录生成与来源、真值和留出字段以及离线计分的边界。<a href="protocol.html">当轮合同</a>记录比较、成功定义和半环追加条件。<a href="results/metrics.csv">公开数值结果</a>与<a href="results/summary.json">统计摘要</a>可直接引用。</p></main>
+<footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · 单频大电尺寸 Track B · 2026-11-30</footer>
+</body></html>

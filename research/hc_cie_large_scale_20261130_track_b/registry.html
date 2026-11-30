@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track B 数据、算子与边界登记</title><style>
+:root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+color:#172431;background:#f6f8f9;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:19px 0;border-bottom:1px solid #d8e0e6}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:7px}
+a{color:#215d86;text-underline-offset:.19em}a[aria-current]{color:#172431;font-weight:680}
+main{padding:28px 0 44px}main p,main li{max-width:98ch}
+h1,h2,h3{line-height:1.3;margin:1.15em 0 .55em}h1{font-size:clamp(26px,4vw,43px);margin:.2em 0 .6em}
+h2{border-top:1px solid #d8e0e6;padding-top:19px;margin-top:36px}
+.scroller{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:7px 10px;border:1px solid #d8e0e6;white-space:nowrap;text-align:left;
+font-variant-numeric:tabular-nums}th{background:#e9f1f8;font-weight:650}
+img{max-width:100%;height:auto;border:1px solid #d8e0e6;background:#fff}
+code{font-family:ui-monospace,monospace;font-size:.9em}
+pre{overflow:auto;padding:13px;background:#e9f1f8}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+footer{border-top:1px solid #d8e0e6;padding:14px 0 25px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="报告与证据"><a href="index.html">中文报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">输入与盲法</a> <a href="registry.html" aria-current="page">实验登记</a> <a href="numerics.html">算子与聚焦</a> <a href="phase.html">相位诊断</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>Track B 数据、算子与边界登记</h1>
+<p>这一轮为原有手册补上密角单频大方域的交叉网格观测。<code>data/registry.json</code> 记录 4 件开发与 16 件确认材料，每件有两个配对噪声档。训练观测为 <code>&lt;object_id&gt;_n05</code> 和 <code>&lt;object_id&gt;_n10</code>，对应一个独立材料和两个固定幅度的噪声视图。生成作者、背景、观测尺寸、接收半径、角度采样与合法训练文件均在登记中。<a href="inputs.html">输入与每个字段</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>算子</th>
+<th>实际入口</th>
+<th>输入与物理边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始 TM Green</td>
+<td><code>physical.py::GreenFFT</code></td>
+<td>双精度盘元、零填充、Toeplitz 卷积，物理计算采用实波数</td>
+</tr>
+<tr>
+<td>精确背景</td>
+<td><code>physical.py::BackgroundSolver</code></td>
+<td>九点稀疏因子、原卷积逐 RHS 资格，可复用发射和互易接收</td>
+</tr>
+<tr>
+<td>基线 Soft、VL、FBE</td>
+<td><code>run_inversion.py::global_fit</code></td>
+<td>统一零材料与实盒，原频端口资格，全域电流表示见合同</td>
+</tr>
+<tr>
+<td>B1 区域分解</td>
+<td><code>run_inversion.py::block_fit</code></td>
+<td>约 2λ 交叠窗、整扫固定精确收发背景、有损窗内自由空间代理</td>
+</tr>
+<tr>
+<td>B2 虚拟实验</td>
+<td><code>focus.py::tile_sources</code> 与 B1 共用局部读出</td>
+<td>已测端口的四列正交源组合，原频原始端口选点，不依赖真值</td>
+</tr>
+<tr>
+<td>原始物理选点和离线盲评</td>
+<td><code>score.py</code></td>
+<td>逐源资格、候选墙钟与未见角度复场，材料标签在封存后读取</td>
+</tr>
+</tbody>
+</table></div>
+<p>历史 0/448 与本轮密阵的角度、样本与时钟不同。0/448 代表当轮多个视图和方法的记录，独立材料为八件。大方域长度用自由空间 λ，材料半峰跨度在本轮逐对象表另列。相位障碍用真材料轴的离线负例和正例量化，粗模型差与背景回传误差各有独立重放。B1/B2 的无损原始收发与窗内有耗近似应分别引用。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/hc_cie_tap_campaign_20261130/">历史压力试验</a> · <a href="results/object_extents.csv">逐对象尺寸</a> · <a href="numerics.html">独立窗口复核</a></p></main>
+<footer><a href="REGISTRY_ZH.md">Markdown 原文</a> · 单频大电尺寸 Track B · 2026-11-30</footer>
+</body></html>
