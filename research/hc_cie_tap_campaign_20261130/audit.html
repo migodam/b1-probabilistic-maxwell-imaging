@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三道纯物理门槛通过后，实验支持哪些物理结论 · AVL-CIE 物理验收</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告页面"><a href="index.html">总报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">观测来源</a> <a href="design.html">设计反证</a> <a href="repair.html">物理修复</a> <a href="scale.html">大网格方程</a> <a href="audit.html" aria-current="page">阶段一独立复核</a> <a href="net_review.html">网络复核</a> <a href="net_protocol.html">残差网络合同</a> <a href="numerics.html">算子与数值</a> <a href="mathematics.html">公式</a> <a href="decision.html">投稿裁决</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>三道纯物理门槛通过后，实验支持哪些物理结论</h1>
+<p>84 条封存观测全部回放，涉及 72 件 R13/R14 材料、一件 Austria 几何和三件 Fresnel 实物。修复版达到原定三项门槛，可以投入阶段 2。按观测追踪实际求解路径，72 条用直接 Douglas–Rachford（DR），6 条用无损 Hard-CIE，6 条用带响应上限的虚拟吸收。<strong>可写入摘要的结果是，一个使用公开测量、阵列、原 Green、材料盒与既定初值的确定性求解器，在这批已曝光的基准上同时达到材料恢复和未见源预测门槛。</strong> 原版 504 条先行结果已经曝光，后续物理设计参考过其失效条件。正式 84 条复跑证明路线可执行、数字可复算。三种分支与三个数据组在本次完全重合。分流相对“每组固定用其原生求解器”的额外泛化价值，尚待跨新对象检验。<a href="results/repair06_stage1.csv">逐观测封存评分</a> · <a href="results/repair06_stage1_gate.json">三项门槛与原阈值</a> · <a href="results/stage1_gate.json">首轮失败回执</a></p>
+<h2>1　分支贡献可以核到哪里</h2>
+<h3>72 件低电尺寸材料</h3>
+<p>统一路线在这 72 件上全部执行 300 步原生 DR，使用公开初始材料、接收奇异谱尾估计的噪声球及原无损目标选点，实际精度为 complex128。以全图相对 L2≤0.5 且 IoU≥0.7 定义高质量，L2&gt;1.5 定义失控。R13 得 18/48 高质量，R14 得 8/24，合计 <strong>26/72 高质量、0/72 失控</strong>，对照门槛为至少 17 件、至多 3 件。72 件全图 L2 中位 0.39616，最大 1.25493，内部 L2 中位 0.35072，IoU 中位 0.63203。<a href="results/repair06_stage1.csv">逐例指标与精度</a> · <a href="repair_dr.py">DR 入口与物理合同</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>72 件上的求解器</th>
+<th style="text-align: right;">高质量</th>
+<th style="text-align: right;">失控</th>
+<th>可比条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2</td>
+<td>本轮长 CIE</td>
+</tr>
+<tr>
+<td>固定弱吸收 / 强吸收</td>
+<td style="text-align: right;">17 / 8</td>
+<td style="text-align: right;">7 / 23</td>
+<td>本轮相同 CIE 日程</td>
+</tr>
+<tr>
+<td>初版自适应虚拟吸收</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">22</td>
+<td>本轮相同 CIE 日程</td>
+</tr>
+<tr>
+<td>连续 D2</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">22</td>
+<td>历史档案</td>
+</tr>
+<tr>
+<td>直接 DR</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td>本轮 300 步</td>
+</tr>
+<tr>
+<td>150 步 CIE 后再做 300 步 DR</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td>本轮增加 150 次更新</td>
+</tr>
+<tr>
+<td>成熟 DR / G19</td>
+<td style="text-align: right;">46 / 47</td>
+<td style="text-align: right;">0 / 0</td>
+<td>历史 120 秒原生预算、原物理校正与选点</td>
+</tr>
+</tbody>
+</table></div>
+<p>直接 DR 相对初版保住 8 件高质量，新增 18 件，丢失 2 件。预热方案多得 2 件，其选法试验的墙钟中位为 6.427 秒，直接 DR 为 5.348 秒，Soft 为 2.442 秒。两条 DR 均过门、失控数相同，依据事前的成本规则采用直接 DR。正式复跑该分支墙钟中位 5.374 秒。历史 R13 在自己的 300 步前缀已经做到 17/48 高质量且零失控，本次是 18/48。成熟 DR 在 72 件上还多出 20 件高质量。历史时钟、原始初值、末段校正与审计位置有差异，比较只说明已知方法的可达性。低电尺寸的恢复应归入 DR 及其公开噪声、初值、预算与审计实现。<a href="results/repair05_selection.json">两条 DR 路径及选择</a> · <a href="repair.html">历史原方法和原步数前缀复算</a></p>
+<p>与同轮 Soft 比，72 件全图 L2 改善 44 件、退步 28 件，逐材料平均改善 0.1207、材料重采样 95% 区间 [0.0207, 0.237]，精确符号检验 p=0.07637。R13 改善 32/48，平均改善 0.1874。R14 改善 12/24，平均改善 −0.01265，区间 [−0.128, 0.102]。总通过率和 R14 的连续误差给出不同的信息，应并排报告。<a href="results/paired_repair06.md">配对统计与误差方向</a></p>
+<h3>Austria 一件几何的六次配对观测</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>观测</th>
+<th style="text-align: right;">起始光学厚度 αL</th>
+<th style="text-align: right;">修复版 L2</th>
+<th style="text-align: right;">冻结参照线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400 MHz，半孔径</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.306882</td>
+<td style="text-align: right;">0.330000</td>
+</tr>
+<tr>
+<td>400 MHz，εr=4</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.261360</td>
+<td style="text-align: right;">0.300000</td>
+</tr>
+<tr>
+<td>400 MHz，8 发</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.700267</td>
+<td style="text-align: right;">0.795063</td>
+</tr>
+<tr>
+<td>400 MHz，εr=5.5</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.708139</td>
+<td style="text-align: right;">0.722991</td>
+</tr>
+<tr>
+<td>400 MHz，εr=7</td>
+<td style="text-align: right;">0.39064</td>
+<td style="text-align: right;">0.648568</td>
+<td style="text-align: right;">0.687038</td>
+</tr>
+<tr>
+<td>600 MHz</td>
+<td style="text-align: right;">0.02005</td>
+<td style="text-align: right;">0.425654</td>
+<td style="text-align: right;">0.428161</td>
+</tr>
+</tbody>
+</table></div>
+<p>相比初版，这六条中只有 εr=7 的材料误差发生变化，从 0.836506 降到 0.648568。同几何同频下，根据公开可见电流读出的响应限制了虚拟吸收剂量，保住另外五条原结果。600 MHz 的通过余量仅 0.002507。物理解释限于该次成对干预。在独立生成的八个几何、每个三个配对峰值上，响应上限一次也未触发，只有三个几何随峰值单调增加。其读数可用作局部剂量代理，通用对比度识别或广谱收敛保证仍缺乏证据。<a href="results/repair06_stage1_gate.json">六条件与原始门槛</a> · <a href="repair.html">公开响应的推导和独立反例</a></p>
+<p>统一复跑 CSV 记录了实际 αL 和几何触发值，84 行的 <code>optical_response</code> 字段均为空。逐步追溯剂量机制时需并读先前的响应试验。单靠最终总表只能核对实际起始剂量和结果。<a href="results/repair06_stage1.csv">最终逐条记录</a> · <a href="handoff.html">响应限制修复记录</a></p>
+<h3>Fresnel 三件实物的六次观测</h3>
+<p>六次均触发公开的遮挡几何规则，实际 αL=0，沿用 Hard-CIE 的测得电流锁定。保持 900 次总预算，将三段的 300/300/300 移为 150/300/450。同机原 Hard 首先将有向未见源中位降到 0.285441，Twin 6Tx 为 0.311079。重新分配步数后，两者为 <strong>0.277630、0.299346</strong>，相应原门槛是 0.29、0.310011458。去除互易重复项后，中位为 0.277791，Twin 6Tx 为 0.299012。历史 Hard 的两项分别为 0.284778、0.310011。三件实物逐件先平均配对设置，相对历史 Hard 有 2 胜 1 负，平均改善 0.002428，95% 区间 [−0.00634, 0.00715]。这支持实测通过和本组日程收益。优化的 Hard 日程与针对公开几何选择 Hard 的贡献应逐项署名。<a href="results/repair02_measured.csv">同机 Hard 评分</a> · <a href="handoff.html">预算与几何规则</a> · <a href="results/paired_repair06.md">实物配对统计</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>实物与观测</th>
+<th style="text-align: right;">有向未见源误差</th>
+<th style="text-align: right;">去互易重复误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twin 8 GHz，13 发</td>
+<td style="text-align: right;">0.255914</td>
+<td style="text-align: right;">0.256571</td>
+</tr>
+<tr>
+<td>Twin 8 GHz，6 发</td>
+<td style="text-align: right;">0.299346</td>
+<td style="text-align: right;">0.299012</td>
+</tr>
+<tr>
+<td>Int 6 GHz，6 发</td>
+<td style="text-align: right;">0.132537</td>
+<td style="text-align: right;">0.132168</td>
+</tr>
+<tr>
+<td>Int 8 GHz，6 发</td>
+<td style="text-align: right;">0.992144</td>
+<td style="text-align: right;">0.995389</td>
+</tr>
+<tr>
+<td>Ext 6 GHz，6 发</td>
+<td style="text-align: right;">0.222518</td>
+<td style="text-align: right;">0.222096</td>
+</tr>
+<tr>
+<td>Ext 8 GHz，6 发</td>
+<td style="text-align: right;">0.431326</td>
+<td style="text-align: right;">0.430227</td>
+</tr>
+</tbody>
+</table></div>
+<p>Int 8 GHz 的训练残差已达 0.72989，未见源误差仍接近 1。六次实测的证据支持这几条已登记的未见照明，实物材料定量精度还需要材料参照。全 84 条累计墙钟 441.94 秒、CPU 410.25 秒，732 个原物理检查点合格、零失格，合计 803,212 个二维 FFT 与 664 次 LU。这些是修复路线的实际费用。相同工作量下的 GPU 加速比需要另外的同机时钟对照。<a href="results/repair06_stage1.csv">逐例误差、计费和数值资格</a></p>
+<h2>2　严格改善原 Maxwell 目标也能让未见源误差增至 200%</h2>
+<p>取二维离散电流模型，实数材料盒包含 1 到 3.03。两个同形网格对中心反射对称。原 Green 矩阵为 \(G=\begin{pmatrix}d&amp;h\\h&amp;d\end{pmatrix}\)。令 \(d=i/4\)，\(h=i/8\)，则 \(G=G^T\)，其 Hermitian 虚部特征值为 \(1/8,3/8\)，传播互易且具有被动性。两格间有非零耦合，材料没有吸收。对 \(X=\operatorname{diag}(a,b)\) 和给定入射，原无损状态的精确电流响应为</p>
+<p>\[
+T=(I-XG)^{-1}X=
+\frac1D\begin{pmatrix}a(1-db)&amp;hab\\hab&amp;b(1-da)\end{pmatrix},\qquad
+D=(1-da)(1-db)-h^2ab.
+\]</p>
+<p>接收行为 \(s^T=(1,1)/\sqrt2\)，公开入射为 \(b_+=(1,1)^T/\sqrt2\)，一条未见入射为 \(b_-=(1,-1)^T/\sqrt2\)。两者用同一接收行。直接计算得</p>
+<p>\[
+y_+=s^TTb_+=\frac{a+b+2ab(h-d)}{2D},\qquad
+y_-=s^TTb_-=\frac{a-b}{2D}.
+\]</p>
+<p>将材料左右交换，公开复数端口完全相同，未见复数端口恰好反号。这个恒等式对任何保持上述镜面对称且 \(D\ne0\) 的耦合 Green 都成立，数值只用来给出可复算的实例。取真实材料 \((1,3)\)、已付短物理解 \((1.01,3.03)\) 和待选网络材料 \((3,1)\)。以下均为相对真复数场的模误差。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>候选</th>
+<th style="text-align: right;">公开源</th>
+<th style="text-align: right;">未见源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短物理解</td>
+<td style="text-align: right;">0.760361%</td>
+<td style="text-align: right;">0.862365%</td>
+</tr>
+<tr>
+<td>待选网络材料</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200%</td>
+</tr>
+</tbody>
+</table></div>
+<p>真场为 \(y_+=1.204325+0.965033i\)、\(y_-=-0.494313-0.575200i\)。反射保留差分平滑与 TV，缩放 1.01 倍会增加真实材料的非零差分，故待选材料的正则项也更小。即使守门要求逐源解合格、训练数据项严格下降且完整 \(\Phi\) 严格下降，仍会选中 200% 的未见误差。将缩放量趋近于 1，短物理解的两项误差均可趋近于零，待选材料的未见误差始终为 2。非线性、互易性、真实无损审计和非零多次散射在本例中同时成立。它是可辨识性的反例，不能据此预言哪件 Fresnel 实物会退化。</p>
+<p>对真实逐源掩码，也可看清公开端口究竟约束哪一项。记 \(\Delta T=T_{\rm cand}-T_{\rm base}\)，对接收行 \(r\) 仅取确实测过的公共源列 \(B_{\Omega_r}\)。写 \(c_r=B_{\Omega_r}^{\dagger}b_h\)、\(e_r=b_h-B_{\Omega_r}c_r\)，有</p>
+<p>\[
+|s_r^T\Delta T b_h|
+\le \|s_r^T\Delta T B_{\Omega_r}\|_2\,\|c_r\|_2+
+    \|s_r^T\Delta T\|_2\,\|e_r\|_2.
+\]</p>
+<p>第一项使用两个候选在实际公共源上的预测差，即使 \(e_r=0\)，插值系数 \(\|c_r\|\) 也影响误差。第二项含未被这些公开照明覆盖的方向，守门目标对它没有直接测量。反例中 \(e_r=b_-\)，两格换位的差恰好落在该方向。这里约束的是两候选预测之间的变化，宣称对真值的改善还需要未见实测。互易性能够利用已有的反向测量，因此实测应同时列原有向掩码与消去互易重叠的结果。</p>
+<h2>3　阶段 2 判读表，在读取测试输出前确定</h2>
+<p>冻结合同用 1,536 个独立训练材料与 192 个独立验证材料选权重。以 \(B\) 指同一观测已付的短物理图，\(U\) 指末次物理抛光前的网络图，\(C\) 指末次原物理校正的候选，\(G\) 指在线规则实际选择的交付图，\(L\) 指同观测长预算纯物理。短骨架至多 60 次更新，级联在两网络之间与末端各做 12 步无损 Soft-CIE。\(G\) 的公开比较对象是 \(B\)，长物理 \(L\) 应单列。按合同保存全部候选、审计失败、回退和各自付出的费用。<a href="net_protocol.html">阶段 2 冻结训练、预算及选点合同</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>先看的配对</th>
+<th>可回答的问题</th>
+<th>应保留的限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(U\) 对 \(B\)，\(C\) 对 \(U\)</td>
+<td>进入末次抛光前的增量，末次物理抛光的增量</td>
+<td>\(U\) 已包含第一级网络和中间 12 步物理，代表该段组合</td>
+</tr>
+<tr>
+<td>\(G\) 对 \(C\)、\(G\) 对 \(B\)</td>
+<td>回退防住了多少损害、舍弃了多少有用候选，最终是否改善短骨架</td>
+<td>给各指标的获选、拒绝及不可审计数，保留全部观测分母</td>
+</tr>
+<tr>
+<td>\(G\) 对 \(L\)，并列实际耗时</td>
+<td>短物理加网络交付相对长纯物理的精度与成本</td>
+<td>若只胜短物理，收益只适用于短预算</td>
+</tr>
+<tr>
+<td>BP 加双 U-Net、Soft 加双 U-Net、完整级联</td>
+<td>相同训练集与网络容量下，完整方案是否有额外价值</td>
+<td>完整方案同时改变初始骨架、中段物理、梯度／场特征和分段训练。单独宣称交替、虚拟吸收或某个网络层的因果增益，尚缺单因素对照</td>
+</tr>
+</tbody>
+</table></div>
+<p>令 \(E\) 为越小越好的离线指标，如全图 L2 或同一未见源掩码的复数残差。对于 \(G\) 从短物理和一个已校正候选中选择的记录，有逐例恒等式 \(E(B)-E(G)=\mathbf1_{\{C\,\mathrm{获选}\}}[E(B)-E(C)]\)。若具体实现给同一阶段多个合法提案，则在各提案获选指示量上求和。表中报告全部 \(N\) 的平均差，并分别列获选中 \(E\) 升高的数量和幅度、拒绝中 \(E\) 降低的数量和幅度，以及实际通过数值资格的分母。被拒绝候选的离线评分只解释守门的代价。全体 \(B,U,C,G,L\) 的实际输出应一起呈现，训练目标只参与既定在线选点。</p>
+<ol>
+<li><strong>合成材料。</strong> 逐材料保留全图、内部、背景 L2、IoU、高质量与失控，并给 \(G\) 对 \(B,L\) 各自改善和恶化的配对数。按材料先平均其孔径、频率、噪声和网格条件。R13、R14、SRAP 分开列，按实际曝光史标注。只在背景误差下降的结果支持背景抑制。均值和中位数可同时揭示一小批大损失造成的尾部退化。</li>
+<li><strong>实测端口。</strong> 六次 Fresnel 2005 逐条列相同掩码、相同归一化的原复数训练残差、未见源及有独立测量的未见接收误差，同时列去互易重叠版和最差设置。共同端口按共同掩码计数。三个物体各自平均其配对观测，再列物体胜负。即使 3/3 同向，双侧精确符号检验最小 p 也为 0.25。若网络原图恶化、守门全回退而保持门槛，只能报告回退成功和其实际费用。</li>
+<li><strong>外推和费用。</strong> 96²→32²、6λ/8λ、64²/128²、120° 弧阵和线阵按既有设计分别报。按各分支报告数值合格件数，保留同物体同观测交集与全队列覆盖率。物理预算、两次抛光、审计、回退前已付费用、推理和离线训练分开计费。图像特征可接收不同阵列是接口性质。跨阵列恢复和端口外推依各配对结果。</li>
+<li><strong>确定结论的层级。</strong> 若 \(C\) 和 \(G\) 均较同预算纯物理改善材料内部与实测未见端口，再依据相对长物理及两个网络对照的表现决定可主张的范围。若合成内部改善而实测未见端口退化，结论限于合成材料恢复。若只有经筛选 \(G\) 改善，明确给出选择器贡献。若短、长物理或两网络对照领先，按相应预算和观测原样列出。既有阶段 1 物理条件的历史暴露与阶段 2 权重的独立训练需分别说明。以上均为读表规则，冻结权重与门槛照原合同执行。<a href="ORIGINAL_REQUEST.txt">原始评估范围</a> · <a href="net_protocol.html">阶段 2 合同</a></li>
+</ol></main><footer><a href="ASTRA_GATE1_REVIEW_ZH.md">Markdown 原文</a> · 2026-11-30</footer>
+</body></html>

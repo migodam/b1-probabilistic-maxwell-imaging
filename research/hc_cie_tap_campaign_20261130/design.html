@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra 的阶段一设计审查 · AVL-CIE 物理验收</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告页面"><a href="index.html">总报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">观测来源</a> <a href="design.html" aria-current="page">设计反证</a> <a href="repair.html">物理修复</a> <a href="scale.html">大网格方程</a> <a href="audit.html">阶段一独立复核</a> <a href="net_review.html">网络复核</a> <a href="net_protocol.html">残差网络合同</a> <a href="numerics.html">算子与数值</a> <a href="mathematics.html">公式</a> <a href="decision.html">投稿裁决</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>Astra 的阶段一设计审查</h1>
+<p>本轮要检验的是，一个只使用公开测量和当前求解状态的阻尼日程，能否保留 Austria 的两个正确恢复，压低 72 个独立材料的严重误差，并在真实 Fresnel 未见源上达到目标。先前结果均已曝光；新的确定性规则可以接受复核，其素材历史仍须保留。</p>
+<h2>三道门如何计数</h2>
+<p><strong>Austria。</strong> 取历史 all_results.csv 的 suite=austria_6，六条原带噪测量，不混入 noise_sweep、旧半环或 32² 无噪。全环 εr=4 的材料相对 L2 严格小于 .30，εr=3.5 的 180° 半环严格小于 .33。600 MHz 全环对照 Soft 精确为 .4281605001197297，按同输入、同算子、同选择器的全精度值判定不退化。判别用未舍入数，另行陈列数值复现误差。其余三行仍给全图、内部、背景及 IoU；若将六者全数不劣于 Soft 作为额外标准，须明确其来源。εr=4 八源与 εr=4 满源是不同观测，同一模板和同一介质多次测量须配对。</p>
+<p><strong>R13+R14。</strong> 分母为各自原观测下的 48+24 个材料，每个一次零初值；R13/R14 的零按盒下界投影。失控事件为全图相对 L2 <strong>严格大于</strong> 1.5，高质量要求 L2≤.5 且 IoU≥.7。在这两组上，历史评分掩膜采用 χ&gt;1。该标签与 R13/R14 另一轮使用的幅度 NRMSE≤.15 且 IoU≥.70 不同。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>历史臂</th>
+<th style="text-align: right;">R13 高质量／失控</th>
+<th style="text-align: right;">R14 高质量／失控</th>
+<th style="text-align: right;">合计高质量／失控</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft</td>
+<td style="text-align: right;">8／2</td>
+<td style="text-align: right;">6／0</td>
+<td style="text-align: right;">14／2</td>
+</tr>
+<tr>
+<td>VL .3</td>
+<td style="text-align: right;">11／4</td>
+<td style="text-align: right;">6／3</td>
+<td style="text-align: right;">17／7</td>
+</tr>
+<tr>
+<td>VL 1</td>
+<td style="text-align: right;">6／15</td>
+<td style="text-align: right;">2／8</td>
+<td style="text-align: right;">8／23</td>
+</tr>
+<tr>
+<td>连续 D2</td>
+<td style="text-align: right;">14／16</td>
+<td style="text-align: right;">10／6</td>
+<td style="text-align: right;">24／22</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td style="text-align: right;">9／10</td>
+<td style="text-align: right;">6／5</td>
+<td style="text-align: right;">15／15</td>
+</tr>
+</tbody>
+</table></div>
+<p>“23 例”唯一对应 VL 1。它对 Soft 新增 2 个高质量、丢失 8 个，未显示高质量频率优势。将“保住优势”解释为<strong>保住已有阶梯 VL 的最好数量</strong>时，建议冻结高质量≥17/72 且失控≤3/72，并并列展示连续 D2 的 24/72 参照；若主张保住所有虚损耗方案中最好的高质量计数，需按≥24裁决。每臂列出相对 Soft 和原 VL 的新增与丢失、两个 cohort 各自数量、连续材料指标及物理成本，避免同计数掩盖成功对象更换。统计阈值必须在新一轮解封前注明。</p>
+<p><strong>Fresnel。</strong> 三个实物，六个频率／收发条件。每个条件先单独按真实未见源和每源有效接收掩码计算复场相对 L2，再对六个数排序取第 3、4 个的平均。Soft 六条件中位 .2990734065539551；两个中间值恰为 Twin13 的 .26735241188994785 和 Twin6 的 .33079440121796233。Hard 的两个中间值分别 .2595449626513697 和 .31001145799484636，中位 .284778210323108。Hard 已单独通过中位≤.29，是必需的强对照。对“修好 Twin6”，可冻结接近或优于 Soft（≤.33079440121796233）的恢复线，另报与 Hard 的差值，特别不要用表中四舍五入的 .310 当作 Hard 精确值。若用户要求优于 Hard，应另用其精确值。允许仅用训练数据选择；Twin13 与 Twin6 同实物同频率，不能计作两件独立材料或用于分隔训练和确认。</p>
+<p>已核对拥有数据的代码。训练集公共矩阵每源压缩到 241 个接收，按 rx_ids 展成原坐标再加掩码。留出集保存完整 360 接收轴，用 NaN 表示缺失。Twin13、Twin6 分别有 1,205、2,892 个有效复数，Int/Ext 各有 482 个；历史 heldout 接收计数成立。候选最终评分必须对真实 G、真实标定 B/S 重解；每个条件留出的同一数据不能反复参与选阈值后再当作新盲验证。</p>
+<h2>两个可直接复算的反例</h2>
+<p><strong>训练目标与饱和值率不足以保证材料恢复。</strong> 取两像素 Born 系统 G=0、入射 (1,1)、差分接收 (1,−1)，真材料 (1,2)，另一材料 (4,5)。两者真实端口预测都是 −1，材料的一阶差分完全相同，在 [0,20] 盒上的饱和值率均为零。故数据损失、通常的差分 smooth/TV 与上界占比全部相同，第二个材料相对误差为 3√2/√5≈1.897。实际归档也给反例：εr=7 的 VL 1 训练残差 .50237 低于 Soft 的 .50839，材料 L2 却为 .83601，高于 .68704。二者在上界 95% 以上的格数都为零。另一条真实记录 r13_fresh_0027 更直接：Soft→VL 1 的原 Φ 从 .25152854 降为 .16773380，精确触及上界的格数从 9 降为 7，达到上界 95% 的格数持平为 9。然而全图 L2 从 1.29107 升至 1.67706，新增一次严重错误。这些格数从两个所选材料的原 npz 复算。guard 的作用可以是可复现的经验性保护，其事件数、接受和拒绝后结果都必须实测。</p>
+<p><strong>旧端点的选择达不到 Fresnel 门。</strong> 在 Soft、VL .3、VL 1、连续 D2 已存端点中，事后连每条实测条件都取其最低<strong>留出</strong>误差，只能达到中位 .2990734065539551。该 oracle 只用来给出已有候选的上限，不能部署。若加入 Hard，甚至按原训练 Φ 最小值选点的四臂组合（Soft、Hard、VL .3、VL 1）就达到 .284778，两个 Twin 均取 Hard。任何真实增量须区分新迭代提供的收益和回退到既有 Hard 的收益，并对真正执行的分支、审计和耗时记账。</p>
+<p>另外，历史 Soft、VL .3、VL 1 的付费三候选按真实训练 Φ 最小选点，可以在原 Austria 六个设置上做到全部不劣于 Soft，半环 .326072、εr=4 满环 .263968、600 MHz 选 Soft .428161。该组合在 72 件上有 18 个高质量、6 次失控，仍未满足≤3。只比较 Soft/VL 1 得 16 个高质量、5 次失控。它们是可用旧收据重算的候选组合；其代价为所有已运行分支的费用，不能将并行选择算成单路径算法。</p>
+<h2>衰减律的物理限制与决胜对照</h2>
+<p>取 η=αL。固定 η 使穿过一个 ROI 的传播振幅约衰减为 exp(−η)。每波长衰减量 αλ=2πη/(k₀L)。保持每波长衰减为常数会得到 η 与 k₀L 正比。正指数逆幂律所表达的是人为降低高电尺寸试验的辅助阻尼，其收益必须由逆问题验证。真实总场还包含多次传播、对比度与非正规放大，波长数不能单独预测材料吸引域。</p>
+<p>原输入给出 Austria 400／600 MHz 的 k₀L 分别为 16.75516／25.13274，Fresnel 6／8 GHz 为 25.15014／33.53352，R13/R14 各件约 6.03。正 γ 的单调非增 η(k₀L) 若在满环 εr=4 的 400 MHz 取得饱和值 1，全部 R13/R14 也取 1。若它们沿用原 VL 三段，则所有 72 件仍走原 VL 1，23 次失控不会凭频率缩放消失。反过来，将 R13 的 η 压在 .3 以下也把 Austria400 压到 .3 以下，恰在已测试的 .3 上，εr=4 的材料 L2 为 .780542。未测试中间强度及新 guard 效果均属待验证。光滑正幂律在有限 600 MHz 仍严格大于零，无法保证与 Soft 拟合同一轨迹。</p>
+<p>同频同几何下，Austria εr=4 与 εr=7 允许的 k₀L 与端口几何完全相同，历史 VL 1 的效果截然相反。一个功率／孔径折扣无法从几何区分不同未知对比度。在线不能拿 case ID、真介电常数、材料家族名称或仿真细网格标签选择强度。保留既有 baseline 自带的冻结日程时应明确其身份，另行说明所提新增步骤使用哪些公开量。</p>
+<p>建议最少在同一开发观测上保留以下配对：</p>
+<ol>
+<li>Soft 与未加 guard 的原阶梯 VL，复用同箱、同先验、同秩、同 PR、同 Fourier 掩码、同 3×300、同每 50 步原物理审计。</li>
+<li>仅换 η 律；仅加 guard 保持恒定 η；新 η 律加 guard。要将收益归给 α 而非备用分支，还须报告 guard 接受率和 Soft／Hard 回退的对象及在线依据。若以阈值决定重做原轨迹，则应计入此前已花的更新、原物理审计与真实墙钟。</li>
+<li>在原始材料 Φ 与饱和 fraction 上定义 guard，把候选与相同进度下已付的真实物理审计比较。首次更新可从共同 Warm state 分支；重新开始的对象须有同样重启次数的 Soft 对照。按同计算量和共同付费前缀复核，列出到达的实际物理阶段。共享进程内 BLAS/CPU 实测不等于跨硬件时间。</li>
+<li>用一个强散射受益对象与一个高频失败对象核对预期失败，另在静态几何完全相同但介质不同的一对上测试区分能力。尽量把参数开发限于明确的开发来源。72 件、六 Austria 与三 Fresnel 实物均已在历史报告公开；本轮可以锁定后进行前瞻式重放，主体限定为曝光资料上的配对筛选。另行开发/测试划分必须以材料或实物分组，不把同物体频率、种子或阵列拆开。不需要新的神经网络训练或多数参数扫描即可否证所提通用主张。</li>
+</ol>
+<h2>历史复用时的口径</h2>
+<p>历史 96 合成材料由 48+24+24 构成。120 是 72+2×24 个观测，数组拓扑的额外 24 个为同一批已有材料的派生观测。R13 噪声覆盖的生成代码以 Python 的进程相关 hash(case_id) 生成种子，跨 worker／跨运行的相同噪声未由代码保证。若使用该压力测试进行数值比较，应冻结实际观测字节、稳定种子并在七臂验证 hash；原始 72 件的归档输入没有这项覆盖。历史所有合成的接收截断均用固定 .1σ₁，Fresnel 训练 rank 最大为 5。BP 是一步法，NIE 原循环有早停，不能把历史七臂都标为实际 900 次更新。600 MHz、ε4、半环与 Fresnel 判定冻结在本轮 owning CSV 合同，勿用旧轮 500／1,500／3,000 步的不同曲线覆盖。</p>
+<p>依据为 .artifacts/hc_cie_vl_benchmark_20261129/ 下的 MASTER_TABLES_ZH.md、all_results.csv、core.py、run_campaign.py，以及 research/top_venue_killtest_20261120/.runs/{public,heldout} 的原始端口形状、掩码与波数。本次审查只复算历史行与读取原输入，未运行新反演。</p></main><footer><a href="ASTRA_DESIGN_ZH.md">Markdown 原文</a> · 2026-11-30</footer>
+</body></html>

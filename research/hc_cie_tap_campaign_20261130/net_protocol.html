@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>残差网络投入合同 · AVL-CIE 物理验收</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告页面"><a href="index.html">总报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">观测来源</a> <a href="design.html">设计反证</a> <a href="repair.html">物理修复</a> <a href="scale.html">大网格方程</a> <a href="audit.html">阶段一独立复核</a> <a href="net_review.html">网络复核</a> <a href="net_protocol.html" aria-current="page">残差网络合同</a> <a href="numerics.html">算子与数值</a> <a href="mathematics.html">公式</a> <a href="decision.html">投稿裁决</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>残差网络投入合同</h1>
+<p>阶段 1 决定投入资格。输入生成和权重训练读取实际通过的 84 件物理复跑回执。低电尺寸 DR、中间电尺寸虚拟吸收与低覆盖实测 Hard 分支都沿用同一公开路由。目标恢复与端口预测分别评分。</p>
+<h2>独立材料和观测</h2>
+<p>用冻结生成器创建 1,536 个训练材料和 192 个模型选择材料。每件各生成一个 \(96^2\to32^2\) 观测，随机采样 \(L/\lambda\in[1,5.5]\)、6 到 12 个照明、四类接收几何和 2% 到 25% 的复噪声。几何来源、种子以及细粗网格支撑的 BLAKE2b 记录在 LEAKAGE_AUDIT.json。已有 R8 训练数据只作为协议对照。</p>
+<p>细网格用支撑内原 Maxwell 矩阵得到数值预解，使用原复双精度 FFT 逐源复核并迭代改正。细网格相对残差需达到 \(10^{-8}\)。被拒的复场保留求解回执。支撑约化只消去材料严格为零的格点。</p>
+<h2>模型、预算和选点</h2>
+<p>三个网络臂各包含两个同大小残差 U-Net。BP 和 Soft-CIE 对照在各自物理图之后串联两个子网络，无中段物理校正。级联臂两个子网之间以及末端各有 12 步无损 Soft-CIE。短 AVL 预算每个观测至多 60 次外层更新。低电尺寸用 60 次 DR，若阶段 1 选中带物理预热的 DR 则以 20 次 CIE 和 40 次 DR 平分其计算账。其余两条分支使用三段合计 60 步 CIE。</p>
+<p>物理特征包括 \(\chi/20\)、归一化无损伴随数据梯度和内部总场相对入射的幅值。BP 对照使用同样三个图像通道数及同样材料损失，其特征来自背投影。损失含全域 L1/L2、独立分母的内部 L1/L2、两尺度与差分边缘误差。每个分阶段网络各训练 30 遍，对照联合训练 60 遍。权重按独立 validation 损失选，固定种子 20261130。未见测试的材料、测量和评分从训练进程入口排除。</p>
+<p>在线候选只用有原 Maxwell 数值资格的公开目标，与已付费的短物理初值比较。保留未经末次物理校正的网络图、校正候选、被选图及短物理图。长预算纯物理另有同条件重放；长物理费用计入它自己的结果。实测保留未见端口预测与原掩码。</p>
+<p>独立审稿在权重冻结和读取网络测试结果之前给出分层对照。network_diagnostics.py 按物体汇总网络原输出相对短物理、校正相对原输出、交付相对校正及交付相对长物理的差。另报被拒绝中可改善目标的数目和被采用中未见读数恶化的数目。源留出和接收留出各自评分，保持有向和互易去重口径。<a href="audit.html">事前判读和解析例</a></p>
+<p>两种常规 U-Net 对照各自的直接网络预测进入主表。同一预测经物理守门的配对分数单列在原始表。AVL-CIE-Net 交付固定遵循原物理目标守门，报告同步列原始输出、两次无损校正过程和实际交付。</p></main><footer><a href="STAGE2_FROZEN_ZH.md">Markdown 原文</a> · 2026-11-30</footer>
+</body></html>

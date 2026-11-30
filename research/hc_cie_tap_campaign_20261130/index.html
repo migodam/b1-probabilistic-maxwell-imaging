@@ -1,0 +1,3524 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电尺寸自适应虚拟吸收 CIE 验收 · AVL-CIE 物理验收</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告页面"><a href="index.html" aria-current="page">总报告</a> <a href="protocol.html">冻结合同</a> <a href="inputs.html">观测来源</a> <a href="design.html">设计反证</a> <a href="repair.html">物理修复</a> <a href="scale.html">大网格方程</a> <a href="audit.html">阶段一独立复核</a> <a href="net_review.html">网络复核</a> <a href="net_protocol.html">残差网络合同</a> <a href="numerics.html">算子与数值</a> <a href="mathematics.html">公式</a> <a href="decision.html">投稿裁决</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>电尺寸自适应虚拟吸收 CIE 验收</h1>
+<p><strong>No-Go。</strong> 修订后的纯物理求解器通过了本轮的三个联合门槛，GPU 也在指定长预算下实测超过 10 倍。冻结的 AVL-CIE-Net 仍未同时达到实测端口泛化和 6λ–8λ 强散射重建要求。当前证据支持分流求解的适用范围、受控虚拟吸收的 Austria 个案和 CUDA 实现的计时结果。</p>
+<p>正式零微调主表覆盖 332 个观测 ID、260 份不同的观测文件及八方法，共 2656 个方法评分。另外封存 448 个大电尺寸评分。同一材料、同一实物和复用观测按原关系计入配对统计。</p>
+<p><strong>阶段 1 过关。</strong> Austria 达标 6/6。R13/R14 高质量 26/72，失控 0/72。Fresnel 六组未见源中位误差 0.278，Twin 6 发误差 0.299。</p>
+<p>初版过 5/6 个 Austria 条件，72 件材料中高质量 10 件、失控 22 件。Fresnel 的中位误差和 Twin 6 发误差分别为 0.3016、0.3351。修订版是已曝光队列的有限合同复跑。<a href="results/stage1_gate.json">初版结果</a> · <a href="repair.html">修复理论</a></p>
+<p>三个网络用 1536 件独立训练材料拟合，从 192 件独立材料选权重。特征准备与训练的已付过程共计 4248.5 秒，其中优化器的各段实测合计 1350.9 秒。训练进程分配的显存峰值 0.065 GB。<a href="weights/WEIGHTS_FROZEN.json">训练与权重账本</a></p>
+<p>从生成训练观测到三组权重封存的自然墙钟为 4947.6 秒，包含特征预处理、并行交接、权重优化及写盘。单个特征进程的最大显存分配量为 0.319 GB。显存分配量分别按进程记录。<a href="results/training_timeline.json">离线墙钟</a></p>
+<h2>物理修复与额外计算</h2>
+<p>设 \(L\) 为成像域边长，\(k_0\) 为真实波数。纯吸收路线的起始剂量为 \(\alpha_0L=\min\{1,(17/(k_0L))^{10},[\max(1,\Vert\widehat G_0\Vert_\infty q_{90})]^{-2}\}\)。\(q_{90}\) 由可见电流的实材料投影得到。默认三阶段仅内部传播使用虚部波数 \((\alpha_0,\alpha_0/4,0)\)，外部入射、接收和最终审计沿用原频率。低电尺寸投影与 Fresnel 遮挡约束各有独立的物理来源。前者的两臂均使用原频并由公开端口估计噪声半径，后者直接用无损 Hard 可见约束。虚拟吸收的独立贡献由 Austria 的同合同剂量干预和其他相同 β 路线给出。<a href="mathematics.html">物理推导</a> · <a href="results/repair05_low.csv">低电尺寸配对</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>R13/R14 原 72 件</th>
+<th>高质量</th>
+<th>失控</th>
+<th>L2 中位</th>
+<th>墙钟中位 s</th>
+<th>2D FFT 总数</th>
+<th>LU 总数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同后端 Soft</td>
+<td>14</td>
+<td>2</td>
+<td>0.563</td>
+<td>2.442</td>
+<td>3954024</td>
+<td>1368</td>
+</tr>
+<tr>
+<td>初版 AVL</td>
+<td>10</td>
+<td>22</td>
+<td>0.991</td>
+<td>2.420</td>
+<td>3954145</td>
+<td>1370</td>
+</tr>
+<tr>
+<td>300 步 DR</td>
+<td>26</td>
+<td>0</td>
+<td>0.396</td>
+<td>5.348</td>
+<td>11592</td>
+<td>504</td>
+</tr>
+<tr>
+<td>150 步 CIE + 300 步 DR</td>
+<td>28</td>
+<td>0</td>
+<td>0.388</td>
+<td>6.427</td>
+<td>705528</td>
+<td>792</td>
+</tr>
+</tbody>
+</table></div>
+<p>直接 DR 保留初版的 8 件高质量，救回 18 件，并使 2 件退出高质量。有 14 件按原目标选回均匀背景初值，IoU 为 0，均未计入高质量。72 件的直接 DR 平均约 5.31 秒，因子分解和稠密投影成本高于同组的 CUDA Soft。原历史长预算 DR 在相同质量定义下为 46 件高质量、0 件失控。<a href="results/repair05_selection.json">修复对照完整记账</a> · <a href="repair.html">历史重评分</a></p>
+<p>修订版相对同后端 Soft 的全图 L2 在 44 件改善、28 件退步，平均改善 .1207。R14 独立子组的平均改善为 −.0126。六个 Fresnel 观测均走无损分支，相对历史 Hard 仅有三件实物的配对证据。<a href="audit.html">物理门槛独立复核</a> · <a href="results/paired_repair06.md">材料级配对</a></p>
+<p>高质量为材料相对 L2≤0.5 且 IoU≥0.7，失控为 L2&gt;1.5。内部误差使用目标像素自己的范数，背景误差沿用全图参考范数。A 为历史归档，G 为本轮 GPU 运行。A/G 时钟按不同来源解释。<a href="protocol.html">物理和运行冻结</a> · <a href="inputs.html">数据合同</a></p>
+<p>全量评测中每条记录的 dispatcher_workers 保存同机队列并发数，这些墙钟包含共享设备的实际等待。CPU/CUDA 加速比取隔离配对时钟。</p>
+<h2>表 I　96 个独立材料的原观测</h2>
+<p>R13 48 件、R14 24 件、SRAP 24 件。SRAP 各有满环和半环，共 120 个观测。每件先平均其可用观测，再统计材料误差、IoU 和时间。高质量与失控同时给出逐观测计数和按材料平均后的计数。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>观测/120</th>
+<th>L2 中位</th>
+<th>L2 均值</th>
+<th>内部</th>
+<th>背景</th>
+<th>IoU</th>
+<th>观测高质量/失控</th>
+<th>墙钟中位 s</th>
+<th>GPU 流中位 s</th>
+<th>材料高质量/失控</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BP</td>
+<td>120/120 G</td>
+<td>0.996</td>
+<td>0.988</td>
+<td>0.996</td>
+<td>0.019</td>
+<td>0.000</td>
+<td>0/0</td>
+<td>0.055</td>
+<td>0.046</td>
+<td>0/0</td>
+</tr>
+<tr>
+<td>NIE</td>
+<td>120/120 G</td>
+<td>0.862</td>
+<td>0.951</td>
+<td>0.564</td>
+<td>0.629</td>
+<td>0.453</td>
+<td>34/19</td>
+<td>2.685</td>
+<td>2.669</td>
+<td>20/18</td>
+</tr>
+<tr>
+<td>Hard CIE</td>
+<td>120/120 G</td>
+<td>0.765</td>
+<td>0.860</td>
+<td>0.458</td>
+<td>0.545</td>
+<td>0.516</td>
+<td>39/16</td>
+<td>2.383</td>
+<td>2.367</td>
+<td>24/15</td>
+</tr>
+<tr>
+<td>Soft CIE</td>
+<td>120/120 G</td>
+<td>0.514</td>
+<td>0.637</td>
+<td>0.418</td>
+<td>0.274</td>
+<td>0.570</td>
+<td>38/2</td>
+<td>2.506</td>
+<td>2.497</td>
+<td>25/2</td>
+</tr>
+<tr>
+<td>AVL-CIE</td>
+<td>120/120 G</td>
+<td>0.396</td>
+<td>0.543</td>
+<td>0.337</td>
+<td>0.172</td>
+<td>0.642</td>
+<td>49/1</td>
+<td>5.350</td>
+<td>5.339</td>
+<td>36/0</td>
+</tr>
+<tr>
+<td>BP + U-Net</td>
+<td>120/120 G</td>
+<td>0.880</td>
+<td>1.150</td>
+<td>0.817</td>
+<td>0.311</td>
+<td>0.417</td>
+<td>0/30</td>
+<td>0.217</td>
+<td>0.206</td>
+<td>0/18</td>
+</tr>
+<tr>
+<td>Soft + U-Net</td>
+<td>120/120 G</td>
+<td>0.934</td>
+<td>1.052</td>
+<td>0.749</td>
+<td>0.518</td>
+<td>0.441</td>
+<td>0/15</td>
+<td>1.483</td>
+<td>1.472</td>
+<td>0/8</td>
+</tr>
+<tr>
+<td>AVL-CIE-Net</td>
+<td>120/120 G</td>
+<td>0.656</td>
+<td>0.724</td>
+<td>0.526</td>
+<td>0.204</td>
+<td>0.467</td>
+<td>16/6</td>
+<td>2.428</td>
+<td>2.406</td>
+<td>16/3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 II　满半环同物配对与原 72 观测</h2>
+<p>R13/R14 补配使用同材料、同发射及原共有复通道。原 72 个观测仍用于阶段 1。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>群</th>
+<th>方法</th>
+<th>覆盖</th>
+<th>L2 中位</th>
+<th>L2 均值</th>
+<th>内部</th>
+<th>背景</th>
+<th>IoU</th>
+<th>高质量/失控</th>
+<th>墙钟中位 s</th>
+<th>GPU 流中位 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满环</td>
+<td>BP</td>
+<td>96/96 G</td>
+<td>0.996</td>
+<td>0.986</td>
+<td>0.996</td>
+<td>0.020</td>
+<td>0.000</td>
+<td>0/0</td>
+<td>0.055</td>
+<td>0.045</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>NIE</td>
+<td>96/96 G</td>
+<td>0.658</td>
+<td>0.866</td>
+<td>0.500</td>
+<td>0.390</td>
+<td>0.516</td>
+<td>32/16</td>
+<td>2.605</td>
+<td>2.596</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>Hard CIE</td>
+<td>96/96 G</td>
+<td>0.459</td>
+<td>0.784</td>
+<td>0.368</td>
+<td>0.292</td>
+<td>0.587</td>
+<td>33/15</td>
+<td>2.420</td>
+<td>2.412</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>Soft CIE</td>
+<td>96/96 G</td>
+<td>0.463</td>
+<td>0.621</td>
+<td>0.375</td>
+<td>0.250</td>
+<td>0.572</td>
+<td>32/2</td>
+<td>2.534</td>
+<td>2.525</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>AVL-CIE</td>
+<td>96/96 G</td>
+<td>0.376</td>
+<td>0.539</td>
+<td>0.321</td>
+<td>0.157</td>
+<td>0.661</td>
+<td>41/1</td>
+<td>5.346</td>
+<td>5.336</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>BP + U-Net</td>
+<td>96/96 G</td>
+<td>0.886</td>
+<td>1.208</td>
+<td>0.814</td>
+<td>0.322</td>
+<td>0.429</td>
+<td>0/19</td>
+<td>0.225</td>
+<td>0.211</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>Soft + U-Net</td>
+<td>96/96 G</td>
+<td>0.935</td>
+<td>1.115</td>
+<td>0.756</td>
+<td>0.548</td>
+<td>0.474</td>
+<td>0/10</td>
+<td>1.477</td>
+<td>1.464</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>AVL-CIE-Net</td>
+<td>96/96 G</td>
+<td>0.618</td>
+<td>0.648</td>
+<td>0.482</td>
+<td>0.198</td>
+<td>0.490</td>
+<td>19/0</td>
+<td>2.469</td>
+<td>2.448</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>VL .3</td>
+<td>72/96 AG</td>
+<td>0.440</td>
+<td>0.642</td>
+<td>0.366</td>
+<td>0.250</td>
+<td>0.621</td>
+<td>29/6</td>
+<td>2.560</td>
+<td>2.444</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>VL 1</td>
+<td>72/96 AG</td>
+<td>0.532</td>
+<td>0.948</td>
+<td>0.413</td>
+<td>0.324</td>
+<td>0.624</td>
+<td>21/15</td>
+<td>2.546</td>
+<td>2.414</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>VL 1 + guard</td>
+<td>48/96 G</td>
+<td>0.855</td>
+<td>1.199</td>
+<td>0.628</td>
+<td>0.469</td>
+<td>0.517</td>
+<td>9/13</td>
+<td>2.435</td>
+<td>2.422</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>AVL, open</td>
+<td>48/96 G</td>
+<td>0.840</td>
+<td>1.162</td>
+<td>0.566</td>
+<td>0.425</td>
+<td>0.569</td>
+<td>7/14</td>
+<td>2.439</td>
+<td>2.428</td>
+</tr>
+<tr>
+<td>满环</td>
+<td>Initial AVL</td>
+<td>48/96 G</td>
+<td>0.855</td>
+<td>1.199</td>
+<td>0.628</td>
+<td>0.469</td>
+<td>0.517</td>
+<td>9/13</td>
+<td>2.395</td>
+<td>2.375</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>BP</td>
+<td>96/96 G</td>
+<td>0.996</td>
+<td>0.991</td>
+<td>0.996</td>
+<td>0.018</td>
+<td>0.000</td>
+<td>0/0</td>
+<td>0.054</td>
+<td>0.044</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>NIE</td>
+<td>96/96 G</td>
+<td>1.046</td>
+<td>1.007</td>
+<td>0.640</td>
+<td>0.717</td>
+<td>0.413</td>
+<td>14/16</td>
+<td>2.806</td>
+<td>2.799</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>Hard CIE</td>
+<td>96/96 G</td>
+<td>0.957</td>
+<td>0.956</td>
+<td>0.617</td>
+<td>0.685</td>
+<td>0.437</td>
+<td>19/14</td>
+<td>2.601</td>
+<td>2.593</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>Soft CIE</td>
+<td>96/96 G</td>
+<td>0.558</td>
+<td>0.638</td>
+<td>0.452</td>
+<td>0.298</td>
+<td>0.558</td>
+<td>20/1</td>
+<td>2.543</td>
+<td>2.514</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>AVL-CIE</td>
+<td>96/96 G</td>
+<td>0.431</td>
+<td>0.582</td>
+<td>0.364</td>
+<td>0.173</td>
+<td>0.603</td>
+<td>30/0</td>
+<td>5.345</td>
+<td>5.336</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>BP + U-Net</td>
+<td>96/96 G</td>
+<td>0.898</td>
+<td>1.090</td>
+<td>0.836</td>
+<td>0.300</td>
+<td>0.372</td>
+<td>0/12</td>
+<td>0.228</td>
+<td>0.216</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>Soft + U-Net</td>
+<td>96/96 G</td>
+<td>0.897</td>
+<td>1.007</td>
+<td>0.791</td>
+<td>0.415</td>
+<td>0.406</td>
+<td>1/6</td>
+<td>1.429</td>
+<td>1.417</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>AVL-CIE-Net</td>
+<td>96/96 G</td>
+<td>0.777</td>
+<td>0.841</td>
+<td>0.627</td>
+<td>0.246</td>
+<td>0.407</td>
+<td>11/6</td>
+<td>2.404</td>
+<td>2.385</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>VL .3</td>
+<td>48/96 AG</td>
+<td>0.529</td>
+<td>0.683</td>
+<td>0.425</td>
+<td>0.296</td>
+<td>0.568</td>
+<td>11/3</td>
+<td>6.791</td>
+<td>2.499</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>VL 1</td>
+<td>48/96 AG</td>
+<td>0.607</td>
+<td>0.925</td>
+<td>0.427</td>
+<td>0.379</td>
+<td>0.593</td>
+<td>10/9</td>
+<td>6.781</td>
+<td>2.445</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>VL 1 + guard</td>
+<td>24/96 G</td>
+<td>1.060</td>
+<td>1.360</td>
+<td>0.793</td>
+<td>0.753</td>
+<td>0.409</td>
+<td>1/9</td>
+<td>2.494</td>
+<td>2.472</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>AVL, open</td>
+<td>24/96 G</td>
+<td>1.025</td>
+<td>1.339</td>
+<td>0.798</td>
+<td>0.739</td>
+<td>0.458</td>
+<td>1/9</td>
+<td>2.475</td>
+<td>2.465</td>
+</tr>
+<tr>
+<td>半环</td>
+<td>Initial AVL</td>
+<td>24/96 G</td>
+<td>1.060</td>
+<td>1.360</td>
+<td>0.793</td>
+<td>0.753</td>
+<td>0.409</td>
+<td>1/9</td>
+<td>2.514</td>
+<td>2.501</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>BP</td>
+<td>72/72 G</td>
+<td>0.994</td>
+<td>0.985</td>
+<td>0.994</td>
+<td>0.017</td>
+<td>0.000</td>
+<td>0/0</td>
+<td>0.056</td>
+<td>0.047</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>NIE</td>
+<td>72/72 G</td>
+<td>1.000</td>
+<td>1.060</td>
+<td>0.661</td>
+<td>0.689</td>
+<td>0.439</td>
+<td>11/18</td>
+<td>2.659</td>
+<td>2.644</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>Hard CIE</td>
+<td>72/72 G</td>
+<td>0.832</td>
+<td>0.927</td>
+<td>0.538</td>
+<td>0.595</td>
+<td>0.493</td>
+<td>15/15</td>
+<td>2.356</td>
+<td>2.332</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>Soft CIE</td>
+<td>72/72 G</td>
+<td>0.563</td>
+<td>0.673</td>
+<td>0.452</td>
+<td>0.274</td>
+<td>0.539</td>
+<td>14/2</td>
+<td>2.442</td>
+<td>2.433</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>AVL-CIE</td>
+<td>72/72 G</td>
+<td>0.396</td>
+<td>0.553</td>
+<td>0.351</td>
+<td>0.129</td>
+<td>0.632</td>
+<td>26/0</td>
+<td>5.374</td>
+<td>5.368</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>BP + U-Net</td>
+<td>72/72 G</td>
+<td>0.832</td>
+<td>0.904</td>
+<td>0.794</td>
+<td>0.161</td>
+<td>0.427</td>
+<td>0/2</td>
+<td>0.215</td>
+<td>0.205</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>Soft + U-Net</td>
+<td>72/72 G</td>
+<td>0.852</td>
+<td>0.881</td>
+<td>0.747</td>
+<td>0.287</td>
+<td>0.476</td>
+<td>0/0</td>
+<td>1.451</td>
+<td>1.435</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>AVL-CIE-Net</td>
+<td>72/72 G</td>
+<td>0.500</td>
+<td>0.631</td>
+<td>0.416</td>
+<td>0.186</td>
+<td>0.530</td>
+<td>16/0</td>
+<td>2.456</td>
+<td>2.446</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>VL .3</td>
+<td>72/72 G</td>
+<td>0.531</td>
+<td>0.711</td>
+<td>0.442</td>
+<td>0.283</td>
+<td>0.560</td>
+<td>17/7</td>
+<td>2.479</td>
+<td>2.464</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>VL 1</td>
+<td>72/72 G</td>
+<td>0.908</td>
+<td>1.221</td>
+<td>0.636</td>
+<td>0.533</td>
+<td>0.528</td>
+<td>8/23</td>
+<td>2.447</td>
+<td>2.436</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>VL 1 + guard</td>
+<td>72/72 G</td>
+<td>0.991</td>
+<td>1.253</td>
+<td>0.635</td>
+<td>0.574</td>
+<td>0.486</td>
+<td>10/22</td>
+<td>2.452</td>
+<td>2.435</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>AVL, open</td>
+<td>72/72 G</td>
+<td>0.908</td>
+<td>1.221</td>
+<td>0.636</td>
+<td>0.533</td>
+<td>0.528</td>
+<td>8/23</td>
+<td>2.467</td>
+<td>2.446</td>
+</tr>
+<tr>
+<td>原 R13/R14</td>
+<td>Initial AVL</td>
+<td>72/72 G</td>
+<td>0.991</td>
+<td>1.253</td>
+<td>0.635</td>
+<td>0.574</td>
+<td>0.486</td>
+<td>10/22</td>
+<td>2.420</td>
+<td>2.404</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 III　Austria 六条件</h2>
+<p>格内为总 L2/内部 L2/IoU。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>Soft A</th>
+<th>VL 1 A</th>
+<th>初版 AVL G</th>
+<th>BP</th>
+<th>NIE</th>
+<th>Hard CIE</th>
+<th>Soft CIE</th>
+<th>AVL-CIE</th>
+<th>BP + U-Net</th>
+<th>Soft + U-Net</th>
+<th>AVL-CIE-Net</th>
+<th>阶段 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400 MHz, half, εᵣ 3.5</td>
+<td>0.393/0.308/0.747</td>
+<td>0.316/0.250/0.824</td>
+<td>0.307/0.241/0.827</td>
+<td>0.997/0.997/0.000</td>
+<td>0.502/0.392/0.642</td>
+<td>0.585/0.387/0.623</td>
+<td>0.394/0.309/0.749</td>
+<td>0.307/0.241/0.827</td>
+<td>1.351/1.049/0.397</td>
+<td>1.350/1.119/0.334</td>
+<td>0.888/0.862/0.152</td>
+<td>过关</td>
+</tr>
+<tr>
+<td>400 MHz, full, εᵣ 4</td>
+<td>0.918/0.514/0.471</td>
+<td>0.264/0.193/0.891</td>
+<td>0.261/0.191/0.894</td>
+<td>0.995/0.995/0.000</td>
+<td>0.583/0.357/0.668</td>
+<td>0.844/0.419/0.559</td>
+<td>0.917/0.513/0.471</td>
+<td>0.261/0.191/0.894</td>
+<td>1.116/0.867/0.463</td>
+<td>1.069/0.806/0.364</td>
+<td>0.780/0.749/0.178</td>
+<td>过关</td>
+</tr>
+<tr>
+<td>400 MHz, 8 Tx, εᵣ 4</td>
+<td>0.795/0.464/0.451</td>
+<td>0.699/0.590/0.490</td>
+<td>0.700/0.591/0.490</td>
+<td>0.994/0.994/0.000</td>
+<td>0.756/0.405/0.561</td>
+<td>0.833/0.512/0.380</td>
+<td>0.797/0.466/0.448</td>
+<td>0.700/0.591/0.490</td>
+<td>1.404/1.101/0.408</td>
+<td>1.971/1.481/0.395</td>
+<td>0.823/0.782/0.154</td>
+<td>过关</td>
+</tr>
+<tr>
+<td>400 MHz, full, εᵣ 5.5</td>
+<td>0.723/0.465/0.434</td>
+<td>0.708/0.506/0.411</td>
+<td>0.708/0.506/0.411</td>
+<td>0.995/0.995/0.000</td>
+<td>0.625/0.409/0.574</td>
+<td>0.710/0.462/0.430</td>
+<td>0.723/0.465/0.434</td>
+<td>0.708/0.506/0.411</td>
+<td>0.793/0.646/0.421</td>
+<td>0.906/0.650/0.505</td>
+<td>0.880/0.860/0.000</td>
+<td>过关</td>
+</tr>
+<tr>
+<td>400 MHz, full, εᵣ 7</td>
+<td>0.687/0.597/0.356</td>
+<td>0.836/0.792/0.030</td>
+<td>0.837/0.792/0.030</td>
+<td>0.997/0.997/0.000</td>
+<td>0.837/0.829/0.000</td>
+<td>0.685/0.593/0.370</td>
+<td>0.703/0.617/0.274</td>
+<td>0.649/0.569/0.431</td>
+<td>0.843/0.726/0.351</td>
+<td>0.842/0.833/0.029</td>
+<td>0.858/0.850/0.000</td>
+<td>过关</td>
+</tr>
+<tr>
+<td>600 MHz, full, εᵣ 3.5</td>
+<td>0.428/0.309/0.787</td>
+<td>0.768/0.656/0.262</td>
+<td>0.426/0.308/0.789</td>
+<td>0.994/0.994/0.000</td>
+<td>0.584/0.382/0.626</td>
+<td>0.477/0.360/0.735</td>
+<td>0.428/0.309/0.787</td>
+<td>0.426/0.308/0.789</td>
+<td>2.184/1.629/0.525</td>
+<td>0.889/0.775/0.301</td>
+<td>0.774/0.760/0.007</td>
+<td>过关</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 IV　5%、10%、20%、30% 复噪声</h2>
+<p>每格为总 L2/IoU。R13 0044 旧噪声未封存种子。所有新臂共享本轮固定的新实现。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>观测</th>
+<th>BP</th>
+<th>NIE</th>
+<th>Hard CIE</th>
+<th>Soft CIE</th>
+<th>AVL-CIE</th>
+<th>BP + U-Net</th>
+<th>Soft + U-Net</th>
+<th>AVL-CIE-Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>austria_eps3p5_400MHz_limited180__noise05</td>
+<td>0.997/0.000</td>
+<td>0.391/0.753</td>
+<td>0.500/0.689</td>
+<td>0.368/0.770</td>
+<td>0.311/0.827</td>
+<td>1.246/0.394</td>
+<td>1.355/0.331</td>
+<td>0.904/0.137</td>
+</tr>
+<tr>
+<td>austria_eps3p5_400MHz_limited180__noise10</td>
+<td>0.997/0.000</td>
+<td>0.453/0.690</td>
+<td>0.582/0.618</td>
+<td>0.362/0.770</td>
+<td>0.306/0.835</td>
+<td>1.249/0.389</td>
+<td>1.355/0.342</td>
+<td>0.903/0.137</td>
+</tr>
+<tr>
+<td>austria_eps3p5_400MHz_limited180__noise20</td>
+<td>0.997/0.000</td>
+<td>1.403/0.242</td>
+<td>1.359/0.338</td>
+<td>0.841/0.455</td>
+<td>0.398/0.724</td>
+<td>1.270/0.378</td>
+<td>1.066/0.339</td>
+<td>0.900/0.137</td>
+</tr>
+<tr>
+<td>austria_eps3p5_400MHz_limited180__noise30</td>
+<td>0.997/0.000</td>
+<td>1.416/0.254</td>
+<td>1.602/0.242</td>
+<td>1.281/0.254</td>
+<td>0.980/0.352</td>
+<td>1.309/0.379</td>
+<td>1.075/0.368</td>
+<td>0.894/0.147</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz__noise05</td>
+<td>0.995/0.000</td>
+<td>0.568/0.691</td>
+<td>0.770/0.627</td>
+<td>0.772/0.601</td>
+<td>0.263/0.893</td>
+<td>1.082/0.461</td>
+<td>1.052/0.367</td>
+<td>0.782/0.180</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz__noise10</td>
+<td>0.995/0.000</td>
+<td>0.576/0.670</td>
+<td>0.807/0.573</td>
+<td>0.850/0.490</td>
+<td>0.270/0.879</td>
+<td>1.084/0.458</td>
+<td>1.043/0.366</td>
+<td>0.782/0.183</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz__noise20</td>
+<td>0.995/0.000</td>
+<td>0.763/0.472</td>
+<td>1.091/0.251</td>
+<td>1.077/0.255</td>
+<td>0.513/0.738</td>
+<td>1.092/0.457</td>
+<td>1.014/0.364</td>
+<td>0.780/0.173</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz__noise30</td>
+<td>0.995/0.000</td>
+<td>1.193/0.198</td>
+<td>1.151/0.195</td>
+<td>1.125/0.216</td>
+<td>1.092/0.369</td>
+<td>1.100/0.452</td>
+<td>0.984/0.361</td>
+<td>0.778/0.179</td>
+</tr>
+<tr>
+<td>austria_eps7_400MHz__noise05</td>
+<td>0.997/0.000</td>
+<td>0.855/0.122</td>
+<td>0.687/0.363</td>
+<td>0.700/0.270</td>
+<td>0.659/0.386</td>
+<td>0.841/0.345</td>
+<td>0.843/0.029</td>
+<td>0.858/0.000</td>
+</tr>
+<tr>
+<td>austria_eps7_400MHz__noise10</td>
+<td>0.997/0.000</td>
+<td>0.775/0.164</td>
+<td>0.683/0.395</td>
+<td>0.684/0.376</td>
+<td>0.648/0.414</td>
+<td>0.842/0.343</td>
+<td>0.836/0.029</td>
+<td>0.859/0.000</td>
+</tr>
+<tr>
+<td>austria_eps7_400MHz__noise20</td>
+<td>0.997/0.000</td>
+<td>0.742/0.191</td>
+<td>0.763/0.132</td>
+<td>0.715/0.285</td>
+<td>0.649/0.461</td>
+<td>0.842/0.343</td>
+<td>0.821/0.039</td>
+<td>0.860/0.000</td>
+</tr>
+<tr>
+<td>austria_eps7_400MHz__noise30</td>
+<td>0.997/0.000</td>
+<td>0.938/0.039</td>
+<td>0.878/0.069</td>
+<td>0.875/0.163</td>
+<td>0.865/0.229</td>
+<td>0.843/0.345</td>
+<td>0.808/0.056</td>
+<td>0.862/0.000</td>
+</tr>
+<tr>
+<td>r13_fresh_0044__tap_noise05_v1</td>
+<td>0.995/0.000</td>
+<td>1.150/0.318</td>
+<td>1.020/0.345</td>
+<td>0.831/0.579</td>
+<td>1.096/0.247</td>
+<td>0.752/0.461</td>
+<td>0.524/0.827</td>
+<td>1.009/0.291</td>
+</tr>
+<tr>
+<td>r13_fresh_0044__tap_noise10_v1</td>
+<td>0.995/0.000</td>
+<td>1.145/0.322</td>
+<td>1.033/0.328</td>
+<td>0.830/0.582</td>
+<td>1.014/0.298</td>
+<td>0.749/0.466</td>
+<td>0.532/0.826</td>
+<td>0.970/0.354</td>
+</tr>
+<tr>
+<td>r13_fresh_0044__tap_noise20_v1</td>
+<td>0.995/0.000</td>
+<td>1.205/0.256</td>
+<td>1.089/0.322</td>
+<td>0.832/0.557</td>
+<td>1.008/0.281</td>
+<td>0.743/0.466</td>
+<td>0.565/0.814</td>
+<td>0.968/0.376</td>
+</tr>
+<tr>
+<td>r13_fresh_0044__tap_noise30_v1</td>
+<td>0.995/0.000</td>
+<td>1.227/0.255</td>
+<td>1.052/0.331</td>
+<td>0.843/0.496</td>
+<td>1.002/0.314</td>
+<td>0.738/0.474</td>
+<td>0.617/0.792</td>
+<td>0.990/0.415</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 V　六种阵列拓扑</h2>
+<p>每格为同一组六件 SRAP 的总 L2/内部 L2/IoU 中位数。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>拓扑</th>
+<th>BP</th>
+<th>NIE</th>
+<th>Hard CIE</th>
+<th>Soft CIE</th>
+<th>AVL-CIE</th>
+<th>BP + U-Net</th>
+<th>Soft + U-Net</th>
+<th>AVL-CIE-Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pw360</td>
+<td>0.996/0.996/0.000 (6/6 G)</td>
+<td>0.363/0.273/0.807 (6/6 G)</td>
+<td>0.352/0.258/0.809 (6/6 G)</td>
+<td>0.364/0.265/0.792 (6/6 G)</td>
+<td>0.362/0.273/0.734 (6/6 G)</td>
+<td>2.290/1.592/0.405 (6/6 G)</td>
+<td>2.786/1.739/0.411 (6/6 G)</td>
+<td>0.640/0.498/0.399 (6/6 G)</td>
+</tr>
+<tr>
+<td>pw180</td>
+<td>0.997/0.997/0.000 (6/6 G)</td>
+<td>0.487/0.354/0.586 (6/6 G)</td>
+<td>0.414/0.289/0.756 (6/6 G)</td>
+<td>0.421/0.309/0.736 (6/6 G)</td>
+<td>0.409/0.315/0.690 (6/6 G)</td>
+<td>1.859/1.053/0.376 (6/6 G)</td>
+<td>1.349/0.826/0.420 (6/6 G)</td>
+<td>0.668/0.530/0.323 (6/6 G)</td>
+</tr>
+<tr>
+<td>pw120</td>
+<td>0.998/0.998/0.000 (6/6 G)</td>
+<td>0.928/0.563/0.294 (6/6 G)</td>
+<td>0.688/0.513/0.519 (6/6 G)</td>
+<td>0.646/0.456/0.494 (6/6 G)</td>
+<td>0.604/0.417/0.521 (6/6 G)</td>
+<td>1.367/0.816/0.324 (6/6 G)</td>
+<td>1.284/0.820/0.361 (6/6 G)</td>
+<td>0.825/0.732/0.132 (6/6 G)</td>
+</tr>
+<tr>
+<td>ls_arc</td>
+<td>0.995/0.995/0.000 (6/6 G)</td>
+<td>0.937/0.732/0.021 (6/6 G)</td>
+<td>0.874/0.604/0.136 (6/6 G)</td>
+<td>0.890/0.707/0.011 (6/6 G)</td>
+<td>0.895/0.741/0.006 (6/6 G)</td>
+<td>1.678/1.090/0.237 (6/6 G)</td>
+<td>4.073/2.441/0.352 (6/6 G)</td>
+<td>0.954/0.943/0.000 (6/6 G)</td>
+</tr>
+<tr>
+<td>ls_line_opposite</td>
+<td>1.000/1.000/0.000 (6/6 G)</td>
+<td>0.791/0.566/0.387 (6/6 G)</td>
+<td>0.805/0.560/0.358 (6/6 G)</td>
+<td>0.706/0.502/0.477 (6/6 G)</td>
+<td>0.914/0.541/0.299 (6/6 G)</td>
+<td>1.503/0.842/0.297 (6/6 G)</td>
+<td>2.452/1.428/0.313 (6/6 G)</td>
+<td>1.538/1.050/0.066 (6/6 G)</td>
+</tr>
+<tr>
+<td>ls_line_same</td>
+<td>0.995/0.995/0.000 (6/6 G)</td>
+<td>0.926/0.745/0.054 (6/6 G)</td>
+<td>0.869/0.595/0.116 (6/6 G)</td>
+<td>0.876/0.732/0.011 (6/6 G)</td>
+<td>0.885/0.740/0.019 (6/6 G)</td>
+<td>1.770/1.144/0.236 (6/6 G)</td>
+<td>4.235/2.494/0.346 (6/6 G)</td>
+<td>0.956/0.944/0.000 (6/6 G)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 VI　6λ–8λ 与 GPU 墙钟</h2>
+<p>256² 正演合格后封存 64 个粗网格视图，最终仍失格的条件数为 0。</p>
+<p>8 件材料的 16 个独立细网格状态全部复核，最大原相对状态残差 2.410e-10。首次落入慢速迭代路径的六条孔径运行保留原回执。<a href="results/pressure_forward_gate.json">正演资格</a> · <a href="results/pressure_final/forward_attempt01.json">首轮失格</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>电尺寸</th>
+<th>网格</th>
+<th>孔径</th>
+<th>方法</th>
+<th>覆盖</th>
+<th>L2</th>
+<th>内部</th>
+<th>背景</th>
+<th>IoU</th>
+<th>高质量</th>
+<th>终点物理合格</th>
+<th>墙钟 s</th>
+<th>GPU 流 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.991</td>
+<td>0.991</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>5.329</td>
+<td>4.996</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.988</td>
+<td>0.988</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.670</td>
+<td>2.359</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.009</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.408</td>
+<td>0.098</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.902</td>
+<td>0.752</td>
+<td>0.411</td>
+<td>0.017</td>
+<td>0</td>
+<td>8</td>
+<td>6.100</td>
+<td>5.768</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.980</td>
+<td>0.980</td>
+<td>0.015</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.976</td>
+<td>1.663</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.991</td>
+<td>0.990</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.029</td>
+<td>1.715</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>半环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.988</td>
+<td>0.988</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.236</td>
+<td>1.920</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.020</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>16.918</td>
+<td>16.586</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.982</td>
+<td>0.982</td>
+<td>0.022</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.643</td>
+<td>2.332</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.009</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.412</td>
+<td>0.098</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.899</td>
+<td>0.762</td>
+<td>0.478</td>
+<td>0.026</td>
+<td>0</td>
+<td>8</td>
+<td>6.063</td>
+<td>5.728</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.981</td>
+<td>0.981</td>
+<td>0.023</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.996</td>
+<td>1.688</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.985</td>
+<td>0.985</td>
+<td>0.019</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.986</td>
+<td>1.679</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>满环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.982</td>
+<td>0.982</td>
+<td>0.022</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.189</td>
+<td>1.874</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.991</td>
+<td>0.991</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>6.470</td>
+<td>6.377</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.987</td>
+<td>0.987</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.764</td>
+<td>1.682</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.010</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.175</td>
+<td>0.088</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.801</td>
+<td>0.693</td>
+<td>0.491</td>
+<td>0.109</td>
+<td>0</td>
+<td>8</td>
+<td>0.371</td>
+<td>0.283</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.979</td>
+<td>0.979</td>
+<td>0.016</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.616</td>
+<td>1.541</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.990</td>
+<td>0.990</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.705</td>
+<td>1.621</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>半环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.987</td>
+<td>0.987</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.657</td>
+<td>1.569</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.983</td>
+<td>0.983</td>
+<td>0.021</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>6.564</td>
+<td>6.474</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.981</td>
+<td>0.981</td>
+<td>0.023</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.806</td>
+<td>1.722</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.170</td>
+<td>0.090</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.809</td>
+<td>0.668</td>
+<td>0.497</td>
+<td>0.033</td>
+<td>0</td>
+<td>8</td>
+<td>0.390</td>
+<td>0.299</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.981</td>
+<td>0.980</td>
+<td>0.024</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.670</td>
+<td>1.585</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.985</td>
+<td>0.985</td>
+<td>0.020</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.737</td>
+<td>1.654</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>满环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.981</td>
+<td>0.981</td>
+<td>0.023</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.671</td>
+<td>1.585</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.991</td>
+<td>0.991</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>14.862</td>
+<td>14.538</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.989</td>
+<td>0.989</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.295</td>
+<td>1.975</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.009</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.399</td>
+<td>0.101</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.900</td>
+<td>0.780</td>
+<td>0.391</td>
+<td>0.004</td>
+<td>0</td>
+<td>8</td>
+<td>6.050</td>
+<td>5.729</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.990</td>
+<td>0.990</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.062</td>
+<td>1.758</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.996</td>
+<td>0.996</td>
+<td>0.010</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.968</td>
+<td>1.693</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>半环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.995</td>
+<td>0.995</td>
+<td>0.010</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.213</td>
+<td>1.911</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.994</td>
+<td>0.994</td>
+<td>0.017</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>26.069</td>
+<td>25.744</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.993</td>
+<td>0.993</td>
+<td>0.019</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.287</td>
+<td>1.981</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.009</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.402</td>
+<td>0.096</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.962</td>
+<td>0.798</td>
+<td>0.550</td>
+<td>0.020</td>
+<td>0</td>
+<td>8</td>
+<td>7.825</td>
+<td>7.496</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.993</td>
+<td>0.993</td>
+<td>0.018</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.968</td>
+<td>1.662</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.996</td>
+<td>0.996</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.035</td>
+<td>1.720</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>满环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.994</td>
+<td>0.994</td>
+<td>0.017</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>2.212</td>
+<td>1.914</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.991</td>
+<td>0.991</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>10.417</td>
+<td>10.332</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.988</td>
+<td>0.988</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.857</td>
+<td>1.779</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.010</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.170</td>
+<td>0.090</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.761</td>
+<td>0.692</td>
+<td>0.351</td>
+<td>0.013</td>
+<td>0</td>
+<td>8</td>
+<td>0.358</td>
+<td>0.266</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.990</td>
+<td>0.990</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.686</td>
+<td>1.607</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.996</td>
+<td>0.996</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.685</td>
+<td>1.605</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>半环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.994</td>
+<td>0.994</td>
+<td>0.012</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.699</td>
+<td>1.616</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>AVL-CIE-Net</td>
+<td>8/8</td>
+<td>0.994</td>
+<td>0.994</td>
+<td>0.018</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>7.169</td>
+<td>7.087</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>AVL-CIE</td>
+<td>8/8</td>
+<td>0.993</td>
+<td>0.993</td>
+<td>0.020</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.839</td>
+<td>1.770</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>BP</td>
+<td>8/8</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.011</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.170</td>
+<td>0.089</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>BP + U-Net</td>
+<td>8/8</td>
+<td>0.828</td>
+<td>0.720</td>
+<td>0.441</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>0.360</td>
+<td>0.274</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>Hard CIE</td>
+<td>8/8</td>
+<td>0.993</td>
+<td>0.993</td>
+<td>0.019</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.605</td>
+<td>1.533</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>NIE</td>
+<td>8/8</td>
+<td>0.996</td>
+<td>0.996</td>
+<td>0.014</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.607</td>
+<td>1.525</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>满环</td>
+<td>Soft CIE</td>
+<td>8/8</td>
+<td>0.994</td>
+<td>0.994</td>
+<td>0.018</td>
+<td>0.000</td>
+<td>0</td>
+<td>8</td>
+<td>1.623</td>
+<td>1.539</td>
+</tr>
+</tbody>
+</table></div>
+<p>用原采集旋转角计算观测域的角向覆盖。下列两列是相对 144 个满环参考方向在 ROI 网格上的平方投影能量占比。48/72 是几何对照。<a href="results/pressure_aperture_diagnostics.json">角向观测计算</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>L/λ</th>
+<th>接收孔径</th>
+<th>发射</th>
+<th>接收</th>
+<th>照明占比</th>
+<th>接收占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>full</td>
+<td>12</td>
+<td>24</td>
+<td>0.302</td>
+<td>0.598</td>
+</tr>
+<tr>
+<td>6</td>
+<td>full</td>
+<td>48</td>
+<td>72</td>
+<td>0.997</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>6</td>
+<td>half</td>
+<td>12</td>
+<td>24</td>
+<td>0.302</td>
+<td>0.507</td>
+</tr>
+<tr>
+<td>6</td>
+<td>half</td>
+<td>48</td>
+<td>72</td>
+<td>0.997</td>
+<td>0.634</td>
+</tr>
+<tr>
+<td>8</td>
+<td>full</td>
+<td>12</td>
+<td>24</td>
+<td>0.227</td>
+<td>0.449</td>
+</tr>
+<tr>
+<td>8</td>
+<td>full</td>
+<td>48</td>
+<td>72</td>
+<td>0.893</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>8</td>
+<td>half</td>
+<td>12</td>
+<td>24</td>
+<td>0.227</td>
+<td>0.444</td>
+</tr>
+<tr>
+<td>8</td>
+<td>half</td>
+<td>48</td>
+<td>72</td>
+<td>0.893</td>
+<td>0.595</td>
+</tr>
+</tbody>
+</table></div>
+<p>四个已曝光压力视图按相同 900 步预算做后续诊断。固定吸收、无损、修订方案各保留原目标选择结果。<a href="results/pressure_long_probe.csv">900 步复跑</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>观测</th>
+<th>方法</th>
+<th>L2</th>
+<th>内部</th>
+<th>IoU</th>
+<th>墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>Soft CIE</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.000</td>
+<td>3.222</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>Hard CIE</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.000</td>
+<td>3.604</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>VL .3</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.000</td>
+<td>3.494</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>VL 1</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.000</td>
+<td>3.553</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>AVL-CIE</td>
+<td>0.984</td>
+<td>0.984</td>
+<td>0.000</td>
+<td>3.505</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__03_128</td>
+<td>Soft CIE</td>
+<td>0.965</td>
+<td>0.965</td>
+<td>0.000</td>
+<td>5.890</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__03_128</td>
+<td>Hard CIE</td>
+<td>0.962</td>
+<td>0.962</td>
+<td>0.000</td>
+<td>6.823</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__03_128</td>
+<td>VL .3</td>
+<td>0.965</td>
+<td>0.965</td>
+<td>0.000</td>
+<td>6.799</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__03_128</td>
+<td>VL 1</td>
+<td>0.965</td>
+<td>0.965</td>
+<td>0.000</td>
+<td>7.025</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__03_128</td>
+<td>AVL-CIE</td>
+<td>0.961</td>
+<td>0.961</td>
+<td>0.000</td>
+<td>6.078</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__00_64</td>
+<td>Soft CIE</td>
+<td>0.977</td>
+<td>0.977</td>
+<td>0.000</td>
+<td>3.372</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__00_64</td>
+<td>Hard CIE</td>
+<td>0.978</td>
+<td>0.978</td>
+<td>0.000</td>
+<td>3.683</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__00_64</td>
+<td>VL .3</td>
+<td>0.977</td>
+<td>0.977</td>
+<td>0.000</td>
+<td>3.527</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__00_64</td>
+<td>VL 1</td>
+<td>0.977</td>
+<td>0.977</td>
+<td>0.000</td>
+<td>3.445</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__00_64</td>
+<td>AVL-CIE</td>
+<td>0.977</td>
+<td>0.977</td>
+<td>0.000</td>
+<td>3.644</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__03_128</td>
+<td>Soft CIE</td>
+<td>0.973</td>
+<td>0.971</td>
+<td>0.000</td>
+<td>5.740</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__03_128</td>
+<td>Hard CIE</td>
+<td>0.974</td>
+<td>0.973</td>
+<td>0.000</td>
+<td>5.620</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__03_128</td>
+<td>VL .3</td>
+<td>0.972</td>
+<td>0.971</td>
+<td>0.000</td>
+<td>5.569</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__03_128</td>
+<td>VL 1</td>
+<td>0.973</td>
+<td>0.972</td>
+<td>0.000</td>
+<td>5.756</td>
+</tr>
+<tr>
+<td>tap_pressure_0006__03_128</td>
+<td>AVL-CIE</td>
+<td>0.974</td>
+<td>0.973</td>
+<td>0.000</td>
+<td>5.710</td>
+</tr>
+</tbody>
+</table></div>
+<p>同材料、同照明执行 120 条原频和虚拟吸收算子测试。<a href="results/pressure_final_krylov.json">原迭代和合格率</a> · <a href="results/pressure_robust_krylov.json">固定物理预条件对照</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>电尺寸</th>
+<th>网格</th>
+<th>方法</th>
+<th>虚拟吸收</th>
+<th>原频合格</th>
+<th>虚损耗合格</th>
+<th>共同合格</th>
+<th>原频/吸收迭代比</th>
+<th>原频/吸收墙钟比</th>
+<th>原频/吸收 FFT 比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>bicgstab</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>bicgstab</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>gmres</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>gmres</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>4/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>helmholtz_gmres</td>
+<td>adaptive</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.01</td>
+<td>1.02</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>64</td>
+<td>helmholtz_gmres</td>
+<td>fixed_1</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>2.64</td>
+<td>3.02</td>
+<td>1.99</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>bicgstab</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>bicgstab</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>1/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>gmres</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>gmres</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>4/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>helmholtz_gmres</td>
+<td>adaptive</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>128</td>
+<td>helmholtz_gmres</td>
+<td>fixed_1</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.07</td>
+<td>1.12</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>bicgstab</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>bicgstab</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>gmres</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>gmres</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>helmholtz_gmres</td>
+<td>adaptive</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.00</td>
+<td>0.97</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>64</td>
+<td>helmholtz_gmres</td>
+<td>fixed_1</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.39</td>
+<td>1.21</td>
+<td>2.26</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>bicgstab</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>bicgstab</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>gmres</td>
+<td>adaptive</td>
+<td>0/4</td>
+<td>0/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>gmres</td>
+<td>fixed_1</td>
+<td>0/4</td>
+<td>1/4</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>helmholtz_gmres</td>
+<td>adaptive</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.00</td>
+<td>1.01</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>128</td>
+<td>helmholtz_gmres</td>
+<td>fixed_1</td>
+<td>2/2</td>
+<td>2/2</td>
+<td>2</td>
+<td>1.23</td>
+<td>1.37</td>
+<td>1.13</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一 XINAN 交替执行旧 SciPy 参考与 CUDA Soft-CIE。热时钟含数据读取、预计算、传输、迭代和无损审计。冷时钟还包括进程启动和写盘。GPU 事件为含间隙的流历时。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>观测</th>
+<th>CPU 路径</th>
+<th>每段步数</th>
+<th>CPU s</th>
+<th>GPU s</th>
+<th>热比</th>
+<th>冷 CPU/GPU s</th>
+<th>两端材料差</th>
+<th>CPU/GPU FFT</th>
+<th>CPU/GPU LU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R13 0044</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>6.009</td>
+<td>1.361</td>
+<td>4.42</td>
+<td>6.904/4.251</td>
+<td>0.0076</td>
+<td>65437/65869</td>
+<td>19/19</td>
+</tr>
+<tr>
+<td>R13 0044</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>6.428</td>
+<td>1.510</td>
+<td>4.26</td>
+<td>7.300/4.420</td>
+<td>0.0076</td>
+<td>65437/65869</td>
+<td>19/19</td>
+</tr>
+<tr>
+<td>Austria 400</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>24.448</td>
+<td>1.575</td>
+<td>15.53</td>
+<td>25.265/4.388</td>
+<td>0.0044</td>
+<td>109051/109771</td>
+<td>18/18</td>
+</tr>
+<tr>
+<td>Austria 400</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>27.396</td>
+<td>1.567</td>
+<td>17.49</td>
+<td>28.316/4.415</td>
+<td>0.0044</td>
+<td>109051/109771</td>
+<td>18/18</td>
+</tr>
+<tr>
+<td>Austria 600</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>26.410</td>
+<td>1.500</td>
+<td>17.61</td>
+<td>27.248/4.333</td>
+<td>0.0002</td>
+<td>109051/109771</td>
+<td>18/18</td>
+</tr>
+<tr>
+<td>Austria 600</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>26.433</td>
+<td>1.541</td>
+<td>17.15</td>
+<td>27.347/4.405</td>
+<td>0.0002</td>
+<td>109051/109771</td>
+<td>18/18</td>
+</tr>
+<tr>
+<td>Fresnel Ext</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>61.346</td>
+<td>3.354</td>
+<td>18.29</td>
+<td>61.945/6.221</td>
+<td>0.0040</td>
+<td>35079/35161</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>Fresnel Ext</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>60.839</td>
+<td>3.232</td>
+<td>18.83</td>
+<td>61.477/5.902</td>
+<td>0.0040</td>
+<td>35079/35161</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>Fresnel Twin 6 Tx</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>63.080</td>
+<td>3.737</td>
+<td>16.88</td>
+<td>63.702/6.510</td>
+<td>0.0084</td>
+<td>36835/36925</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>Fresnel Twin 6 Tx</td>
+<td>legacy_cpu</td>
+<td>300</td>
+<td>62.409</td>
+<td>3.270</td>
+<td>19.08</td>
+<td>63.024/5.852</td>
+<td>0.0084</td>
+<td>36835/36925</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>Austria 400</td>
+<td>legacy_cpu</td>
+<td>20</td>
+<td>0.658</td>
+<td>0.620</td>
+<td>1.06</td>
+<td>1.430/2.904</td>
+<td>0.0000</td>
+<td>7651/8371</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>Austria 400</td>
+<td>legacy_cpu</td>
+<td>20</td>
+<td>0.692</td>
+<td>0.606</td>
+<td>1.14</td>
+<td>1.243/2.882</td>
+<td>0.0000</td>
+<td>7651/8371</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>Fresnel Ext</td>
+<td>legacy_cpu</td>
+<td>20</td>
+<td>2.032</td>
+<td>1.430</td>
+<td>1.42</td>
+<td>2.631/4.050</td>
+<td>0.0000</td>
+<td>2961/3193</td>
+<td>1/1</td>
+</tr>
+<tr>
+<td>Fresnel Ext</td>
+<td>legacy_cpu</td>
+<td>20</td>
+<td>2.004</td>
+<td>1.619</td>
+<td>1.24</td>
+<td>2.559/4.222</td>
+<td>0.0000</td>
+<td>2961/3193</td>
+<td>1/1</td>
+</tr>
+<tr>
+<td>tap_pressure_0000__00_64</td>
+<td>torch_cpu</td>
+<td>30</td>
+<td>0.973</td>
+<td>0.978</td>
+<td>1.00</td>
+<td>3.216/3.525</td>
+<td>0.0000</td>
+<td>7867/8299</td>
+<td>0/0</td>
+</tr>
+<tr>
+<td>tap_pressure_0001__02_128</td>
+<td>torch_cpu</td>
+<td>30</td>
+<td>7.384</td>
+<td>1.137</td>
+<td>6.49</td>
+<td>9.857/3.773</td>
+<td>0.0000</td>
+<td>7699/8131</td>
+<td>0/0</td>
+</tr>
+</tbody>
+</table></div>
+<p>三维为既有 dyadic DDA 的 GPU 前向压力，三分量和 16 个发射极化。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>网格</th>
+<th>阵列</th>
+<th>真状态残差</th>
+<th>3D FFT</th>
+<th>峰值 GB</th>
+<th>墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³</td>
+<td>plane_grid</td>
+<td>0.000006</td>
+<td>1257</td>
+<td>0.216</td>
+<td>0.440</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>hemi</td>
+<td>0.000007</td>
+<td>1257</td>
+<td>0.225</td>
+<td>0.271</td>
+</tr>
+<tr>
+<td>32³</td>
+<td>plane_grid</td>
+<td>0.000007</td>
+<td>1257</td>
+<td>0.520</td>
+<td>1.104</td>
+</tr>
+<tr>
+<td>32³</td>
+<td>hemi</td>
+<td>0.000008</td>
+<td>1257</td>
+<td>0.520</td>
+<td>2.067</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>plane_grid</td>
+<td>0.000007</td>
+<td>1257</td>
+<td>1.736</td>
+<td>7.738</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>hemi</td>
+<td>0.000008</td>
+<td>1257</td>
+<td>1.736</td>
+<td>7.685</td>
+</tr>
+</tbody>
+</table></div>
+<h2>表 VII　Fresnel 2005 与 2001</h2>
+<p>实测用原 Maxwell 重解评分，按各分割的合法通道归一。原六组保留历史有向留出，并附去掉训练互易边的指标。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>原配置</th>
+<th>Hard A</th>
+<th>BP</th>
+<th>NIE</th>
+<th>Hard CIE</th>
+<th>Soft CIE</th>
+<th>AVL-CIE</th>
+<th>BP + U-Net</th>
+<th>Soft + U-Net</th>
+<th>AVL-CIE-Net</th>
+<th>纯物理去重</th>
+<th>网络去重</th>
+<th>去重后通道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twin 8 GHz, 13 Tx</td>
+<td>0.260</td>
+<td>0.988</td>
+<td>0.510</td>
+<td>0.260</td>
+<td>0.267</td>
+<td>0.256</td>
+<td>1.141</td>
+<td>1.071</td>
+<td>0.908</td>
+<td>0.257</td>
+<td>0.915</td>
+<td>1158</td>
+</tr>
+<tr>
+<td>Twin 8 GHz, 6 Tx</td>
+<td>0.310</td>
+<td>0.994</td>
+<td>0.888</td>
+<td>0.311</td>
+<td>0.334</td>
+<td>0.299</td>
+<td>1.081</td>
+<td>1.077</td>
+<td>0.872</td>
+<td>0.299</td>
+<td>0.871</td>
+<td>2844</td>
+</tr>
+<tr>
+<td>Int 6 GHz</td>
+<td>0.120</td>
+<td>0.991</td>
+<td>0.196</td>
+<td>0.120</td>
+<td>0.120</td>
+<td>0.133</td>
+<td>1.104</td>
+<td>0.492</td>
+<td>0.314</td>
+<td>0.132</td>
+<td>0.315</td>
+<td>474</td>
+</tr>
+<tr>
+<td>Int 8 GHz</td>
+<td>0.992</td>
+<td>1.007</td>
+<td>1.062</td>
+<td>0.992</td>
+<td>0.995</td>
+<td>0.992</td>
+<td>1.463</td>
+<td>1.086</td>
+<td>1.077</td>
+<td>0.995</td>
+<td>1.081</td>
+<td>474</td>
+</tr>
+<tr>
+<td>Ext 6 GHz</td>
+<td>0.208</td>
+<td>1.056</td>
+<td>0.384</td>
+<td>0.207</td>
+<td>0.207</td>
+<td>0.223</td>
+<td>1.388</td>
+<td>0.640</td>
+<td>0.574</td>
+<td>0.222</td>
+<td>0.575</td>
+<td>474</td>
+</tr>
+<tr>
+<td>Ext 8 GHz</td>
+<td>0.459</td>
+<td>0.984</td>
+<td>1.050</td>
+<td>0.459</td>
+<td>0.463</td>
+<td>0.431</td>
+<td>1.933</td>
+<td>1.318</td>
+<td>1.402</td>
+<td>0.430</td>
+<td>1.405</td>
+<td>474</td>
+</tr>
+</tbody>
+</table></div>
+<p>Int 8 GHz 的原物理训练端口误差仍为 0.730。未见源的预测场范数是真场的 1.040 倍，复场方向相关为 0.690。在封存后离线拟合最有利的共同复增益，未见源误差仍有 0.723。正文采用真实未校正误差。<a href="results/fresnel_field_diagnostics.json">六组复场诊断</a></p>
+<p>配平格内为未见源/未见接收复场误差。两种布局具有同一独立留出。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>布局</th>
+<th>BP</th>
+<th>NIE</th>
+<th>Hard CIE</th>
+<th>Soft CIE</th>
+<th>AVL-CIE</th>
+<th>BP + U-Net</th>
+<th>Soft + U-Net</th>
+<th>AVL-CIE-Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2001_dielTM_dec8f_2GHz__continuous</td>
+<td>0.918/0.898</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>0.167/0.102</td>
+<td>2.363/2.629</td>
+<td>2.460/2.530</td>
+<td>0.403/0.359</td>
+</tr>
+<tr>
+<td>2001_dielTM_dec8f_2GHz__interleaved</td>
+<td>0.776/0.749</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>0.107/0.105</td>
+<td>0.116/0.095</td>
+<td>0.755/0.861</td>
+<td>2.514/2.782</td>
+<td>0.153/0.166</td>
+</tr>
+<tr>
+<td>2001_twodielTM_8f_2GHz__continuous</td>
+<td>0.913/0.879</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>0.167/0.114</td>
+<td>1.807/1.762</td>
+<td>0.953/0.458</td>
+<td>0.625/0.560</td>
+</tr>
+<tr>
+<td>2001_twodielTM_8f_2GHz__interleaved</td>
+<td>0.755/0.729</td>
+<td>1.000/1.000</td>
+<td>1.000/1.000</td>
+<td>0.106/0.089</td>
+<td>0.099/0.085</td>
+<td>1.192/1.415</td>
+<td>0.594/0.612</td>
+<td>0.205/0.180</td>
+</tr>
+<tr>
+<td>2005_FoamTwinDielTM_6GHz__continuous</td>
+<td>1.001/0.998</td>
+<td>1.031/0.941</td>
+<td>0.781/0.652</td>
+<td>1.005/0.876</td>
+<td>1.003/0.875</td>
+<td>1.068/0.768</td>
+<td>1.100/0.796</td>
+<td>1.015/0.980</td>
+</tr>
+<tr>
+<td>2005_FoamTwinDielTM_6GHz__interleaved</td>
+<td>0.998/0.996</td>
+<td>0.241/0.179</td>
+<td>0.174/0.148</td>
+<td>0.177/0.150</td>
+<td>0.178/0.151</td>
+<td>0.944/0.824</td>
+<td>0.708/0.467</td>
+<td>0.662/0.324</td>
+</tr>
+<tr>
+<td>2005_FoamTwinDielTM_8GHz__continuous</td>
+<td>0.999/1.004</td>
+<td>1.061/1.057</td>
+<td>1.038/1.038</td>
+<td>1.044/1.049</td>
+<td>1.044/1.049</td>
+<td>1.238/1.167</td>
+<td>1.095/0.970</td>
+<td>0.999/1.019</td>
+</tr>
+<tr>
+<td>2005_FoamTwinDielTM_8GHz__interleaved</td>
+<td>0.991/0.997</td>
+<td>0.846/0.737</td>
+<td>0.787/0.667</td>
+<td>0.816/0.681</td>
+<td>0.816/0.682</td>
+<td>1.070/1.036</td>
+<td>1.100/0.871</td>
+<td>0.923/0.872</td>
+</tr>
+<tr>
+<td>2005_FoamDielIntTM_6GHz__continuous</td>
+<td>1.002/1.000</td>
+<td>1.045/1.020</td>
+<td>0.678/0.915</td>
+<td>0.921/0.956</td>
+<td>0.907/0.961</td>
+<td>1.092/1.089</td>
+<td>0.906/0.843</td>
+<td>1.035/1.030</td>
+</tr>
+<tr>
+<td>2005_FoamDielIntTM_6GHz__interleaved</td>
+<td>0.991/0.998</td>
+<td>0.256/0.218</td>
+<td>0.184/0.114</td>
+<td>0.198/0.109</td>
+<td>0.199/0.109</td>
+<td>1.209/0.918</td>
+<td>0.710/0.648</td>
+<td>0.515/0.408</td>
+</tr>
+<tr>
+<td>2005_FoamDielIntTM_8GHz__continuous</td>
+<td>1.002/1.000</td>
+<td>1.056/1.111</td>
+<td>1.133/1.200</td>
+<td>1.046/1.115</td>
+<td>1.046/1.115</td>
+<td>1.383/1.403</td>
+<td>1.156/1.361</td>
+<td>1.004/1.007</td>
+</tr>
+<tr>
+<td>2005_FoamDielIntTM_8GHz__interleaved</td>
+<td>0.999/0.989</td>
+<td>1.027/1.064</td>
+<td>0.957/1.026</td>
+<td>0.959/1.025</td>
+<td>0.957/1.026</td>
+<td>1.419/1.259</td>
+<td>1.420/1.361</td>
+<td>1.008/0.968</td>
+</tr>
+<tr>
+<td>2005_FoamDielExtTM_6GHz__continuous</td>
+<td>0.996/0.984</td>
+<td>0.828/0.649</td>
+<td>0.893/0.731</td>
+<td>0.810/0.608</td>
+<td>0.812/0.605</td>
+<td>1.031/0.821</td>
+<td>0.730/0.454</td>
+<td>0.982/0.917</td>
+</tr>
+<tr>
+<td>2005_FoamDielExtTM_6GHz__interleaved</td>
+<td>0.975/0.954</td>
+<td>0.254/0.195</td>
+<td>0.189/0.128</td>
+<td>0.200/0.130</td>
+<td>0.201/0.131</td>
+<td>0.863/0.498</td>
+<td>0.910/0.683</td>
+<td>0.355/0.227</td>
+</tr>
+<tr>
+<td>2005_FoamDielExtTM_8GHz__continuous</td>
+<td>0.995/0.992</td>
+<td>0.967/0.916</td>
+<td>0.933/0.909</td>
+<td>0.944/0.923</td>
+<td>0.945/0.923</td>
+<td>1.028/0.664</td>
+<td>1.022/0.700</td>
+<td>0.980/0.953</td>
+</tr>
+<tr>
+<td>2005_FoamDielExtTM_8GHz__interleaved</td>
+<td>0.982/0.968</td>
+<td>0.660/0.355</td>
+<td>0.717/0.417</td>
+<td>0.706/0.377</td>
+<td>0.661/0.310</td>
+<td>0.891/0.718</td>
+<td>0.942/0.899</td>
+<td>0.744/0.620</td>
+</tr>
+</tbody>
+</table></div>
+<h3>网络原候选与原物理守门</h3>
+<p>实测格内为有向未见源误差。合成列为原网络、末次校正、短纯物理和最终选点的总材料 L2。原物理门只读参与反演的通道。BP+U-Net 与 Soft-CIE+Post U-Net 主表使用各自网络原输出，同一候选经守门选择的得分另存于逐例 CSV。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>实测</th>
+<th>原输出</th>
+<th>校正</th>
+<th>短物理</th>
+<th>交付</th>
+<th>接受网络</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twin 8 GHz, 13 Tx</td>
+<td>1.060</td>
+<td>1.069</td>
+<td>0.908</td>
+<td>0.908</td>
+<td>False</td>
+</tr>
+<tr>
+<td>Twin 8 GHz, 6 Tx</td>
+<td>1.073</td>
+<td>1.074</td>
+<td>0.872</td>
+<td>0.872</td>
+<td>False</td>
+</tr>
+<tr>
+<td>Int 6 GHz</td>
+<td>1.294</td>
+<td>1.265</td>
+<td>0.314</td>
+<td>0.314</td>
+<td>False</td>
+</tr>
+<tr>
+<td>Int 8 GHz</td>
+<td>1.378</td>
+<td>1.322</td>
+<td>1.077</td>
+<td>1.077</td>
+<td>False</td>
+</tr>
+<tr>
+<td>Ext 6 GHz</td>
+<td>1.054</td>
+<td>1.008</td>
+<td>0.574</td>
+<td>0.574</td>
+<td>False</td>
+</tr>
+<tr>
+<td>Ext 8 GHz</td>
+<td>1.540</td>
+<td>1.558</td>
+<td>1.402</td>
+<td>1.402</td>
+<td>False</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>实测</th>
+<th>第一网络输出</th>
+<th>中段无损校正后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twin 8 GHz, 13 Tx</td>
+<td>1.140</td>
+<td>1.150</td>
+</tr>
+<tr>
+<td>Twin 8 GHz, 6 Tx</td>
+<td>1.055</td>
+<td>1.055</td>
+</tr>
+<tr>
+<td>Int 6 GHz</td>
+<td>1.296</td>
+<td>1.318</td>
+</tr>
+<tr>
+<td>Int 8 GHz</td>
+<td>1.514</td>
+<td>1.454</td>
+</tr>
+<tr>
+<td>Ext 6 GHz</td>
+<td>1.164</td>
+<td>1.079</td>
+</tr>
+<tr>
+<td>Ext 8 GHz</td>
+<td>1.473</td>
+<td>1.480</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>材料组</th>
+<th>第一网络</th>
+<th>中段校正</th>
+<th>第二网络</th>
+<th>末段校正</th>
+<th>短物理</th>
+<th>交付</th>
+<th>接受网络</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 件原观测</td>
+<td>0.995</td>
+<td>0.965</td>
+<td>0.970</td>
+<td>0.952</td>
+<td>0.709</td>
+<td>0.709</td>
+<td>24/120</td>
+</tr>
+<tr>
+<td>Austria</td>
+<td>1.413</td>
+<td>1.402</td>
+<td>1.450</td>
+<td>1.408</td>
+<td>0.841</td>
+<td>0.841</td>
+<td>0/6</td>
+</tr>
+<tr>
+<td>二维压力</td>
+<td>0.921</td>
+<td>0.919</td>
+<td>0.922</td>
+<td>0.921</td>
+<td>0.991</td>
+<td>0.991</td>
+<td>0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>三种网络分别按原候选及各自公开守门后的结果比较，格内按观测取中位。级联的原候选已完成中段物理，尚未经过末段抛光。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>方法</th>
+<th>观测数</th>
+<th>原候选</th>
+<th>守门交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96 件原观测</td>
+<td>BP + U-Net</td>
+<td>120</td>
+<td>0.920</td>
+<td>0.993</td>
+</tr>
+<tr>
+<td>96 件原观测</td>
+<td>Soft + U-Net</td>
+<td>120</td>
+<td>0.934</td>
+<td>0.775</td>
+</tr>
+<tr>
+<td>96 件原观测</td>
+<td>AVL-CIE-Net</td>
+<td>120</td>
+<td>0.970</td>
+<td>0.709</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原六组</td>
+<td>BP + U-Net</td>
+<td>6</td>
+<td>1.264</td>
+<td>0.992</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原六组</td>
+<td>Soft + U-Net</td>
+<td>6</td>
+<td>1.074</td>
+<td>0.926</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原六组</td>
+<td>AVL-CIE-Net</td>
+<td>6</td>
+<td>1.183</td>
+<td>0.890</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>BP + U-Net</td>
+<td>4</td>
+<td>1.499</td>
+<td>0.834</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>Soft + U-Net</td>
+<td>4</td>
+<td>1.706</td>
+<td>0.576</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>AVL-CIE-Net</td>
+<td>4</td>
+<td>0.908</td>
+<td>0.304</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>BP + U-Net</td>
+<td>12</td>
+<td>1.069</td>
+<td>0.997</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>Soft + U-Net</td>
+<td>12</td>
+<td>0.982</td>
+<td>0.980</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>AVL-CIE-Net</td>
+<td>12</td>
+<td>1.081</td>
+<td>0.981</td>
+</tr>
+</tbody>
+</table></div>
+<p>原物理守门检验训练端口。互易双像素构造可让训练端口误差从 .760% 降为 0，同时将未见源预测误差从 .862% 提升到 200%。实际受益与代价按各自观测列出。<a href="audit.html">解析反例</a> · <a href="results/network_diagnostics.json">逐例守门收益和损失</a></p>
+<p>把守门参考改成已经付费的长纯物理，可从两份封存预测按原目标复算。所报墙钟包含两条完整路径。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>材料组</th>
+<th>接受网络</th>
+<th>长物理误差中位</th>
+<th>重选误差中位</th>
+<th>两路墙钟中位 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R13/R14</td>
+<td>16/72</td>
+<td>0.396</td>
+<td>0.396</td>
+<td>7.824</td>
+</tr>
+<tr>
+<td>Austria</td>
+<td>0/6</td>
+<td>0.537</td>
+<td>0.537</td>
+<td>5.008</td>
+</tr>
+<tr>
+<td>Fresnel 2005</td>
+<td>0/6</td>
+<td>0.278</td>
+<td>0.278</td>
+<td>19.517</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一网络残差的减幅小试使用 8 个独立开发材料拟合单一增益 0.145，另用 8 个新材料的 96²→32² 观测封存验证。三条链各付 84 步物理预算。固定权重的原级联和减幅链均以未经最终守门的候选评分。<a href="results/residual_gain_probe/scores.json">独立增益与逐件结果</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>全图 L2 均值</th>
+<th>内部 L2 均值</th>
+<th>IoU 均值</th>
+<th>高质量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原级联</td>
+<td>0.818</td>
+<td>0.591</td>
+<td>0.272</td>
+<td>0</td>
+</tr>
+<tr>
+<td>单一增益</td>
+<td>0.880</td>
+<td>0.865</td>
+<td>0.029</td>
+<td>0</td>
+</tr>
+<tr>
+<td>84 步纯物理</td>
+<td>0.937</td>
+<td>0.919</td>
+<td>0.020</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>投稿裁决</h2>
+<h3>有证据支持的结果</h3>
+<ul>
+<li><strong>阶段 1。</strong> Astra 的推导和反证指导了剂量上限、低电尺寸原频 DR 分支和实测遮挡分支的独立修复。84 条正式复跑中，Austria 6/6 达标，半环全图 L2 为 0.3069，εr=4 为 0.2614，600 MHz 为 0.4257。R13/R14 高质量 26/72，失控由固定强吸收同合同的 23 例缩至 0；14 件均匀背景仍为失败。Fresnel 去互易共有边后未见源中位为 0.2778，Twin 6 发为 0.2990。<a href="results/repair06_stage1_gate.json">正式闸门</a> · <a href="audit.html">独立物理复核</a></li>
+<li><strong>虚拟吸收的直接证据。</strong> Austria εr=7 在同设置下把起始 αL 从 1 封顶至 0.3906，L2 由 0.8365 降至 0.6486。另 24 个配对峰值条件中的响应上限均未触发。低电尺寸 72 条正式结果由原频 DR 产生，六条经典实测均由无损 Hard-CIE 产生。历史长预算 DR 在 72 件上有 46 件高质量。本轮公式依据已曝光观测修复，之后统一重放。<a href="repair.html">理论与独立反例</a> · <a href="results/paired_repair06.md">配对误差</a></li>
+<li><strong>扩展后的纯物理。</strong> 96 件原观测先按材料平均，多条件合并后有 36/96 件高质量，同机 Soft-CIE 为 25/96。全图 L2 的逐材料平均改善为 0.0932，95% 配对重采样区间为 [0.009, 0.188]。统一补齐满半环后，平均改善为 0.0690，区间为 [−0.003, 0.143]。SRAP 002 满环是纯物理失控反例，L2 为 2.068。Fresnel 2001 两件实物四个布局走原频 DR，未见源与未见接收中位分别为 0.1415、0.0984。Soft-CIE 和修订纯物理分别在八个配对频次复现了交错布局两类留出的 8/8 优势。2005 配平组整体上，Hard-CIE 的源与接收中位为 0.7841、0.6992，优于修订纯物理的 0.8612、0.7784。<a href="results/paired_final.md">配对与全部指标</a> · <a href="inputs.html">原数据分配与 8/8 合同</a></li>
+<li><strong>GPU。</strong> XINAN 的 32²/60²、900 步 Soft-CIE 端到端热加速为 15.5–19.1 倍，GPU 耗时 1.50–3.74 秒。32² 冷启动为 5.76–6.41 倍，60² 为 9.79–10.77 倍。60 步短程热加速为 1.06–1.42 倍，冷启动两网格均较 CPU 慢。替换有限步 TV 优化后，900 步的端点材料差在 32² 上至多 0.00442，在 60² 至多 0.00838。<a href="results/timing_pairs.json">16 组同机隔离时钟</a> · <a href="numerics.html">核与原频数值验证</a></li>
+</ul>
+<h3>阻止投稿的结果</h3>
+<ul>
+<li><strong>级联的净贡献。</strong> 原 72 件中，60 步短物理与守门交付均只有同一批 16 件高质量，长物理有 26 件。公开门采用 20 个级联提案，这 20 件的全图和内部 L2 均改善，19 件背景误差增加。六条经典 Fresnel 观测均退回短物理，未见源中位 0.8900，长物理为 0.2776。两次在全新材料上的单一减幅干预均未满足各自预定判据。原训练端口的严格下降可以与未见源 200% 的误差同时发生，互易两像素解析构造给出具体反例。<a href="results/network_diagnostics.json">逐级和守门记账</a> · <a href="audit.html">解析构造</a> · <a href="net_review.html">独立减幅验证</a></li>
+<li><strong>完整零微调。</strong> 96 件的原观测中，按材料平均后级联有 16/96 件高质量，长纯物理有 36/96。相对短物理，级联将平均 IoU 提高 0.0732，同时将平均全图 L2 增加 0.0156。补齐满半环后，级联相对长纯物理的平均全图 L2 增加 0.1846，95% 配对重采样区间为 [0.120, 0.259]。六阵列的 120° 弧阵 IoU 中位由长纯物理的 0.521 降到级联的 0.132。在线源弧阵和同侧线阵，原网络图 IoU 中位达 0.338 和 0.350，两种阵列各有六件中的六件材料失控，守门全部退回 IoU 为 0 的短物理。SRAP 020 的半环候选通过训练端口守门，IoU 从 0.119 升到 0.414，全图 L2 同时从 0.904 升到 2.416。<a href="results/network_diagnostics.json">逐件选点</a> · <a href="index.html">96 件统计与阵列对照</a></li>
+<li><strong>暗室盲验证。</strong> 22 条实测均回退到短物理。2001 的四个配平布局中，未见源和接收误差中位分别为 0.3041、0.2697，2005 的十二个配平布局为 0.9813、0.9352。按实物配对后，长物理在五件配平实物的两类端口误差均优于级联交付。离线看原候选，2005 连续布局中的 Ext 8 GHz 和 Twin 6 GHz 在两种留出均优于长物理、短物理及两个同容量网络原图。末段抛光保留了改善，两次均被公开守门拒绝。这两个事后正例保留原分母 2/16。Int 8 GHz 原观测仍有接近 1 的未见源误差，追溯复场方向与幅值后也无法用单个公共增益解释。实测图保留真实源相关缺测、两类留出和同色标。<a href="index.html">全实测表</a> · <a href="results/fresnel_field_diagnostics.json">Int 8 GHz 复场诊断</a></li>
+<li><strong>电尺寸。</strong> 八件材料的 16 个 256² 细网格状态全部通过精度审计。粗网格 64 视图乘七臂共 448 次，原频终点状态全部合格，高质量恢复 0/448。级联在 64 个视图上均退回短物理。8λ、128² 的纯物理和级联全图 L2 中位分别为 0.9920 和 0.9933。级联原图相对长纯物理在每件材料平均了八个视图后，八件的全图与内部 L2 均改善，八件背景误差均增加。BP+U-Net 在 64 个视图的 L2 中位为 0.8757，IoU 最大值为 0.5388，高质量 0 件。两个已曝光材料的四个视图追加五种纯物理方法，共 20 次 900 步反演，仍无高质量恢复。12 个发射方向在 8λ 压力合同下只覆盖密阵参照平方投影能量的 22.7%。在共同预条件及逐源收敛的八个配对上，固定强吸收墙钟加速中位 1.30 倍，自适应为 0.99 倍。<a href="results/pressure_final.csv">压力原分数</a> · <a href="results/pressure_long_probe.csv">900 步配对</a> · <a href="results/pressure_aperture_diagnostics.json">光学覆盖</a> · <a href="results/pressure_robust_krylov.json">同预条件迭代</a></li>
+</ul>
+<p><a href="decision.html">单独裁决</a></p>
+<h2>论文图集</h2>
+<h3>Austria 六条件同色标材料图</h3>
+<p><img alt="Austria 六条件同色标材料图" src="figures/final/austria_six.png" /></p>
+<p><a href="figures/final/austria_six.pdf">PDF</a></p>
+<h3>R13 强对比材料及反例</h3>
+<p><img alt="R13 强对比材料及反例" src="figures/final/r13_high_contrast.png" /></p>
+<p><a href="figures/final/r13_high_contrast.pdf">PDF</a></p>
+<h3>R13/R14 高质量与失控</h3>
+<p><img alt="R13/R14 高质量与失控" src="figures/final/r13_r14_basin_risk.png" /></p>
+<p><a href="figures/final/r13_r14_basin_risk.pdf">PDF</a></p>
+<h3>跨噪声曲线</h3>
+<p><img alt="跨噪声曲线" src="figures/final/noise_response.png" /></p>
+<p><a href="figures/final/noise_response.pdf">PDF</a></p>
+<h3>六阵列 IoU</h3>
+<p><img alt="六阵列 IoU" src="figures/final/six_topologies.png" /></p>
+<p><a href="figures/final/six_topologies.pdf">PDF</a></p>
+<h3>同一材料六阵列成像</h3>
+<p><img alt="同一材料六阵列成像" src="figures/final/six_topologies_materials.png" /></p>
+<p><a href="figures/final/six_topologies_materials.pdf">PDF</a></p>
+<h3>6λ/8λ 重建</h3>
+<p><img alt="6λ/8λ 重建" src="figures/final/pressure_6_to_8_lambda.png" /></p>
+<p><a href="figures/final/pressure_6_to_8_lambda.pdf">PDF</a></p>
+<h3>Fresnel 2005 同色标盲图</h3>
+<p><img alt="Fresnel 2005 同色标盲图" src="figures/final/fresnel_2005_blind.png" /></p>
+<p><a href="figures/final/fresnel_2005_blind.pdf">PDF</a></p>
+<h3>Fresnel 网络原图、校正与原物理守门</h3>
+<p><img alt="Fresnel 网络原图、校正与原物理守门" src="figures/final/fresnel_network_stages.png" /></p>
+<p><a href="figures/final/fresnel_network_stages.pdf">PDF</a></p>
+<h3>Fresnel 2001 同色标盲图</h3>
+<p><img alt="Fresnel 2001 同色标盲图" src="figures/final/fresnel_2001_blind.png" /></p>
+<p><a href="figures/final/fresnel_2001_blind.pdf">PDF</a></p>
+<h3>实测配平误差</h3>
+<p><img alt="实测配平误差" src="figures/final/fresnel_balanced_split.png" /></p>
+<p><a href="figures/final/fresnel_balanced_split.pdf">PDF</a></p>
+<h3>Fresnel 2005 连续与交错配平盲图</h3>
+<p><img alt="Fresnel 2005 连续与交错配平盲图" src="figures/final/fresnel_balanced_materials.png" /></p>
+<p><a href="figures/final/fresnel_balanced_materials.pdf">PDF</a></p>
+<h3>GPU 端到端加速</h3>
+<p><img alt="GPU 端到端加速" src="figures/final/speed_pareto.png" /></p>
+<p><a href="figures/final/speed_pareto.pdf">PDF</a></p>
+<h3>电尺寸剂量</h3>
+<p><img alt="电尺寸剂量" src="figures/final/electric_size_law.png" /></p>
+<p><a href="figures/final/electric_size_law.pdf">PDF</a></p>
+<h3>同容量网络的独立验证与冻结轮次</h3>
+<p><img alt="同容量网络的独立验证与冻结轮次" src="figures/final/network_training_curves.png" /></p>
+<p><a href="figures/final/network_training_curves.pdf">PDF</a></p>
+<h2>可复算材料</h2>
+<p>总表录入 2948 个新评分、1204 行历史引用及 1008 行等观测别名。<a href="all_results.csv">全表 CSV</a> · <a href="campaign_evidence.zip">派生证据与权重 ZIP</a> · <a href="results/paired_final.md">材料级配对</a> · <a href="results/cost_campaign.json">完整费用</a> · <a href="reproduce.html">复现</a> · <a href="LEAKAGE_AUDIT.json">训练几何和实测分割</a></p>
+<p>NIE 与 Hard-CIE 在共同实盒、先验和可见截断下比较。魏–陈的 BP 与诱导电流学习提供了原始对照语境。<a href="https://doi.org/10.1109/TAP.2016.2535492">NIE 原论文</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8320915/">CIE 原论文</a> · <a href="https://doi.org/10.1109/TGRS.2018.2869221">Wei–Chen BP/DCS</a> · <a href="https://doi.org/10.1109/TAP.2019.2922779">Wei–Chen ICLM</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">Fresnel 原测量</a></p></main><footer><a href="TAP_BENCHMARK_REPORT_ZH.md">Markdown 原文</a> · 2026-11-30</footer>
+</body></html>
