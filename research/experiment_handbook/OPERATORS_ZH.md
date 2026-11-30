@@ -50,3 +50,7 @@ Gaussian/.venv_nn/bin/python research/srap_cie_array_study_20261121/run_study.py
 ### 有限孔径的整类材料假设
 
 [带边矩阵阈值测试与原生传播复用](../z_alg_optical_inertia/ip_guided_v4/REPRODUCE.md)提供源和接收矩阵的同合同接口，支持非均匀空间实区间、已知损耗角、独立正演见证。每份读数的在线时间与必要的阵列及物理区间复算时间单列。
+
+## 感应电流网络的独立端口验收
+
+同一 96 件材料和 22 条 Fresnel 观测上的电流域训练、两条长物理基线、实际重复墙钟与新增双网格对照。 [Track C 实验与复现](../hc_cie_large_scale_20261130/track_C/)

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>感应电流学习能否替代长物理反演 · HC-CIE</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.74}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 34px,1110px);margin:auto}
+header{padding:19px 0 14px;border-bottom:1px solid #d9e1ea;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:9px 20px;margin-top:7px}
+a{color:#1c5490;text-underline-offset:.2em}a[aria-current]{color:#172033;font-weight:700}
+main{padding:25px 0 35px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.1em 0 .52em}h1{font-size:clamp(29px,4.4vw,45px);margin:.16em 0 .34em}
+h2{border-top:1px solid #d9e1ea;padding-top:20px;margin-top:38px}
+.table{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:8px 10px;border:1px solid #d9e1ea;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#e8f0fa}img{max-width:100%;height:auto;border:1px solid #d9e1ea;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#edf3fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 30px;border-top:1px solid #d9e1ea}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="报告导航"><a href="index.html" aria-current="page">总报告</a> <a href="gates.html">验收约定</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>感应电流学习能否替代长物理反演</h1>
+<p><strong>ICLM-VL 为 No-Go。VL-SOM-Net 为 No-Go。</strong></p>
+<p>96 件材料中，ICLM-VL、VL-SOM-Net 和 Stage 1 修订物理分别有 1、2、36 件达到高质量。22 条 Fresnel 条件中，对修订物理同时达到端口质量与五倍墙钟的，分别为 2/22、2/22。<a href="ASTRA_DECISION_ZH.md">独立裁决</a></p>
+<p>开跑前固定三道验收。第一道要求 96 件材料的高质量数上升且全图和背景误差下降，同时核对 Austria 六条件。第二道要求六种阵列无材料失控且不劣于两条长物理，另在 16 件相同数据的双网格上复核。第三道逐条比较 22 条 Fresnel 观测，所有可用留出轴均持平或改善，端到端墙钟至少快五倍。两条长参考各自比较。高质量为全图 L2≤0.50、IoU≥0.70，失控为全图 L2&gt;1.50。<a href="gates.html">冻结验收</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>学习臂</th>
+<th>长参考</th>
+<th>96 件</th>
+<th>Austria</th>
+<th>六阵列</th>
+<th>双网格</th>
+<th>Fresnel 精度和 5×同得</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICLM-VL</td>
+<td>Soft-CIE 900</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>4/22</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>Stage 1 修订物理</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>2/22</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Soft-CIE 900</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>4/22</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Stage 1 修订物理</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+<td>2/22</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="offline/scores.csv">逐观测总表</a> · <a href="offline/gate_summary.json">逐门判读表</a> · <a href="reproduce.html">复现说明</a></p>
+<h2>96 件材料与 Austria</h2>
+<p>96 件含 R13 48 件、R14 24 件、SRAP 24 件。SRAP 满环和半环先按材料平均，再与其他物体等权。Austria 六条件共用同一几何模板。区间来自按材料配对重采样一万次。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>96 件高质量</th>
+<th>96 件失控</th>
+<th>全图 L2</th>
+<th>内部 L2</th>
+<th>背景 L2</th>
+<th>IoU</th>
+<th>Austria 全图 L2</th>
+<th>Austria 背景 L2</th>
+<th>Austria 原门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-CIE 900</td>
+<td>25</td>
+<td>2</td>
+<td>0.637</td>
+<td>0.475</td>
+<td>0.397</td>
+<td>0.582</td>
+<td>0.660</td>
+<td>0.473</td>
+<td>2/6</td>
+</tr>
+<tr>
+<td>Stage 1 修订物理</td>
+<td>36</td>
+<td>0</td>
+<td>0.543</td>
+<td>0.468</td>
+<td>0.213</td>
+<td>0.563</td>
+<td>0.508</td>
+<td>0.308</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>旧 AVL-CIE-Net</td>
+<td>16</td>
+<td>3</td>
+<td>0.724</td>
+<td>0.626</td>
+<td>0.305</td>
+<td>0.452</td>
+<td>0.834</td>
+<td>0.191</td>
+<td>0/6</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>1</td>
+<td>0</td>
+<td>0.874</td>
+<td>0.852</td>
+<td>0.156</td>
+<td>0.301</td>
+<td>0.958</td>
+<td>0.052</td>
+<td>0/6</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>2</td>
+<td>0</td>
+<td>0.861</td>
+<td>0.821</td>
+<td>0.182</td>
+<td>0.277</td>
+<td>0.935</td>
+<td>0.074</td>
+<td>0/6</td>
+</tr>
+<tr>
+<td>八步无学习</td>
+<td>0</td>
+<td>0</td>
+<td>0.922</td>
+<td>0.908</td>
+<td>0.095</td>
+<td>0.195</td>
+<td>0.983</td>
+<td>0.024</td>
+<td>0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>ICLM-VL。相对 Soft-CIE 900 的全图 L2 变化 +0.238（95% 区间 [+0.153, +0.310]），18 胜、0 平、78 负，高质量差 -24 件。相对 Stage 1 修订物理 的全图 L2 变化 +0.331（95% 区间 [+0.272, +0.389]），24 胜、0 平、72 负，高质量差 -35 件。<a href="offline/synthetic_pairwise.csv">逐观测材料差</a></p>
+<p>VL-SOM-Net。相对 Soft-CIE 900 的全图 L2 变化 +0.225（95% 区间 [+0.135, +0.299]），16 胜、0 平、80 负，高质量差 -23 件。相对 Stage 1 修订物理 的全图 L2 变化 +0.318（95% 区间 [+0.258, +0.379]），25 胜、0 平、71 负，高质量差 -34 件。<a href="offline/synthetic_pairwise.csv">逐观测材料差</a></p>
+<p>两条学习臂的全图失控都是 0/96，背景误差低于两条长参考。主要损失在目标内部。按真实目标区计算去宿主后的有符号投影增益，理想值为 1。96 件的中位数在 ICLM-VL 为 0.094、VL-SOM-Net 为 0.106、Stage 1 修订物理为 0.836。低于半幅的分别为 93、85 和 22 件。<a href="offline/target_amplitude.csv">内部对比度逐案</a></p>
+<p><img alt="Austria 六条件重建，所有方法使用同一材料色标" src="figures/austria_six.png" /></p>
+<h2>阵列与双网格</h2>
+<p>阵列用同六件物体配对。随机缺测从原满环每源移除四个接收值，保留的复场逐元素相同。线源弧阵作为七列中的附加配对。格内为全图 L2 / 背景 L2 / 失控数。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>阵列</th>
+<th>Soft-CIE 900</th>
+<th>Stage 1 修订物理</th>
+<th>旧 AVL-CIE-Net</th>
+<th>ICLM-VL</th>
+<th>VL-SOM-Net</th>
+<th>八步无学习</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满环</td>
+<td>0.494 / 0.356 / 0</td>
+<td>0.648 / 0.506 / 1</td>
+<td>0.657 / 0.388 / 0</td>
+<td>0.924 / 0.130 / 0</td>
+<td>0.913 / 0.155 / 0</td>
+<td>0.977 / 0.049 / 0</td>
+</tr>
+<tr>
+<td>180°</td>
+<td>0.461 / 0.313 / 0</td>
+<td>0.431 / 0.288 / 0</td>
+<td>0.895 / 0.619 / 1</td>
+<td>0.953 / 0.196 / 0</td>
+<td>0.944 / 0.182 / 0</td>
+<td>0.980 / 0.049 / 0</td>
+</tr>
+<tr>
+<td>120°</td>
+<td>0.684 / 0.451 / 0</td>
+<td>0.711 / 0.553 / 0</td>
+<td>1.444 / 0.851 / 1</td>
+<td>0.959 / 0.221 / 0</td>
+<td>0.935 / 0.222 / 0</td>
+<td>0.978 / 0.079 / 0</td>
+</tr>
+<tr>
+<td>线源弧阵</td>
+<td>0.884 / 0.518 / 0</td>
+<td>0.999 / 0.662 / 1</td>
+<td>0.956 / 0.132 / 0</td>
+<td>0.972 / 0.068 / 0</td>
+<td>0.990 / 0.031 / 0</td>
+<td>0.994 / 0.026 / 0</td>
+</tr>
+<tr>
+<td>对侧线</td>
+<td>0.731 / 0.474 / 0</td>
+<td>1.135 / 0.924 / 2</td>
+<td>1.742 / 1.346 / 4</td>
+<td>0.992 / 0.171 / 0</td>
+<td>0.972 / 0.180 / 0</td>
+<td>0.996 / 0.045 / 0</td>
+</tr>
+<tr>
+<td>同侧线</td>
+<td>0.876 / 0.496 / 0</td>
+<td>0.968 / 0.617 / 0</td>
+<td>0.957 / 0.131 / 0</td>
+<td>0.972 / 0.067 / 0</td>
+<td>0.990 / 0.031 / 0</td>
+<td>0.994 / 0.026 / 0</td>
+</tr>
+<tr>
+<td>随机缺测</td>
+<td>0.487 / 0.347 / 0</td>
+<td>0.679 / 0.543 / 1</td>
+<td>0.703 / 0.384 / 0</td>
+<td>0.920 / 0.161 / 0</td>
+<td>0.917 / 0.141 / 0</td>
+<td>0.985 / 0.039 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="同一 SRAP 材料七阵列，同色标" src="figures/srap_010_arrays.png" /></p>
+<p>16 件 R13/R14 的测量来自原 36² 正演网格。两次反演使用完全相同的原带噪端口，网格为原 24² 和训练从未使用的 36²。用各自真材料评分，并把两幅图按面积平均至共同的 12² 网格再比较。<a href="offline/grid_scores.csv">配对核对与评分</a> · <a href="GRID_TRANSFER_ZH.md">新网格算子出处</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>学习臂</th>
+<th>长参考</th>
+<th>反演网格</th>
+<th>全图 L2 差</th>
+<th>背景 L2 差</th>
+<th>高质量差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICLM-VL</td>
+<td>Soft-CIE 900</td>
+<td>24</td>
+<td>0.120</td>
+<td>-0.176</td>
+<td>-7</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>Soft-CIE 900</td>
+<td>36</td>
+<td>0.100</td>
+<td>-0.195</td>
+<td>-9</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>Stage 1 修订物理</td>
+<td>24</td>
+<td>0.341</td>
+<td>0.054</td>
+<td>-12</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>Stage 1 修订物理</td>
+<td>36</td>
+<td>0.335</td>
+<td>0.097</td>
+<td>-10</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Soft-CIE 900</td>
+<td>24</td>
+<td>0.049</td>
+<td>-0.118</td>
+<td>-5</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Soft-CIE 900</td>
+<td>36</td>
+<td>0.038</td>
+<td>-0.134</td>
+<td>-7</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Stage 1 修订物理</td>
+<td>24</td>
+<td>0.271</td>
+<td>0.112</td>
+<td>-10</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Stage 1 修订物理</td>
+<td>36</td>
+<td>0.272</td>
+<td>0.158</td>
+<td>-8</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="同一带噪测量的双网格反演配对" src="figures/paired_inverse_grid.png" /></p>
+<h2>Fresnel 2001 与 2005 暗室</h2>
+<p>共五件实物、22 个观测条件。2005 原档六条保留有向未见源，同时排除反向端口已入训练的通道后另算误差。16 条配平条件有独立未见源和独立未见接收。误差是复数场相对 L2。表内为各组条件中位，逐件统计按实物合并。实测只有端口评分和同色标材料图。<a href="offline/fresnel_pairwise.csv">独立留出细表</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>观测组</th>
+<th>方法</th>
+<th>未见源</th>
+<th>未见接收</th>
+<th>端到端墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>Soft-CIE 900</td>
+<td>0.553</td>
+<td>0.552</td>
+<td>2.907</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>Stage 1 修订物理</td>
+<td>0.142</td>
+<td>0.098</td>
+<td>14.710</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>旧 AVL-CIE-Net</td>
+<td>0.304</td>
+<td>0.270</td>
+<td>5.261</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>ICLM-VL</td>
+<td>0.298</td>
+<td>0.288</td>
+<td>0.210</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>VL-SOM-Net</td>
+<td>0.516</td>
+<td>0.514</td>
+<td>0.417</td>
+</tr>
+<tr>
+<td>Fresnel 2001 配平</td>
+<td>八步无学习</td>
+<td>0.733</td>
+<td>0.707</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>Soft-CIE 900</td>
+<td>0.301</td>
+<td>—</td>
+<td>6.135</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>Stage 1 修订物理</td>
+<td>0.278</td>
+<td>—</td>
+<td>6.137</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>旧 AVL-CIE-Net</td>
+<td>0.893</td>
+<td>—</td>
+<td>13.123</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>ICLM-VL</td>
+<td>1.000</td>
+<td>—</td>
+<td>0.364</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>VL-SOM-Net</td>
+<td>0.972</td>
+<td>—</td>
+<td>0.637</td>
+</tr>
+<tr>
+<td>Fresnel 2005 原档</td>
+<td>八步无学习</td>
+<td>1.007</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>Soft-CIE 900</td>
+<td>0.868</td>
+<td>0.778</td>
+<td>4.600</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>Stage 1 修订物理</td>
+<td>0.861</td>
+<td>0.778</td>
+<td>4.630</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>旧 AVL-CIE-Net</td>
+<td>0.981</td>
+<td>0.935</td>
+<td>5.608</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>ICLM-VL</td>
+<td>0.973</td>
+<td>0.930</td>
+<td>0.414</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>VL-SOM-Net</td>
+<td>0.988</td>
+<td>0.966</td>
+<td>0.624</td>
+</tr>
+<tr>
+<td>Fresnel 2005 配平</td>
+<td>八步无学习</td>
+<td>0.995</td>
+<td>0.991</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>RTX 4060 Laptop GPU 上共有 220 条逐次计时。每次从读取实测公开输入计至完成原频审计和输出材料，含加载权重、建基、传输与必要回退。旧物理按既有 CUDA Graph，新模型为 CUDA eager。计时轮转方法次序。计时重跑材料与正式材料的最大相对差为 0.0000000。<a href="offline/time_fresnel.json">逐次计时日志</a> · <a href="offline/timing_endpoint_equivalence.csv">终点一致性</a></p>
+<p>计时设备同时有其他计算任务，5 次采样发现额外的 Python GPU 进程。速度比适用于这次共同负荷下的顺序配对。各条件两次实测及设备记录一并保存。<a href="offline/time_fresnel.json">计时与负荷</a></p>
+<p>只保留前后设备采样均未出现额外 Python 任务的轮次，ICLM-VL 对 Soft-CIE 900 仍有 22/22 条达到五倍，最小速度比 9.35×。ICLM-VL 对 Stage 1 修订物理 仍有 22/22 条达到五倍，最小速度比 9.09×。VL-SOM-Net 对 Soft-CIE 900 仍有 22/22 条达到五倍，最小速度比 5.79×。VL-SOM-Net 对 Stage 1 修订物理 仍有 22/22 条达到五倍，最小速度比 5.98×。<a href="offline/gate_summary.json">速度敏感性复算</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>学习臂</th>
+<th>长参考</th>
+<th>源不劣</th>
+<th>接收不劣</th>
+<th>所有可用轴不劣</th>
+<th>快 5×</th>
+<th>质量且快 5×</th>
+<th>速度比中位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICLM-VL</td>
+<td>Soft-CIE 900</td>
+<td>6/22</td>
+<td>5/16</td>
+<td>4/22</td>
+<td>22/22</td>
+<td>4/22</td>
+<td>11.58×</td>
+</tr>
+<tr>
+<td>ICLM-VL</td>
+<td>Stage 1 修订物理</td>
+<td>2/22</td>
+<td>3/16</td>
+<td>2/22</td>
+<td>22/22</td>
+<td>2/22</td>
+<td>11.99×</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Soft-CIE 900</td>
+<td>5/22</td>
+<td>5/16</td>
+<td>4/22</td>
+<td>22/22</td>
+<td>4/22</td>
+<td>7.47×</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>Stage 1 修订物理</td>
+<td>3/22</td>
+<td>3/16</td>
+<td>2/22</td>
+<td>22/22</td>
+<td>2/22</td>
+<td>7.94×</td>
+</tr>
+</tbody>
+</table></div>
+<p>ICLM-VL 对 Soft-CIE 900 的留出源变化，最有利条件为 <code>fresnel_2001_dielTM_dec8f_2GHz__continuous</code> （1.000 → 0.376），最不利条件为 <code>FoamDielExtTM_8GHz_6tx</code>（0.461 → 1.341）。</p>
+<p>ICLM-VL 对 Stage 1 修订物理 的留出源变化，最有利条件为 <code>fresnel_2005_FoamDielIntTM_8GHz__continuous</code> （1.046 → 1.007），最不利条件为 <code>FoamDielExtTM_8GHz_6tx</code>（0.430 → 1.341）。</p>
+<p>VL-SOM-Net 对 Soft-CIE 900 的留出源变化，最有利条件为 <code>fresnel_2001_twodielTM_8f_2GHz__continuous</code> （1.000 → 0.692），最不利条件为 <code>FoamDielExtTM_8GHz_6tx</code>（0.461 → 1.384）。</p>
+<p>VL-SOM-Net 对 Stage 1 修订物理 的留出源变化，最有利条件为 <code>fresnel_2005_FoamDielIntTM_8GHz__continuous</code> （1.046 → 1.003），最不利条件为 <code>FoamDielExtTM_8GHz_6tx</code>（0.430 → 1.384）。</p>
+<p>ICLM-VL 有 2 个条件在各可用端口轴上持平或优于修订长物理，这些条件的新预测误差均不低于 1零散射预测的复场相对误差恒为 1。。VL-SOM-Net 有 2 个条件在各可用端口轴上持平或优于修订长物理，这些条件的新预测误差均不低于 1。<a href="offline/fresnel_pairwise.csv">暗室逐条误差</a></p>
+<p><img alt="实际端到端墙钟与两类看不见端口误差" src="figures/fresnel_speed_accuracy_pareto.png" /></p>
+<p><img alt="Fresnel 2001 四条配平条件" src="figures/fresnel_2001_balanced.png" /></p>
+<p><img alt="Fresnel 2005 六条原档条件" src="figures/fresnel_2005_original.png" /></p>
+<p><img alt="Fresnel 2005 十二条配平条件" src="figures/fresnel_2005_balanced.png" /></p>
+<h2>检验的物理改动</h2>
+<p>共同的原频状态是 \(E=B+G_0 J\)，\(J=\chi E\)。接收用每源实际掩码 \(M\)。初始确定性电流来自逐源掩码可见谱，保留 \(\sigma_k\ge0.12\sigma_1\) 的模式。可见方向与补空间都可更新。VL-SOM-Net 把确定性电流、真实 Lippmann–Schwinger 前向和八次电流/材料交替串接。ICLM-VL 的三个局部块更新感应电流，末块以解析状态方程读出材料。两者各自连同无学习的八步对照完整评测。文献 ICLM、SOM-Net 及限角 CIE-SOM-Net 均是先例。本轮比较加入原频留出源监督、保尺度门和可变采样后的实效。<a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Papers/Wei_TAP_2019.pdf">ICLM</a> · <a href="https://arxiv.org/html/2209.03567">SOM-Net</a> · <a href="https://doi.org/10.1109/TAP.2023.3305834">CIE-SOM-Net</a></p>
+<p>每层在原频目标中做解析线步。虚拟吸收使用 \(k+i\,0.9/L\) 的盘元 Green 算子提出电流搜索方向，原频导数对齐与原频线最小化控制更新。材料用 \(q=\chi/(1+\beta\chi)\) 的闭式最小二乘恢复。卷积采用局部感受野并跨层共享权重。输入包含绝对端口残差、相对拟合、原状态幅值、伴随数据残差的原始幅度、\(k_0h,k_0L,\beta\) 和解析步尺度。学习幅度取状态与数据缺口和解析可行步尺度中的较小值。理论驻点的可行步归零，含噪测试在 4% 数据残差处同样归零。<a href="vl_current.py">电流展开实现</a> · <a href="PHYSICS_VERIFICATION.json">独立实测前数值检查</a></p>
+<p>训练损失同时包含材料和背景、辅助电流端口误差、原状态残差、原频全源复场及源、接收、缺测留出项。未输入源的电流由同一预测材料在 \((I-\operatorname{diag}(\chi)G_0)J=\operatorname{diag}(\chi)B\) 上求解。原频隐式伴随把留出复场的梯度传回材料和权重。CUDA 对确定为零的材料行消元并复用支撑 LU。遇到较大支撑或难解系统就回退到原频 Krylov。每次求解资格由原方程残差决定。<a href="implicit_maxwell.py">原频隐式伴随</a> · <a href="train_current.py">训练入口</a></p>
+<p>使用 1536 件独立程序材料训练，192 件独立程序材料选择权重，合计 5184 条采集。最大真场状态残差 2.61e-14。网格为 24²、32²、40²，物理尺度、源/收位置、缺测掩码、1%–25% 噪声和复幅相扰动独立变化。训练和选择只打开该程序生成的文件。正式对象和几何属于训练外队列，且保留历史曝露身份。<a href="train_data.py">独立生成器</a> · <a href="weights/TRAINING.json">训练记录</a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>选权重轮</th>
+<th>独立验证全图 L2</th>
+<th>留出源平方损失</th>
+<th>留出接收平方损失</th>
+<th>在线选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICLM-VL</td>
+<td>16773</td>
+<td>16</td>
+<td>0.899</td>
+<td>0.723</td>
+<td>0.688</td>
+<td>direct</td>
+</tr>
+<tr>
+<td>VL-SOM-Net</td>
+<td>16773</td>
+<td>16</td>
+<td>0.916</td>
+<td>0.766</td>
+<td>0.741</td>
+<td>direct</td>
+</tr>
+</tbody>
+</table></div>
+<p>32 件独立开发材料上，关掉学习后，双方向更新的全图 L2 从 0.967 降到 0.935，接收曲率预条件降到 0.935。两者改善源和接收预测，背景误差从 0.044 升到 0.089、0.091。正式两臂使用原单方向。<a href="development/physical_step_comparison.json">独立开发对照</a></p>
+<h2>逐层残差与代价边界</h2>
+<p>每条推理保留逐层辅助端口残差和原状态缺口。预先列定的 32 条诊断观测追加了 704 次原频材料端口重算，0 次未达数值资格。辅助电流与真实材料端口两条曲线并列。离线曲线费用单列，与训练费用和正式单件推理时间各有记录。<a href="offline/layers.csv">逐层审计数据</a></p>
+<p>22 条实测的共同原频初值残差中位为 0.950。ICLM-VL 的末层原频残差为 0.716，VL-SOM-Net 为 0.867。逐条比较末层，原频材料残差与辅助电流残差之比的中位数分别为 4.94 和 11.49。辅助电流对输入的拟合仍有较大部分不能由材料的原频正演复现。<a href="offline/auxiliary_vs_exact.csv">逐案残差对齐</a></p>
+<p><img alt="辅助电流端口与原频材料端口误差的逐层变化" src="figures/layer_data_residuals.png" /></p>
+<p><img alt="原始状态残差的逐层变化" src="figures/layer_state_residuals.png" /></p>
+<p>合计训练轮耗时 0.98 小时，训练计时单列。独立物理与梯度检查覆盖 33 项。首个训练版本因单样例与变长组批数值不一致而停止。原误差记录、稳定读出复核及首跑日志一并保留。Fresnel 原样的接收轴空白反映实测拆分，后续频率与布局都按其各自掩码计算。<a href="offline/cost_ledger.csv">逐案计算成本</a> · <a href="ASTRA_DESIGN_ZH.md">独立验收设计</a> · <a href="PHYSICS_VERIFICATION.json">数值核验</a> · <a href="ORIGINAL_REQUEST_ZH.txt">原请求</a></p></main>
+<footer><a href="REPORT_C_ZH.md">Markdown 原文</a> · HC-CIE Track C</footer>
+</body></html>

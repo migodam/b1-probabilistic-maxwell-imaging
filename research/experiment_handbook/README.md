@@ -46,3 +46,7 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 - [给下一轮 Chat 的入口](CHAT_HANDOFF.md)列出当前可引用判断及继续研究所需文件。
 
 可以在[网页目录](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/catalog.html)按名称、来源与物理类别查找。机器可读的登记表为[数据族和物理合同](COHORTS.csv)、[观测与材料对应表](OBSERVATIONS.csv)和[算子入口表](OPERATORS.csv)。新增数据、算子或改变论文解释的勘误与该轮结果一同登记。
+
+## 感应电流网络的独立端口验收
+
+同一 96 件材料和 22 条 Fresnel 观测上的电流域训练、两条长物理基线、实际重复墙钟与新增双网格对照。 [Track C 实验与复现](../hc_cie_large_scale_20261130/track_C/)
