@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track 1 复现、观测与核验 · Maxwell 逆散射</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Carve 研究报告"><a href="index.html">结果</a> <a href="theory.html">理论</a> <a href="rounds.html">轮次</a> <a href="protocol.html">合同</a> <a href="refresh.html">刷新复核</a> <a href="alignment.html">电流对齐</a> <a href="stones.html">石胚诊断</a> <a href="dnie.html">D-NIE 对照</a> <a href="sources.html">观测</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="verification.html">核验</a> <a href="handoff.html">交接</a></nav></header><main><h1>Track 1 复现、观测与核验</h1>
+<p>本地工作树和发布包使用相同相对目录。发布包的合成观测、算子、参考材料、留出复场、封存候选和费用脚本均可独立解包。Fresnel 原作者测量由复算者从作者站点获取，再本地恢复与本轮相同的训练、双留出和校准。归档分别保管材料真值和在线观测。在线入口只打开公开训练字段。统计、绘图和独立端口评估从封存的产物开始。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/carve-track1-algebraic-cie-20261201">代码、原候选和证据归档</a></p>
+<h2>软件与原测量</h2>
+<p>在 Inv_SLAM 根目录或归档解压根执行。原运行用 Mac M4、Python 3.13、NumPy 2.5.3、SciPy 1.18.1、PyTorch 2.14.0、Matplotlib 3.11.1。所有壁钟默认单线程每进程，切换平台后重新计时。以下 <code>PY</code> 在现有工作树可替换为 <code>Gaussian/.venv_nn/bin/python</code>。</p>
+<pre><code class="language-bash">PY=python3
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+work=.artifacts/carve_isp_20261201/track1_algebraic_carve_cie
+part1=.artifacts/va_cie_tap_20261201/part1_current_space
+</code></pre>
+<p>获取 2001 的 <code>dielTM_dec8f.exp</code>、<code>twodielTM_8f.exp</code> 与 2005 的 <code>FoamTwinDielTM.exp</code>、<code>FoamDielIntTM.exp</code>、<code>FoamDielExtTM.exp</code>。原始测量和相应双留出仅在本地恢复。原工作树如已具 <code>offline_local</code> 可直接复算。 <a href="https://iopscience.iop.org/article/10.1088/0266-5611/17/6/301/data">2001 源站附件</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">2005 原论文</a> · <a href="https://www.fresnel.fr/3Ddatabase/">Fresnel 数据站</a></p>
+<pre><code class="language-bash">PYTHONPATH=&quot;$part1&quot; &quot;$PY&quot; -B -m fresnel_restore \
+  --raw-2001 /path/to/fresnel2001 --raw-2005 /path/to/fresnel2005 \
+  --bundle &quot;$part1/inputs/archive&quot; --offline &quot;$work/data/fresnel_restored&quot;
+export VA_PART1_FRESNEL_RESTORED=&quot;$PWD/$work/data/fresnel_restored&quot;
+</code></pre>
+<p><code>ROSTER.json</code> 冻结完整观测 ID。<code>prepare_track.py fresh</code> 可复算 8 个新材料及三个噪声/孔径视图。归档已带新件生成输出、最初 Part 1/Part 2 使用的源程序及本轮输入。<code>prepare_track.py austria</code> 在完整工作树中用 TOP 的原网格和材料补采独立端口。发布包含对应细网格已验收数据。6λ 归档为逐元素相同的 6λ 单频键及原文件必要的元数据，评估原来的 16 个未见源。</p>
+<h2>复算已发布的封存结果</h2>
+<pre><code class="language-bash">&quot;$PY&quot; -B &quot;$work/score_track.py&quot; &quot;$work/runs/confirmation&quot; &quot;$work/replay_scores&quot; --workers 4
+&quot;$PY&quot; -B &quot;$work/analyze_track.py&quot; &quot;$work/runs/confirmation&quot; &quot;$work/replay_scores&quot; &quot;$work/replay_analysis&quot;
+&quot;$PY&quot; -B &quot;$work/plot_track.py&quot; &quot;$work/runs/confirmation&quot; &quot;$work/replay_scores&quot; &quot;$work/replay_analysis&quot; &quot;$work/replay_figures&quot;
+&quot;$PY&quot; -B &quot;$work/verify_carve.py&quot;
+&quot;$PY&quot; -B &quot;$work/verify_contraction.py&quot;
+</code></pre>
+<p><code>SCORES.csv</code> 的 <code>allocated</code> 用冻结壁钟配额，<code>matched_wall</code> 用对应观测各臂最短实付前缀，<code>matched_fft</code> 用共同已经支付的 FFT 二维变换计数再筛一次。后者保留不同 LU、RHS、谱分解和材料动作费用。报告的材料置信区间先按独立材料合并重复条件。暗室按实物配置合并，并分别看未见源和未见收。R0 与 R1 及确认时 VL 剂量已计时，运行快照漏记的变换在离线算子预算复算中恢复 <code>1+2 N_s</code>，原始计数和加项各有一列。</p>
+<h2>重跑在线主矩阵与共同末端校正</h2>
+<p>在工作树或解压版中运行。重跑 R2 使用归档中的主快照，可以指定新输出目录以保留已有证据。同一过程中每个观测逐臂计费并轮转顺序。主矩阵盖章前，正式数据评分入口拒绝继续。重跑后在自己机器的实际计时时刻重新选材料，因此 wall 前缀可能与归档不同。</p>
+<pre><code class="language-bash">&quot;$PY&quot; -B &quot;$work/run_track.py&quot; confirmation r2 &quot;$work/replay_confirmation&quot; \
+  --workers 5 --wall 16 24 50 --updates 120 --audit-stride 18 \
+  --code-from &quot;$work/runs/confirmation/code&quot; \
+  --arms hard_cie nie soft_cie vl_soft_cie som dbim carve carve_air
+&quot;$PY&quot; -B &quot;$work/correct_track.py&quot; &quot;$work/replay_confirmation&quot; &quot;$work/replay_corrected&quot; --workers 4
+&quot;$PY&quot; -B &quot;$work/score_track.py&quot; &quot;$work/replay_corrected&quot; &quot;$work/replay_corrected_scores&quot; --workers 4
+</code></pre>
+<p>在 <code>runs/r0</code>、<code>runs/r1</code>、<code>runs/r2_dev</code> 的 <code>RUN_START.json</code> 查询每轮参数。<code>run_track.py development</code> 采用这些参数及对应 <code>--code-from</code>，在新输出目录重跑。R1 的 <code>replay_dependencies</code> 保存冻结时从同任务目录导入的 <code>carve_refinements.py</code>。程序在 <code>--code-from</code> 同级自动找齐这项依赖。R2 的先例权重对照使用 <code>runs/dnie_weight/code</code> 与该目录的 <code>RUN_START.json</code>。<code>D_NIE_WEIGHT_ZH.md</code> 给出该臂变换和固定石胚对比的原义。</p>
+<p>补充的刷新试验和严格总电流对齐均使用正式材料合同。可直接以 <code>runs/refresh_confirm</code> 和 <code>runs/aligned</code> 的封存候选替换下列重跑目录。对齐臂与 Soft-CIE 另提供相同已付壁钟及 FFT 变换前缀的材料统计。</p>
+<pre><code class="language-bash">&quot;$PY&quot; -B &quot;$work/run_track.py&quot; refresh_confirm r2 &quot;$work/replay_refresh&quot; \
+  --workers 3 --wall 16 24 50 --updates 120 --audit-stride 18 \
+  --code-from &quot;$work/runs/refresh_confirm/code&quot; \
+  --arms carve carve_no_refresh carve_dnie_weight
+&quot;$PY&quot; -B &quot;$work/run_track.py&quot; confirmation r2 &quot;$work/replay_aligned&quot; \
+  --workers 4 --wall 16 24 50 --updates 120 --audit-stride 18 \
+  --code-from &quot;$work/runs/aligned/code&quot; --arms carve_common_origin
+&quot;$PY&quot; -B &quot;$work/score_track.py&quot; &quot;$work/replay_aligned&quot; &quot;$work/replay_aligned_scores&quot; --workers 3
+&quot;$PY&quot; -B &quot;$work/compare_alignment.py&quot; &quot;$work/replay_scores&quot; &quot;$work/replay_aligned_scores&quot; &quot;$work/replay_aligned_analysis&quot; \
+  --primary-run &quot;$work/replay_confirmation&quot; --aligned-run &quot;$work/replay_aligned&quot;
+</code></pre>
+<h2>独立验证和原记录</h2>
+<ul>
+<li><code>verification/solver_algebra_and_selection.json</code> 记录 12² 独立显式复算及候选选择资格，含差分 Green、接收、伴随、R2 坐标与有限差分梯度。</li>
+<li><code>verification/SIGNED_CONTRACTION_GRID.json</code> 保存一个独立二维 TM 核和不同带符号盒的复数移位最优检查。</li>
+<li><code>verification/FRESNEL_MASKS.json</code> 逐条件记录双方冻结留出及与训练的互易边交集。<code>verification/PUBLIC_INPUTS_SHA256.json</code> 记录在线端口及波算子逐元素指纹。</li>
+<li><code>verification/CONFIRMATION_AUSTRIA_FRESNEL_REPLAY.json</code> 等 <code>*REPLAY.json</code> 为原网格 NumPy/SciPy 单独复算，部分大格保留原电流见证和支撑消元回放。使用 <code>verify_baselines.py --help</code> 查看采样核验入口。</li>
+<li><code>runs/*/predictions</code> 含原候选数组、训练端口预测、逐源残差、同机费用和停止。<code>scores/*/heldout_predictions</code> 保存从封存材料重新计算的端口输出和掩码。原材料、对应读数与拟合在不同文件。</li>
+<li><code>FREEZE_ZH.md</code> 记录物理主张与主要裁决门。<code>PROVENANCE_ZH.md</code> 记各父档案、原作者、基线适配与超出共同条件的原论文设置。理论及轮次记录在 <code>THEORY_ALGEBRA_CARVE_ZH.md</code> 和 <code>THEORY_ROUNDS_ZH.md</code>。</li>
+</ul></main>
+<footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · 2026-12-01</footer></body></html>
