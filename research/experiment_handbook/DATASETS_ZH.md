@@ -61,3 +61,9 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## Track 3 独立闭环、空腔与梯度材料
 
 本轮登记 20 件预先未知的 2–4λ 材料及各自末频训练观测。实际采集资格 20/20。原复场在细网得到。32²/48² 反演和独立交叉端口评分分档。Austria、96 件历史回归、6/8λ 与五件 Fresnel 实物继承原登记。 [第三线数据及报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)
+
+<!-- MIMO_INVFREE_CIE_20261201 -->
+
+## 完整局域加载端口的盲成像
+
+12 件 SRAP 材料的 96 套新局域端口观测进入主检验，另外 32 套为公开结构范例，8 套为同一闭壳的空阵列调谐压力。外层强互耦并有未知被动漂移。完整拟合方阵以外另留出八个理想接收位置。 [报告与观测恢复](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/)

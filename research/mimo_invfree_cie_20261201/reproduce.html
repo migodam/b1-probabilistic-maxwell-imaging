@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复现 · 无逆对角消元与欠采样 CIE</title><style>
+:root{color-scheme:light;--ink:#17242b;--accent:#15596b;--line:#d9e2e6;--tint:#f3f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.68 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.17em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--tint)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.6rem;padding-block:.9rem;font-size:.96rem}
+nav [aria-current=page]{font-weight:700;text-decoration-thickness:2px}main{padding-block:2.3rem 3rem}
+h1,h2,h3{line-height:1.28;letter-spacing:-.02em;margin:1.8em 0 .65em}
+h1{margin:.1em 0 .6em;font-size:clamp(2rem,4.5vw,3rem)}h2{font-size:1.62rem}h3{font-size:1.2rem}
+p,li{max-width:80ch}li{margin-block:.2em}ul,ol{padding-inline-start:1.35em}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--tint)}tr:nth-child(even) td{background:#fafcfc}.wide{overflow-x:auto;margin-block:1.2rem}
+img{max-width:100%;height:auto;display:block;background:white}figure{margin:1.5rem 0}figcaption{max-width:80ch;font-size:.91rem}
+pre,blockquote{background:var(--tint);border:1px solid var(--line);padding:.85rem 1rem;overflow:auto}
+blockquote{margin-inline:0;border-left:4px solid var(--accent)}code{font-family:ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}math[display=block]{margin-block:1rem;overflow-x:auto;max-width:100%}
+footer{border-top:1px solid var(--line);padding-block:1rem 2.4rem;font-size:.91rem}
+@media(max-width:600px){main{padding-top:1.4rem}body{font-size:16px}th,td{padding:.4rem}}
+@media print{body{font-size:10pt}header,footer{display:none}main{width:100%;padding:0}figure,table{break-inside:avoid}}
+</style></head>
+<body><header><nav aria-label="研究章节"><a href="index.html">研究报告</a>
+<a href="theory.html">理论</a>
+<a href="protocol.html">冻结协议</a>
+<a href="reproduce.html" aria-current="page">复现</a>
+<a href="handoff.html">交接</a></nav></header>
+<main><h1 id="_1">从功率波到材料图和独立留出得分</h1>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/mimo-invfree-cie-20261201">下载完整证据包</a> · <a href="index.html">研究报告</a> · <a href="protocol.html">冻结协议</a></p>
+<p>所有命令从解包后的研究目录执行。证据包保留正式 136 份观测、材料和留出数组、在线预测、原始记录、评分器与图。只复算评分时可直接从 <code>data/</code> 和 <code>predictions_*</code> 开始。重新造数和反演使用新的输出位置。</p>
+<h2 id="_2">环境</h2>
+<p>原运行使用 Apple M4 的 ARM64 Python 3.13.13，并将每个反演进程的数值线程限制为一。复跑墙钟受设备和并发调度影响。已保存的候选和真实墙钟见各预测文件中的 <code>receipt</code>。</p>
+<pre><code class="language-bash">python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+</code></pre>
+<h2 id="_3">独立细网造数</h2>
+<pre><code class="language-bash">python generate.py --cohort development --output replay_development
+python generate.py --cohort confirmation --output replay_data
+</code></pre>
+<p>材料生成器随包提供。原 Inv_SLAM 的历史 SRAP 标签若在预期路径存在，生成器会复核同 ID 的面积平均。独立解包可直接从原始种子重建，并使用本轮封存的 <code>data/truth</code> 对比。<a href="forward.html">正演合同</a></p>
+<p><code>public/</code> 是反演的一般输入。只有 Oracle 方法读取 <code>oracle/</code> 的阻抗。<code>truth/</code>、<code>heldout/</code>、<code>audit/</code> 供离线评分与物理复核。<code>public/observations.json</code> 列出完整观测 ID。</p>
+<h2 id="_4">盲反演</h2>
+<pre><code class="language-bash">python validate_inverse.py --audit replay_inverse_implementation_audit.json
+python run_inverse.py --public-dir replay_data/public --oracle-dir replay_data/oracle \
+  --output replay_predictions_core --workers 4 --seconds 4 --select '*' \
+  --arms blind joint explicit oracle implicit implicit_gls raw_profile
+python run_inverse.py --public-dir replay_data/public --oracle-dir replay_data/oracle \
+  --output replay_predictions_native --workers 4 --seconds 4 --select '*' \
+  --arms blind_native oracle_native
+</code></pre>
+<p>反演保存已完成物理审计的 4 秒与 2 秒预算候选、各方法目标、复功率波、端口平衡和停机原因。经典 CIE 对照所需的历史 R8 源码随包提供。<a href="inverse.html">反演合同</a></p>
+<p>四个预先指定的条件另有 12 秒配对运行，供判断 4 秒预算对结论的影响。</p>
+<pre><code class="language-bash">python run_inverse.py --public-dir replay_data/public --oracle-dir replay_data/oracle \
+  --output replay_predictions_long --workers 4 --seconds 12 \
+  --manifest inverse_long_budget_manifest.txt \
+  --arms blind joint explicit oracle implicit implicit_gls raw_profile
+</code></pre>
+<h2 id="_5">离线复算与作图</h2>
+<p>用封存的原观测和候选复核正式结果，保留随包原评分文件。</p>
+<pre><code class="language-bash">python review/replay.py --label replay_saved
+python review/gates.py --label replay_saved
+python review/material_panels.py --label replay_saved --figure-dir review/replay_saved_figures
+python review/error_panels.py --label replay_saved --figure-dir review/replay_saved_figures
+</code></pre>
+<p>对上面的重跑使用下列路径。评分程序用独立粗网线性解重算训练波、留出波和材料区指标。可用 <code>--data-dir</code> 与 <code>--prediction-dir</code> 指向其他成套输出，以不同 <code>--label</code> 保留原记录。</p>
+<pre><code class="language-bash">python review/replay.py --label regenerated --data-dir replay_data \
+  --prediction-dir replay_predictions_core --prediction-dir replay_predictions_native
+python review/gates.py --label regenerated
+python review/material_panels.py --label regenerated --data-dir replay_data \
+  --core-dir replay_predictions_core --native-dir replay_predictions_native \
+  --figure-dir review/regenerated_figures
+python review/error_panels.py --label regenerated --figure-dir review/regenerated_figures
+python review/replay.py --label regenerated_long --data-dir replay_data \
+  --prediction-dir replay_predictions_long --expected-budget 12
+</code></pre>
+<h2 id="_6">重建网页</h2>
+<pre><code class="language-bash">python -m pip install Markdown==3.11.4 latex2mathml==3.81.1
+python render_report.py
+</code></pre></main><footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

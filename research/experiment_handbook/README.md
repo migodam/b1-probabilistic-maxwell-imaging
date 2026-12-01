@@ -50,3 +50,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 感应电流网络的独立端口验收
 
 同一 96 件材料和 22 条 Fresnel 观测上的电流域训练、两条长物理基线、实际重复墙钟与新增双网格对照。 [Track C 实验与复现](../hc_cie_large_scale_20261130/track_C/)
+
+<!-- MIMO_INVFREE_CIE_20261201 -->
+
+## 新登记的完整局域端口观测
+
+用 `python3 research/experiment_handbook/lookup.py mimo_invfree_srap12_20261201 --list-views` 查找完整 ID。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/handoff.html)

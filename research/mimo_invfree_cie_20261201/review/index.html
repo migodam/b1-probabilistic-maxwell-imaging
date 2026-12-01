@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>独立复核 · 无逆对角消元与欠采样 CIE</title><style>
+:root{color-scheme:light;--ink:#17242b;--accent:#15596b;--line:#d9e2e6;--tint:#f3f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.68 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.17em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--tint)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.6rem;padding-block:.9rem;font-size:.96rem}
+nav [aria-current=page]{font-weight:700;text-decoration-thickness:2px}main{padding-block:2.3rem 3rem}
+h1,h2,h3{line-height:1.28;letter-spacing:-.02em;margin:1.8em 0 .65em}
+h1{margin:.1em 0 .6em;font-size:clamp(2rem,4.5vw,3rem)}h2{font-size:1.62rem}h3{font-size:1.2rem}
+p,li{max-width:80ch}li{margin-block:.2em}ul,ol{padding-inline-start:1.35em}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--tint)}tr:nth-child(even) td{background:#fafcfc}.wide{overflow-x:auto;margin-block:1.2rem}
+img{max-width:100%;height:auto;display:block;background:white}figure{margin:1.5rem 0}figcaption{max-width:80ch;font-size:.91rem}
+pre,blockquote{background:var(--tint);border:1px solid var(--line);padding:.85rem 1rem;overflow:auto}
+blockquote{margin-inline:0;border-left:4px solid var(--accent)}code{font-family:ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}math[display=block]{margin-block:1rem;overflow-x:auto;max-width:100%}
+footer{border-top:1px solid var(--line);padding-block:1rem 2.4rem;font-size:.91rem}
+@media(max-width:600px){main{padding-top:1.4rem}body{font-size:16px}th,td{padding:.4rem}}
+@media print{body{font-size:10pt}header,footer{display:none}main{width:100%;padding:0}figure,table{break-inside:avoid}}
+</style></head>
+<body><header><nav aria-label="研究章节"><a href="../index.html">研究报告</a>
+<a href="../theory.html">理论</a>
+<a href="../protocol.html">冻结协议</a>
+<a href="../reproduce.html">复现</a>
+<a href="../handoff.html">交接</a></nav></header>
+<main><h1 id="_1">独立物理重放与统计复核</h1>
+<p>正式四秒主裁决为 <strong>NO-GO</strong>。共核对 136 份观测、16 个材料和 2448 个四秒及两秒端点记录。2448 个端点有可用的时限内材料及负载数组。统计单位为 12 件 SRAP，16 与 24 个端口的结果在材料内配对。10% 单列为反证。</p>
+<h2 id="_2">按冻结协议计算的主比较</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>发射参考噪声</th>
+<th>B 的对照</th>
+<th>胜／平／负</th>
+<th>内部误差倍率</th>
+<th>精确单侧 p</th>
+<th>Holm p</th>
+<th>通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1%</td>
+<td>joint</td>
+<td>1/0/11</td>
+<td>1.0101</td>
+<td>0.99976</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1%</td>
+<td>explicit</td>
+<td>5/0/7</td>
+<td>1.0012</td>
+<td>0.80615</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+<tr>
+<td>3%</td>
+<td>joint</td>
+<td>2/0/10</td>
+<td>1.0049</td>
+<td>0.99683</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+<tr>
+<td>3%</td>
+<td>explicit</td>
+<td>8/0/4</td>
+<td>0.9919</td>
+<td>0.19385</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>joint</td>
+<td>1/0/11</td>
+<td>1.0097</td>
+<td>0.99976</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>explicit</td>
+<td>8/0/4</td>
+<td>0.9945</td>
+<td>0.19385</td>
+<td>1.00000</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>发射参考噪声</th>
+<th>B 内部相对 L2</th>
+<th>B 半峰 IoU</th>
+<th>B 干净探头误差</th>
+<th>B − 1.10 Oracle</th>
+<th>绝对门</th>
+<th>Oracle 门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1%</td>
+<td>1.000</td>
+<td>0.020</td>
+<td>0.501</td>
+<td>-0.104</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>3%</td>
+<td>0.993</td>
+<td>0.021</td>
+<td>0.503</td>
+<td>-0.106</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>0.999</td>
+<td>0.016</td>
+<td>0.513</td>
+<td>-0.101</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>0.995</td>
+<td>0.025</td>
+<td>0.526</td>
+<td>-0.109</td>
+<td>否</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐对象符号、逐阵列效应、名义负载逐对象差和经典 CIE Oracle 对照均保存在 <a href="independent_gates.json">统计与审计记录</a>。完整的<a href="independent_metrics.csv">逐观测、方法、预算结果</a>包含全图、内部与空气相对 L2、半峰 IoU、四邻接前景分量、采用八邻接的封闭空气孔数、训练波、干净及含噪探头波和材料增量。空气相对 L2 用真值对比度全图能量归一。材料增量从每个方法自身估计负载下的留出预测扣去该负载下的空场，再与真负载下的细网增量比较。</p>
+<h2 id="_3">状态、标定和时间</h2>
+<ul>
+<li>对 96² 保存的全套积分电流，按保存的各材料方脉冲核独立卷积，复算每一列原方程。最大的右端归一残差为 2e-11。另用自适应积分核对 15 个独立选定的格林元素，最大绝对差为 3.69e-09，出现在自项。按原始电流复算所有训练与探头端口，核对每个公有文件 SHA256、原始噪声抽样、互易和两阵列共同端口的漂移。</li>
+<li>对 32² 每个可用端点，用重新建的等面积圆盘稠密 Green 矩阵直接解原方程。重放器只依赖封存数组和 NumPy／SciPy。与封存的 b、K、内部端口反馈的最大相对差分别为 7.37e-09、1.39e-08、1.56e-08。独立电流方程、端口平衡和 K 互易的最坏相对残差为 4.98e-14、7.6e-16、3.17e-14。原始波材料与负载的独立解析导数在固定夹具上用点差验证，三个方向各自最佳步长的最大相对差为 2.25e-10。</li>
+<li>生成的细网和可用端点的最大 S 奇异值分别为 0.980686、1.062760，超过 1+10⁻⁹ 的端点为 19 个。程序的负载盒固定。在线步骤实际检查电流方程、端口平衡和互易。被动性数值这项由离线独立重放补测。</li>
+<li>A 臂有 7 条四秒预测和 8 条两秒预测超出被动界。<a href="passivity_sensitivity.json">敏感性复算</a>把这些状态视为不可用、各项误差按 +∞、IoU 按零计，并保留全部材料配对。另有四个原生 Oracle CIE 端点超出被动界，均来自调谐闭壳 r=24 的 1% 和 3% 两例及各自的嵌套前缀。冻结的 B／J／X／Oracle 比较采用封存原数组。</li>
+<li>初版在线计时的两个检查时刻之间有 4 个入选数组跨过四秒整，最大超出 4.819 毫秒。独立核对 4 条更正数据对应原轨迹可用时限内的最优迭代，且两秒数组逐位相同。<a href="timing_audit.json">时限更正核对</a></li>
+<li>静态核对在线入口显示，普通臂只读取公开字段，Oracle 通过独立文件额外读 d_true，判选只比较该臂已验收目标值。独立重放按原生目标及截止前时戳复核四秒和两秒选择。降解为无候选的行按冻结合同参与裁决，避免删样。墙钟含初始化、求解、线搜索和物理审计，公共读盘及保存另计。配对运行同机四单线程进程，顺序按观测 ID 轮转。二秒行的完整臂运行时间和候选到达时刻分别保存。</li>
+<li>主候选 B 和 J 的四秒运行均在墙钟结束停止，B 和 J 的验收次数中位数分别为 36.0 和 62.5。主候选 B 四秒端点中，44 个内层负载投影梯度仍不小于 2×10⁻⁷。其实际中位及最大分别为 1.52e-07、7.13e-06。全部轨迹中累计 2340 次内层尚未达到门限的评估。材料端点的计算余量与重建误差分别看待。</li>
+<li>原生名义 CIE、原生 Oracle CIE 分别在 46、42 条四秒条件下保留了零对比初值。原生 Oracle 的 16 端口 SRAP 内部误差在 1%、3%、5% 下的中位数分别为 .431、.447、.453，并有相应的半峰 IoU .532、.509、.461。其两阵列合并结果给出 B 相对它的正差距，详见统计记录。</li>
+</ul>
+<h2 id="_4">解释的证据边界</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>名义噪声 (%)</th>
+<th>训练总波实际噪声</th>
+<th>训练材料增量实际噪声</th>
+<th>探头材料增量实际噪声</th>
+<th>逆后非对角噪声／细网目标非对角量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1.21%</td>
+<td>6.42%</td>
+<td>35.38%</td>
+<td>17.19%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3.64%</td>
+<td>19.27%</td>
+<td>106.15%</td>
+<td>52.44%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>6.07%</td>
+<td>32.12%</td>
+<td>176.92%</td>
+<td>89.30%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>12.13%</td>
+<td>64.23%</td>
+<td>353.83%</td>
+<td>201.09%</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里各列为 12 件 SRAP 在两阵列共 24 条条件上的描述中位数。真负载下，32² 面积平均真图和 96² 正演的离散化差异，相对训练总波和训练材料增量的中位数分别是 3.48% 与 20.84%，相对探头材料增量是 21.56%。离散化误差与观测噪声共同改变了在线目标，给出了同一真材料在两种网格上的实际输出偏差。网格差、噪声和非凸优化的相对影响在这个配对合同下共同存在。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>端口数</th>
+<th>样例数</th>
+<th>相对 10⁻⁹ 秩范围</th>
+<th>大于单位噪声尺度的奇异值数范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>240–240</td>
+<td>109–124</td>
+</tr>
+<tr>
+<td>24</td>
+<td>4</td>
+<td>536–551</td>
+<td>148–172</td>
+</tr>
+</tbody>
+</table></div>
+<p>对预定奥地利、SRAP s2d_005、随机与调谐偏心壳共八个条件，在 η=3% 的粗网真值处，将 1024 个实材料方向的波形导数投影到所有局域复负载一阶方向的正交补。矩阵按复噪声 RMS σ_b 缩放。互易且扣除恰好 2r 个实负载方向后的一阶上限为 r(r−1)。调谐条件下部分负载在盒边界，谱使用完整无约束负载切空间的投影。该局部数值结果量化弱测量方向。材料正性与有限改变量的可区分性仍需各自证明。完整<a href="independent_rank.json">奇异值谱</a>可复算。</p>
+<p>这八例进一步将 96² 与 32² 的干净波差分投影到一阶子空间。差分平方能量的 25.2%–89.7% 落在负载方向。投影掉负载方向之后，59.4%–95.2% 的剩余数据差分能量落在高于单位噪声尺度的材料方向。B 的材料误差平方能量也有 46.2%–87.9% 落在对应的右奇异向量张成空间。这些样例同时见到弱观测方向和落在可测方向的模型及重建误差。线性分解的基点为真材料和真负载。<a href="local_decomposition.json">八例分解</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>端口数</th>
+<th>调谐空环／常规空环中位 σmin</th>
+<th>空环 σmin</th>
+<th>装载 σmin</th>
+<th>空环条件数</th>
+<th>装载条件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>0.407</td>
+<td>0.0444</td>
+<td>0.0436</td>
+<td>13.10</td>
+<td>13.36</td>
+</tr>
+<tr>
+<td>24</td>
+<td>0.411</td>
+<td>0.0360</td>
+<td>0.0960</td>
+<td>24.35</td>
+<td>9.14</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种空环通过预设调谐资格。闭壳装入后的 r=24 条件离小奇异值更远。调谐与常规条件共享壳材料和网格，并各自生成噪声。两个调谐条件均不额外计入推断。原五端口四像素 <a href="anchor/multipixel_inverse_locality_results.json">历史锚点重放</a> 用相对 K 的 1% 噪声复现 200 次试验的中位误差 .50525。发射参考噪声与相对 K 噪声的实际数值关系在本轮逐个记录。</p>
+<h2 id="_5">固定条件成图</h2>
+<p><a href="figures/material_panels_truth_scale.png">固定色标 0–6</a> · <a href="figures/material_panels_full.png">完整材料盒 0–20</a> · <a href="figures/inside_error_by_noise.png">误差随噪声及端口数</a></p>
+<p>固定 24 端口与 3% 噪声下，显式法在双环画出两个高对比区域。其中半峰掩码只有一个孔，真图有两个孔。显式法峰值 19.11，约为真峰值 4.5 的 4.25 倍，内部误差仍为 1.029。B 在双环和调谐闭壳的内部平均值只达 .030 和 .051，真值分别为 3.049 和 4.236。调谐闭壳的 B 图在内核附近有少量亮点，真实壳壁及闭腔从半峰掩码中消失。Austria 低对比范例的显式法画出环状细线，局部峰值升到 6.97，真峰值为 3.0。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>负载</th>
+<th>方法</th>
+<th>内部 L2</th>
+<th>IoU</th>
+<th>真值孔／重建孔</th>
+<th>重建峰值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>austria_eps4_400MHz</td>
+<td>random</td>
+<td>oracle</td>
+<td>0.968</td>
+<td>0.040</td>
+<td>1/0</td>
+<td>7.111</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz</td>
+<td>random</td>
+<td>raw_profile</td>
+<td>0.989</td>
+<td>0.017</td>
+<td>1/0</td>
+<td>6.038</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz</td>
+<td>random</td>
+<td>explicit</td>
+<td>0.920</td>
+<td>0.111</td>
+<td>1/0</td>
+<td>6.966</td>
+</tr>
+<tr>
+<td>austria_eps4_400MHz</td>
+<td>random</td>
+<td>joint</td>
+<td>0.972</td>
+<td>0.020</td>
+<td>1/0</td>
+<td>3.011</td>
+</tr>
+<tr>
+<td>austria_eps5p5_400MHz</td>
+<td>random</td>
+<td>oracle</td>
+<td>0.947</td>
+<td>0.018</td>
+<td>1/0</td>
+<td>4.009</td>
+</tr>
+<tr>
+<td>austria_eps5p5_400MHz</td>
+<td>random</td>
+<td>raw_profile</td>
+<td>0.953</td>
+<td>0.049</td>
+<td>1/0</td>
+<td>5.862</td>
+</tr>
+<tr>
+<td>austria_eps5p5_400MHz</td>
+<td>random</td>
+<td>explicit</td>
+<td>0.951</td>
+<td>0.049</td>
+<td>1/0</td>
+<td>4.109</td>
+</tr>
+<tr>
+<td>austria_eps5p5_400MHz</td>
+<td>random</td>
+<td>joint</td>
+<td>0.938</td>
+<td>0.014</td>
+<td>1/0</td>
+<td>2.878</td>
+</tr>
+<tr>
+<td>new_double_rings</td>
+<td>random</td>
+<td>oracle</td>
+<td>0.984</td>
+<td>0.036</td>
+<td>2/0</td>
+<td>6.385</td>
+</tr>
+<tr>
+<td>new_double_rings</td>
+<td>random</td>
+<td>raw_profile</td>
+<td>0.995</td>
+<td>0.000</td>
+<td>2/0</td>
+<td>3.338</td>
+</tr>
+<tr>
+<td>new_double_rings</td>
+<td>random</td>
+<td>explicit</td>
+<td>1.029</td>
+<td>0.272</td>
+<td>2/1</td>
+<td>19.114</td>
+</tr>
+<tr>
+<td>new_double_rings</td>
+<td>random</td>
+<td>joint</td>
+<td>0.994</td>
+<td>0.000</td>
+<td>2/0</td>
+<td>3.065</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>random</td>
+<td>oracle</td>
+<td>0.992</td>
+<td>0.017</td>
+<td>1/0</td>
+<td>5.432</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>random</td>
+<td>raw_profile</td>
+<td>0.987</td>
+<td>0.017</td>
+<td>1/0</td>
+<td>5.995</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>random</td>
+<td>explicit</td>
+<td>0.984</td>
+<td>0.028</td>
+<td>1/0</td>
+<td>8.690</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>random</td>
+<td>joint</td>
+<td>0.986</td>
+<td>0.011</td>
+<td>1/0</td>
+<td>3.433</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>empty_tuned</td>
+<td>oracle</td>
+<td>0.996</td>
+<td>0.017</td>
+<td>1/0</td>
+<td>6.520</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>empty_tuned</td>
+<td>raw_profile</td>
+<td>0.992</td>
+<td>0.000</td>
+<td>1/0</td>
+<td>4.132</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>empty_tuned</td>
+<td>explicit</td>
+<td>0.984</td>
+<td>0.022</td>
+<td>1/0</td>
+<td>6.227</td>
+</tr>
+<tr>
+<td>new_eccentric_shell</td>
+<td>empty_tuned</td>
+<td>joint</td>
+<td>0.993</td>
+<td>0.000</td>
+<td>1/0</td>
+<td>2.946</td>
+</tr>
+<tr>
+<td>s2d_005</td>
+<td>random</td>
+<td>oracle</td>
+<td>0.992</td>
+<td>0.042</td>
+<td>0/0</td>
+<td>8.366</td>
+</tr>
+<tr>
+<td>s2d_005</td>
+<td>random</td>
+<td>raw_profile</td>
+<td>0.999</td>
+<td>0.042</td>
+<td>0/0</td>
+<td>6.439</td>
+</tr>
+<tr>
+<td>s2d_005</td>
+<td>random</td>
+<td>explicit</td>
+<td>1.018</td>
+<td>0.055</td>
+<td>0/0</td>
+<td>7.487</td>
+</tr>
+<tr>
+<td>s2d_005</td>
+<td>random</td>
+<td>joint</td>
+<td>0.964</td>
+<td>0.062</td>
+<td>0/0</td>
+<td>3.955</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="replay.py">复算代码</a> · <a href="gates.py">统计代码</a> · <a href="independent_cases.csv">观测与离散化核对表</a> ·
+<a href="fine_quadrature_audit.json">细网 Green 抽样</a> · <a href="directional_audit.json">导数点差</a></p>
+<h2 id="_6">四例追加预算</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>冻结 ID</th>
+<th>内部 L2（4 → 12 秒）</th>
+<th>原始波残差（4 → 12 秒）</th>
+<th>干净探头误差（4 → 12 秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mimo_austria_eps4_400MHz__r16__n01__random</td>
+<td>0.9918 → 1.0143</td>
+<td>0.0961 → 0.0710</td>
+<td>0.4876 → 0.4878</td>
+</tr>
+<tr>
+<td>mimo_new_eccentric_shell__r24__n05__empty_tuned</td>
+<td>0.9924 → 0.9937</td>
+<td>0.2565 → 0.2531</td>
+<td>0.4987 → 0.4684</td>
+</tr>
+<tr>
+<td>mimo_s2d_005__r16__n01__random</td>
+<td>1.0140 → 1.0165</td>
+<td>0.0824 → 0.0809</td>
+<td>0.4142 → 0.4151</td>
+</tr>
+<tr>
+<td>mimo_s2d_016__r24__n05__random</td>
+<td>0.9939 → 0.9898</td>
+<td>0.2512 → 0.1775</td>
+<td>0.5906 → 0.4394</td>
+</tr>
+</tbody>
+</table></div>
+<p>对这四个对象共 28 次追加运行独立重放，四条 B 的训练残差均下降，内部误差只有 s2d_016 下降，最大半峰 IoU 是 .0683。四秒条件为原批的同一封存端点。十二秒为另一次同机运行，作为观察优化时间影响的分支。完整<a href="long_comparison.csv">2／4／12 秒配对记录</a>包含七个共同约化后端及各自的成本。</p></main><footer><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

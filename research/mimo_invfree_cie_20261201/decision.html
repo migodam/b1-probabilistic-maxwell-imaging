@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科学裁决 · 无逆对角消元与欠采样 CIE</title><style>
+:root{color-scheme:light;--ink:#17242b;--accent:#15596b;--line:#d9e2e6;--tint:#f3f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.68 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.17em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--tint)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.6rem;padding-block:.9rem;font-size:.96rem}
+nav [aria-current=page]{font-weight:700;text-decoration-thickness:2px}main{padding-block:2.3rem 3rem}
+h1,h2,h3{line-height:1.28;letter-spacing:-.02em;margin:1.8em 0 .65em}
+h1{margin:.1em 0 .6em;font-size:clamp(2rem,4.5vw,3rem)}h2{font-size:1.62rem}h3{font-size:1.2rem}
+p,li{max-width:80ch}li{margin-block:.2em}ul,ol{padding-inline-start:1.35em}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--tint)}tr:nth-child(even) td{background:#fafcfc}.wide{overflow-x:auto;margin-block:1.2rem}
+img{max-width:100%;height:auto;display:block;background:white}figure{margin:1.5rem 0}figcaption{max-width:80ch;font-size:.91rem}
+pre,blockquote{background:var(--tint);border:1px solid var(--line);padding:.85rem 1rem;overflow:auto}
+blockquote{margin-inline:0;border-left:4px solid var(--accent)}code{font-family:ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}math[display=block]{margin-block:1rem;overflow-x:auto;max-width:100%}
+footer{border-top:1px solid var(--line);padding-block:1rem 2.4rem;font-size:.91rem}
+@media(max-width:600px){main{padding-top:1.4rem}body{font-size:16px}th,td{padding:.4rem}}
+@media print{body{font-size:10pt}header,footer{display:none}main{width:100%;padding:0}figure,table{break-inside:avoid}}
+</style></head>
+<body><header><nav aria-label="研究章节"><a href="index.html">研究报告</a>
+<a href="theory.html">理论</a>
+<a href="protocol.html">冻结协议</a>
+<a href="reproduce.html">复现</a>
+<a href="handoff.html">交接</a></nav></header>
+<main><h1 id="_1">原始端口校正改善复场预测，内部定量恢复未通过</h1>
+<p><strong>NO-GO。</strong> 对 12 件预先指定的 SRAP 材料，在同机每臂 4 秒、原始独立复接收噪声条件下，局部剖面 B 的内部材料误差在 1%、3%、5% 三档都接近 100%。相对联合反演 J，三个噪声档只有 1、2、1 件材料获胜。相对显式逆 X，最佳一档的内部误差中位降幅为 0.81%，预定要求为 10%。六项配对比较以及三档绝对成像门槛全部未通过。该裁决适用于完整可寻址的模拟环、单频 400 MHz、96² 独立造数与 32² 无轮廓恢复。<a href="protocol.html">冻结合同</a> · <a href="review/independent_gates.json">独立复算的裁决与逐材料记录</a></p>
+<h2 id="_2">逐材料配对</h2>
+<p>对每件材料，先对 16、24 端口的内部相对 L² 之比取对数平均，再对 12 件材料取中位并取指数。比值小于 1 表示 B 改善。符号从 <code>s2d_005</code> 至 <code>s2d_016</code>，<code>+</code> 表示 B 内部误差更低，<code>−</code> 表示更高。预定门槛为比值≤.90 且六项 Holm 校正后单侧精确符号检验 p≤.05。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">发射参考噪声</th>
+<th>对照</th>
+<th style="text-align: right;">内部误差比 B/对照</th>
+<th style="text-align: right;">胜／平／负</th>
+<th>12 件材料依次</th>
+<th style="text-align: right;">原始 p</th>
+<th style="text-align: right;">Holm p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1%</td>
+<td>联合 J</td>
+<td style="text-align: right;">1.01014</td>
+<td style="text-align: right;">1／0／11</td>
+<td><code>−+−−−−−−−−−−</code></td>
+<td style="text-align: right;">.99976</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: right;">1%</td>
+<td>显式 X</td>
+<td style="text-align: right;">1.00119</td>
+<td style="text-align: right;">5／0／7</td>
+<td><code>+−−+−−++−−+−</code></td>
+<td style="text-align: right;">.80615</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: right;">3%</td>
+<td>联合 J</td>
+<td style="text-align: right;">1.00489</td>
+<td style="text-align: right;">2／0／10</td>
+<td><code>−+−−+−−−−−−−</code></td>
+<td style="text-align: right;">.99683</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: right;">3%</td>
+<td>显式 X</td>
+<td style="text-align: right;">.99190</td>
+<td style="text-align: right;">8／0／4</td>
+<td><code>+−++−−+++++−</code></td>
+<td style="text-align: right;">.19385</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: right;">5%</td>
+<td>联合 J</td>
+<td style="text-align: right;">1.00974</td>
+<td style="text-align: right;">1／0／11</td>
+<td><code>−−−−−−−−−−−+</code></td>
+<td style="text-align: right;">.99976</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: right;">5%</td>
+<td>显式 X</td>
+<td style="text-align: right;">.99451</td>
+<td style="text-align: right;">8／0／4</td>
+<td><code>−−+++−++−+++</code></td>
+<td style="text-align: right;">.19385</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="oracle">绝对精度与 Oracle</h2>
+<p>各列先在同一材料的两个端口数上作算术平均，再在 12 件间取中位数。Oracle 余量为内部误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>B</mi></msub><mo>&#x02212;</mo><mn>1.10</mn><msub><mi>E</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></math> 的同样聚合，预定要求≤.02。独立探头的可验收指标使用干净复场，因而其数值不含探头上单次噪声的随机底噪。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">发射参考噪声</th>
+<th style="text-align: right;">全图 L²</th>
+<th style="text-align: right;">内部 L²，门槛 .35</th>
+<th style="text-align: right;">背景 L²</th>
+<th style="text-align: right;">IoU，门槛 .50</th>
+<th style="text-align: right;">干净探头，门槛 .20</th>
+<th style="text-align: right;">含噪探头</th>
+<th style="text-align: right;">匹配 Oracle 余量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">1.057</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">.339</td>
+<td style="text-align: right;">.020</td>
+<td style="text-align: right;">.501</td>
+<td style="text-align: right;">.531</td>
+<td style="text-align: right;">−.1042</td>
+</tr>
+<tr>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">1.072</td>
+<td style="text-align: right;">.993</td>
+<td style="text-align: right;">.350</td>
+<td style="text-align: right;">.021</td>
+<td style="text-align: right;">.503</td>
+<td style="text-align: right;">.663</td>
+<td style="text-align: right;">−.1062</td>
+</tr>
+<tr>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">1.065</td>
+<td style="text-align: right;">.999</td>
+<td style="text-align: right;">.357</td>
+<td style="text-align: right;">.016</td>
+<td style="text-align: right;">.513</td>
+<td style="text-align: right;">.784</td>
+<td style="text-align: right;">−.1006</td>
+</tr>
+<tr>
+<td style="text-align: right;">10% 压力</td>
+<td style="text-align: right;">1.067</td>
+<td style="text-align: right;">.995</td>
+<td style="text-align: right;">.354</td>
+<td style="text-align: right;">.025</td>
+<td style="text-align: right;">.526</td>
+<td style="text-align: right;">.919</td>
+<td style="text-align: right;">−.1087</td>
+</tr>
+</tbody>
+</table></div>
+<p>约化后端已知真外层的 Oracle 在 1%、3%、5% 本身有 1.000、1.001、1.001 的内部误差。B 通过了与它接近的单项条件，却与零对比度图的内部误差 1 相近。10% 下三个绝对门槛也同时失败。训练费、两端口分列、同一材料各方法的实际误差均可在原表中复算。表内中位数分别求取，平方和恒等式适用于单幅图。<a href="review/independent_metrics.csv">独立指标表</a></p>
+<h2 id="cie">经典 CIE 揭示了可恢复的部分</h2>
+<p>在同一组功率波、同样 4 s、初始材料全零下，再用实际 FFT-TSOM 的确定性电流、Fourier 待定电流与逐源共轭更新。名义外层与 Oracle 两臂只在采用的阵元阻抗上不同。这里逐源状态误差的均方停止值为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math>，对应 RMS <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math>。该对照直接比较两套成像流程。原生 CIE 在同机的另一批作业中运行，名义及 Oracle 两臂进程 CPU 中位为 2.91 与 2.81 s，约化 B 与 Oracle 为 1.96 与 1.98 s。这里的结果按共同 4 s 墙钟解释，不能据此单独量出同 CPU 每秒的算法差。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">发射参考噪声</th>
+<th style="text-align: right;">名义阻抗经典 CIE 内部误差</th>
+<th style="text-align: right;">已知阻抗经典 CIE 内部误差</th>
+<th style="text-align: right;">已知阻抗经典 CIE 的 IoU</th>
+<th style="text-align: right;">已知阻抗经典 CIE 的干净探头误差</th>
+<th style="text-align: right;">B 相对经典 Oracle 的余量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">.740</td>
+<td style="text-align: right;">.485</td>
+<td style="text-align: right;">.355</td>
+<td style="text-align: right;">.377</td>
+<td style="text-align: right;">+.484</td>
+</tr>
+<tr>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">.740</td>
+<td style="text-align: right;">.584</td>
+<td style="text-align: right;">.277</td>
+<td style="text-align: right;">.450</td>
+<td style="text-align: right;">+.354</td>
+</tr>
+<tr>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">.741</td>
+<td style="text-align: right;">.727</td>
+<td style="text-align: right;">.231</td>
+<td style="text-align: right;">.480</td>
+<td style="text-align: right;">+.199</td>
+</tr>
+<tr>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">.757</td>
+<td style="text-align: right;">.767</td>
+<td style="text-align: right;">.095</td>
+<td style="text-align: right;">.567</td>
+<td style="text-align: right;">+.153</td>
+</tr>
+</tbody>
+</table></div>
+<p>B 与同后端 Oracle 的接近掩盖了算法差异。若同样用 .02 的接近阈值衡量实际经典 CIE Oracle，四档均超出。即便经典 CIE 固定在名义阻抗，B 在 1%、3%、5% 也各仅 1/12 件的配对内部误差更小，B/名义经典 CIE 的误差比分别为 1.425、1.423、1.409。这三项为补充描述，未并入预定六项的显著性检验。</p>
+<p>已知阻抗的经典 CIE 在 16 端口、1% 和 3% 的材料内部误差为 .431、.447，IoU 为 .532、.509，显示单频测量中确有可用于形状恢复的成分。24 端口同两档的 IoU 分别只有 .139、.034。136 次运行中，名义经典 CIE 有 46 次、Oracle 经典 CIE 有 42 次按已审核的原始训练目标保留了起始材料。经典 Oracle 在 24 端口调谐闭壳 1% 与 3% 的两档、两个时间前缀还各出现一个能量超限端点，最高 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>S</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0003D;</mo><mn>1.06276</mn></mrow></math>，这两个展示条件未进入 SRAP 统计。低噪声、16 端口的实际成绩说明，把约化后端的失败完全归因于硬件信息不足，会忽视电流坐标与优化过程本身。<a href="review/independent_gates.json">各端口数和算法的完整分表</a></p>
+<h2 id="_3">原始功率波有什么改善</h2>
+<p>相对于假定名义阻抗的约化后端，B 在 .01/.03/.05/.10 的四档中，每档 12/12 件的训练波误差与干净留出波误差都下降。以 3% 为例，两法训练总复波误差的中位数为 .142 与 .258，干净留出探头为 .503 与 .729。相同聚合下，J 的两项为 .148 与 .526。进一步扣除各自负载下的空场，B 对真正材料引起的探头增量仍有 .972 的相对误差。标称臂与 B 的内部误差中位为 .997 与 .993。校正阵元负载可以改善整机波形。在这些材料上，改善主要体现在端口波形，量化目标幅度与形态的证据不足。</p>
+<p>3% 时冻结右白化的 A 法比未白化方程误差法有较低的内部误差中位数（.988 对 1.025），原始训练波误差为 .162 对 .179，干净留出却为 .579 对 .558。仅按 A 的方程残差和重新赋权结果选择图像，会得到不同的排序。独立重放在七种共用约化后端的方法中发现 15 个 2 或 4 秒端点的全波 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>S</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0003E;</mo><mn>1</mn><mo>&#x0002B;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>9</mn></mrow></msup></mrow></math>，最大 1.02361。它们均来自 24 端口隐式 A（13 个）或 A 的 GLS（2 个），其中 7 个为 4 秒端点。被动加载盒满足并未确保这个混合求积的整体功率守恒。将 4 秒不合格 A 端点的内部误差算为无穷且保留材料，A 在 1/3/5/10% 的内部中位分别为 1.034、1.025、1.016、1.011，GLS 为 .975、.988、.990、.992。B、J、X 和约化 Oracle 的主检验端点均通过该项核验。<a href="review/independent_gates.json">能量与波形复核</a></p>
+<h2 id="_4">图像反例与空环调谐</h2>
+<p>在预先指定的 24 端口、3% 噪声比较中，Austria εr=4 的内部真实平均对比度为 2.474，B 只给 .123，半峰掩码将真实 3 个连通域变为 11 个，唯一孔洞丢失。εr=5.5 时，真值和 B 的内部平均为 3.711 与 .283，孔数仍从 1 变成 0。双环的真内部平均为 3.049，B 为 .030，IoU 为零，两个孔均未恢复。偏心闭壳真实内部平均为 4.236，常规负载下恢复 .091，IoU .017，真实孔洞消失。在同一色标上，B 给出稀疏亮点，而真实目标占据了有厚度的环壁和独立小圆。显式 X 在双环图上留下明显的环形亮迹，但两个真实孔只检出一个，峰值达 19.11，真峰为 4.50，内部误差仍为 1.029。原始形状和强度都进入失败判定。<a href="review/figures/material_panels_truth_scale.png">九种方法的同色标材料图</a></p>
+<p>反证用外环空载参数选择调谐量。r=16/24 的空环最小奇异值分别达到常规组中位的 .407/.411，通过预定近谐振压力标准。装入真实闭壳后，r=16 的最小奇异值仍为 .0436，r=24 回升到 .0960，接近同样闭壳常规加载的 .1035。3% 调谐闭壳的 B 内部误差为 .993/.992，IoU 为 .029/.000，清洁探头相对误差为 .449/.495。到 10%，两组内部误差仍为 .983/.992。真实介质改变了近谐振条件，故两种外环的空载调谐强度不能直接解释装载后的图像。<a href="review/independent_cases.csv">常规及调谐原始观察诊断</a></p>
+<h2 id="_5">证据能解释到哪一步</h2>
+<ol>
+<li>即使给定真外阻抗，单个 16/24 端口环的互易复响应只有 272/600 个实均值。对 1024 维自由实像素开集，连续正演不可能单射。去掉外层对角后上界进一步降为 240/552。这是对普适唯一成像的否定。它没有给具体某个结构化样本的最优恢复误差设定 100% 的下界。<a href="theory.html">理论推导</a></li>
+<li>逐通道按照已知发射功率标定的 1/3/5/10% 噪声，在材料引起的训练波增量上分别相当于 6.42%、19.27%、32.12%、64.23% 中位相对扰动。显式逆后的非对角目标相应被扰动 17.19%、52.44%、89.30%、201.09%。独立用真 d、32² 面积真值重放，和 96² 干净场的中位偏差在训练总波上为 3.48%，相对训练材料增量为 20.84%，在留出材料增量上为 21.56%。这个量测出一次确定性的跨网格误差。它不等于所有 32² 可行系数的不可突破拟合下界。<a href="review/independent_cases.csv">观测统计</a></li>
+<li>在 3% 的八个固定条件中，按每通道复 RMS 噪声缩放、单位 L² 材料方向的局部奇异值大于 1 者为 109–124（16 端口）和 148–172（24 端口）。细粗网原始波差的平方能量有 25.2%–89.7% 落在负载切向内。扣去这部分，余差的 59.4%–95.2% 位于上述较强材料左奇异方向。B 实际全图误差能量也有 46.2%–87.9% 落在对应较强右奇异方向，16 与 24 端口各自的中位为 62.6% 与 79.6%。因此只用不可见的像素方向解释图像失败，会漏掉大量可见方向上的误差。这是事后真值处的切线诊断，调谐边界使用完整线性负载空间，不能按这些百分数归因非线性误差。<a href="review/local_decomposition.json">逐例局部分解</a></li>
+<li>每个观测每臂获同一 4 s 入池预算。136 个 B 与 J 作业都到达时限，物理审核后接纳的迭代数中位分别为 36 和 62.5，记录的进程 CPU 中位为 1.965 与 2.012 s。B 的 44/136 个最终负载未达到内层投影梯度阈值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>。B 与 J 只要对同一似然取全局最优，就有相同的最优值。本次的局部消元、两类参数的尺度、有限时间优化路径以及模型偏差均可能改变所到解。原实现四个预算边界端点由独立复核纠正，逐项恢复原时钟内的已付最优候选，原候选和逐步复算证据保存在复现附件 <code>timing_evidence/correction_report.json</code>。<a href="inverse.html">计时修正与复现</a></li>
+</ol>
+<p>3% 时 B 从同一付费轨迹的 2 s 到 4 s，训练总场 .147→.142，干净留出 .531→.503，内部误差 .987→.993。其他三档中，整批内部误差中位也均随这段预算增加而上升。16 到 24 端口增加了局部可见方向，但 3% 下两阵列的 B 内部中位同为 .993，干净留出为 .432 与 .575。两阵列共用 8 个主表地址，任一阵列都有另一阵列未覆盖的位置。采集几何、负载子集和相对信噪比也随之变化。这些结果共同支持否决本次有限预算的盲定量成像主张。它们尚不能把失败唯一归因于离散、几何、噪声或优化中的某一项。</p>
+<h2 id="_6">三倍预算复算</h2>
+<p>四个条件按材料编号端点、端口数及压力设计提前指定。2 s 与 4 s 来自同一次主运行的已付前缀，12 s 从相同初态独立重跑。下表每格按 2 s／4 s／12 s 顺序给 B 的实际误差。这四例的全部七种约化方法均已独立重放。<a href="review/long_comparison.csv">28 组预算配对</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>材料、端口、噪声</th>
+<th>内部 L²</th>
+<th>原始训练总场相对误差</th>
+<th>干净留出总场相对误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRAP 005，16，1%</td>
+<td>.990／1.014／1.017</td>
+<td>.089／.082／.081</td>
+<td>.417／.414／.415</td>
+</tr>
+<tr>
+<td>SRAP 016，24，5%</td>
+<td>.994／.994／.990</td>
+<td>.252／.251／.177</td>
+<td>.588／.591／.439</td>
+</tr>
+<tr>
+<td>Austria εr=4，16，1%</td>
+<td>.989／.992／1.014</td>
+<td>.100／.096／.071</td>
+<td>.484／.488／.488</td>
+</tr>
+<tr>
+<td>调谐闭壳，24，5%</td>
+<td>.986／.992／.994</td>
+<td>.265／.257／.253</td>
+<td>.508／.499／.468</td>
+</tr>
+</tbody>
+</table></div>
+<p>SRAP 016 给出最清楚的区别，训练和未见接收从 4 s 到 12 s 都有可观改善，内部误差只从 .994 变为 .990，IoU 到 12 s 为 .068。四例中只有这一例的 B 内部误差下降，其余三例持平附近或继续上升。SRAP 005 的 12 s 作业由目标相对变化停止，另外三例仍在预算处停机。增加到三倍预算没有救回这四例，尚未衡量所有实例无限时间的解支，亦未证明局部坐标法的最优可能精度。</p>
+<p>保留两项结论。完整局域负载的代数不变量得到支持，原始波局部校正相对于名义约化求解器有可重复的端口预测收益。对无轮廓 32² 连续介质的定量恢复，此次 B 同时输在预定材料效应量、绝对精度与相对经典电流后端的实际表现上，不支持推进为本合同下的强散射盲成像方法。<a href="review/index.html">独立审阅与完整复算</a></p></main><footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

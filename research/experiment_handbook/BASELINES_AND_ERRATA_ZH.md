@@ -244,3 +244,9 @@ Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度
 ### Track 3 剥膜时钟、历史清单与混网格评分
 
 两个半步的 Euler 若只接纳首步，剥膜时间只能推进该半步。初版还沿用含外围生成种子的历史清单。修订版用字节相同的训练 NPZ 和独立白名单重新执行。混合开发面板的 64² 覆盖仅给大尺寸 6λ 观测，七条其余观测的原反演格保持其归档值。旧结果和停止成本随研究保留，主确认使用修订后合同。 [完整错误及补救记录](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)
+
+<!-- MIMO_INVFREE_CIE_20261201 -->
+
+## 欠采样时显式逆基线的可比形式
+
+完整 T 矩阵的线性补全定理以外部耦合满列秩为前提。r 为 16 或 24、n 为 1024 的比较保留原 K 显式求逆和去对角数据，随后用与约化基线共享的局域材料全波后端。归档点偶极试验的固定相对 K 噪声与本轮的单位发射功率波接收噪声应分别报告。 [本轮对照](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/)

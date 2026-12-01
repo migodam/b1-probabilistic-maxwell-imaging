@@ -61,3 +61,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ### Track 3 有限孔核原端口更新
 
 状态电流的稀疏更新和有限块端口损失由原 TM 传播复算。原频审计对各方法共用。保留成本和排序反转实例。 [第三线报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)
+
+<!-- MIMO_INVFREE_CIE_20261201 -->
+
+## 无逆消元与原始功率波拟合
+
+新增 96² 方脉冲正演、32² 共用全波电流后端、相关 GLS 与原始波局部阻抗剖面。固定负载 FFT-TSOM 使用旧 R8 电流更新及本轮有效传播。各方法计相同墙钟。 [实现与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/reproduce.html)
