@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="八端口 50 Ω 加载阵列、Virtual VNA、漏测振子与有限厚度介质的数值研究">
+<title>加载阵列的局域去耦边界与盲预警</title>
+<style>
+:root {color-scheme: light; --ink: #20334a; --muted: #4c6075; --line: #cfdbe5;
+--paper: #fff; --field: #f0f5f8; --accent: #006d6e;}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--paper);
+font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+line-height:1.75; font-size:16px; }
+a {color:var(--accent); text-decoration-thickness:1px; text-underline-offset:.2em; }
+a:hover,a:focus-visible {text-decoration-thickness:2px;}
+header {background:var(--field); border-bottom:1px solid var(--line);}
+header div {max-width:68rem; padding:1.1rem 1.6rem; margin:auto; display:flex;
+align-items:baseline; justify-content:space-between; gap:.7rem 1.5rem; flex-wrap:wrap;}
+header span {font-weight:650; letter-spacing:.025em;}
+nav {display:flex; gap:1.1rem; flex-wrap:wrap; font-size:.93rem;}
+nav a[aria-current="page"] {font-weight:700;}
+main {max-width:68rem; padding:2rem 1.6rem 3rem; margin:auto; overflow-wrap:anywhere;}
+h1 {line-height:1.25; font-size:clamp(1.95rem,5vw,3rem); margin:.2em 0 .62em; letter-spacing:-.025em;}
+h1+p {font-size:1.10em;}
+h2 {margin:2.45rem 0 .65rem; padding-top:.9rem; border-top:1px solid var(--line);
+line-height:1.35;font-size:1.52rem;}
+h3 {margin:1.75rem 0 .6rem; font-size:1.16rem;}
+p,ul,ol {margin:.6rem 0 1.06rem;}
+li {margin-bottom:.45rem;}
+strong {font-weight:720}
+img {display:block; margin:1.25rem auto 1.55rem; max-width:100%; height:auto;
+border:1px solid var(--line); border-radius:.25rem;}
+.table-scroll {max-width:100%; overflow-x:auto;}
+table {border-collapse:collapse; width:100%; margin:.45rem 0 1.25rem; font-size:.92rem;
+font-variant-numeric:tabular-nums; }
+th,td {border-bottom:1px solid var(--line); padding:.56rem .72rem; vertical-align:top; text-align:left;}
+th {background:var(--field); font-weight:700;}
+pre,.math.block {overflow-x:auto;}
+pre {padding:1rem 1.16rem; background:var(--field); border:1px solid var(--line);
+border-radius:.25rem; font-size:.88rem;}
+code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:normal;}
+p code,li code {color:#325368;background:var(--field);padding:.1em .25em;}
+footer {border-top:1px solid var(--line); color:var(--muted);font-size:.90rem; padding:1rem 1.6rem;}
+footer div {max-width:65rem;margin:auto;}
+@media(max-width:40rem) {
+main {padding:1.3rem 1.05rem 2rem;}
+header div {padding:.8rem 1.05rem;}
+table {min-width:29rem}
+}
+@media print {
+header,footer {display:none}main{padding:0;max-width:none}img{break-inside:avoid;}
+}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header><div><span>Maxwell 逆散射研究</span><nav aria-label="研究资料"><a href="index.html" aria-current="page">研究报告</a><a href="handoff.html">研究交接</a><a href="reproduce.html">复现入口</a><a href="theory/index.html">详细推导</a></nav></div></header>
+<main id="content"><h1>50 Ω 加载阵列的局域去耦边界与盲预警</h1>
+<p>本轮用已核验的标量 TM 体积分方程搭建八个可寻址的 50 Ω 馈口。<strong>完整接口上，未知局部串联阻抗的漂移被精确消去。漏测振子与有限厚度介质则会留下互阻抗，甚至在 <span class="math inline">\(k_{400}d=0.084\)</span> 的薄壳中盖过内部目标。</strong> 在直接八端口的合成盲测中，固定阈值的跨频检查检出 415/423 个失效条件，正确放行 260/297 个有效条件。其适用范围是本轮标定覆盖的内部任务族。另一个 RLC 反例中的两个严格被动样品可以跨所有频率拥有同一个暴露 S，却分别处在边界两侧。</p>
+<p><a href="#phase">相图和盲测结果</a> · <a href="reproduce.html">复现入口</a> · <a href="handoff.html">连续研究交接</a></p>
+<h2>第一关　从原始功率波恢复局域接口</h2>
+<h3>反应量及测量噪声</h3>
+<p>以流入装置的有效值电流 <span class="math inline">\(I\)</span> 为正，<span class="math inline">\(R=50\,\Omega\)</span>，功率波为 <span class="math inline">\(a=(V+RI)/(2\sqrt R)\)</span>、<span class="math inline">\(b=(V-RI)/(2\sqrt R)\)</span>。每列波幅单位为 <span class="math inline">\(\sqrt{\mathrm W}\)</span>，每次发射的能量由入射功率乘驻留时间给出。设 <span class="math inline">\(b=Sa\)</span>，电流驱动的局域反应阻抗满足</p>
+<div class="math block">
+\[V=ZI,\qquad Z=R\!\left[2(I_N-S)^{-1}-I_N\right].\]
+</div>
+<p><span class="math inline">\(I_N\)</span> 为端口空间的单位阵。本装置在已校准参考面由 Maxwell 体电流 <span class="math inline">\(J=X(BI+GJ)\)</span> 和馈口电压 <span class="math inline">\(V=(Z_0+D)I-\mathrm i CJ\)</span> 联接。<span class="math inline">\(Z_0\)</span> 包含裸阵的馈电互耦与损耗，<span class="math inline">\(D\)</span> 是任意被动的未知局域附加串联阻抗。因此，体电流先按给定馈电电流求解，再形成反应阻抗 <span class="math inline">\(Z=Z_0+D-\mathrm i C(I_V-XG)^{-1}XB\)</span>，其中 <span class="math inline">\(I_V\)</span> 为材料空间的单位阵。<span class="math inline">\(\Pi\)</span> 取非对角项，<span class="math inline">\(\Pi D=0\)</span>。这条结论用的是物理位置的端口基底。若射频硬件换成未知互耦漂移、独立磁响应或漏失局域变量，原方程应扩展。局域导纳薄片的迹变量采用并联导纳时，反应量改用 <span class="math inline">\(Y=Z^{-1}\)</span>，应在与该薄片相加的坐标系中投影。<a href="https://doi.org/10.1109/TMTT.1965.1125964">功率波原文</a></p>
+<p>实际负载包括已标定非对角反射、开关漏反射和耦合路径。每个新状态使用 <span class="math inline">\(a=u+\Gamma  b\)</span> 在馈口和 Maxwell 电流方程中闭合。消去体电流只复用材料分解，随后求解本状态的 <span class="math inline">\([(I_N-\Gamma)Z+R(I_N+\Gamma)]I=2\sqrt R\,u\)</span>，由本次电流计算原始波。独立验收以含 <span class="math inline">\(J,I\)</span> 的整体块重算。同一暴露 S 用于拟合完成后的负载预测以及等价证明。保留的早期历史读数用于 24 馈口加一探头的回归。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_material_compensation/">旧算子</a> · <a href="simulation/loaded_vie.py">加载正演源码</a></p>
+<p>取 <span class="math inline">\(L=(I_N-S)^{-1}\)</span>。精确差为 <span class="math inline">\(Z&#x27;-Z=2R(I_N-S&#x27;)^{-1}(S&#x27;-S)L\)</span>，一阶项为 <span class="math inline">\(2R L\,\delta S\,L\)</span>。在复波实化坐标下，<span class="math inline">\(\Pi Z\)</span> 的一阶协方差为 <span class="math inline">\(\mathcal J\Sigma_S\mathcal J^\mathsf T\)</span>。<span class="math inline">\(\mathcal J\)</span> 是 <span class="math inline">\(2R(L^\mathsf T\otimes L)\)</span> 与投影、互易约束的联合实化。若 <span class="math inline">\(\epsilon=\|\delta S\|_2&lt;\sigma_{\min}(I_N-S)\)</span>，完整阻抗差的谱范数至多 <span class="math inline">\(2R\epsilon/[\sigma_{\min}(I_N-S)(\sigma_{\min}(I_N-S)-\epsilon)]\)</span>。虚拟链路还要先从加载读数恢复 <span class="math inline">\(S\)</span>。对互易 <span class="math inline">\(S,\Gamma\)</span>，测量 Jacobian 是 <span class="math inline">\(\delta Y_j=A_j^\mathsf T\delta S A_j\)</span>，其中 <span class="math inline">\(A_j=(I_N-\Gamma_jS)^{-1}P_j\)</span>。这一写法用相同的收发口选择。跨界锚定态屏蔽一个发射列，实际使用不同的收发选择矩阵。设 <span class="math inline">\(F=S(I_N-\Gamma S)^{-1}\)</span>，加载标定一阶误差为 <span class="math inline">\(F\,\delta\Gamma\,F\)</span>。发射和接收的幅相残差产生相关扰动。实验用工作点 Jacobian 传播热噪声，并独立注入幅相与负载标定误差。<a href="theory/THEORY_ZH.md">详细推导与界</a> · <a href="simulation/noise_propagation.py">协方差复算</a></p>
+<h3>规范、资源和数值审计</h3>
+<p>虚拟三链位于端口 0、2、5，另五口通过开关终端与互易耦合负载。仅用独立负载时，每个间接端口可分别反号。间接端口之间几条已知互耦把符号相对连接起来，但所有间接端口同时反号仍保持读数。额外的已校准跨界耦合连接第 0 口与一个间接口，锚定态第 0 口只接收，另外两链逐个发射。未锚定读数对共同反号的波差精确为零，锚定留出上的最大单条波差随对象介于 <span class="math inline">\(6.65\times10^{-4}\)</span> 与 <span class="math inline">\(2.38\times10^{-3}\sqrt{\mathrm W}\)</span>。忽略已知加载寄生的无随机接收噪声组，离对角误差中位数已达目标信号的 84.9%。<a href="https://arxiv.org/abs/2409.10977">Virtual VNA 2.0 原文</a> · <a href="review/gate1_audit.json">独立规范审计</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>每个 400 MHz 材料状态</th>
+<th style="text-align:right">射频链</th>
+<th style="text-align:right">不同加载设置</th>
+<th style="text-align:right">发射脉冲数</th>
+<th style="text-align:right">合成驻留</th>
+<th style="text-align:right">入射能量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接匹配八端口</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8 ms</td>
+<td style="text-align:right">0.100 mJ</td>
+</tr>
+<tr>
+<td>Virtual VNA 拟合</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">142 ms</td>
+<td style="text-align:right">0.100 mJ</td>
+</tr>
+<tr>
+<td>两臂共用独立留出</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">22 ms</td>
+<td style="text-align:right">0.100 mJ</td>
+</tr>
+<tr>
+<td>额外开路审计</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3 ms</td>
+<td style="text-align:right">0.100 mJ</td>
+</tr>
+</tbody>
+</table></div>
+<p>拟合和留出分别计费。驻留未包含切换与扫频重锁。第一关在六件未知介质、每件两次外围重置上运行，附加电阻覆盖 1–17 Ω，电抗覆盖 ±40 Ω。漂移前后无噪反应的最大离对角差为 <span class="math inline">\(1.12\times10^{-14}\,\Omega\)</span>。首关原生联立解复波差小于 <span class="math inline">\(6.0\times10^{-17}\sqrt{\mathrm W}\)</span>，发射、辐射、耗散及反馈闭合残差小于 <span class="math inline">\(2.7\times10^{-17}\)</span> W，互易差小于 <span class="math inline">\(1.1\times10^{-16}\)</span>，端口耗散最小特征值为 15.9 Ω。独立代码另回放历史 25 口档案以及本轮全部基本加载状态。观测为合成复功率波，噪声幅度和相位标准差是实验合同。第一关各恢复臂与 12 次漂移配置的批处理共用 3.21 CPU 秒。<a href="results/gate1/gate_decision.json">原始回执</a> · <a href="review/oracle_results.json">独立复核</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>每个实／虚分量的接收噪声</th>
+<th style="text-align:right">直接离对角误差／目标，中位</th>
+<th style="text-align:right">Virtual 离对角误差／目标，中位</th>
+<th style="text-align:right">直接、Virtual 通过件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(2\times 10^{-7}\sqrt{\mathrm W}\)</span></td>
+<td style="text-align:right">0.0074%</td>
+<td style="text-align:right">6.92%</td>
+<td style="text-align:right">6/6、6/6</td>
+</tr>
+<tr>
+<td><span class="math inline">\(2\times 10^{-6}\sqrt{\mathrm W}\)</span></td>
+<td style="text-align:right">0.074%</td>
+<td style="text-align:right">67.5%</td>
+<td style="text-align:right">6/6、0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>原冻结门槛为误差低于目标信号的 20%，同时满足独立负载预测误差限。较低噪声档，Virtual 留出波复误差中位数为 <span class="math inline">\(4.90\times10^{-7}\sqrt{\mathrm W}\)</span>，幅度 RMS 为 <span class="math inline">\(3.41\times10^{-7}\sqrt{\mathrm W}\)</span>，逐状态的第 95 百分位绝对相位误差的中位数为 0.0141°。直接组对应为 <span class="math inline">\(1.32\times10^{-7}\sqrt{\mathrm W}\)</span>、<span class="math inline">\(8.72\times10^{-8}\sqrt{\mathrm W}\)</span> 和 0.00220°。近零波以清洁波峰值的 1% 作相位掩码。加入独立发收幅相残差后，Virtual 低档（幅度标准差 <span class="math inline">\(2\times10^{-5}\)</span>、相位 0.002°）的中位反应误差为 6.15%，最坏 11.35%。高档（幅度 <span class="math inline">\(2\times10^{-4}\)</span>、相位 0.02°）中位为 58.4%。独立热噪声一阶预测分别约为 6.0% 和 59.4%。小的留出波误差与不稳定的互阻抗可以同时出现。<a href="results/gate1/scores.json">逐件复波及相位</a> · <a href="results/gate1/calibration_scores.json">幅相残差对照</a></p>
+<p><img src="results/gate1/wave_error_vs_impedance.png" alt="相同入射能量下留出波误差与反应误差的关系" /></p>
+<h2>第二关　漏模与连续介质壳</h2>
+<p><a id="phase"></a></p>
+<h3>物理相图</h3>
+<p>把完全可访问端口记作 <span class="math inline">\(M\)</span>，漏测振子记作 <span class="math inline">\(H\)</span>。令 <span class="math inline">\(Z_L\)</span> 为自然端接，在 <span class="math inline">\(H\)</span> 无独立注入时，实际反应为</p>
+<div class="math block">
+\[Z_{\mathrm{obs}}=Z_{MM}-Z_{MH}(Z_{HH}+Z_L)^{-1}Z_{HM}.\]
+</div>
+<p>取离对角后，漏项仍是稠密互阻抗。未投影的一支振子自能秩最多为一，幅度却由左右耦合及 <span class="math inline">\(\sigma_{\min}(Z_{HH}+Z_L)^{-1}\)</span> 共同决定。被动性若只保证正实性而没有数值阻尼下界，不能据此给出好用的幅度保证。连续壳的有限厚度允许多次横向传播。执行 VIE 时壳与内部在同一个全波系统求解。通过比较同一目标有壳、无壳的离对角反应，定义包括相互作用的 <span class="math inline">\(R_{\mathrm{nl}}\)</span> 贡献。</p>
+<p>本轮 400/460 MHz 同权，定义 <span class="math inline">\(\rho=\|\Pi(Z_{\rm target+outer}-Z_{\rm target})\|_F/\|\Pi(Z_{\rm target}-Z_{\rm air})\|_F\)</span>，各范数堆叠两个频点。<span class="math inline">\(\rho\ge 1\)</span> 表示污染达到内部纯信号。单个装配跨所有条件配对。下图每个数字分母均为 36 个独立测试装配。</p>
+<p><img src="figures/phase_boundary.png" alt="八端口条件中漏模数量和介质壳厚度的污染相图" /></p>
+<ul>
+<li><strong>漏振子。</strong> 0／1／2／3／4 支时，中位 <span class="math inline">\(\rho\)</span> 分别约为 0、0.46、0.55、0.70、0.82。达到或越过 1 的分别为 0、3、6、9、11 件。一个漏模便足以失败，四个漏模仍可低于目标。给定装配的耦合和失谐决定危险程度，数量只改变这批装配的风险分布。</li>
+<li><strong>壳层。</strong> 对比度 0.5、厚度 10 或 25 mm 时，36 件均低于 1。到 55 mm，有 12/36 达到目标信号，110 mm 时为 35/36。对比度 2 的中位交越落在 10 到 25 mm 之间，自由空间 <span class="math inline">\(k_{400}d\)</span> 为 0.084 到 0.209。对比度 4.5 的 10 mm 壳已有 26/36 越线。厚度、对比度和场的耦合共同决定边界，上述区间只对给定半径、两个频点和选定目标分布成立。</li>
+<li><strong>离散范围。</strong> 预选三件对象、十档条件在 32²、64²、96² 复测，30 对条件都保持 <span class="math inline">\(\rho=1\)</span> 的判别侧。高对比度壳的比值随网格大幅摆动，32² 到 96² 的最大相对变化 84.9%。这些数支持所列样品的定性越线，强壳污染量的网格收敛尚待验证。这组热图的适用范围由已测网格、壳和内部材料限定。装配 12 的最厚高对比壳在 460 MHz 的逐频比值于 32²／64²／96²／128² 依次为 2.30／8.91／2.42／2.25。64² 时原体电流矩阵的一范数条件数估计为 2.2 万。<a href="results/refinement.csv">逐网格数组</a> · <a href="results/high_contrast_refinement.json">高对比 128² 回执</a> · <a href="review/gate2_audit.json">独立 96² 回放</a></li>
+</ul>
+<p>第二关主试验每频分别采集匹配八发与耦合留出三发。发射为标称 1 mW、10 ms。两个频点合计 22 发和 0.220 mJ 标称能量。接收分量标准差 <span class="math inline">\(1.2\times10^{-6}\sqrt{\mathrm W}\)</span>，链路残差幅度标准差 0.025% 和相位 0.025°，另加已知协方差的耦合负载残差。所有逐状态采集从原材料与馈口闭合方程求解。测试集能量闭合误差最大 <span class="math inline">\(1.68\times10^{-18}\)</span> W，裸阵加材料互易差小于 <span class="math inline">\(9.0\times10^{-16}\)</span>，主测试的模拟采集用 17.8 CPU 秒、42.9 秒墙钟。隐支路逐频 Schur 校核最大 <span class="math inline">\(9.02\times10^{-14}\,\Omega\)</span>。<a href="contract/PROTOCOL_ZH.md">物理和评分冻结协议</a> · <a href="results/test_summary.json">测试回执</a></p>
+<h3>在线判据和真正留出的读数</h3>
+<p>标定库含空场和 2100 个已知介质标准件，公开内部候选支持在半径 0.52 m。库覆盖不同中心、半轴、方位和对比度。测试目标的连续形状、梯度、实际幅度和外围状态均从另一批种子生成。在线程序拿到匿名端口波、标定库和已标定负载。它用 400 MHz 的完整离对角反应作无惩罚最近选模，然后预测 460 MHz。将 460 MHz 离对角的预测残差除以候选目标信号，分母由空场重复标定设 0.06858 Ω 下限。<strong>评分本身是带先验的跨频一致性检查。</strong> 这个分数没有物理量 <span class="math inline">\(\rho\)</span> 的绝对标定。</p>
+<p>另一个预测只读 460 MHz 的实测对角项，将已选内部模型填入非对角，再预测独立配置下的留出耦合负载波。对照组利用 460 MHz 完整实测网络预测同一留出负载，用它检查采集与标定。前者改变了用于预测的内部物理，后者只验证同一网络。两种预测都按原始复功率波评分。主分数使用保留频率的八口匹配读数，耦合读数用于这项附加预测与硬件一致性对照。</p>
+<p>开发用 12 件独立装配，每件所有条件保持在同一折。实际运行四折，折外灵敏度 90.0%，特异度 91.1%。全开发集固定阈值 0.8136885，之后在 36 件新装配、720 个配对条件上运行一次。测试的 2000 次置信区间重采样单位是整件装配。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>直接八端口盲测</th>
+<th style="text-align:right">测试值</th>
+<th style="text-align:right">95% 组级区间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跨频 ROC AUC</td>
+<td style="text-align:right">0.992</td>
+<td style="text-align:right">0.987–0.996</td>
+</tr>
+<tr>
+<td>灵敏度</td>
+<td style="text-align:right">98.1%（415/423）</td>
+<td style="text-align:right">96.8–99.3%</td>
+</tr>
+<tr>
+<td>特异度</td>
+<td style="text-align:right">87.5%（260/297）</td>
+<td style="text-align:right">84.2–91.0%</td>
+</tr>
+<tr>
+<td>准确率</td>
+<td style="text-align:right">93.8%（675/720）</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>内部模型预测 460 MHz 留出负载</td>
+<td style="text-align:right">AUC 0.940</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>同一暴露 S 预测 460 MHz 留出负载</td>
+<td style="text-align:right">AUC 0.475</td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table></div>
+<p>隐藏等级加控制组 AUC 为 0.976，预警覆盖 28/29 个有害条件。壳等级加控制组 AUC 为 0.995，覆盖 387/394 个有害条件。总体有 37 次误报和 8 次漏报，包括一支振子 <span class="math inline">\(\rho=1.114\)</span> 的漏报。最坏漏报为第 13 件装配的 55 mm、对比度 0.5 壳，物理 <span class="math inline">\(\rho=1.368\)</span>，在线分数 0.8070。全部 36 件零漏模、无壳的局域漂移条件均正确放行。分数判的是任务风险。真实漏模数量和壳厚没有直接从分数反推。<a href="results/test_metrics.json">逐级混淆矩阵与组自举</a> · <a href="review/diagnostic_audit.json">独立评分复算</a></p>
+<p><img src="figures/blind_roc.png" alt="独立盲测的 ROC 和分数对物理覆盖比" /></p>
+<p>下面同色标显示第 13 件试样的选模结果。它展示了误以为内部目标变化时的形状和幅度误差。全组由无漏项到 110 mm、对比度 2 的壳，内部 RMSE 中位数由 0.374 升至 1.028，内部支持以外且仍在公示 ROI 的背景 RMSE 由 0.057 升至 0.394。候选来自有限标定库，属于任务对照，其无壳结果本身也有形状误差。<a href="results/task_material_summary.json">连续材料评分</a></p>
+<p><img src="figures/material_controls.png" alt="同一物体在三种外围条件下的目标真值、选模图和绝对误差" /></p>
+<h3>三链结果可用到哪里</h3>
+<p>在第二关预选两件装配、每件三种外围条件和两个频点上，直接八链接口误差的中位数为任务信号的 0.66%，12/12 个频点通过 20% 门槛。相邻三链在每频同样使用 0.08 mJ 时，中位误差达到 5.57 倍，留出波中位相对误差仍只有 0.081%。重新分散三链位置，在同能量和百倍能量下的中位误差分别为 6.65 倍和 0.69 倍，两者均为 0/12。分散三链的 100 倍能量在 10 ms 驻留下通过提高合成发射功率实现，沿用相同线性接收噪声模型。用恢复矩阵、标定负载及接收噪声计算的热噪声一阶 RMS，从 28.89 Ω 降到 2.97 Ω。该量可作为结果可读性门槛。在目前的预算与射频合同下，第二关的高 AUC 只适用于直接八端口读数。<a href="results/gate2_virtual/scores.json">三链转移</a> · <a href="results/gate2_virtual_spread/scores.json">分散三链与百倍能量</a> · <a href="review/transfer_audit.json">独立热噪声复算</a></p>
+<h2>共同外层重拟合与反证</h2>
+<p>在公开的固定内部目标和空气假设之间，对所有 20 档同时搜索两端外围。可见馈口以及漏支路使用固定 <span class="math inline">\(R,L,C\)</span> 跨频共享，壳允许每个合法材料格独立在其面积分数给出的盒中变化，两个频点、所有加载状态使用同一实物参数。优化分别追求最小的联合真实功率波距离和互阻抗距离，保存每个目标下的最佳见证，并按另一指标交叉评分。纯目标变化的两频互阻抗为 3.570 Ω。零漏模时，调整馈口衰减可把原波距离压至初始的 23.9%，互阻抗距离始终为纯目标的 100%。固定几何的 1–4 支漏模，互阻抗最佳保留比例为 91.2%、92.0%、91.6%、89.0%。这些值取自有限搜索，解析界另行报告。</p>
+<p>一个有限壳反例足以击穿未加限制的推论。对 110 mm、对比度上界 4.5 的原生 32² 环带盒，两侧各允许 256 个几何支持壳格和 24 个馈口 RLC 坐标调节。匹配加耦合留出合计 146 个复读数，两频响应距离由 <span class="math inline">\(2.424\times10^{-3}\sqrt{\mathrm W}\)</span> 降到 <span class="math inline">\(1.73\times10^{-13}\sqrt{\mathrm W}\)</span>，同一对见证的互阻抗距离降到 <span class="math inline">\(1.84\times10^{-9}\,\Omega\)</span>。在标称公共标定和独立同方差接收噪声下，波差与单个实分量标准差之比为 <span class="math inline">\(1.44\times10^{-7}\)</span>。这对预测在本轮测量噪声下等效。该对抗见证使用允许介电对比度为零的离散环带盒，壳可高度非均匀。连续介质的精确无噪双解仍未建立。相对温和的两档，55 mm、上界 4.5 以及 110 mm、上界 2，最佳原波见证还分别留有 <span class="math inline">\(1.48\times10^{-5}\)</span> <span class="math inline">\(\sqrt{\mathrm W}\)</span> 和 <span class="math inline">\(1.27\times10^{-5}\sqrt{\mathrm W}\)</span> 的距离。<a href="theory/ATTACK_CONTRACT.md">全部外层盒、停止原因及逐档波</a> · <a href="theory/refits/shell_d110_chi4.5.json">强壳见证与配对残差</a></p>
+<p>其余等级的全盒结果见图。厚 200 mm、对比度上界 2 和 4.5 也找到同数量级的 32² 原波见证。20 档最终材料另用 56 个辅助负载在两频重放，其中包括四个跨界锚定负载。每频 52 个常规态各三发，四个锚定态各两发，共 164 发。110 mm 强壳的见证在 56 个负载中的最大单态差为 <span class="math inline">\(4.90\times10^{-14}\sqrt{\mathrm W}\)</span>。110 mm 强壳的同一对几何材料和 RLC 参数转移到 64²、96² 后，原波距离分别回升至 <span class="math inline">\(6.98\times10^{-5}\)</span> 和 <span class="math inline">\(8.11\times10^{-5}\sqrt{\mathrm W}\)</span>。另在两个细网格放开各自全部合法外围格后重拟合，距离又分别降至 <span class="math inline">\(7.49\times10^{-14}\)</span> 和 <span class="math inline">\(1.89\times10^{-13}\sqrt{\mathrm W}\)</span>。三个离散系统各自存在这样的材料对。最初的固定材料对转移后有可见分离。<a href="theory/attack_summary.csv">逐级攻击及 56 状态</a> · <a href="theory/refinement/side64.json">64² 反证</a> · <a href="theory/refinement/side96.json">96² 反证</a> · <a href="review/refined_attack_audit.json">独立原波回放</a></p>
+<p><img src="figures/adversarial_boundary.png" alt="在全部合法外围共同重拟合后的保留反应和原波距离" /></p>
+<p>可以在有独立几何及耗散或传播先验的规格上给保守判定。对隐藏支路用两侧耦合范数和最小奇异值界。对连续壳，用从同一有解背景产生的精确 VIE 割线、一阶盒支持和二阶项界。对本轮的公开目标／空气对，单支已知位置的被动隐藏振子至少保留纯互阻抗距离的 51.3%，10 mm、上界 0.5 的完整壳盒至少保留 80.2%，25 mm 同上界至少保留 21.2%。这些是离散模型中的解析全盒不等式的双精度评价，输入的耦合、阻尼、几何和公开目标规格对工程保证至关重要。<a href="theory/conditional_bounds.json">条件界逐档结果</a></p>
+<p>最后，用另一个严格无源、互易、物理元件固定的八端口有损 RLC 网络做全数据反证。给内外两个支路同一已知外部互感向量，交换两支路的本构，暴露八口在各频率保留完全相同的 Schur 补和 <span class="math inline">\(S\)</span>。对于任一适定的同接口负载，测量都由 <span class="math inline">\(b=(I_N-S\Gamma)^{-1}Su\)</span> 决定。过去读数相同的任何自适应协议也只能产生相同的数据分布。两样品的真实 <span class="math inline">\(\rho\)</span> 分别为 0.153 和 6.54。即使盲检的统计排名很高，共同的观测也只会给这对样品同一判决。若能单独在外支路串入已校准的 35 Ω，400 和 460 MHz 的匹配 <span class="math inline">\(S\)</span> 即分开，Frobenius 距离分别为 0.570 和 0.326。这个差异来自新增的外部物理可控自由度。<a href="theory/rlc_witness.json">严格构造、被动性及全负载复放</a> · <a href="theory/THEORY_ZH.md">详细理论</a></p>
+<h2>工程适用边界</h2>
+<ul>
+<li><strong>工程化局域阵列。</strong> 八个物理接口完整可寻址、局部漂移以串联对角项进入、参考面和非对角负载已经标定时，局域去耦在模型中精确成立。三链还要求跨界规范锚定、足够小的传播后置信误差。相同入射能量下驻留增加到 17.75 倍，较高噪声或较弱的任务信号已足以使有限链恢复失败。</li>
+<li><strong>漏测模与天然厚壳。</strong> 能否使用去耦，由任务信号与剩余非局域反应的大小关系决定。此几何中，低对比的 10–25 mm 壳在 36 件测试里均低于目标，增至 55–110 mm 后高风险。高对比壳在 10 mm 已能占主导。一个漏模没有普适的安全保证，完整相同的暴露网络也能对应相反的物理标签。</li>
+<li><strong>盲预警。</strong> 对经过标定的内区材料族，可用跨频预测作有组级灵敏度与误报率的工程预警。单独的同接口加载一致性只说明所拟合的有效网络能预测该接口。若要逐样品保证，需要独立测到外部干预、耦合和阻尼，或取得覆盖整个物理类的误差界。</li>
+</ul>
+<p>所有新实验为二维标量 TM 的加载合成采集。没有实物暗室、三维矢量极化、制造公差或实际射频链的测量。本轮把检测边界落实到原始波、量纲、任务信号和独立数值复算，同时保留这些实际物理限制。</p>
+<p><a href="reproduce.html">复现入口</a> · <a href="handoff.html">研究交接</a> · <a href="REGISTRY.md">数据与算子登记</a></p>
+</main>
+<footer><div>MIMO 局域边界研究 · 2026-12-01</div></footer>
+</body>
+</html>

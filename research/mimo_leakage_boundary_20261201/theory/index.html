@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="八端口 50 Ω 加载阵列、Virtual VNA、漏测振子与有限厚度介质的数值研究">
+<title>阻抗变换、误差界与被动反例</title>
+<style>
+:root {color-scheme: light; --ink: #20334a; --muted: #4c6075; --line: #cfdbe5;
+--paper: #fff; --field: #f0f5f8; --accent: #006d6e;}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--paper);
+font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+line-height:1.75; font-size:16px; }
+a {color:var(--accent); text-decoration-thickness:1px; text-underline-offset:.2em; }
+a:hover,a:focus-visible {text-decoration-thickness:2px;}
+header {background:var(--field); border-bottom:1px solid var(--line);}
+header div {max-width:68rem; padding:1.1rem 1.6rem; margin:auto; display:flex;
+align-items:baseline; justify-content:space-between; gap:.7rem 1.5rem; flex-wrap:wrap;}
+header span {font-weight:650; letter-spacing:.025em;}
+nav {display:flex; gap:1.1rem; flex-wrap:wrap; font-size:.93rem;}
+nav a[aria-current="page"] {font-weight:700;}
+main {max-width:68rem; padding:2rem 1.6rem 3rem; margin:auto; overflow-wrap:anywhere;}
+h1 {line-height:1.25; font-size:clamp(1.95rem,5vw,3rem); margin:.2em 0 .62em; letter-spacing:-.025em;}
+h1+p {font-size:1.10em;}
+h2 {margin:2.45rem 0 .65rem; padding-top:.9rem; border-top:1px solid var(--line);
+line-height:1.35;font-size:1.52rem;}
+h3 {margin:1.75rem 0 .6rem; font-size:1.16rem;}
+p,ul,ol {margin:.6rem 0 1.06rem;}
+li {margin-bottom:.45rem;}
+strong {font-weight:720}
+img {display:block; margin:1.25rem auto 1.55rem; max-width:100%; height:auto;
+border:1px solid var(--line); border-radius:.25rem;}
+.table-scroll {max-width:100%; overflow-x:auto;}
+table {border-collapse:collapse; width:100%; margin:.45rem 0 1.25rem; font-size:.92rem;
+font-variant-numeric:tabular-nums; }
+th,td {border-bottom:1px solid var(--line); padding:.56rem .72rem; vertical-align:top; text-align:left;}
+th {background:var(--field); font-weight:700;}
+pre,.math.block {overflow-x:auto;}
+pre {padding:1rem 1.16rem; background:var(--field); border:1px solid var(--line);
+border-radius:.25rem; font-size:.88rem;}
+code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:normal;}
+p code,li code {color:#325368;background:var(--field);padding:.1em .25em;}
+footer {border-top:1px solid var(--line); color:var(--muted);font-size:.90rem; padding:1rem 1.6rem;}
+footer div {max-width:65rem;margin:auto;}
+@media(max-width:40rem) {
+main {padding:1.3rem 1.05rem 2rem;}
+header div {padding:.8rem 1.05rem;}
+table {min-width:29rem}
+}
+@media print {
+header,footer {display:none}main{padding:0;max-width:none}img{break-inside:avoid;}
+}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header><div><span>Maxwell 逆散射研究</span><nav aria-label="研究资料"><a href="../index.html">研究报告</a><a href="../handoff.html">研究交接</a><a href="../reproduce.html">复现入口</a><a href="../theory/index.html" aria-current="page">详细推导</a></nav></div></header>
+<main id="content"><h1>八端口可辨识的反应量、非局域误差与严格反例</h1>
+<p>八个电流可寻址的馈口处，未知局域串联阻抗经过功率波反演后确实被互阻抗投影精确消去。一只无源、空间耦合与内部支路相同的遗漏振子，则足以使两件样品在全部暴露端口的所有频率、所有适定加载下完全相同，其中一件的漏项低于自身目标信号，另一件超过六倍。固定几何、明确材料盒和已知损耗可以显著缩小这些可能性。下文给出其物理前提、数值量级和可复算的判读方法。</p>
+<h2>1. 从原始功率波到物理位置上的互阻抗</h2>
+<p>每个端口在已知物理参考平面，电流 <span class="math inline">\(i\)</span> 流入器件。使用 RMS 相量、实标称阻抗 <span class="math inline">\(r=50~\Omega\)</span>，使可用功率波 <span class="math inline">\(a,b\)</span> 的单位为 <span class="math inline">\(\sqrt{\mathrm W}\)</span>。</p>
+<div class="math block">
+\[a=(v+r i)/(2\sqrt r),\quad b=(v-r i)/(2\sqrt r),\quad
+v=\sqrt r(a+b),\quad i=(a-b)/\sqrt r.\]
+</div>
+<p>每个端口的净功率是 <span class="math inline">\(|a|^2-|b|^2=\operatorname{Re}(\bar i v)\)</span>。设 <span class="math inline">\(b=Sa\)</span>，<span class="math inline">\(I-S\)</span> 可逆，电流驱动的反应阻抗为</p>
+<div class="math block">
+\[Z=r(I+S)(I-S)^{-1}=r[2(I-S)^{-1}-I].\]
+</div>
+<p>本轮馈极正演的端口方程是 <span class="math inline">\(v=(Z_{\rm bare}+\operatorname{diag}s)i-i_{\rm u}\,Cj\)</span>，其中 <span class="math inline">\(i_{\rm u}=\sqrt{-1}\)</span>，<span class="math inline">\(j\)</span> 是介质感生电流。外层串联件 <span class="math inline">\(s\)</span> 是每个物理馈口的局域项。记 <span class="math inline">\(\Pi\)</span> 删除同一位置的全部分量块，本轮标量端口即删对角。相同介质下 <span class="math inline">\(\Pi Z\)</span> 精确独立于 <span class="math inline">\(s\)</span>。如需减已知空场，先逐个状态求总阻抗，再减其相应背景。该等式不能将有限天线阵的 <span class="math inline">\(S\)</span> 自动变成任意介质表面的完整边界响应。<a href="https://doi.org/10.1109/TMTT.1965.1125964">Kurokawa 的功率波原文</a></p>
+<p>附件第 8 节用外加片电流 <span class="math inline">\(j_\Gamma\)</span> 与切向电场 <span class="math inline">\(e\)</span> 定义边界反应 <span class="math inline">\(j_\Gamma/e\)</span>。实际装置若以端口电压代表 <span class="math inline">\(e\)</span>、端口电流代表 <span class="math inline">\(j_\Gamma\)</span>，对应换算是 <span class="math inline">\(Y=r^{-1}(I-S)(I+S)^{-1}\)</span>，局部乘法项在导纳中消去。应由物理本构和校准决定在哪一量上作投影。若已标定馈线满足</p>
+<div class="math block">
+\[\begin{bmatrix}v\\i\end{bmatrix}=
+\begin{bmatrix}A&amp;B\\C&amp;D\end{bmatrix}
+\begin{bmatrix}u\\h\end{bmatrix},\qquad u=Qh,
+\quad Q=(A-ZC)^{-1}(ZD-B),\]
+</div>
+<p>则局域反应的正确坐标是 <span class="math inline">\(Q\)</span>，其转换还要求 <span class="math inline">\(A-ZC\)</span> 可逆。固定夹具时 <span class="math inline">\(dQ=(A-ZC)^{-1}dZ(D+CQ)\)</span>。夹具本身变化时，左乘 <span class="math inline">\((A-ZC)^{-1}\)</span> 的括号内还要加 <span class="math inline">\(Z\,dD-dB-(dA-Z\,dC)Q\)</span>。本轮的模拟参考面直接位于电路馈口。独立的隐藏端口符号、未解的通路相位、未知混合基底会改变推定互阻抗；通道幅度拟合本身不能固定其空间规范。</p>
+<h2>2. 有限误差、Jacobian 与原始读数的噪声</h2>
+<p>设 <span class="math inline">\(M=(I-S)^{-1}\)</span>。阻抗差和一阶传播分别为</p>
+<div class="math block">
+\[Z(S&#x27;)-Z(S)=2r(I-S&#x27;)^{-1}(S&#x27;-S)(I-S)^{-1},\qquad
+d(\Pi Z)=2r\Pi(M\,dS\,M).\]
+</div>
+<p>若估计中心为 <span class="math inline">\(\widehat S\)</span>，且 <span class="math inline">\(\|\widehat S-S\|_2\le e_2,\ \|\widehat S-S\|_F\le e_F\)</span>，记 <span class="math inline">\(m=\|(I-\widehat S)^{-1}\|_2\)</span>。当 <span class="math inline">\(me_2&lt;1\)</span> 时，投影后的误差至多 <span class="math inline">\(2r m^2 e_F/(1-me_2)\)</span> 欧姆。此处 <span class="math inline">\(\Pi\)</span> 在 Frobenius 范数下是正交投影。堆叠两个频点时各自先传播，再按实际相关性合并。</p>
+<p>用列优先向量化，线性算子是 <span class="math inline">\(2rP_\Pi(M^T\otimes M)\)</span>。复矩阵 <span class="math inline">\(L\)</span> 的实化为 <span class="math inline">\(\mathcal R(L)=[\operatorname{Re}L,-\operatorname{Im}L;\operatorname{Im}L,\operatorname{Re}L]\)</span>。将接收噪声、复增益、参考面相位、寄生负载和入射校准误差统一列入实参数 <span class="math inline">\(\xi\)</span>，则</p>
+<div class="math block">
+\[\Sigma_{\Pi Z}\simeq J_{\Pi Z,\xi}\,\Sigma_\xi\,J_{\Pi Z,\xi}^T .\]
+</div>
+<p>该式允许不圆对称复噪声、跨通道相关和跨频固定系统误差。直接多发采集若满足 <span class="math inline">\(S=BA^{-1}\)</span>，则 <span class="math inline">\(dS=(dB-S\,dA)A^{-1}\)</span>。互易重复条目若只保留一份，严格上三角须乘 <span class="math inline">\(\sqrt2\)</span> 才与原矩阵 Frobenius 度量一致。</p>
+<p>设实际反馈 <span class="math inline">\(a=u+\Gamma b\)</span>。有 <span class="math inline">\(b=(I-S\Gamma)^{-1}Su\)</span>，其完整微分为</p>
+<div class="math block">
+\[db=(I-S\Gamma)^{-1}\big[dS\,a+S\,d\Gamma\,b+S\,du\big].\]
+</div>
+<p>读出增益或相位的不确定性再由 <span class="math inline">\(d(Gb)=dG\,b+G\,db\)</span> 加入。未知复对称 <span class="math inline">\(S\)</span> 由加载数据拟合时，应在已固定规范的参数切空间使用这一个白化 Jacobian，再传播到 <span class="math inline">\(\Pi Z\)</span>。奇异方向的方差不能用普通逆矩阵给出；原始读数的带协方差似然可直接保留弱方向。使用同一校准的多状态数据通常具有相关分量。附件在理想局域响应上加 Frobenius 扰动，本轮噪声从实际波读数及仪器参数注入。</p>
+<h2>3. 原八口能够辨认哪类物理错误</h2>
+<p>将内部介质先完整求解，再按可访问馈口 <span class="math inline">\(M\)</span> 与未驱动支路 <span class="math inline">\(H\)</span> 写成 <span class="math inline">\(Z_{MM}, B=Z_{MH}, Z_{HM}=B^T,Z_{HH}\)</span>。以流入器件为正电流，终端要求 <span class="math inline">\(v_H=-Z_L i_H\)</span>。因而</p>
+<div class="math block">
+\[Z_{\rm exp}=Z_{MM}-B\,D^{-1}B^T,\qquad D=Z_{HH}+Z_L .\]
+</div>
+<p>这解释了附件第 8.3 节“压缩后取逆”产生的遗漏自能。以 <span class="math inline">\(D^{-1}\)</span> 的逆范数界和双侧互耦界为条件，有</p>
+<div class="math block">
+\[\|\Pi BD^{-1}B^T\|_F\le \|B\|_2\,\|B\|_F/\sigma_{\min}(D).\]
+</div>
+<p>若另有直接非局域项，还须加入其范数上界。耦合 <span class="math inline">\(B\)</span> 及 <span class="math inline">\(D\)</span> 对实际内部材料可能有依赖。只从该样品的 <span class="math inline">\(Z_{\rm exp}\)</span> 无法反推出这两个因子。定量应用可依靠独立可测的新增接口、物理几何和材料类给出的统一包络，或对一组预先公开的标准分别计算。<a href="https://doi.org/10.1109/TCSI.2012.2215780">Schur 消元与电路降阶</a></p>
+<p>方向界通常更紧。若 <span class="math inline">\(\operatorname{Herm}D\succeq\alpha I,\ \alpha&gt;0\)</span>，令 <span class="math inline">\(W=D^{-1}\)</span>。由 <span class="math inline">\(W+W^*=W^*(D+D^*)W\succeq2\alpha W^*W\)</span>，得到 <span class="math inline">\(\|I-2\alpha W\|_2\le1\)</span>。对复方向 <span class="math inline">\(q\)</span> 以实 Frobenius 内积取分量，令 <span class="math inline">\(H=B^Tq^*B\)</span>。则 <span class="math inline">\(\langle q,-BWB^T\rangle\)</span> 落在以 <span class="math inline">\(-\operatorname{Re}\operatorname{tr}H/(2\alpha)\)</span> 为中心、 <span class="math inline">\(\|H\|_* /(2\alpha)\)</span> 为半径的区间。此式甚至放开了各频点的负载独立性，并允许额外互耦负载，只要其耗散非负。</p>
+<p>有限厚度壳的源项可以完全保留传播。在无壳、内部材料固定的背景上，令 <span class="math inline">\(E_E\)</span> 是所有馈电在壳像素的总场，<span class="math inline">\(K_{EE}\)</span> 是经过该内部材料多次散射的绿矩阵。零至逐格上限的壳增量可写为 <span class="math inline">\(D=QH Q\)</span>，其中 <span class="math inline">\(Q=\operatorname{diag}\sqrt{\chi_{\max}w_i(d)}\)</span>，<span class="math inline">\(H\)</span> 是实对角且 <span class="math inline">\(0\preceq H\preceq I\)</span>，<span class="math inline">\(w_i\)</span> 是壳在该格的面积比例。取 <span class="math inline">\(A=QE_E,\ T=QK_{EE}Q\)</span>，等面积圆盘离散的已知源接收比例为 <span class="math inline">\(p_f\)</span>。精确有限割线给出</p>
+<div class="math block">
+\[\Delta Z=-i_{\rm u} p_f A^T(I-HT)^{-1}HA .\]
+</div>
+<p>令 <span class="math inline">\(t=\|T\|_2\)</span>。若 <span class="math inline">\(t&lt;1\)</span>，则 <span class="math inline">\(\|\Pi\Delta Z\|_F\le p_f\|A\|_2\|A\|_F/(1-t)\)</span>。在方向 <span class="math inline">\(q\)</span> 上，一阶项逐格按 <span class="math inline">\(H_{ii}\in[0,1]\)</span> 取实际盒支持。二阶及以上余项至多</p>
+<div class="math block">
+\[p_f\|Aq^*A^T\|_*\,t/(1-t).\]
+</div>
+<p>证明把 <span class="math inline">\((I-HT)^{-1}H-H\)</span> 的算子范数控制于 <span class="math inline">\(t/(1-t)\)</span>，再用迹范数的对偶性。两频用同一真材时，应先跨频相加每一格的实一阶系数，然后作盒支持。<span class="math inline">\(t\ge1\)</span> 表示该上界失效，不能从几何薄度推出任意壳的 <span class="math inline">\(O(kd)\)</span> 误差。无色散连续介质层在本轮使用逐格平均及完整非线性散射，以上数字仍属于有限网格。</p>
+<p>将两个公开目标规格 <span class="math inline">\(x_+,x_-\)</span> 的无漏互阻抗差归一作两频方向 <span class="math inline">\(q\)</span>，上下分别扣除两侧外层允许的有符号贡献。得到的正数 <span class="math inline">\(L_q\)</span> 是<strong>全部合法外区共同重拟合</strong>下该对规格的距离下界。若已知 <span class="math inline">\(c_{\pm,f}\ge\|Z_{\pm,f}+rI\|_2\)</span>，则所有同幅值 <span class="math inline">\(w\)</span> 匹配发射的双频原波距离也满足</p>
+<div class="math block">
+\[\|\Delta b_{\rm matched}\|_F\ge
+ wL_q\left[\sum_f \left(\|q_f\|_F c_{+,f}c_{-,f}/(2r)\right)^2\right]^{-1/2}.\]
+</div>
+<p>这由阻抗差恒等式与 Cauchy–Schwarz 得到。以下为程序在公开装配 0 的内部规格对空气、32² 网格的双精度常数。其清洁两频互阻抗距离为 3.570129 Ω。公式在给定有限模型的精确算术中覆盖整个连续参数盒；本轮未为绿矩阵特殊函数、浮点常数及空间离散误差作向外区间验证。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>外层规格</th>
+<th style="text-align:right">全部自由外层的互阻抗下界 / 清洁信号</th>
+<th style="text-align:right">匹配原波距离下界 <span class="math inline">\(\sqrt{\mathrm W}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 支遗漏振子</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right"><span class="math inline">\(1.965\times10^{-4}\)</span></td>
+</tr>
+<tr>
+<td>1 支遗漏振子，位置为本轮公开见证的位置</td>
+<td style="text-align:right">0.5134</td>
+<td style="text-align:right"><span class="math inline">\(9.672\times10^{-5}\)</span></td>
+</tr>
+<tr>
+<td>0.010 m，逐格 <span class="math inline">\(\chi_{\max}=0.5\)</span></td>
+<td style="text-align:right">0.8017</td>
+<td style="text-align:right"><span class="math inline">\(1.547\times10^{-4}\)</span></td>
+</tr>
+<tr>
+<td>0.025 m，逐格 <span class="math inline">\(\chi_{\max}=0.5\)</span></td>
+<td style="text-align:right">0.2120</td>
+<td style="text-align:right"><span class="math inline">\(3.963\times10^{-5}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>同一方向对 2–4 支及其余厚度、对比度组合给出零下界或其收敛条件失效。0.010 m、上限 0.5 的单个目标规格实际可以给出 3.067 Ω 的两频污染上界，低于其 3.570 Ω 任务信号。该计算使用公开目标的背景场；未知形状要作确定性保证时须对所有允许内部作统一覆盖。<a href="conditional_bounds.json">逐档常数及负结果</a></p>
+<h2>4. 原接口的严格不可能性与新增物理干预</h2>
+<p><strong>命题。</strong> 若两个线性器件对每一允许频率有相同暴露矩阵 <span class="math inline">\(S_f\)</span>，且两者测量误差的条件分布相同，则使用这些端口的任意稳态、适定加载、波前、接收投影和自适应频率/负载选取的记录分布相同。即使仅用无噪数据，该记录也不能区分观测等价类中不同的内部／外部物理分解。</p>
+<p>给定历史与随机种子，两器件选择相同 <span class="math inline">\(u,\Gamma\)</span>，而 <span class="math inline">\(b=(I-S_f\Gamma)^{-1}S_fu\)</span> 相同。递归耦合同一噪声与随机种子即得全部记录相同。对接近的两矩阵，差有精确分解</p>
+<div class="math block">
+\[T_{\Gamma,+}-T_{\Gamma,-}
+=(I-S_+\Gamma)^{-1}(S_+-S_-)(I-\Gamma S_-)^{-1}.\]
+</div>
+<p>因此只要 <span class="math inline">\(\|S_\pm\|_2&lt;1\)</span>，任意 <span class="math inline">\(\|\Gamma\|_2\le1\)</span> 的标称附加波输出差，单一频点、单位入射范数下均不超过 <span class="math inline">\(\|S_+-S_-\|_2/[(1-\|S_+\|_2)(1-\|S_-\|_2)]\)</span>。被动负载间可以互耦。快速调制引起的频率转换、可独立耦合到内外支路的额外探头或不同的内部主动发射属于另一个观测合同。</p>
+<p>具体见证有八个暴露电流、一个内部和一个外部单回路。两支路与暴露电流的互感列均为 <span class="math inline">\(m v\)</span>，<span class="math inline">\(\|v\|_2=1\)</span>。端口自感 <span class="math inline">\(22\)</span> nH，支路自感 <span class="math inline">\(36\)</span> nH，互感尺度 <span class="math inline">\(12\)</span> nH。完整电感矩阵最小特征值 10.642 nH；八馈电的欧姆电阻为 14 Ω，两支路各 6.5 Ω。令 <span class="math inline">\(s=-i_{\rm u}\omega\)</span>，第 <span class="math inline">\(j\)</span> 支阻抗 <span class="math inline">\(z_j(s)=6.5+sL+(sC_j)^{-1}\)</span>，电容使其分别在 392、590 MHz 共振。完整网络为 <span class="math inline">\(R+sL_{\rm full}+K/s\)</span>，其中 <span class="math inline">\(R\succ0,L_{\rm full}\succ0,K\succeq0\)</span>，故在右半平面正实，且在两测试频率严格耗散。暴露阻抗为</p>
+<div class="math block">
+\[Z_{\rm exp}=(14+sL_{\rm feed})I-s^2m^2vv^T(z_1^{-1}+z_2^{-1}).\]
+</div>
+<p>交换两支路电容严格保持整个函数。以每一器件自己的内部单支路相对空馈电为目标信号，外支路贡献为污染，两个内部／外部赋值的双频范数比分别为 <strong>0.152964</strong> 与 <strong>6.537504</strong>。无噪数据对 <span class="math inline">\(R\ge1\)</span> 的真标签给出完全相同的输入。任何固定阈值至少误判其中一个；两种情形等先验时，任意随机判别器最小平均错误率为 <span class="math inline">\(1/2\)</span>。相同暴露 <span class="math inline">\(S\)</span> 的独立重复与频率扫描也有此限制。</p>
+<p>五类原口加载以独立全电流方程重放，400/460 MHz 的最大差分别为 <span class="math inline">\(3.27\times10^{-16}\)</span>、<span class="math inline">\(3.90\times10^{-16}\)</span>。若能<strong>只给外回路</strong>额外串入 35 Ω，两器件的匹配 <span class="math inline">\(S\)</span> 距离分别升为 0.5704、0.3265。这样的已校准局部干预打破了交换对称性。对一个独立标量隐藏阻抗 <span class="math inline">\(z\)</span>，令其自能为 <span class="math inline">\(H=-bc^T/z\)</span>，已知选择性附加阻抗为 <span class="math inline">\(\delta\)</span>。忽略另有变化的仪器部件时，</p>
+<div class="math block">
+\[\Pi(H_\delta-H)=-\frac{\delta}{z+\delta}\Pi H .\]
+</div>
+<p>只要从独立实验有 <span class="math inline">\(|z+\delta|\le M\)</span>，便能把同一样品两次实际反应的测得差及误差上界 <span class="math inline">\(e\)</span> 换成
+<span class="math inline">\(\|\Pi H\|\le (M/|\delta|)\big(\|\Pi\widehat{\Delta Z}\|+e\big)\)</span>。多个互耦隐藏模可发生方向抵消，需要独立验证干预的可观测下界；单一探针的静默不足以推断没有污染。八口电路是严格、可复算的被动网络实现。连续自然介质是否能以指定几何和材料盒实现其共线耦合，需由相应 Maxwell 模型另证。<a href="rlc_witness.json">电路参数与全部数值重放</a></p>
+<h2>5. 盲告警的可解释结论</h2>
+<ul>
+<li>固定未知样品，在更多原口负载上预测准确，直接检验的是暴露网络的拟合、互耦及规范。若预测失败，应追查仪器或拟合缺项；若预测通过，仍存在上一节两种相反的真实污染等级。</li>
+<li>由公开的内部规格、独立校准标准和实际波噪声确定 <span class="math inline">\(T\)</span> 的参照尺度，再检查第二频率与未用于拟合的耦合负载。这可以给出“观测与内部模型不一致”的经验告警。若同一信号被合法内部规格吸收，告警会漏报；合法内部形状超出模板也可能误报。其敏感度、特异度由独立装配评分。</li>
+<li>为两类样品作最坏情形保证，需要它们在理想内区模型上的最小任务距离 <span class="math inline">\(D_{\min}\)</span>，以及整个物理类上的污染上界 <span class="math inline">\(b_\pm\)</span> 和原始测量误差传播上界 <span class="math inline">\(r_\pm\)</span>。同度量下 <span class="math inline">\(D_{\min}&gt;b_++b_-+r_++r_-\)</span> 是充分条件。一批标准的经验最大误差只直接覆盖已验样品。随机新装配上的概率覆盖需要相应抽样或交换性前提；任何这样的概率结论均不能替代上一节的逐物体下界。</li>
+<li>本轮每个真实 IF 噪声分量的合成标准差为 <span class="math inline">\(1.2\times10^{-6}\sqrt{\rm W}\)</span>。对 146 个复读数，白噪声 95% 半径为该标准差乘 <span class="math inline">\(\sqrt{\chi^2_{292,.95}}\)</span>。仅给定两份完全已知、名义校准的预测时，等先验白噪声最优错误率则是 <span class="math inline">\(\Phi[-\|\Delta b\|/(2\sigma)]\)</span>。两者回答不同问题。幅相和加载漂移具有结构和相关性；随机误差的 95% 半径不提供确定性硬件最坏情形相等证明。</li>
+</ul>
+<p><a href="attack_summary.csv">本轮重拟合的逐档原波、互阻抗及全负载界</a> · <a href="../reproduce.html">复算与见证数组</a></p>
+</main>
+<footer><div>MIMO 局域边界研究 · 2026-12-01</div></footer>
+</body>
+</html>
