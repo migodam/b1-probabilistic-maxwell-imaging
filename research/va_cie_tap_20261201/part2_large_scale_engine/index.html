@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报告 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html" aria-current="page">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="part-2">Part 2 大电尺寸全波引擎与多频反演</h1>
+<p>RTX 4060 上，九点支撑法在 6λ–10λ 五档主组均为 12/12 合格，相对同因子全格法的配对热加速为 1.12–1.33×。1λ 起步的 DBIM 在 6λ 两张网格恢复 10–11/12，在 8λ 五频和三频分别恢复 9/12 和 7/12。四件 8λ 对象错开执行独立 CUDA 流，固定正伴随吞吐提高 1.62×，四件各做一步 DBIM 的吞吐提高 1.31×。六项预定的稀疏虚拟吸收配对均保持同样的合格对象。 <a href="archives.html">全波大表</a> · <a href="archives.html">完整成像表</a></p>
+<h2 id="_1">原无损方程与复移位因子</h2>
+<p>固定材料上的电流方程为 \(A J=X B\)，其中 \(A=I-XG_0\)。只在严格非零材料支撑上推进 Arnoldi。正向任意右端和伴随的外域分别按块方程恢复。卷积在支撑的外接矩形内以同一个盘元核的精确滞后计算，仍由完整无损网格检查每一列。九点复移位因子一次数值分解服务同材料、频率的所有正向、切向和伴随。五点与九点的消融采用相同复移位、阻抗边界和稀疏直接因子。经典 Erlangga CSLP 使用多重网格近似逆。本轮考察五点模板在同一 VIE 和数值直接因子合同下的表现。 <a href="ASTRA_PART2_THEORY_ZH.md">支撑推导</a> · <a href="https://epubs.siam.org/doi/abs/10.1137/040615195">原始 CSLP 论文</a> · <a href="archives.html">固定求解器合同</a></p>
+<p>RTX 4060 小格复核中，原全域稠密与加速引擎的最大相对解差为 \(1.20\times10^{-15}\)。基于任意带外域分量的右端，两向、物理入射以及一次数值因子的共轭复用全部通过。Mac 上的五点有限差分检验用严格线性求解以消除迭代误差，材料 JVP 缺陷 \(1.49\times10^{-11}\)，JVP/VJP 互伴误差 \(1.42\times10^{-16}\)。正式 r07 RTX 4060 上对应误差为 \(1.80\times10^{-11}\) 和 \(2.84\times10^{-16}\)，Hard 可见分量变化的相对误差为 \(7.47\times10^{-16}\)。当前证据验证了代数、FFT 滞后和小例 CUDA 路径。全尺寸跨对象性能见正式基准。 <a href="verification/engine_cuda_r01.json">RTX 4060 原算子核验</a> · <a href="verification/inversion_physics_cpu.json">Mac 梯度核验</a> · <a href="verification/inversion_physics_cuda_r07.json">正式 GPU 梯度与固定可见量</a></p>
+<p>在 120 个预定材料–网格视图上直接计算全格像素数与严格非零像素数之比。五个网格的主组中位数依次为 4.59×、4.89×、4.89×、4.86×、5.01×，单视图范围为 2.80×–6.10×。四件压力几何的对应中位数为 3.70×、3.89×、3.89×、3.84×、3.99×。主组卷积的填充面积中位数只缩减 2.75×–2.80×，后处理仍验全域。两种压缩量对应不同的运算，实际耗时由独占 GPU 的正向和伴随计时衡量。 <a href="verification/support_dimensions.json">120 视图支撑计数</a></p>
+<p>首个完成的正式主组为 6λ／96²，12 件独立材料、48 发正向和 48 列任意伴随。九点支撑、九点全格、五点 CSLP 和稠密 LU 都是 12/12 合格，周期 FFT 为 0/12，FFT–BiCGSTAB 为 1/12。九点支撑的冷／热中位墙钟为 2.496／.979 秒，九点全格 2.779／1.309 秒，五点 3.363／2.055 秒，稠密 LU 11.459／.472 秒。相对九点全格的配对中位加速为冷 1.11×、热 1.29×，整卡峰值中位 636 对 848 MiB。相对稠密 LU 的配对冷启动加速为 4.61×，稠密因子已建时的热档仍占优。支撑臂每件一次 cuDSS 数值分解，前后向共 96 列全域审计最坏为 \(9.52\times10^{-9}\)。一条其他 GPU 客户进入时的回执保留，并在无干扰时补测。 <a href="verification/solver_first_panel_r07_summary.json">首个正式主组的实际回执汇总</a></p>
+<p>同档摊销在固定材料 0000 上测了每向 8／16／32／48／64／72 列。九点支撑与九点全格的复用因子时间在 8 列为 .510／.394 秒，48 列为 .905／1.165 秒，72 列为 1.595／1.756 秒。两臂每档均通过。在已有稠密因子的同档 72 列，稠密 LU 为 .538 秒，计入单次建立因子的冷时间为 10.652 秒。 <a href="verification/solver_first_scaling_r07_summary.json">六档宽度原计时</a></p>
+<p>同一档的四个压力几何在峰值 \(\chi=8,12,16\) 时，九点支撑与九点全格均为 4/4、4/4、1/4。五点各为 1/4，稠密 LU 各为 4/4。九点支撑对全格九点的冷配对中位加速在前两档为 1.18× 和 1.25×。三个峰值 16 的九点失败例都到达 192 步、未触发墙钟停机，支撑臂最坏正向残差约 \(5.63\times10^{-7}\)、.00135、.000497。此处同一因子证明的是既定重启和迭代预算下的适用范围。 <a href="verification/solver_first_pressure_r07_summary.json">首档压力实际回执汇总</a></p>
+<p>Mac 用同一 6λ／96² 材料和数值因子配对，保留 192 步上限、同分块及每四步全域查验。把重启从 48 改为 128，峰值 16 从 1/4 合格升到 4/4。三个失败几何的 48 正向和 48 伴随全部通过，最难例在第 120 步达标。四件实付的正伴随求解时间合计从 159.4 秒降为 105.3 秒，逐列 Arnoldi 数从 57,984 降至 32,028。长窗用更多基底内存，RTX 4060 的五档补充配对单独测实际峰值与时间。 <a href="results/development_restart_pressure/6_96_p16_full_sources.json">Mac 全源原回执</a> · <a href="results/development_restart_pressure/cpu_summary/PRESSURE_RESTART_ZH.md">逐项核验表</a> · <a href="archives.html">RTX 补充合同</a></p>
+<p>同样 12 件在 6λ／128²，三种稀疏因子法继续全部合格。支撑的冷／热中位为 4.231／1.461 秒，九点全格 4.194／1.609 秒，相对全格的配对中位加速为冷 1.02×、热 1.12×，热档 12/12 例更快。实机稠密内存预检所需 8,256 MiB，高于可用矩阵预算，故登记为无法分配。峰值 8／12／16 下，支撑九点为 4/4、4/4、3/4，五点为 4/4、1/4、1/4。这个档位对比支持复用因子的热档收益，并保留了冷档变化小的边界。 <a href="results/analysis_first_solver_6_128_r07/SOLVER_TABLES_ZH.md">两个 6λ 网格的已封存求解器大表</a> · <a href="verification/solver_through_6_128_r07_audit.json">前 300 条独立核验</a></p>
+<p>8λ／128² 的固定材料主组，两种九点都 12/12 合格，五点 9/12。支撑相对全格配对中位冷／热加速为 1.12×／1.26×。九点在峰值 8 为 4/4，在 12 和 16 均为 1/4。峰值 12 的三个失败几何也全部跑到 192 步上限，支撑臂最坏正向残差为 \(4.23\times10^{-7}\)、\(5.15\times10^{-4}\) 与 \(4.46\times10^{-5}\)。 <a href="results/analysis_first_solver_8_128_r07/SOLVER_TABLES_ZH.md">8λ 已封存求解器表</a> · <a href="verification/solver_through_8_128_r07_audit.json">前 450 条独立核验</a></p>
+<p>在峰值 12 的 8λ 复核中，从正式失败回执提取三件的最坏正／伴列号，取并集得到六列。在四件上用同一批六列做 Mac 等上限重启配对，短窗 1/4、长窗 4/4，三个原失败几何的最大步数为 80、116、100。补充 RTX 配对把这一档扩到全部 64 正向与 64 伴随，仍用同一一次因子。 <a href="results/development_restart_pressure/8_128_p12_sampled_sources.json">8λ 峰值 12 的 Mac 列抽样诊断</a></p>
+<p>10λ 的 160²／192² 主组，九点支撑和九点全格各为 12/12，五点分别为 8/12 和 9/12。支撑法的冷／热时间中位分别为 10.25／4.71 秒和 14.61／7.05 秒。按同件归并的两档冷速比分别为 1.13× 和 1.04×，热速比分别为 1.33× 和 1.13×。192² 的冷档配对重采样区间为 .9998–1.0977，点估计接近 1。两网格的稠密内存预检分别为 20,100 和 41,616 MiB。 <a href="archives.html">全尺度冷／热与显存大表</a></p>
+<p>10λ 的压力组在峰值 8／12／16 下，160² 两种九点均为 3/4、1/4、1/4，192² 均为 4/4、1/4、1/4。五档支撑法共有 23 个压力视图未达标，全部用尽 192 步，未到 100 秒的配对停止线。固定材料表共 720 条，另有 30 条摊销因子回执。180 个预定源宽条件中实算 156 个，24 个达到稠密内存预检上限。 <a href="verification/full_r07.json">逐源原方程核验</a> · <a href="figures/solver_amortization.pdf">因子摊销比较图 PDF</a></p>
+<p>RTX 4060 的峰值 16 同因子补充配对中，GMRES 重启从 48 延长到 128，20 个固定视图的合格数从 7 增至 11。新增四个视图全部来自 6λ，其中 96² 从 1/4 到 4/4，128² 从 3/4 到 4/4。8λ 和两个 10λ 视图都仍为 1/4。6λ／96² 四件总正伴随用时由 39.83 秒降至 23.62 秒，单例最慢仍在 120 步以内。 <a href="results/development_restart_pressure/r08p16/p16_summary/PRESSURE_RESTART_ZH.md">RTX 峰值 16 的等上限配对</a></p>
+<p>8λ／128² 峰值 12 四件的 RTX 全源复核中，48 与 128 窗分别为 1/4、4/4。长窗下四件的每件 64 正向与 64 伴随均合格，三个原失败几何都在 192 步上限内通过。和峰值 16 的同尺度结果合看，重启损失在峰值 12 可以用 128 窗救回，峰值 16 需要更长的 Krylov 窗口。 <a href="results/development_restart_pressure/r08p16/p12_summary/PRESSURE_RESTART_ZH.md">RTX 峰值 12 全源对照</a> · <a href="archives.html">重启机制和复算合同</a></p>
+<p>8λ／128² 的 χ=16 四件在同一 192 步上限、逐材料共用同一次因子时，128 窗为 1/4，完整 192 窗为 3/4。新增两件的最长迭代分别为 148 和 172 步。剩下的 0001 单独把两臂总上限都设为 256，192 窗用尽 256 步仍未合格，完整 256 窗在正向 204 步、伴随 200 步使 128 列全部通过。复用因子耗时 43.31 秒，峰值显存 849.9 MiB，最大原残差 9.16×10⁻⁹。四件最终都拿到合格解，其中一件用的是扩大后的预算。10λ／160²、192² 的峰值 16 结果仍按已测的 48／128 窗各报 1/4。 <a href="results/development_restart_pressure/r08p16/window_192_summary/PRESSURE_RESTART_ZH.md">192 步等预算复核</a> · <a href="results/development_restart_pressure/r08p16/window_256_summary/PRESSURE_RESTART_ZH.md">单件 256 步对照</a></p>
+<h2 id="rtx-4060">RTX 4060 的源批量与异步吞吐</h2>
+<p>在四件固定 8λ 材料上，增加工作区使实际批宽从 35–40 发增至 64 发。原方程逐源全部合格，热档配对速度为 1.04–1.05×，显存峰值中位数约 779→932 MiB。保持 64 发一批再跨对象并行，四件的两次全组配对中位用时由 22.88 秒降到 14.10 秒。四路错开获得 1.62× 吞吐，GPU 忙时中位从 56% 增至 91%。原方程最坏残差 4.03×10⁻⁹，完整电流相对差最大 5.30×10⁻¹⁴。这项计时覆盖从 CPU 准备到正伴随审计结果回传。 <a href="archives.html">并行合同与逐次计费</a> · <a href="figures/async_schedule_fixed.pdf">跨对象时序 PDF</a></p>
+<p>10λ／192² 四件的源批量从 15–17 发增至 72 发，热档配对提速 1.43×。四件各做一个 8λ DBIM 更新时，两路和四路错开分别为 38.12、35.35 秒，单路为 46.14 秒。四路最高同时处理四个对象，GPU 忙时中位 98%，显存峰值约 5.37 GiB。每件仍用 64 发一批，每组 FFT 和 LU 次数相同，更新结果最大相对差低于 1.82×10⁻¹⁴。 <a href="results/development_source_batch/r10source/fixed_10_192_and_dbim/summary/BATCH_TIMING_ZH.md">10λ 源配对</a> · <a href="figures/async_schedule_dbim.pdf">DBIM 跨对象时序 PDF</a></p>
+<h2 id="_2">多频验证的数据与候选</h2>
+<p>6λ 与 8λ 各 12 件独立材料，每组含四个形状族，每族三件。6λ 的两个反演网格共用材料和观测。正式组包含 7 件已暴露历史几何及 17 件新几何，共 132 个实际频点，17 个频点逐元素复用历史观测。训练和留出合计 6,048 个源，最大细格无损正演残差 \(9.871\times10^{-9}\)。噪声实测为 5.92%–9.76%。1λ 的 \(12\times16\) 测量最多提供 384 个实数。它提供单独的数据入口，低拟合误差本身不能证明材料几何可辨。 <a href="archives.html">采集合同</a> · <a href="dataset_multiband/ACQUISITION_AUDIT.json">逐带审计</a></p>
+<p>真实 1λ 公共暖启一次封存，计入每臂预算。后续密路线为 1→2→4→6 和 1→2→4→6→8，疏路线为 1→3→6 和 1→3→8。Hard 配对固定接收可见电流，Soft 配对允许可见系数更新。只有 VL 臂在真正跳频后临时改变内部盘元核。所有已经用于选点的原训练复场均按该频率的无损方程重算。NIE 延用原修正对比度读出和锁定 Fourier 系数合同，DBIM 使用同一无损前向与伴随做矩阵无关盒约束高斯–牛顿。 <a href="https://doi.org/10.1109/TAP.2016.2535492">NIE 原文</a> · <a href="https://hub.hku.hk/handle/10722/182506">DBIM 原文</a> · <a href="https://doi.org/10.1088/0266-5611/20/2/L01">多频递推 Maxwell 参考</a></p>
+<h2 id="68">6λ–8λ 正式成像结果</h2>
+<p>6λ／96² 的 12 件、六法和两路线全部封存，144 条末频独立盲场均通过原方程资格。DBIM 用 1→2→4→6 恢复 10/12，三频 1→3→6 恢复 11/12。两路线全图 L2 中位 .274／.325，IoU .885／.817，末频独立 16 发复场误差 .106／.131，链路墙钟中位 74.27／73.83 秒。公用 1λ 首频有 7/12 过门，DBIM 的三频路线只增加合格对象，密集路线同样新增三件。CIE 四臂及 NIE 在两条路线都是同三件非均匀团簇过门。加入虚拟吸收的稀疏配对降低了部分连续 L2，合格对象相同。 <a href="results/analysis_first_6_96_r07/INVERSE_TABLES_ZH.md">首组冻结结果与配对表</a> · <a href="results/analysis_first_6_96_r07/INVERSE_BOUNDARIES_ZH.md">逐频和形状分层</a></p>
+<p>0012 多环体是两条 DBIM 路线中唯一改变最终资格的物体。密路线的 IoU 为 .662，三频路线 .840。0016 多环体两条都未达标，密路线的盲误差 .131 低于三频 .263。其余三个形状族的九件全部由两条 DBIM 路线恢复。 <a href="figures/first_view/part2_main_0012__6l_96sq.pdf">0012 同色标逐频图</a> · <a href="figures/first_view/part2_main_0016__6l_96sq.pdf">0016 同色标逐频图</a></p>
+<p>封存后逐件核对固定候选池。四种 CIE 和 NIE 的两条路线在 6λ 共付费审计了 1,051 个交替更新候选，其中材料过门为零。每法的末频池在至多四件上存在过门候选，来源是跨频移交或有限的共同无损牛顿抛光。即使在这些末频池内用已知真值事后选择，每法的上限也是 4/12。用训练数据项单独重排同一批候选，首频之后所有方法与频点的过门计数也都相同。大量错盆已在早期频带形成。该检查用标签解释已封存轨迹，正式选点仍为原无损公开目标。 <a href="results/analysis_first_6_96_r07/CANDIDATE_DIAGNOSTIC.json">全部已付候选的离线回放</a> · <a href="verification/inverse_first_view_r07.json">逐候选原资格与选点核验</a></p>
+<p>在 128² 重建同一批 12 件时，DBIM 密／疏均为 10/12，分别恢复一个对方未达标的多环体。全图 L2 中位为 .281／.329，内部 L2 .202／.250，IoU .893／.810，盲场 .122／.136，链路墙钟 90.53／90.88 秒。4,804 个已付候选和 504 个阶段逐一复核，两个网格的 1λ 首频数组逐元素相同。本视图的 144 个末频留出也都通过原无损审计。五种 CIE／NIE 对照重现 96² 同三个对象过门。在 128² 额外审计的 1,074 个末频交替材料候选也没有过门，纯训练场误差重排保持各阶段计数。由此得到的是同一批 12 件材料对分辨率变化的配对证据。 <a href="results/analysis_first_6_both_r07/INVERSE_TABLES_ZH.md">两档正式表与配对结果</a> · <a href="results/analysis_first_6_128_r07/CANDIDATE_DIAGNOSTIC.json">128² 已付候选</a> · <a href="verification/inverse_second_view_r07.json">跨网格首频与选点核验</a></p>
+<p>8λ／128² 的另外 12 件上，DBIM 的五频和三频分别恢复 9/12 与 7/12。全图 L2 中位 .270／.384，内部 L2 .203／.274，背景 L2 .177／.217，IoU .890／.769。独立复场误差 .221／.218，端到端 114.57／113.97 秒。五频多恢复一件深腔和一件类 Austria，联合材料门的配对精确检验的 p 值为 .50。密路线在 2λ 曾有 11/12 达标，两件多环在 4λ 掉出，此后未恢复。三个多环末频的密路线 IoU 为 .497、.638、.655。密路线在另外三类几何各为 3/3，峰值对比度处在 5–6 的子组为 4/4。九件新几何的密／疏成绩为 7/9、5/9。 <a href="results/analysis_first_8l_full_r07/INVERSE_BOUNDARIES_ZH.md">各视图配对与分层表</a> · <a href="results/score_r07_8_128/metrics.csv">8λ 逐例离线盲分</a></p>
+<p>把逐频材料都作面积投影到同一个 128² 网格，再用固定的真材峰值一半作为阈值。两件失守的多环对象 0020 与 0024，真实闭合空区被填成材料的比例在 2λ 分别为 2.31% 和 1.24%，到 4λ 升至 10.29% 和 8.12%，到 8λ 为 12.52% 和 8.80%。五频额外恢复的深腔 0022 和类 Austria 0025 在末频的对应比例为 .67% 和 .63%。这项离线几何诊断覆盖 12 件的两条 DBIM 路线。 <a href="results/analysis_first_8_128_r07/CANDIDATE_DIAGNOSTIC.json">逐件固定网格空区记录</a></p>
+<p>在 8λ 两路线中，全部 CIE 与 NIE 臂各恢复同三件非均匀团簇。另查到 1,228 个已付的交替末频候选，达到联合材料门的为零。密 Soft-CIE 和密 VL-Soft-CIE 各有一件与两件已过门的移交图被原目标更低的候选替换。将同一个已付候选池按训练复场残差重排，所有末频通过数保持不变。六项预定稀疏 VL 检验的新增与丢失均为零，Holm 校正后 p=1。稀疏 VL-Hard 的连续 L2 在三个视图均有小幅改善，恢复率证据仍是零净变化。 <a href="results/analysis_first_8_128_r07/CANDIDATE_DIAGNOSTIC.json">已付候选分析</a> · <a href="results/analysis_first_8l_full_r07/INVERSE_TABLES_ZH.md">六项预定比较</a></p>
+<h2 id="_3">可复核的实验计费</h2>
+<p>432 条正式反演中，独立 16 发无损资格全部通过。正式路径保留 1,584 个频带回执和 14,659 个在 1λ 之后进入原目标候选池的材料。在线反演的实际 RTX 时间合计 9.24 小时，含每件一次首频暖启和数组写入。将共同首频成本记入每臂时，账面合计为 10.01 小时。固定材料求解的实测区间共 3.28 小时，另保留一条 5.64 秒的竞争回执。远端各阶段从启动到退出共 12.81 小时，包含初始化与一次自动重试。独立 Mac 评分合计 923 秒。 <a href="results/analysis_r07/COST_LEDGER.json">完整计费账</a> · <a href="verification/full_r07.json">独立核验</a></p>
+<h2 id="_4">早期开发证据</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>末频／格</th>
+<th>算法</th>
+<th style="text-align: right;">全 L2</th>
+<th style="text-align: right;">内部 L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">16 发盲复场误差</th>
+<th style="text-align: right;">RTX 4060 链路墙秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ／96²</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">.874</td>
+<td style="text-align: right;">.769</td>
+<td style="text-align: right;">.001</td>
+<td style="text-align: right;">.591</td>
+<td style="text-align: right;">62.34</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">.867</td>
+<td style="text-align: right;">.746</td>
+<td style="text-align: right;">.010</td>
+<td style="text-align: right;">.514</td>
+<td style="text-align: right;">59.43</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>DBIM</td>
+<td style="text-align: right;">.50016</td>
+<td style="text-align: right;">.337</td>
+<td style="text-align: right;">.558</td>
+<td style="text-align: right;">.200</td>
+<td style="text-align: right;">61.19</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">.912</td>
+<td style="text-align: right;">.888</td>
+<td style="text-align: right;">.000</td>
+<td style="text-align: right;">.741</td>
+<td style="text-align: right;">57.17</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">.908</td>
+<td style="text-align: right;">.883</td>
+<td style="text-align: right;">.000</td>
+<td style="text-align: right;">.707</td>
+<td style="text-align: right;">56.26</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>DBIM</td>
+<td style="text-align: right;">.677</td>
+<td style="text-align: right;">.459</td>
+<td style="text-align: right;">.420</td>
+<td style="text-align: right;">.702</td>
+<td style="text-align: right;">60.75</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个对象均为可见开发材料，达到材料门槛的为 0/6。6λ DBIM 端口改善最明显，IoU 仍不足 .70。计算时观测到另一 GPU 作业在 8λ 后段启动，因此本表时间仅用于开发记录。6λ、8λ Soft-CIE 的同候选池低频门控制都选回 3λ 暖图，不能从已生成的池中同时保住低频并取得新高频合格材料。额外双频方向实验比较相同暖图、同预算的实际全波校正，结果另见开发记录。 <a href="results/score_dev_r05/metrics.csv">六条盲分数</a> · <a href="results/retention_dev_r05/6_96_soft.json">6λ 固定池</a> · <a href="results/retention_dev_r05/8_128_soft.json">8λ 固定池</a></p>
+<h3 id="rtx-4060_1">RTX 4060 密集路线开发复核</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>末频／格</th>
+<th style="text-align: right;">全 L2</th>
+<th style="text-align: right;">内部 L2</th>
+<th style="text-align: right;">背景 L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">16 发盲复场误差</th>
+<th style="text-align: right;">RTX 4060 链路墙秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ／96²</td>
+<td style="text-align: right;">.694</td>
+<td style="text-align: right;">.453</td>
+<td style="text-align: right;">.525</td>
+<td style="text-align: right;">.294</td>
+<td style="text-align: right;">.198</td>
+<td style="text-align: right;">75.01</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td style="text-align: right;">.326</td>
+<td style="text-align: right;">.232</td>
+<td style="text-align: right;">.229</td>
+<td style="text-align: right;">.817</td>
+<td style="text-align: right;">.223</td>
+<td style="text-align: right;">114.43</td>
+</tr>
+</tbody>
+</table></div>
+<p>两条采用冻结的原 1λ 暖启和原无损 DBIM。8λ 在 1λ 已达到 IoU .738，高频仍保留形状。末频训练误差 .228，独立盲场 .223，5 次被全波审计接受的 8λ 牛顿候选把端口拟合推进到此前 Mac 时间内未到达的程度。6λ 在 1λ 的 IoU 为 0，后面最高 .329，最终训练和盲场分别为 .208 与 .198，联合材料门失败。两条末频盲场均逐源通过原全域残差资格，最坏分别 \(7.87\times10^{-9}\) 和 \(4.00\times10^{-10}\)。各阶段另按相同 16 发作独立复算。 <a href="results/score_dev_dense_r07/metrics.csv">开发盲分表</a> · <a href="results/score_dev_dense_stage_r07/frequency_metrics.csv">逐频材料与盲场</a> · <a href="figures/development_dense_cuda.pdf">逐频同色标图 PDF</a></p>
+<p><img alt="RTX 4060 在 6λ 多环与 8λ 类 Austria 两个开发对象上的逐频材料和盲场误差" src="figures/development_dense_cuda.png" /></p>
+<h3 id="_5">开发例为何失败</h3>
+<p><strong>1λ 起步仍有显著多次散射。</strong> 在 256² 原采集网上，把同一真材料的一次散射场 \(SX B\) 和二次截断 \(S(XB+XG_0XB)\) 与已封存的干净全波场比较。两个峰值 \(\chi=5.5\) 的开发例在 1λ 的一次 Born 训练误差分别为 1.595 和 2.959，二次截断误差为 2.787 和 8.484，观测噪声为 .060。逐发归一化的二次电流范数中位数达到一次的 1.95× 和 3.18×。在 3λ 两件的误差继续升高。1λ 减小了两件的起步难度，首频仍需要解原非线性方程。 <a href="results/development_resolution/born_1_3lambda.json">开发例 Born 传播对照</a></p>
+<p>Astra 提出从公开端口回投电流，用同样的原方程选点。令 \(T\) 为带掩码接收，\(\Pi\) 为圆盘投影，取 \(Z_0=\Pi T^H Y\)。从实标量目标 \(\min_a\|aTZ_0-Y\|^2\) 可得 \(a=\|Z_0\|^2/\|TZ_0\|^2\)。同一形状公式 \(|\sum_s\overline E_s(aZ_0)_s|/\sum_s|E_s|^2\) 在 \(E=B\) 时与原 Born 形状成比例，在改用 \(E=B+G_0(aZ_0)\) 时增加一次 12 列端口投影与一次 12 列传播。保持同一峰值顺序、10 秒首频上限、优化步数和无损验收。6λ 开发例的首频盲误差 .0226／.0231，但两臂 IoU 都为 0。8λ 开发例的首频盲误差由 .0353 降至 .0248，全 L2 由 .315 降至 .292，24² IoU 为 .767／.773，两臂都达到联合材料门。实际首频用时 .65–1.20 秒。1λ 圆盘上有 448 个自由实像素，最多 384 个实端口值，盒内部 Jacobian 至少有 64 维零空间。这个维数界约束任意像素恢复能力，具体形状的可恢复性由逐案数据检验。 <a href="results/development_warm_seed/SUMMARY.json">1λ 两臂封存与 16 发评分</a></p>
+<p><strong>8λ 密集接力开发例恢复了形状，频带越高，盲端口越难预测。</strong> 在 Mac CPU 上各给 116 秒，两个 1λ 起点分别走同一 DBIM 的 1→2→4→6→8、同样的逐频原目标选点。原暖启末频全 L2／内部 L2／IoU 为 .3062／.2199／.8384，16 发盲误差 .7081，实付 114.37 秒。总场暖启为 .2968／.2121／.8472，盲误差 .8119，实付 112.36 秒。两臂在 4λ 的 IoU 已达到 .837／.850，盲误差约 .148／.150。6λ 两臂在同一时间限内完成移交图正伴随，均未形成新材料候选。8λ 原暖启选中一次 DBIM 校正，总场臂继续选中移交图。两臂每频盲场均通过全域资格，最大原方程残差为 \(1.48\times10^{-9}\)。与早期稀疏对照相比同时改变了首频预算、后续频带与计算设备。密与疏、虚拟损耗有无的因果判断使用冻结的同卡配对。 <a href="results/development_warm_seed/dense_8l/SUMMARY.json">逐频原场和材料评分</a> · <a href="figures/development_8lambda_dense_warm.pdf">同色标逐频图 PDF</a></p>
+<p><img alt="8λ 开发例两种暖启经过五个频点的同色标材料与逐频盲场误差" src="figures/development_8lambda_dense_warm.png" /></p>
+<p><strong>跨网格失配随频率加重。</strong> 把同一个真材料从 256² 作面积平均后，以原粗网方程重新计算干净训练场。6λ 开发例在 1／3／6λ 的相对误差为 .034／.054／.282，8λ 开发例在 1／3／8λ 为 .047／.138／.544。这个差异同时包括细传播与粗传播的变化，以及材料在粗像素格上的表示损失。6λ DBIM 的末频盲误差 .200 甚至低于面积平均真材料原粗格盲误差 .285，说明当前数据目标容许粗网材料通过形状或幅值偏移来补偿传播误差。 <a href="results/development_resolution/reference.json">相同像素平均材料的原场诊断</a></p>
+<p>8λ 开发体面积平均真材在密路线的 2／4／6λ 盲场误差为 .205／.227／.307。4λ DBIM 输出的 .148 低于同格真材参考，6λ 移交图的 .656 则明显高于 .307。网格失配和高频求解窗口共同影响实测的预测误差。 <a href="results/development_resolution/dense_edges.json">密频逐源真材参考</a></p>
+<p>以独立 192² 网格传播同一粗材料的面积重叠表示。记粗网、192² 和原干净采集场分别为 \(Y_c,Y_f,Y_*\)，则差向量由 \(Y_c-Y_f\) 与 \(Y_f-Y_*\) 相加。训练侧 6λ 的两项相对范数为 .162 和 .156，归一化平方误差交叉项为 +.0288，合成 .282。8λ 的两项为 .498 和 .415，交叉项为 −.1248，合成 .544。独立 16 发上的合成误差为 .285／.544，交叉项也分别为正／负。这个对照同时改变核离散与像素表示，且两项可相互增强或部分抵消，因此定量结论限于这两种实际网格之间的复场差。 <a href="results/development_disjoint_grid/6_96_truth_split.json">6λ 逐源分解</a> · <a href="results/development_disjoint_grid/8_128_truth_split.json">8λ 逐源分解</a></p>
+<p><strong>固定一条可见电流投影会挤掉暖场的空间分量。</strong> 在同一份 3λ DBIM 暖图、同样预算下，6λ 把原无损暖电流当作固定仿射原点，Soft-CIE 材料由投影暖启的 L2 .960、IoU 0 改为 .532、.367。8λ 的同一操作在原目标选择下返回空气。当前两件都无三门恢复，暖图的独立效果与末频选点分别保留。 <a href="results/anchor_dev_r05/6_96_score.json">6λ 仿射原点配对</a> · <a href="results/anchor_dev_r05/8_128_score.json">8λ 仿射原点配对</a></p>
+<p><strong>原数据二阶散射不足以在已测方向空间内救回两件。</strong> 保持同一两条 DBIM 搜索方向、实盒、单像素步长与原验收，比较 Gauss–Newton 和加残差加权完整二阶项。被选物理步只旋转了 .0141°／0°。两维实盒多边形中任意步在最大对比度变化 .75 下的 IoU 上界为 .6603／.5397，低于 .70。第二件的材料 L2 下界同时高于 .50。该证据覆盖这个二维空间的所有可行步，不能据此外推到全材料空间。精确 Hessian 的有限差分缺陷为 \(5.18\times10^{-11}\)。 <a href="ASTRA_NEXT_MECHANISM_ZH.md">解析与开题</a> · <a href="results/curvature_dev_r05/BOUNDS.json">可达误差界</a> · <a href="verification/curvature_fd_cpu.json">数值相互核对</a></p>
+<p><strong>局部缺陷补偿能纠正传播梯度。</strong> 以同一 DBIM 终点为锚点，用一次细格原正演使粗格复场在锚点与细格相同。6λ 的原粗梯度与细格梯度夹角由 70.24° 降为 7.32°。在相同实际材料步长的小步族中，补偿粗梯度使原细格训练误差 .2433→.2122，独立细格盲场 .2365→.2028，材料 L2 .50016→.49940，IoU .5582→.5486。8λ 在 256² 传播网上缩步后，训练误差 .7950→.7236，盲场 .7932→.7138，材料 L2 .67681→.67595，IoU .4204→.4166。8λ 此次传播网与采集网同为 256²。两个开发例的场改善均未使材料达到联合恢复判据。 <a href="results/defect_dev_shorter_r05/6_96.json">6λ 短步记录</a> · <a href="results/defect_dev_shorter_r05/8_128.json">8λ 短步记录</a></p>
+<p>8λ 用独立 192² 传播网复核，材料变量仍为 128²。补偿把整体梯度角从 33.56° 降为 15.38°，自由像素内从 39.10° 降为 16.86°。同一组像素步长的三臂均选到最大短步。训练误差由共同起点 .7699 降到普通粗梯度 .7416、补偿 .7175、细梯度 .7277。补偿的独立 16 发误差 .7641→.7063，材料 L2 .67681→.67606，IoU .4204→.4169。结论在两种细传播网一致，单次传播梯度修正改善原场拟合，形状恢复仍需检验其他机制。 <a href="results/development_disjoint_grid/8_128_to_192.json">192² 配对记录</a> · <a href="results/development_disjoint_grid/8_128_to_192_score.json">独立盲分</a></p>
+<p>再把已经通过材料门的 8λ 密路线结果作为相同对照的起点。补偿缩小整体梯度角 38.85°→38.00°，小于疏路线的角度变化。普通粗梯度、补偿及细梯度都通过同一细格原目标验收，192² 盲误差由 .7229 分别降到 .7065、.7037、.6961。三臂材料 L2 均约 .306，IoU 仍在 .835–.838。两种起点均可降低部分端口误差，修正的大小随当前材料和传播网而变。 <a href="results/development_disjoint_grid/8_128_to_192_good_dense_anchor.json">已过门暖点的相同三臂</a> · <a href="results/development_disjoint_grid/8_128_to_192_good_dense_anchor_score.json">独立盲分</a></p>
+<p><a href="figures/development_sparse_routes.pdf">开发对比图 PDF</a></p>
+<h2 id="_6">投稿裁决</h2>
+<p><strong>Revise。</strong> 现有证据支持二维标量 TM 的精确支撑求解、复移位单因子的正伴随复用，以及大源数和独立对象的 RTX 调度收益。固定材料证据覆盖 6λ–10λ，未知材料证据覆盖 6λ–8λ。DBIM 的同物体配对、全域资格和 16 发盲场提供了可复核的成像边界。</p>
+<p>主张应落在原无损全波引擎和共用 1λ 暖启的多频 DBIM。六项稀疏虚拟吸收配对的联合恢复率差均为零，三个多环对象在 8λ 的两条 DBIM 路线均未达到联合材料门。固定材料方面，6λ 和 8λ 的 χ=16 已找到全源合格的窗口与预算。10λ 在已测 192 步合同中仍只通过一件 χ=16 压力几何。 <a href="archives.html">成像大表</a> · <a href="archives.html">形状和频带边界</a> · <a href="archives.html">重启证据</a></p>
+<p><a href="archives.html">复算入口</a> · <a href="archives.html">运行记录</a></p></main><footer><a href="REPORT_PART2_ZH.md">Markdown 原文</a></footer></body></html>

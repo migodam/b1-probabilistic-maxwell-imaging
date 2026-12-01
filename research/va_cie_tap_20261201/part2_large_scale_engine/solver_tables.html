@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>求解大表 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html" aria-current="page">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h2 id="_1">全波求解器</h2>
+<p>以下中位用时只统计逐源正向与伴随均通过原无损残差的运行。冷列包括公共原始算子装配、因子建立、全部数据搬运以及原方程审计。热列保留同一数值因子，各源解从零开始。NVML 是整卡采样峰值，以固定间隔记录。步数列先按源取最大再按材料取中位数。稠密臂的越限值按存储清单实算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">L/λ</th>
+<th style="text-align: right;">网格</th>
+<th>材料组</th>
+<th>算法</th>
+<th style="text-align: right;">原方程合格</th>
+<th style="text-align: right;">冷／热秒</th>
+<th style="text-align: right;">数值因子秒</th>
+<th style="text-align: right;">源最大步数的中位 F／H</th>
+<th style="text-align: right;">显存峰 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">2.496／0.979</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">18／18</td>
+<td style="text-align: right;">635.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>九点／全格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">2.779／1.309</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">18／20</td>
+<td style="text-align: right;">847.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">3.363／2.055</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">32／32</td>
+<td style="text-align: right;">836.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">1/12</td>
+<td style="text-align: right;">4.704／3.215</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">92／108</td>
+<td style="text-align: right;">663.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">11.459／0.472</td>
+<td style="text-align: right;">9.815</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">3063.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">2.984／1.897</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">36／34</td>
+<td style="text-align: right;">657.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">3.541／2.568</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">36／36</td>
+<td style="text-align: right;">855.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">2.819／1.413</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">20／24</td>
+<td style="text-align: right;">835.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">11.455／0.470</td>
+<td style="text-align: right;">9.818</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">3063.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">6.753／5.405</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">102／96</td>
+<td style="text-align: right;">709.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">8.626／7.067</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">102／104</td>
+<td style="text-align: right;">1091.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">3.918／2.542</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">40／40</td>
+<td style="text-align: right;">837.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">11.477／0.472</td>
+<td style="text-align: right;">9.815</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">3063.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">2.826／1.498</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">28／28</td>
+<td style="text-align: right;">651.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">3.296／1.933</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">28／28</td>
+<td style="text-align: right;">853.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">8.704／7.503</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">120／116</td>
+<td style="text-align: right;">1073.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">11.428／0.471</td>
+<td style="text-align: right;">9.816</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">3063.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">4.231／1.461</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">16／16</td>
+<td style="text-align: right;">743.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>九点／全格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">4.194／1.609</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">16／16</td>
+<td style="text-align: right;">875.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">4.408／2.015</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">22／24</td>
+<td style="text-align: right;">847.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">1/12</td>
+<td style="text-align: right;">5.253／3.175</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">96／104</td>
+<td style="text-align: right;">779.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">5.113／2.190</td>
+<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">26／24</td>
+<td style="text-align: right;">747.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4.601／2.569</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">26／26</td>
+<td style="text-align: right;">875.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">6.137／4.581</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">50／52</td>
+<td style="text-align: right;">963.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">6.149／3.509</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">40／38</td>
+<td style="text-align: right;">750.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">6.797／4.176</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">40／40</td>
+<td style="text-align: right;">875.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4.536／2.173</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">24／24</td>
+<td style="text-align: right;">845.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">9.280／6.499</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">76／72</td>
+<td style="text-align: right;">799.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>九点／全格</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">10.609／8.056</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">76／80</td>
+<td style="text-align: right;">1111.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">6.059／3.681</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">40／40</td>
+<td style="text-align: right;">845.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">5.652／2.394</td>
+<td style="text-align: right;">0.058</td>
+<td style="text-align: right;">22／20</td>
+<td style="text-align: right;">754.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>九点／全格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">5.876／3.070</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">22／22</td>
+<td style="text-align: right;">903.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">6.898／4.426</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">36／36</td>
+<td style="text-align: right;">873.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">1/12</td>
+<td style="text-align: right;">12.330／9.935</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">140／168</td>
+<td style="text-align: right;">829.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">7.254／5.003</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">44／44</td>
+<td style="text-align: right;">758.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">8.168／6.272</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">44／44</td>
+<td style="text-align: right;">886.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">6.013／3.354</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">28／28</td>
+<td style="text-align: right;">855.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">5.139／2.199</td>
+<td style="text-align: right;">0.054</td>
+<td style="text-align: right;">20／20</td>
+<td style="text-align: right;">755.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">5.883／2.810</td>
+<td style="text-align: right;">0.165</td>
+<td style="text-align: right;">20／24</td>
+<td style="text-align: right;">885.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">11.039／8.339</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">68／68</td>
+<td style="text-align: right;">1091.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">7.031／4.004</td>
+<td style="text-align: right;">0.129</td>
+<td style="text-align: right;">36／36</td>
+<td style="text-align: right;">755.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">7.823／5.032</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">36／36</td>
+<td style="text-align: right;">885.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">10.251／4.707</td>
+<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">26／24</td>
+<td style="text-align: right;">828.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>九点／全格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">11.616／6.305</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">26／28</td>
+<td style="text-align: right;">951.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">8/12</td>
+<td style="text-align: right;">12.956／7.929</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">40／40</td>
+<td style="text-align: right;">884.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">30.862／25.400</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">136／132</td>
+<td style="text-align: right;">923.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>九点／全格</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">38.454／33.197</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">136／136</td>
+<td style="text-align: right;">1161.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">11.396／6.224</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">32／32</td>
+<td style="text-align: right;">899.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">10.291／4.772</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">24／24</td>
+<td style="text-align: right;">831.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">10.949／5.696</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">24／24</td>
+<td style="text-align: right;">929.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">24.143／18.890</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">96／96</td>
+<td style="text-align: right;">1131.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">14.305／8.867</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">44／44</td>
+<td style="text-align: right;">831.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">16.070／10.764</td>
+<td style="text-align: right;">0.040</td>
+<td style="text-align: right;">44／44</td>
+<td style="text-align: right;">931.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">14.605／7.051</td>
+<td style="text-align: right;">0.128</td>
+<td style="text-align: right;">20／20</td>
+<td style="text-align: right;">880.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>九点／全格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">15.698／8.361</td>
+<td style="text-align: right;">0.059</td>
+<td style="text-align: right;">20／22</td>
+<td style="text-align: right;">985.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">16.559／9.517</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">32／36</td>
+<td style="text-align: right;">915.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">24.247／15.821</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">48／42</td>
+<td style="text-align: right;">942.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>九点／全格</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">26.529／19.040</td>
+<td style="text-align: right;">0.059</td>
+<td style="text-align: right;">48／50</td>
+<td style="text-align: right;">1184.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">13.743／6.651</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">24／24</td>
+<td style="text-align: right;">911.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">14.517／7.029</td>
+<td style="text-align: right;">0.121</td>
+<td style="text-align: right;">20／20</td>
+<td style="text-align: right;">889.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">15.477／7.962</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">20／20</td>
+<td style="text-align: right;">999.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">21.665／14.408</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">52／52</td>
+<td style="text-align: right;">1085.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>九点／支撑</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">17.717／10.045</td>
+<td style="text-align: right;">0.068</td>
+<td style="text-align: right;">32／28</td>
+<td style="text-align: right;">889.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>九点／全格</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">19.249／12.120</td>
+<td style="text-align: right;">0.059</td>
+<td style="text-align: right;">32／32</td>
+<td style="text-align: right;">999.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>五点 CSLP</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">49.068／41.942</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">148／144</td>
+<td style="text-align: right;">1139.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>周期 FFT</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>FFT–BiCGSTAB</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td>稠密 LU</td>
+<td style="text-align: right;">0/4</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—／—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">同材料配对加速与压力边界</h2>
+<p>每个速度倍数的括号内为共同通过原方程的材料数。热配对要求两臂的重复求解也各自合格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">L/λ</th>
+<th style="text-align: right;">网格</th>
+<th>材料组</th>
+<th style="text-align: right;">支撑／全格九点 冷</th>
+<th style="text-align: right;">支撑／全格九点 热</th>
+<th style="text-align: right;">支撑九点／五点 冷</th>
+<th style="text-align: right;">支撑维数压缩中位</th>
+<th style="text-align: right;">稠密越限预估峰 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>主组</td>
+<td style="text-align: right;">1.11× (12)</td>
+<td style="text-align: right;">1.29× (12)</td>
+<td style="text-align: right;">1.37× (12)</td>
+<td style="text-align: right;">4.59</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=8</td>
+<td style="text-align: right;">1.18× (4)</td>
+<td style="text-align: right;">1.37× (4)</td>
+<td style="text-align: right;">1.15× (1)</td>
+<td style="text-align: right;">3.70</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=12</td>
+<td style="text-align: right;">1.25× (4)</td>
+<td style="text-align: right;">1.30× (4)</td>
+<td style="text-align: right;">1.63× (1)</td>
+<td style="text-align: right;">3.70</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">96²</td>
+<td>χ=16</td>
+<td style="text-align: right;">1.17× (1)</td>
+<td style="text-align: right;">1.29× (1)</td>
+<td style="text-align: right;">3.08× (1)</td>
+<td style="text-align: right;">3.70</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td style="text-align: right;">1.02× (12)</td>
+<td style="text-align: right;">1.12× (12)</td>
+<td style="text-align: right;">1.06× (12)</td>
+<td style="text-align: right;">4.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td style="text-align: right;">1.01× (4)</td>
+<td style="text-align: right;">1.13× (4)</td>
+<td style="text-align: right;">1.24× (4)</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td style="text-align: right;">1.10× (4)</td>
+<td style="text-align: right;">1.17× (4)</td>
+<td style="text-align: right;">1.05× (1)</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td style="text-align: right;">1.14× (3)</td>
+<td style="text-align: right;">1.24× (3)</td>
+<td style="text-align: right;">1.48× (1)</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>主组</td>
+<td style="text-align: right;">1.12× (12)</td>
+<td style="text-align: right;">1.26× (12)</td>
+<td style="text-align: right;">1.32× (9)</td>
+<td style="text-align: right;">4.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=8</td>
+<td style="text-align: right;">1.12× (4)</td>
+<td style="text-align: right;">1.24× (4)</td>
+<td style="text-align: right;">1.25× (1)</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=12</td>
+<td style="text-align: right;">1.14× (1)</td>
+<td style="text-align: right;">1.28× (1)</td>
+<td style="text-align: right;">2.15× (1)</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128²</td>
+<td>χ=16</td>
+<td style="text-align: right;">1.11× (1)</td>
+<td style="text-align: right;">1.26× (1)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">8256.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>主组</td>
+<td style="text-align: right;">1.13× (12)</td>
+<td style="text-align: right;">1.33× (12)</td>
+<td style="text-align: right;">1.69× (8)</td>
+<td style="text-align: right;">4.86</td>
+<td style="text-align: right;">20100.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=8</td>
+<td style="text-align: right;">1.17× (3)</td>
+<td style="text-align: right;">1.21× (3)</td>
+<td style="text-align: right;">1.31× (1)</td>
+<td style="text-align: right;">3.84</td>
+<td style="text-align: right;">20100.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=12</td>
+<td style="text-align: right;">1.06× (1)</td>
+<td style="text-align: right;">1.19× (1)</td>
+<td style="text-align: right;">2.35× (1)</td>
+<td style="text-align: right;">3.84</td>
+<td style="text-align: right;">20100.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">160²</td>
+<td>χ=16</td>
+<td style="text-align: right;">1.12× (1)</td>
+<td style="text-align: right;">1.21× (1)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3.84</td>
+<td style="text-align: right;">20100.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>主组</td>
+<td style="text-align: right;">1.04× (12)</td>
+<td style="text-align: right;">1.13× (12)</td>
+<td style="text-align: right;">1.20× (9)</td>
+<td style="text-align: right;">5.01</td>
+<td style="text-align: right;">41616.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=8</td>
+<td style="text-align: right;">1.12× (4)</td>
+<td style="text-align: right;">1.21× (4)</td>
+<td style="text-align: right;">1.08× (1)</td>
+<td style="text-align: right;">3.99</td>
+<td style="text-align: right;">41616.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=12</td>
+<td style="text-align: right;">1.07× (1)</td>
+<td style="text-align: right;">1.13× (1)</td>
+<td style="text-align: right;">1.49× (1)</td>
+<td style="text-align: right;">3.99</td>
+<td style="text-align: right;">41616.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">192²</td>
+<td>χ=16</td>
+<td style="text-align: right;">1.09× (1)</td>
+<td style="text-align: right;">1.21× (1)</td>
+<td style="text-align: right;">2.77× (1)</td>
+<td style="text-align: right;">3.99</td>
+<td style="text-align: right;">41616.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>缩放图每格固定主材料 0000。六个横轴值分别实算一组前向和一组伴随，相同稀疏因子在所有宽度之间复用。每个宽度的冷曲线为实测该宽度的求解时长加实际建因子与公共准备时长。未过原残差的点留在逐宽账本中。 <a href="figures/solver_amortization.pdf">96²–192² 摊销曲线</a></p></main><footer><a href="SOLVER_TABLES_ZH.md">Markdown 原文</a></footer></body></html>

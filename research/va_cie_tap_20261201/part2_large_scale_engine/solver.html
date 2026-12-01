@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>求解合同 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html" aria-current="page">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="610">6λ–10λ 原无损全波求解器合同</h1>
+<p>本实验检验固定材料上精确支撑消去的收益。物理方程用等面积盘元的原无损体积分核 \(G_0\)，正向算子为 \(A=I-XG_0\)。复波数只进入右预条件器。五点和九点都采用同样的 \(O(k)\) 复移位、阻抗边界模板和一次稀疏直接分解。Erlangga 等的原始 CSLP 使用多重网格近似逆。此处在相同 VIE 上比较其五点差分模板和四阶九点模板，控制因子、移位和边界。 <a href="https://epubs.siam.org/doi/abs/10.1137/040615195">经典 CSLP 原文</a> · <a href="https://people.bath.ac.uk/eas25/GaGrSp14.pdf">直接移位与多重网格的条件</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">电尺寸</th>
+<th style="text-align: right;">反演格</th>
+<th style="text-align: right;">原足采样 Tx×Rx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">96²、128²</td>
+<td style="text-align: right;">48×64</td>
+</tr>
+<tr>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">128²</td>
+<td style="text-align: right;">64×72</td>
+</tr>
+<tr>
+<td style="text-align: right;">10λ</td>
+<td style="text-align: right;">160²、192²</td>
+<td style="text-align: right;">72×96</td>
+</tr>
+</tbody>
+</table></div>
+<p>12 个原 Track A 材料各有五个视图。压力组另用四个已封存的独立几何，各取原峰值 8、12、16，在同五个网格求解波场。合计 120 个材料–网格视图，每视图六法，共 720 份计划回执。配对中共用原入射 \(B\) 和固定种子的任意复端口伴随 \(S^H W\)。对同一固定材料，一次数值因子服务所有正、伴随列。横向宽度用原材料 0000 在五格各测 8、16、32、48、64、72 列，发射宽度从同角度母表均匀取子集，保持接收数。六方法均登记，共 30 份因子回执、180 个预定宽度条件。频率、尺度和压力峰值属于配对条件。</p>
+<ul>
+<li>逐源原网格无损残差上限为 \(10^{-8}\)，使用复数双精度。GMRES 最大 192 步、重启 48，每 4 步检查外层真残差，BiCGSTAB 相同最大步数与残差目标。单冷或热正、伴随配对的墙钟上限为 100 秒。所有方法保留达到物理精度的源数、时间边界、FFT 次数及各方向步数。</li>
+<li>九点／全格和九点／支撑共用 \(P=I-qXL_m^{-1}\) 的预条件动作。支撑臂只保留严格非零像素的 Arnoldi 向量，利用外接矩形截短精确卷积滞后。任意切向与伴随的外域恢复始终计费。周期 FFT 对照沿用 Track A 左预条件。稠密复矩阵超过实机保留显存的 75% 矩阵预算时，按矩阵、因子和分组构造的字节数登记无法运行。</li>
+<li>冷用时为同进程第一次原固定材料求解，含输入准备、数值及符号建立、搬运、前向、伴随、返回残差。热重用同一因子和工作区，以零场开始。CPU 秒、同步 CUDA 流、NVML 整卡内存峰值和 PyTorch 峰值分别入账。宽度曲线按该宽度实付时间加实测共同建因子费用，原始耗时与摊销分别列出。</li>
+<li>XINAN RTX 4060 单卡。正式批前核实两个连续空闲探针，批内外同步记录实际计算进程，原表含 PID 和时间区间。检测到其他 CUDA 客户进程的实付配对单独保留，待空闲后重做。最初与另一个 GPU 作业时间重叠的 r01/r06 回执只作为调试和计费预估。</li>
+</ul>
+<p><a href="ASTRA_PART2_THEORY_ZH.md">支撑正伴随推导与独立复核</a> · <a href="benchmark_engine.py">大网格程序</a> · <a href="archives.html">复算入口</a></p></main><footer><a href="FROZEN_SOLVER_ZH.md">Markdown 原文</a></footer></body></html>

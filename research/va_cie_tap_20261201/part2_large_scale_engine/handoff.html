@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交接 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html" aria-current="page">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="part-2">Part 2 交接</h1>
+<p><a href="ORIGINAL_REQUEST.txt">原任务</a> · <a href="index.html">实验报告</a> · <a href="reproduce.html">复算</a></p>
+<p>Part 2 在 RTX 4060 上验证 6λ–10λ 的原无损正伴随求解，并用同一引擎对 24 件材料做 6λ–8λ 成像。6λ 两张网格的 DBIM 恢复 10–11/12，8λ 五频和三频分别恢复 9/12、7/12。六项稀疏虚拟吸收配对的合格对象完全相同。 <a href="index.html">实验报告</a></p>
+<p>RTX 的并行优化包含源批量和跨对象调度。8λ 每批由 35–40 发升到 64 发，10λ／192² 由 15–17 发升到 72 发。8λ 上四对象错开比串行提高固定正伴随吞吐 1.62×，四件各做一个完整 DBIM 更新时提高 1.31×。 <a href="parallel.html">单卡配对与错开时序</a></p>
+<p>χ=16 的 8λ 固定材料在 192 步等预算中从 1/4 提升至 3/4，最后一件改用 256 步上限并通过全部 64+64 源。10λ 的 χ=16 在两档网格的 192 步测试中均为 1/4。 <a href="pressure.html">压力结果与复算</a></p>
+<h2 id="_1">如何复核结果</h2>
+<ul>
+<li>24 件反演物体的 132 个带噪观测按形状和频带分别登记。公开反演只读取 \(Y,S,B\) 对应的训练端口、公开 ROI、噪声尺度和元信息。合成原细场与独立留源复场留给评分。所有路线从逐材料同一份 1λ 像素和复场开始。 <a href="data.html">数据合同</a> · <a href="inverse.html">多频冻结条件</a></li>
+<li>固定材料求解器的五个网格从 96² 到 192²。因子位置、物理残差、时间与显存逐例记录。原全域验收包含任意切向与伴随的空气区。 <a href="solver.html">求解器冻结条件</a> · <a href="ASTRA_PART2_THEORY_ZH.md">Astra 推导</a></li>
+<li>高质量成像须同时达到全图 L2、目标内 L2 和 IoU。留出按末频独立 16 发的无损模型复算。原目标较低但材料不达标的端点仍保留。所有共同频带、原字段及重构物理费用可从原档复算。 <a href="score_part2.py">评分入口</a></li>
+<li>正式矩阵包括 750 条求解器回执、432 条已评分反演和 36 张同色标逐对象图。720 条固定材料回执保留全部失败和内存预检，432 条盲场全部通过原无损方程资格。 <a href="verification/full_r07.json">正式核验</a> · <a href="results/analysis_r07/SOLVER_TABLES_ZH.md">固定求解表</a> · <a href="results/analysis_r07/INVERSE_TABLES_ZH.md">多频结果</a></li>
+</ul>
+<p>两个开发例展示了 1λ 资料能改善暖启动，也暴露了跨网格误差与复场拟合间的歧义。开发数据及改方向反证只用于解释机制与设置预算。正式检验按完整独立材料和同一实付预算判读。 <a href="figures/development_sparse_routes.pdf">开发同色标图</a></p></main><footer><a href="CHAT_HANDOFF.md">Markdown 原文</a></footer></body></html>

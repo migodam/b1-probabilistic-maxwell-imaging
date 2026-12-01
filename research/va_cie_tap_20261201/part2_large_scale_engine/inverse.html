@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多频合同 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html" aria-current="page">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="68">6λ–8λ 多频反演冻结合同</h1>
+<p>主结果比较同一组带噪观测在两条接力路线中的真实材料恢复。对同一锁定或释放电流空间，只更改跳频后的外层虚拟吸收，检验材料和盲场的独立增益。数值引擎中的复移位对全部六臂相同。</p>
+<h2 id="_1">材料和观察</h2>
+<ul>
+<li>6λ 的 96² 与 128² 视图使用同一批 12 个材料和训练/留出数组。8λ 的 128² 使用另外 12 个独立材料。每尺度四族各 3 件。独立分母为 24，不把重复网格当新样本。7 个已曝光历史几何与 17 个新几何分别登记。两件开发例单列。</li>
+<li>频点为密路线的 1, 2, 4, 6, 8 和疏路线的 1, 3, 6/8。两个路线共用完全相同的相交频带。到 6λ/8λ 各 48×64 和 64×72，其他频段都合规采样。每个末频有 16 发未见源。生成格为 256²，所用原无损数据与噪声固定。 <a href="archives.html">数据合同</a></li>
+</ul>
+<h2 id="_2">共同初始化和计费</h2>
+<p>1λ 以 24²、第一 Born 反投影的复幅图做初始空间方向。以同一 Born 带宽给出的 \( \sigma/L=\sqrt{2\log 2}/(4\pi) \) 做高斯平滑，被积像素限制在公共已知盘内。按预定幅值 1、2、4、8、16 寻找首份原目标优于空气的材料，接上原方程的盒约束阻尼牛顿。首次达到公开复噪声相对尺度的 1.05 倍或到 10 秒窗口即结束，最多十二次牛顿。逐材料封存一次，给所有路线和臂逐元素一致的 1λ 材料。每臂从进入前扣相同实付前缀时间。</p>
+<p>每低频传播格用约 24 格／波长并受目标网格上限限制。通过双线性图间移交取得合法暖材，并在新频重新前向审计。所有臂使用同一非负实盒上限 \(\chi=20\)、公共包围盘和尺度一致的邻边平滑先验。设 6λ／96²、6λ／128²、8λ／128² 时钟分别为 75、92、116 秒。20% 留给共同首频及输入，44% 为末频名义窗口，剩余 36% 均匀给中间频。未用的实付时间可顺序进入下一频。预算由公开算子支出和开发路径的已付候选数冻结。阶段内原无损审计和候选读回均计费。监测到其他 CUDA 进程的路线单独保留，待空闲后重做。</p>
+<h2 id="_3">六臂的动力学</h2>
+<ol>
+<li>Hard-CIE 与 VL-Hard-CIE 共享 \(J=J_d+M(I-P_V)F a\)。收端确定性电流 \(J_d\) 固定，调暗电流 Fourier 系数。当前从原新频暖场生成合法暗系数，记录和它的偏差。三阶段采用共同的接收可见秩规则和递增 Fourier 带宽。</li>
+<li>Soft-CIE 与 VL-Soft-CIE 同时开放 Fourier 和接收可见量，且用同一盘掩码。四臂当前步 \(\beta_J=6\)，实材料步 \(\beta_m=6,2,.5\)。各 CIE 配对只有虚拟损耗不同。仅在实际跳频之后，VL 两臂各段 \(\alpha L=(1,.25,0)\)。损耗只作用于相对新频原暖场的内部传播增量。</li>
+<li>NIE 保持 Fourier–TSOM 的锁定可见量和逐源 PR+，采用原论文压缩态 \(\beta(J-XE)/(1+\beta\chi)\) 及精确闭式读出。材料盒和原预测验收贴本轮共同比较合同。 <a href="https://doi.org/10.1109/TAP.2016.2535492">NIE 原文</a></li>
+<li>DBIM 用同一实盒和无损可微模型做截断 Gauss–Newton，应答正向、切向、伴随和逐步原目标线搜。每一轮固定材料、频率的前向因子复用于随后的切向和伴随。固定解析尺度与 CIE 后的有限原方程抛光共用，原 CIE 候选及抛光后候选均保留。 <a href="https://hub.hku.hk/handle/10722/182506">DBIM 原文</a></li>
+</ol>
+<p>路线在每频从同一暖材开始尝试，空气作为明确的合法原目标参照。选取截止时已原全域逐源通过 \(10^{-8}\) 的最低目标材料，选点不访问标签或留源。每频记录显存、全波候选、各段原目标、真实停机和选中数组。相同数据选点的结论不声称全局唯一。</p>
+<h2 id="_4">科学判据与开发限制</h2>
+<p>材料成功同时要求全图相对 L2≤.50、目标内相对 L2≤.50、IoU≥.70。空气计为失败。末频独立 16 发用同一原无损方程另算，单列干净和带噪复场误差。主检验是在疏路线的三网格分别对 Hard/Soft 做 VL 配对，共六次，使用精确 McNemar 和 Holm。连续成绩按材料配对重采样，另外报告密−疏的每臂差和历史/新材料曝光。开发回放发现固定候选池的上一频门仅能选回暖图。相同暖图和时间的双频方向校正同样未在两个开发例找到合格材料，因此不改变确认比较的选点。</p>
+<p><a href="FROZEN_INVERSE.json">冻结参数</a> · <a href="results/score_dev_r05/metrics.csv">首批开发分数</a> · <a href="archives.html">双频方向开发证据</a> · <a href="archives.html">详细复算</a></p></main><footer><a href="FROZEN_INVERSE_ZH.md">Markdown 原文</a></footer></body></html>

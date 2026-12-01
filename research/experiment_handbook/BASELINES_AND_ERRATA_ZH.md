@@ -256,3 +256,7 @@ Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度
 ## 单侧来向符号与粗网色散的量级
 
 本轮同侧来向定义采用负指数。历史 SRAP 部分数据按正指数记传播方向。两种输入不能用同一个“半环”标签混比分辨率。连续闭壳的 6λ 核查中，普通方脉冲 72² 的特定端口差为约 30%，校正离散 144² 的全环复场差为 0.73%，窄扇区约 2.34%。处理 1% 观测时需单查模型差。 [核查实证](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/physics.html)
+
+
+<!-- VA_CIE_PART2_20261201 -->
+Part 2 中作为数值预条件的复移位与作为反演同伦的虚拟吸收按两套物理位置报告。Erlangga CSLP 多重网格原合同和本轮五点直接分解共享对照明确区分。 [原报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part2_large_scale_engine/)

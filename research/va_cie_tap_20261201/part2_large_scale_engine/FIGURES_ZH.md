@@ -1,0 +1,53 @@
+# 论文图集
+
+重建图共用介电对比度 χ 的色标。每个确认对象的图保留两种接力和全部六臂。
+
+## 求解器、开发与边界图
+
+- [RTX 4060 DBIM 异步时序 PDF](figures/async_schedule_dbim.pdf) · [PNG](figures/async_schedule_dbim.png)
+- [RTX 4060 四对象异步时序 PDF](figures/async_schedule_fixed.pdf) · [PNG](figures/async_schedule_fixed.png)
+- [8λ Mac 暖启配对 PDF](figures/development_8lambda_dense_warm.pdf) · [PNG](figures/development_8lambda_dense_warm.png)
+- [RTX 4060 密接力开发例 PDF](figures/development_dense_cuda.pdf) · [PNG](figures/development_dense_cuda.png)
+- [稀疏接力开发例 PDF](figures/development_sparse_routes.pdf) · [PNG](figures/development_sparse_routes.png)
+- [part2_main_0012__6l_96sq PDF](figures/first_view/part2_main_0012__6l_96sq.pdf) · [PNG](figures/first_view/part2_main_0012__6l_96sq.png)
+- [part2_main_0016__6l_96sq PDF](figures/first_view/part2_main_0016__6l_96sq.pdf) · [PNG](figures/first_view/part2_main_0016__6l_96sq.png)
+- [solver_amortization PDF](figures/solver_amortization.pdf) · [PNG](figures/solver_amortization.png)
+
+## 正式逐对象多频重建
+
+- [part2_main_0000__6l_128sq PDF](figures/reconstruction/part2_main_0000__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0000__6l_128sq.png)
+- [part2_main_0000__6l_96sq PDF](figures/reconstruction/part2_main_0000__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0000__6l_96sq.png)
+- [part2_main_0001__6l_128sq PDF](figures/reconstruction/part2_main_0001__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0001__6l_128sq.png)
+- [part2_main_0001__6l_96sq PDF](figures/reconstruction/part2_main_0001__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0001__6l_96sq.png)
+- [part2_main_0003__6l_128sq PDF](figures/reconstruction/part2_main_0003__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0003__6l_128sq.png)
+- [part2_main_0003__6l_96sq PDF](figures/reconstruction/part2_main_0003__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0003__6l_96sq.png)
+- [part2_main_0005__8l_128sq PDF](figures/reconstruction/part2_main_0005__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0005__8l_128sq.png)
+- [part2_main_0006__6l_128sq PDF](figures/reconstruction/part2_main_0006__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0006__6l_128sq.png)
+- [part2_main_0006__6l_96sq PDF](figures/reconstruction/part2_main_0006__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0006__6l_96sq.png)
+- [part2_main_0008__8l_128sq PDF](figures/reconstruction/part2_main_0008__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0008__8l_128sq.png)
+- [part2_main_0010__8l_128sq PDF](figures/reconstruction/part2_main_0010__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0010__8l_128sq.png)
+- [part2_main_0012__6l_128sq PDF](figures/reconstruction/part2_main_0012__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0012__6l_128sq.png)
+- [part2_main_0012__6l_96sq PDF](figures/reconstruction/part2_main_0012__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0012__6l_96sq.png)
+- [part2_main_0013__6l_128sq PDF](figures/reconstruction/part2_main_0013__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0013__6l_128sq.png)
+- [part2_main_0013__6l_96sq PDF](figures/reconstruction/part2_main_0013__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0013__6l_96sq.png)
+- [part2_main_0014__6l_128sq PDF](figures/reconstruction/part2_main_0014__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0014__6l_128sq.png)
+- [part2_main_0014__6l_96sq PDF](figures/reconstruction/part2_main_0014__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0014__6l_96sq.png)
+- [part2_main_0015__6l_128sq PDF](figures/reconstruction/part2_main_0015__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0015__6l_128sq.png)
+- [part2_main_0015__6l_96sq PDF](figures/reconstruction/part2_main_0015__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0015__6l_96sq.png)
+- [part2_main_0016__6l_128sq PDF](figures/reconstruction/part2_main_0016__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0016__6l_128sq.png)
+- [part2_main_0016__6l_96sq PDF](figures/reconstruction/part2_main_0016__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0016__6l_96sq.png)
+- [part2_main_0017__6l_128sq PDF](figures/reconstruction/part2_main_0017__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0017__6l_128sq.png)
+- [part2_main_0017__6l_96sq PDF](figures/reconstruction/part2_main_0017__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0017__6l_96sq.png)
+- [part2_main_0018__6l_128sq PDF](figures/reconstruction/part2_main_0018__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0018__6l_128sq.png)
+- [part2_main_0018__6l_96sq PDF](figures/reconstruction/part2_main_0018__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0018__6l_96sq.png)
+- [part2_main_0019__6l_128sq PDF](figures/reconstruction/part2_main_0019__6l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0019__6l_128sq.png)
+- [part2_main_0019__6l_96sq PDF](figures/reconstruction/part2_main_0019__6l_96sq.pdf) · [PNG](figures/reconstruction/part2_main_0019__6l_96sq.png)
+- [part2_main_0020__8l_128sq PDF](figures/reconstruction/part2_main_0020__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0020__8l_128sq.png)
+- [part2_main_0021__8l_128sq PDF](figures/reconstruction/part2_main_0021__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0021__8l_128sq.png)
+- [part2_main_0022__8l_128sq PDF](figures/reconstruction/part2_main_0022__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0022__8l_128sq.png)
+- [part2_main_0023__8l_128sq PDF](figures/reconstruction/part2_main_0023__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0023__8l_128sq.png)
+- [part2_main_0024__8l_128sq PDF](figures/reconstruction/part2_main_0024__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0024__8l_128sq.png)
+- [part2_main_0025__8l_128sq PDF](figures/reconstruction/part2_main_0025__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0025__8l_128sq.png)
+- [part2_main_0026__8l_128sq PDF](figures/reconstruction/part2_main_0026__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0026__8l_128sq.png)
+- [part2_main_0027__8l_128sq PDF](figures/reconstruction/part2_main_0027__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0027__8l_128sq.png)
+- [part2_main_0031__8l_128sq PDF](figures/reconstruction/part2_main_0031__8l_128sq.pdf) · [PNG](figures/reconstruction/part2_main_0031__8l_128sq.png)

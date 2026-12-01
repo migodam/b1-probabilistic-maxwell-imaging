@@ -1,0 +1,5987 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成像边界 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html" aria-current="page">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="_1">多频接力中的恢复与失败</h1>
+<p>按同件材料的实际送审频点统计。粗格随频率变化，各段按该段面积平均参考计算材料误差。入门和出门按相邻两段的三项材料门计算，末段另有独立 16 发复场资格。同一末频的两个网格重复测量同一批材料。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>末频／格</th>
+<th>路线</th>
+<th>算法</th>
+<th style="text-align: right;">频点</th>
+<th style="text-align: right;">材料达标</th>
+<th style="text-align: right;">入门／出门</th>
+<th style="text-align: right;">已选非空气</th>
+<th style="text-align: right;">全 L2</th>
+<th style="text-align: right;">内 L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">该段秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.544</td>
+<td style="text-align: right;">0.367</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">16.612</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.043</td>
+<td style="text-align: right;">17.293</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">32.636</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.431</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: right;">0.647</td>
+<td style="text-align: right;">16.518</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.833</td>
+<td style="text-align: right;">0.796</td>
+<td style="text-align: right;">0.055</td>
+<td style="text-align: right;">16.985</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">26.917</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.359</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.792</td>
+<td style="text-align: right;">16.551</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.984</td>
+<td style="text-align: right;">0.840</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">17.338</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">32.562</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.252</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">16.886</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.971</td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">17.239</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">33.010</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">1／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.598</td>
+<td style="text-align: right;">11.523</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.029</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">19.844</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.957</td>
+<td style="text-align: right;">0.804</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">31.893</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">2／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.219</td>
+<td style="text-align: right;">0.839</td>
+<td style="text-align: right;">19.805</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.292</td>
+<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">13.464</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">1／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.211</td>
+<td style="text-align: right;">0.885</td>
+<td style="text-align: right;">32.738</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">23.426</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.876</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">38.233</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">23.472</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.858</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">37.553</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0.482</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">22.899</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.892</td>
+<td style="text-align: right;">0.748</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">38.685</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">23.077</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.758</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">38.325</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.647</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">15.756</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">31.759</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">3／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.790</td>
+<td style="text-align: right;">28.987</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">1／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.325</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.817</td>
+<td style="text-align: right;">38.268</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">1／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.452</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">0.586</td>
+<td style="text-align: right;">18.729</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.851</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">23.381</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.955</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">37.968</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">1／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">18.662</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.772</td>
+<td style="text-align: right;">0.071</td>
+<td style="text-align: right;">22.061</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.861</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">36.796</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.397</td>
+<td style="text-align: right;">0.299</td>
+<td style="text-align: right;">0.715</td>
+<td style="text-align: right;">18.589</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.852</td>
+<td style="text-align: right;">0.052</td>
+<td style="text-align: right;">22.905</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.932</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">38.053</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.358</td>
+<td style="text-align: right;">0.257</td>
+<td style="text-align: right;">0.785</td>
+<td style="text-align: right;">18.672</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.986</td>
+<td style="text-align: right;">0.845</td>
+<td style="text-align: right;">0.066</td>
+<td style="text-align: right;">22.653</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.811</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">38.120</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">1／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.598</td>
+<td style="text-align: right;">11.521</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.033</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">21.524</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.955</td>
+<td style="text-align: right;">0.807</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">44.260</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">2／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.218</td>
+<td style="text-align: right;">0.841</td>
+<td style="text-align: right;">20.742</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.213</td>
+<td style="text-align: right;">0.883</td>
+<td style="text-align: right;">21.542</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">1／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.893</td>
+<td style="text-align: right;">39.946</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">23.374</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">51.621</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">23.455</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.860</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">50.680</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0.482</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">23.023</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">53.990</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">23.069</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.767</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">54.025</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.647</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">15.894</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.880</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">44.588</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">7.331</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">3／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.790</td>
+<td style="text-align: right;">28.766</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.329</td>
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">54.321</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">3／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.394</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.720</td>
+<td style="text-align: right;">18.803</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.991</td>
+<td style="text-align: right;">0.826</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">22.381</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">12.842</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">48.032</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">2／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.412</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.697</td>
+<td style="text-align: right;">18.877</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">21.901</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.888</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">14.671</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">44.453</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">2／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.398</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.716</td>
+<td style="text-align: right;">18.689</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／3</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.109</td>
+<td style="text-align: right;">22.472</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">13.027</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">43.219</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">3／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.708</td>
+<td style="text-align: right;">18.924</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.093</td>
+<td style="text-align: right;">22.421</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">14.415</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.908</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">44.316</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">2／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.394</td>
+<td style="text-align: right;">0.264</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">11.196</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.028</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">21.188</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.944</td>
+<td style="text-align: right;">0.856</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">22.637</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">50.384</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">2λ</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">6／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.823</td>
+<td style="text-align: right;">20.800</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">4λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">21.616</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">6λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">13.635</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">50.334</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.692</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">24.076</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">60.446</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0.135</td>
+<td style="text-align: right;">23.537</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.880</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">59.885</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.131</td>
+<td style="text-align: right;">23.241</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.861</td>
+<td style="text-align: right;">0.787</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">65.732</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.657</td>
+<td style="text-align: right;">0.157</td>
+<td style="text-align: right;">23.127</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">63.062</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／2</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">0.687</td>
+<td style="text-align: right;">0.130</td>
+<td style="text-align: right;">16.534</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">3/12</td>
+<td style="text-align: right;">0／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">52.557</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">1λ</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">7.402</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">3λ</td>
+<td style="text-align: right;">8/12</td>
+<td style="text-align: right;">3／0</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.357</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">29.697</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td style="text-align: right;">8λ</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">0／1</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">0.384</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">77.401</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">末段的形状、对比度与曝光分层</h2>
+<p>分层行是样本内描述，单元内计数按独立物体。实测材料峰值按 [3,4)、[4,5)、[5,6] 分段。χ=8、12、16 的极限证据来自固定材料的正伴随求解，见求解器表。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>末频／格</th>
+<th>路线</th>
+<th>算法</th>
+<th>分层</th>
+<th style="text-align: right;">材料达标</th>
+<th style="text-align: right;">盲场资格</th>
+<th style="text-align: right;">全 L2</th>
+<th style="text-align: right;">内 L2</th>
+<th style="text-align: right;">背景 L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">盲场 L2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.385</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.433</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.488</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.970</td>
+<td style="text-align: right;">0.028</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.749</td>
+<td style="text-align: right;">0.583</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.314</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.425</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.962</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.298</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.317</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.749</td>
+<td style="text-align: right;">0.569</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.314</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.418</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.464</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.519</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.482</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.970</td>
+<td style="text-align: right;">0.028</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.962</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.578</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.375</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">0.804</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.428</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.197</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.478</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.375</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.555</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.865</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.471</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">0.367</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.559</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">0.266</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.552</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.036</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.722</td>
+<td style="text-align: right;">0.543</td>
+<td style="text-align: right;">0.056</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.797</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.507</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.809</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.370</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.722</td>
+<td style="text-align: right;">0.502</td>
+<td style="text-align: right;">0.056</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.944</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.552</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.251</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.546</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.554</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.504</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.036</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">0.534</td>
+<td style="text-align: right;">0.030</td>
+<td style="text-align: right;">0.370</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.924</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.518</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.385</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">0.522</td>
+<td style="text-align: right;">0.030</td>
+<td style="text-align: right;">0.370</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.950</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.278</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.504</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.512</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.410</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.467</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.447</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.025</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.725</td>
+<td style="text-align: right;">0.602</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.347</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.950</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.361</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.827</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">0.308</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.725</td>
+<td style="text-align: right;">0.575</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.347</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.429</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.484</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">0.212</td>
+<td style="text-align: right;">0.159</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">0.125</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.212</td>
+<td style="text-align: right;">0.190</td>
+<td style="text-align: right;">0.893</td>
+<td style="text-align: right;">0.140</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.015</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.242</td>
+<td style="text-align: right;">0.207</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0.101</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.211</td>
+<td style="text-align: right;">0.174</td>
+<td style="text-align: right;">0.885</td>
+<td style="text-align: right;">0.106</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">0.863</td>
+<td style="text-align: right;">0.087</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">3/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.256</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.172</td>
+<td style="text-align: right;">0.777</td>
+<td style="text-align: right;">0.101</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">0.212</td>
+<td style="text-align: right;">0.159</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.096</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.219</td>
+<td style="text-align: right;">0.184</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.132</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.436</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.421</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.051</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.580</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.379</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.798</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.392</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.893</td>
+<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.437</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.379</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.406</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.443</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.376</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.467</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.422</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.045</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.837</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.382</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.406</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.422</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.428</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.785</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.608</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.830</td>
+<td style="text-align: right;">0.338</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.568</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.053</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.707</td>
+<td style="text-align: right;">0.540</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.333</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.888</td>
+<td style="text-align: right;">0.737</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.498</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.773</td>
+<td style="text-align: right;">0.336</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.387</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.707</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.333</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.892</td>
+<td style="text-align: right;">0.785</td>
+<td style="text-align: right;">0.391</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.615</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.910</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.539</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.421</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.618</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.556</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.053</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">0.525</td>
+<td style="text-align: right;">0.038</td>
+<td style="text-align: right;">0.357</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.434</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">0.770</td>
+<td style="text-align: right;">0.334</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.487</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">0.445</td>
+<td style="text-align: right;">0.038</td>
+<td style="text-align: right;">0.357</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.533</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.817</td>
+<td style="text-align: right;">0.300</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.597</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.971</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.464</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.515</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.044</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.361</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.420</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.251</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.429</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.423</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.427</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.957</td>
+<td style="text-align: right;">0.910</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.539</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.368</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.154</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.410</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.287</td>
+<td style="text-align: right;">0.807</td>
+<td style="text-align: right;">0.197</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.015</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.212</td>
+<td style="text-align: right;">0.177</td>
+<td style="text-align: right;">0.724</td>
+<td style="text-align: right;">0.070</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">7/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">0.207</td>
+<td style="text-align: right;">0.817</td>
+<td style="text-align: right;">0.131</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.310</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">0.110</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.212</td>
+<td style="text-align: right;">0.177</td>
+<td style="text-align: right;">0.826</td>
+<td style="text-align: right;">0.070</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.368</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">0.108</td>
+</tr>
+<tr>
+<td>6λ／96²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.371</td>
+<td style="text-align: right;">0.272</td>
+<td style="text-align: right;">0.242</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.188</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.465</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.521</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.028</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.578</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.336</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.463</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.830</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.353</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.556</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">0.299</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.465</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.957</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.520</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">0.143</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.509</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.461</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.027</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.472</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.445</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.888</td>
+<td style="text-align: right;">0.200</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.485</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.928</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.472</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.543</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.870</td>
+<td style="text-align: right;">0.861</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.440</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.876</td>
+<td style="text-align: right;">0.352</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.636</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.611</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.979</td>
+<td style="text-align: right;">0.035</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.527</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">0.473</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.792</td>
+<td style="text-align: right;">0.318</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.535</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.440</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.489</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">0.473</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.609</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.264</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.624</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.579</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.660</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.979</td>
+<td style="text-align: right;">0.035</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.563</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.797</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.571</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.481</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.490</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.525</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.867</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.579</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.638</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.904</td>
+<td style="text-align: right;">0.406</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.469</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.460</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.023</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">0.592</td>
+<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">0.345</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.797</td>
+<td style="text-align: right;">0.358</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.432</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.829</td>
+<td style="text-align: right;">0.310</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">0.327</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">0.570</td>
+<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">0.345</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.904</td>
+<td style="text-align: right;">0.309</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.428</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.955</td>
+<td style="text-align: right;">0.912</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.477</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.208</td>
+<td style="text-align: right;">0.174</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.128</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.162</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.015</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.329</td>
+<td style="text-align: right;">0.241</td>
+<td style="text-align: right;">0.223</td>
+<td style="text-align: right;">0.667</td>
+<td style="text-align: right;">0.108</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.893</td>
+<td style="text-align: right;">0.128</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.211</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.095</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">3/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.191</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.108</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.198</td>
+<td style="text-align: right;">0.174</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.115</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.214</td>
+<td style="text-align: right;">0.197</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.145</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.963</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.403</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.434</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.968</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.292</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.421</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.063</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.573</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.382</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.801</td>
+<td style="text-align: right;">0.361</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.385</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.299</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.422</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.508</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.382</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.970</td>
+<td style="text-align: right;">0.904</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.389</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.909</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.444</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0.398</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.468</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.950</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.410</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.062</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.359</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.839</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.386</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.405</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.359</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.956</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0.316</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.410</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">0.287</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.428</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.426</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.611</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.565</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.051</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.708</td>
+<td style="text-align: right;">0.533</td>
+<td style="text-align: right;">0.052</td>
+<td style="text-align: right;">0.436</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.876</td>
+<td style="text-align: right;">0.745</td>
+<td style="text-align: right;">0.378</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.489</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.780</td>
+<td style="text-align: right;">0.328</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">0.405</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.708</td>
+<td style="text-align: right;">0.509</td>
+<td style="text-align: right;">0.052</td>
+<td style="text-align: right;">0.436</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.880</td>
+<td style="text-align: right;">0.781</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.566</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.827</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.554</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">0.413</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.615</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.834</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.542</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.051</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.521</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.475</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.505</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.771</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.044</td>
+<td style="text-align: right;">0.380</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.511</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.475</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.527</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.567</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">0.406</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.463</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.447</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.030</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">0.040</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.568</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">2/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">0.799</td>
+<td style="text-align: right;">0.357</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.421</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.389</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.419</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">0.309</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.429</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.957</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.468</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.755</td>
+<td style="text-align: right;">0.162</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.418</td>
+<td style="text-align: right;">0.286</td>
+<td style="text-align: right;">0.300</td>
+<td style="text-align: right;">0.803</td>
+<td style="text-align: right;">0.199</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.015</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: right;">0.223</td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.699</td>
+<td style="text-align: right;">0.072</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">7/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0.344</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">0.224</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">0.136</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.241</td>
+<td style="text-align: right;">0.214</td>
+<td style="text-align: right;">0.778</td>
+<td style="text-align: right;">0.105</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">3/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: right;">0.223</td>
+<td style="text-align: right;">0.200</td>
+<td style="text-align: right;">0.817</td>
+<td style="text-align: right;">0.072</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.767</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr>
+<td>6λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.377</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.182</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.477</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.082</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.059</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.957</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.287</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.489</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.143</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.460</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.489</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.477</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.143</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.489</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.154</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.479</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.191</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.590</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.585</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.059</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.293</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.547</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">0.129</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.545</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.151</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.585</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">0.870</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.470</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.129</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.547</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.610</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.570</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">0.932</td>
+<td style="text-align: right;">0.088</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.627</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">0.045</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.860</td>
+<td style="text-align: right;">0.132</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.531</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.086</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.531</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.132</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.152</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">0.860</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.531</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">0.073</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.551</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.098</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.549</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.594</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">0.046</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">0.272</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.608</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">0.086</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.549</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.594</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.861</td>
+<td style="text-align: right;">0.141</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.557</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.594</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">0.910</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.548</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.246</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.453</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.527</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.977</td>
+<td style="text-align: right;">0.026</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">0.313</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.492</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.454</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.492</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.854</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.452</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.492</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.484</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.220</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.244</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.176</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">0.017</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.388</td>
+<td style="text-align: right;">0.260</td>
+<td style="text-align: right;">0.292</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">7/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.220</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.244</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.198</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.195</td>
+<td style="text-align: right;">0.155</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.944</td>
+<td style="text-align: right;">0.097</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">2/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">0.253</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.342</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>dense</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.307</td>
+<td style="text-align: right;">0.231</td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.853</td>
+<td style="text-align: right;">0.275</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.451</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.486</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.054</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.967</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.320</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.397</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.415</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.330</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.451</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.330</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.451</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.294</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.397</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.908</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.444</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.462</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.277</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.478</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.054</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.944</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.471</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.827</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.471</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.294</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Hard-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.410</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.846</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.610</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.683</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">0.070</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.757</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.518</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.770</td>
+<td style="text-align: right;">0.256</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.550</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.352</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.627</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.803</td>
+<td style="text-align: right;">0.360</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.627</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.757</td>
+<td style="text-align: right;">0.352</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.518</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.892</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.230</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.249</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.575</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.841</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.592</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.070</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.848</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.344</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.610</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.781</td>
+<td style="text-align: right;">0.239</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.575</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.885</td>
+<td style="text-align: right;">0.826</td>
+<td style="text-align: right;">0.344</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.554</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.819</td>
+<td style="text-align: right;">0.338</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.554</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.848</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.592</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>VL-Soft-CIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.226</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.605</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.936</td>
+<td style="text-align: right;">0.904</td>
+<td style="text-align: right;">0.249</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.453</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.532</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.057</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">0.313</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.536</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">3/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.446</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.537</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.854</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.453</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.950</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.536</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>NIE</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">1/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.462</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry austria_like</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.369</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">0.258</td>
+<td style="text-align: right;">0.746</td>
+<td style="text-align: right;">0.235</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry cavities</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">0.307</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry inhomogeneous</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.983</td>
+<td style="text-align: right;">0.018</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>geometry multiring</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.355</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.524</td>
+<td style="text-align: right;">0.295</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure fresh</td>
+<td style="text-align: right;">5/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">0.369</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.746</td>
+<td style="text-align: right;">0.235</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>exposure track_a_exposed</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">0.201</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [3,4)</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.160</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.136</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [4,5)</td>
+<td style="text-align: right;">2/5</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">0.295</td>
+</tr>
+<tr>
+<td>8λ／128²</td>
+<td>sparse</td>
+<td>DBIM</td>
+<td>peak [5,6]</td>
+<td style="text-align: right;">2/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">0.386</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">0.255</td>
+</tr>
+</tbody>
+</table></div></main><footer><a href="INVERSE_BOUNDARIES_ZH.md">Markdown 原文</a></footer></body></html>

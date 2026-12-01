@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算 · Maxwell 大电尺寸引擎</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../index.html">Maxwell 研究索引</a><nav><a href="index.html">报告</a> <a href="solver.html">求解合同</a> <a href="inverse.html">多频合同</a> <a href="data.html">数据</a> <a href="parallel.html">并行与计时</a> <a href="pressure.html">极限压力复核</a> <a href="reproduce.html" aria-current="page">复算</a> <a href="handoff.html">交接</a> <a href="solver_tables.html">求解大表</a> <a href="inverse_tables.html">成像大表</a> <a href="inverse_boundaries.html">成像边界</a> <a href="figures.html">图集</a> <a href="archives.html">原始归档</a></nav></header>
+<main><h1 id="part-2">Part 2 复算入口</h1>
+<p>先读 <a href="ORIGINAL_REQUEST.txt">原任务</a>、<a href="data.html">数据合同</a> 和 <a href="solver.html">求解器合同</a>。确认集的细格材料和干净盲场只交给采集与评分过程。反演进程的输入目录仅有 <code>online</code> 子目录。</p>
+<h2 id="_1">依赖和输入</h2>
+<p>在完整 Inv_SLAM 工作树中运行各脚本，<code>assets.py</code> 默认从原 Track A 和 TAP campaign 查找盘元 VIE、CUDA FFT-TSOM 及 cuDSS 包装。独立代码包把相同原实现放在 <code>inherited/track_a</code> 与 <code>inherited/tap</code>，保持相对路径即可。需 Python、NumPy、SciPy、Torch、Matplotlib、CUDA 与 cuDSS 0.4。用 <code>TRACK_A_CUDSS</code> 指明与原代码 ABI 相同的库。XINAN 台式测量脚本读取实际 RTX 4060 的设备和内存信息。</p>
+<p>旧 Track A 的原输入正演回执和离线文件沿用其<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/hc-cie-track-a-20261130">公开发行</a>。本轮 <code>dataset_multiband</code> 另含 26 件材料的公开复场、离线细格参考、盲源和采集记录。数据生成须从有授权的完整数据树运行。直接复算用本轮封存的复场，省去重新采集。</p>
+<h2 id="_2">原算子和求解器</h2>
+<p>以下命令在本目录运行。带 <code>--device cuda --backend cudss</code> 的行产生可与同卡报告比较的时间。</p>
+<pre><code class="language-bash">python -B verification/check_engine.py --device cuda --backend cudss --output verification/engine_cuda_replay.json
+python -B verification/check_inversion_physics.py --device cuda --backend cudss --output verification/inversion_physics_cuda_replay.json
+python -B verification/check_support_dimensions.py --main /path/to/track_A/dataset --contrast /path/to/track_A/dataset --output verification/support_dimensions_replay.json
+python -B benchmark_engine.py --data /path/to/track_A/dataset --output results/replay_solver --panel main --exclusive
+python -B benchmark_engine.py --data /path/to/track_A/dataset --output results/replay_solver --panel contrast --exclusive
+python -B benchmark_engine.py --data /path/to/track_A/dataset --output results/replay_solver --panel scaling --exclusive
+python -B summarize_solver.py --solver results/replay_solver --out results/replay_analysis
+</code></pre>
+<p><code>--views 6:96 6:128 8:128 10:160 10:192</code> 可按视图分批。原 Track A 的主组及压力组可合并到同一 <code>--data</code> 树，其公开发行内保留对应 <code>online</code> 和 <code>offline</code> 文件。若本地分开存放，在支撑计数命令中分别给出 <code>--main</code> 和 <code>--contrast</code>。时间排名使用同机空闲窗口，<code>--exclusive</code> 对实际作业作 CUDA 客户抽样。根据原残差、实际峰值内存和已完成右端数区分迭代停机与显存预算淘汰。</p>
+<p>峰值 16 的同因子重启配对、内存算法和单独汇总命令见 <a href="pressure.html">补充测试合同</a>。</p>
+<p>源批量对照将每个对象的发射源共用同一因子。跨对象对照固定源工作区，另测独立 CUDA 流同时起步与错开起步。两个实验的运行命令与全波审计见 <a href="parallel.html">并行与计时</a>。</p>
+<h2 id="_3">公开反演和独立评分</h2>
+<pre><code class="language-bash">mkdir -p dataset_online/online
+cp dataset_multiband/online/*.npz dataset_online/online/
+python -B reconstruct_part2.py --online dataset_online --out results/replay_inverse --cohort main --settings FROZEN_INVERSE.json --exclusive
+python -B score_part2.py --data dataset_multiband --predictions results/replay_inverse --out results/replay_score --cohort main --workers 3
+python -B summarize_inverse.py --run-roots results/replay_inverse --scores results/replay_score/metrics.csv --dataset dataset_multiband --output results/replay_analysis --plots
+</code></pre>
+<p>公开反演封存每频的逐候选实材料和复端口。逐案复核时，读取归档的 <code>selected_index</code> 与 <code>f{frequency}_candidate_*</code>，由后者重算实际训练误差。评分另行从未见 16 发按原无损方程计算复场并验证逐源真残差。原轨迹和盲场原数组随结果保存。带噪和干净留出误差分别保留。计分不改变公开选择器。</p>
+<p><code>summarize_inverse.py</code> 读取每份 <code>metrics.csv</code> 及同目录的 <code>frequency_metrics.csv</code>，输出逐视图成绩、同物体配对恢复率差和逐频材料门报告。形状族、曝光与对比度分层由封存评分生成。压力组的速度与逐法失败原因由 <code>summarize_solver.py</code> 从原始 GPU 回执汇总。</p>
+<p>在单个视图的 144 条预测和独立盲评齐备后，可给 <code>summarize_inverse.py</code> 指定 <code>--views 6:96</code> 单独汇总。另用 <code>diagnose_sealed_candidates.py --data dataset_multiband --predictions results/inverse_r07/6_96 --scores results/score_r07_6_96/metrics.csv --view 6:96 --out results/candidate_check.json</code> 对已付末频候选分材料门和来源，只用于离线解释。</p>
+<p>对 8λ 视图可给上述候选诊断指定 <code>--view 8:128 --topology</code>，并传入对应 8λ 预测和评分目录。输出额外记录两条 DBIM 路线在同一 128² 网格上对真实闭合空区的填充。</p>
+<p><code>development_retention.py</code> 和 <code>development_joint.py</code> 限定两件开发材料，分别用于固定候选池的低频重排和双频方向修复。后者先封存匹配预算的两臂，再加载离线参考。</p>
+<h3 id="_4">开发材料的跨网格诊断</h3>
+<p><code>--source</code> 为一份已封存 DBIM 开发解的文件前缀。同行的 <code>.json</code> 保存合同，<code>.npz</code> 中的末频材料提供共同起点。<code>--reference-only</code> 用粗格面积平均真材与干净数据做离线分解，保存每个复场分量和交叉项。普通模式先从共同出发点选步，再用粗格面积平均真材和独立 16 发评分。</p>
+<pre><code class="language-bash">python -B development_grid_defect.py --data dataset_multiband --source results/inverse_dev_r05/part2_dev_8l/128sq/sparse/dbim --out results/development_replay/8_128_to_192 --refined-side 192 --fractions .125 .0625 .03125
+python -B development_grid_defect.py --data dataset_multiband --source results/inverse_dev_r05/part2_dev_8l/128sq/sparse/dbim --out results/development_replay/8_128_truth_split --refined-side 192 --reference-only
+python -B development_resolution.py --data dataset_multiband --out results/development_replay/born_1_3lambda --born-only
+python -B development_resolution.py --data dataset_multiband --out results/development_replay/dense_edges --dense-edges
+</code></pre>
+<p>Born 对照在 256² 原采集网上以开发真材施加一、二次无损散射，保存与干净全波场对照的两阶复场、噪声尺度与逐源电流范数比。密频对照用对应频带粗格的面积平均真材，保存原全波场和独立 16 发误差。两条均仅访问开发例。</p>
+<h3 id="1">1λ 总场暖启对照</h3>
+<p>先封存两种照明的独立首频预测，再运行相同的 8λ 密接力 DBIM 到末频。两次均用 Mac CPU，正式 RTX 4060 路线保留原公共暖启。</p>
+<pre><code class="language-bash">python -B development_warm_seed.py --data dataset_multiband --out results/development_warm_replay --settings FROZEN_INVERSE.json
+python -B development_warm_seed.py --data dataset_multiband --out results/development_warm_replay --settings FROZEN_INVERSE.json --propagate-only
+python -B make_development_figure.py --data dataset_multiband --warm-dense results/development_warm_replay/dense_8l --out figures
+</code></pre>
+<p>用冻结的原暖启在 RTX 4060 跑两件密集开发路线。后一条评分可在 CPU 上运行，逐频保留独立 16 发误差。</p>
+<pre><code class="language-bash">python -B reconstruct_part2.py --online dataset_online --out results/replay_cuda_dense_dev --cohort development --views 6:96 8:128 --schedules dense --methods dbim --settings FROZEN_INVERSE.json --exclusive
+python -B score_part2.py --data dataset_multiband --predictions results/replay_cuda_dense_dev --out results/replay_score_dense_dev --cohort development --views 6:96 8:128 --schedules dense --methods dbim --stage-holdout
+python -B make_development_figure.py --data dataset_multiband --predictions results/replay_cuda_dense_dev --scores results/replay_score_dense_dev/frequency_metrics.csv --out figures --dense-cuda
+</code></pre></main><footer><a href="REPRODUCE_ZH.md">Markdown 原文</a></footer></body></html>

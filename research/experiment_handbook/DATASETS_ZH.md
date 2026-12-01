@@ -102,3 +102,7 @@ Austria 四档强度、全环与半环在父材料内配对。原频端口、噪
 ## 亚像元正演和盲反演的派生视图
 
 本研究的训练复场和留出沿用 base_polarization_tmte5_20261202。发布包的化名观测与索引可核对原 ID。化名、方法、极化和两起点不增加独立材料数。[复现资料](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/subcell-interface-inversion-20261202)
+
+
+<!-- VA_CIE_PART2_20261201 -->
+Part 2 提供真实 1λ 起点的 6λ–8λ 多频观测。两个末频组各 12 件材料，正式组共有 132 个已审计频带。 [原报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part2_large_scale_engine/)
