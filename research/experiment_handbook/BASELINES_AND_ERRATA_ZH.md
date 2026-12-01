@@ -237,3 +237,6 @@ NIE2016 式(15)与 CIE2019 式(16)都使用右侧开方量。2016 首阶段 δ<.
 交错收发对七对由单向观测生成的歧义材料提高了约 21 倍的中位分离度。交错取得的 32 条同侧反射通道贡献了大部分差分能量。完整互易端口在相同总能量的原合同下保留交错的无噪分离能力；比较归一化距离时，须写清联合误差球、接收链数和发射次数。交换布局后要用新布局自己的数据重新找反例。一个无源额外探头的全部终端仍可能容许同一对材料。在公开制造公差内区分两频规格，与只给全场宽盒后从同一份带噪读数确定核心，是两个不同的断言。[原始材料与同数据再拟合](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_material_compensation/)
 
 **一发一读的限定。** 对两份已知材料规格作单个相干判读时，按发射总功率和接收合路范数归一，并对量化波形重新核验整类。在 96² 的两个实际模拟记录中，放开外围材料后都找到了核心 0 与 2 的解释。单标量样品和八发矩阵样品分别登记。[同数据双解](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_material_compensation/environment/fluence_modes/reattack/DUAL_RESPONSE_ZH.html)
+
+<!-- VA_CIE_PART1_20261201 -->
+Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度量。因果四格使用显式可见块保留原投影 Fourier 坐标和逐源 PR。原生 NIE 参考列使用文献 β 与开方门并共用本轮弱先验。原版实测和统一墙钟候选条件见本轮协议。 [Part 1 报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part1_current_space/)

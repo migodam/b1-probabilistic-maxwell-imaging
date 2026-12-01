@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原方程、因果分解与独立复核 · Maxwell 逆散射</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="研究报告"><a href="index.html">结果</a> <a href="theory.html">算子</a> <a href="protocol.html">合同</a> <a href="reproduce.html">复现</a> <a href="fresnel_inputs.html">Fresnel 原件</a> <a href="figures.html">图</a> <a href="cost.html">费用</a> <a href="design.html" aria-current="page">独立设计</a> <a href="audit.html">独立复核</a> <a href="neon.html">Neon 评审</a> <a href="handoff.html">交接</a></nav></header><main><h1>原方程、因果分解与独立复核</h1>
+<p>本轮要检验暂时修改内部传播波数，是否会在相同电流参数、同一优化器与相同可用时间内得到更准确的材料，以及它能否维持独立实测端口预测。开发、冻结、封存全部先于测试评分。以下是开跑前审查意见，实际采用的剂量与常数以主线程冻结件为准。</p>
+<h2>公开尺度及剂量候选</h2>
+<p>\(L=n\Delta x\) 是方形反演窗的完整边长。它可由公开反演网格计算。另行在离线真值上量出的散射体包围盒或直径，仅可用于描述测试几何。若任务规定的是物体自身跨越的波长数，生成器应单独记录实际物体跨度，报告中给出两种尺寸。</p>
+<p>一个两行的候选为
+\[
+x=k_0 L/(2\pi),\qquad r^2=\frac1{N_s}\sum_s \frac{\|G_0J_{d,s}\|^2}{\|B_s\|^2},
+\]
+\[
+\tau=\alpha_0 L=\frac{x^6}{x^6+1.75^6}\frac1{\sqrt{1+r^2}},\qquad \alpha L=(\tau,\tau/4,0).
+\]
+\(r\) 从带噪训练端口确定的可见电流出发，仅作一次无损内部传播。截断秩和每源合法端口与原版相同。\(r\) 是再照明加载估计，不直接测量共振极点，也不是由真值材料算出的 Born 系列。\(x=1\) 时深度至多 0.034，\(x=2,2.7,3.5,4\) 的尺寸因子约为 0.690、0.931、0.985、0.993。软封顶保证 \(\tau r\le1\)；大加载可能令实际深度很小，必须报告逐物体实际剂量及开发结果。以上数值不代表材料恢复。</p>
+<p>以原版 disk-pulse 公式求整个位移核和自项 \(G_{k_0+i\alpha}\)。入射 \(B\)、训练端口 \(S\) 和 \(J_d\) 均保留无损版本。现有补充封装 17 个公开算子在 \(\alpha=0\) 极限与归档核的相对差最大 \(2.08\times10^{-15}\)。R13/R14 的窗宽为 0.96λ；SRAP 24 为 2.667λ；Austria 为 2.667 或 4.000λ；Fresnel 2001 为 1.067λ，2005 为 4.003 或 5.337λ。实测队列横跨大、小窗，所有暗室均弱阻尼不是公式能给出的保证。 <a href="audit/operator_limit.json">核与几何复算</a></p>
+<h2>可识别的四格</h2>
+<p>对每个源，以其合法接收矩阵 SVD 定义 \(V_s\) 和 \(J_{d,s}\)，令 \(A_s=(I-V_sV_s^*)F^{-1}_{m_f}\)。硬锁定的电流取 \(J_d+A_s\gamma_s\)。软解锁的电流取 \(J_d+A_s\gamma_s+V_s\eta_s\)，以 \(\eta_s=0\) 初始化。两块的像空间之和等于指定的 \(\mathrm{span}(V_s,F^{-1}_{m_f})\)。让各臂使用同一逐源 PR+、同一独立逐源精确二次线步、同一原始 IDFT 系数度量、归一化、材料更新、初值、阶段重置和传输。不同源的可见秩若要填充到统一数组，填充坐标应始终是零。这样在软臂把 \(\eta_s\) 钉在零，可精确退回硬臂的路径。</p>
+<p>原引擎 hard 使用原系数、逐源 PR，soft 使用物理电流的正交投影、全局 PR。只把原四个名字嵌入矩阵，会把改变 PR 耦合及系数度量的效果计入“解释锁定”。允许直接复用原函数并提供上述嵌套软坐标。若实际保留原两种不同度量，应将软硬横差标作联合干预。每一列内改变 \(G\) 仍能检验暂时阻尼。</p>
+<p>CIE 四格采用相同 \(\beta_J\)、\(\beta_m\) 和 Fourier 日程。原 CIE 代码 \(\beta_J\) 固定首级、\(\beta_m\) 随阶段下降；原 NIE 的两者共用逐阶段 \(\beta\)。NIE 论文按例采用不同初值、日程、网格及停止条件，题设的原生 β 对照只支持“论文 β 的共同合同适配”，除非其余原合同亦逐一匹配。2019 来自三维向量论文，二维共同合同仅复用相应代数结构。 <a href="https://www.mdpi.com/2313-433X/5/2/27">CIE-I §2.3–2.4、式16</a> · <a href="https://doi.org/10.1109/TAP.2016.2535492">NIE 2016 出版记录</a> · <a href="https://www.researchgate.net/publication/296475773_A_New_Integral_Equation_Method_to_Solve_Highly_Nonlinear_Inverse_Scattering_Problems">NIE 作者公开全文 §III.D.4、§IV</a></p>
+<h2>原频验收、停止和费用</h2>
+<p>每份材料候选均先独立解 \((I-\mathrm{diag}(m)G_0)J=\mathrm{diag}(m)B\)，所有训练发射的原状态方程合格后才能入选。训练目标为 \(\phi=\tfrac12\|M(SJ-Y)\|_F^2/\|MY\|_F^2+R(m)\)，\(M\) 是训练通道掩膜。按已付费完成的候选，用严格小于更新，数值相同保留最早候选。禁用同伦残差、辅助 \(J\) 的端口拟合和测试留出选点。审计保留材料、步数、累积同步墙钟、方程误差、原端口误差、实际/重试费用、资格和目标；失败者的费用照计。</p>
+<p>完整程的 CIE 依据每次实际更新记录 \(\delta=\sqrt{\mathrm{mean}_s\|\Delta c_s\|^2/\|c_{s,\rm old}\|^2}\)，硬臂 \(c=\gamma\)，软的联合坐标 \(c=(\gamma,\eta)\)，另可列 Fourier 块专用数值。阶段跨带宽时先运输旧系数，再记新步。初始分母全零时应列未定义或采用有记录的零分母约定，不能把下溢/零初始化当作过门。记录各阶段首次过 \(10^{-3}\)；NIE 2016 首段 \(10^{-2}\)、后段 \(10^{-3}\) 的原生阶段停机另列。只观测完整程首个触发步数，与按门提前切换下一阶段的整程结果属于不同实验。共同前缀用同一观测、设备、完整臂集统一截止，只考虑截止前已经完成原频审计的候选。零点初值、购入测量的辅助计算、截断谱、三个阶段、审计、重试、拷回及冷/热准备费用都应可辨认。</p>
+<h2>可支持的研究结论</h2>
+<ol>
+<li>新 20 个几何各自固定一套真值、三种配对观测，先在材料内汇总再按材料 bootstrap。事先固定满程全图相对 L2 为新物体主读数，并分列内部、背景、IoU、真实端口、共同预算。报告 \(VL_H-H\)、\(VL_S-S\)、\(S-H\) 及交互 \((VL_S-S)-(VL_H-H)\)；标明误差差值负号为改善。开方阈值、胜平负容差、HQ门、背景指标分母、置信区间规则均应早于评分。</li>
+<li>Austria 只有一个几何模板，六条件的配对差和胜负是描述性结果；跨模板的置信区间不可估。历史 96 包含 72 件小观测窗和 24 件中等观测窗。R13/R14 中确有 56 件同网格历史测量，其余 16 件跨网格；沿用归档时并列报告该差异。</li>
+<li>Fresnel 按实物分群。原六去除与训练互易的源留出边；配平 2001/2005 分列未见源、未见接收。没有像素材料 GT 的实物只报告未拟合实测通道误差，公开外形示意单列。置信区间若只有两至三件实物，需显示逐实物差值及样本数。</li>
+<li>低尺寸无伤害需事前选定可接受损失及相应区间，亦可陈述逐例胜平负、HQ 得失和误差上界。单凭统计差异未显著不能认定等效。新 20 的每个电尺寸只有五件，热图支持分层描述，无法定位连续普适相变面；对比度和几何可能相关。高对比、腔形、强再照明或大误差本身都不能确证已测到谐振极点。</li>
+<li>同一真实目标下，审计轨迹可以展示不同目标值、相同阶段中停滞多久、何时转向、材料真值是否改善。仅凭五条曲线无法给出局部极小证书。若没有邻域扰动/驻点证据，可说“改变了有限预算内可达的终点”。正例或反例不够指定数量就按实际样本数作图。</li>
+</ol></main>
+<footer><a href="ASTRA_DESIGN_ZH.md">Markdown 原文</a> · 2026-12-01</footer></body></html>

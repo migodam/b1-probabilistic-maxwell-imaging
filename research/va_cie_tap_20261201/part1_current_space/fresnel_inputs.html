@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留出复场与 Fresnel 原始观测复现 · Maxwell 逆散射</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172033;background:#f7f9fc;line-height:1.75}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 38px,1140px);margin:auto}
+header{padding:20px 0 16px;border-bottom:1px solid #dae1ec;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:8px}
+a{color:#145697;text-underline-offset:.23em}a[aria-current]{color:#172033;font-weight:675}
+main{padding:26px 0 42px}main p,main li{max-width:88ch}
+h1,h2,h3{line-height:1.28;margin:1.25em 0 .56em}h1{font-size:clamp(28px,4vw,44px);margin:.15em 0 .22em}
+h2{border-top:1px solid #dae1ec;padding-top:21px;margin-top:38px}
+.scroller{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dae1ec;font-variant-numeric:tabular-nums;text-align:left}
+th{background:#eef4fc}img{max-width:100%;height:auto;border:1px solid #dae1ec;background:#fff}
+code,pre{font-family:ui-monospace,monospace}code{font-size:.9em}pre{padding:12px;background:#ecf2fa;overflow:auto}
+footer{font-size:13px;padding:15px 0 32px;border-top:1px solid #dae1ec}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="研究报告"><a href="index.html">结果</a> <a href="theory.html">算子</a> <a href="protocol.html">合同</a> <a href="reproduce.html">复现</a> <a href="fresnel_inputs.html" aria-current="page">Fresnel 原件</a> <a href="figures.html">图</a> <a href="cost.html">费用</a> <a href="design.html">独立设计</a> <a href="audit.html">独立复核</a> <a href="neon.html">Neon 评审</a> <a href="handoff.html">交接</a></nav></header><main><h1>留出复场与 Fresnel 原始观测复现</h1>
+<p>封存在线选出的材料后，离线代码用同一个实对比度重解原波数 Maxwell 状态方程，在未参与反演的真实端口上计算相对复场误差。状态解采用双精度。对每个源要求 \(\|J_s-\chi G_0J_s-\chi B_s\|_2/\|\chi B_s\|_2\le5\times10^{-8}\)，右端为零时使用绝对残差。每件材料的非零支撑只分解一次，将各留出分组的照明按原始源编号合并成多右端；每个分组保持原源序、原接收编号与布尔掩码。</p>
+<ul>
+<li><code>heldout.score_measured(key, chi)</code> 复用 TAP 的归档加载器。2005 原六组的 <code>held_source_res</code> 为历史源留出，<code>held_source_primary</code> 排除反向边出现在训练中的通道，等于 <code>held_source_reciprocal_res</code>。配平的 2001 和 2005 组使用共同独立源掩码与共同独立收掩码，分别记录 <code>held_source_primary</code> 和 <code>held_receiver_res</code>。</li>
+<li><code>heldout.score_generated(case, chi, sealed_npz_path)</code> 使用生成时记录的 8 个独立发射方向和 16 个独立接收角，对细网格全波清洁留出复场计算 <code>held_field_res</code>。保存的源和接收编号对应各自留出数组的零基轴，角度用弧度保存。所有训练噪声和孔径视图共用该物体的独立留出。</li>
+<li>两接口均返回 <code>(metrics, arrays)</code>。派生数组包括计算预测、掩码、源与收编号及逐源状态残差。真实留出复场保存在离线归档中。<code>held_offline_wall_s</code> 包含本次离线读入、运算和形成派生数组，<code>held_exact_solve_wall_s</code> 为共享状态求解及验收，<code>held_&lt;split&gt;_offline_wall_s</code> 为各分组的预测和评分。分解次数、实际照明右端和 CPU 秒另有记录。空气材料直接给出零电流。</li>
+</ul>
+<h2>从原始暗室文件重建本轮确切端口</h2>
+<p>从 Fresnel 数据站或 IOP 原始附件取得七列 <code>.exp</code> 文件，保留原始文件名。原文件与生成的离线测量包由各复算者本地持有。 <a href="https://www.fresnel.fr/3Ddatabase/">Fresnel 数据站</a> · <a href="https://iopscience.iop.org/article/10.1088/0266-5611/17/6/301/data">2001 原始附件</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">2005 原始说明与附件</a></p>
+<h3>使用正式 Part 1 便携包</h3>
+<p>在解压后的 Part 1 目录运行。2001 目录应有 <code>dielTM_dec8f.exp</code>、<code>twodielTM_8f.exp</code>，2005 目录应有 <code>FoamTwinDielTM.exp</code>、<code>FoamDielIntTM.exp</code>、<code>FoamDielExtTM.exp</code>。需要 NumPy 与 SciPy，便携包已带重建所需的 R8 标定、Track 4 切分及 TOP 分组源码片段。</p>
+<pre><code class="language-bash">python -B -m fresnel_restore \
+  --raw-2001 /data/fresnel/2001_iop_17_6_301 \
+  --raw-2005 /data/fresnel/2005_iop_21_6_S09 \
+  --bundle inputs/archive --offline fresnel_offline
+export VA_PART1_FRESNEL_RESTORED=&quot;$PWD/fresnel_offline&quot;
+</code></pre>
+<p>恢复命令将 22 个实测观测并入 <code>inputs/archive/manifest.json</code>，保留现有合成观测与算子，另生成 38 个含独立或原始掩码的离线留出分组。GPU 反演使用 <code>inputs/archive</code> 的训练行。封存后，使用同一环境变量调用 <code>score_part1.py</code> 或 <code>heldout.score_measured</code>。<code>fresnel_offline/manifest.json</code> 指向本次恢复的训练包，移动时应保持两者相对位置。虚拟五份七列文件已在无历史研究目录的临时便携包上重建和离线跑通全 22 条，连续执行两次的训练数组一致。 <a href="fresnel_restore/bundle.py">便携重建代码</a> · <a href="fresnel_restore/r8_acquisition.py">原 R8 数值片段</a> · <a href="fresnel_restore/track4_masks.py">原 Track 4 掩码</a></p>
+<h3>完整研究工作区的历史入口</h3>
+<p>从工作区根执行。项目内默认原件目录为 <code>research/delegated/a2_literature/data/</code>，其下按年代放入 <code>2001_iop_17_6_301/</code> 与 <code>2005_iop_21_6_S09/</code>。两个原件目录也可通过 <code>FRESNEL_2001_DIR</code>、<code>FRESNEL_2005_DIR</code> 指定。</p>
+<p>2005 原六组沿用 2026-11-20 原准备程序。它从 <code>FoamTwinDielTM.exp</code>、<code>FoamDielIntTM.exp</code>、<code>FoamDielExtTM.exp</code> 计算同一 60²/0.20 m 离散、同一空场标定和各自训练源分组。按本轮原观测 ID 逐条执行。 <code>public/</code> 训练包和 <code>heldout/</code> 留出包生成于该程序旁的 <code>.runs/</code>。</p>
+<pre><code class="language-bash">for observation in FoamTwinDielTM_8GHz_13tx FoamTwinDielTM_8GHz_6tx \
+  FoamDielIntTM_6GHz_6tx FoamDielIntTM_8GHz_6tx \
+  FoamDielExtTM_6GHz_6tx FoamDielExtTM_8GHz_6tx; do
+  python3 -B research/top_venue_killtest_20261120/run_killtest.py prepare --case &quot;$observation&quot;
+done
+</code></pre>
+<p>2001 的两个 2 GHz 对象以及 2005 的三个 6/8 GHz 泡沫对象，沿用 Track 4 的等独立边数连续/交错两布局。历史程序生成 <code>public_local/</code>、<code>offline_local/</code> 和 <code>CASES_AND_MASKS.json</code>。其中 2001 使用 24²/0.16 m，2005 使用 60²/0.20 m。接收留出取共同训练源上的 245–305 度观测，源留出在两个布局均未用过的源上构造。上方的便携入口适用于当前复算。 <a href="../../hc_cie_tap_campaign_20261130/reference/fresnel_balanced/FREEZE.md">Track 4 冻结合同</a> · <a href="../../hc_cie_large_scale_20261130/track_D/sub2_interleaved_hardware/fresnel/REPRODUCE_ZH.md">Track D2 布局与不同网格</a></p>
+<pre><code class="language-bash">python3 -B .artifacts/hc_cie_parallel_20261129/track4_array_wavefront/fresnel/prepare.py
+</code></pre>
+<p>本轮的在线归档继续使用 TAP <code>campaign_inputs.py</code> 导出的训练包。离线重评分直接使用上述 Fresnel 准备文件。训练接收掩码许多列不同，按原始源、收编号复算。公开派生包可在封存和评分之后由 <code>part1_io.save_npz(...)</code> 写出 <code>heldout</code> 返回的数组。</p></main>
+<footer><a href="HELDOUT_REPRODUCE_ZH.md">Markdown 原文</a> · 2026-12-01</footer></body></html>

@@ -54,3 +54,6 @@
 ## 感应电流网络的独立端口验收
 
 同一 96 件材料和 22 条 Fresnel 观测上的电流域训练、两条长物理基线、实际重复墙钟与新增双网格对照。 [Track C 实验与复现](../hc_cie_large_scale_20261130/track_C/)
+
+<!-- VA_CIE_PART1_20261201 -->
+Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖传观测。历史 56 套仍使用原复场与端口，逆网格重建为 16²。实测按既定未见源及未见接收分别计分。 [Part 1 报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part1_current_space/)
