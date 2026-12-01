@@ -72,3 +72,9 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## 六件二维 TM 跨网格病理样本
 
 5 件解析合成材料及 1 个重定标的 Austria 公开模板，每件满环和右半环配对。方脉冲 96² 生成，圆盘 32² 反演。原数据为完整复场，另保存已知宿主下的删改观测及未参与反演的 8 源×16 收。 [冻结设计](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/protocol.html) · [原数组](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-scattering-pathology-20261202)
+
+<!-- LOSS_DISPERSION_20261202 -->
+
+## 导电损耗和 Debye 的配对全波观测
+
+四件解析标本使用同一六频阵列、入射能量与绝对复噪声。D 读取同一份 C 的复场。3 GHz 终频控制与虚拟复波数有单独观测 ID。多份视图按同一几何配对。 [冻结材料和复算](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/reproduce.html)

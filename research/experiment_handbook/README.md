@@ -61,3 +61,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 六件二维 TM 逆散射病理标本
 
 按既定材料删改对检查单频端口能分辨什么，再看经典求解器的电流与材料为何脱节。 用 python3 research/experiment_handbook/lookup.py tm_scattering_pathology_20261202 --list-views 查 12 个完整观测。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/handoff.html)
+
+<!-- LOSS_DISPERSION_20261202 -->
+
+## 多频损耗、Debye 和虚拟吸收
+
+用研究编号 `ld26_loss_dispersion` 查四件解析标本的配对全波观测。各图保存弱核方向、损耗盆和无色散跳频的结构判据。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/handoff.html)

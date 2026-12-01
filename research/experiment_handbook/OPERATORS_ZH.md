@@ -72,3 +72,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 强弱共存的二维 TM 病理诊断
 
 本轮从 96² 方脉冲细网生成独立复场，32² 圆盘算子重解保存材料、精确切线与伴随。在线经典基线保留每步材料及 1、10、50、200 步的同步辅助电流，离线重解和固定 CIE 电流空间剖面另计。 [实现合同](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/methods.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/reproduce.html)
+
+<!-- LOSS_DISPERSION_20261202 -->
+
+## 多频导电和单极 Debye 的二维全波反演
+
+`ld26_tm_fdfd` 提供复伸缩 PML、区域外精确消元、原频端口和精确切线。`ld26_debye_dbim` 用共同物理盒做逐频、跳频、联合反演。条件灵敏度和网格取证分开记录。 [实现与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/reproduce.html)
