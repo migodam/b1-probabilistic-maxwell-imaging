@@ -78,3 +78,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 多频导电和单极 Debye 的二维全波反演
 
 `ld26_tm_fdfd` 提供复伸缩 PML、区域外精确消元、原频端口和精确切线。`ld26_debye_dbim` 用共同物理盒做逐频、跳频、联合反演。条件灵敏度和网格取证分开记录。 [实现与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/reproduce.html)
+
+<!-- BASE_POLARIZATION_TMTE5_20261202 -->
+
+## 二维形状与极化配对
+
+`bp2_independent_fvm` 用标量 Ez／守恒 Hz 取得参考复场。 `bp2_independent_tangent` 在同物理材料上给出独立细网谱。 `bp2_coarse_em` 执行方格胞心 VIE 或共享法向 D 的 RT0。 `bp2_classics` 以同一观测运行机制基线。[算子与对照](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/)

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方法与文献 · Inv_SLAM</title><link rel="stylesheet" href="report.css"></head>
+<body><header><nav aria-label="研究导航"><a href="index.html">研究报告</a>
+<a href="index.html#matching">匹配矩阵</a><a href="index.html#interface">界面</a>
+<a href="index.html#inverse">反演</a><a href="handoff.html">交接</a><a href="reproduce.html">复现</a></nav></header>
+<main><h1 id="_1">算子与基线的文献合同</h1>
+<ul>
+<li><strong>SOM 与 FFT-TSOM。</strong> Chen 的 SOM 从观测 Green 的 SVD 恢复显著奇异子空间中的确定性电流，在互补空间求剩余电流。Zhong 与 Chen 的 FFT-TSOM 再用低频 Fourier 模式限制辅助电流。两者的电流表示与本轮用 81 个模态表示未知实介电图是两个独立设计因素。<a href="https://doi.org/10.1109/TGRS.2009.2025122">SOM 原论文</a> · <a href="https://doi.org/10.1109/TAP.2010.2103027">FFT-TSOM 原论文</a> · <a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Publications.htm">作者在 NUS 的书目</a></li>
+<li><strong>CIE-I。</strong> Zhong 与 Xu 写出光滑重标后的状态残差，采用确定性电流及投影傅里叶余空间更新辅助电流。本轮继承改写、锁定电流及扩大模态的机制，使用本轮较小二维网格、实盒、步数和无显式平滑先验。复端口原物理重放另行计时。<a href="https://www.mdpi.com/2313-433X/5/2/27">Zhong 与 Xu 原文，第 2 节与式 8–13</a></li>
+<li><strong>DBIM。</strong> Chew 与 Wang 在当前材料的畸变背景上重建对比分量。本轮计算当前全波状态和接收方向的伴随响应，形成对实参数的精确离散 Fréchet 导数，再解带阻尼的线性化子问题，并按原端口目标接受更新。<a href="https://hub.hku.hk/handle/10722/182506">Chew 与 Wang 的论文记录及摘要</a></li>
+<li><strong>EFDLM 与共享面通量。</strong> Yin 等在已知无损材料的三维正演用 rooftop 基表示归一化的电通量密度，并用非线性级联网络修正初级散射。其第 II-A 节定义了 q=(ε−ε₀)/ε，说明如何通过基函数实现法向电通量连续。本轮保留物理变量和共享法向自由度，用二维矩形 RT0 与确定性全波方程。<a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Papers/Yin_TAP_2022.pdf">EFDLM 作者全文</a></li>
+<li><strong>奇异自项。</strong> 并矢 Green 在源区需要分布自项。胞心 VIE 主对照用同一个方格积分合同。RT0 使用弱旋度积分与共享面上测试。两套离散在测试函数、近场重构与极化电流矩上也有差别。<a href="https://www.nist.gov/publications/electric-dyadic-greens-functions-source-region">Yaghjian 原文及 NIST 存档</a></li>
+</ul>
+<p>范围限于上述方法的原始定义。ScholarQA 的 Semantic Scholar 调用返回 HTTP 429，引用以作者全文、出版社原文和机构存档为依据。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/base_polarization_20261202/literature/scholarqa_collect.json">检索回执</a></p>
+<h1 id="_2">三种反演机制与原物理审计</h1>
+<p>所有分支只读取训练阵列的复散射场。材料均取实对比度 <code>m = εr − 1</code>，格点范围为 [0, 6.5]。脉冲、实傅里叶、固定支撑 Haar 的系数空域为同一格材料的不同子空间。脉冲直接施加盒约束，减维分支在系数空间优化，通过子空间与空间格点盒的交集投影保持可行。两种起点为常数 0.35 和用对应基求解的有阻尼 Born 初值。Born 在真空处线性化实际本构律，构造只用训练传递矩阵和观测。三法终点评价使用同一个无正则目标 <code>F = ||Y(m) − Yobs||² / (2 ||Yobs||²)</code>。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>分支</th>
+<th>辅助或线性化量</th>
+<th>材料更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOM</td>
+<td>接收 SVD 的确定性电流固定。模糊电流在其完整厄米正交补中做逐源 Polak–Ribière+ 更新，各源解析线步。</td>
+<td>固定电流与总场，对物理本构残差做 5 步以内盒约束下降。</td>
+</tr>
+<tr>
+<td>CIE-I / FFT-TSOM</td>
+<td>固定同一确定性电流。模糊电流用 <code>(I − VV*) F γ</code>，F 是正交归一 IDFT 的预设模态列，逐源 PR+ 仍用原坐标 γ。三段半径 3、5、8，β 为 6、2、0.5，改变阶段时清零 PR 历史并继承当前电流。</td>
+<td>固定电流与总场，优化同一个改写状态残差。与 SOM 一样最多 5 个盒约束内步。</td>
+</tr>
+<tr>
+<td>DBIM</td>
+<td>以当前全波模型畸变场构造对实材料的复端口 Jacobian。拼接实部和虚部，在相同材料子空间求解带阻尼线性化问题。</td>
+<td>每次最多 12 个内步。阻尼是线性近似步的稳定项，系数为 Gauss–Newton 对角平均值的 0.001 倍。回溯按同一个无正则全波 F 验收。</td>
+</tr>
+</tbody>
+</table></div>
+<p>令 p 是辅助电流、u = B + Gp、d 是离散法则。TM/TE 脉冲取 <code>d = m</code>，TE RT0 取 <code>d = m / (1 + m)</code>，u 为该离散模型下电位移态。SOM 的状态残差为 <code>p − d u</code>。CIE-I 取 <code>β(p − d u)/(1 + βd)</code>，它是修正残差的 β 倍，修正系数为 <code>d/(1 + βd)</code>，移位传播状态为 <code>u + βp</code>。辅助目标的数据与状态平方项分别除以训练观测、入射状态的全局平方 Frobenius 范数。SVD 按 <code>σ/σmax ≥ max(0.5 × 申报相对噪声, εmach × max(S.shape))</code> 截断。回执记录实际秩、傅里叶列数、投影后的数值复秩以及可定义时的逐源系数变化均方根。固定迭代上限提供可复核的预算路径。CIE-I 和 SOM 的物理审计点为 0、4、12、24、40、64。DBIM 默认 24 步，每一验收步写出原物理端口预测。</p>
+<p>三法均为共同物理合同下的机制适配。逐源 PR、原 Fourier 坐标与系数变化的开方口径沿用手册区分。阶段截止来自预算和线搜索回执。历史论文复现、其他正则、其他参数扫描及不同硬件不进入本比较。<a href="../experiment_handbook/BASELINES_AND_ERRATA_ZH.md">基线勘误 E01/E03/E04/E10</a> · <a href="../d_cie_flux_inversion_20261201/invert_online.py">此前 TE 机制实现</a></p>
+<p>原物理审计重新解完整当前离散问题，并派生同一分解下的 Jacobian。候选需要原状态相对残差不超过 10⁻⁸，且在给定费用截止前完成审计。选取最低 F 的合格候选，平局选先完成者。回执保留原始末步、审计系数、材料、复预测、CPU/wall、因子分解和 RHS 数。初始化、辅助数据分解、线搜索拒绝及原审计均计费。外部共享算子建模由运行器另计。</p>
+<p>每份审计还用精确导数计算投影梯度范数。对于傅里叶和 Haar，投影采用可行系数与对偶下界，范数误差上界由投影问题的原始对偶间隙转换。误差区间宽时，结果仅提供一阶诊断。离线精修从指定材料启动 40 步，采用更低阻尼和更长内环的物理目标下降。该过程报告实际找到的端口残差和一阶诊断，供路径与材料表示归因。</p>
+<p>独立小型检查可用 <code>python audit_inverse.py</code> 运行。它使用 16² 玩具材料验证辅助电流伴随和确定性分量锁定、独立约束投影求解、在线端点和离线下降。</p></main><footer><a href="../experiment_handbook/">Maxwell 实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/base_polarization_20261202">源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/base-polarization-20261202">冻结数据与复现包</a></footer></body></html>

@@ -67,3 +67,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 多频损耗、Debye 和虚拟吸收
 
 用研究编号 `ld26_loss_dispersion` 查四件解析标本的配对全波观测。各图保存弱核方向、损耗盆和无色散跳频的结构判据。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/multifrequency_loss_dispersion_20261202/handoff.html)
+
+<!-- BASE_POLARIZATION_TMTE5_20261202 -->
+
+## TM／TE 形状与表示基的前向体检
+
+五件连续几何使用独立细网 TM／TE 采集，按共享噪声方向和材料配对。查询 `python3 research/experiment_handbook/lookup.py base_polarization_tmte5_20261202 --list-views`。[报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/handoff.html)
