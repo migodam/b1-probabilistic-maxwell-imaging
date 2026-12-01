@@ -57,3 +57,7 @@
 
 <!-- VA_CIE_PART1_20261201 -->
 Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖传观测。历史 56 套仍使用原复场与端口，逆网格重建为 16²。实测按既定未见源及未见接收分别计分。 [Part 1 报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part1_current_space/)
+
+## Track 3 独立闭环、空腔与梯度材料
+
+本轮登记 20 件预先未知的 2–4λ 材料及各自末频训练观测。实际采集资格 20/20。原复场在细网得到。32²/48² 反演和独立交叉端口评分分档。Austria、96 件历史回归、6/8λ 与五件 Fresnel 实物继承原登记。 [第三线数据及报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)

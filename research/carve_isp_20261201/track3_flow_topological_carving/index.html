@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="track3.css">
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<title>有限孔核更新与原频散射 · Track 3</title></head>
+<body><header><nav><a href="index.html" aria-current="page">研究报告</a><a href="theory.html">理论</a><a href="reproduce.html">复现</a><a href="audit.html">核验</a><a href="inputs.html">输入</a><a href="handoff.html">交接</a><a href="../../experiment_handbook/">实验手册</a></nav></header><main><h1 id="_1">有限孔核更新改变原频散射排序</h1>
+<p>Track 3 在同一非均匀补偿背景下比较有限打孔、连续流、频率与掩膜耦合及候选的精确有限响应。全文的成像证据使用二维各向同性介电标量 TM。Astra Max 的<a href="theory.html">理论报告</a>给出连续小孔和界面的适用条件、三维向量极化以及有限块更新。Sol 完成工程实现、数值核验、计费和实验。</p>
+<p><strong>新 20 件的盲测已否证当前实现的通用成像收益。</strong> 两个精炼变体的全图 NRMSE 中位数为 .927 和 .936。NIE 为 .808。独立复场 D1／D2 为 .672／.652，DBIM 为 .501。七个方法在这 20 件上均未达到既定联合恢复门槛。有限端口排序的可重复数值价值保留为局部机制证据。</p>
+<h2 id="1">1　观测、合同与评分</h2>
+<p>补偿从观测驱动的迁移包络开始。取包络上分位的两个主要连通区域，填充闭孔并轻度扩展。原物理依次审计公共背景及四个可行均匀幅值，选择付费截止前的最低原端口损失加已冻结边先验。各臂都支付这份初始化与候选验证。历史材料背景下限沿输入合同，空气区的公开 ROI 按原几何裁剪。逐源源依赖掩码同时进入原端口算子及其伴随。停止前若原状态的最坏逐源相对残差超过 10⁻⁷，候选没有选点资格。</p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th style="text-align: right;">独立分母</th>
+<th style="text-align: right;">配对视图</th>
+<th>支撑判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>筛选</td>
+<td style="text-align: right;">7 材料或模板</td>
+<td style="text-align: right;">8</td>
+<td>2.7/4λ 闭环和内凹、同一 Austria 模板的 εr=5.5/7、稀疏双体、6λ 多环</td>
+</tr>
+<tr>
+<td>新强散射</td>
+<td style="text-align: right;">20 材料</td>
+<td style="text-align: right;">20</td>
+<td>冻结后生成。细网 96² 或 144²，粗网 32² 或 48²。独立 8 发×16 收交叉端口</td>
+</tr>
+<tr>
+<td>历史防退化</td>
+<td style="text-align: right;">96 材料</td>
+<td style="text-align: right;">192</td>
+<td>R13 48、R14 24、SRAP 24。各全环/半环成对，区分同网与跨网</td>
+</tr>
+<tr>
+<td>Austria</td>
+<td style="text-align: right;">1 模板</td>
+<td style="text-align: right;">6</td>
+<td>400/600 MHz、介电值、孔径和源数按同模板条件。点比较单列</td>
+</tr>
+<tr>
+<td>6λ、8λ</td>
+<td style="text-align: right;">各 12 材料</td>
+<td style="text-align: right;">各 12</td>
+<td>冻结原带噪观测。256²→96²/128²。正式面板用末频，另有每件 16 独立发射</td>
+</tr>
+<tr>
+<td>Fresnel 2001/2005</td>
+<td style="text-align: right;">2／3 实物</td>
+<td style="text-align: right;">4／12</td>
+<td>物理边去重后的真实源和接收双留出。分别给两种布局的训练及留出复场误差</td>
+</tr>
+</tbody>
+</table>
+<p>数据来源、原始完整 ID、当前测量沿革和白名单见<a href="inputs.html">输入登记</a>。历史已曝光队列用于外部回归。新对象的算法、评分、截止和组别先锁定。新件的训练观测和真值分别归档。采集熵在算法冻结后生成。正式在线 Python 进程记录实际打开的物理文件，评分阶段验证选定材料和成本账封存后才读离线参考。原实测获取遵循 Institut Fresnel 原件的数据使用条件。 <a href="https://www.fresnel.fr/perso/belkebir/Articles/Ip01Introduction_Belkebir.pdf">2001 采集说明</a> · <a href="https://www.fresnel.fr/perso/belkebir/Articles/IP_Belkebir05.pdf">2005 采集说明</a></p>
+<p>端点公共目标 Φ 为原频训练复场相对 L2 的平方之半加共同平滑与 smoothed TV。评分覆盖连续材料 NRMSE、目标内部 NRMSE、背景峰值归一 RMS、同离线 35% 峰值阈值的 IoU、显著连通体和闭孔。联合恢复要求全图和内部 NRMSE 都≤.50 且 IoU≥.70。未见场由该材料在实际未见物理端口重新正演。</p>
+<p>Hard-CIE、Soft-CIE、NIE 和 SOM 共享逐源收方可见空间的构建及冻结材料合同。Hard 锁定可见分量，Soft 放松可见分量，NIE 依照其原惩罚路径推进，SOM 用全正交补。DBIM 每次在当前实际背景重解原物理切向和伴随，用截断 Gauss–Newton。它和 Carve 的操作空间由同一个真实材料场定义。控制方法内部状态和自由度按<a href="CONTROLS_CONTRACT_ZH.md">对照合同</a>保留，端点统一从真实材料重算。此比较是共同合同的数值实现。</p>
+<h2 id="2">2　阶段一赛马</h2>
+<p>修正后 8 个条件×12 臂共 96 条。6λ 多环在这里用同一真实带噪复场的 64² 诊断重放，随后在 96² 做多频核对。全部 96 条均通过独立原频端点重算。下表中位数来自 7 个小中网条件，最后一列来自其中有独立交叉端口的 4 件。联合恢复在这 96 条中为 0。各算法的原行、适用的留出、超期和停止原因保留在<a href="results/score_screen_v2_mixedfix/scores.csv">修正后评分 CSV</a>。</p>
+<table>
+<thead>
+<tr>
+<th>臂</th>
+<th style="text-align: right;">全图 NRMSE</th>
+<th style="text-align: right;">内部 NRMSE</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">训练复场</th>
+<th style="text-align: right;">未见复场</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连续像素步</td>
+<td style="text-align: right;">.867</td>
+<td style="text-align: right;">.854</td>
+<td style="text-align: right;">.115</td>
+<td style="text-align: right;">.533</td>
+<td style="text-align: right;">.572</td>
+</tr>
+<tr>
+<td>3A 一阶孔核与边界</td>
+<td style="text-align: right;">.862</td>
+<td style="text-align: right;">.847</td>
+<td style="text-align: right;">.115</td>
+<td style="text-align: right;">.526</td>
+<td style="text-align: right;">.553</td>
+</tr>
+<tr>
+<td>3B 两半步 Euler</td>
+<td style="text-align: right;">.868</td>
+<td style="text-align: right;">.837</td>
+<td style="text-align: right;">.123</td>
+<td style="text-align: right;">.498</td>
+<td style="text-align: right;">.536</td>
+</tr>
+<tr>
+<td>3B Heun</td>
+<td style="text-align: right;">.863</td>
+<td style="text-align: right;">.840</td>
+<td style="text-align: right;">.115</td>
+<td style="text-align: right;">.504</td>
+<td style="text-align: right;">.556</td>
+</tr>
+<tr>
+<td>3C 同支撑平滑</td>
+<td style="text-align: right;">.909</td>
+<td style="text-align: right;">.852</td>
+<td style="text-align: right;">.103</td>
+<td style="text-align: right;">.531</td>
+<td style="text-align: right;">.593</td>
+</tr>
+<tr>
+<td>3C 虚吸收</td>
+<td style="text-align: right;">.885</td>
+<td style="text-align: right;">.859</td>
+<td style="text-align: right;">.096</td>
+<td style="text-align: right;">.633</td>
+<td style="text-align: right;">.574</td>
+</tr>
+<tr>
+<td>3D 有限块</td>
+<td style="text-align: right;">.909</td>
+<td style="text-align: right;">.859</td>
+<td style="text-align: right;">.103</td>
+<td style="text-align: right;">.525</td>
+<td style="text-align: right;">.587</td>
+</tr>
+<tr>
+<td>Hard-CIE</td>
+<td style="text-align: right;">.867</td>
+<td style="text-align: right;">.798</td>
+<td style="text-align: right;">.108</td>
+<td style="text-align: right;">.703</td>
+<td style="text-align: right;">.819</td>
+</tr>
+<tr>
+<td>Soft-CIE</td>
+<td style="text-align: right;">.844</td>
+<td style="text-align: right;">.837</td>
+<td style="text-align: right;">.023</td>
+<td style="text-align: right;">.745</td>
+<td style="text-align: right;">.845</td>
+</tr>
+<tr>
+<td>NIE</td>
+<td style="text-align: right;">.855</td>
+<td style="text-align: right;">.772</td>
+<td style="text-align: right;">.145</td>
+<td style="text-align: right;">.748</td>
+<td style="text-align: right;">.850</td>
+</tr>
+<tr>
+<td>SOM</td>
+<td style="text-align: right;">.924</td>
+<td style="text-align: right;">.917</td>
+<td style="text-align: right;">.085</td>
+<td style="text-align: right;">.644</td>
+<td style="text-align: right;">.651</td>
+</tr>
+<tr>
+<td>DBIM</td>
+<td style="text-align: right;">.943</td>
+<td style="text-align: right;">.849</td>
+<td style="text-align: right;">.200</td>
+<td style="text-align: right;">.419</td>
+<td style="text-align: right;">.379</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3A。</strong> 两类拓扑动作和已有边界确实可分别实现。精确非均匀宿主的圆对称传输考题中，空孔及高介电核的面积缩放误差在半径比 .005 时分别为 8.32×10⁻⁴、5.25×10⁻⁴，已有圆边界的独立半径差分误差为 5.08×10⁻⁵。向量 Mie 只核验均匀宿主小球偶极的局部极限。反演中，一阶几何更新整体接近连续材料步。005 双环出现合格下刀但末态仍丢失显著孔。稀疏双体反例出现额外核。看<a href="figures/stage1_shape/carving_evolution.png">材料原图</a> · <a href="figures/stage1_shape/unseen_ports.png">原端口图</a>和<a href="verification/CONTINUUM_RADIAL_AND_MIE.json">连续物理回执</a>。</p>
+<p><strong>3B。</strong> 同一个确定性剥膜速度与数据耦合下，两半步 Euler 和 Heun 各付两次中间速度与物理候选，Heun 的小中组训练、留出和 IoU 中位未提高。64² 多环 Heun 的未见误差 .612，Euler 为 .662，连续像素对照已达 .467，DBIM 为 .230。物理积分比较停止在零训练版本，训练流的分布外结论保持未检验。</p>
+<p><strong>3C。</strong> 6λ 的 64² 虚吸收未见误差 .778，高于同支撑无阻尼的 .729。96² 实际 1/4/6 和 1/3/6 频带重放中，频段绑定的未见误差分别为 .848 和 .836。相同可用频带的普通平滑延拓为 .854 和 .881，但绑定在密级时牺牲了内部 NRMSE 和 IoU。末频 DBIM 的未见误差 .650，属于同预算单频标尺。同可用频带的 DBIM 为 .728／.877，Soft-CIE 为 .782／.881。频率绑定在三频重放有端口小胜，密级没有保持。 <a href="results/score_frequency_control_dense_96/scores.csv">共同频带控制密级</a> · <a href="results/score_frequency_control_sparse_96/scores.csv">三频</a>原和虚 Green 的驻点可出现相反的局部方向，因此每个改动仍走真实原频物理验收。 <a href="results/score_frequency_dense_96/scores.csv">密级原行</a> · <a href="results/score_frequency_sparse_96/scores.csv">三频原行</a></p>
+<p><strong>3D。</strong> 有限端口公式在非均匀、逐源缺口、小块加料与拆孔条件下对独立稠密解的复场误差上界约 5.3×10⁻¹⁴。七个精炼对照中的 142 次同候选池，79 次有限首选和一阶首选不同，61 次与定场 Born 首选不同。修正后主筛选中有 16 次，线性首选的实际 Φ 上升，而同池有限首选下降。Austria εr=5.5 第 19 步重放中，线性首选估计损失减少 .005415，稠密复跑损失却增加 .017715，有限首选减少 .00007045。三者都按同一当前胚重解。材料错误并未随该排序同步。 <a href="verification/STRONGEST_WRONG_CUT.json">原候选的独立重解</a></p>
+<h2 id="3">3　两轮精炼和适用边界</h2>
+<p>D0 使用固定有限块候选的原目标排序。D1 给候选对当前状态的原损失优势扣除按测量球计算的最坏扰动。实测无合用半径时保持原频接纳。D2 再由真实局部端口的 Möbius 映射给同一像素的实幅值候选，增加数据驻点和合法两端。公共边正则及数值资格由最后的原物理计算负责。阈值仅限定测量假设球内候选对的损失次序。未被生成的孔、真实材料的位置和跨网格模型误差另有条件。</p>
+<table>
+<thead>
+<tr>
+<th>精炼臂</th>
+<th style="text-align: right;">全图 NRMSE 中位</th>
+<th style="text-align: right;">目标 NRMSE 中位</th>
+<th style="text-align: right;">IoU 中位</th>
+<th style="text-align: right;">独立端口中位 4件</th>
+<th style="text-align: right;">认可的局部编辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D0 有限块</td>
+<td style="text-align: right;">.909</td>
+<td style="text-align: right;">.859</td>
+<td style="text-align: right;">.103</td>
+<td style="text-align: right;">.587</td>
+<td style="text-align: right;">109</td>
+</tr>
+<tr>
+<td>D1 测量裕量</td>
+<td style="text-align: right;">.874</td>
+<td style="text-align: right;">.858</td>
+<td style="text-align: right;">.115</td>
+<td style="text-align: right;">.577</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td style="text-align: right;">.894</td>
+<td style="text-align: right;">.856</td>
+<td style="text-align: right;">.125</td>
+<td style="text-align: right;">.567</td>
+<td style="text-align: right;">20，其中单像元 11</td>
+</tr>
+</tbody>
+</table>
+<p>D1 和 D2 分别拒绝了前二提案中的 154 和 141 次，计数对应重复当前背景。两轮均为 0/7 条件达到联合恢复。006 开口难例的 D2 全图 NRMSE 达 .728，随后对另一个 2.7λ 闭环、4λ 与奥地利条件的变化方向并不一致。D1 与 D2 在阶段一作为有限动作的可证伪候选留下，3A、3B 和 3C 到此停止扩展。 <a href="results/score_refinement_v2/scores.csv">精炼配对原表</a> · <a href="figures/stage1_amplitude/carving_evolution.png">同色标精炼图</a></p>
+<p>直接比较封存数组，D1 在 4/7 条件、D2 在 3/7 条件返回与纯连续像素步逐值相同的材料及原预测。当局部动作拒绝或未给方案时，共同平滑连续步提供进展。D2 与 D1 实际分开的四个条件里有三条训练改善而材料变差。005 双环的未见误差也从 .274 降至 .248，全图 NRMSE 却从 .874 升至 .894，背景峰值归一 RMS 从 .131 升至 .189。D1 的测量裕量只应用到经精确字典评分的局部动作。共同连续步与字典失效时的一阶原频后备路径按原物理目标接纳。 <a href="verification/SCREEN_MECHANISM_ATTRIBUTION.json">逐值及反例复核</a></p>
+<p>在 006 开口件的第七次有限块选择中，含二次残差项的定场 Born 首选经原稠密正演后增加 Φ .001353，同池有限首选降低 .012363，后来两者的连续材料 NRMSE 分别为 .754 和 .743。有效有限排名存在，出现在可枚举的提案池和特定背景。 <a href="verification/STRONGEST_BORN_WRONG_CUT.json">Born 首选重解</a></p>
+<p>严格的镜像反例解释辨识上限。两发和所有八个训练复通道沿对称轴，真实上孔和相同大小的下方镜像孔给出相同训练场。二维 25² 盘元独立重解将原训练相对误差从 .209 降至 2.46×10⁻¹⁵，错误位置却让材料 L2 乘 √2。轴外六复通道的预测偏差是 .815。 <a href="verification/MIRROR_COUNTEREXAMPLE.json">镜像原物理核验</a></p>
+<h2 id="4">4　正式确认、配对区间和材料图</h2>
+<p>新 20 件的实际细网材料直径为 2.094–3.886λ，细网原方程最坏逐源残差 5.61×10⁻¹¹。以精确干净场为分母，Born 场的相对差中位为 12.44，最小 5.58。数据提供强多重散射条件。140 个预测全部匹配在线封存，20 个工作组各只打开了本件两个白名单训练 NPZ。独立评估的 28 条固定样例端点留出误差与主表逐行相同。 <a href="verification/FRESH20_POSTSEAL_ANALYSIS.json">实际新件及分族分析</a> · <a href="verification/confirm_fresh_public.json">主要端点原物理</a></p>
+<p>新件的 D1 和 D2 对 Hard-CIE 的材料误差配对改善分别为 −.095 [−.165, −.003] 和 −.103 [−.168, −.023]。两者的材料误差均在 20/20 配对低于 DBIM，但未见交叉端口分别只胜 0/20 和 1/20。D2 对 Soft-CIE 的端口平均改善为 .064，单次未校正区间为 [.0003, .124]。同一配对的材料方向有 18/20 不利。跨多个指标的这条边际端口效应应按预设的全套指标一同阅读。</p>
+<p>固定展示的新件 000、005、010 溯源到同一幅原色标。000 在接纳孔核和界面编辑后仍出现主体位置偏差。005 的两臂直接走平滑连续更新，主要团簇偏移。010 从背景起步，D2 的改善集中在一处极高像元，未恢复两块真实目标。 <a href="figures/confirm_fresh/confirmation_material.png">细网真值与雕刻轨迹</a> · <a href="figures/confirm_fresh/confirmation_unseen_ports.png">真正未见复场</a></p>
+<p>主 20 件封存后另跑了同观测、同 6 CPU 秒的纯连续像素对照。这是追加机理检验。D1 的材料与原预测在 6/20 件、D2 在 5/20 件和该对照逐值相等。两者分别在 14/20、15/20 件实际接纳有限动作。相对纯像素的配对平均材料改善为 −.00164 [−.00393, .00007] 和 −.00969 [−.02866, .00754]。未见交叉端口分别为 −.00511 [−.01519, .00195] 和 .00861 [−.00555, .02328]。这些结果限定了显式雕刻对最终增益的解释。 <a href="VOXEL_ATTRIBUTION_ADDENDUM_ZH.md">补充合同</a> · <a href="results/analysis_fresh_attribution/endpoints_against_voxel.json">逐值对照</a> · <a href="results/analysis_fresh_attribution/paired.csv">独立对象 95% CI</a></p>
+<p>Fresnel 2001 的 D1／D2 未见源中位数 .338／.283，未见接收 .303／.235。DBIM 在两类端口为 .114／.096。Fresnel 2005 的 D1 有最低未见源中位 .815，DBIM .822。Hard-CIE 的未见接收 .735 低于 D1 的 .761 及 D2 的 .748。分母分别为 2 件与 3 件实物，布局和频率先在同一配置内汇总。缺测和训练边在留出图中保持灰色，不参与损失。 <a href="figures/confirm_fresnel/confirmation_unseen_ports.png">暗室双留出原图</a> · <a href="figures/confirm_fresnel/confirmation_material.png">暗室可行反演图</a></p>
+<p>历史回归中，D1／D2 分别 11／3 个视图达到联合恢复，来自 8／3 件独立材料，双孔径均通过分别为 3／0 件。Hard-CIE 至少一个视图通过 45/96 件，NIE 44/96，Soft-CIE 的全图 NRMSE 中位 .549，D1／D2 为 .920／.933。依各对象两视图求均值后，D1 和 D2 相对 Soft-CIE 的配对材料改善为 −.285 [−.360, −.216] 和 −.377 [−.459, −.303]。两变体各自的每个恢复视图也有经典控制达到联合门。一个正例为 R13 0010 满环，D1 NRMSE .209、IoU .905。一个反例为 SRAP 017 半环，D1 NRMSE 2.742，NIE .293。图按 D1 的最佳和最差材料误差事后选取，保留共同色标。 <a href="results/confirm_score_history/scores.csv">历史 192 视图逐臂原分</a> · <a href="figures/confirm_history/confirmation_material.png">历史正反例</a></p>
+<p>大尺寸合计 24 件，168 个末频端点及对应 16 发独立复场全部合格。26 CPU 秒下，6λ 的 D1／D2 未见源误差中位 .865／.886，DBIM 为 .779。8λ 的 D1／D2 约 .992，DBIM 为 .908。8λ 两个变体各有 4/12 以空气作为原频选点，各有 5/12 停在补偿阶段，含该空气子集。该档每臂 CPU 截止，窄复合提案仍不足以从多个初始盆地进入有效恢复。任何一个大尺寸组合都未满足联合恢复。按条件保留伴随不合格、原大方程候选失败和超期候选。 <a href="figures/confirm_large/confirmation_material.png">大尺寸同色标材料</a> · <a href="figures/confirm_large/confirmation_unseen_ports.png">大尺寸未见源</a> · <a href="results/confirm_score_large/scores.csv">逐视图原分</a></p>
+<p>258 个视图的七臂共 1,806 个端点全数完成。独立复算的最大逐源原状态相对残差为 2.80×10⁻⁹ 以下。正式原反演合计实付 9,139.86 进程 CPU 秒。新件采集的 110.28 CPU 秒、离线评分、JSON/NPZ 落盘与封存另留费用。全并发任务的墙钟跨度与逐臂墙钟相加有不同的含义。学习流训练、三维向量成像以及充分延长大尺寸预算属于独立的未检验条件。</p>
+<p>各对象先合并实际配对视图。下表为对象均值的中位数，所有列越低越好。不同电尺寸、观测来源和留出端口分别列示。所有方法、指标和停止原因见配对表。 <a href="results/confirmation_tables/absolute.csv">各臂绝对值</a> · <a href="results/confirmation_tables/paired.csv">95% 配对区间</a> · <a href="results/confirmation_tables/paired_conditions.csv">逐观测矩阵</a> · <a href="results/confirmation_tables/coverage.csv">完成分母</a></p>
+<table>
+<thead>
+<tr>
+<th>独立面板</th>
+<th>指标</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">Hard-CIE</th>
+<th style="text-align: right;">Soft-CIE</th>
+<th style="text-align: right;">NIE</th>
+<th style="text-align: right;">SOM</th>
+<th style="text-align: right;">DBIM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新 20 件</td>
+<td>材料全图 NRMSE</td>
+<td style="text-align: right;">0.927</td>
+<td style="text-align: right;">0.936</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">0.816</td>
+<td style="text-align: right;">0.808</td>
+<td style="text-align: right;">0.932</td>
+<td style="text-align: right;">0.982</td>
+</tr>
+<tr>
+<td>新 20 件</td>
+<td>未见交叉端口</td>
+<td style="text-align: right;">0.672</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">0.710</td>
+<td style="text-align: right;">0.657</td>
+<td style="text-align: right;">0.720</td>
+<td style="text-align: right;">0.667</td>
+<td style="text-align: right;">0.501</td>
+</tr>
+<tr>
+<td>Austria 六条件</td>
+<td>材料全图 NRMSE</td>
+<td style="text-align: right;">1.030</td>
+<td style="text-align: right;">1.048</td>
+<td style="text-align: right;">0.648</td>
+<td style="text-align: right;">0.749</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">1.142</td>
+</tr>
+<tr>
+<td>历史 96 件</td>
+<td>材料全图 NRMSE</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.805</td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">0.815</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.948</td>
+</tr>
+<tr>
+<td>历史 96 件</td>
+<td>半环接收补集</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">0.781</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">0.707</td>
+<td style="text-align: right;">0.523</td>
+<td style="text-align: right;">0.481</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>材料全图 NRMSE</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.924</td>
+<td style="text-align: right;">0.902</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">0.963</td>
+<td style="text-align: right;">0.926</td>
+</tr>
+<tr>
+<td>6λ</td>
+<td>未见源</td>
+<td style="text-align: right;">0.865</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.834</td>
+<td style="text-align: right;">0.779</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>材料全图 NRMSE</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.977</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">0.979</td>
+</tr>
+<tr>
+<td>8λ</td>
+<td>未见源</td>
+<td style="text-align: right;">0.992</td>
+<td style="text-align: right;">0.992</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.908</td>
+</tr>
+<tr>
+<td>Fresnel 2001</td>
+<td>未见源</td>
+<td style="text-align: right;">0.338</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">0.132</td>
+<td style="text-align: right;">0.128</td>
+<td style="text-align: right;">0.128</td>
+<td style="text-align: right;">0.114</td>
+</tr>
+<tr>
+<td>Fresnel 2001</td>
+<td>未见接收</td>
+<td style="text-align: right;">0.303</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">0.096</td>
+</tr>
+<tr>
+<td>Fresnel 2005</td>
+<td>未见源</td>
+<td style="text-align: right;">0.815</td>
+<td style="text-align: right;">0.844</td>
+<td style="text-align: right;">0.826</td>
+<td style="text-align: right;">0.839</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.822</td>
+</tr>
+<tr>
+<td>Fresnel 2005</td>
+<td>未见接收</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.748</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.737</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">0.758</td>
+</tr>
+</tbody>
+</table>
+<p>新 20 件的下表给出有方向的配对改善，正值表示 D 的误差较低。括号内为独立物体 bootstrap 的 95% 区间。</p>
+<table>
+<thead>
+<tr>
+<th>精炼</th>
+<th>对照</th>
+<th style="text-align: right;">材料改善（95% CI）</th>
+<th style="text-align: right;">独立端口改善（95% CI）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 测量裕量</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">-0.0949 (-0.1651, -0.0027)</td>
+<td style="text-align: right;">0.0519 (-0.0234, 0.1219)</td>
+</tr>
+<tr>
+<td>D1 测量裕量</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">-0.0692 (-0.1479, 0.0465)</td>
+<td style="text-align: right;">0.0505 (-0.0172, 0.1145)</td>
+</tr>
+<tr>
+<td>D1 测量裕量</td>
+<td>NIE</td>
+<td style="text-align: right;">-0.0919 (-0.1657, 0.0047)</td>
+<td style="text-align: right;">0.0665 (-0.0314, 0.1580)</td>
+</tr>
+<tr>
+<td>D1 测量裕量</td>
+<td>SOM</td>
+<td style="text-align: right;">0.0161 (-0.0010, 0.0357)</td>
+<td style="text-align: right;">0.0216 (-0.0340, 0.0801)</td>
+</tr>
+<tr>
+<td>D1 测量裕量</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.0863 (0.0570, 0.1222)</td>
+<td style="text-align: right;">-0.1455 (-0.1924, -0.1044)</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td>Hard-CIE</td>
+<td style="text-align: right;">-0.1030 (-0.1680, -0.0234)</td>
+<td style="text-align: right;">0.0656 (-0.0077, 0.1323)</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td>Soft-CIE</td>
+<td style="text-align: right;">-0.0773 (-0.1505, 0.0261)</td>
+<td style="text-align: right;">0.0642 (0.0003, 0.1236)</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td>NIE</td>
+<td style="text-align: right;">-0.1000 (-0.1693, -0.0170)</td>
+<td style="text-align: right;">0.0802 (-0.0144, 0.1664)</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td>SOM</td>
+<td style="text-align: right;">0.0080 (-0.0126, 0.0315)</td>
+<td style="text-align: right;">0.0354 (-0.0215, 0.0978)</td>
+</tr>
+<tr>
+<td>D2 实幅值</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.0783 (0.0503, 0.1151)</td>
+<td style="text-align: right;">-0.1318 (-0.1809, -0.0879)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5　原创性及限制</h2>
+<p>连续 Maxwell 拓扑生灭和 Gauss–Newton 形状更新已有直接先例。实孔核用局部 Schur 重分析也已有电磁工程和同项目逆散射 R7 先例。R7 已写同一非均匀原 Maxwell 有限块公式，并记下相对原锚点正确器缺少新增恢复的例子。新主张的有效范围是同候选池中哪一刀会改变有噪数据排序，以及这份变化在独立材料和实测未见端口上的效果。三维部分只包含推导与均匀宿主局部小球核验。 <a href="https://arxiv.org/abs/1903.12202">Carpio 等 Maxwell 拓扑与形状更新</a> · <a href="https://doi.org/10.1109/TAP.2019.2902749">Čapek 等 IEEE TAP 精确更新</a> · <a href="https://doi.org/10.1038/s41467-026-69477-y">有限块精确电磁重分析</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/research_max_struct_r7/THEORY_DERIVATIONS.md">本项目 R7 推导</a></p>
+<p><strong>IEEE TAP 通用成像投稿裁决为 NO-GO。</strong> 最强独立证据显示，原频有限块算得准确，候选排序确曾改变。目标拓扑和材料没有因此稳定改善。历史回归在代表性强基线面前出现明显退化，大尺寸没有进入可恢复区域，Fresnel 的少量端口收益依赖年份、实物和端口类型。论文可保留给定非均匀背景的精确有限响应、错刀反例和候选可辨域的边界证据。可采用的精炼公式和适用条件集中在理论报告。</p>
+<h2 id="6">6　证据、代码与交接</h2>
+<p><a href="theory.html">理论完整报告</a> · <a href="audit.html">独立核验</a> · <a href="reproduce.html">复现命令</a> · <a href="handoff.html">研究交接</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/carve-track3-20261201">数据、源码与原端点 Release</a></p>
+<p>保留两项开发修正。初版桥在只接纳第一个 Euler 半步时错误推进整步时钟。随后同预算重放。初版使用的历史归档清单含外围种子字段，字段未作为数值求解器输入。重放用原训练 NPZ 的白名单清单。旧 64² pilot 的粗网迭代超过截止，本轮仅停止了自己的旧进程并保存最初臂，改用带墙钟中断的原方程核验。混合阶段一打分的粗网覆盖参数也已按对象改正，保留前次错误日志。正式队列一律采用默认原格、冻结源码和受限在线读。</p></main></body></html>

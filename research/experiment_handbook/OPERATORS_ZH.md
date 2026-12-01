@@ -57,3 +57,7 @@ Gaussian/.venv_nn/bin/python research/srap_cie_array_study_20261121/run_study.py
 
 <!-- VA_CIE_PART1_20261201 -->
 Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波数并退火。软可见通过扩展原坐标、保留同一逐源 PR 对照。全原频候选、电流、墙钟和复核入口已登记。 [Part 1 报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part1_current_space/)
+
+### Track 3 有限孔核原端口更新
+
+状态电流的稀疏更新和有限块端口损失由原 TM 传播复算。原频审计对各方法共用。保留成本和排序反转实例。 [第三线报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)

@@ -240,3 +240,7 @@ NIE2016 式(15)与 CIE2019 式(16)都使用右侧开方量。2016 首阶段 δ<.
 
 <!-- VA_CIE_PART1_20261201 -->
 Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度量。因果四格使用显式可见块保留原投影 Fourier 坐标和逐源 PR。原生 NIE 参考列使用文献 β 与开方门并共用本轮弱先验。原版实测和统一墙钟候选条件见本轮协议。 [Part 1 报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part1_current_space/)
+
+### Track 3 剥膜时钟、历史清单与混网格评分
+
+两个半步的 Euler 若只接纳首步，剥膜时间只能推进该半步。初版还沿用含外围生成种子的历史清单。修订版用字节相同的训练 NPZ 和独立白名单重新执行。混合开发面板的 64² 覆盖仅给大尺寸 6λ 观测，七条其余观测的原反演格保持其归档值。旧结果和停止成本随研究保留，主确认使用修订后合同。 [完整错误及补救记录](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/carve_isp_20261201/track3_flow_topological_carving/)
