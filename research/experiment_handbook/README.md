@@ -85,3 +85,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 材料选择性虚拟损耗
 
 查询 `python3 research/experiment_handbook/lookup.py svl26_stage1_tm --list-views`。五件父标本检验固定空气核的显微镜盆与盲解。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/handoff.html)
+
+<!-- SUBCELL_INTERFACE_INVERSION_20261202 -->
+
+## 32² 亚像元界面全波检验
+
+复用 base_polarization_tmte5_20261202 的五件独立材料，化名轨迹仍对应原十份 TM／TE 观测。闭壳的张量前向和盲恢复分别按两关验收。[报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/handoff.html)

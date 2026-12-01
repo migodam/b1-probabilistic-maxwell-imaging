@@ -96,3 +96,9 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## 材料选择性虚损的固定无损观测
 
 Austria 四档强度、全环与半环在父材料内配对。原频端口、噪声与阶段数据分开。 [数据与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/reproduce.html)
+
+<!-- SUBCELL_INTERFACE_INVERSION_20261202 -->
+
+## 亚像元正演和盲反演的派生视图
+
+本研究的训练复场和留出沿用 base_polarization_tmte5_20261202。发布包的化名观测与索引可核对原 ID。化名、方法、极化和两起点不增加独立材料数。[复现资料](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/subcell-interface-inversion-20261202)

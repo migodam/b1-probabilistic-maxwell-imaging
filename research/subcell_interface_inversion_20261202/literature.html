@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>文献对照 | Inv_SLAM</title>
+  <link rel="stylesheet" href="report.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header><div class="frame"><a class="project" href="../../">Inv_SLAM</a><nav aria-label="研究资料"><a href="index.html">报告</a>
+<a href="theory.html">推导</a>
+<a href="operator.html">算子</a>
+<a href="gates.html">门槛</a>
+<a href="literature.html" aria-current="page">文献</a>
+<a href="reproduce.html">复现</a>
+<a href="handoff.html">交接</a></nav></div></header>
+  <main class="frame"><h1 id="_1">亚像元界面、形状反演与未知幅值的文献排重</h1>
+<p><strong>切向算术／法向调和平均、从密度及其梯度构造可优化的亚像元界面、从散射反求形状与介电幅值，三者都有直接先例。</strong> 本研究检验一个更窄的问题。给定同一份带噪复场，32² 个占比和 16 个自由幅值构成的材料空间，在计入实际传播自由度后，能否同时降低闭壳的独立预测误差与盲恢复的腔内误差。现有论文提供了组成方法，未给出本组 TE/TM 带噪采集、统一成本、独立细网和形态终点的联合答案。<a href="https://math.mit.edu/~stevenj/papers/FarjadpourRo06.pdf">Farjadpour 等，2006</a> · <a href="https://arxiv.org/html/2503.20189v3">Hammond 等，2025</a> · <a href="https://arxiv.org/html/2609.08594v3">Du 等，2026，预印本</a></p>
+<h2 id="_2">最直接的重合在哪里</h2>
+<table>
+<thead>
+<tr>
+<th>原始工作</th>
+<th>论文实际做了什么</th>
+<th>对本轮主张的约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Du、Liu、Qi 等，2026，v3，§§2–3、5</td>
+<td>3D 电磁逆散射直接将多水平集软支撑取并集，归一化占比分配各相，学习复介电率。标量体素对比进入全波模型。比较分期释放材料参数与从第一步联合更新，并做数值和 Fresnel 实测。</td>
+<td>未知幅值、未知支撑联估及分离体测试有直接先例。其式 (14)–(15) 是相权重映射，本轮 TE 的法向投影与谐均系数设计是另一项可对照的变化。其先验和 GPU 费用需按自身合同解读。<a href="https://arxiv.org/html/2609.08594v3">作者全文</a></td>
+</tr>
+<tr>
+<td>Hammond、Oskooi、Hammond 等，2025，§§2–5</td>
+<td>在滤过设计场及梯度上局部线性展开，计算可微的子像元投影，覆盖 FDTD、傅里叶模态、FEM。目标为给定器件性能，设计示例在既定材料间插值。§5 将结合各向异性电磁平滑提高 PDE 界面精度列为后续方向。</td>
+<td>用邻域梯度构造子像元占比并反传，已有高度重合。不能把本文算例描述为已经验证了带未知相值的张量反演。可复现的区别是本轮散射残差、张量及幅值的链式导数和独立物理复测。<a href="https://doi.org/10.1364/OE.563512">期刊 DOI</a> · <a href="https://arxiv.org/html/2503.20189v3">作者全文</a></td>
+</tr>
+<tr>
+<td>Meep 的 <code>MaterialGrid</code> 与伴随优化，源码版本 <code>ec1a077</code></td>
+<td>两个给定端点介质之间的网格权重可作水平集。<code>do_averaging</code> 用局部权重梯度估法向，在体素求介电率及逆介电率的平均，构造带非对角项的逆张量。非色散分支的伴随计算会扰动一个权重，对该张量作中心差分，与前向及伴随场收缩。</td>
+<td>已有可运行的“优化权重→局部法向→各向异性平滑→场伴随”链；Hammond 2025 对其论文方法的展望不能当作全领域空白。本轮的占比守恒、独立 4×4 可估相值及解析材料导数，是比通用权重伴随更具体的选择。Meep 文档示例优化器件，未给本轮闭壳盲反演的结论。<a href="https://meep.readthedocs.io/en/latest/Python_User_Interface/#materialgrid">MaterialGrid 文档</a> · <a href="https://github.com/NanoComp/meep/blob/ec1a0778731c2464fea5c544c9939570232ecaff/src/meepgeom.cpp#L1355-L1472">各向异性组装源码</a> · <a href="https://github.com/NanoComp/meep/blob/ec1a0778731c2464fea5c544c9939570232ecaff/src/meepgeom.cpp#L2565-L2623">离散伴随源码</a></td>
+</tr>
+<tr>
+<td>Colgan、Hagness、Van Veen，2015，§II</td>
+<td>3D 微波成像同时处理水平集分区和其介电性质，用已离散的电场雅可比形成更新，在数值组织标本检验。</td>
+<td>足以排除“未知区域介电率的水平集微波成像首创”。材料类别、重复测量和评价任务与本轮不同。<a href="https://doi.org/10.1109/TBME.2015.2435735">论文</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4634564/">作者手稿</a></td>
+</tr>
+<tr>
+<td>Belkebir、Bonnard、Pezin 等，2000</td>
+<td>在二维散射实验中比较两类反演，一支以边界积分同时重建均匀目标边界及各自复介电率，另一支重建域内介电分布。</td>
+<td>在水平集以外，形状和幅值同估的实测证据也已存在。<a href="https://www.fresnel.fr/perso/belkebir/Articles/Belkebir_JEMWA_00.pdf">作者原文</a></td>
+</tr>
+<tr>
+<td>Farjadpour、Roundy、Rodriguez 等，2006，式 (1)</td>
+<td>提出/验证 Yee 网格上的完整逆介电张量，法向取逆介电率的平均，切向取介电率平均的逆，用界面扰动的一阶消失解释精度。斜界面的非对角项和尖角奇异性均显式讨论。</td>
+<td>本轮基本混合律沿用该物理。其证据在给定界面的正演和本征值等测试，不能自动转为未知材料的有限尺寸闭壳端口保证。<a href="https://math.mit.edu/~stevenj/papers/FarjadpourRo06.pdf">作者全文</a></td>
+</tr>
+<tr>
+<td>Meade、Rappe、Brommer 等，1993，及 1997 勘误</td>
+<td>平面波法求周期介质中的 Maxwell 模态，改进介电函数插值和谱计算。Farjadpour 将包括勘误在内的工作列入各向异性平滑的谱方法来源。</td>
+<td>Meade 是谱方法先例；FDTD 的倾斜界面误差比较属于另一套论文实验。引用原式时须连同勘误。<a href="https://doi.org/10.1103/PhysRevB.48.8434">原刊</a> · <a href="https://doi.org/10.1103/PhysRevB.55.15942">勘误</a></td>
+</tr>
+<tr>
+<td>Wenhua Yu、Raj Mittra，2001</td>
+<td>对曲折介电界面采用 conformal FDTD，按格边上的各电场分量处理部分切格，并与模态匹配与解析结果比较。</td>
+<td>属于亚格几何改进的先例。边长占用规则、完整含非对角项的介电张量和弱式子片矩是三种不同的离散实现，不能统称为同一个公式。<a href="https://doi.org/10.1109/7260.905957">IEEE 论文及摘要</a></td>
+</tr>
+<tr>
+<td>Litman、Lesselier、Santosa，1998；Dorn、Miller、Rappaport，2000</td>
+<td>前者显式假设物体和背景的介电常数已知，用受控水平集移动未知轮廓。后者先从等效源估介质分布，再以伴随与水平集恢复形状。</td>
+<td>伴随驱动轮廓、拓扑演化和由数据估初值均有先例。只对明示固定相值的具体方法赋予该限制。<a href="https://doi.org/10.1088/0266-5611/14/3/018">Litman 等</a> · <a href="https://doi.org/10.1088/0266-5611/16/5/303">Dorn 等</a></td>
+</tr>
+<tr>
+<td>Ramananjaona、Lambert、Lesselier，2001；Hiles、Dorn，2020</td>
+<td>前者用真实 TM 与 TE 数据恢复若干二维轮廓，含穿透介质和金属案例。后者对低频三维电导率以彩色水平集表示多个区域，讨论相值错设引起形状膨缩，并把联合估计所有相值列作后续问题。</td>
+<td>多相、双极化、存在真实数据测试分别有先例。二维形状、三维低频电导和三维复介电全波成像各有自己的合同。<a href="https://doi.org/10.1088/0266-5611/17/6/303">二维实测</a> · <a href="https://pure.manchester.ac.uk/ws/files/177341688/HilesDornGIPE20200032UoMlibrary.pdf">Hiles、Dorn 作者稿</a></td>
+</tr>
+<tr>
+<td>Bourdin，2001；Romano、Arrieta、Johnson，2026</td>
+<td>Bourdin 将卷积过滤后的材料密度送入刚度/柔顺度问题以控制网格依赖。Romano 等的二阶 SSP 以过滤场 Hessian 正则化拓扑合并处的投影，含热与光子设计。</td>
+<td>标量密度过滤的既有目的不同于 Maxwell 界面通量条件。高阶界面或拓扑变动的可微性已有直接研究，通用“加入二阶修正”也不是原创主张。<a href="https://ms.mcmaster.ca/~bourdinb/downloads/Bourdin-2001a.pdf">Bourdin 作者稿</a> · <a href="https://arxiv.org/abs/2601.10737">Romano 等预印本</a></td>
+</tr>
+</tbody>
+</table>
+<p>Meep 自身的版本史将采用解析几何的 <code>MaterialGrid</code> 子像元平滑记于 1.19.0（2021-07-06），将各向异性和子像元对伴随梯度的支持记于 1.22.0（2022-01-11），并在 1.29.0（2024-05-30）另列拓扑优化用子像元平滑。这给出了早于 Hammond 2025 论文的公开软件证据。<a href="https://github.com/NanoComp/meep/blob/ec1a0778731c2464fea5c544c9939570232ecaff/NEWS.md#L138-L270">项目版本记录</a></p>
+<h2 id="_3">能区分上述方法的实验</h2>
+<p>本实验的普通标量水平集/占比对照与张量法共用 32² 组几何量、4×4 双线性幅值结点、初值、预算、独立解码和状态网。将其 TE 扩散系数分别取 &#92;(I/(1+Fa)&#92;) 与完整的旋转逆张量，可估算给定状态上增加界面方向的作用。普通占比对照只能代表这里实现的标量水平集族。改变场阶数、子片数或外域时，另外冻结同一本构的配对控制。端口改善的来源需要对照和原始复向量支持。<a href="gates.html">阶段门槛</a> · <a href="theory.html">推导与可辨识性</a></p>
+<p><strong>排重裁决。</strong> 检索范围内，本文的基础算法属于已有机制的组合。可以检验的区别是，对同一固定粗材料空间联合求幅值后，完整 Maxwell 各向异性闭合对 TE 单频含腔成像增加了多少可独立兑现的收益，以及为此需要多少状态与时间。前向到达噪声量级、盲重建成功、相对于加密网格有成本优势是三项分别可失败的命题。未经相应实验证实，只有比较设计与离散导数可作为本轮贡献。</p>
+<h2 id="_4">检索记录</h2>
+<p>2026-12-02 新加坡时间，以 ScholarQA 的 Semantic Scholar 检索核对介电界面、多相水平集、未知幅值、拓扑优化四个主题；五个表述分别请求论文与全文片段。十次检索中九次返回 429，余下一次返回五条候选。补查了用户指定姓名、作者参考文献、出版者页面、作者稿及 arXiv 全文。以 DOI、arXiv 和版本去重，按问题、机制、评价合同作人工排序；没有使用 SPECTER 预筛。两次书目信息批量核对共解析全部 14 个标识。表中只将作者全文或原始论文摘要用于科学判断。Meade 1997 勘误仅据书目信息及 Farjadpour 的明确引用确认沿革，Yu–Mittra 细节限于原摘要。该检索支持限定范围的排重，无法认证全球首创。<a href="literature/scholarqa_collect.json">检索与限流记录</a> · <a href="literature/scholarqa_verify.json">13 篇身份核验</a> · <a href="literature/scholarqa_verify_belkebir.json">Belkebir 身份核验</a></p></main>
+</body>
+</html>

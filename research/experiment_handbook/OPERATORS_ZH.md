@@ -96,3 +96,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 材料选择性虚损的二维对照
 
 `svl26_stage1_integral` 支持固定空气核的正虚部及全空间复波数。`svl26_stage1_cie_dbim` 保存各档原频审计。 [方法合同](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/engine.html)
+
+<!-- SUBCELL_INTERFACE_INVERSION_20261202 -->
+
+## 可微亚像元张量、开放脉冲和独立复测
+
+sci3_tensor_cut 对已知或未知幅值编码做 TM／TE 全波预测。sci3_pulse64_fft 用原方格卷积与实际代数残差测加密像素。sci3_blind_and_replay 保留严格墙钟候选并通过独立细网复场核验。[方法和封存配置](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/operator.html)
