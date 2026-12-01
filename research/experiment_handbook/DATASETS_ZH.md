@@ -84,3 +84,9 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## 形状和极化配对
 
 `base_polarization_tmte5_20261202` 把五件材料做成十份分极化观测。24²／32²、材料基、离散状态和反演方法共用同一组冻结读数。先有纯前向投影与奇异谱，再用同一数据跑反演。[观测、复场和生成器](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/base-polarization-20261202)
+
+<!-- TM_INFORMATION_BOUNDARY_20261202 -->
+
+## 电尺寸和同侧角度配对
+
+`tm_boundary_core4_20261202` 为 1、2.5、4、6λ 的完整噪声和孔径交叉。`tm_boundary_relay4_20261202` 为同四件材料和同装置的 11 个附加频点。每件材料只计一次。主生成 144²，附加频点 96² 或 120²，错位源与接收只供评分。 [完整 ID 和来源](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html)

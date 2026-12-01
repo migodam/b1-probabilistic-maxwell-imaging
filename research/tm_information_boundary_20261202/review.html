@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="四件二维 TM 材料在电尺寸、收发视角及噪声改变时的全波信息与算法相界。">
+<title>独立复核 · 全波 TM 的信息与收敛边界</title>
+<link rel="stylesheet" href="study.css">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><div><a href="../" class="project">B1 Maxwell 研究</a><nav aria-label="研究章节"><a href="index.html">研究报告</a><a href="methods.html">实验方法</a><a href="physics.html">全波算子</a><a href="baselines.html">基线合同</a><a href="reproduce.html">复现</a><a href="handoff.html">交接</a><a href="review.html" aria-current="page">独立复核</a></nav></div></header>
+<main><h1 id="tm">TM 信息边界的独立反证审阅</h1>
+<h2 id="_1">预先裁决</h2>
+<p>本轮检验一个可反驳的物理主张：在冻结的二维离散传播、端口、白化和材料扰动尺度下，是否既能找到有限幅材料变化落入同一噪声球的区域，又能找到已知材料附近可解而从空气出发的具体算法未恢复的区域。四个对象分别计数，各频率、孔径、噪声和初值是配对干预。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>检验量</th>
+<th>证据范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真值附近的局部信息</td>
+<td>按实材料坐标堆叠复端口实虚部，使用明示的噪声和参数范数，比较奇异值与单位门。各尺寸保持物理可比的参数扰动。</td>
+<td>数值秩随参数尺度、离散化、采集和噪声模型改变；单模检测和整体确定性误差球是两种分辨标准。</td>
+</tr>
+<tr>
+<td>某区域的材料信号</td>
+<td>固定外围时看区域列，允许外围补偿时将区域响应正交投影到外围列空间的正交补，再审计补偿所需的幅度和盒约束。</td>
+<td>自由外区且无幅度限制的消元给出局部最悲观值。阈值截断、正则化和盒约束都会影响消元结果。</td>
+</tr>
+<tr>
+<td>有限幅死区</td>
+<td>计算两份原全波响应并公布改变区域、幅度和两份材料。检验同一已存读数到两份响应的误差；另可构造两响应中点，检验该读数的两个半径。</td>
+<td>若确定性绝对半径相同，中心距离不大于两倍半径等价误差球相交。若用相对各自信号幅度，应比较对应两种半径之和，且共同读数须用各自半径验收。材料指标间隔为 d 时，两者中至少一个在共同读数上的误差达到 d/2。</td>
+</tr>
+<tr>
+<td>从空气遗漏的结构</td>
+<td>同一带噪场、算子和预算对照合法启动与明确标识的 oracle 启动，使用同一模型重解端口并同时审材料偏差、内外区及迭代轨迹。</td>
+<td>oracle 可达性允许利用真值邻域或模板。盲终点失败只限于实际算法、预算与选根。增加预算或扰动脱困可反证特定的预算充分性或局部稳定性判读。</td>
+</tr>
+<tr>
+<td>沿真值射线的极值</td>
+<td>令 f(α)=½‖W(F(αχ<em>)−y)‖²。空气斜率为 Re〈W(F(0)−y),W J(0)χ</em>〉，用直接差分验证。</td>
+<td>梯度与负梯度的投影方向相反。射线极小只对该方向成立；需排查端点、平坦区、网格抖动及未采到的窄谷。</td>
+</tr>
+<tr>
+<td>频率接力</td>
+<td>起点和每一跳完成实际盲反演，用本级合法输出启动下一级；同时报告相同目标频率的直接盲路线。</td>
+<td>离散候选上的最大成功倍频比不构成整个连续区间的临界值；一跳成功不能推出各级连接后都成功。</td>
+</tr>
+</tbody>
+</table></div>
+<p>取包络半径 a 时 k a=πD/λ。单个远场收或发角的常用截断量级为 |m|≈k a，全圆采样约需 2k a+1 点，加密检查可测模式尾部。同步两角的单站扫描会混合两个角阶，采样判据不同。该估算是角向分辨诊断，有限频、强散射和近场并无精确硬截止。高尺寸还需测量内部波长的每波长网格数，并用细网格或独立参考解检查端口响应。</p>
+<p>预先审阅来源为本库《实验手册》的算子与设备、基线与错题；此次明确沿用其弱先验、实际原物理审计、实材料与复场的区分，以及 E08/E10/E14 关于辅助状态、跨网格失配与图像内外区的限定。</p>
+<h2 id="_2">连续闭壳的独立全波复验</h2>
+<p>按实际源定义采用来向 θ 的平面波 exp(−ik s·x)，接收半径 0.9D。对 tm01 的同心圆闭壳直接展开圆柱谐波；核用第一类 Bessel，壳层用第一、第二类 Bessel，壳外用入射波与第一类出射 Hankel。两个界面分别连续匹配纵向电场和法向导数，材料损耗沿固定 χ=(1+0.05i)m 取值。径向几何与损耗和主实验相同。保留阶数为 ceil(max |k_j|a)+24；增加至 72 阶时下列环上端口在双精度下无可测差别。去掉全部介质时残留相对于实心盘参考小于 5.1×10⁻¹⁷。内外区设同一介质时与无界面实体盘数值一致。</p>
+<h3 id="_3">有限幅材料对与同一读数</h3>
+<p>将半径 0.34D 内的真空整个填成 m=0.5，区域外完全相同，主评分保护半径 0.30D 内为一致变化。分别记两份解析响应 F₀ 与 F₁。若相对误差半径相对于各自无噪信号，最小相容比例为 ‖F₁−F₀‖/(‖F₁‖+‖F₀‖)。下表给出各尺寸所需比例。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">D/λ</th>
+<th style="text-align: right;">360°</th>
+<th style="text-align: right;">180°</th>
+<th style="text-align: right;">90°</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">18.59%</td>
+<td style="text-align: right;">23.37%</td>
+<td style="text-align: right;">27.90%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">49.71%</td>
+<td style="text-align: right;">43.88%</td>
+<td style="text-align: right;">36.80%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">36.31%</td>
+<td style="text-align: right;">28.49%</td>
+<td style="text-align: right;">22.09%</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">22.00%</td>
+<td style="text-align: right;">25.33%</td>
+<td style="text-align: right;">23.48%</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 25% 档，五个配置允许同一读数。脚本对每份读数直接构造到两个响应的距离，双方相对于各自响应都<strong>恰为</strong> 25%，最大相对舍入差 2.4×10⁻¹⁵。这一构造同时适配定能量支持与误差球语义。在该输入下任何估计器对两种材料至少一种的核均值误差 ≥0.25，跨过预定的 0.20 核容差。见证对应可能的指定读数，不测量按随机噪声抽样发生歧义的概率，亦不等于主队列实际噪声读数存在两个可行真值。三个孔径各自按自己的信号范数标定同一相对噪声，裁剪后每通道噪声水平可变；例如 1λ 下全圆对此对的最坏情形可辨性反低于窄孔径。</p>
+<p>对 4λ、90°、25%，采用逐实分量标准差白化的真值处一致核幅 +0.10 局部方向 SNR 是 86.40。允许一个壳层幅值局部自由度时，最优壳变化 −0.039，剩余 SNR 84.64。步长减半，核方向导数变化 2.93×10⁻⁶。此例同时出现高局部单模 SNR 与上述有限幅最坏读数歧义，两者的尺度、噪声量词和参数空间分别见表。复验包含整个核和整个壳两种均匀扰动，其他像素级干扰仍由主实验检查。</p>
+<h3 id="_4">空气斜率和路径极小</h3>
+<p>无噪连续壳、601 个 α 采样点，每点间隔 0.0025，逐个极小以局部有界搜索精化，变号点用带包区间求根。错位角与离散网格均未进入这个独立解析诊断。以 f=‖F(α)−F(1)‖²/(2‖F(1)‖²) 比较 α 截面。</p>
+<ul>
+<li>1λ 时全圆仅出现真极小，窄孔径又出现 α≈0.281405 的假极小。4λ、90° 的三个假极小在 0.148232、0.385393、0.593650 附近。</li>
+<li>2.5λ 全圆空气斜率为 +1.30243，有限差分为 +1.30247；同尺窄孔径为 −1.50009。全圆 α 从 0 到 1 的方向初始上坡，给受限在该射线且 α≥0 的空气点一个单侧局部极小；这不判断其他真实像素方向。</li>
+<li>改变生成观测的 β，4λ 全圆的空气斜率分别在 β≈0.318059、0.874315、1.248054、1.339332 变号，6λ 全圆有六次。4λ 和 6λ 的 90° 视角在本扫描范围内均未检出变号。大小和孔径不能被合并成普适的单一阈值。</li>
+</ul>
+<h3 id="_5">正演误差随尺寸和网格变化</h3>
+<p>使用原方形测试/源脉冲（square）时，一个 φ=0 的发射和十六个等角位置的接收，72² 代码对独立连续解的实测端口相对误差在 1、2.5、4、6λ 分别为 0.45%、4.92%、18.33%、30.31%。48² 相应为 1.04%、10.69%、37.69%、50.38%，28² 为 3.11%、28.74%、89.25%、78.76%。三组网格均重新对真值边界做每边 12 个子格的占比分摊，离散方程内残差均小于 2.5×10⁻¹⁵。在高频，数值上精确满足离散方程与吻合连续材料给出的端口响应相距显著。连续圆柱替代的是此件圆对称物体；其它三件不具有同一解析参考资格。</p>
+<p>在本目录用项目 Python 环境依次运行 <code>astra_modal_check.py</code>、<code>astra_sphere_witness.py</code>、<code>astra_core_tangent.py</code>、<code>astra_shell_slice.py</code>。原场存于 <code>astra_modal_fields.npz</code>、共同读数存于 <code>astra_sphere_readings.npz</code>，完整路径存于 <code>astra_shell_slice.npz</code>，同名 CSV 及 <code>astra_modal_grid.csv</code> 等记录细项。主要数值复验固定数值库单线程。</p>
+<h3 id="_6">噪声半径携带的额外观测及修正见证</h3>
+<p>在线文件给出噪声比例 ρ、绝对半径 r 和标准差。因本轮设 r=ρ‖F‖，已知 ρ、r 的估计器同时获知无噪复场范数。上文固定壳的五个公共读数通常给两种材料不同的 r，只证端口读数和各自相对噪声球可相容。为核查包括元数据的在线输入，另作有限幅计算。仍将整个核从 0 改至 0.5，同时允许壳层均匀变化。求壳参数，使两套连续全波端口范数相等；对各自响应的等绝对半径球面显式求共同读数。对 m_壳 在 [0,3] 以 0.01 扫描，逐个在严格符号翻转区间求根，保留找到的最小两场间距。搜索不排除没有检出的偶重根。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">D/λ</th>
+<th style="text-align: right;">孔径</th>
+<th style="text-align: right;">替代壳 m</th>
+<th style="text-align: right;">两套相同能量的最小共同相对半径</th>
+<th style="text-align: right;">实证共同读数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">180°</td>
+<td style="text-align: right;">1.9525906030</td>
+<td style="text-align: right;">22.9793%</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">360°</td>
+<td style="text-align: right;">2.1310967139</td>
+<td style="text-align: right;">20.7932%</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">90°</td>
+<td style="text-align: right;">2.0790608058</td>
+<td style="text-align: right;">21.6973%</td>
+<td style="text-align: right;">25%</td>
+</tr>
+</tbody>
+</table></div>
+<p>三对的两份真实无噪场范数相对差 ≤1.6×10⁻¹⁵；共同读数的两份残差与同一已知半径之比均为 1，舍入误差 ≤7×10⁻¹⁶。共享 ρ、r、σ 及全部复数端口成立，有效反例限于这组数据、每个孔径独立采集和既定材料盒。在 6λ/90°、空核和 m_壳=2 的真值处，局部单模核方向 +0.10 若允许壳幅任意一阶补偿，剩余 SNR 73.99；若额外要求精确清洁场范数在一阶保持不变，壳扰动 +0.09211，对应同一核方向的 SNR 120.65。与此同时，一份相同在线观测容许核相差 0.5。这给出了局部可见与有限幅最坏情形歧义并存的数值例。共同读数按最坏方向构造，其随机发生率未估计。</p>
+<p>复现使用 <code>astra_equal_norm.py</code>，<code>astra_equal_norm.csv</code> 列出符号括号、根和实测范数；<code>astra_equal_norm.npz</code> 保存三案双方全波响应及共用读数。增加噪声独立重复或实际多频读数会改变该证据所针对的单频数据合同。</p>
+<h3 id="_7">正式离散、连续解和采样</h3>
+<p>正式观测使用 144² 的四阶近似去除测试/源盒滤波（deconvolved）。另用 <code>astra_improved_grid.py</code> 比较同一闭壳和一个独立的实心圆盘控制（半径 0.35D，m=1.5）。在 6λ 下，144² 对闭壳及实心盘的一发十六收误差分别为 0.6005%、0.5877%；改用 48² 反演网格，则分别为 7.3911%、7.1146%。这两组数值有各自采样与解析参考，区别于原算子 square 的上述高误差。主队列生成器以 9×9 子格，解析控制以 12×12 子格创建独立面积分摊。正式观测的完整 80×80 端口 Mie 比较及错位网格傅立叶插值误差在 <code>astra_saved_ports.csv</code> 中按观测明细列出。加入更多几何时，重跑 <code>astra_port_audit.py</code> 可核查生成存档与噪声半径。</p>
+<p>各档噪声按同一方向缩放。逐档求逆只拿单独一份观测；若把同次实验的多个噪声档一并作为在线传感输入，则能用线性外推重建无噪端口。关于随机噪声或最坏噪声的裁决均以单档为前提。模型知道固定损耗及采集装置，实际样本 ID 在队列中只用作文件索引。</p>
+<h3 id="_8">与归档读数逐项交叉复算</h3>
+<p>正式 144² 的完整 80×80 端口相对连续圆壳的差，按电尺寸升序为 0.04187%、0.18920%、0.39239%、0.72618%。6λ/90° 同一模拟在所用子矩阵内的偏差达到 <strong>2.3399%</strong>，与 1% 噪声档比较要保留该项。把三套构造的等场范数替代材料逐一代入<strong>真实归档噪声读数</strong>，其原端口残差为 2.0963、1.9424、2.0985 倍正式绝对半径。三案例的不可一致恢复证据只在构造读数上成立。原始材料和替代材料、共同输入与归档输入的逐项比较由 <code>astra_shared_vs_archived.py</code> 与同名 CSV 给出。</p>
+<p>在 tm01、2.5λ、360°、10% 正式读数上，32² 真材料射线在空气处的归一化斜率为 +1.29754。在 1024 个实材料像素中仍存在 4 个非负可行的下降方向，均位于强壳区以外。将空气点的负梯度作盒投影，再以线性化精确步长试探并重解原频，SSE 下降 0.72475%。这直接否定了此例“空气是真材料方向的一侧极小，所以空气也是全维盒内极小”的推断。同对象、同噪声档、90° 视角下，真材料射线斜率为 −1.44438，48.14% 像素允许空气处下降，一步使原频 SSE 下降 66.07%。六个端口与射线实验保存在 <code>astra_air_kkt.csv</code>，从 <code>astra_air_kkt.py</code> 可重放。</p>
+<p>对 tm02、1λ、90°、25%，逐个打开六法归档的候选，在可付 CPU 前缀按原频残差选出的材料均与归档选根一致。各自求解原全波后复场逐元素相符；DBIM 训练残差只有 0.96295 个噪声半径，而材料相对误差 0.98090、弱体 RMS 0.66565、背景 RMS 0.43627。重新求解其可行投影梯度一步能将 SSE 再降低 8.78×10⁻⁶（相对量），但材料误差略增。此结果进一步区分了端口合格、结构正确与数值驻点。冻结前缀和物理审计复算见 <code>astra_endpoints.py</code> 和 <code>astra_endpoint_replay.csv</code>。</p>
+<h3 id="1442">正式 144² 实际噪声记录的有限幅双材料</h3>
+<p><code>tm04__d1p0__a90__n25</code> 为不规则复合体、1λ、20 发×20 收、同侧 90°、25% 归档读数。在原几何将弱区材料提高 0.60，允许强材料占据的既有像素按 19 个分块作独立有限幅调节。对两个标量条件作带回溯的牛顿更新，使替代材料的无噪场范数等于真实无噪场范数，并使其至原带噪复场的距离等于原半径。两种材料使用同一 144² 正式传播和相同损耗；补偿参数限于强材料，背景未添加新散射体。</p>
+<p>在归档的面积分数评分下，弱区 RMS 间隔为 0.578381，均值间隔为 0.570833；强区 RMS 变化为 0.063703。真实分布与替代分布整体相对 L2 仅差 0.08522；替代实部范围 [0,2.03009]。精确能量计算中两无噪场范数比为 1.000000000000001，真实材料与替代材料至同一存档读数的残差分别为 1.0000000000000002、1.000000000000032 倍已知半径。相同实部估计至少对一种解释产生 ≥0.28919 的弱区 RMS 误差，超过弱区 0.20 的门槛。此例在<strong>同一实际单频数字记录</strong>上给出根据二维离散物理判弱区最坏误差的数值证据；它独立于六种反演法的耗时或成功率。不同频率、不同角度、连续几何极限与真实仪器需要各自新的证据。支撑和真值在此用于离线寻找反例。</p>
+<p><code>astra_archived_pair.py</code> 使用 FFT-GMRES 和精确离散互易导数，归档材料、两个无噪复场、原始噪声读数、区域权重与分块系数位于 <code>astra_stored_pair.npz</code>。7 个牛顿状态和 14 次有/无接收侧的正演见 <code>astra_stored_pair.json</code>；主求证 CPU 19.39 秒。数值一致性以双精度衡量，未作区间算术证明。</p>
+<h3 id="6">从同一批单频盲材料跨到 6λ</h3>
+<p>独立打开 tm01、360°、1% 的四份低频盲解和四份两级直跳结果。各低频均从空气启动，至 6λ 时继承的材料与相应初级被选材料逐元素相等。对每个 6λ 终点用 48² 全波重算 80 个训练角和 16 个错位留出角。强区门为 0.40，合成拟合门另外计入同网格真值的端口偏差。该格此偏差为 7.226 倍纯噪声半径。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>起点至 6λ</th>
+<th style="text-align: right;">倍频比</th>
+<th style="text-align: right;">全图相对 L2</th>
+<th style="text-align: right;">强区 RMS</th>
+<th style="text-align: right;">腔 RMS</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">训练残差／纯噪半径</th>
+<th>未见源／接收／双端相对误差</th>
+<th>联合门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5λ 盲解</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.18172</td>
+<td style="text-align: right;">0.34722</td>
+<td style="text-align: right;">0.01236</td>
+<td style="text-align: right;">0.05193</td>
+<td style="text-align: right;">1.712</td>
+<td>0.01495 / 0.01373 / 0.01409</td>
+<td>过</td>
+</tr>
+<tr>
+<td>1λ 盲解</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.23699</td>
+<td style="text-align: right;">0.45819</td>
+<td style="text-align: right;">0.00923</td>
+<td style="text-align: right;">0.04307</td>
+<td style="text-align: right;">1.738</td>
+<td>0.01537 / 0.01438 / 0.01483</td>
+<td>未过强区</td>
+</tr>
+<tr>
+<td>1.75λ 盲解</td>
+<td style="text-align: right;">3.429</td>
+<td style="text-align: right;">1.05301</td>
+<td style="text-align: right;">1.76400</td>
+<td style="text-align: right;">1.09007</td>
+<td style="text-align: right;">0.41599</td>
+<td style="text-align: right;">31.008</td>
+<td>0.31400 / 0.31070 / 0.30031</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>2.5λ 盲解</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">0.94856</td>
+<td style="text-align: right;">1.79210</td>
+<td style="text-align: right;">0.36426</td>
+<td style="text-align: right;">0.25728</td>
+<td style="text-align: right;">45.079</td>
+<td>0.45114 / 0.45123 / 0.41364</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>6λ 同频空气扩算</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.97343</td>
+<td style="text-align: right;">1.81963</td>
+<td style="text-align: right;">0.32246</td>
+<td style="text-align: right;">0.35260</td>
+<td style="text-align: right;">26.389</td>
+<td>0.26089 / 0.26625 / 0.28458</td>
+<td>未过</td>
+</tr>
+</tbody>
+</table></div>
+<p>加长同频 DBIM 的 CPU 帽为 55 秒、更新帽为 180，实际花费 22.92 CPU 秒并走到第 180 步。跨频起点额外使用相应较低频测量。由低到高连续爬梯的 0.50、0.75、1、1.25、1.5、1.75、2、2.5、3、3.5、4λ 十次状态继承也已逐数组核验。4λ 的连续接力结果为全图 0.06275、原频端点重放误差为 0，原始训练残差为 0.99490 倍噪声半径。不同低频所得初图已经不同，表中的反序给出仅靠跳频比无法预测该批成败的具体反例。原始对照和重算入口为 <code>astra_direct_jumps.py</code>、<code>astra_direct_jumps.csv</code>、<code>astra_air_extended_d6.npz</code>，逐级状态继承见 <code>astra_relay_check.py</code> 与 <code>astra_relay_audit.csv</code>。</p>
+<h3 id="_9">区域秩复核</h3>
+<p>取全部 16 个材料与电尺寸组合的 90°、25% 格，逐个从正式 144² 发送和接收总场重组 12×12 分区的区域列，在实虚堆叠矩阵上用直接 SVD 求外区可见子空间及投影后的谱。112 条固定／条件谱与归档的 Gram-Schur 计算在 SNR&gt;1 阈值处逐项同秩，各条最大奇异值绝对误差除以该谱峰值的最大值为 1.17×10⁻⁸。tm02 的 1λ 格强区由固定外区的 9 维降至 0、弱区由 5 维降至 0。本项仅有有限区块模型、局部 0.10 RMS 归一及含噪端口语义，仍允许动用超过实际像素盒的线性抵消量。复算入口和全谱偏差见 <code>astra_svd_check.py</code>、<code>astra_svd_direct.csv</code>。</p>
+<p>将这对实际读数见证交给逐活动像素的密集 LU 再求解，替代物的方程残差 4.29×10⁻¹⁵，端口与 FFT-GMRES 差 4.81×10⁻¹²。LU 中替代场与真实场范数比 1.0000000000000475，同一归档数据的误差为 0.9999999999995257 倍噪声半径。把 19 个强区分块再移动至多 8.31×10⁻⁶ 得到闭噪声球内点，残差为 0.99999900008 倍半径，清洁场范数比为 1.00000000000123。两个标量约束对这些分块的 Jacobian 奇异值为 0.5234 和 0.1300，精确能量解和内点的弱区 RMS 间隔均为 0.578381。独立求解器复核文件为 <code>astra_stored_lu.py</code>、<code>astra_stored_lu.npz</code>、<code>astra_stored_lu.json</code>。</p>
+<p>对同一记录，实虚 SVD 得到弱区固定外区 2 维（峰值 SNR 1.41654），消除可见外区方向后 0 维（峰值 0.03903），强区 14→1、腔区 0→0。局部谱数值先给出弱区可由其他区域的材料自由度干扰的诊断，随后用具体有限幅材料及实际原始复场确立该例的结论。</p>
+<h3 id="_10">一个得到区间证书的错误局部极小</h3>
+<p>tm01、2.5λ、360°、10% 的粗网格真材误差为噪声半径 0.329 倍。32² 原始空气 DBIM 经过四次更新终止；实际选材把中央真空腔的 2×2 像素设为材料上限 3，其余 1020 个像素为 0。端口残差 9.51756 倍噪声半径，材料相对 L2 为 1.01601。相同带噪场和 DBIM 从宽幅 oracle 起点出发，材料相对 L2 从 0.26742 降至 0.07639，端口残差为 0.99257 倍噪声半径。空气点恰有这四个中心像素允许非负下降，并非先前已知强壳内的下降。</p>
+<p>以原盲端点重启，给每臂 64 次更新、30 CPU 秒，原点无一步可下降。将两种不同尺度、预裁剪 RMS 0.08 的无真值平滑扰动加到这个端点后，经 3 次、5 次更新分别逐元素回到同一点，且都以线性子问题无下降停止。原始轨迹、封存材料、独立重放及各区误差见 <code>astra_restarts/tm01__d2p5__a360__n10/</code>，复现调用为 <code>astra_restarts.py --case tm01__d2p5__a360__n10</code>。</p>
+<p>对这一具体端点进一步使用 <strong>128 位 Arb 复球区间算术</strong>。认证对象是冻结二进制 Green 矩阵、平面波、接收算子和原始观测定义的有限模型。对 4 个活动像素的场方程做区间求逆，对全部 1024 个像素计算隐式导数。取 f(m)=‖F(m)−Y‖²/(2‖Y‖²)，在零像素计算 +∂ⱼf，在上界像素计算 −∂ⱼf。这些向内导数全体严格落在有理数 0.0012 与 0.0032 之间。由此任意非零盒内方向的方向导数至少是 0.0012‖δm‖₁。场方程在活动状态可逆，f 连续可微，遂存在一个邻域使每个不同的盒内点都具有更高 f 值。同一证书还对另一份取值在 [0,3] 的材料以 384 个活动像素直接区间求场，得到竞争材料 f&lt;0.01，而顶点 f&gt;0.4（中值分别为 0.00548864 和 0.44952323）。<strong>该有限离散全盒的目标具有严格非全局局部极小。</strong> 其邻域半径未测定；不同网格和连续 Maxwell 的目标需要新的证书。</p>
+<p>恢复冻结矩阵 <code>astra_vertex_inputs.npz</code>，在可用 NumPy/SciPy 的环境安装 python-flint 0.9.0，执行 <code>python astra_vertex_certificate.py</code>。区间输出在 <code>astra_vertex_certificate.json</code>，证书计算 4.30 CPU 秒。脚本缺省读取冻结输入；附 <code>--capture</code> 可从原观测、已封存盲候选及正式算子重建输入矩阵。</p>
+<h3 id="4-6">4λ 与 6λ 的局部控制为何不足以直接指认算法盆</h3>
+<p>独立打开 72 个高尺寸观测的两档 oracle 封存材料，共 144 条实际轨迹。对每条以原 48² 粗网、144² 清洁端口及当次噪声重新计算材料门、数据门、初始到终点的相对误差收缩程度。宽幅近真值扰动 0/72 达到联合门；较小扰动 66/72 达到联合门，但只有 6/72 比起点减少至少 20% 的材料误差。这六条全部处于 4λ、1% 噪声档。相应的粗网真材料失配依次为 5.775、1.986、4.450、5.220、3.402、5.552 倍噪声，范围超过一次原噪声半径。完整结果中，<strong>4λ 和 6λ 没有一条同时实现联合通过、误差收缩 ≥20%、真材料模型误差 ≤原噪声半径</strong>。因此高尺寸不能从本轮固定两种扰动认证“排除离散误差的初始化差”；前述 2.5λ 严格局部极小例是独立的、满足模型误差条件的观测。高频多频接力的实际优劣仍可在同一终点按自己的观测和增加的信息报告。144 条独立复算在 <code>astra_high_oracles.csv</code>，复现入口 <code>astra_high_oracles.py</code>。</p></main>
+<footer><div><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tm_information_boundary_20261202/ASTRA_REVIEW_ZH.md">本页源码</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-information-boundary-20261202">下载实验发布包</a>
+<a href="../experiment_handbook/">实验手册</a></div></footer>
+</body></html>

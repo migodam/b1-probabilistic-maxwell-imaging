@@ -262,3 +262,9 @@ P0-Q通过，限定为QUALIFIED_DISCRETE_FULLWAVE；原两墙体8项完整观测
 <!-- TM_SCATTERING_PATHOLOGY_20261202 -->
 
 - [六件二维 TM 逆散射病理标本](tm_scattering_pathology_20261202/REPORT_ZH.md) · [复现](tm_scattering_pathology_20261202/REPRODUCE.md) · [交接](tm_scattering_pathology_20261202/CHAT_HANDOFF.md)
+
+<!-- TM_INFORMATION_BOUNDARY_20261202 -->
+
+## 二维 TM 的信息和收敛边界
+
+1λ 至 6λ 实际全波相图，含主物理信息、初值空窗及频率跳跃。[研究网页](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/handoff.html)

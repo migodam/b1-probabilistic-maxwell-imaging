@@ -250,3 +250,9 @@ Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度
 ## 欠采样时显式逆基线的可比形式
 
 完整 T 矩阵的线性补全定理以外部耦合满列秩为前提。r 为 16 或 24、n 为 1024 的比较保留原 K 显式求逆和去对角数据，随后用与约化基线共享的局域材料全波后端。归档点偶极试验的固定相对 K 噪声与本轮的单位发射功率波接收噪声应分别报告。 [本轮对照](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/)
+
+<!-- TM_INFORMATION_BOUNDARY_20261202 -->
+
+## 单侧来向符号与粗网色散的量级
+
+本轮同侧来向定义采用负指数。历史 SRAP 部分数据按正指数记传播方向。两种输入不能用同一个“半环”标签混比分辨率。连续闭壳的 6λ 核查中，普通方脉冲 72² 的特定端口差为约 30%，校正离散 144² 的全环复场差为 0.73%，窄扇区约 2.34%。处理 1% 观测时需单查模型差。 [核查实证](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/physics.html)

@@ -84,3 +84,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 二维形状与极化配对
 
 `bp2_independent_fvm` 用标量 Ez／守恒 Hz 取得参考复场。 `bp2_independent_tangent` 在同物理材料上给出独立细网谱。 `bp2_coarse_em` 执行方格胞心 VIE 或共享法向 D 的 RT0。 `bp2_classics` 以同一观测运行机制基线。[算子与对照](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/)
+
+<!-- TM_INFORMATION_BOUNDARY_20261202 -->
+
+## 电尺寸相界的校正方脉冲正演
+
+`tm_boundary_deconvolved_20261202` 提供既有方脉冲经对称低频反卷积后的标量 TM 核。`tm_boundary_regional_jac_20261202` 以细网实际总场计算真值处区域奇异谱。`tm_boundary_relay_dbim_20261202` 使用同频原场控制迭代、继承和终选。[代码和复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html)
