@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="电通量收缩积分方程与二维 TE 强散射盲成像的配对实验">
+<title>完整复现 · D-CIE</title>
+<style>
+:root{color-scheme:light;--ink:#172a36;--muted:#4b6371;--line:#d7e1e5;--paper:#f4f7f8;
+--link:#075a76}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--ink);
+font:16px/1.72 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.shell{max-width:1120px;margin:0 auto;padding:0 28px}
+header{border-top:5px solid #0a647b;border-bottom:1px solid var(--line);background:#fff}
+header .shell{display:flex;justify-content:space-between;align-items:center;gap:.5rem 2rem;flex-wrap:wrap;padding-block:14px}
+header strong{letter-spacing:.03em}
+nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.94rem}
+a{color:var(--link);text-underline-offset:.18em}
+nav a[aria-current=page]{font-weight:700;text-decoration-thickness:2px}
+main{padding:3.2rem 56px;background:#fff;border:1px solid var(--line);border-top:0;min-height:60vh}
+article{min-width:0}
+h1{font-size:clamp(1.85rem,4vw,3.25rem);line-height:1.18;letter-spacing:-.02em;max-width:900px;margin:.15em 0 .6em}
+h2{font-size:1.5rem;margin:2.1rem 0 .55rem;border-top:1px solid var(--line);padding-top:1rem}
+h3{margin:1.55rem 0 .4rem;font-size:1.14rem}
+p{margin:.65rem 0 1rem}
+img{display:block;max-width:100%;height:auto;margin:.75rem auto;border:1px solid var(--line)}
+pre,.table,.math.block{overflow-x:auto}
+pre{padding:1rem;background:#eaf1f3}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;color:#143b4a}
+p code,li code,td code{background:#edf3f5;padding:0 .15rem}
+.table{margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:.52rem .62rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{text-align:left;background:#edf3f5;white-space:nowrap}
+tr:nth-child(even){background:#f7fafb}
+li{margin:.2rem 0}
+blockquote{margin:1rem 0;padding:.2rem .9rem;border-left:3px solid #6b9daf;color:var(--muted)}
+footer{padding:1rem 0 1.8rem;font-size:.85rem;color:var(--muted)}
+@media(max-width:640px){.shell{padding-inline:12px}main{padding:1.5rem 16px}
+header .shell{padding-inline:15px}h2{font-size:1.24rem}th,td{padding:.37rem .48rem}}
+@media print{main{padding:0;border:0}header,footer{display:none}body{background:#fff}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header><div class="shell"><strong>Maxwell 逆散射 · 电通量</strong><nav aria-label="研究文档"><a href="index.html">研究报告</a> <a href="theory.html">理论推导</a> <a href="reproduce.html" aria-current=page>完整复现</a> <a href="handoff.html">研究交接</a></nav></div></header>
+<div class="shell"><main><article>
+<h1>完整复现</h1>
+<p><a href="index.html">报告</a> · <a href="theory.html">理论推导</a> · <a href="handoff.html">研究交接</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/d-cie-flux-inversion-20261201">冻结数组和线上轨迹下载</a></p>
+<h2>从已保存端点复算</h2>
+<p>下载 Release 的实验包，解压到一个独立目录。里面的 <code>data/train</code> 是盲输入。材料参考和未见源复场在 <code>data/offline</code>。预测、原频审计和付费轨迹在 <code>results/online</code> 与 <code>results/grid36</code>。评分程序用独立的空间核矩阵组装重解原频 Maxwell，再计算留出场和材料误差。机器产生的原始墙钟保存于回执，离线复算不改在线候选。</p>
+<pre><code class="language-bash">python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+D_CIE_PYTHON=&quot;$PWD/.venv/bin/python&quot; bash run_reproduction.sh verify-saved
+</code></pre>
+<ul>
+<li><a href="DESIGN_FORWARD_ZH.md">采集、已知解析解及守恒检查</a></li>
+<li><a href="METHODS_ZH.md">在线算法、原频选点与方法适配</a></li>
+<li><a href="DESIGN_ZH.md">实验参数和评判规则</a></li>
+<li><a href="registry/OBSERVATIONS.csv">96 个观测 ID、合法字段和复现登记</a></li>
+</ul>
+<h2>从源码生成</h2>
+<p>在没有 <code>data</code> 和 <code>results/online</code> 的新目录中使用下列入口。在多核机器上可用 <code>D_CIE_JOBS</code> 调整并发。各数值进程把 BLAS 线程固定为 1。18 s 与 75 s 是实际端到端墙钟门槛，另一主机或不同负载可能改变完成的审计前缀。冻结端点的指标复算用上一个入口。</p>
+<pre><code class="language-bash">D_CIE_PYTHON=&quot;$PWD/.venv/bin/python&quot; D_CIE_JOBS=4 bash run_reproduction.sh regenerate
+</code></pre>
+<p>完整队列从解析圆柱检查、113/89 点每波长守恒正演与 96 个带噪视图生成开始。在线反演读取 <code>data/train</code>。随后执行盲端点复算、同色标图、二维和三维制造面通量算例、已知壁填腔响应和 36² 网格灵敏度。所有仿真用无损相对介电常数与真空波长单位，介电盒为 [1,8]。三维制造测试只检查开放域离散算子。</p>
+<p>独立复核的入口及其参数见<a href="REVIEW_INDEPENDENT_ZH.md">评分审查</a>和<a href="REVIEW_FORWARD_ZH.md">两种传播器的留出复算</a>。</p>
+<h2>公共输入和主要输出</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>文件或目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/train/&lt;ID&gt;.npz</code></td>
+<td>带噪拟合复场、源角度、接收极化、位置、材料盒、原频和网格</td>
+</tr>
+<tr>
+<td><code>data/offline/&lt;物体 ID&gt;.npz</code></td>
+<td>独立清洁复场、实际噪声抽样、粗网参考材料和空腔掩码</td>
+</tr>
+<tr>
+<td><code>data/field_reference/</code></td>
+<td>两个交错电场分量，可通过生产采集脚本重建</td>
+</tr>
+<tr>
+<td><code>results/online/&lt;ID&gt;/&lt;方法&gt;/&lt;初值&gt;/</code></td>
+<td>逐次迭代费用、原频审计结束时间、候选材料与训练复场</td>
+</tr>
+<tr>
+<td><code>results/evaluation/metrics.csv</code></td>
+<td>逐视图、逐方法、逐预算材料和物理复场指标</td>
+</tr>
+<tr>
+<td><code>results/evaluation/object_pairs.csv</code></td>
+<td>每个物体先跨配对条件平均的效果量</td>
+</tr>
+<tr>
+<td><code>results/evaluation/paired_summary.json</code></td>
+<td>物体重抽样、两孔径和逐噪声区间</td>
+</tr>
+<tr>
+<td><code>results/grid36_evaluation/</code></td>
+<td>相同读数的 36² 复算</td>
+</tr>
+<tr>
+<td><code>figures/maps/</code></td>
+<td>16 件材料的六条件同色标图</td>
+</tr>
+</tbody>
+</table></div>
+
+</article></main><footer>Inv_SLAM · D-CIE · 2026-12-01</footer></div>
+</body></html>
