@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>独立复算 · 材料选择性虚拟损耗</title>
+<link rel="stylesheet" href="site.css"></head>
+<body><header><div class="shell top"><a class="brand" href="../experiment_handbook/">Maxwell 逆散射研究</a>
+<nav aria-label="研究章节"><a href="index.html">研究报告</a><a href="theory.html">理论与先例</a><a href="design.html">冻结判据</a><a href="engine.html">方法合同</a><a href="audit.html" aria-current="page">独立复算</a><a href="reproduce.html">数据与复现</a><a href="handoff.html">交接</a></nav></div></header>
+<main class="shell"><article><h1 id="_1">材料选择性虚拟损耗独立核验</h1>
+<p>核验身份为与求解器实现分开的 Sol。前向复算直接由收发坐标构造 Hankel 积分矩阵，并以电流方程 <code>(I − diag(q)G)J = diag(q)B</code> 的稠密复解作为见证。它不导入在线优化器、评分器或父研究的物理算子。程序中可选的算子比较模块仅把被测实现当作对照输入。共同边界见 <a href="../experiment_handbook/README.md">实验手册</a> 和本轮冻结合同。</p>
+<h2 id="_2">两份父研究与闭壳真空</h2>
+<p>多频损耗研究第一节的 27.9%→74.3% 是已知强弱区域二维格点盆份额。79.0% 是固定噪声尺度并扣除强区实部与电导率 nuisance 后的弱核一阶条件响应保留率。各电导率都使用对应的匹配有损观测。第四节的开口腔 47% 是 0.60 S/m 匹配的复波数诊断中，弱区格点实部倍数 1.47 和真值倍数 1 的差。相同实验的直接原频同成本重启改变了结论，有的复波数续接胜出，有的落后。上述数字用于限定诊断任务，盲图像端点取本研究的原频复算。<a href="../multifrequency_loss_dispersion_20261202/REPORT_ZH.md">父研究 §§1、4</a></p>
+<p>病理研究第三节的闭壳满环真空证书可完全复算。直接对 <code>Φ=||Y(p)−Yobs||²/||Yobs||²</code> 的 Born 列进行复收缩，得到 1024/1024 个偏导严格大于零，最小 0.004403695384755929，最大 0.017466105194192706。真值射线初始斜率 +8.936390768793055，三个数与父表的最大绝对差为 1.78×10⁻¹⁵。真值材料以同一粗格直接重解得到 Φ=0.027695510627697，真空 Φ=1。有限维中，对每个非零非负方向，一阶项为正且有统一正下界，因此存在相对非负盒的严格局部极小邻域。它在原频存在目标值更小的可行材料。<a href="../tm_scattering_pathology_20261202/REPORT_ZH.md">父研究 §3</a></p>
+<p>选择性臂的真实在线坐标是实 <code>p</code>，复对比度为 <code>q=(1+iγ)p</code>，对同一个归档带噪无损复场。真空精确梯度为 <code>gγ=g0+γgI</code>。各分量的第二系数由未经改变的接收与入射 Born 列乘以 <code>i</code> 后同一复收缩得到。第一处分量过零剂量为 0.5848572990721164（零基像素 429）。已知真值射线的初始斜率在 γ=1.2341604258424619 时过零。严格正梯度给出真空仍为严格局部极小，出现负分量给出违反一阶 KKT 的可行下降方向。恰在过零处须看高阶项。此证书只覆盖完全波消元后的物理目标及其声明的空间。固定非物理辅助电流或先对 CIE 电流作极小化会改变梯度，有限步也可以跳过局部障碍。</p>
+<p>归档闭壳的独立诊断中，γ=0.03 将已知材料处的平均墙内场强平方由 1.13571 降至 0.46408，真空仍满足严格一阶门。把已知核方向减去 0.03 个 χ 单位，重解端口差范数保留 85.3%，γ=0.40 仅保留 19.6%。这些比率由本诊断的粗格、固定方向与原始入射标定产生，与父研究的条件灵敏度有各自的定义和网格。剂量过真空门之后也可能使弱方向难测，仍需查看原频材料和未见端口。</p>
+<h2 id="_3">切线、接收空间与可行域核验</h2>
+<p>设 <code>A(q)=I−diag(q)G</code>。变化 <code>δq</code> 的电流切线是 <code>A⁻¹ diag(δq)U</code>，接收切线是 <code>S A⁻¹ diag(U_s)δq</code>，其中 <code>U=B+GJ</code>。实坐标的雅可比逐列乘 <code>1+iγ</code> 后才进行实虚堆叠。自由复臂的两个实列块分别由原复雅可比的 <code>1</code> 和 <code>i</code> 两个方向给出。父闭壳一个确定随机方向在 γ=0.2 的独立中心差分相对误差为 1.13×10⁻⁹，省略相位链式因子的切线误差为 0.1961。</p>
+<p>本构的物理约定为 <code>exp(−iωt)</code>。选择性臂在合法盒 <code>p≥0</code>、γ≥0 上只有非负虚部，p=0 的空气格正好保持零对比度。FREE 的独立虚部使局部维数与选择性臂不同，约束允许实部为零且仍然耗散。FREE 的原频候选按去除虚部后的同一实盒材料重算。复波数控制的近场和端口同时换到 <code>k0+iα</code>，保留同一外加实频入射场。将其介电常数因子记在实 <code>k0²</code> 下，空气仍有 <code>2iα/k0−(α/k0)²</code>，整个候选的等效相对介电常数为 <code>(1+iα/k0)²(1+p)</code>。该臂采用父研究保留入射照明的受迫虚拟算子。</p>
+<p>CIE 的固定材料电流比较采用 <code>B_h=(I−Vd Vdᴴ)F</code> 及 <code>B_s=[B_h,Vd]</code>，从同一原频 <code>S0</code> 得可见子空间及偏置。独立重算用显式指数 IDFT 列及 SVD，并逐源做复最小二乘。检验 <code>B_h</code> 与可见子空间正交、Soft 的独立秩增加值等于 DPCS 秩，以及固定材料时 Soft 最优目标能否追平或压低 Hard。原频场和辅助场按各自算式独立比较。同一 <code>S0</code> 的坐标固定后，非零 α 时 <code>Sα B_h</code> 可以有可见分量，意味着 Hard 锁的是原频系数，仍可改变复波数端口。</p>
+<p>冻结高剂量 γ=0.60 有 4 个负偏导，最小 −4.10496718×10⁻⁴。沿相应格点右移 10⁻⁴、10⁻⁵、10⁻⁶、10⁻⁷，差商分别为 −4.10832157、−4.10530254、−4.10500078、−4.10498302（同乘 10⁻⁴）。γ=0.15 仍有全部正偏导，最小 +0.00352888585。重放实现的单步时，γ=0.60 接受四格非零材料，条件目标 Φ=0.9999725113，另外两个剂量从零停止。此处解释一阶和首步，最终门须用实际付费零启轨迹。</p>
+<p>独立矩阵和生产矩阵、状态及切线在归档闭壳的四种材料与波数配置中相对差均小于 8×10⁻¹⁵。γ=0.60 的全空间匹配给 α/k₀=0.24949484。与原频分别比较，域内 Green 与接收矩阵相对变化 0.76336 和 0.97323，入射矩阵完全相同。在同一固定实候选处，复波数散射预测和原频预测相对差 0.98366。选择性及自由复材料的 G、S、B 均与原频相同。γ=0 的物理端点退回原算子。</p>
+<p>归档闭壳满环的可见秩为 28，三档 Hard/Soft 电流复秩为 100/128、256/284、400/428。独立和在线的可见投影相对差 3.70×10⁻¹⁵。末档同一固定材料和首源上，Hard 的最小辅助目标为 0.00309751607，Soft 为 0.00308656654。CIE 复状态残差的材料切线中心差分相对误差 1.71×10⁻¹¹。针对闭壳的四种算子条件，实际一步原生 CIE 目标均下降，逐源同时检查了状态场与接收闭合。抽取像素的材料分块读出相对独立数值极小的最大目标差为 3.47×10⁻¹⁸，自由虚部也通过 0.15 档夹断和末档归零复核。</p>
+<h2 id="_4">归档复算及修正</h2>
+<ul>
+<li>父研究 3 GHz 归档面独立重走格点下降，闭壳近真份额分别为 27.86885% 和 74.29931%。由归档弱条件响应 31.67556 和 25.02357 的比得到 78.99963%。开口腔真实导电和全空间复波数面各有一个格点根，位置分别为 (1, 1.0666667) 和 (0.9333333, 1.4666667)。后者的格点弱系数偏离 46.66667%。另由归档几何在原父网格独立组装全域 FDFD，以稀疏 LU 直接解扰动电场及材料切线。四个洁净端口相对误差均低于 3.28×10⁻¹⁴，已标极小的原目标闭合，弱条件响应实际重算的比为 78.99963323115%。开口腔弱区实部删除的端口差为 2.013204 与 0.149042 个噪声单位。</li>
+<li>逐项检查本轮 16 份公开输入、私有区域及训练/留出索引。八个归档 TM 视图的公开 Y 和原档逐元素相同，3.5λ 多体的 3 GHz 洁净阵列逐元素复用 LD26。各孔径按自己洁净场功率应用名义 10% 复噪声，满半环成对保留相同归一化噪声方向。盲评分的只留源用该视图的拟合接收，且只留接收用该视图的拟合源。双留出另计。</li>
+<li>运行前发现公开输入元数据与在线字段白名单不一致，已统一。初版停机日志从阻尼值推测 KKT，已改为实际盒投影梯度状态。C 腔已知形状原打算以 (1,0) 标记缺口，发现与冻结判据中的统一 (1,1) 冲突；在出结果前固定为口沿壁与其余墙，另保留原缺口填充诊断。自由复右侧内层两次有界搜索用于说明可重放的局部剖面，不能拿其格点根数充当全局变量消元证书。</li>
+</ul>
+<p>选择性 γ 改变真空一阶残差的对齐。真空的实 Jacobian 整体乘以一个尺度 √(1+γ²) 和观测实虚平面上的正交旋转，因此条件数与相对奇异值门对应的秩不随 γ 改变。实原频真空 Jacobian 的尺寸是 1024×1024，自由复为 1024×2048。闭壳原频实 Jacobian 在 10⁻²、10⁻⁴、10⁻⁶、10⁻⁹、10⁻¹² 相对门的实数值秩为 214、302、384、515、665，γ=0.60 的谱与 √1.36 倍原谱相对差 9.51×10⁻¹⁶。四格首步放回原频得到 Φ₀=1.0010540145，高于真空的 1。固定材料的初始 CIE 电流步及逐源精确线长也直接重算，四种条件最大电流相对偏差 7.80×10⁻¹⁵。</p>
+<p>γ=0.60 的四个下降坐标全部位于真实空气腔，零基编号为 397、428、429、460，四格的空气腔面积分数均为 1。用离线真形矩阵分别投到整块壳壁和弱核增材方向，斜率仍为 +4.55469865 和 +0.03717227，两方向自己的过零剂量为 1.23563557 和 1.09375668。这解释了从真空接受的第一步为何增添腔内伪材料。固定空气核只保证留作零对比度的候选像素保持空气，其余像素仍由反演决定。</p>
+<p>闭壳的全空间复波数臂在 0.15 和 0.60 两档仍有全 1024 个原频观测实材料右偏导为正，最小值分别为 0.0015996265 和 0.0000574938。FREE 使用同一实坐标时仍有原始正实梯度，但只要虚部上界大于零，真空的 1024 个虚对比度右偏导都为负，范围 −0.02710855 至 −0.00378316。FREE 可由纯虚材料方向离开原点，随后应验收实投影材料的端口及空间结构。</p>
+<h2 id="_5">归档闭壳盲图像的实际零启路径</h2>
+<p>实际的闭壳满环 DBIM 从零起步，首次接受发生在 γ=0.60，只在上述四个真实空气格添材。五次原频审计均在 9.588 CPU 秒内完成，所选候选为末档 γ=0。训练复误差为 0.3228133，平方约 0.10421，达到冻结的训练门。但真支撑内相对 L₂ 为 1.0018445，相对真空退化 0.184%，冻结门要求至少改善 10%。壳壁分数加权的真值 χ 约 3.97273，选择性端点在壁上仅 5.36×10⁻⁶，空气腔评分掩码内预测均值为 1.54576。留出源 0.30851，留出收 0.31155，均值 0.31003。按已完成的训练审计，选择性端点找到了一个能预测部分端口、在离线真值上错误的腔内材料分支。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>满环 DBIM</th>
+<th style="text-align: right;">CPU 秒</th>
+<th style="text-align: right;">训练原频复误差</th>
+<th style="text-align: right;">真支撑内相对 L₂</th>
+<th style="text-align: right;">留出复误差均值</th>
+<th style="text-align: right;">腔内预测 χ 均值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原无损</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr>
+<td>全空间复波数</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr>
+<td>自由复材料</td>
+<td style="text-align: right;">4.846</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr>
+<td>选择性虚损</td>
+<td style="text-align: right;">9.588</td>
+<td style="text-align: right;">0.32281</td>
+<td style="text-align: right;">1.00184</td>
+<td style="text-align: right;">0.31003</td>
+<td style="text-align: right;">1.54576</td>
+</tr>
+<tr>
+<td>原频多起点</td>
+<td style="text-align: right;">7.141</td>
+<td style="text-align: right;">0.16536</td>
+<td style="text-align: right;">0.93289</td>
+<td style="text-align: right;">0.15773</td>
+<td style="text-align: right;">0.02382</td>
+</tr>
+</tbody>
+</table></div>
+<p>原频多起点的这个候选已在选择性实际 CPU 前缀内付清，内部恢复仍有限。冻结的实际逃离门对选择性臂判失败。一阶失稳、已用端口改善和物理材料恢复在这一件闭壳上分别有了实际见证。</p>
+<h2 id="_6">第一阶段完整核验与裁决</h2>
+<p>独立原频电流解重放了全部 240 条盲路径的 1,200 项付费审计，原频端口差的最大观测归一范数为 1.74×10⁻¹³。原生端口最大差为 8.39×10⁻¹⁴，原生内部场最大相对差为 8.48×10⁻¹⁵。所有路径都有可评分原频候选，且档案中的审计均在容量内完成。五臂最终选真空的次数按原无损、全空间、FREE、选择性、原频多起点顺序为 1、24、1、2、0。CIE 原生辅助态和同材料重解在核验中各有记录，端点只由已付的训练原频审计择优。</p>
+<p>主盲分析用 Hard 与 DBIM 的等权物件汇总。Austria 四个强度共用一个父物件权重。多起点主比较只查询选择性实际 CPU 结束时已经完成的原频审计，其他三个对照使用共同 10 秒容量。正值表示选择性降低误差。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对照</th>
+<th style="text-align: right;">五件中位内部改善</th>
+<th style="text-align: right;">五件中位留出改善</th>
+<th style="text-align: right;">两项同时改善的父物件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原无损</td>
+<td style="text-align: right;">+4.43%</td>
+<td style="text-align: right;">−0.47%</td>
+<td style="text-align: right;">2/5</td>
+</tr>
+<tr>
+<td>全空间复波数</td>
+<td style="text-align: right;">+1.80%</td>
+<td style="text-align: right;">+16.03%</td>
+<td style="text-align: right;">1/5</td>
+</tr>
+<tr>
+<td>自由复材料</td>
+<td style="text-align: right;">+6.29%</td>
+<td style="text-align: right;">+1.36%</td>
+<td style="text-align: right;">3/5</td>
+</tr>
+<tr>
+<td>严格付费原频多起点</td>
+<td style="text-align: right;">+3.32%</td>
+<td style="text-align: right;">−1.37%</td>
+<td style="text-align: right;">1/5</td>
+</tr>
+</tbody>
+</table></div>
+<p>四个对照均未达到冻结的内部、留出及配对数量联合门。严格前缀改变了 6 条原频多起点选择。如果连多起点也用共同 10 秒容量，留出中位改善为 −1.80%。把全部四个对照都限制到选择性实际 CPU 前缀，联合结论仍失败。</p>
+<p>二维已知形状诊断独立重走全部格点下降标签，按 16 个视图、每视图 25 个配对起点核对五臂真实原频择优。独立全波重解至少覆盖每条路径选中候选，阶段原生目标作样点复核，最大绝对差 7.35×10⁻¹⁴。固定无损 Y 的选择性命中率 69.6%，对原无损 51.8% 达到 +17.8 个百分点。全空间 89.4%、自由复 84.1%、按调用数配对的原频多起点 70.9%。调用数配对的 400 个序列合计留下 26 次未花完的预算。严格按实际 CPU 的原频多起点为 68.4%，独立验证全部 400 条路径都有付费候选，排除 385 次迟到调用，复算所选原频目标最大差 1.36×10⁻¹⁴。开口 C 腔对两种多起点比较的优势都是每 25 个等效种子的 +2.5，闭壳则退化。第一阶段二维晋级门在两种费用条件下都失败。</p>
+<p>闭壳满环给出一个具体反例。低剂量 γ=0.03 的匹配数据格点盆份额由 50.82% 增至 83.61%，弱核条件响应保持 79.5%，每通道约 1.36 个噪声单位。冻结首剂量 γ=0.60 的已知材料墙内强度从 1.136 降至 0.088，弱核条件响应仅 0.170 个噪声单位。用同一无损数据的动态 25 起点，选择性命中 0 个，原频同调用多起点命中 18 个。选择性所选端点的中位壁幅值接近真值，弱核倍数中位数为 1.3457，超出 ±0.25 门。</p>
+<p><strong>裁决为 NO-GO。</strong> 构造的阻尼、真空一阶失稳和少数局部盆优势真实存在。二维固定数据、盲材料及严格闭壳逃离均不满足原冻结晋级合同。结论的统计单位为五个父物件。不同孔径、强度、求解器、预算点与已知形状起点都按配对条件处理。<a href="design.html">冻结判据</a></p>
+<h2 id="_7">复现入口</h2>
+<p>在项目根使用具有 NumPy、SciPy 的 Python，沿用单线程 BLAS。第一条比较实现的复算使用在线源码作为被测对象，第二、三条纯粹离线。</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+OUT=.artifacts/selective_virtual_loss_20261202
+SRC=research/selective_virtual_loss_20261202
+PY=&quot;$OUT/.venv/bin/python&quot;
+&quot;$PY&quot; &quot;$SRC/independent_review.py&quot; --check-engine --output &quot;$OUT/review&quot;
+&quot;$PY&quot; &quot;$SRC/independent_historical_fdfd.py&quot; \
+  --parent-archive .artifacts/multifrequency_loss_dispersion_20261202 \
+  --output &quot;$OUT/review/historical_loss_fullwave_review.json&quot;
+&quot;$PY&quot; &quot;$SRC/independent_stage_audit.py&quot; &quot;$OUT/stage1&quot; &quot;$OUT/review&quot; \
+  --runs &quot;$OUT/stage1/runs&quot; --microscope &quot;$OUT/stage1/microscope&quot; \
+  --cpu-microscope &quot;$OUT/astra/microscope_paid_cpu.json&quot;
+</code></pre>
+<p>完整检查点复算读取在线全轨迹。紧凑发布包提供端点和评分数组，重新跑在线引擎可以生成全轨迹。主要数据包括 <code>parent_vacuum_derivatives.npz</code> 全维右偏导、<code>operator_review.json</code> 算子与更新核验、<code>endpoint_review.json</code> 付费检查点和原生终点、<code>matched_multistart_gate_review.json</code> 原频多起点实际 CPU 前缀及其余三臂统一容量的主比较、<code>realized_prefix_review.json</code> 四个对照都限定实际 CPU 前缀的检验、<code>blind_gate_review.json</code> 四个对照统一容量的检验，<code>basin_gate_review.json</code> 二维成功率和原频端点复算，以及 <code>cpu_microscope_review.json</code> 二维实付 CPU 对照。实付对照由首次冻结 JSON 记录摘要。八个满环报告随后追加 β=8 静态谱，去掉这一个追加字段即可逐字节重建原摘要。</p></article></main>
+<footer><div class="shell">Inv_SLAM · 材料选择性虚拟损耗 · 2026-12-02</div></footer></body></html>

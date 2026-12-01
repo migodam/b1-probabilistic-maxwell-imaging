@@ -79,3 +79,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 二维 TM 电尺寸与限孔径相图
 
 按完整观测 ID 查询四件母材料的 144 份主观测和 396 份附加频点观测。[研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/handoff.html)
+
+<!-- SELECTIVE_VIRTUAL_LOSS_20261202 -->
+
+## 材料选择性虚拟损耗
+
+查询 `python3 research/experiment_handbook/lookup.py svl26_stage1_tm --list-views`。五件父标本检验固定空气核的显微镜盆与盲解。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/handoff.html)

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>数据与复现 · 材料选择性虚拟损耗</title>
+<link rel="stylesheet" href="site.css"></head>
+<body><header><div class="shell top"><a class="brand" href="../experiment_handbook/">Maxwell 逆散射研究</a>
+<nav aria-label="研究章节"><a href="index.html">研究报告</a><a href="theory.html">理论与先例</a><a href="design.html">冻结判据</a><a href="engine.html">方法合同</a><a href="audit.html">独立复算</a><a href="reproduce.html" aria-current="page">数据与复现</a><a href="handoff.html">交接</a></nav></div></header>
+<main class="shell"><article><h1 id="_1">复现材料选择性虚损的第一阶段</h1>
+<p>证据包在解压后保留本项目相对路径。包内有 16 份盲拟合复场、8 份独立离线标签、16×25 个各五臂的已知形状起点、各档盆的格点原数组、240 条盲反演的原频候选和复数端口、逐例计时和独立复算。父研究的少量源码及输入子集随包提供，足够重建采集、历史复播和父结果核验。逐步像素、电流和场的盲轨迹由下面的程序生成，本轮执行的完整轨迹留存在项目外置盘。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/selective-virtual-loss-20261202">代码与冻结证据包</a></p>
+<h2 id="_2">重放摘要和图</h2>
+<pre><code class="language-sh">task=selective_virtual_loss_20261202
+src=research/$task
+art=.artifacts/$task
+stage=$art/stage1
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r &quot;$src/requirements.txt&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python &quot;$src/figures.py&quot; &quot;$stage&quot; &quot;$stage/score&quot; &quot;$art/review&quot; &quot;$src/figures&quot;
+</code></pre>
+<p>原频材料终点图使用 εᵣ=1–8 的统一色标。完整逐例 CSV 提供原频训练、源留出、收留出、双留出、全图和内部 L²、背景 RMS、弱区/空气缺口、IoU、停机、原频候选有效剂量和费用。 <code>Y_selected_original</code> 保存所有归档端口的干净复场预测，私有档案中的 <code>Y_clean</code> 用于离线评分。 <a href="results/stage1_scores.csv">逐例得分</a> · <a href="results/stage1_gates.json">晋级判据</a></p>
+<h2 id="_3">从冻结输入重算</h2>
+<p>包或工作区的 <code>stage1/public/</code> 提供反演可读字段。手册中的完整观测 ID 在数组文件名之前增加 <code>svl26_</code>，并保留每视图的父档案 ID。本轮固定使用 Apple M4 单线程 BLAS 计进程 CPU。在相同输入和同一更新点的原频重解应在数值容差内一致。按 CPU 截断，换机器、BLAS、装配耗时或同机竞争会改变截止时接纳的最后若干候选。用发行包中的既有端点和时间重放本报告的定量裁决。</p>
+<pre><code class="language-sh">left=&quot;$art/rebuilt&quot;
+python &quot;$src/check_stage1.py&quot;
+python &quot;$src/prepare_observations.py&quot; &quot;$left&quot;
+python &quot;$src/run_stage1.py&quot; --public &quot;$left/public&quot; --output &quot;$left/runs&quot; --workers 5 --resume
+python &quot;$src/microscope.py&quot; &quot;$left&quot; --workers 2
+python &quot;$src/replay_ld26.py&quot; .artifacts/multifrequency_loss_dispersion_20261202 &quot;$left/historical&quot;
+python &quot;$src/check_astra_theory.py&quot; &quot;$left&quot; &quot;$left/astra&quot;
+python &quot;$src/check_cie_spaces.py&quot; &quot;$left&quot; &quot;$left/astra/cie_space_spectra.csv&quot;
+python &quot;$src/cpu_restarts.py&quot; &quot;$left&quot; &quot;$left/astra/microscope_paid_cpu.json&quot;
+python &quot;$src/stage1_cost.py&quot; --public &quot;$left/public&quot; --runs &quot;$left/runs&quot; --output &quot;$left/cost&quot; --require-complete
+python &quot;$src/score_stage1.py&quot; &quot;$left&quot; &quot;$left/score&quot; --compact
+python &quot;$src/independent_stage_audit.py&quot; &quot;$left&quot; &quot;$left/review&quot; --runs &quot;$left/runs&quot; --microscope &quot;$left/microscope&quot;
+python &quot;$src/figures.py&quot; &quot;$left&quot; &quot;$left/score&quot; &quot;$art/review&quot; &quot;$left/figures&quot;
+</code></pre>
+<p>完整盲轨迹会占用数 GB。全轨迹独立审计读取上面重跑生成的 <code>runs/</code>，也可以在原工作区读取该轮实际保存的 <code>stage1/runs/</code>。发行件内的 <code>score/compact/</code> 保留原频端点及其候选和计费，可直接重放统计与制图。逐像素状态验证从训练端口、冻结掩码、原频介电常数和模型方程独立重算。父项目另可从各自发布页取回完整输入。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/multifrequency-loss-dispersion-20261202">多频 LD26</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-scattering-pathology-20261202">六件 TM 病理</a></p>
+<h2 id="_4">数组位置</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>要核的量</th>
+<th>路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拟合口与未见口、模型/真值来源及配对噪声</td>
+<td><code>stage1/manifest.json</code>、<code>stage1/public/</code>、<code>stage1/private/</code></td>
+</tr>
+<tr>
+<td>各剂量两种数据的成本面、真盆份额与自由复局部剖面</td>
+<td><code>stage1/microscope/*.npz</code>、<code>*.json</code></td>
+</tr>
+<tr>
+<td>历史 3 GHz 极小、条件灵敏度与同预算退火</td>
+<td><code>stage1/historical/ld26_*.npz</code>、<code>stage1/historical/ld26_replay.json</code></td>
+</tr>
+<tr>
+<td>真实 CPU 纳秒截止的已知形状对照</td>
+<td><code>astra/microscope_paid_cpu.json</code></td>
+</tr>
+<tr>
+<td>选出的原频候选、已付费检查点、原模型回代与 raw</td>
+<td><code>stage1/score/compact/*.npz</code> 和 <code>stage1/score/maps_stage1.npz</code></td>
+</tr>
+<tr>
+<td>CIE 电流空间与所有审计的截止时刻</td>
+<td><code>stage1/cost/stage1_cie_current_space.csv</code>、<code>stage1_realized_prefix.csv</code>、<code>stage1_terminal.json</code></td>
+</tr>
+<tr>
+<td>独立支撑求解、真空梯度、谱与审计读回</td>
+<td><code>review/</code> 和 <a href="audit.html">独立复算说明</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>正演是二维标量 TM。反演环的空气为无损，模拟的临时材料虚损为被动。几何在显微镜和离线评分中使用，线上三种求解器只读 public。第二阶段若未过预先冻结门槛，没有新标本、暗室和总体置信区间可以复放。 <a href="design.html">实验合同</a></p></article></main>
+<footer><div class="shell">Inv_SLAM · 材料选择性虚拟损耗 · 2026-12-02</div></footer></body></html>

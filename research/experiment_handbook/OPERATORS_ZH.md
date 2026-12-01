@@ -90,3 +90,9 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 电尺寸相界的校正方脉冲正演
 
 `tm_boundary_deconvolved_20261202` 提供既有方脉冲经对称低频反卷积后的标量 TM 核。`tm_boundary_regional_jac_20261202` 以细网实际总场计算真值处区域奇异谱。`tm_boundary_relay_dbim_20261202` 使用同频原场控制迭代、继承和终选。[代码和复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html)
+
+<!-- SELECTIVE_VIRTUAL_LOSS_20261202 -->
+
+## 材料选择性虚损的二维对照
+
+`svl26_stage1_integral` 支持固定空气核的正虚部及全空间复波数。`svl26_stage1_cie_dbim` 保存各档原频审计。 [方法合同](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/engine.html)

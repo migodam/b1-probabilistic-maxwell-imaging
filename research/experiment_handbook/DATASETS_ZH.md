@@ -90,3 +90,9 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## 电尺寸和同侧角度配对
 
 `tm_boundary_core4_20261202` 为 1、2.5、4、6λ 的完整噪声和孔径交叉。`tm_boundary_relay4_20261202` 为同四件材料和同装置的 11 个附加频点。每件材料只计一次。主生成 144²，附加频点 96² 或 120²，错位源与接收只供评分。 [完整 ID 和来源](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html)
+
+<!-- SELECTIVE_VIRTUAL_LOSS_20261202 -->
+
+## 材料选择性虚损的固定无损观测
+
+Austria 四档强度、全环与半环在父材料内配对。原频端口、噪声与阶段数据分开。 [数据与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/selective_virtual_loss_20261202/reproduce.html)
