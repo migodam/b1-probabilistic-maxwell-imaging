@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立复算 · 强体切空间剥离与弱体恢复</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">报告</a> <a href="protocol.html">合同</a> <a href="theory.html">理论</a> <a href="literature.html">文献</a> <a href="review.html" aria-current="page">独立复算</a> <a href="registry.html">观测</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>独立复算与反证审阅</h1>
+<h2>测量对照</h2>
+<p>检验从 32² 现态材料估计出的宿主切空间，能否剥离引起弱区反向更新的真实失配，同时保留弱区信息。先复核原 96² 全波端口差、离散误差和病理符号。本审阅使用公开历史数据中的两件独立合成材料。各件的满、半环是相同材料的配对视图。既有几何及结果在求解设计前已知，后续结论的适用范围限于这些标本和本轮冻结合同。</p>
+<p>用自写密集直接解重算 96² 方脉冲 Galerkin 离散。按解析几何重建宿主、弱区和删去弱体的材料，直接求解非零材料支撑上的总场方程 <code>(I-G diag(χ)) E = Einc</code>，再把散射积分到所有 48 收×24 源。方脉冲对格用位移三角密度求积，近邻 52 点、其他 9 点，自项 Duffy 积分 144 点、接收方格 12 点。封存原求解为 FFT / GMRES。视觉比对和拟合所用 32² 圆盘核另外独立重建。它们共享物理方程、阵列与材料记录。本次算子交叉验证覆盖实现和积分精度。</p>
+<p>六次细网求解均完整求解真值、仅宿主及仅弱体。细网和粗网标签逐格与封存值一致。分离弱柱删 χ=0.4 的 88 个细格，闭壳核删 χ=0.6 的 73 个细格。两次主对照的独立复端口差范数与已保存数组相对差分别低于 5.78×10⁻⁹、3.87×10⁻⁹。全方程最大相对平衡残差低于 2×10⁻¹⁵。闭壳满环的强壁响应改变量为弱核直接射场的 1.831 倍，实内积余弦 −0.84595。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>标本</th>
+<th style="text-align: right;">满环/半环 d</th>
+<th style="text-align: right;">半环共用满环绝对噪声 d</th>
+<th style="text-align: right;">粗细真值端口偏差满/半</th>
+<th style="text-align: right;">粗细误差沿真实弱签名投影满/半，实噪声标准差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分离弱柱</td>
+<td style="text-align: right;">37.8346 / 57.1742</td>
+<td style="text-align: right;">25.9011</td>
+<td style="text-align: right;">25.65% / 48.62%</td>
+<td style="text-align: right;">−19.63 / −27.76</td>
+</tr>
+<tr>
+<td>闭壳弱核</td>
+<td style="text-align: right;">62.2430 / 61.8139</td>
+<td style="text-align: right;">27.9808</td>
+<td style="text-align: right;">14.00% / 28.29%</td>
+<td style="text-align: right;">−14.87 / −9.30</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里 <code>d=√2‖Y_with−Y_host‖/σ</code>，σ 为每复端口的 RMS 噪声。d 属于固定材料和宿主的一对假设。粗细差在真实弱方向上的强负投影与 d 同阶，故原频重解、粗网导数通过数值校验仍可能离真实材料更远。签名采用含目标与仅宿主的有限改变量，包括反馈造成的宿主电流变化。</p>
+<p><a href="results/review_fine.json">全波复算清单</a> · <a href="review_fine.py">细网与粗网复算程序</a></p>
+<h2>原轨迹复核</h2>
+<p>独立读取 24 条已保存路径，对 4,028 份材料图重算面积加权弱突出度。重解 32² 原频材料并以双场乘积算精确弱增材导数。对公开的 220 个有符号诊断逐数核对，最大绝对差 2.39×10⁻¹⁵。原核出现／抹平复现为闭壳满环 Hard 6／9、Soft 10／15。将“第 s 步结束材料”与“第 s 步前状态”分行记录，原频欧氏梯度和辅助电流法实际材料读出可有不同符号。</p>
+<p>闭壳满环 Hard 第 6、9 步后的弱增材原频下降投影为 −0.01089、−0.04563。Soft 第 10、15 步后为 +0.01452、−0.02362。分离柱半环 DBIM 第 50 步净下降投影 −0.03105，弱区／空气自身 +0.11982，强区 −0.13150，背景 −0.02049。符号拆分来自真实无噪细网射场和每像素粗材料全波重解，与当前求解器的在线输入分离。</p>
+<p><a href="results/review_prior_events.csv">事件复算</a> · <a href="results/review_prior_trace.csv">逐步材料</a> · <a href="results/review_prior_signs.csv">导数与分项</a> · <a href="review_paths.py">独立复算程序</a></p>
+<h2>投影漏率与接受门</h2>
+<p>在同一粗材料 <code>χ</code> 重解源场和接收伴随场，复数 Jacobian 以相同 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mi>q</mi><mi>r</mi><mi>t</mi><mn>2</mn><mo>&#x0002F;</mo><mi>s</mi><mi>i</mi><mi>g</mi><mi>m</mi><mi>a</mi></mrow></math> 实化，再由独立 Gram 特征分解重建准入宿主方向，并与线上直接 SVD 比较所取谱。硬投影的泄漏 guard 检查左向量正交性、投影幂等和所选宿主图像的正交余量，并分别记录所有宿主列的尾部余量、真实弱模板保留率及训练白化残差变化。有限差分在已冻结投影和强体掩膜上对原频全波端口做中心扰动，检查弱增材方向下原端口切线、剥离后切线与剥离后标量目标斜率。扰动用于局部导数，实际增量和线搜索仍检查共同 χ 盒及全波下降；真值方向只在离线使用。</p>
+<p>定义白化实向量 <code>r</code>、材料切线 <code>J</code> 和评价模板 <code>w</code> 后，同一状态的剥离前后弱增材下降内积分别是 <code>−⟨r,Jw⟩</code> 与 <code>−⟨Pr,PJw⟩</code>。报告影像提议和实际接受增量在 <code>w</code> 上的投影，区别目标斜率改号、解被提出、材料真正发生变化。若有限强体错位由非线性或者被截断左向量产生，硬投影只消去所保留方向。若经过投影的弱模板很小，同时报告保留率以免把近零透过解释成机制成功。对闭壳的空气去材另走一条同构诊断。更新计时、噪声配对、连续误差、连通空气腔和阴性全背景扫描的脚本与原频审计独立运行。</p>
+<p><a href="protocol.html">本轮冻结判据</a> · <a href="review_stage.py">独立 Stage 1 计分和投影检查</a></p>
+<h2>首个决定性反例</h2>
+<p>闭壳满环同费上限为原 DBIM 的 1.496 CPU 秒。剥离版实际完成第 17 步，弱突出度为 −0.0720，八步共用前缀第 6 步出现，于第 10 步起连续三步低于 0.25。交替无投影到第 18 步为 0.1951，第 11 步抹平。原 Hard 到第 200 步为 0.7599，第 9 步抹平。超出共同预算的剥离版第 200 步回升到 1.0841，无法补回病理事件或同费终点，两项已各自满足 Stage 1 否决。独立重解的全路径白化原频残差与在线数组的最大 L2 差为 1.62×10⁻¹¹，接受增量和原频增益逐步通过重算校验。</p>
+<ul>
+<li>第 9 步左子空间秩 112，所选宿主切线的相对泄漏约 3.0×10⁻¹⁵。包括未取尾方向时，宿主矩阵 Frobenius 剩余 4.27%。真实弱核切线只剩 0.427%，现态宿主掩膜覆盖了弱核。原弱增材下降投影 −0.03735，剥离后 −0.0000206，该步在真实弱方向上的已接受增量为零。</li>
+<li>第 11 步真实弱核切线保留 83.5%，下降投影由 −0.04111 变为 −0.01189，仍促减材。该步实际弱增材投影为 −0.42834。削弱干扰幅度和恢复其符号是两个独立检验。</li>
+</ul>
+<p>闭壳纯宿主满环的投影版末端弱突出度 0.111，删核位置未过三步门。但第 9–11 步，真宿主外的一块腔内填充满足全域空间门，首次确认时 101 格、峰值 χ=1.107。半环同一阴性材料的投影版末端突出度 −0.191，仍在第 27 步起触发删核位置的三步警报，路径峰值为 0.929。腔内另有从第 9 步开始的 51 格持久填充。交替无投影和联合 GN 同样出现早期填充，因此这一反例检验原版冻结算法的可靠性，尚不能区分由哪一臂的特定操作引起。</p>
+<h2>同费终点与阴性盲测</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th style="text-align: right;">共同进程 CPU 秒</th>
+<th style="text-align: right;">剥离/无投影最后一步</th>
+<th style="text-align: right;">剥离/无投影弱突出度</th>
+<th style="text-align: right;">预定阴性位置的三步警报</th>
+<th style="text-align: right;">宿主之外的紧凑假目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分离柱满环</td>
+<td style="text-align: right;">6.263</td>
+<td style="text-align: right;">184 / 200</td>
+<td style="text-align: right;">−0.319 / −0.026</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>分离柱半环</td>
+<td style="text-align: right;">2.961</td>
+<td style="text-align: right;">187 / 200</td>
+<td style="text-align: right;">0.028 / 0.055</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>闭壳满环</td>
+<td style="text-align: right;">1.496</td>
+<td style="text-align: right;">17 / 18</td>
+<td style="text-align: right;">−0.072 / 0.195</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>闭壳半环</td>
+<td style="text-align: right;">6.116</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">−0.847 / −0.847</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>纯柱满环</td>
+<td style="text-align: right;">6.919</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">−0.995 / −1.053</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">有</td>
+</tr>
+<tr>
+<td>纯柱半环</td>
+<td style="text-align: right;">3.562</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">−0.286 / −0.181</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">有</td>
+</tr>
+<tr>
+<td>纯壳满环</td>
+<td style="text-align: right;">1.381</td>
+<td style="text-align: right;">17 / 16</td>
+<td style="text-align: right;">0.111 / 0.026</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">有</td>
+</tr>
+<tr>
+<td>纯壳半环</td>
+<td style="text-align: right;">6.453</td>
+<td style="text-align: right;">200 / 200</td>
+<td style="text-align: right;">−0.191 / −0.415</td>
+<td style="text-align: right;">第 27 步</td>
+<td style="text-align: right;">有</td>
+</tr>
+</tbody>
+</table></div>
+<p>分离满环同费原版最高弱突出度为 CSI 的 0.480。剥离版从未达到 0.5，连第 200 步也为 −0.301。错位阵列洁净端口误差为剥离 59.81%、无投影 54.76%，恶化 5.06 个百分点。闭壳满环的剥离版同费低 χ 连通分量仅覆盖 1.36% 真空气腔，真壁 χ≥2 的面积回收 41.45%。空气 RMS 由无投影的 1.344 变为 1.283，降幅 4.54%。闭壳满环错位阵列误差由 92.43% 降到 73.24%，这个端口方向的相对改善与空气腔恢复结论不同。阴性四视图的正负配对噪声复数数组最大差为 1.12×10⁻¹⁶。</p>
+<p>两件主要阳性与两独立阴性材料均提供预注册否决。<strong>独立裁决 Stage 1 NO-GO，未启动 Stage 2。</strong> 两阳两阴共享已暴露构型，不能作为总体召回率或虚警率的统计样本量。</p>
+<p><a href="results/review_stage_gate.json">同费端口、材料与阴性复算结果</a></p>
+<h2>逐步在线审计</h2>
+<p>两件关键材料的满半环与三个新臂，共 12 条在线路径，各从第 1 步核到第 200 步。另有三条历史反事实，总计 3,000 个状态。逐步核对原频白化端口残差、在线保存的梯度、登记投影秩与所取奇异值、已接受材料增量及重解目标增益。所有路径的最大白化残差 L2 差是 1.62×10⁻¹¹。在四个预设临界点做全波有限差分，所取宿主切线解析相对余量最大为 1.12×10⁻¹⁵，最强宿主模式经投影后的中心差分余量低于 2.89×10⁻¹⁰。以未投影弱切线归一，四点各自三个步长中的最小弱向有限差分误差均低于 2.80×10⁻¹⁰。</p>
+<p>分离满环同费范围的 88 个已取非零秩剥离状态，原始弱方向均为负，翻正次数为零。闭壳满环同费范围有 5 个已取非零秩且原方向为负的状态，翻正次数同为零。把闭壳满环预算延到 200 步后，25 个原始负方向有 8 个翻正，其中 5 步实际接受正弱增量，另有 5 个原始正方向经投影转负。分离半环第 61 步原弱下降投影 −0.001300 变为 +0.00001283，实际弱增量 +0.005651，弱突出度仍从 0.04872 微降至 0.04863。翻正是局部事件，效果还取决于可更新区域、已接受材料及邻圈变化。</p>
+<p><a href="results/review_stage_direction.csv">3,000 个状态的符号与实际增量</a> · <a href="results/review_stage_direction_summary.csv">同费及 200 步汇总</a> · <a href="results/review_stage_projection_guard.json">独立投影有限差分校验</a></p>
+<h2>多频求解器和条件方向复核</h2>
+<p>取 5 mm 造数、7.5 mm 反演的闭壳 <code>closed_shell_debye__h50</code>，使用已封存盲联合 Debye 第 32 步的材料，每频已付 64 次。独立用原研究全域 FDFD 稀疏直接解和本轮的精确外域 Schur 消元重算 0.50、1.60、3.00 GHz 全部 24 收×12 源。三频复端口相对 L2 差为 1.24×10⁻¹⁴、1.03×10⁻¹⁴、9.45×10⁻¹⁵，窗内总场和节点切线最大相对差 1.53×10⁻¹⁴。1.60 GHz 的全域中心差分沿离线已知核方向，与全域 Jacobian 差 8.55×10⁻⁹。本对照复核同一 7.5 mm 离散里的精确消元。</p>
+<p>在同一材料、相同六频训练端口与 88 个现态宿主系数中心，独立使用实化最小二乘计算弱核 Debye 方向的条件余量。自由宿主允许每频任意复 χ，共享宿主只允许三个 Debye 参数随各系数中心变化。共享的频谱以极分解在叠频材料欧氏范数归一。未剥离的弱方向白化范数为 195.395。与本轮多频评分器逐项比对，同状态条件范数、符号及秩的最大绝对差为 3.03×10⁻¹³。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>消去空间</th>
+<th style="text-align: right;">自由逐频宿主余量</th>
+<th style="text-align: right;">共享 Debye 宿主余量</th>
+<th style="text-align: right;">自由／共享秩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部数值可解析模式</td>
+<td style="text-align: right;">19.660</td>
+<td style="text-align: right;">69.129</td>
+<td style="text-align: right;">1,056 / 264</td>
+</tr>
+<tr>
+<td>白化奇异值达到 1</td>
+<td style="text-align: right;">66.074</td>
+<td style="text-align: right;">105.684</td>
+<td style="text-align: right;">334 / 110</td>
+</tr>
+</tbody>
+</table></div>
+<p>已截秩两个投影的弱向匹配斜率为自由 −0.570、共享 +4.293，原斜率 −38.414，以投影后模板范数归一。这次跨频约束在固定盲重建状态上给出正的局部机制证据。该数字没有满足闭壳图像恢复门槛的含义，按各自阈值截断的两个空间也不必保留代数嵌套。</p>
+<p><a href="results/review_multiband.json">窗内与全域端口、切线及六频条件余量</a> · <a href="review_multiband.py">多频独立复算程序</a></p>
+<h2>历史状态反事实</h2>
+<p>对报告指定的闭壳满环 Hard、Soft 及分离半环 DBIM 各 200 个历史结束状态独立重放，同原频目标、同已估材料和同适应宿主比较剥离前后下降投影。三条历史轨迹的 600 个原始与投影有符号数值，与本轮独立实现最大绝对差为 1.0×10⁻¹⁵。</p>
+<ul>
+<li>闭壳满环 Hard 的 59 个原始负方向有 7 个翻正，包含结束状态 6、9。</li>
+<li>闭壳满环 Soft 的 102 个原始负方向有 44 个翻正，包含结束状态 11、12。</li>
+<li>分离半环 DBIM 在能构造非零秩宿主投影的 189 个状态均为原始负方向，翻正次数为零。</li>
+</ul>
+<p>历史结束状态的假设性改号反映已估材料对应的局部模型，主动应用后轨迹会改变。闭壳上游八步之后实际探索的第 9 步正好把真弱区全部归入宿主，且剥离后仍有极小负投影。两者评估的状态不同。</p>
+<p><a href="results/matched_state_projection.csv">全 200 步历史反事实分项</a></p>
+<h2>复现</h2>
+<p>在 Inv_SLAM 工作区根目录，以本轮 Python 3.13、NumPy 2.5 和 SciPy 1.18 环境调用下列入口。运行单频同费复算前应恢复本轮冻结的单频观测与各臂数组。多频复算读取同一发布包内的已保存盲联合状态。</p>
+<pre><code class="language-bash">export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+study=research/host_decoupled_weak_target_20261202
+artifacts=.artifacts/host_decoupled_weak_target_20261202
+python &quot;$study/review_fine.py&quot;
+python &quot;$study/review_paths.py&quot;
+python &quot;$study/review_stage.py&quot; --runs &quot;$artifacts/single/runs&quot; --packs &quot;$artifacts/single/data/public&quot;
+python &quot;$study/review_multiband.py&quot; --root &quot;$artifacts/multi&quot;
+</code></pre></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

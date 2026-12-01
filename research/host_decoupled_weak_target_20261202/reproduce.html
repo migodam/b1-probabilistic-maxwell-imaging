@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现 · 强体切空间剥离与弱体恢复</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">报告</a> <a href="protocol.html">合同</a> <a href="theory.html">理论</a> <a href="literature.html">文献</a> <a href="review.html">独立复算</a> <a href="registry.html">观测</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>从封存端口和材料轨迹复算</h1>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/host-decoupled-weak-target-20261202">下载本轮完整复现包</a> · <a href="handoff.html">研究交接</a> · <a href="protocol.html">冻结合同</a></p>
+<p>解包保留 <code>research/</code> 与 <code>.artifacts/</code> 的相对位置。本轮使用 Apple M4、Python 3.13、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2。各进程只用一条 BLAS 线程。重跑的进程时间和相应的 CPU 前缀可以小幅变化，已保存的原始计费是发布版裁决的依据。</p>
+<pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy scipy matplotlib threadpoolctl markdown latex2mathml
+
+export PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+study=research/host_decoupled_weak_target_20261202
+work=.artifacts/host_decoupled_weak_target_20261202
+parent_tm=research/tm_scattering_pathology_20261202
+parent_ld_src=research/multifrequency_loss_dispersion_20261202
+parent_ld_data=.artifacts/multifrequency_loss_dispersion_20261202
+
+python &quot;$study/score_single.py&quot; --workers 2
+python &quot;$study/host_mechanism.py&quot; --workers 3
+python &quot;$study/score_multi.py&quot; --workers 2
+python &quot;$study/figures.py&quot;
+</code></pre>
+<h2>从已冻结的训练复场重新反演</h2>
+<p>用新输出目录重跑，避免覆盖计费原件。<code>data/public</code> 的单频 NPZ 含训练布局、原频、网格、带噪端口及噪声强度。六频版保存原训练源接的复场。<code>data/private</code> 单独含真值、洁净端口、成对删除、原频内部场和留出。离线脚本读取两类数据及已固定输出。</p>
+<pre><code class="language-bash">mkdir -p &quot;$work/rerun/single&quot; &quot;$work/rerun/multi&quot;
+python &quot;$study/run_single.py&quot; &quot;$work&quot;/single/data/public/*.npz \
+  --output &quot;$work/rerun/single/runs&quot; --steps 200 --workers 4 \
+  --methods host_projected host_identity joint_gn tsom csi cie_hard cie_soft dbim born
+python &quot;$study/multifrequency.py&quot; &quot;$work&quot;/multi/data/public/*.npz \
+  --out &quot;$work/rerun/multi/runs&quot; --calls-per-frequency 64 --workers 2
+</code></pre>
+<p>配对观测的必要父轮数据已一并附上。需要从头生成时，用 <code>--tm</code> 指向含单频 <code>data/</code> 的父目录，用 <code>--ld-src</code>、<code>--ld-data</code> 指向多频源代码和父 <code>observations/</code> 上一级。将本轮 <code>--work</code> 设为新路径。六频父轮 41 个系数中心的对照从随附已存 <code>multi/prior_probe/spectra/</code> 数组复算。</p>
+<pre><code class="language-bash">python &quot;$study/data_replay.py&quot; single --work &quot;$work/rerun&quot; --tm &quot;$parent_tm&quot;
+python &quot;$study/data_replay.py&quot; multi --work &quot;$work/rerun&quot; --ld-src &quot;$parent_ld_src&quot; --ld-data &quot;$parent_ld_data&quot;
+python research/multifrequency_loss_dispersion_20261202/spatial_probe.py &quot;$work/multi/prior_probe&quot;
+</code></pre>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-scattering-pathology-20261202">单频父轮代码与观测</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/multifrequency-loss-dispersion-20261202">六频父轮代码与观测</a></p>
+<h2>独立复算与原数组</h2>
+<pre><code class="language-bash">python &quot;$study/review_fine.py&quot; --prior &quot;$parent_tm&quot;
+python &quot;$study/review_paths.py&quot; --prior &quot;$parent_tm&quot;
+python &quot;$study/review_stage.py&quot; --runs &quot;$work/single/runs&quot; --packs &quot;$work/single/data/public&quot;
+python &quot;$study/review_multiband.py&quot; --root &quot;$work/multi&quot; --compare &quot;$work/multi/scores/closed_shell_debye__h50_scores.json&quot;
+</code></pre>
+<p>重放历史评分与文献公布值比较由 <code>review_paths.py</code> 读取父轮的 <code>data/</code>、<code>runs/</code>、<code>results/erasure.csv</code> 与 <code>results/gradients.csv</code>。独立 96² 实现另读取 <code>results/detectability.csv</code> 以核对已公布差分。历史反事实全量重算 <code>host_mechanism.py</code> 使用本轮同机重跑的经典路径。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单频全部原频状态、两类白化梯度、实际和提议材料增量、宿主掩膜及计费</td>
+<td><code>$work/single/runs/*.npz</code> 与 <a href="IMPLEMENTATION_NOTES_ZH.md">在线实施</a></td>
+</tr>
+<tr>
+<td>同费／最长逐例评分、逐步突出度、全局阴性扫描</td>
+<td><a href="results/single_scores.csv">终点</a> · <a href="results/single_prominence.csv">轨迹</a> · <a href="results/single_false_components.csv">阴性</a></td>
+</tr>
+<tr>
+<td>Stage 1 逐项裁决及复核</td>
+<td><a href="results/stage_gate.json">主流程</a> · <a href="review.html">独立审阅</a></td>
+</tr>
+<tr>
+<td>固定材料的强、弱／空气、背景和噪声逐步分账</td>
+<td><a href="results/matched_state_projection.csv">同态反事实</a> · <a href="results/finite_host_mismatch.csv">有限宿主错配</a></td>
+</tr>
+<tr>
+<td>六频拟合记录、频谱余量、盲图和独立端口</td>
+<td><code>$work/multi/runs/</code> · <code>$work/multi/scores/</code> · <a href="results/multifrequency.json">条件及评分</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>网页由 <code>python "$study/render_report.py"</code> 渲染。独立 Neon CLI 在专用项目重新读了三条证据，核实闭壳满环 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003D;</mo><mn>62.243000024242455</mn></mrow></math>、局部 EIT 原文摘要与单频 Jacobian。第一条较长 CLI 在打印时限没有成稿，短复查获得可用输出。报告中的方向、线搜索与宿主泄漏均由本轮 Python 数组裁定。</p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>
