@@ -67,3 +67,8 @@ Part 1 新登记 20 件独立细网格材料、七件开发材料和 148 套祖�
 ## 完整局域加载端口的盲成像
 
 12 件 SRAP 材料的 96 套新局域端口观测进入主检验，另外 32 套为公开结构范例，8 套为同一闭壳的空阵列调谐压力。外层强互耦并有未知被动漂移。完整拟合方阵以外另留出八个理想接收位置。 [报告与观测恢复](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/)
+
+<!-- tm_scattering_pathology_20261202 -->
+## 六件二维 TM 跨网格病理样本
+
+5 件解析合成材料及 1 个重定标的 Austria 公开模板，每件满环和右半环配对。方脉冲 96² 生成，圆盘 32² 反演。原数据为完整复场，另保存已知宿主下的删改观测及未参与反演的 8 源×16 收。 [冻结设计](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/protocol.html) · [原数组](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-scattering-pathology-20261202)

@@ -67,3 +67,8 @@ Part 1 复用原 CUDA FFT-TSOM 更新，只对内部圆盘 Green 核引入复波
 ## 无逆消元与原始功率波拟合
 
 新增 96² 方脉冲正演、32² 共用全波电流后端、相关 GLS 与原始波局部阻抗剖面。固定负载 FFT-TSOM 使用旧 R8 电流更新及本轮有效传播。各方法计相同墙钟。 [实现与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/reproduce.html)
+
+<!-- tm_scattering_pathology_20261202 -->
+## 强弱共存的二维 TM 病理诊断
+
+本轮从 96² 方脉冲细网生成独立复场，32² 圆盘算子重解保存材料、精确切线与伴随。在线经典基线保留每步材料及 1、10、50、200 步的同步辅助电流，离线重解和固定 CIE 电流空间剖面另计。 [实现合同](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/methods.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/reproduce.html)

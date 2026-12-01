@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方法合同 · 六件二维 TM 逆散射病理</title><style>
+:root{color-scheme:light;--ink:#172940;--line:#d6e0eb;--accent:#145a82;--paper:#f1f6fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.7 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.5rem 0}
+nav{display:flex;gap:.35rem 1.5rem;flex-wrap:wrap;padding:.9rem 0}
+a{color:var(--accent);text-underline-offset:.18em}nav [aria-current]{font-weight:750;text-decoration-thickness:2px}
+h1,h2,h3{line-height:1.28;letter-spacing:-.02em}h1{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 .75em}h2{margin:1.9em 0 .65em}
+p,li{max-width:82ch}li{margin:.25em 0}img{display:block;width:100%;height:auto;background:#fcfdff}
+.wide{overflow-x:auto;margin:1rem 0}figure{margin:1.5rem 0}figcaption{font-size:.93rem;margin:.6rem 0 0;max-width:85ch}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:.55rem .65rem;vertical-align:top}th{background:var(--paper)}
+tr:nth-child(even) td{background:#f8fafc}pre{padding:1rem;background:var(--paper);overflow:auto}
+code{font-size:.88em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.5rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.5rem 0}td,th{padding:.45rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">研究报告</a> <a href="protocol.html">实验合同</a> <a href="methods.html" aria-current="page">方法合同</a> <a href="reproduce.html">复现</a> <a href="handoff.html">研究交接</a></nav></header>
+<main><h1 id="tm">二维 TM 经典反演合同</h1>
+<p>本轮要检验强散射材料和阵列条件如何改变经典方法的轨迹、辅助电流与真实全波响应，以及放开 CIE 的数据确定性电流是否改变这些现象。所有方法接收同一粗网格模型、对应孔径的 10% 名义带噪复场和同一实材料盒。离线比较用同一全波算子重解保存的材料。CSI 和 CIE 的辅助电流只用于各自的原生目标及诊断。</p>
+<h2 id="_1">共用记号和保存点</h2>
+<p><code>χ=εr−1∈[0,6]</code>，材料每格一个实变量。令 <code>B</code> 为入射场，<code>G</code> 为内部传播，<code>S</code> 为接收，<code>Y</code> 为带噪散射场。辅助电流写成 <code>J</code>，对应的域内场是 <code>Q=B+GJ</code>。全波正演满足 <code>U=(I−G diag(χ))⁻¹B</code>、<code>J=diag(χ)U</code>、<code>Ŷ=SJ</code>。模平方采用等体积、等权重网格的欧氏离散，算子已经包含脉冲积分和波数因子。</p>
+<p><code>baselines.py::run_method(model, data, method, steps=200)</code> 保存第 0 至第 200 步的材料，逐步保留原生目标和累计墙钟、CPU 时间。反传法保存初值和单次结果。默认同时保留第 1、10、50、200 步的配对材料、电流和梯度，短程复算额外保留最后一步。迭代方法按规定执行 200 次更新尝试。DBIM 另记接受次数和原样保留的步。时间覆盖初始化、反演、保存及诊断输出，其中 CIE 显式剖面基的导出计在总耗时。公共全波离线评分独立计费。</p>
+<p>梯度是保存点处未投影到材料盒的实欧氏梯度。CSI、TSOM 与 CIE 在固定同一步的 <code>J</code> 下求原生目标对全部材料格的偏导。DBIM 沿精确 Maxwell 状态映射求全波数据目标的总导数，BP 沿 Born 映射求线性化数据目标的总导数。分块最小二乘在盒内自由格上的材料梯度可接近零，边界还会保留 KKT 符号。解读梯度夹角时应查看梯度范数。辅助方法还保存同次电流更新完成后、材料读出前的 <code>chi_before_material</code> 与 <code>gradient_before_material</code>，便于检查读出前的变化方向。</p>
+<h2 id="bp-bornborn">BP / Born（<code>born</code>）</h2>
+<p>使用背景 <code>χ₀=0</code> 的 Born 映射 <code>Aχ=S diag(χ)B</code>。以 <code>d=max(0,Re(AᴴY))</code> 为非负反传方向，除以 <code>||Y||²</code> 只改变方向的整体尺度。用 <code>Re〈Ad,Y〉/||Ad||²</code> 赋予物理单位，再截断到共用材料盒。该标定是在投影上限之前沿固定方向求的一维最小二乘。原生目标为 <code>0.5||Aχ−Y||²/||Y||²</code>，诊断电流为 <code>χB</code>。本轮以这个定标的单次反传作为 Born 列。 <a href="https://doi.org/10.1002/ima.1850010111">Wang 与 Chew 的二维 Born 方程及迭代前身</a></p>
+<h2 id="fft-tsom-cie-i">FFT-TSOM 与两种 CIE-I</h2>
+<p>固定接收 SVD <code>S=UΣVᴴ</code>。保留满足 <code>σⱼ&gt;0.10 σ₁</code> 的方向，另用机器精度挡住数值零。这个相对门槛是本轮按公开名义噪声冻结的秩规则，两种孔径分别报告实际奇异谱和秩。公开噪声比例和接收算子是秩规则的全部输入。文献二维算例以 40 个接收器固定 <code>L=15</code>，2019 年文献以噪声选秩。 <a href="https://doi.org/10.1109/TAP.2010.2103027">Zhong 与 Chen 2011</a> · <a href="https://doi.org/10.1109/TAP.2016.2535492">Zhong 等 2016，§IV</a> · <a href="https://www.mdpi.com/2313-433X/5/2/27">Zhong 与 Xu 2019，§2.2–2.3</a></p>
+<p>初值为背景材料和 <code>Jd=Vd Σd⁻¹ UdᴴY</code>。定义 <code>F</code> 为单位范数逆 DFT 的四角低频列，<code>P=I−VdVdᴴ</code>。三种方法使用以下仿射电流空间，硬锁列在每次迭代中保持 <code>VdᴴJ=VdᴴJd</code>。软放开是本轮在相同目标下的变量域干预，两个系数块使用同一个逐源 PR 和同一次线搜索。 <a href="https://www.mdpi.com/2313-433X/5/2/27">Zhong 与 Xu 2019，式 (9)–(11)</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>电流</th>
+<th>方程残差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFT-TSOM <code>tsom</code></td>
+<td><code>Jd+(PF)a</code></td>
+<td><code>J−χQ</code></td>
+</tr>
+<tr>
+<td>CIE-I Hard-Locked <code>cie_hard</code></td>
+<td><code>Jd+(PF)a</code></td>
+<td><code>Dχ(J−χQ)</code></td>
+</tr>
+<tr>
+<td>CIE-I Soft-Visible <code>cie_soft</code></td>
+<td><code>Jd+(PF)a+Vd b</code></td>
+<td><code>Dχ(J−χQ)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Dχ=diag(β/(1+βχ))</code>。CIE 残差等价于 <code>βJ−r(Q+βJ)</code>，其中 <code>r=βχ/(1+βχ)</code>。目标为
+<code>0.5 Σ_s [ηdata_s ||SJ_s−Y_s||²+ηstate_s ||R_s||²]</code>，
+<code>ηdata_s=1/||Y_s||²</code>，<code>ηstate_s=1/||B_s||²</code>。CIE 每步的电流和材料使用同一个 β。两种 CIE 原生目标一致，也都使用实材料盒和逐格最小二乘读出。TSOM 直接拟合 χ。CIE 拟合 <code>r∈[0,6β/(1+6β)]</code> 后使用 <code>χ=r/[β(1−r)]</code> 恢复 χ。固定 J 的 CIE 残差导数为 <code>−β(Q+βJ)/(1+βχ)²</code>。 <a href="https://www.mdpi.com/2313-433X/5/2/27">Zhong 与 Xu 2019，式 (3)、(5)、(12)–(15) 及 §2.3</a></p>
+<p>每步先以逐源 Polak–Ribière+、非下降方向重启和二次函数精确线步更新电流，再读出材料。保留原投影 Fourier 坐标，FFT 和投影完成正伴动作。扩大频带时为新频点补零，保留已有频点和可见坐标，重置共轭梯度历史。阶段为 1–50、51–125、126–200，<code>(M_F,β)=(5,8),(8,2),(10,0.5)</code>。数值取自 2016 年二维高对比 Austria <code>εr=4</code> 例。阶段边界和接收秩规则为本轮跨对象固定设定。TSOM 共用频带和阶段边界。这里实现的是同一二维 TM 离散合同下的经典方法适配。 <a href="https://doi.org/10.1109/TAP.2016.2535492">Zhong 等 2016，§IV Fig. 7</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/research_max_struct_r8/src/paper_cie_fft.py">R8 原生 FFT 代码</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/errata.html">实验手册的基线勘误</a></p>
+<p>记 <code>δ=sqrt(mean_s(||a_new,s−a_old,s||²/||a_old,s||²))</code>。按 2019 年式 (16) 保存逐步正平方根及每阶段第一次低于 <code>0.001</code> 的迭代。另保存 2016 年二维例首阶段 <code>0.01</code>、随后 <code>0.001</code> 的首次达门。两门都只记读数，阶段继续到冻结步数。零初始系数的非零更新有极大相对变化，除数以浮点下限保护。Soft-Visible 另存 <code>b</code> 的绝对步长，原文门沿用 Fourier 块。 <a href="https://doi.org/10.1109/TAP.2016.2535492">Zhong 等 2016，式 (15) 与 §IV</a> · <a href="https://www.mdpi.com/2313-433X/5/2/27">Zhong 与 Xu 2019，式 (16)</a></p>
+<p>CIE 剖面输出 <code>cie_basis</code> 为终阶段实际电流系数对应的列，<code>cie_offset=Jd</code>，<code>cie_coefficients</code> 为终点系数，另存 <code>cie_beta</code>、<code>cie_eta_data</code>、<code>cie_eta_state</code>。逐源剖面可用这些数据离线对电流重新最小化。各阶段换 β 后原生目标绝对高度也会变，跨阶段高度变化不能解释为同一个目标内部的下降。</p>
+<h2 id="csicsi">经典 CSI（<code>csi</code>）</h2>
+<p>用文献式 (35) 的逐源定标反传初始化 <code>J₀</code>，以 <code>B+GJ₀</code> 做实材料最小二乘读出并截到盒内。每一步以全源合并的数据功率倒数和上一步材料加权的入射功率倒数作权重。后者的分母下限为 <code>10⁻¹²||B||²</code>。完整格点电流使用一个全源 Polak–Ribière 系数和一个全局精确线步，非下降方向重启。每步更新电流后固定域内场 <code>Q=B+GJ</code>，对 <code>J−χQ</code> 做真正的逐格实最小二乘。诊断梯度保持该步的归一化权重，并按 <code>0.5</code> 倍文献目标计算。每一步更新的权重不同，轨迹目标绝对高度反映当前权重。 <a href="https://doi.org/10.1088/0266-5611/13/6/013">Van den Berg 与 Kleinman 1997</a> · <a href="https://doi.org/10.2528/PIER01061103">Van den Berg 与 Abubakar 2001，式 (22)–(41)</a></p>
+<h2 id="dbimdbim">DBIM（<code>dbim</code>）</h2>
+<p>从 <code>χ=0</code> 起步。每步在当前材料用同一全波模型的精确接收 Fréchet Jacobian <code>A_k</code>，以实部、虚部叠行，最小化 <code>||r+A_kΔχ||²+λ||Δχ||²</code>。这里的 Jacobian 和残差共同除以 <code>||Y||</code>。用数据空间解 <code>Δχ=−A_kᵀ(A_kA_kᵀ+λI)⁻¹r</code>。相对阻尼初值为 0.02，绝对阻尼以当前数据空间 Gram 最大对角元为尺度。全步接受后相对阻尼乘 0.8，最小 0.002。缩步接受时乘 1.5，回退时乘 2，最大 100。每次测试先投影，再用真实全波复场对 <code>0.5||Ŷ−Y||²/||Y||²</code> 做 Armijo 验收。若 GN 方向的五个试探均未接受，用阻尼模型给出的投影梯度方向再试。若仍未接受，保留当前材料。阻尼属于线性步，诊断梯度为全波数据项的梯度。 <a href="https://doi.org/10.1109/42.56334">Chew 与 Wang 1990</a></p>
+<p>保留真实接收响应、完整电流检查点和 Jacobian 次数，累计全部交给全波算子的试探、拒绝和失败，并记录首次达到 10% 名义相对残差的步。持续按固定步数执行，固定步数本身不能说明收敛。</p>
+<h2 id="_2">实现验收</h2>
+<p>用公开观测 <code>weak_dual__full</code> 和 <code>closed_shell__half</code> 分别走完六种方法。对每个保存点，以中心差分检验一条归一化的随机材料方向，直接对照保存的原生梯度方向导数。全部绝对差小于 <code>10⁻⁷</code>。四种辅助电流方法的盒内自由格梯度 L₂ 范数小于 <code>10⁻¹⁰</code>，DBIM 在保存点重新正演的域内场与保存电流构造的域内场相对差小于 <code>10⁻¹¹</code>。</p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

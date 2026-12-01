@@ -56,3 +56,8 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 新登记的完整局域端口观测
 
 用 `python3 research/experiment_handbook/lookup.py mimo_invfree_srap12_20261201 --list-views` 查找完整 ID。 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/handoff.html)
+
+<!-- tm_scattering_pathology_20261202 -->
+## 六件二维 TM 逆散射病理标本
+
+按既定材料删改对检查单频端口能分辨什么，再看经典求解器的电流与材料为何脱节。 用 python3 research/experiment_handbook/lookup.py tm_scattering_pathology_20261202 --list-views 查 12 个完整观测。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/handoff.html)
