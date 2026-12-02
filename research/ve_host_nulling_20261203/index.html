@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报告 · VE-Host-Nulling</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html" aria-current="page">报告</a> <a href="verdict.html">裁决</a> <a href="theory.html">理论</a> <a href="protocol.html">门控</a> <a href="inverse.html">反演合同</a> <a href="inputs.html">观测</a> <a href="multiband.html">五频</a> <a href="fresnel.html">Fresnel</a> <a href="neon.html">Neon 复核</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>宿主消零虚拟实验的两关检验</h1>
+<p>2026-12-03 · Inv_SLAM · Apple M4 CPU</p>
+<p><strong>NO-GO。</strong> 分离柱半环和五频无损闭壳通过相对 SINR 门，触发了两组阳/阴配对及两件 Fresnel 实物的四臂检验。原训练端口全波审计后，虚拟波束没有同时改善弱目标恢复、控制纯宿主假阳性并保持独立复场预测。Fresnel 的两件实物在三类独立端口上都劣于相同墙钟合同下的 DBIM+TV。 <a href="verdict.html">Astra 独立裁决</a></p>
+<h2>Gate-0 · 两个条件有相对增益，绝对 SINR 仍低于 1</h2>
+<p>7 个配对条件涵盖分离柱、单频闭壳、五频闭壳和一件新的四强柱围弱柱。阳性和纯宿主各自只由自身训练矩阵估计宿主。单频复用原 10% 复噪声。五频由六频父档固定取 0.50、0.80、1.20、2.20、3.00 GHz，共用细格重解删核并从冻结噪声方向构成 10% 子观测。每一频的虚拟矩阵是带噪训练矩阵的精确右乘。匹配时按同总源系数功率比较，弱端口真差为完整对象减去纯宿主，宿主应力按四个系数精确重解。 <a href="protocol.html">冻结合同和应力定义</a> · <a href="inputs.html">完整输入审计</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">理想 r=1 最差增益 / SINR</th>
+<th style="text-align: right;">盲 r=1 最差增益 / SINR</th>
+<th style="text-align: right;">盲 r=3 最差增益 / SINR</th>
+<th style="text-align: right;">严格端口 r=1 上界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分离柱满环</td>
+<td style="text-align: right;">62.151 / 2.333</td>
+<td style="text-align: right;">0.430 / 0.0325</td>
+<td style="text-align: right;">0.242 / 0.0150</td>
+<td style="text-align: right;">6.536</td>
+</tr>
+<tr>
+<td><strong>分离柱半环</strong></td>
+<td style="text-align: right;">22.574 / 2.408</td>
+<td style="text-align: right;">0.897 / 0.176</td>
+<td style="text-align: right;"><strong>2.513 / 0.497</strong></td>
+<td style="text-align: right;">20.201</td>
+</tr>
+<tr>
+<td>单频闭壳满环</td>
+<td style="text-align: right;">13.627 / 1.252</td>
+<td style="text-align: right;">0.00023 / 0.00001</td>
+<td style="text-align: right;">0.00154 / 0.00008</td>
+<td style="text-align: right;">1.707</td>
+</tr>
+<tr>
+<td>单频闭壳半环</td>
+<td style="text-align: right;">6.399 / 1.023</td>
+<td style="text-align: right;">0.126 / 0.0276</td>
+<td style="text-align: right;">0.114 / 0.0248</td>
+<td style="text-align: right;">2.147</td>
+</tr>
+<tr>
+<td>新围柱满环</td>
+<td style="text-align: right;">13.581 / 0.376</td>
+<td style="text-align: right;">0.577 / 0.00561</td>
+<td style="text-align: right;">0.640 / 0.00748</td>
+<td style="text-align: right;"><strong>0.572</strong></td>
+</tr>
+<tr>
+<td><strong>五频闭壳，无损</strong></td>
+<td style="text-align: right;">11.476 / 2.700</td>
+<td style="text-align: right;"><strong>3.199 / 0.555</strong></td>
+<td style="text-align: right;">1.740 / 0.299</td>
+<td style="text-align: right;">3.634</td>
+</tr>
+<tr>
+<td>五频闭壳，强壁 0.60 S/m</td>
+<td style="text-align: right;">5.920 / 0.272</td>
+<td style="text-align: right;">0.132 / 0.00272</td>
+<td style="text-align: right;">0.221 / 0.00445</td>
+<td style="text-align: right;"><strong>0.309</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>表内两个指标分别取最差值。理想列跨真宿主 ±15% 两符号，盲列跨原盲估计、盲宿主 ±15% 与真支撑 ±15% 五个条件。端口上界取已知弱差与已知真宿主失配时两符号各自最优的较小值，含同功率系数和 10% 原端口噪声。完整逐符号、±30%、r=3 端口上界、阳阴及逐频特征谱可直接下载。 <a href="results/gate0_scores.json">逐例数值和特征值</a> · <a href="results/astra_gate0_audit.json">Astra 独立谱与端口复算</a></p>
+<ul>
+<li>无损五频 r=1 在同一秩达到理想和盲相对门。真实弱区与真宿主场功率分别保留 37.4% 与 10.7%，焦比因此为 3.50 倍。分离柱半环的理想门由 r=1 打开，盲增益由 r=3 达到，真弱区与宿主功率分别保留 96.0% 与 25.4%，焦比为 3.79 倍。原题按场景触发 Gate-1。若附加同秩要求，只剩五频无损闭壳。若还要求盲绝对 SINR ≥1，七个条件均未通过。Gate-1 沿用这一筛选固定的两个秩，结论适用于同物体上的机制复测。 <a href="protocol.html">冻结门控的文字校正</a></li>
+<li>新围柱的严格端口上界在 ±15% 下最低为 0.572。五频有损闭壳的零宿主误差上界也只有 0.359。单频闭壳满环则有足够的理想域内模式，盲首束却将真弱区总场功率压到普通源平均的约万分之一。三者给出了这套观测下不同的败因。 <a href="figures/focus-single-frequency.png">单频聚焦</a> · <a href="figures/focus-five-frequency.png">五频聚焦</a></li>
+<li>以已知弱模板、独立同噪声高斯观测为上限，半环和无损五频的 d′ 分别由 57.17 降到 35.17、91.80 降到 28.81。含损五频完整端口的 d′ 仍为 9.27。跨端口累计证据能检出已知模板，即使单束功率比低于 1。共向噪声阳阴差恰好消去共同随机项，独立探测力与错宿主方向偏差另行计算。 <a href="theory.html">理论、协方差与假阳性</a></li>
+<li>第一次八步 DBIM 有六个单频阳/阴视图没有有效宿主支撑。计算波束前已固定短 CIE 恢复规则。原失败费用、所选方法以及原训练与移位发/收全波误差保留。 <a href="figures/stage1-paired-materials.png">宿主粗图同色标</a> · <a href="figures/generalized-spectra.png">广义谱</a> · <a href="COST_LEDGER.json">费用账</a></li>
+</ul>
+<h2>Gate-1 · 阳性、真阴性和原端口</h2>
+<h3>分离柱半环</h3>
+<p>统一 15 s 截止，八臂均使用至墙钟边界，最晚被选候选的原物理审计在截止内完成。两阶段臂共享同一盲宿主和更新补集。VE 的生成目标由等权原端口与源能量归一的三束残差组成。正例弱幅比由弱区的粗格真实均值归一，阴性用同一位置和标尺。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">弱幅比</th>
+<th style="text-align: right;">弱区 IoU</th>
+<th style="text-align: right;">质心误差 / λ</th>
+<th style="text-align: right;">阴性同位幅度</th>
+<th style="text-align: right;">正例强宿主 L2</th>
+<th style="text-align: right;">正例未见源 / 未见收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM+TV</td>
+<td style="text-align: right;">0.00021</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.944</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.542 / 0.419</td>
+</tr>
+<tr>
+<td>Soft-Visible CIE</td>
+<td style="text-align: right;">0.474</td>
+<td style="text-align: right;">0.0296</td>
+<td style="text-align: right;">0.909</td>
+<td style="text-align: right;">11.6%</td>
+<td style="text-align: right;">0.858</td>
+<td style="text-align: right;">0.714 / 0.660</td>
+</tr>
+<tr>
+<td>两阶段 DBIM</td>
+<td style="text-align: right;">1.336</td>
+<td style="text-align: right;">0.0213</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.953 / 0.927</td>
+</tr>
+<tr>
+<td>VE</td>
+<td style="text-align: right;">1.503</td>
+<td style="text-align: right;">0.0271</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.937</td>
+<td style="text-align: right;">0.967 / 0.952</td>
+</tr>
+</tbody>
+</table></div>
+<p>VE 在真弱位置有亮度，且该阴性位置为零。相对同宿主 DBIM，其弱幅离真值更远，质心偏差增加。IoU 仍只有 0.027，原独立两类端口都更差。相对无宿主约束的 DBIM+TV，VE 还增加了强区材料误差。该阴性同位为零的结果只覆盖此配对和噪声实现。 <a href="figures/gate1-separated-pair.png">阳阴同色标</a> · <a href="gate1_single/scores.json">逐臂真值、背景与留出</a></p>
+<h3>五频无损闭壳</h3>
+<p>30 s 总预算的主 VE 让全原端口审计从 22 个阳性与 27 个阴性状态中都选回第一阶段宿主。真弱位置的正/负实部均值为 1.641/1.600，真弱对比度是 0.85。真弱区域已被盲宿主覆盖 92.1%，阴性同一位置覆盖 75.8%。VE 的同位置假阳为 <strong>514.5%</strong>（复对比绝对幅度口径），实部单独取值仍有 <strong>188.2%</strong>。腔内 IoU 为 0.130，DBIM+TV 为 0.166，同宿主 DBIM 为 0.130。阳性未见源、未见收、双留出复场误差为 0.573、0.561、0.595，DBIM+TV 为 0.536、0.541、0.526，同宿主 DBIM 为 0.567、0.544、0.567；强宿主内部亦退化。补跑单频同语义的半权原端口、半权虚拟目标，允许材料继续更新，阴性复幅为 609.7%，正例腔内 IoU 0.129。失败不取决于仅使用虚拟端口的阶段二目标。 <a href="multiband.html">五频四臂与补跑</a> · <a href="gate1_multiband/ld26_shell_A_5f__slab.png">阳性图</a> · <a href="gate1_multiband/ld26_shell_A_null_5f__slab.png">阴性图</a></p>
+<h3>Fresnel 回顾性双留出</h3>
+<p>完成 FoamDielIntTM、FoamTwinDielTM 两实物、三折、2/4 GHz 联合材料及 24 次四臂优化。VE 仅在每折实际共同观测矩形内合成测量，原端口审计仍覆盖全部可用训练条目。每个分折分别按无序物理边隔离训练、仅留源、仅留收、双留出。每臂上限 22 s，已达到算法步数或停滞的运行提前结束。两物体的弱泡沫和塑料尺寸来自公开名义几何。公开附件没有匹配的塑料宿主去泡沫记录，真实纯宿主幅度考核由两组合成配对承担。 <a href="https://doi.org/10.1088/0266-5611/21/6/S09">Fresnel 原始记录</a> · <a href="fresnel.html">三折物理合同、图和结果</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th style="text-align: right;">DBIM+TV 双留出</th>
+<th style="text-align: right;">Soft-Visible CIE 双留出</th>
+<th style="text-align: right;">两阶段 DBIM 双留出</th>
+<th style="text-align: right;">VE 双留出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FoamDielIntTM</td>
+<td style="text-align: right;">0.0626</td>
+<td style="text-align: right;">0.1681</td>
+<td style="text-align: right;">0.0926</td>
+<td style="text-align: right;">0.1016</td>
+</tr>
+<tr>
+<td>FoamTwinDielTM</td>
+<td style="text-align: right;">0.0641</td>
+<td style="text-align: right;">0.1750</td>
+<td style="text-align: right;">0.1868</td>
+<td style="text-align: right;">0.2782</td>
+</tr>
+</tbody>
+</table></div>
+<p>两件实物的 12 个分折×频率配对中，VE 在任何一种留出类型上都没有优于或等于 DBIM+TV。相对同宿主 DBIM，VE 的双留出仅 1/12 优于或等于对照。Twin 上的名义泡沫、内塑料、外塑料均值为 0.619、1.046、1.577，DBIM+TV 为 0.415、1.860、1.962。 <a href="gate1_fresnel/held_port_scores.csv">48 条逐臂、逐频和形貌记录</a> · <a href="fresnel.html">Int 三折图</a></p>
+<h2>结果边界</h2>
+<p>薄 QR 归一和线性叠加在本轮原模型、固定材料和合法训练源上成立。两阶段宿主支撑的结构误差仍可主导端口预测。以估计宿主域的总场均方为目标，会挑中没有足够真实弱差端口分量的源模式，也会把宿主已经填入的假内核留给原端口审计。较强的理想结果支持某些标本上的物理波前自由度。盲增益与阴性不过门的联合结果给出停止这套盲宿主掩码和 Rayleigh 目标的依据。 <a href="theory.html">Astra 理论</a> · <a href="verdict.html">独立裁决</a> · <a href="reproduce.html">复现入口</a></p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

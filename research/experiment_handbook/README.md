@@ -131,3 +131,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## Cayley 波变量的等价性与门控
 
 查询 cayley_fixedpoint_crucible_20261202 和 cayley_fixedpoint_analytic_20261202 得到完整观测 ID。闭壳真阴性、低频 Fresnel 双频、Part 2 上界均有原频复核。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/handoff.html)
+
+
+<!-- VE_HOST_NULLING_20261203 -->
+## 宿主消零虚拟实验
+
+查询 ve_host_nulling_tm_single_20261203、ve_host_nulling_ld26_20261203 和 ve_host_nulling_fresnel_20261203。原端口右乘、逐符号 SINR 与闭壳/围柱物理上界配对，随后核验纯宿主和实物双留出。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/handoff.html)

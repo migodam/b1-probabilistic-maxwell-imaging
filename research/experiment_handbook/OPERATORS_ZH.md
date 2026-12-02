@@ -135,3 +135,9 @@ dir1_bie_muller_tmte 按每个介质区域耦合界面场迹与加权法向导�
 ## 固定背景 Cayley 图投影和谱体检
 
 调用 cayley_fixedpoint_native 获取紧弧和带掩码原频球投影。cayley_fixedpoint_spectrum 分列全谱与角谱有界计算。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/reproduce.html)
+
+
+<!-- VE_HOST_NULLING_20261203 -->
+## 训练端口 Rayleigh 消零
+
+ve_host_nulling_train_right_multiply 只对原训练矩阵和合法实测矩形做线性组合。ve_host_nulling_bg_dbim_audit 用完全原始训练端口的状态方程为材料候选付费审计。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/reproduce.html)
