@@ -108,3 +108,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 多频 Debye 与有损壁内弱核
 
 用 `python3 research/experiment_handbook/lookup.py dir2_debye_confirm_20261202 --list-views` 找到 88 个完整观测。固定端口干扰的条件分析与实际盲定位并列报告。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/handoff.html)
+
+<!-- DIR3_SAMPLING_ROUTED_AP_20261202 -->
+
+## 原频采样起跳与逐源物理路由
+
+215 条冻结观测比较定量采样、Soft-Visible CIE 与逐源路由 AP。闭壳原频两合同和暗室双留出复算已登记。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/handoff.html)

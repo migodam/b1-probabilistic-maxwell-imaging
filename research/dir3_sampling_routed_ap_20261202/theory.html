@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维单频 Maxwell 有限孔径、采样幅度校准、Routed AP 与 Fresnel 双留出的全波复核。">
+<title>理论与反例 · 采样与 Routed AP</title>
+<link rel="stylesheet" href="study.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><div><a href="../" class="project">B1 Maxwell 研究</a><nav aria-label="研究章节"><a href="index.html">研究报告</a><a href="theory.html" aria-current="page">理论与反例</a><a href="methods.html">方法</a><a href="tables.html">完整统计</a><a href="fresnel.html">暗室盲图</a><a href="data.html">数据合同</a><a href="verification.html">独立核验</a><a href="review.html">Astra 裁决</a><a href="reproduce.html">复现</a><a href="handoff.html">交接</a></nav></div></header>
+<main><h1 id="_1">有限孔径采样初值与按源路由的场电流交替投影</h1>
+<p><strong>物理问题。</strong> 一张由原频散射复场做出的形状图，能否把有界介电对比度一次放到比空气更好的位置？对于已经有初值的求解器，能否用外部接收较弱、内部传播较强的一组电流方向，再改善真实端口与目标内部？两问分别由全波验收和同底座四臂实验判断。形状模板、标量的数值及路由参数只使用合法训练数据和已知照明。下文的代数反例在任何本轮端点评分之前确定，可以独立运行。<a href="FREEZE_ZH.md">冻结协议</a> · <a href="ORIGINAL_REQUEST.md">原任务</a> · <a href="astra_math_witnesses.py">可执行反例</a> · <a href="astra_math_witnesses.json">反例数值</a></p>
+<h2 id="1">1　同一频率下，仪器测到了什么</h2>
+<p>在逆网格上令 $m$ 为各源共享的实对比度，$0\le m\le m_{\max}$。主合同 $\chi=m$，$D=\operatorname{diag}(\chi)$。$e_s$ 是第 $s$ 个实际入射场，$G$ 把网格电流映成内部散射场，$S$ 把电流映成候选接收端口。$M_s$ 只选该源确实参与拟合的接收行，记 $K_s=M_s S$、$y_s=M_s Y_{:s}$。若某一合同声明白化，应在 $K_s,y_s$ 中应用同一已知权矩阵。本轮主目标对有效原始复端口等权，按源归一化仅出现在辅助电流的更新里。</p>
+<p>$$
+Q_s=e_s+GJ_s,\qquad J_s=D Q_s,\qquad
+F_s(m)=K_s(I-DG)^{-1}D e_s,\qquad
+\Phi(m)=\frac{\sum_s\|F_s(m)-y_s\|_2^2}{2\sum_s\|y_s\|_2^2}.
+$$</p>
+<p>域内 $G$ 已包含本离散化的体积分权。外部 $S$ 也采用与前向一致的离散核。采样模板直接读取 $S,e_s$，可以免去手写时谐符号与细胞面积再乘一次的错误。对非零散射测量 $\Phi(0)=1/2$。严格闭壳的历史专项采用同一实变量 $m\in[0,3]$、$\chi=(1+0.05i)m$，背景 Green 仍为原频出射核。这个专项保留旧证书所需的 5% 固定材料损耗。另在同一存档读数和离散算子上用 160-bit 区间算术重新检查了无损目标，见<a href="CLOSED_SHELL_VERTEX_AUDIT_ZH.md">无损与固定损耗的分别认证</a>。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/physics.html">原生物理合同</a></p>
+<h2 id="2">2　采样点模板、孔径和空腔</h2>
+<p>令 $g_s(z)=K_s\delta_z$ 为单位网格电流在实际接收位置的复场，$b_s(z)=e_s(z)g_s(z)$ 为该像素单位对比度的一阶 Born 响应。平面波取档案所存 $e_s(z)=\exp(\pm ikd_s\cdot z)$，正负号随源方向的登记定义。二维有限线源可用归一化过的 $i H_0^{(1)}(k|z-t_s|)/4$，幅相与仪器源系数相乘。实测采用空场校准得到的已知 $e_s$ 和实测坐标，包括项目登记的柱波／多极近场照明。训练端口、空场校准与物体散射数据的用途应分别登记。接收弱、入射方向相位、源距和被遮挡的发收行不能互换。<a href="https://doi.org/10.1088/0266-5611/21/6/S09">Fresnel 2005 采集原文</a></p>
+<p>设 $c_s(z)=g_s(z)^*y_s/(\|g_s(z)\|\|y_s\|)$，对零能量块贡献取零。实际四张图分别如下。单照明时前两张的排序相同。多源下不同的取幂和聚合可能改变峰位。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>所用非迭代量</th>
+<th>适用范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSM 型正交采样</td>
+<td>$\sum_s w_s(z)|c_s(z)|^2/\sum_s w_s(z)$，$w_s=|e_s(z)|$</td>
+<td>按源积累相关能量，对源间相位偏差相对稳定。此式是本轮近场离散化，须与原论文的观测面区分。<a href="https://doi.org/10.1088/0266-5611/26/7/074015">Potthast</a></td>
+</tr>
+<tr>
+<td>DSM 型直接采样</td>
+<td>$\sum_s w_s(z)|c_s(z)|/\sum_s w_s(z)$</td>
+<td>适合少量照明，Hankel 接收列直接使用。幅度图受到不同位置的局部照明及多次散射影响。<a href="https://doi.org/10.1088/0266-5611/29/9/095018">Ito、Jin、Zou</a></td>
+</tr>
+<tr>
+<td>正则化 LSM 型图</td>
+<td>在每个实测矩形块 $Y_b$ 上，对归一化 $g_b(z)$ 解点源方程，再合并各块评分</td>
+<td>满孔径连续远场理论有自己的假设。本轮限定近场、多静态和矩形子块，不能把原支撑定理移植到逐源缺测格。<a href="https://doi.org/10.1088/0266-5611/12/4/003">Colton、Kirsch</a></td>
+</tr>
+<tr>
+<td>相干多静态聚焦</td>
+<td>$\left|\sum_s e_s(z)^*g_s(z)^*y_s\right|/[\sqrt{\sum_s\|b_s(z)\|^2}\sqrt{\sum_s\|y_s\|^2}]$</td>
+<td>与该点的完整同像素 Born 响应做归一化匹配，保留发射相位。它与不相干相关和应分别记录。<a href="https://pubmed.ncbi.nlm.nih.gov/17225405/">多静态点目标的已有分阶段定量方法</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>具体而言，在各源拥有同一有效接收行的块上作 SVD，也可取各源实测行的公共交集形成一个矩形块。对于至少两发两收的 $Y_b/\sigma_1=U\operatorname{diag}(t_i)V^*$、$\hat g=g_b/\|g_b\|$，记 $a_i=u_i^*\hat g$、$d_i=t_i/(t_i^2+\alpha^2)$、$\ell_i=t_i d_i$。Tikhonov 解为 $g_{\alpha}=V\operatorname{diag}(d_i)U^*\hat g$。本轮块分数取</p>
+<p>$$
+I_b(z)=\frac{1-\| (Y_b/\sigma_1)g_\alpha-\hat g\|^2}{\|g_\alpha\|}
+=\frac{\sum_i(2\ell_i-\ell_i^2)|a_i|^2}
+{\sqrt{\sum_i d_i^2|a_i|^2}} .
+$$</p>
+<p>实现对近零分母设数值下限，并以参与源数给块加权。左零空间内的模板其可达分子为零。没有足够实测矩形块时该图没有可用证据，需保留失败记录。把各源缺失的通道填成“测得零”再对整矩阵求 SVD 会更改测量方程。对 OSM、DSM 和相干聚焦，零只是稀疏乘法的实现约定，分母严格按每源合法行计算。<a href="samplers.py">实际采样算子</a></p>
+<p>孔径怎样丢掉几何信息，可以从两候选点的模板相关性直接看出。在弱散射下，$Y\approx\sum_x b(x)m(x)$。归一化 Gram 的 $|\langle b(z),b(x)\rangle|/(\|b(z)\|\|b(x)\|)$ 若沿某方向长时间接近 1，邻近位置在该方向产生几乎相同的测量。满环与均匀远场允许求角平均，实际短弧、同侧或对侧线阵必须用登记的离散发收对。强体遮挡时 $J_s(x)=\chi(x)Q_s(x)$ 中的总场本身可有结点或强热点。成图的暗区可能对应孔洞、照明零点或回波相消。单靠图的强度无法选定解释。Park 已在 Fresnel 有限孔径 TM 单／多源做过 OSM 及小目标的角谱分析。<a href="https://www.sciopen.com/article/10.3934/cam.2026006?issn=2836-3310">Park 2026 原文</a></p>
+<h2 id="3">3　从指示图到原频材料，如何允许真正跨障</h2>
+<p>先用固定变换将一张图变成无量纲 $q\in[0,1]^n$。保留阈值以下的空隙。实现使用 0.65 像素 Gaussian 平滑、10% 和 99% 分位缩放、一项固定的峰值下限与最多 25% 面积。$q_{\rm core}=q\,\mathbf1_{q\ge0.8}$。材料候选限制在</p>
+<p>$$
+m_{a,b}=\operatorname{clip}_{[0,m_{\max}]}\{m_{\max}(a q+b q_{\rm core})\}.
+$$</p>
+<p>只有 $a,b$ 两个物理幅度自由度，第二项改变已有高分区域的幅度。既不能凭两个数重画外形，也不能把同一阈值、平滑、面积或两区划分的多个选择冒充两个标量。面积上限对大面积弱目标有偏，这项先验由所有采样臂共用。每张图按相同的既定系数清单做原频全波比较。0.08、0.24、0.50 的盒幅比例及 (0.08,0.18) 的双幅提案是固定离散搜索。最终投哪个幅度由 $Y_{\rm train}$ 决定。经典二阶段支撑探测后接定量反演已有先例。<a href="engine.py">实现与全波验收</a> · <a href="https://arxiv.org/abs/1205.4277">Ito、Jin、Zou 的二阶段方法</a></p>
+<p>一个可解析的一阶估计为 $a_B=[\operatorname{Re}\langle b_q,Y\rangle/\|b_q\|^2]_0^{m_{\max}}$，$b_q=(K_s\operatorname{diag}(q)e_s)_s$。它适合解释为什么一本地幅度拟合会失效。若 $\Phi&#x27;(0;q)=-\operatorname{Re}\langle b_q,Y\rangle/\|Y\|^2&gt;0$，沿 $q$ 的非负 Born 幅度恰好是零。闭壳旧实验甚至在<strong>真壳方向</strong>得到 +1.2975。由此，采样提案必须能在不要求经过中间下降点的条件下测试有限正幅度。可执行一格例 $F(t)=t/[1-(1+0.2i)t]$、$Y=F(2)$ 在空气斜率为 +0.5，非负 Born 幅度为零，但固定盒 $[0,3]$ 的中点 $1.5$ 使 $\Phi$ 从 0.5 降到 0.09191。这个例子只验证非局部机制的可能性。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/">历史空气方向分析</a> · <a href="astra_math_witnesses.json">小模型复算</a></p>
+<p>具体接受条件是原频方程在每个有效源上收敛、材料在盒内、全部训练端口复算、候选的归一化残差上限低于空气门，且审计在实付截止前完成。实现要求相对 SSE 至少下降 $10^{-6}$。多案校准取其中已完成复算、已过门的最低原频目标，平局保留先到达者。候选全部被拒、数值解不收敛、没有有效图或超时都退回空气并记录原因。后续迭代按同样的训练物理目标与预算选择。独立源、独立收及双留出均在材料封存后计算。无损主合同不允许用额外吸收或低频代替复算。</p>
+<p>严格性有两个数值层次。设 $A=I-DG$ 在非零材料支撑上，$\tilde J$ 为解，$r=A\tilde J-D e$。若已知 $X\approx A^{-1}$ 且 $\epsilon=\|I-AX\|_\infty&lt;1$，则 $\|J-\tilde J\|_\infty\le\|X\|_\infty\|r\|_\infty/(1-\epsilon)$。把每个接收行绝对值和乘这一上界，再在有效掩码上聚合即可给归一化端口残差上界。小支撑代码以独立稠密回放和浮点余量实现后验界。它按公式加舍入裕量，没有 Arb 有向区间认证。大支撑代码采用更紧求解、实际 VIE 残差、两次端口差及固定数值裕量。两次解一致是数值复核，严格误差定理仍依赖条件数或后验上界。回执应分别注明所用等级。旧 2.5λ 顶点另有真正的 128-bit 区间证书。每个候选都需保存图、幅度、原频残差和拒绝或完成时间。<a href="engine.py">数值门实现</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tm_information_boundary_20261202/astra_vertex_certificate.json">旧区间证书</a></p>
+<p><strong>原频拒绝能识别一部分错图。</strong> 两格的 $S=(1,-1)$、$G=0$、$e=(1,1)$ 与 $Y=1$ 使材料在正确格时 $\Phi=0$，在错格时 $\Phi=2$。后者会被空气门拒绝。反方向也有确切例子。取 $3\times3$ 九格、$G=\gamma\mathbf1\mathbf1^\top$、$e=\mathbf1$、$S=\mathbf1^\top$，则精确非线性读数只依赖 $T=\sum_jm_j$，为 $T/(1-\gamma T)$。八个 1 围一个空心，与九格均匀 $8/9$ 的实心体有完全相同的复场，两者都能通过门。这个有限秩例不声称一般 Maxwell 装置具有这种精确简并。原项目的连续柱体全波例已构造出不同腔幅在给定噪声下有共同测量的实际情形。孔径拉伸时应该逐案检查，被拒与错图被接受都构成结果。<a href="astra_math_witnesses.json">六个数学反例</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/">连续壳的共同读数</a></p>
+<p>50 ms 是一条可测的时限。分别记录算子裁切和首次准备、四张图、成形、每个全波候选完成、最终初值获得可交付时刻。基于预编译或阵列复用的热时间需单列。单次矩阵乘很快只说明成图速度。过时才消除空气的候选，在 50 ms 格中按空气或未取得跳盆证据计。有限幅度候选数与全波方程内部线性求解次数均计费，“非迭代”描述形状成像和预定候选枚举的方式。</p>
+<h2 id="4-u11srap">4　历史上的 U11、SRAP 与“隐藏传播”究竟指什么</h2>
+<p>11 月 20 日程序的 U11 包含非标量材料分母、一次传播修正、全局 Polak–Ribière 共轭方向和 Fourier 互补电流。每 16 步或阶段停止触发干预。旧路由把每个接收行的相对出现次数做平方根加权，构造等效 $S_{\rm av}$，再取其奇异值至少为首值 0.1 倍的右空间 $P_S$。实际给各源的路由相同。令 $P_N=I-P_S$，旧弱路由在</p>
+<p>$$
+L=P_NG^*GP_N,\qquad \lambda_j(L)&gt;0.01\|G\|_2^2
+$$</p>
+<p>选取主模态。此处的 0.01 使用<strong>全域</strong>传播最大特征值作尺度。阈值和模态数是算法选择，没有相应的材料可辨识性保证。两级分解和 DPCS 的原始 TSOM 有文献基础。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/engine_dev/hardware/Mac_20261120_runner.py">历史源码</a> · <a href="https://doi.org/10.1088/0266-5611/25/8/085003">Zhong、Chen 的 TSOM</a></p>
+<p>旧更新在 $x=J/\kappa$、$B=\kappa G$、$\kappa=6$ 坐标中，先把辅助态投向共享实材料本构集合，再投向外部数据球与内部传播图 $Q=e+Bx$ 的交集。然后把所得电流和总场相对旧态的差<strong>分别</strong>用同一右子空间投影 $\Pi$。重做材料投影、把电流用最小二乘注入 Fourier/DPCS 字典、重算 $Q$、清空 PR 记忆。其暂态增量 $(\Pi d,\Pi Bd)$ 的传播缺口精确等于 $(\Pi B-B\Pi)d$。旧 routed DR 则使用反射后的输入和累加的反射记忆。full DR 将子空间投影换成恒等映射。单独 PR reset 只清除共轭方向。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/srap_cie_array_study_20261121/">11 月 21 日的源码与交换子说明</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>旧 Mac 30 s，逐设置相对该案较好的 NIE／Dual-CIE</th>
+<th>raw / 轻校正 配对中位降幅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U11 + hop</td>
+<td>2.2% / 2.2%</td>
+</tr>
+<tr>
+<td>U11 + PR reset</td>
+<td>15.3% / 13.0%</td>
+</tr>
+<tr>
+<td>U11 + routed AP</td>
+<td>30.2% / 28.9%</td>
+</tr>
+<tr>
+<td>U11 + routed DR</td>
+<td>24.4% / 17.6%</td>
+</tr>
+<tr>
+<td>U11 + full DR</td>
+<td>4.8% / 6.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同批九个 180° 设置都获胜，两条 120° 选择空气并列。两列中位数均对去掉已曝光对照后的 <strong>11 个设置</strong> 计算。有 Austria 旋转与对比度变化，同父模板重复。表中各项均相对逐案 NIE／Dual 较好者，两个中位数相减不足以当作逐案 AP 净收益。routed AP 与 full DR 同时改变投影域和反射法，要识别单纯路由作用，还需同底座 full AP 或等秩替代。11 月 21 日 SRAP 已有逐源 PR 的 Dual-CIE、矩阵自由 FFT-PCG、reset/full AP/graph 等对照。其 24 个标准半环 raw 中有 21 胜、1 平、2 负。21 个全图胜例中 18 个目标内部误差上升。旧 Mac 和其他机器的“U11”日程、DPCS 秩、到达阶段不同，历史反演不能代替本轮同预算实验。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/engine_dev/hardware/Mac_20261120_metrics.csv">旧结果与原表</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">24 件逐对象及基线勘误</a></p>
+<h2 id="5">5　外部弱、内部强和实际返波是三个量</h2>
+<p>对每个源的 $K_s=U_s\Sigma_s V_s^*$，选 $V_{S,s}$，$P_{N,s}=I-V_{S,s}V_{S,s}^*$。任意弱空间电流 $v$ 满足</p>
+<p>$$
+\|K_s v\|\le \sigma_{k_s+1}(K_s)\|v\|,\qquad
+\frac{v^*P_{N,s}G^*G P_{N,s}v}{v^*v}=\frac{\|Gv\|^2}{\|v\|^2}.
+$$</p>
+<p>左式控制<strong>直接</strong>端口泄漏。右式衡量在背景内部产生的场能量。源的训练接收掩码和权重相同才可以共用谱基。用 $\sum_s K_s^*K_s/p$ 的平均分解只约束同一个测试向量的平均响应，各源的实际修正一般不同。例如 201 个源中，200 个只看 $e_1$，一个只看 $e_2$。$e_2$ 的平均 Gram 特征值 $1/201$ 低于最大值的 1%，却是最后一个源唯一能直接观测的方向。按照真实源掩码分组可以消除这个分类错误。<a href="astra_math_witnesses.json">掩码反例</a></p>
+<p>对当前合法材料 $D$，把 $v$ 解释成加在本构右端的电流缺陷。它触发的总电流满足 $\delta J=v+DG\delta J$。由此得到</p>
+<p>$$
+\delta y_s=K_s(I-DG)^{-1}v
+=K_sv+
+\underbrace{K_sD(I-GD)^{-1}Gv}_{\text{经材料转换后到达接收器的返波 }R_s(D)v}.
+$$</p>
+<p>首个反馈项为 $K_sDGv$。可逆的线性系统保证右式成立，仅在谱半径小于 1 等收敛条件下才把它按逐次散射的无穷级数展开。空气中 $R_s(0)=0$，纵使 $\|Gv\|$ 很大。它是对明确定义的额外电流缺陷的<strong>原波响应</strong>，不等于任一材料扰动的 Jacobian。材料切向则为 $\delta y_s=K_s(I-DG)^{-1}\operatorname{diag}(Q_s)\delta\chi$。二者的源激励、量纲及可达方向均须按各自定义计算。</p>
+<p>一个对称三格构造给出更强反例。令 $K=(1,0,0)$，$G_{12}=G_{21}=0.1$、$G_{33}=2$、其余为零，$D=0.25I$。旧绝对门为 0.04。选出的 $e_3$ 的内部传播能量为 4，各阶合计返波恰好为零。被略去的 $e_2$ 内部传播能量只有 0.01，却通过非对角项返回 $0.025/(1-0.025^2)=0.0250156$。即便 $G$ 与同一弱投影在某个子空间近似对易，非均匀对角 $D$ 也可把 $Gv$ 乘到可观测方向。反之，强传播可完全落在接收和材料转换的共同暗区。可复查的机制证据至少包括实际动作的直接泄漏、内部传播能量和经过当前材料后的端口反馈，若只记录前两项，应称“弱接收、强传播筛选”。<a href="astra_math_witnesses.json">返波反例</a></p>
+<p>在给定 $D$ 与实际更新 $v$ 时，$\rho_{\rm ret}=\|R_s(D)v\|/\|y_s\|$、$\rho_{\rm dir}=\|K_s v\|/\|y_s\|$ 和 $\operatorname{Re}\langle y_s-F_s(m), R_s(D)v\rangle$ 可在训练端口验证。值大也可能与残差方向相反。材料重新读出后应另算 $F(m^+)-F(m)$。同秩随机弱方向、原位 PR 重置和同截止强对照检验方向选择的特殊性。没有量过的返波强度、内部信息增加或一般近场穿透能力，不能从方向的命名推出。<a href="router.py">可重复的代码与选定指标</a></p>
+<h2 id="6-soft-visible-ap">6　在 Soft-Visible 表示内做一次可计算的 AP</h2>
+<p>每源的表征可写为</p>
+<p>$$
+J_s=J_{D,s}+V_{S,s}a_s+P_{N,s}{\cal F}_k b_s .
+$$</p>
+<p>$J_{D,s}=V_{S,s}\Sigma_{S,s}^{-1}U_{S,s}^*y_s$ 为截断伪逆锚点，$\mathcal F_k$ 是当前阶段的 Fourier 字典。Hard-CIE 固定 $a_s=0$。Soft-Visible 允许 $a_s$ 在数据与本构项作用下漂移。仅改变 $m$ 的初值时，两组应能访问同一仿射集合。若将采样图的全波电流 $J(m_{\rm seed})$ 直接作为新仿射偏置，仅允许其后增量属于上述字典，字典外高频分量会被隐式永久加入初值臂。正确的同表示转换是对 $J(m_{\rm seed})-J_D$ 先做该字典的正交最小二乘回注，再用 $G$ 重建 $Q$。同时把已验收的物理图独立保留为候选。本轮代码按这一公式转换，另记首次仿射回注丢失量。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tm_information_boundary_20261202/baseline_methods.py">原 Soft-Visible 源码</a> · <a href="engine.py">本轮底座</a></p>
+<p>逐源对 $L_s=P_{N,s}G^*GP_{N,s}$ 求少量 Ritz 模态。稀疏矩阵自由乘法只需两次弱投影和 $G,G^*$ 各一次。当前阶段只能注入 $\operatorname{ran}(P_{N,s}{\cal F}_k)$ 内的弱方向。若先求大空间模态再过 Fourier，设压缩结果正交化为 $Z_s$。小投影会旋转方向。若某列压缩前几乎全丢，归一化会放大残留任意方向。可对小 Gram $(GZ_s)^*(GZ_s)$ 做 Rayleigh–Ritz，复核真正进入图的最小传播值、$\|V_{S,s}^*Z_s\|$ 和 $\|K_sZ_s\|$。相对于全域 $\|G\|^2$ 的旧阈值和相对于本源弱空间最大值的相对阈值是两个不同算法。本轮新实现用各源弱空间内已算 Ritz 值的最大值作尺度，先取至多 12 维，再并入阶段字典。代码记录回插后的实际小 Gram 谱及与原路由空间的重合度，没有用记录值二次删模。绝对传播能量可能全面很弱。若没有模态、超时或零更新，该次记录为无有效注入。<a href="router.py">路由与图基</a></p>
+<p>在给定的当前 $\chi$、$\kappa=6$ 下，取 $T_s=(J_s/\kappa,Q_s)$、$B=\kappa G$、$A_m=\operatorname{diag}(\chi)/\kappa$。本轮第一步投影到<strong>固定材料的图</strong> $\mathcal C_m=\{(x,q):x=A_mq\}$，逐格解是</p>
+<p>$$
+q_c=(I+A_m^*A_m)^{-1}(q+A_m^*x),\qquad x_c=A_mq_c.
+$$</p>
+<p>第二步把本构修正 $d=(x_c-x,q_c-q)$ 正交投到实际可表示的传播图方向 $(Z_sa,BZ_sa)$。若 $Z_s^*Z_s=I$，则</p>
+<p>$$
+a_s=[I+(BZ_s)^*(BZ_s)]^{-1}
+       [Z_s^*(x_c-x)+(BZ_s)^*(q_c-q)],\qquad
+\Delta J_s=\kappa Z_s a_s,\quad \Delta Q_s=B Z_s a_s .
+$$</p>
+<p>小 Hermitian 正定矩阵可按掩码和阶段做 Cholesky，无需在 60² 体网格分解 $3600\times3600$ 矩阵。$\Delta Q_s=G\Delta J_s$ 精确消除分量各投影引入的交换子误差。随后执行同底座的共享实材料读出并重置 PR。它与旧算法的差异包括固定材料投影、约束在字典内的增量传播图以及测量如何进入。这里 $K_s$ 给出弱空间和后续 CIE 数据项，在线训练验收用原波。这个小图投影本身不强制噪声球。旧 SRAP 的 $P_A$ 才同时约束传播图和端口球。如单独研究受限图与噪声球的精确联合投影，可为 $\|K_s\kappa(x+Z_sa)-y_s\|$ 加同一 KKT 乘子并检验可达下界，那将是另外一项已声明的干预。<a href="router.py">本轮固定材料图投影</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/engine.py">旧球投影</a></p>
+<p>固定参数、固定锚点且共同采用同一 Hilbert 范数时，两个闭仿射子空间的正交投影都是 1-Lipschitz，复合同样如此。冻结只覆盖该次内层的两个映射。联合材料集合 $\bigcup_m\mathcal C_m$ 非凸。更新外层材料、回注、选点、阈值和 PR 会改变下一次的映射。例取 $0\le m\le1$、一个实数对 $x=mq$，在 $(x,q)=(1,1-\sqrt2\pm0.001)$ 附近的两次最近点分属 $m=0,1$，原输入相距 0.002，输出相距 0.76694。即使 $T$ 自身是固定投影，把增量逐坐标路由成 $I+\Pi(T-I)$ 也不保证 1-Lipschitz，例如 $T$ 投到 $(1,1)$ 直线、$\Pi=\mathrm{diag}(1,0)$ 将向量 $(0,1)$ 变成 $(1/2,1)$，范数增至 1.118。一般非凸 AP 定理要求局部正则性等条件。<a href="astra_math_witnesses.json">反例</a> · <a href="https://arxiv.org/abs/1401.7569">非凸 AP 的横截条件</a></p>
+<p>CIE-I 或 NIE 通过新的材料变量和传播写法减轻本构残差对强对比度的敏感性，本实现沿用了 $\beta[J_s-\chi Q_s]/(1+\beta\chi)$ 的残差权重。Soft-Visible 改变接收可见电流的自由度。路由 AP 只在指定周期和受限传播图上修正辅助状态。同一可行 Maxwell 根满足原物理关系。不同的阶段、参数、投影与选点可能到达不同材料。已有 TSOM、CIE-I、Fresnel OSM、采样后定量以及 11 月 21 日的 routed AP，均须列为先例。可检验的增量是按源掩码和可表示图进行的校正，对同一预算的独立材料及未见端口究竟有无收益。<a href="https://doi.org/10.1109/TAP.2016.2535492">2016 NIE</a> · <a href="https://www.mdpi.com/2313-433X/5/2/27">2019 CIE-I</a> · <a href="https://www.sciopen.com/article/10.3934/cam.2026006?issn=2836-3310">2026 Fresnel OSM</a></p>
+<h2 id="7-tap">7　四臂如何判因果，何时支持 TAP 论文</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>同一 Soft-Visible 底座及重置</th>
+<th>空气</th>
+<th>采样，经原波门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无路由</td>
+<td>A</td>
+<td>B</td>
+</tr>
+<tr>
+<td>逐源路由 AP</td>
+<td>C</td>
+<td>D</td>
+</tr>
+</tbody>
+</table></div>
+<p>设 $L_A,L_B,L_C,L_D$ 为每个材料条件同预算下的损失。采样简单效应为 $L_A-L_B$ 与 $L_C-L_D$，AP 简单效应为 $L_A-L_C$ 与 $L_B-L_D$。正交互 $I=L_B+L_C-L_A-L_D$ 意味采样使 AP 的改善增大。两个主效应均有益而 $I=0$ 仍然可能。真实收益需用每个物体配对差计算，不能相减各臂独立中位数。纯 Soft-CIE、Hard-CIE、NIE、SOM、DBIM 等强对照各用其声明的合法表示和共同物理选点。路由到达率、有效注入次数、首次与累计时间、前向／伴随 RHS 和不能完成的审计要与材料读出并列。跨频、噪声、视角、旋转和配对截断预算以父物体为重采样单位，同父物体先等权合并其条件。只在有完整配对的分母上给效应，同时保留所有失败及缺项。Fresnel 的 22 条观测只对应五个实物配置。<a href="FREEZE_ZH.md">四臂、封存与 95% 区间规则</a></p>
+<p>Hard-CIE 与 NIE 的逐格读出可以做一个直接的代数核查。对实无损材料，令 $\eta=\beta m/(1+\beta m)$，则 $\beta(J-mQ)/(1+\beta m)=\beta J-\eta(Q+\beta J)$。因此在相同硬锁电流、$\beta$、源权重、盒与纯数据选点下，Hard-CIE 的逐格分式最小化与本轮 NIE 的 $\eta$ 闭式读出具有同一材料最小点。本轮实际的 NIE 日程为 6、2、0.5，Hard-CIE 为 2、1、0.5，前两个阶段对应的辅助残差权重会改变电流路径。固定损耗专项两者直接调用同一读出函数，仍采用各自的日程。两臂须分别计费并保留，差别可能来自上述日程、迭代进度及数值平局。<a href="engine.py">逐格读出实现</a></p>
+<p><strong>严格闭壳的三道判据有不同物理意义。</strong> (1) 初值 $\Phi&lt;0.5$ 表明优于空气。(2) 对同一 32²、$[0,3]$、原 $Y$、原 $G$ 和 $0.05$ 固定损耗的纯数据目标，$\Phi&lt;0.44952322975812886$ 给出低于已证错误盒顶点的候选。旧顶点有 1,020 个零及 4 个上界像素，所有可行坐标方向的斜率下界 0.0012。仅使同一目标更低，不证明以后不会再回到该盆。(3) 材料恢复还须达到旧研究的全图相对 $L^2\le0.35$、强体 RMS $\le0.40$、腔 RMS $\le0.20$、背景 RMS $\le0.15$，若存在弱体还需其 RMS $\le0.20$，且原场残差 $\le1.01(r+\delta_{\rm grid})$。同一顶点现在也有独立的无损证明，1,024 个向盒内斜率严格位于约 0.00145196 至 0.00344634 之间，顶点目标 0.4513503608462314，另一存档可行材料的无损目标为 0.0183092384770484。无损时第二道门据此取 0.4513503608462314。数据可拟合且空腔失真的情形按各自层次报告。<a href="CLOSED_SHELL_VERTEX_AUDIT_ZH.md">两种模型各自的区间证书</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/">原闭壳报告与区间复算</a></p>
+<p><strong>投稿判断。</strong> 冻结门要求合体 D 相对纯 Soft-Visible 在 Part 1 和 SRAP 两个集合的父材料平均总损失均改善，且各自的 95% 配对区间下界都大于零。暗室要求五实物的真正双留出平均误差改善，两年代另核误差绝对恶化是否超过 0.05。合体门即便通过，也只支持合体的原定主张。采样跨过闭壳错误目标、正确腔拓扑、AP 对普通重置的独立增益、强传播筛选优于等秩对照、实际返波以及 50 ms 完整初值，均以各自的证据裁决。对“目标内部恢复”的结论，须单看内部指标、空腔和盲图。该门属于本次研究设计，IEEE TAP 的录用由同行评审决定。<a href="FREEZE_ZH.md">冻结裁决门</a></p></main>
+<footer><div><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/dir3_sampling_routed_ap_20261202/THEORY_SAMPLING_ROUTED_AP_ZH.md">本页源码</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir3-sampling-routed-ap-20261202">实验发布包</a><a href="../experiment_handbook/">实验手册</a></div></footer>
+</body></html>

@@ -280,3 +280,9 @@ P0-Q通过，限定为QUALIFIED_DISCRETE_FULLWAVE；原两墙体8项完整观测
 ## DIR2 多频 Debye 与有损闭壳弱核
 
 五频 TM、真实异弛豫、未知浴漂移、16 正例与六同壳阴性，六条同墙钟反演。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/reproduce.html) · [封存数组](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir2-multifreq-debye-20261202)
+
+<!-- DIR3_SAMPLING_ROUTED_AP_20261202 -->
+
+## 单频有限孔径采样与 Routed AP
+
+[研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/) · [暗室盲图](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/fresnel.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/handoff.html)

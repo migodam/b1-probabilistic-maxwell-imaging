@@ -272,3 +272,9 @@ Fresnel 的散射功率要从有物复数场与空场先相减再取模。以空
 ## 跳频的传统候选与共同目标审计
 
 DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选优的问题。主跳频按最新完整物理回代的原频前缀回报，另保存全带择优图用作诊断。 [开发勘误](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/DEV_ERRATA_ZH.md)
+
+<!-- DIR3_SAMPLING_ROUTED_AP_20261202 -->
+
+## 历史半环路由的分母、对照与闭壳损耗
+
+旧 9/9 为半环胜场，+30.2%/+28.9% 取含两个窄弧平局的 11 条条件。旧 full DR 对照同时改变了路由和反射形式。新的同底座、同 PR 与同秩随机路由在本轮独立检验。2.5λ 旧严格局部极小的 0.05 材料损耗证书与同读数下新无损证书分别保留。 [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/theory.html) · [独立核验](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/verification.html)

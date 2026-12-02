@@ -118,3 +118,9 @@ Part 2 提供真实 1λ 起点的 6λ–8λ 多频观测。两个末频组各 12
 ## 五频闭壳异弛豫弱核确认数据
 
 DIR2 的 16 个独立有核宿主已有六件同壳阴性，病灶发生位置与实际浴漂移不进训练。四种视图和五频按宿主配对。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/) · [复现包](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir2-multifreq-debye-20261202)
+
+<!-- DIR3_SAMPLING_ROUTED_AP_20261202 -->
+
+## 原频采样与路由的有限孔径回放
+
+`dir3_sampling_routed_ap_20261202` 登记 215 个完整观测 ID。20 条 Part 1 的 120° 动用原细网洁净场与同向裁剪噪声。暗室用五件实物的 22 套配置，按发收角色及物理端口去互易，源收双留出有原 `.exp` 的本地重建入口。 [数据来源](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/data.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/reproduce.html)

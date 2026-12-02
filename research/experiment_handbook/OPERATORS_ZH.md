@@ -118,3 +118,9 @@ Part 2 登记精确非零支撑的原无损 VIE，支持复波数辅助因子以
 ## DIR2 的复对称九点、独立造数与谱 DBIM
 
 `dir2_nine_point_tm` 的普通转置利用 A=Aᵀ，与继承的轴向九点物理扩展分别计时。`dir2_fine_volume_tm` 采用复域独立积分；`dir2_spectral_dbim` 提供五频同墙钟路径。 [算子协议](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/operator.html)
+
+<!-- DIR3_SAMPLING_ROUTED_AP_20261202 -->
+
+## 逐源掩码的采样、标量门与图 AP
+
+`dir3_sampling_native_gate` 与 `dir3_source_grouped_graph_ap` 以未填充的真实拟合端口生成初值和路由。具体更新使用同一实盒、原频全波检查和 Mac 单 BLAS 线程。 [方法与计费](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/methods.html)

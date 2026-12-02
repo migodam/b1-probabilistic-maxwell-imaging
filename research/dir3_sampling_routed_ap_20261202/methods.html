@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维单频 Maxwell 有限孔径、采样幅度校准、Routed AP 与 Fresnel 双留出的全波复核。">
+<title>方法 · 采样与 Routed AP</title>
+<link rel="stylesheet" href="study.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body>
+<header><div><a href="../" class="project">B1 Maxwell 研究</a><nav aria-label="研究章节"><a href="index.html">研究报告</a><a href="theory.html">理论与反例</a><a href="methods.html" aria-current="page">方法</a><a href="tables.html">完整统计</a><a href="fresnel.html">暗室盲图</a><a href="data.html">数据合同</a><a href="verification.html">独立核验</a><a href="review.html">Astra 裁决</a><a href="reproduce.html">复现</a><a href="handoff.html">交接</a></nav></div></header>
+<main><h1 id="_1">在线方法与比较合同</h1>
+<h2 id="_2">原频物理与端口</h2>
+<p>二维 TM 在冻结的像素域内采用体积分方程。第 \(s\) 个源满足</p>
+<p>\[
+j_s=D_\chi (E_s + G j_s), \qquad y_s=R_s S j_s .
+\]</p>
+<p>每个 \(R_s\) 只包含该源的合法训练接收端口。逐源空槽的数组值置零，目标、伴随及端口范数均应用该掩码。各方法在同一个实材料 \(m\) 的盒内求解，默认 \(D_\chi=\operatorname{diag}(m)\)。闭壳历史证书的单独复现采用 \(D_\chi=(1+0.05i)\operatorname{diag}(m)\)。全波计算使用原频出射 Green。端口离散继承原档案的物理尺度、网格和 Green 离散。合成闭壳的原频离散算子与证书数组逐元素一致。</p>
+<p>全波选点按各源有效端口的总复残差统一归一化。</p>
+<p>\[
+\Phi(m)=\frac{\sum_s\|R_s(Sj_s(m)-Y_s)\|_2^2}{2\sum_s\|R_sY_s\|_2^2},\qquad\Phi(0)=\tfrac12.
+\]</p>
+<p>任何候选必须位于材料盒、通过状态残差门并在单臂原定墙钟内完成。空气作为已审计的候选。正式成绩来自包括所有按时合法候选在内的最小 \(\Phi\)，平手取先完成者。<code>raw_m</code> 是最后一份按时完成原波审核的读出，<code>raw_native_data</code> 给这一检查点的辅助端口。另有原频 DBIM 公共轻校正队列，从各臂封存的最优材料出发，计费和主表分列。只有拟合端口参加求解、候选建议和选点。留出端口只由独立实材料正演处理。<a href="FREEZE_ZH.md">冻结协议</a> · <a href="data.html">数据合同</a></p>
+<h2 id="_3">采样与幅度</h2>
+<p>OSM 与 DSM 都用真实训练端口的接收点源模板。这里用逐源照明加权的相关平方与相关幅值分别形成指标。多静态聚焦使用完整 Born 字典列的复相干归一化内积。LSM 在实际有读数的矩形子块对点源端口做一次 Tikhonov 反演，掩码没有可用块时记录零指标。这些是针对当前近场、平面波和线源几何适配的算子。OSM 和 DSM 共享原观测与模板。</p>
+<p>四图都用同一裁剪和稀疏规则。将图压成模式 \(q\)，高图值上的 \(q_{\mathrm{core}}\) 可作为第二个模式。对四幅图遍历物理盒上限的 <code>(0.08, 0)</code>、<code>(0.24, 0)</code>、<code>(0.50, 0)</code>、<code>(0.08, 0.18)</code>。以这组一到两个幅度的固定有限网格提出非零试步。候选过门后可作为严格改善原频目标的初值。小支持另算稠密方程，并给带舍入裕量的逆残差误差上界。大支持以更严求解复算，记录数值一致性与正裕量。</p>
+<p>闭壳的空气方向斜率曾沿真壳方向为正。由空气导出的非负 Born 幅度在这一方向会截到零。有限幅候选只检验规定形状和幅度，拒绝意味着本次菜单没有合法候选。训练改善与恢复空腔各用封存后的指标判断。<a href="theory.html">理论与反例</a></p>
+<h2 id="_4">十臂与路由</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实现</th>
+<th>定向电流和更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soft-Visible CIE</td>
+<td>保留接收确定性初值，允许可见分量和弱空间 Fourier 分量同时更新，三段 \(\beta=2,1,0.5\) 和 Fourier 半径 3、6、10。</td>
+</tr>
+<tr>
+<td>Hard-CIE</td>
+<td>锁定同一数据给出的确定性电流，只更新同一阶段的弱空间 Fourier 分量。</td>
+</tr>
+<tr>
+<td>NIE</td>
+<td>变换材料 \(\eta=\beta m/(1+\beta m)\) 的直接读出，弱空间和已冻结的 \(\beta=6,2,0.5\) 日程。相同无损、相同 \(\beta\) 时，NIE 与 Hard-CIE 的逐像素闭式更新等价。</td>
+</tr>
+<tr>
+<td>SOM</td>
+<td>确定性电流固定，弱空间用全补空间，材料和电流用未变换的状态残差。</td>
+</tr>
+<tr>
+<td>DBIM</td>
+<td>逐步用实际厚介质全波状态和已验证的切线，阻尼实盒试步，随后原频复解接受或回溯。</td>
+</tr>
+<tr>
+<td>四个因子臂</td>
+<td>A/B/C/D 都用同一 Soft-Visible 底座及每 16 步 PR 重置。B/D 加采样，C/D 在重置点加 AP。</td>
+</tr>
+<tr>
+<td>纯采样加 Soft-CIE</td>
+<td>采样后继续纯 Soft-Visible，额外对照不强制 PR 重置的采样收益。</td>
+</tr>
+</tbody>
+</table></div>
+<p>电流类臂的空气初始化指材料为零，算法内电流仍用训练读数给出的标准确定性分量 \(J_D\)。空气的共同原波评分采用零散射。DBIM 从精确空气场开始计算切线。</p>
+<p>若采样获准，将其真实电流以最小二乘注入同一初始可达空间 \(J_D+\operatorname{span}[V,P_NF]\)，然后重算内部卷积场。两臂保持相同阶段空间。最小二乘再投影的电流仍有材料方程残差。原已审计材料本身继续保留为候选。阶段 Fourier 字典按相同规则嵌套。</p>
+<p>路由先按相同训练接收掩码分组，由该组的接收奇异序列确定 \(P_N\)。在补空间用 FFT 形式估计 \(P_NG^HGP_N\) 的主模态，截断尺度相对弱空间最大值，随后映射进当前合法字典，实记回插传播谱、泄漏与有效秩。固定材料、固定图锚点和同一加权欧式度量下，AP 依次投影到材料图和受限体积 Green 图，每个投影非扩张。更新材料后算子变动，材料迭代的非扩张性和全波目标步步下降需要额外证据。</p>
+<p>对照程序从同一已审计材料复算 \(S_s q\)、\(Gq\) 和原频多次传播项 \(S_s[(I-D_\chi G)^{-1}-I]q\)，再与同秩弱空间随机方向比较。历史 U11 的共享弱空间、全局投影和 Green 反射属于不同实现，故须使用当前配平控制才能归因。<a href="theory.html">理论与反例</a></p>
+<h2 id="_5">墙钟和两层核验</h2>
+<p>每一物理观测的各臂在同一 Mac CPU 工作者内串行，顺序由固定种子置换。块间并发，BLAS 及 FFT 每个进程使用一线程。原频几何裁切、卷积设置、采样、路由构造、状态求解及审核均计入在线墙钟。主上限合成 6 s、暗室 18 s。输入反序列化、封存写出、独立评分和资料准备另计。因工作上限或数值停机提前结束的实际花费、阶段和次数均有记录。</p>
+<p>独立评分器不导入在线算法，直接从冻结 Green 核索引相互作用，求 <code>(I−DχG)j=DχE</code>。小支撑用独立当前方程稠密 LU，大支撑用另一 Krylov 方法及逐列状态残差核对。全量核对候选时间、盒、训练端口选择及最小目标，再在独立的测量源和接收上重新计算复场。Astra 的审阅另外从结果数组和独立物理评分重算统计及判定投稿门。</p></main>
+<footer><div><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/dir3_sampling_routed_ap_20261202/METHODS_DIR3_ZH.md">本页源码</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir3-sampling-routed-ap-20261202">实验发布包</a><a href="../experiment_handbook/">实验手册</a></div></footer>
+</body></html>
