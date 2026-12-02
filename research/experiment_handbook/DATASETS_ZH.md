@@ -106,3 +106,9 @@ Austria 四档强度、全环与半环在父材料内配对。原频端口、噪
 
 <!-- VA_CIE_PART2_20261201 -->
 Part 2 提供真实 1λ 起点的 6λ–8λ 多频观测。两个末频组各 12 件材料，正式组共有 132 个已审计频带。 [原报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part2_large_scale_engine/)
+
+<!-- DIR5_POWER_SWITCH_20261202 -->
+
+## Dir5 功率及内加载读数
+
+无相位功率重建使用 Austria 六条件、16 件新强散射、官方 Fresnel 五配置。射频支线在 12 件 SRAP 上区分外部终端与可触及的内侧并联。 查询 `dir5_fresh16_power_20261202`、`dir5_austria_power_20261202`、`dir5_fresnel_power_20261202` 与 `dir5_srap12_shunted_rf_20261202`。 [完整观测与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/reproduce.html)

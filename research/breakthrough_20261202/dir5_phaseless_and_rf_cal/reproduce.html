@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复现 Dir5 的功率成像和 50 Ω 负载切换 · Dir5</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#192a3a;background:#f7f8fa;line-height:1.73}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 36px,1150px);margin:auto}
+header{padding:20px 0 15px;border-bottom:1px solid #d7e0e8;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}a{color:#205780;text-underline-offset:.2em}
+a[aria-current]{color:#172933;font-weight:700}main{padding:25px 0 37px}p,li{max-width:95ch}
+h1,h2,h3{line-height:1.24;margin:1.1em 0 .53em}h1{font-size:clamp(29px,4.4vw,44px);margin:.23em 0 .5em}
+h2{border-top:1px solid #d7e0e8;padding-top:20px;margin-top:37px}.table{overflow:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{padding:8px 9px;border:1px solid #d7e0e8;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#e6eef4}
+img{max-width:100%;height:auto;border:1px solid #d7e0e8;background:#fff}code,pre{font-family:ui-monospace,monospace}
+code{font-size:.9em}pre{padding:12px 14px;background:#e9f0f5;overflow:auto}blockquote{border-left:4px solid #75a2b5;padding-left:14px}
+footer{font-size:13px;padding:15px 0 30px;border-top:1px solid #d7e0e8}mjx-container[display="true"]{overflow:auto}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Dir5 报告导航"><a href="index.html">研究报告</a><a href="theory.html">理论</a><a href="protocol.html">观测协议</a><a href="solver.html">反演合同</a><a href="reproduce.html" aria-current="page">复现</a><a href="decision.html">独立裁决</a><a href="handoff.html">交接</a><a href="measured/index.html">Fresnel 成绩单</a></nav></header>
+<main><h1>复现 Dir5 的功率成像和 50 Ω 负载切换</h1>
+<p><a href="index.html">报告</a> · <a href="theory.html">理论</a> · <a href="protocol.html">协议</a> · <a href="solver.html">求解器</a> · <a href="handoff.html">交接</a></p>
+<p>实验在 Apple M4 Mac 上执行，只使用 CPU。每个进程限一个数值工作线程。需要 Python 3.11 或更高版本及 NumPy、SciPy、matplotlib、threadpoolctl。原始运行的 Python 与软件版本见在线回执。绘网页另需 Markdown。所有命令将已有证明与重跑目录分开。按保存口径重跑时，把任务复制到一个新输出目录并设置下面的 <code>run_dir</code>。</p>
+<h2>直接复算原结果</h2>
+<p>证据包内包含 16 件新物体及 Austria 六个条件的训练和留出数组、12 件 SRAP 的射频盲输入和留出探针、所有封存材料、逐次在线回执及离线评分。暗室原数据和含有原测量的中间数组保存在本地研究区。外部可从两期 IOP 原作者附件重建，不需要手工转相或读取目标图。已封存的 Fresnel 材料和模型预测随包。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir5-phaseless-rf-cal-20261202">下载证据包</a> · <a href="measured/REPRODUCE_FRESNEL_ZH.md">Fresnel 原件、掩码与评分命令</a></p>
+<pre><code class="language-bash">run_dir=.artifacts/breakthrough_20261202/dir5_phaseless_and_rf_cal
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python -B &quot;$run_dir/score_synth.py&quot; --root &quot;$run_dir&quot; --workers 3
+python -B &quot;$run_dir/score_rf.py&quot; --root &quot;$run_dir&quot; --workers 3
+python -B &quot;$run_dir/plot_dir5.py&quot; --root &quot;$run_dir&quot;
+</code></pre>
+<p><code>SYNTH_PREDICTION_SEAL.json</code> 和 <code>RF_PREDICTION_SEAL.json</code> 列明实际评分候选。<code>synthetic_results/scores.csv</code>、<code>rf_results/scores.csv</code>、<code>measured/scores/</code> 保存逐条件误差和计算账。合成和射频预测从封存材料独立重解，射频主评分用估计的串联漂移和重建材料重算驱动电流。每个量所用的波、归一化和相位参考见报告。双精度验收以 <a href="INDEPENDENT_DOUBLE_PRECISION.json">总回执</a> 为入口。</p>
+<h2>从冻结观测重新反演</h2>
+<p>下列命令从已有仓库根目录运行。外置研究区可设环境变量 <code>DIR5_WORKSPACE</code> 指向 Inv_SLAM 根目录。完整公开检出内，<code>rf_solver.py</code> 依赖同仓库 <code>research/mimo_invfree_cie_20261201/inverse_physics.py</code>。回放封存观察不需要重新采集。重做 Austria 和 SRAP 的生成需要其原输入或先取得已发布的相应项目证据。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/mimo_invfree_cie_20261201/reproduce.html">MIMO 原始归档和重放</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/top_venue_killtest_20261120">初始 Austria 归档生成器</a></p>
+<pre><code class="language-bash">run_dir=.artifacts/breakthrough_20261202/dir5_phaseless_and_rf_cal
+for mode in total scattered; do
+  python -B &quot;$run_dir/run_phaseless.py&quot; &quot;$run_dir&quot;/public_synth/&quot;$mode&quot;/*.npz \
+    --out &quot;$run_dir/5a_online/synthetic_$mode&quot; --workers 3 --cpu-budget 12 \
+    --arms phaseless_csi phaseless_dbim phaseless_hard_cie phaseless_som \
+           phaseless_soft_cie phaseless_soft_cie_amplitude
+  python -B &quot;$run_dir/run_phaseless.py&quot; &quot;$run_dir&quot;/public_synth/reference_&quot;$mode&quot;/*.npz \
+    --out &quot;$run_dir/5a_online/synthetic_reference_$mode&quot; --workers 3 --cpu-budget 12 --arms reference_dbim
+  python -B &quot;$run_dir/run_phaseless.py&quot; &quot;$run_dir&quot;/public_synth/reference2_&quot;$mode&quot;/*.npz \
+    --out &quot;$run_dir/5a_online/synthetic_reference2_$mode&quot; --workers 3 --cpu-budget 12 --arms reference2_dbim
+done
+python -B &quot;$run_dir/run_phaseless.py&quot; &quot;$run_dir&quot;/public_synth/coherent/*.npz \
+  --out &quot;$run_dir/5a_online/synthetic_coherent&quot; --workers 3 --cpu-budget 12 --arms coherent_dbim
+python -B &quot;$run_dir/rf_solver.py&quot; --cpu 3 --maxiter 44 --workers 3
+python -B &quot;$run_dir/rf_solver.py&quot; --cpu 3 --maxiter 44 --workers 3 \
+  --arms one_oracle --oracle &quot;$run_dir/rf_inputs/oracle&quot;
+</code></pre>
+<p>使用 <code>synth_data.py --austria &lt;原六条件目录&gt;</code> 重新生成幅值包与完全耦合点参考反例。使用 <code>rf_data.py --archive &lt;前轮 MIMO data&gt;</code> 从封存的 96² Galerkin 全波反馈重新闭合射频电路。<code>--out</code> 用新目录保留复现。原 RF 运行按案例旋转六臂顺序，真实漂移路径只在 <code>one_oracle</code> 分支读取。不同并发调度下，停止于进程 CPU 截止的候选可能变化，原结果与对应成本保存在证据包。</p>
+<h2>三层双精度复核</h2>
+<p>Fresnel 数据入口用独立解析器逐行复核，公开原件复算需要按此页提供的两期 IOP 路径保存数据。5A 原频方程、端口 JVP/VJP、精确电流步长和已知接收参考用实际观测核验。5B 另外用独立联立网络和 Maxwell 方程复放不同端口数与负载，评价矩阵分支、原始功率波、噪声传播与外侧不可辨识对。两类封存后留出评分均解独立的细节模型，文件给出原方程残差和在线与离线复场差。</p>
+<pre><code class="language-bash">python -B &quot;$run_dir/review/astra_independent.py&quot; --mimo research/mimo_invfree_cie_20261201
+python -B &quot;$run_dir/review/astra_calibration.py&quot;
+python -B &quot;$run_dir/review/astra_image_readout.py&quot;
+</code></pre></main><footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · 复现</footer></body></html>

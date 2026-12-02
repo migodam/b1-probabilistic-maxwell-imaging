@@ -260,3 +260,9 @@ Part 1 对照确认父档案 Soft 与 Hard 同时改变了 PR 耦合和坐标度
 
 <!-- VA_CIE_PART2_20261201 -->
 Part 2 中作为数值预条件的复移位与作为反演同伦的虚拟吸收按两套物理位置报告。Erlangga CSLP 多重网格原合同和本轮五点直接分解共享对照明确区分。 [原报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part2_large_scale_engine/)
+
+<!-- DIR5_POWER_SWITCH_20261202 -->
+
+## 暗室功率拟合与端口电流留出
+
+Fresnel 的散射功率要从有物复数场与空场先相减再取模。以空场幅值拟合照明时，归档仪器相位零点需要独立参考。射频的探针预测由估计材料和漂移重算驱动电流，共用真实电流的探针传递值属于诊断。 [Dir5 数据和分数](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/)

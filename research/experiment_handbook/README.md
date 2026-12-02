@@ -96,3 +96,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## FFT-TSOM 受限电流的九点与精确 FFT Gram
 
 固定材料谱、逐案反演及实际计费复用原无损圆盘核。 [报告](../pcie_fft_tsom_20261202/) · [复现](../pcie_fft_tsom_20261202/reproduce.html)
+
+<!-- DIR5_POWER_SWITCH_20261202 -->
+
+## 无相位功率和 50 Ω 开关
+
+无相位功率重建使用 Austria 六条件、16 件新强散射、官方 Fresnel 五配置。射频支线在 12 件 SRAP 上区分外部终端与可触及的内侧并联。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/reproduce.html)

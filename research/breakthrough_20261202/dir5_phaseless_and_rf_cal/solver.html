@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5A 无相位反演的共同合同 · Dir5</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#192a3a;background:#f7f8fa;line-height:1.73}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(100% - 36px,1150px);margin:auto}
+header{padding:20px 0 15px;border-bottom:1px solid #d7e0e8;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}a{color:#205780;text-underline-offset:.2em}
+a[aria-current]{color:#172933;font-weight:700}main{padding:25px 0 37px}p,li{max-width:95ch}
+h1,h2,h3{line-height:1.24;margin:1.1em 0 .53em}h1{font-size:clamp(29px,4.4vw,44px);margin:.23em 0 .5em}
+h2{border-top:1px solid #d7e0e8;padding-top:20px;margin-top:37px}.table{overflow:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{padding:8px 9px;border:1px solid #d7e0e8;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#e6eef4}
+img{max-width:100%;height:auto;border:1px solid #d7e0e8;background:#fff}code,pre{font-family:ui-monospace,monospace}
+code{font-size:.9em}pre{padding:12px 14px;background:#e9f0f5;overflow:auto}blockquote{border-left:4px solid #75a2b5;padding-left:14px}
+footer{font-size:13px;padding:15px 0 30px;border-top:1px solid #d7e0e8}mjx-container[display="true"]{overflow:auto}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a>
+<nav aria-label="Dir5 报告导航"><a href="index.html">研究报告</a><a href="theory.html">理论</a><a href="protocol.html">观测协议</a><a href="solver.html" aria-current="page">反演合同</a><a href="reproduce.html">复现</a><a href="decision.html">独立裁决</a><a href="handoff.html">交接</a><a href="measured/index.html">Fresnel 成绩单</a></nav></header>
+<main><h1>5A 无相位反演的共同合同</h1>
+<p>所有拟合在二维标量 TM 原频圆脉冲体积分方程内进行。共享一个实材料图 \(0\le\chi=\epsilon_r-1\le20\)。格点取观测包提供的成像范围及逆网格。初值固定为 \(\chi_0=0.15+0.01(\cos\pi x+\cos\pi y)\)，其中 \(x,y\) 为归一化格点坐标。初值用于避免纯散射功率在零对比处的零梯度，对每个算法相同。每个方向采用一阶差分平方的均值，加平滑总变差的均值，二者权重均为 \(10^{-4}\)，平滑参数 \(0.01\)。</p>
+<p>记 \(u=e^{\rm inc}+Gj\)，\(j=\chi u\)，\(z=b+Sj\)。「总场」用已知入射参考 \(b\)，「散射」令 \(b=0\)。功率臂的每频物理目标为</p>
+<p>\[
+\tfrac12\frac{\|M(|z|^2-P)\|_2^2}
+{\max(\|M(P-|b|^2)\|_2^2,\; 0.01\|MP\|_2^2)}.
+\]</p>
+<p>\(M\) 只保留训练通道。多频在共享材料上的各频目标等权平均，再加材料先验。相干 DBIM 对照和两种接收参考臂使用复散射残差平方，按输入训练复散射的能量归一化。它们共用切线、阻尼和物理重解。参考臂单独读取功率与预先已知的本振相位设置。输入包不含有物复场。普通功率臂、三读数、带包络两读数各自消耗的接收功率读数按每端口 1、3、2 计。</p>
+<h2>电流法</h2>
+<p>CSI、Hard/Soft CIE 与 SOM 都先把弱非零材料的原频测试场相位投到训练幅值圆，减去入射参考，再按实际训练接收掩码求截断 SVD 电流 \(j_D\)。阈值相对最大奇异值取观测噪声比例，默认 10%。掩码相同且共用接收算子时复用 SVD。逐源掩码或逐源几何不同则分别处理。各臂初始辅助电流为同一 \(j_D\)。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>臂</th>
+<th>可调整的电流</th>
+<th>内部状态缺陷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phaseless CSI 适配</td>
+<td>全格点电流</td>
+<td>\(j-\chi u\)</td>
+</tr>
+<tr>
+<td>Phaseless SOM 适配</td>
+<td>\(j=j_D+F\alpha\)，Fourier 增量未经可见投影</td>
+<td>\(j-\chi u\)</td>
+</tr>
+<tr>
+<td>Phaseless Hard-CIE 适配</td>
+<td>\(j=j_D+(I-VV^*)F\alpha\)，固定可见块</td>
+<td>\(\beta(j-\chi u)/(1+\beta\chi)\)</td>
+</tr>
+<tr>
+<td>Phaseless Soft-Visible CIE</td>
+<td>\(j=j_D+(I-VV^*)F\alpha+V\gamma\)，释放可见块</td>
+<td>同 Hard-CIE</td>
+</tr>
+<tr>
+<td>显式相位交替 Soft-Visible CIE</td>
+<td>同 Soft-Visible CIE，每步重估数据相位</td>
+<td>同 Hard-CIE</td>
+</tr>
+</tbody>
+</table></div>
+<p>状态缺陷以该频训练源入射能量归一化。Fourier 每轴角块从 4、7 到 10，分别对应步 1–20、21–50、51–100。CIE 权重 \(\beta\) 在同一阶段取 8、2、0.5。电流方向采用逐源实内积的投影 PR+。四种功率电流法都实际求四次线目标的全部实驻点与零步，选择目标最小者。Soft-Visible 功率路线相当于从
+\(\min_{|q|=1} (|z|+\sqrt P)^2|z-\sqrt P q|^2\)
+精确消除相位。显式对照改为每次重估 \(q=z/|z|\)，固定该相位对幅值残差和状态残差的二次目标做实线最小化。两个目标不同，最后都按同一原频原功率准则选材。各频电流更新后，实箱材料用逐像素加权读出及固定次数平滑修正。CSI/SOM 分别保留联合对比源和仿射 Fourier 的机制。上述轮次、初始化和约束是本轮同合同适配。</p>
+<h2>DBIM</h2>
+<p>每轮从候选材料全波求场。对称 Green 核下，\(\delta j=(I-\operatorname{diag}(\chi)G)^{-1}(u\,\delta\chi)\)，同一个 LU 可作转置求解。功率切线再乘 \(2\Re(\overline z\,S\delta j)\)，复场臂保留复数残差。用精确切线和伴随在实材料中做阻尼 Gauss–Newton，内层截断 CG 五步。步长首次接受满足盒约束与原频目标下降的候选。在线只知道训练数据和有权读取的几何。无相位臂从文件入口拒绝带有相干目标的输入。</p>
+<h2>选解、预算与独立复算</h2>
+<p>每臂共享 12 个进程 CPU 秒上限，电流法另设 100 步上限，DBIM 家族另设 18 步上限。电流法在 0、1、每 5 步及最后一步重解材料。DBIM 每个已评估候选均先付全波审计费用。在不可中断的线性解或原频审计中跨过上限时，记录已付费用，但该审计的材料不能参与选解。最后完整孔径预测另计，因此实测总 CPU 时间可超过 12 秒。设置不同迭代上限和预计算意味着是同预算上限比较，实际费用逐例列出。每个进程最多一个 BLAS 和 FFT 工作线程，本轮硬件 Apple M4。每个预算内已审计的候选仅按训练物理目标加相同先验选择。全频重解和原方程缺陷随后落盘。若在线包只包含训练几何，留出预测由离线评分独立重解。</p>
+<p>每个结果是材料和全波预测 <code>.npz</code> 及同名 <code>.json</code>。记录每次可选原频目标、迭代位置、原方程验证、进程 CPU 和墙钟、状态解、LU 分解、线性求解与右端项、FFT、接收算子、SVD、内迭代截断和停止原因。磁盘读取和压缩费用另见 runner 提供的总耗时。两份文件同时存在且参数一致时可续跑。</p>
+<p>双精度复算使用 Fresnel 2001 <code>dielTM_dec8f</code> 2 GHz 的 662 个训练总场端口。独立几何密矩阵场预测相对差 \(2.72\times10^{-16}\)，功率切线双边差分相对差 \(2.91\times10^{-9}\)，实内积功率／复场伴随误差 \(1.24\times10^{-15}/1.78\times10^{-15}\)，四次目标驻点误差 \(5.35\times10^{-16}\)。三读数与带包络两读数无噪合成恢复相对误差 \(6.44\times10^{-15}/1.37\times10^{-14}\)。回执在 <code>5a_online/solver_double_verification.json</code>。</p>
+<p>另外复算了 Fresnel 2005 <code>FoamDielExtTM</code> 6 GHz 的 719 个训练总场端口和独立材料 <code>dir5_pw_15</code> 的 480 个训练总场端口。独立场差分别为 \(1.70\times10^{-15}\) 和 \(2.18\times10^{-15}\)，功率切线差分误差分别为 \(1.26\times10^{-9}\) 和 \(1.86\times10^{-9}\)。文件为 <code>5a_online/solver_double_verification_fresnel2005.json</code> 与 <code>5a_online/solver_double_verification_fresh.json</code>。</p>
+<p>严格幅度下的 <code>FoamDielExtTM</code> 2–8 GHz 联合总场另做一次固定 8 个 CPU 秒的等时压力对照。比较 CSI、DBIM 和四次线 Soft-Visible CIE，各自的迭代上限提高至 10,000。全量主比较继续使用 12 秒合同及既定迭代上限。独立空场复标定的敏感性检查固定在该实物的 6 GHz 总场，比较 DBIM 和原功率 Soft-Visible CIE。</p>
+<p><code>verify_phaseless_campaign.py</code> 按全部预定观测清点封存文件，并独立复算频率别训练残差、弱先验、参考功率解码、选解时刻和原频场数组。此复算只读取在线包，未读取真实材料和留出复场。</p></main><footer><a href="SOLVER_PROTOCOL_ZH.md">Markdown 原文</a> · 反演合同</footer></body></html>

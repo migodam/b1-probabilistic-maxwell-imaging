@@ -268,3 +268,9 @@ P0-Q通过，限定为QUALIFIED_DISCRETE_FULLWAVE；原两墙体8项完整观测
 ## 二维 TM 的信息和收敛边界
 
 1λ 至 6λ 实际全波相图，含主物理信息、初值空窗及频率跳跃。[研究网页](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_information_boundary_20261202/handoff.html)
+
+<!-- DIR5_POWER_SWITCH_20261202 -->
+
+## Dir5 · 无相位强散射与 50 Ω 内侧开关
+
+无相位功率重建使用 Austria 六条件、16 件新强散射、官方 Fresnel 五配置。射频支线在 12 件 SRAP 上区分外部终端与可触及的内侧并联。 [中文报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/) · [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/theory.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/reproduce.html)
