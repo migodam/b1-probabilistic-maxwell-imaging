@@ -124,3 +124,9 @@ Part 2 登记精确非零支撑的原无损 VIE，支持复波数辅助因子以
 ## 逐源掩码的采样、标量门与图 AP
 
 `dir3_sampling_native_gate` 与 `dir3_source_grouped_graph_ap` 以未填充的真实拟合端口生成初值和路由。具体更新使用同一实盒、原频全波检查和 Mac 单 BLAS 线程。 [方法与计费](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/methods.html)
+
+<!-- DIR1_BIE_DUALPOL_INTERFACE_20261202 -->
+
+## 二维多区域 Müller 与独立贴合有限元
+
+dir1_bie_muller_tmte 按每个介质区域耦合界面场迹与加权法向导数。dir1_fitted_p3 使用 P3、复坐标外层和独立体积分端口。两个入口均给出双精度核验。[理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/theory.html) · [核验](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/verification.html)

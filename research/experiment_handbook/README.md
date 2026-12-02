@@ -114,3 +114,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 原频采样起跳与逐源物理路由
 
 215 条冻结观测比较定量采样、Soft-Visible CIE 与逐源路由 AP。闭壳原频两合同和暗室双留出复算已登记。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/handoff.html)
+
+<!-- DIR1_BIE_DUALPOL_INTERFACE_20261202 -->
+
+## 双极化界面散射
+
+使用匿名带噪训练和独立双留出评估边界积分、Soft-CIE、NIE 和 DBIM。目录含五件历史标本、16 件新材料及五个 Fresnel 装配。[报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/handoff.html)

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复现与数据</title><link rel="stylesheet" href="report.css">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};
+</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><nav><a href="index.html">研究报告</a><a href="theory.html">理论</a><a href="design.html">实验合同</a><a href="verification.html">独立核验</a><a href="verdict.html">裁决</a><a href="reproduce.html">复现</a><a href="handoff.html">交接</a></nav></header><main><h1 id="_1">双极化界面反演复现</h1>
+<p>解压包根保留项目的原相对路径。合成复测均使用复双精度。正式研究的机器为 Apple M4、Python 3.13.13，计算使用单线程 BLAS，方法和预算按观测配对。复算时墙钟结束前的迭代数由实际主机负载决定。复核报告数字可以直接使用已封存的选点、复端口、评分和时间回执。</p>
+<p>旧数据由上一轮 109 点/波长参考保存，公开包附需要的原观测和独立 FVM 端口文件。Fresnel 原件由实测方提供，须从原数据入口恢复到下面命令给出的两个子目录的同一父文件夹，或用参数指定。2001 需 dielTM_dec8f.exp、twodielTM_8f.exp，2005 需 FoamDielInt、FoamDielExt、FoamTwinDiel 各自的 TM/TE .exp。 <a href="https://www.fresnel.fr/3Ddatabase/">Institut Fresnel 原始资料</a> · <a href="https://doi.org/10.1088/0266-5611/17/6/301">2001 采集原文</a> · <a href="https://doi.org/10.1088/0266-5611/21/6/S09">2005 采集原文</a></p>
+<pre><code class="language-sh">study=.artifacts/breakthrough_20261202/dir1_bie_dualpol_interface
+python3 -m venv &quot;$study/venv&quot;
+. &quot;$study/venv/bin/activate&quot;
+python -m pip install -r &quot;$study/requirements.txt&quot;
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export VECLIB_MAXIMUM_THREADS=1 BLIS_NUM_THREADS=1 MKL_NUM_THREADS=1
+</code></pre>
+<h2 id="_2">从发布证据复核</h2>
+<p><code>evidence/</code> 收录解析圆柱、形状和介电梯度、伴随内积、原频与配对参考端口、候选资格及独立重放。<code>run/scored/matrix.csv</code> 按个体、观测、方法和极化列出材料和复场。<code>run/scored/comparisons.json</code> 保存 16 件对象各自的四个配对条件、胜负和中位改善的次序统计区间。<code>run/spectra/</code> 的复数矩阵包含去除介电幅值方向前后的灵敏度。公开包附实测重建预测及所用掩码，复算时从原件恢复实测目标场。<code>figures/</code> 的 εr 色限统一为 [1,8]。</p>
+<pre><code class="language-sh">python &quot;$study/src/compare_results.py&quot;
+python &quot;$study/src/figures_study.py&quot;
+</code></pre>
+<h2 id="_3">重新整理观测和运行</h2>
+<p>使用新的输出目录可以保留发布的证据。新队列在看到盲结果前按匿名材料固定。参考生成器独立于 BIE 和像素线上求解器，利用贴合三角网的三次有限元、复坐标外层和体积分读出。使用已生成的数据时可以直接从允许输入目录开始。线上求解器只用带噪训练复场及采集信息。离线数组用于参考生成、正演核验和封存后的评分。</p>
+<pre><code class="language-sh">dir1_new=&quot;$study/replication&quot;
+dir1_raw=research/delegated/a2_literature/data
+python &quot;$study/src/prepare_observations.py&quot; --out &quot;$dir1_new&quot; --raw &quot;$dir1_raw&quot;
+python &quot;$study/run/sealed/generate_fresh.py&quot; --out &quot;$dir1_new&quot; --workers 2
+python &quot;$study/src/release_inputs.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/run_matrix.py&quot; &quot;$dir1_new&quot;/online_input/*.npz \
+  --output &quot;$dir1_new/online_predictions&quot; --ledger &quot;$dir1_new/matrix_ledger.jsonl&quot; \
+  --fresh-ready &quot;$dir1_new/FRESH_READY.json&quot; --workers 4
+python &quot;$study/src/predict_unseen_fresh.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/seal_outputs.py&quot; H --run &quot;$dir1_new&quot;
+python &quot;$study/src/seal_outputs.py&quot; F --run &quot;$dir1_new&quot;
+python &quot;$study/src/seal_outputs.py&quot; N --run &quot;$dir1_new&quot;
+python &quot;$study/src/spectral_audit.py&quot; --run &quot;$dir1_new&quot; --group historic
+python &quot;$study/src/spectral_audit.py&quot; --run &quot;$dir1_new&quot; --group fresh
+python &quot;$study/src/spectral_audit.py&quot; --run &quot;$dir1_new&quot; --group fresh --refined-open --workers 1
+python &quot;$study/src/physical_modes.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/open_cavity_audit.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/graded_material_audit.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/score_study.py&quot; --run &quot;$dir1_new&quot; --workers 3
+python &quot;$study/src/compare_results.py&quot; --run &quot;$dir1_new&quot;
+python &quot;$study/src/verify_study.py&quot; --run &quot;$dir1_new&quot; --offline --groups HFN
+python &quot;$study/src/figures_study.py&quot; --run &quot;$dir1_new&quot; --out &quot;$dir1_new/figures&quot;
+</code></pre>
+<p>单个观测的复核入口为 <code>src/invert.py</code> 或 <code>src/invert_pixels.py</code>，传输入 NPZ、独立输出目录和 <code>--mode tm|dual --wall-seconds 45</code>。像素法另用 <code>--method soft_cie|nie|dbim</code>。公共计时在同一观测的进程一次导入后，逐方法计费从训练读入开始，连同初始化、预计算、候选多极化正演审计和选点时刻。公共进程导入和每方法费用都有台账。只有按预算完成的原物理候选可选，选点只依据拟合信息。</p>
+<p>受控边界积分和三次有限元的复数前向采用同一个时谐约定。执行 <code>src/bie_verify.py --help</code>、<code>src/bie_legacy_audit.py --help</code> 以及 <code>src/bie_endpoint_audit.py --help</code> 可查看独立数值复核的路径参数。Fresnel 样本使用 4 GHz，入射采用空场估计的点线源强度，源留出、收留出和双留出由复端口掩码定义。模型校准偏差随实测图表交付。</p></main></body></html>

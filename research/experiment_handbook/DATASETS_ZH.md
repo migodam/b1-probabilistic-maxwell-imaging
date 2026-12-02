@@ -124,3 +124,9 @@ DIR2 的 16 个独立有核宿主已有六件同壳阴性，病灶发生位置�
 ## 原频采样与路由的有限孔径回放
 
 `dir3_sampling_routed_ap_20261202` 登记 215 个完整观测 ID。20 条 Part 1 的 120° 动用原细网洁净场与同向裁剪噪声。暗室用五件实物的 22 套配置，按发收角色及物理端口去互易，源收双留出有原 `.exp` 的本地重建入口。 [数据来源](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/data.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/reproduce.html)
+
+<!-- DIR1_BIE_DUALPOL_INTERFACE_20261202 -->
+
+## 双极化的 16 件独立界面材料
+
+用 dir1_bie_fresh16 查观察 ID。每件材料做全环与半环、5% 与 10% 的四个配对条件，共用双留出。历史和实测另登记为 dir1_bie_hist5 和 dir1_bie_fresnel5。[观察合同和代码](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/reproduce.html)
