@@ -137,3 +137,8 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 宿主消零虚拟实验
 
 查询 ve_host_nulling_tm_single_20261203、ve_host_nulling_ld26_20261203 和 ve_host_nulling_fresnel_20261203。原端口右乘、逐符号 SINR 与闭壳/围柱物理上界配对，随后核验纯宿主和实物双留出。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/handoff.html)
+
+<!-- EM_IRWRI_TV_GATE01_20261203 -->
+## 九点 EM IR-WRI 的原 VIE 门控
+
+用 `python3 research/experiment_handbook/lookup.py em_irwri_tv_gate01_20261203 --list-views` 查询完整观测。原生 PML 与 Huygens 对照、双留出入选材料和解析吸引盆一并登记。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/handoff.html)

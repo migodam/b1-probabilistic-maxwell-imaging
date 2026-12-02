@@ -141,3 +141,6 @@ dir1_bie_muller_tmte 按每个介质区域耦合界面场迹与加权法向导�
 ## 训练端口 Rayleigh 消零
 
 ve_host_nulling_train_right_multiply 只对原训练矩阵和合法实测矩形做线性组合。ve_host_nulling_bg_dbim_audit 用完全原始训练端口的状态方程为材料候选付费审计。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/ve_host_nulling_20261203/reproduce.html)
+
+<!-- EM_IRWRI_TV_GATE01_20261203 -->
+九点 EM IR-WRI 使用 `OpenHelmholtz` 和逐源掩码的接收空间消元。紧域等效边界读取场和法向通量。固定背景空气修正作为单独分支。正演、稀疏 LU、接收投影、凸材料内步及实际原 VIE 验收分别计时。 [实现与结果](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/reproduce.html)

@@ -283,3 +283,8 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 圆盘自项加点非对角的 TM 虚部
 
 某盘点混合核有负虚部方向，32²、8λ 时使背景 Cayley 的 2 范数达 1.119。完整盘元、原档案 deconvolved 脉冲和 TE 横向度量各自验收。 [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/theory.html) · [谱数据](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/spectrum/EXACT_SPECTRA.csv)
+
+<!-- EM_IRWRI_TV_GATE01_20261203 -->
+## 九点 Helmholtz 的舍入残差与跨算子回归
+
+固定材料可在九点 PDE 上取得近舍入误差的自洽解，原 VIE 的复场仍可能不同。真材料、零对偶且固定正 TV 时，非恒定真材沿收缩方向的一阶 TV 下降超过二次项变化。闭壳弱核的材料梯度在 32 步均指向负对比度，解释了非负盒内的空气锁定。 [原频审计和裁决](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/verdict.html)

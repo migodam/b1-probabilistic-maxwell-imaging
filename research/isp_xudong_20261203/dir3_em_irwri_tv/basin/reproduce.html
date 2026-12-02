@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解析复现 · 电磁 IR-WRI + TV</title><style>
+:root{color-scheme:light;--ink:#24364a;--muted:#536478;--line:#d6e1e9;--accent:#125b81;--paper:#f1f6fa}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:17px/1.75 system-ui,"PingFang SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1130px,calc(100% - 2.5rem));margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:.35rem 1.35rem;padding:.9rem 0}
+nav [aria-current]{font-weight:750}a{color:var(--accent);text-underline-offset:.2em}
+main{padding:2.3rem 0 2.6rem}h1,h2,h3{line-height:1.25}
+h1{font-size:clamp(1.85rem,4.3vw,2.8rem);margin:0 0 .8em}h2{margin:1.75em 0 .65em}
+li,p{max-width:96ch}img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+pre,th{background:var(--paper)}pre{padding:1rem;overflow:auto}
+.wide{overflow-x:auto;margin:1.15rem 0}table{width:100%;border-collapse:collapse;font-size:.91rem}
+th,td{padding:.48rem .54rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);border-top:1px solid var(--line);padding:1.2rem 0 2.3rem}
+math[display=block]{margin:1rem 0;overflow:auto}
+@media(max-width:640px){body{font-size:16px}main{padding:1.5rem 0}nav{gap:.3rem .75rem}}
+</style></head>
+<body><header><nav aria-label="研究章节"><a href="../index.html">研究报告</a> <a href="../theory.html">理论</a> <a href="../verdict.html">裁决</a> <a href="../cases.html">逐案与三折</a> <a href="../gallery.html">同色标图</a> <a href="../reproduce.html">复现</a> <a href="../handoff.html">交接</a></nav></header><main><h1>解析分层吸引盆复现</h1>
+<p>从 Inv_SLAM 工作区执行。Python 3.13、NumPy 2.5.3 和 SciPy 1.18.1 用于数值实验，Matplotlib 3.11.1 用于作图。使用单进程与单 BLAS 线程。复现时可用 <code>--out</code> 指定新目录。参数、数据和判据见<a href="protocol.html">冻结合同</a>。</p>
+<pre><code class="language-bash">export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+stage=.artifacts/isp_xudong_20261203/dir3_em_irwri_tv
+ref=.artifacts/operator_fixedpoint_isp_20261202/basin
+result=&quot;$stage/basin_reproduction&quot;
+python &quot;$stage/basin_irwri_run.py&quot; --reference-root &quot;$ref&quot; --out &quot;$result&quot;
+python &quot;$stage/basin_irwri_run.py&quot; --reference-root &quot;$ref&quot; --out &quot;$result&quot; --extension
+python &quot;$stage/basin_irwri_figures.py&quot; &quot;$result&quot;
+</code></pre>
+<p><code>--reference-root</code> 指向上一轮解析盆目录。需含原 <code>analytic.py</code>、<code>methods.py</code> 和 <code>experiment.py</code>，以及平板和圆柱各自的 <code>observation.npz</code>、<code>qualification.json</code>、<code>metrics.csv</code>。可独立执行 <code>--verify-only</code> 跑资格验证。 <code>--case slab</code> 或 <code>--case cylinder</code> 可只运行一件标本。原实验公开在<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/basin/">解析标本研究入口</a>。</p>
+<p>每个对象目录含以下文件。</p>
+<ul>
+<li><code>starts.npz</code> 保存 13×13 材料起点、盒、真值与体积权重。</li>
+<li><code>qualification.json</code> 含连续物理复算、原真值方程残差、带显式乘子的 IR-WRI 固定点与 48 个凸材料子问题对照。</li>
+<li><code>metrics.csv</code> 含逐起点的实际计时、原始末点、六个前缀选根、连续端口复算和逐区材料误差。CPU 前缀来自同一次以实际墙钟截止的轨迹。</li>
+<li><code>audits.npz</code> 用 <code>arm_i_j</code> 标识原物理审计。每行依次是完成墙钟秒、完成 CPU 秒、归一化端口残差和两个材料参数。DBIM 每个实际全波回溯候选都入账。材料更新与审计次数在 IR-WRI 相同，DBIM 回溯可能在一次更新里产生多条审计。</li>
+<li><code>defects.npz</code> 保存 IR-WRI 每步的迭代索引、归一化扩展波场端口残差、归一化源缺陷、归一化端口补偿、归一化源补偿。初始行记录真物理起点。</li>
+<li><code>selected_ports.npz</code> 保存原复观测与每个 200 ms 前缀入池材料的原 Green 和独立连续复端口预测。键名与审计相同，长度为 2 的首轴依次对应两种正演。</li>
+<li><code>summary.json</code> 报告各臂严格成功数、与 DBIM 配对的新成功与失去的成功、逐项费用和独立连续判据。</li>
+<li><code>extension*</code> 保存另外三个共同起点的 900 ms 重放。同一方法的主盆证据仍使用 200 ms。</li>
+<li><code>basin_wall.png</code>、<code>basin_cpu.png</code>、<code>audit_tradeoff.png</code>、<code>material_examples.png</code> 可由已完成的 <code>metrics.csv</code> 和 <code>starts.npz</code> 生成。</li>
+</ul>
+<p>平板首次主扫描完成全部计算、独立复算和原始数组写盘后，JSON 汇总遇到 NumPy 整数序列化异常。逐臂原始计时和轨迹已保存。用修复后的 <code>--summarize-only --case slab</code> 重建汇总，所以平板共同循环的额外总开销保留空值，逐臂墙钟与 CPU 合计来自原始记录。圆柱主运行写入了共同循环的额外总开销文件。</p></main>
+<footer><a href="/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">Maxwell 逆散射实验手册</a>
+ · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/em-irwri-tv-gate01-20261203">复现资料包</a></footer></body></html>
