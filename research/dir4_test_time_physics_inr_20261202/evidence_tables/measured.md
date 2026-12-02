@@ -16,3 +16,7 @@
 | fresnel_2001_twodielTM_8f_2GHz__interleaved | dbim_tv | 9.26% | 8.49% | 8.60% | 20.28% | 3.305 | 146.42 |
 | fresnel_2001_twodielTM_8f_2GHz__interleaved | rff | 9.70% | 8.79% | 8.33% | 21.50% | 3.148 | 6.49 |
 | fresnel_2001_twodielTM_8f_2GHz__interleaved | soft_cie_900 | 37.84% | 37.99% | 45.90% | 40.96% | 9.137 | 25.05 |
+| FoamDielExtTM_8GHz_6tx__dualhold | dbim | 14.50% | 125.65% | 31.01% | 147.52% | 1.523 | 82.86 |
+| FoamDielExtTM_8GHz_6tx__dualhold | dbim_tv | 28.82% | 153.02% | 36.00% | 136.19% | 1.161 | 73.38 |
+| FoamDielExtTM_8GHz_6tx__dualhold | rff | 50.36% | 117.24% | 65.45% | 141.51% | 1.236 | 76.90 |
+| FoamDielExtTM_8GHz_6tx__dualhold | soft_cie_900 | 17.56% | 56.24% | 17.50% | 60.20% | 1.757 | 67.91 |

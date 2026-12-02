@@ -164,9 +164,9 @@ def resonance_topology():
 def measured_costs():
     first = "mac_fresnel2001_240s" if (ROOT/"runs/mac_fresnel2001_240s/seal.json").exists() else "mac_fresnel2001_first_subset"
     tags = (first, "mac_fresnel2005_90s")
-    lines = ["| 观测 | 方法 | 实际更新／计划 | 原频合格审计 | 实付墙钟 s | 停因 |",
-             "|---|---|---:|---:|---:|---|"]
-    for tag in tags:
+    lines = ["| 批次 | 观测 | 方法 | 实际更新／计划 | 原频合格审计 | 实付墙钟 s | 停因 |",
+             "|---|---|---|---:|---:|---:|---|"]
+    for tag in (*tags, "mac_fresnel2001_native900"):
         panel = ROOT/"runs"/tag
         seal = panel/"seal.json"
         if not seal.is_file():
@@ -177,10 +177,12 @@ def measured_costs():
                 updates = r["stats"]["updates"]
             elif r["stats"].get("stages"):
                 updates = sum(stage["outer"] for stage in r["stats"]["stages"])
+            elif r["method"] in ("dbim", "dbim_tv", "soft_cie_900") and r["rows"]:
+                updates = "≥" + str(max(row.get("update",0) for row in r["rows"]))
             else:
                 updates = "—"
             stop = str(r["stats"].get("stop_reason",r["stop"])).replace("|","/")
-            lines.append(f"| {item['id']} | {item['method']} | {updates}／{r['max_steps']} | "
+            lines.append(f"| {tag} | {item['id']} | {item['method']} | {updates}／{r['max_steps']} | "
                          f"{r['qualified']} | {r['wall']:.2f} | {stop} |")
     return "\n".join(lines)
 
@@ -188,7 +190,7 @@ def measured_costs():
 def measured_pairs():
     first = "mac_fresnel2001_240s" if (ROOT/"score/mac_fresnel2001_240s/scores.csv").exists() else "mac_fresnel2001_first_subset"
     out = []
-    for panel in (first, "mac_fresnel2005_90s"):
+    for panel in (first, "mac_fresnel2005_90s", "mac_fresnel2001_native900"):
         chosen = terminal(read_rows(ROOT/"score"/panel/"scores.csv"))
         if not chosen:
             continue

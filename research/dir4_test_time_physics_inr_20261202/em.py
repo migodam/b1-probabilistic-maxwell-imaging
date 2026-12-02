@@ -283,10 +283,11 @@ class Wave:
             j, err = self._solve(m, rhs, factor)
         except PhysicsError as error:
             self.errors.append(str(error))
-            if self.backend not in ("auto", "fft") or (self.deadline and perf_counter() >= self.deadline):
+            if self.backend not in ("auto", "fft", "nine_cuda") or (self.deadline and perf_counter() >= self.deadline):
                 raise
             self.counts["dense_forward_recovery"] += 1
-            factor = self._factor(m, "dense")
+            recovery = "dense_cuda" if self.backend == "nine_cuda" else "dense"
+            factor = self._factor(m, recovery)
             j, err = self._solve(m, rhs, factor)
         return State(m, j, self.b + self.green(j), self.ports(j), factor, err)
 
@@ -295,10 +296,12 @@ class Wave:
             result, _ = self._solve(state.m, rhs, state.factor, adjoint)
         except PhysicsError as error:
             self.errors.append(str(error))
-            if state.factor[0] != "fft" or (self.deadline and perf_counter() >= self.deadline):
+            failed_method = state.factor[0]
+            if failed_method not in ("fft", "nine_cuda") or (self.deadline and perf_counter() >= self.deadline):
                 raise
             self.counts["dense_directional_recovery"] += 1
-            state.factor = self._factor(state.m, "dense")
+            recovery = "dense_cuda" if failed_method == "nine_cuda" else "dense"
+            state.factor = self._factor(state.m, recovery)
             result, _ = self._solve(state.m, rhs, state.factor, adjoint)
         return result
 
