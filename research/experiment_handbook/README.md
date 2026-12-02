@@ -91,3 +91,8 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 32² 亚像元界面全波检验
 
 复用 base_polarization_tmte5_20261202 的五件独立材料，化名轨迹仍对应原十份 TM／TE 观测。闭壳的张量前向和盲恢复分别按两关验收。[报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/handoff.html)
+
+<!-- PCIE_FFT_TSOM_20261202 -->
+## FFT-TSOM 受限电流的九点与精确 FFT Gram
+
+固定材料谱、逐案反演及实际计费复用原无损圆盘核。 [报告](../pcie_fft_tsom_20261202/) · [复现](../pcie_fft_tsom_20261202/reproduce.html)

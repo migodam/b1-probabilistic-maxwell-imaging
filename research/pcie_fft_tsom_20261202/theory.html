@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谱与公式 · FFT-TSOM 受限电流</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><header><a href="../index.html">Maxwell 研究</a><nav><a href="index.html">报告</a> <a href="theory.html">谱与公式</a> <a href="tables.html">实验表</a> <a href="data.html">观测合同</a> <a href="reproduce.html">复现</a> <a href="figures.html">图集</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1 id="p-cie">P-CIE 的原电流谱、代价与适用范围</h1>
+<p><strong>九点 Helmholtz 近似能改善固定材料的 CIE 电流谱，放置位置决定结果。</strong> 在四个代表源上，把全域近似逆搬到原 Hard Fourier 系数后，条件数由约两三千升到 \(3.92\times10^8\) 至 \(1.70\times10^{11}\)。把辅助正规矩阵先限制在同一合法电流空间，再求小矩阵的逆，Hard 条件数为 1.54–2.56，Soft 为 1.72–2.65。同样的列缓存也容得下原无损 FFT 的精确受限正规矩阵，在新鲜、无阻尼的固定材料问题上条件数等于 1。因此，PDE 的独立优势必须由与精确 FFT 的同成本逆问题对照给出。<a href="spectrum/">四组完整谱与数组</a> · <a href="ASTRA_R0_ZH.md">三轮原理与诊断记录 R0</a> · <a href="ASTRA_R1_ZH.md">R1</a> · <a href="ASTRA_R2_ZH.md">R2</a></p>
+<h2 id="1">1　测了什么</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>固定材料，\(\beta_J=6\)</th>
+<th style="text-align: right;">原 Hard 系数 \(\kappa\)</th>
+<th style="text-align: right;">全域 Woodbury 后搬至原系数</th>
+<th style="text-align: right;">将同一逆投影至正交 Hard 坐标</th>
+<th style="text-align: right;">先限制正规矩阵，Hard</th>
+<th style="text-align: right;">先限制正规矩阵，Soft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Austria \(\epsilon_r=4\)，32²</td>
+<td style="text-align: right;">2,232</td>
+<td style="text-align: right;">3.92×10⁸</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">1.638</td>
+<td style="text-align: right;">1.720</td>
+</tr>
+<tr>
+<td>Austria \(\epsilon_r=7\)，32²</td>
+<td style="text-align: right;">2,049</td>
+<td style="text-align: right;">7.15×10¹⁰</td>
+<td style="text-align: right;">55,447</td>
+<td style="text-align: right;">1.655</td>
+<td style="text-align: right;">1.757</td>
+</tr>
+<tr>
+<td>4λ 开口方腔，48²</td>
+<td style="text-align: right;">3,106</td>
+<td style="text-align: right;">1.70×10¹¹</td>
+<td style="text-align: right;">106,623</td>
+<td style="text-align: right;">1.535</td>
+<td style="text-align: right;">1.728</td>
+</tr>
+<tr>
+<td>6λ 双环，60²</td>
+<td style="text-align: right;">2,698</td>
+<td style="text-align: right;">2.94×10⁹</td>
+<td style="text-align: right;">37,765</td>
+<td style="text-align: right;">2.562</td>
+<td style="text-align: right;">2.651</td>
+</tr>
+</tbody>
+</table></div>
+<p>每行取训练源 0，三种切空间算法的物理范围一致。正交基只用于诊断。暗 Fourier 系数数分别为 196、196、256、324，Soft 各增加 15 个可见系数。两件 Austria 全域无预条件、纯态、数据加态的条件数依次为 \(11\,352\to212\to4.51\) 和 \(503\,323\to802\to13.51\)。后两件是指定几何的固定算子试件，以单位数据幅度固定测量项权重。其读数描述这组谱合同。Austria 的已知材料只供离线固定谱诊断，这组经典参考已参与开发。反演选点与材料评分沿独立入口进行。<a href="pcie_spectrum.py">谱试验入口</a> · <a href="DATA_SOURCES_ZH.md">材料与观测来源</a></p>
+<p>三件独立开发材料各做 210 次外更新。下表是以已付原 Maxwell 审计选出的训练目标 \(\phi\)，越小越好。FD 与精确 FFT 两臂采用同一每八步回收方向的 R2 合同。每个 FD 臂只建一个稀疏背景因子，六项实际重建 8–16 个系数态 Gram。FD 较原生仅在 32² 全环 Hard 较优。它与使用同一更新及缓存规则的 FFT 在六个“物体×空间”比较中各有三次较优，这六项来自三件独立物体。这里给的是等步数结果，配对墙钟和正式材料评分在实验报告中独立列出。<a href="development/r2_fp64/">双精度重放回执</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>开发材料和训练观测</th>
+<th style="text-align: right;">Hard 原生／FD／FFT</th>
+<th style="text-align: right;">Soft 原生／FD／FFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>002，32² 全环</td>
+<td style="text-align: right;">.26850 / .23935 / .24179</td>
+<td style="text-align: right;">.21604 / .25419 / .24495</td>
+</tr>
+<tr>
+<td>003，32² 半环</td>
+<td style="text-align: right;">.14404 / .16284 / .15997</td>
+<td style="text-align: right;">.17647 / .17828 / .17003</td>
+</tr>
+<tr>
+<td>005，48² 半环</td>
+<td style="text-align: right;">.29245 / .31195 / .31842</td>
+<td style="text-align: right;">.25603 / .30303 / .31442</td>
+</tr>
+</tbody>
+</table></div>
+<p>初版在生成原 Fourier 列时先用单精度计算相位，再将结果升为双精度。上表使用从相位开始的双精度重放。独立核查覆盖一份 Fresnel 训练观测的 18 个发射源及其 18 种接收掩码。全域 Woodbury 各源作用的合并相对误差为 \(2.64\times10^{-14}\)，Hard、Soft 原合成列核对约 \(1.12\times10^{-14}\)、\(1.06\times10^{-14}\)，原目标方向导数误差为 \(3.02\times10^{-12}\)。<a href="development/r2/">原始开发回执</a> · <a href="verification/current_math_fp64.json">独立数值核查</a></p>
+<p><strong>同一固定电流精度下，精确原 FFT 在八项实付中都快于九点近似。</strong> 用独立最小二乘求参考 \(f_*\)，比较到 \((f-f_*)/(f_{\rm init}-f_*)&lt;10^{-6}\) 的墙钟，包含各臂实际建表和求解。原生需要 77–119 步，受限九点需要 4–5 步，精确 FFT 均为 1 步。九点从 0.0528 到 0.3404 秒，精确 FFT 从 0.0326 到 0.1882 秒，逐项仅为对应九点时间的约 44%–73%。全域纯态和全域 Woodbury 直接迁移至原系数的 16 项均用尽 300 步，到门数为零。精确 FFT 首步便达到独立目标精度并结束，旧系数从零起步，因此该回执没有声称首步满足 E01。离线参考的构建在各臂计时外，这些秒数是单源、固定材料的 Mac CPU 结果。<a href="fixed_current/">固定材料逐项回执</a> · <a href="pcie_fixed_current.py">同精度测试入口</a></p>
+<h2 id="2">2　固定材料的原方程和全域谱</h2>
+<p>先考虑一个发射源。\(X=\mathrm{diag}(m_i)\)，\(A=I-XG_0,\ b=XB_s\)，\(W=\mathrm{diag}[(\beta^{-1}+m_i)^{-1}]\)。\(G_0\) 是原无损圆盘 Green 算子。\(T=\sqrt{w_d}S_s,\ y=\sqrt{w_d}Y_s\) 只含本源的已测训练端口。若原态残差另乘 \(w_s\)，以下统一把单源目标除以 \(w_s\)，将测量端改为 \(\sqrt{w_d/w_s}(S_s,Y_s)\)。若实际算法共用全体源的一个线步，合计各源斜率与曲率时乘回 \(w_s\)。</p>
+<p>\[
+ f(J)=\|W(AJ-b)\|^2+\|TJ-y\|^2,\qquad
+ H=A^HW^2A+T^HT,\quad
+ g=A^HW^2(AJ-b)+T^H(TJ-y).
+\]</p>
+<p>\(g\) 是半梯度。实材料盒和 \(\beta&gt;0\) 给 \(W\succ0\)。若 \(\ker A\cap\ker T=\{0\}\)，则 \(H\succ0\)。设 \(L_0\) 是 Part 2 稀疏复移位背景算子，\(L_m=L_0+qX\) 与其共享四阶轴向九点模板，\(q\) 为原盘元、网格和 \(k^2\) 的标度。于是</p>
+<p>\[
+ P=L_0L_m^{-1}=I-q X L_m^{-1},\qquad
+ P^H=I-\bar q L_m^{-H}X^H,\qquad R=PW^{-1}.
+\]</p>
+<p>\(L_m^T=L_m\) 允许同一数值因子支持正向和伴随。\(\,AP-I=-X(G_0L_0+qI)L_m^{-1}\) 明确给出离散原算子与稀疏近似之间的失配。两者使用各自的边界和格元模型。<a href="../va_cie_tap_20261201/part2_large_scale_engine/volume_engine.py">原九点实现</a> · <a href="../va_cie_tap_20261201/part2_large_scale_engine/inherited/track_a/large_helmholtz.py">模板及吸收系数</a></p>
+<p>记 \(K=WAR,\ D=TR,\ a=\sigma_{\min}(K),\ b_+=\sigma_{\max}(K)\)。以下谱指对称预条件谱或等价广义特征谱。复非正规 \(AP\) 的特征值不能代替 \(K\) 的奇异值。</p>
+<ul>
+<li><strong>纯态。</strong> 取 \(C_0=RR^H=PW^{-2}P^H\)。正规矩阵变为 \(K^HK+D^HD\)，谱在 \([a^2,\ b_+^2+\|D\|^2]\)。至多 \(\mathrm{rank}(D)\) 个特征值超过 \(b_+^2\)。精确 \(P=A^{-1}\) 时，至少 \(n-\mathrm{rank}(D)\) 个特征值等于 1，其他为 \(1+\sigma_i(D)^2\)。</li>
+<li><strong>数据加态。</strong> 取 \(C_s=(C_0^{-1}+T^HT)^{-1}=R(I+D^HD)^{-1}R^H\)。其 Woodbury 表达式为 \(C_0-C_0T^H(I+TC_0T^H)^{-1}TC_0\)。相应的 Rayleigh 商是 \((\|Kz\|^2+\|Dz\|^2)/(\|z\|^2+\|Dz\|^2)\)，故全部特征值位于 \([\min(1,a^2),\max(1,b_+^2)]\)。</li>
+</ul>
+<p>若 \(\varepsilon=\|K-I\|_2&lt;1\)，可取 \(a\ge1-\varepsilon,\ b_+\le1+\varepsilon\)。实际近似逆与 \(P\) 有误差 \(\Delta P\) 时，新缺陷至多增加 \(\|WA\Delta P W^{-1}\|\)。Austria 两例实际 \(\varepsilon=1.71,3.12\)，此充分界未能认证正的谱下端，表内的完整广义谱仍然有效。</p>
+<p>一次 \(C_0\) 作用通常需一遍稀疏伴随解和一遍正向解，各有当前发射批的全部 RHS。若缓存 \(R^HT^H\)，接收建表要每个独立接收行的伴随解，另有 \(O(nr^2+r^3)\) 建 Gram 及分解、\(O(nr+r^2)\) 存储。若缓存 \(C_0T^H\)，建表一般要正伴各 \(r\) 列。应用时另外付低秩乘法、每源接收回代和数据搬移。不同掩码可共享并集接收行，但使用各自的行子集和 \(w_d/w_s\)。\(r\) 表示真实数据秩或已处理行数，通常与 TSOM 的可见锁秩不同。若再截数据秩，遗漏的正项须另外计入谱上界。</p>
+<h2 id="3">3　先限制与后投影</h2>
+<p>设 \(V_s\) 为本源已观测接收映射所定的可见基，\(F_h\) 为该阶段原 Fourier 合成。Hard 为 \(J=J_d+\Phi\gamma\)，\(\Phi=(I-V_sV_s^H)F_h\)。Soft 可写成 \(J=J_d+\Phi\gamma+V_s\eta\)，其切空间为 \(\operatorname{span}(V_s,F_h)\)。有已知盘域裁剪的合同要使用裁剪后的原合成和伴随。以下统一以 \(\Phi\) 表示该臂完整合成，\(\mathcal U=\mathrm{range}(\Phi)\)，\(Q\) 为用于证明的正交基，\(\Pi=QQ^H\)。</p>
+<p>若全域有 \(a_c C^{-1}\preceq H\preceq b_c C^{-1}\)，则
+\[
+ C_{\mathcal U}=Q(Q^HC^{-1}Q)^{-1}Q^H
+ =\Phi(\Phi^HC^{-1}\Phi)^\dagger\Phi^H
+\]
+在 \(\mathcal U\) 上继承 \([a_c,b_c]\) 的谱界。证明是用同一个 \(Q\) 对不等式做合同变换。该式能用原合成、原伴随及系数 Gram 执行。若已知补空间基 \(Z\) 维数很小，也可直接取
+\[
+ C_{\mathcal U}=C-CZ(Z^HCZ)^{-1}Z^HC .
+\]
+两者均不需要显式构造稠密正交 \(Q\)。原 Fourier 合成的列不完全正交时，\(\Phi^H\) 是伴随，\(\Phi^\dagger\) 才给最小二乘系数。</p>
+<p>直接使用 \(\Pi C\Pi\) 仍在原空间给下降方向，但需另付一个几何因子。设 \(C=LL^H\)，则直接投影后的谱位于 \([a_c,b_c\|L^{-1}\Pi L\|^2]\)。这是因为 \(Q^HCQ\succeq(Q^HC^{-1}Q)^{-1}\)，而两者的最大广义比正是 \(\|L^{-1}\Pi L\|^2\)。作反例，令 \(a=(k+1)/2,\ c=(k-1)/2,\ k&gt;1\)，
+\[
+ H=\begin{bmatrix}a&amp;0&amp;c\\0&amp;1&amp;0\\c&amp;0&amp;a\end{bmatrix},\quad C=H^{-1},\quad
+ \mathcal U=\mathrm{span}(e_1,e_2).
+\]
+全域预条件数为 1，直接压缩后为 \((k+1)^2/(4k)\)，随 \(k\) 无界。取 \(A=H^{1/2},W=I,T=0\) 即为精确态逆的例子。</p>
+<p>R0 还多一层系数度量，实际使用 \(\Phi^HC\Phi\) 去预条件 \(\Phi^HH\Phi\)。即使 \(H=C=I\)，该做法也会把原条件数 \(\kappa_2(\Phi)^2\) 升到 \(\kappa_2(\Phi)^4\)。若要在原系数中仅实现物理的 \(\Pi C\Pi\)，可用 \(G_\Phi^\dagger\Phi^HC\Phi G_\Phi^\dagger,\ G_\Phi=\Phi^H\Phi\)。无额外盘裁剪时 \(G_\Phi=I-(F_h^HV_s)(F_h^HV_s)^H\)，可按可见秩处理小修正。原图表的零模和系数门仍采用冻结约定。即使修正了这一层，上表的正交投影结果仍显示另一层空间耦合。</p>
+<h2 id="4-r2">4　R2 的公式及最强对照</h2>
+<p>令 \(Z_{\rm fd}=qL_0^{-1}\Phi,\ Z_{\rm fft}=-G_0\Phi,\ D_s=T_s\Phi\)。逐源使用
+\[
+ K_j(m)=W_m(\Phi+X_m Z_j),\qquad M_j(m)=K_j(m)^HK_j(m)+D_s^HD_s.
+\]
+因为 \(P^{-1}=L_mL_0^{-1}=I+qXL_0^{-1}\)，\(M_{\rm fd}=\Phi^H(C_0^{-1}+T_s^HT_s)\Phi\)。另一选择 \(M_{\rm fft}=\Phi^HH_s\Phi\) 是精确受限矩阵。在固定材料、新鲜矩阵、有效满秩坐标、无岭项及未混合其他方向时，\(d_\gamma=-M_{\rm fft}^{-1}\Phi^Hg\) 单步就解到该电流最小值。R2 开发中的旧矩阵、浮点稳定小岭、方向混合或定期二维增广各有独立作用，须按实际设置解释。</p>
+<p>两法都要建立每个合法系数的静态列，FD 臂用同一背景稀疏因子做多 RHS，精确臂用原 FFT 卷积。若有 \(p\) 个独立系数，材料变化后重建完整 Gram 一般须 \(O(np^2+p^3)\) 工作，缓存列及小矩阵需 \(O(np+p^2)\) 空间。每次旧逆作用是系数三角回代。数据可采用同一接收 Woodbury 小系统，分别计每个不同掩码及数值源权。若共用 \(F_h\)，可先缓存它的传播，再付各组 \(V_s\) 的传播，由 \(\Phi_h=F_h-V_s(V_s^HF_h)\) 合成。每步在原物理全域执行 GMRES 的费用与这个精确 FFT 基线无关。</p>
+<p>若只在粗系数子空间 \(V_c\) 建表，令 \(C_c=V_c(V_c^HMV_c)^{-1}V_c^H\)，可保留所有原合法方向的度量为
+\[
+ B=C_c+(I-C_cM)B_0(I-MC_c),\qquad B_0\succ0.
+\]
+从二次型可证 \(B\succ0\) 且 \(BMV_c=V_c\)。直接只用 \(C_c\) 会漏掉其补空间的原梯度。实际开发路线超出列数/工作量上限时回到原生梯度作为可缓存的第二方向。这一阶段仍可能由两维最小化取得额外下降，应将所占阶段及实付另报。</p>
+<p>大尺度多频路线在 GPU 作业启动前单独冻结了另一种保持原空间的实现。设 \(E_c\) 从原坐标中选出满足工作量上限的二维低频 Fourier 方框，同时保留本源原有 Soft 可见系数。以 \(M\) 表示该臂的 FD 或精确 FFT 系数正规矩阵，候选方向为
+\[
+ v=-\Phi E_c(E_c^HME_c)^{-1}E_c^H\Phi^Hg .
+\]
+它只补充第二个搜索方向，主 PR 仍在完整原 \(\gamma,\eta\) 上形成。若粗梯度为零，主方向仍可沿补空间下降。系数的更新和 E01 计量都包含整个实际步。两维实线步的下降公式见下节。构建上限维持 \(n\,p_c^2 n_{\rm mask}\le180{,}000{,}000\)，各阶段还受原列数上限约束。单频正式路线仍用先前冻结的回退。大尺度选择不赋予全原空间新的条件数界，FD 与精确 FFT 在同一粗块、同一源权下配对。其收益要由原固定材料下降、全域 Maxwell 选点、各频已付费用和末频留出分别核定。<a href="R2_LARGE_SETTINGS.json">大尺度冻结参数</a> · <a href="pcie_restricted.py">原系数实现</a></p>
+<p>在两份实际多频开发观测上，另取预先指定的高斯材料，按正式规则获得 6λ、8λ 的 38、51 维接收可见基。以下给同一起点、同一固定材料的一步原电流目标，比较完整原生方向和加入低维 FD 方向后的二维步。括号内给出原系数总数和构造第二方向实际采用的列数。6λ/96² 的 Hard 为 \(2.65786\to2.64550\)（3364→100），Soft 为 \(4.19306\to3.33043\)（3402→138）。8λ/128² 的 Hard 为 \(2.91043\to2.86547\)（5776→100），Soft 为 \(5.18361\to5.02176\)（5827→87）。Hard 逐源、Soft 全源共用线步，Hard 可见偏差均低于 \(3.4\times10^{-15}\)。四项是在 Mac 上核对正式图表和一次下降的探针，完整高频材料恢复和 CUDA 速度由正式队列另测。<a href="verification/large_basis_extension.json">四项逐例回执</a></p>
+<h2 id="5-trackdmath132end">5　改变材料或 \(\beta\) 时怎么复用</h2>
+<p>令 \(c=\beta^{-1}\)，则 \(WX=I-cW\)，\(K_j=Z_j+W(\Phi-cZ_j)\)。从参考材料切换到新材料，
+\[
+ \Delta K_j=(W_1-W_*)\Phi-(c_1W_1-c_*W_*)Z_j .
+\]
+同 \(\beta\) 时即 \((W_1-W_*)(\Phi-cZ_j)\)。参考 \(U_*^HU_*=M_j(m_*)\) 取上三角因子，堆叠 \(B_*=[K_j(m_*);D_*]\)，于是 \(B_*U_*^{-1}\) 为等距嵌入。若 \(\theta=\|[\Delta K_j;\Delta D]U_*^{-1}\|_2&lt;1\)，则
+\[
+ (1-\theta)^2 M_j(m_*)\preceq M_j(m_1)\preceq(1+\theta)^2M_j(m_*).
+\]
+同 \(\beta\) 同掩码时，可事先付费计算各行 \(\ell_i=\|[(\Phi-cZ_j)U_*^{-1}]_{i,:}\|^2\)，每步以 \(\sqrt{\sum_i|W_{1,ii}-W_{*,ii}|^2\ell_i}\) 给出 \(O(n)\) 的确定性上界。若直接选择当前物理列阵与参考 FD 列阵之差，其界认证实际预条件谱。特别地，同材料下的差是 \(-WX(G_0\Phi+qL_0^{-1}\Phi)\)，需右乘 \(U_*^{-1}\) 再取范数。若路线只按经验材料阈值或固定龄刷新，应分别给出其实际触发与费用。</p>
+<p>对保留材料数值因子的全域 R0，设 \(L_*=L_0+qX_*\)，同频
+\[
+ P_1=P_*(I+q\Delta X L_*^{-1})^{-1},\qquad
+ \|P_1-P_*\|\le \|P_*\|u/(1-u),\quad u=\|q\Delta X L_*^{-1}\|&lt;1 .
+\]
+实材料盒的九点算子虚部有 \((2k/L_{\rm box})I\) 加非负边界阻抗，故 \(\|L_*^{-1}\|_2\le L_{\rm box}/(2k)\)。先前已用的 \(R_*=P_*W_*^{-1}\)，令 \(D_w=W_1W_*^{-1}\) 与 \(E_*=W_*A_*R_*-I\)，有原物理恒等式
+\[
+ W_1A_1R_*-I=(D_w-I)+D_w E_*-W_1\Delta X G_0R_* .
+\]
+各项范数相加给确定性上界。实际实现还可根据 \(\|W_1[I+q\Delta X L_*^{-1}]W_*^{-1}-I\|\) 上界认证<strong>新旧辅助度量的相对漂移</strong>。要把这一界转成物理条件数，还需新鲜度量相对原物理的界。便宜地换 \(W\) 也可能改变 Woodbury 的缓存 Gram。频率变化还会改变原 \(G_0,S_s,V_s,L_0,q\)。</p>
+<p>在两条 Austria 已付轨迹上，以源 0、\(m_f=5\) 的 Hard 受限 FD Gram 独立复核了 44 次。36 对连续已审计材料中，Frobenius 上界在 16 对小于 1，余下 20 对只给出平凡下界。两个物体各取 1%、3%、10% 的小插值后，六项都得到正下界。材料及 \(\beta\) 同时变化的两项，准确 \(\theta\) 为 .665、.909，廉价上界却为 4.71、5.88。这两次完整复核共用 1.19 秒。生产中的固定龄和相对材料阈值属于实际经验策略，不能将这个离线受限证书记成每次在线触发证据。<a href="verification/refresh_bounds.json">逐次刷新上界与实谱</a></p>
+<p>大维幂迭代、随机单位探针、有限步 Ritz 值允许发现坏方向。单个小残差或有限起点的最大读数不能保证最坏谱。对与探针独立的固定 \(E\)，取 \(p\) 个独立标准复高斯向量 \(g_i\)，设 \(b_\alpha=\sqrt{-\log(1-\alpha^{1/p})}\)。最大右奇异方向的投影给出置信度至少 \(1-\alpha\) 的上界 \(\|E\|\le[\max_i\|(EE^H)^\ell Eg_i\|/b_\alpha]^{1/(2\ell+1)}\)。每个探针实际需 \(\ell+1\) 次正向和 \(\ell\) 次伴随。自适应重复检查应使用新探针并分配总失败概率。这项概率界与已完成的四组全受限谱分别记账。</p>
+<h2 id="6">6　下降、有限步和系数停机</h2>
+<p>原合法方向 \(d\) 的斜率与曲率为 \(s=\operatorname{Re}\langle g,d\rangle,\ h=\|WAd\|^2+\|Td\|^2\)。\(s&lt;0,\ h&gt;0\) 时，精确实步 \(\tau_*=-s/h\)。选 \(0&lt;\omega&lt;2,\ \tau=\omega\tau_*\)，则原目标下降 \((2\omega-\omega^2)s^2/h\)。对正的原系数逆，\(d=-\Phi B_\gamma\Phi^H g\) 在受限梯度非零时严格下降。在同一固定二次式及固定 SPD 度量内，PCG 的能量误差界为 \(2[(\sqrt\kappa-1)/(\sqrt\kappa+1)]^j\)。原 PR+ 用原源耦合及复内积实部。若更新历史方向失去负斜率，回到负的预条件受限梯度。改变材料或度量后，连续应用的柔性 PR+ 与固定二次式 PCG 的定理需分别解释。每外步仅作一至两次电流更新改变外层轨迹，其效果由原 Maxwell 候选验证。</p>
+<p>R1/R2 的增广使用原生方向 \(u\) 和缓存的合法方向 \(v\)。设 \({\cal L}=[WA;T]\)，\(r=[W(AJ-b);TJ-y]\)。令 \(l_1={\cal L}u,\ p=\operatorname{Re}\langle l_1,{\cal L}v\rangle/\|l_1\|^2,\ l_z={\cal L}v-pl_1\)。在两列独立时，最优原目标下降正好为
+\[
+ \frac{(\operatorname{Re}\langle l_1,r\rangle)^2}{\|l_1\|^2}
+ +
+ \frac{(\operatorname{Re}\langle l_z,r\rangle)^2}{\|l_z\|^2}.
+\]
+第二项是缓存方向的独占下降。暖存 \(v,G_0v,S_sv\) 后，每次用新的 \(m,W\) 重建 \(W(v-XG_0v)\)。方向高度相关时直接计算残差正交列再取范数，使用有效的单列。该下降关系固定在同一当前状态，跨材料或跨墙钟需要实际配对。</p>
+<p>E01 的检验量是 \(\delta=\sqrt{N_i^{-1}\sum_s\|\gamma_s^j-\gamma_s^{j-1}\|^2/\|\gamma_s^{j-1}\|^2}&lt;10^{-3}\)，等价平方门 \(10^{-6}\)。使用原 APCS 的完整 Fourier 系数。继承代码以 \(0/0\mapsto0\)、非零/零 \(\mapsto+\infty\) 扩展起步定义。Soft 的可见 \(\eta\) 与物理电流的变化另外记录。E03 要求同源映射、同原图表和方向度量的差异可核，E04 保留逐源/全局及两种 \(\beta\) 的真实选择，E05 配平盒与先验，E06 分开报告开方门、迭代上限、截止和实付。<a href="https://www.mdpi.com/2313-433X/5/2/27">原文式 (16)</a> · <a href="../../research/experiment_handbook/BASELINES_AND_ERRATA_ZH.md">项目基线勘误</a></p>
+<h2 id="7-dbim">7　DBIM、统一迭代数和盆地的边界</h2>
+<p>令 \(J_p=A^{-1}XB_s,\ N=A^{-1}W^{-2}A^{-H}\)。即使在全电流空间将固定材料的态与数据两项精确最小化，仍有
+\[
+ J_*=J_p+H^{-1}T^H(y-TJ_p),\quad
+ \min_J f(J)=(TJ_p-y)^H(I+TNT^H)^{-1}(TJ_p-y).
+\]
+DBIM 在物理电流 \(J_p\) 上用 \(A\,dJ=\mathrm{diag}(dm)(B_s+G_0J_p)\) 对原端口映射作畸变 Born 的材料线性化。CIE 的消元目标额外含随材料变化的端口度量，并容许电流承担态残差。取无先验单元 \(G_0=0,\ S=B_s=\beta=w_d=1,\ m=1,\ Y=2\)。精确 CIE 当前电流与下一材料都是 1.8，DBIM 的下一材料为 2。这已经给出算法不等价的严格见证。<a href="https://doi.org/10.1109/42.56334">Chew 与 Wang 的 DBIM 原文</a></p>
+<p>对非正规矩阵 \(A=\left[\begin{smallmatrix}1&amp;t\\0&amp;1\end{smallmatrix}\right],P=W=I,T=0\)，两个特征值始终为 1，正规方程的条件数约按 \(t^4\) 增长。纯态使用精确态逆时，一个很强的接收方向就能使条件数无界，不过确切固定接收秩 \(r\) 时精确算术 PCG 至多 \(r+1\) 步。若让接收秩随格点数增长，取 \(A=P=W=I\) 且 \(T\) 为对角，使 \(1+\sigma_i(T)^2\) 落在 \([1,K]\) 的 \(j+1\) 个 Chebyshev 极值点。对适当初始能量分布，\(j\) 步 PCG 的相对能量范数误差达到 \(1/|{\cal T}_j((K+1)/(K-1))|\)，其中 \({\cal T}_j\) 为 Chebyshev 多项式。具体取初始能量权重与各节点的 Lagrange 基函数在零点的绝对值成比例。任意满足 \(q(0)=0\) 的 \(j\) 次扰动按这些基函数插值后加权和为零。结合极值点的交错符号，归一化 Chebyshev 多项式即为此带权能量误差的最小点。当 \(K/j^2\) 很大时该误差可任意接近 1。因而缺少统一奇异值或秩假设时也没有统一的固定精度步数。</p>
+<p>还能在原问题可辨认时产生坏盆地。取 \(g=2+0.1i,\ S=B_s=\beta=w_d=1,\ m\in[0,10]\)，真值 \(t=.1,\ y=t/(1-gt)\)。物理端口 \(m/(1-gm)\) 在实盒单射，每个固定材料电流 Hessian 都是正标量、条件数恒为 1。CIE 的精确消元目标为
+\[
+ f_{\rm prof}(m)=\frac{(m-t)^2}{|1-gt|^2(5.01m^2-2m+2)} .
+\]
+在上端点 10 的导数为负，其符号项为 \((5.01t-1)10+2-t=-3.09\)。故错端点是严格约束局部最小。固定该点的最优电流后，材料项是 \(\xi=m/(1+m)\) 的凸二次式 \(|J_*-\xi[(g+1)J_*+1]|^2\)，精确材料步也停在 10。这个有限维反例给定了错误稳定点和唯一正确数据解。</p>
+<p>含不相容数据时，连全局最小材料也可不同。令 \(G_0=0,S=B_s=\beta=w_d=1,m\in[0,3],y=1+i\)。真实端口最小二乘在 \(m=1\) 取最小。CIE 全局消去电流后的目标为 \((m^2-2m+2)/(m^2+2m+2)\)，导数的符号由 \(m^2-2\) 决定，唯一全局最小材料变为 \(\sqrt2\)。</p>
+<h2 id="8">8　多频暖锚和可判定的实验</h2>
+<p>由所有臂共用的上频已审计材料，在<strong>新频</strong>求原无损 \(J_w\)。写 \(J=J_w+\delta J\)，原态/端口右端分别为 \(b-AJ_w\) 和 \(y-TJ_w\)，材料改变后更新前者。新频完整暖电流的高频成分始终进入原卷积。仅将旧频电流直接搬至新频不提供此物理资格。</p>
+<ul>
+<li><strong>严格原空间。</strong> 对 \(J_d+\mathcal U\)，把最近的合法暖电流取为 \(J_\ell=J_d+\Pi(J_w-J_d)\)，令 \(\delta J=J_\ell-J_w+\Phi\alpha\)。同一原集合和可见锁均保留，暖电流的带外投影残差单列。Part 2 旧 Hard 以 \(\Phi^H\) 给首步系数，非等距时与最近点有差。</li>
+<li><strong>保留全部合法暖补分量。</strong> Hard 用 \(J_a=J_d+(I-VV^H)J_w\)，Soft 用 \(J_a=J_w\)，后续都只在原切空间内增量。Hard 恒满足 \(V^HJ=V^HJ_d\)。固定偏置 \(h_\perp=(I-\Pi)(J_a-J_d)\) 保存全部暖的带外合法成分，总集合为 \(J_d+h_\perp+\mathcal U\)。它与旧集合相同的充要条件是 \(h_\perp=0\)。以 \(J_a=J_d+h_\perp+\Phi\gamma_w\) 分解后，从 \(\gamma_w+\Delta\gamma\) 计算原系数开方量。盘域存在时需先使暖场合法并核锁。</li>
+<li><strong>归因。</strong> 对同一材料、同一频表和同一个已付 1λ 暖启，逐个比“旧移交／保留暖补量”与“原生／预条件”四格。每频报告带外量、可见差、原无损态残差、已付端口候选、合格恢复的保留/掉出/新增和盲场。历史的共同 1λ 为 7/12、末频 CIE 为 3/12 明确对应 6λ/96²。该组 DBIM 密、疏路线为 10/12、11/12。8λ 是另 12 件，DBIM 五频与三频为 9/12、7/12。<a href="../va_cie_tap_20261201/part2_large_scale_engine/REPORT_PART2_ZH.md">Part 2 原研究报告</a></li>
+</ul>
+<p>本轮多频实现另明确固定了与历史移交相同的系数原点。Hard 取 \(\gamma_{\rm ref}=\Phi^H(J_w-J_d)\)，Soft 取实际 Soft 合成的 \(\Phi^HJ_w\)。对增量暖锚，停机使用 \(\gamma_{\rm abs}=\gamma_{\rm ref}+\gamma_{\rm inc}\)，阶段扩展时按同一原 Fourier 方式运输两项，另存只从 \(\gamma_{\rm inc}\) 计算的局部开方量。这个约定让两种交接使用同一可追溯的历史系数基准。若 \(J_b\) 表示历史原点（Hard 为 \(J_d\)，Soft 为零），相应固定物理偏置 \(J_a-J_b-\Phi\gamma_{\rm ref}\) 一般含有切空间分量，与上文按最近点定义的正交偏置需要区分。多频延用 Part 2 的 Hard 逐源、Soft 全源共线步，预条件净效应按各自空间内的配对计算。<a href="pcie_multiband.py">多频入口</a></p>
+<h2 id="9">9　原文归属和裁决</h2>
+<p>Ying 在离散 Lippmann–Schwinger 正问题中构造稀疏化近似逆，并在所测二维、三维模型观察到近频率无关的迭代数。期刊版发表于 2015 年。Erlangga、Oosterlee 与 Vuik 2006 的非均匀 Helmholtz 工作使用复移位微分算子和多重网格近似逆，讨论的对象是正问题。这里使用吸收九点直接因子、CIE 的联合正规矩阵和原 TSOM 空间。<a href="https://arxiv.org/pdf/1408.4495">Ying 原文</a> · <a href="https://doi.org/10.1137/140985147">Ying 期刊版</a> · <a href="https://diamhomes.ewi.tudelft.nl/~kvuik/papers/Erl06OV.pdf">Erlangga 等原文</a></p>
+<p>“Chen CIE-I 2019”所指的技术沿革涉及三篇论文。Zhong 与 Chen 合著 2011 年 FFT-TSOM，Zhong、Lambert、Lesselier 与 Chen 合著 2016 年二维新积分方程，Zhong 与 Xu 是 2019 年三维 CIE-I 及其式 (16) 的作者。2019 年文章还试验了电流和材料使用不同 \(\beta\) 的数值方案。<a href="https://doi.org/10.1109/TAP.2010.2103027">2011 FFT-TSOM</a> · <a href="https://doi.org/10.1109/TAP.2016.2535492">2016 二维新积分方程</a> · <a href="https://www.mdpi.com/2313-433X/5/2/27">2019 三维 CIE-I</a></p>
+<p>固定材料问题可引用的正结果是四个已测代表源中“先限制再求逆”的谱压缩。全空间到原系数直接搬运的缩谱主张已被否定。两个移交合同、开放材料空间与受限电流、固定/变化内外迭代、GPU 全波与 CPU 开发费用各有适用范围。IEEE TAP 关于九点 PDE 有独立成像机制优势的主张，需要在精确原 FFT Gram、相同原生表示、同一已付时间及材料和独立端口的证据上共同成立。在已复核的固定材料合同上，四组原算子各测 Hard/Soft，精确原 FFT 的速度八项全部领先。Austria 六个配对条件的固定日程中，原生 Hard 与 P-Hard 高质量为 1/6 与 0/6，原生 Soft 与 P-Soft 均为 1/6。这六个条件属于同一经典几何。就这些证据，独立九点成像优势的投稿主张判 No-Go，保留经验证的固定材料谱与受限适用域。其他队列的成像和盲场裁决以已封存的实验表为准。<a href="REPORT_PCIE_ZH.md">本轮实验报告</a></p></main><footer><a href="THEORY_PCIE_ZH.md">Markdown 原文</a></footer></body></html>

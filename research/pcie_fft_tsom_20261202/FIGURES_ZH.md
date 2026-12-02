@@ -1,0 +1,28 @@
+# 同色标图集
+
+重建图使用 χ 从 0 到 20 的共同色标。
+
+- [austria all 01 · PDF](figures/austria_all_01.pdf) · [PNG](figures/austria_all_01.png)
+- [coarse fresnel all 01 · PDF](figures/coarse_fresnel_all_01.pdf) · [PNG](figures/coarse_fresnel_all_01.png)
+- [coarse fresnel all 02 · PDF](figures/coarse_fresnel_all_02.pdf) · [PNG](figures/coarse_fresnel_all_02.png)
+- [coarse fresnel all 03 · PDF](figures/coarse_fresnel_all_03.pdf) · [PNG](figures/coarse_fresnel_all_03.png)
+- [coarse fresnel all 04 · PDF](figures/coarse_fresnel_all_04.pdf) · [PNG](figures/coarse_fresnel_all_04.png)
+- [convergence paid · PDF](figures/convergence_paid.pdf) · [PNG](figures/convergence_paid.png)
+- [fixed current paid · PDF](figures/fixed_current_paid.pdf) · [PNG](figures/fixed_current_paid.png)
+- [fresnel all 01 · PDF](figures/fresnel_all_01.pdf) · [PNG](figures/fresnel_all_01.png)
+- [fresnel all 02 · PDF](figures/fresnel_all_02.pdf) · [PNG](figures/fresnel_all_02.png)
+- [fresnel all 03 · PDF](figures/fresnel_all_03.pdf) · [PNG](figures/fresnel_all_03.png)
+- [fresnel all 04 · PDF](figures/fresnel_all_04.pdf) · [PNG](figures/fresnel_all_04.png)
+- [p1 full10 01 · PDF](figures/p1_full10_01.pdf) · [PNG](figures/p1_full10_01.png)
+- [p1 full10 02 · PDF](figures/p1_full10_02.pdf) · [PNG](figures/p1_full10_02.png)
+- [p1 full10 03 · PDF](figures/p1_full10_03.pdf) · [PNG](figures/p1_full10_03.png)
+- [p1 full10 04 · PDF](figures/p1_full10_04.pdf) · [PNG](figures/p1_full10_04.png)
+- [p1 full20 01 · PDF](figures/p1_full20_01.pdf) · [PNG](figures/p1_full20_01.png)
+- [p1 full20 02 · PDF](figures/p1_full20_02.pdf) · [PNG](figures/p1_full20_02.png)
+- [p1 full20 03 · PDF](figures/p1_full20_03.pdf) · [PNG](figures/p1_full20_03.png)
+- [p1 full20 04 · PDF](figures/p1_full20_04.pdf) · [PNG](figures/p1_full20_04.png)
+- [p1 half10 01 · PDF](figures/p1_half10_01.pdf) · [PNG](figures/p1_half10_01.png)
+- [p1 half10 02 · PDF](figures/p1_half10_02.pdf) · [PNG](figures/p1_half10_02.png)
+- [p1 half10 03 · PDF](figures/p1_half10_03.pdf) · [PNG](figures/p1_half10_03.png)
+- [p1 half10 04 · PDF](figures/p1_half10_04.pdf) · [PNG](figures/p1_half10_04.png)
+- [spectra hard · PDF](figures/spectra_hard.pdf) · [PNG](figures/spectra_hard.png)
