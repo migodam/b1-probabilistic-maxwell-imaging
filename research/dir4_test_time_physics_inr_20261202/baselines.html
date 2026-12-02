@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经典对照 · 测试时全波坐标场反演</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">实验报告</a> <a href="theory.html">理论与反证</a> <a href="protocol.html">比较合同</a> <a href="observations.html">观测</a> <a href="baselines.html" aria-current="page">经典对照</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>Dir4 经典反演对照</h1>
+<p>像素 DBIM+TV 直接用 Dir4 公共的原频、无损 Maxwell 状态、切线和伴随。其余经典方法保留各自的辅助电流更新，到指定步数才把盒内材料交给同一个公共审计器。任何方法的辅助方程残差都不进入选点。</p>
+<p>对每个训练观测，统一初始对比度为 0.1，按观测合法实盒截断。共同选点目标为拟合掩码上的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>S</mi><mi>J</mi><mo>&#x02212;</mo><mi>Y</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>Y</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow></math>。Dir4 的正则化材料更新使用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math> 倍平滑各向同性 TV。TV 按归一化方域的单位长度求前向差分，盒边缺失差分为零，Charbonnier 平滑宽度为 0.02，再取全像素算术均值。一件对比度约 6、归一化周长约 1 的分段常数材料会贡献约 0.0018，10% 名义噪声的一半归一化功率约为 0.005。这个数量级只用于冻结公共权重。各方法接受的是原始复场及逐源训练端口掩码。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>运行名</th>
+<th>实际更新与材料块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dbim_tv</code></td>
+<td>逐步线性化原频全波端口，解带阻尼的约束面 Gauss–Newton 方程。用精确切线和伴随做共轭梯度，最多 8 次线性迭代，截断门为相对线性残差 0.05。线性模型包含平滑 TV 的精确 Hessian。用原方程审计实际盒投影后的五档线试；失败时尝试曲率缩放的投影梯度。</td>
+</tr>
+<tr>
+<td><code>dbim</code></td>
+<td>同一 DBIM 更新，引导线搜索的原生目标只含原端口平方误差。尝试过的候选仍以共同目标审计、可供前缀选择。</td>
+</tr>
+<tr>
+<td><code>soft_cie</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>J</mi><mo>&#x0003D;</mo><msub><mi>J</mi><mi>d</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>V</mi><msup><mi>V</mi><mi>H</mi></msup><mo stretchy="false">&#x00029;</mo><msub><mi>F</mi><mrow><msub><mi>m</mi><mi>f</mi></msub></mrow></msub><mi>&#x003B3;</mi><mo>&#x0002B;</mo><mi>V</mi><mi>&#x003B7;</mi></mrow></math>，沿用 Part 1 源内 PR+ 和正交变换。三段增大 Fourier 支撑，电流的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math> 固定为首段，材料的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math> 逐段变化。材料子步使用同一 Dir4 TV。</td>
+</tr>
+<tr>
+<td><code>hard_cie</code></td>
+<td>同样的电流与材料更新，硬锁 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B7;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。</td>
+</tr>
+<tr>
+<td><code>nie</code></td>
+<td>同样的硬锁系数空间，两个块的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math> 同步按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>0.5</mn></mrow></math> 变化。使用未按材料标签调参的论文参考节点与共同 TV，按固定步数执行。</td>
+</tr>
+<tr>
+<td><code>som</code></td>
+<td>发布的 DPCS rank-5 截断加全正交补空间，LSIE 状态误差，逐源 PR+。无 Fourier 日程、无 CIE 权重，PR 在名义三段间连续，材料使用共同 TV。</td>
+</tr>
+<tr>
+<td><code>soft_cie_900</code></td>
+<td>Part 1 主结果所用的显式可见项与逐源 PR，恢复原 Part 1 的内部弱平滑和 TV。调用 900 步时执行完整 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x000D7;</mo><mn>300</mn></mrow></math> 日程，最终按 Dir4 法定目标选点。</td>
+</tr>
+<tr>
+<td><code>soft_cie_legacy_900</code></td>
+<td>Part 1 迁移回执比较的旧 Soft，用正交化后的 Fourier 联合空间与全局 PR。内部材料先验沿用 Part 1。</td>
+</tr>
+</tbody>
+</table></div>
+<p>SOM 的接收 Gram 取稳定阈值以上的前五个方向。CIE、NIE 复用 Part 1 的接收谱例程和只依赖公开采集条件的模式日程。仅在训练掩码及实际接收算子一致的源之间复用谱；训练通道为空的源不贡献辅助数据项和材料项。Part 1 的实测 60² 反演使用 Fourier 角宽 6、10、16 和接收秩上限 5。24² 使用角宽 4、6、9，秩由公共采集配置确定。当前版本按波数和观测几何接入原物理，未从对比度标签挑选谱日程。</p>
+<p>当前三类线性化调用与所有审计均走公共 <code>em.Wave</code>。DBIM 的每个通过初步下降方向检查的线试都是单独的审计候选，同一个外层步可有多个候选。CIE、NIE、SOM 按 Part 1 的真实日程审计步骤 0、每 50 个原生更新及阶段末。短程开发调用也审计其最后一步。只有完成审计并记录材料与训练口预测的候选可进入实际墙钟前缀。数值审计失败和超时仍由调用账本记录。</p>
+<p>这轮同机重放使用各观测的 Dir4 训练掩码、0.1 统一初值与公共选点目标。Part 1 原六组 Fresnel 历史观测与后来具有双留出的观测掩码不同，跨该边界的结果不能当成逐点历史复现。已检查的 Part 1 生产参考中，SOM 和 CSI 是已有控制，未找到同一 Fresnel 合同的已保存 DBIM 900 步轨迹。此处 DBIM 是可复算的新对照，采用与 INR 一致的精确物理；与病理研究旧 DBIM 的稠密端口法方程及无 TV 的线搜索细节有区别。</p>
+<p>源码入口为 <code>baselines.py</code>、<code>baselines_tv.py</code>、<code>verify_baselines.py</code>。归档例程默认从 <code>.artifacts/va_cie_tap_20261201/part1_current_space</code> 导入；便携环境可用 <code>DIR4_PART1_ENGINE</code> 显式定位。其原父引擎路径由 Part 1 的 <code>VA_PART1_PARENT</code> 提供。病理研究原 DBIM 在 <code>research/tm_scattering_pathology_20261202/baselines.py</code>。验收回执为 <code>BASELINE_VERIFICATION.json</code>，供双精度独立 LU、TV 有限差分及完整日程核对。</p>
+<h2>独立数值核验</h2>
+<p><code>verify_baselines.py</code> 直接从中心化 Green 核组装稠密矩阵和共轭转置系统。24²、32²、48² 人工算子探针分别覆盖共享接收矩阵、源依赖接收矩阵、不同掩码和一列全缺测，32² 另含零材料支撑外区域。登记的闭壳 TM 24² 与 48² 用公开测量几何和预置测试材料重做。原频拟合复场、方向切线和 VJP 相对稠密参考的九点后端最大差分别为 1.20×10⁻¹²、2.53×10⁻¹²、1.71×10⁻¹²。此处误差只验证算子。既有标本真值与留出均未读取。</p>
+<p>24² 合成端口验证中，<code>soft_cie</code>、<code>soft_cie_900</code>、<code>soft_cie_legacy_900</code> 各完成 900 个更新及 19 个原频审计。TV 一阶中心差分和 Hessian–向量差分误差分别为 3.89×10⁻¹⁵ 和 1.31×10⁻¹¹。核验在 Mac CPU 双精度完成。</p>
+<h2>Fresnel 2001 工程验证</h2>
+<p><code>fresnel_2001_dielTM_dec8f_2GHz__continuous</code> 的 24² 训练端口在 Mac 单工作线程上用稠密 LU 审计，单臂墙钟上限 90 秒。表内只给拟合目标。机器同时执行其他独立研究作业，墙钟保留实测负载。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">已尝试更新</th>
+<th style="text-align: right;">合格候选</th>
+<th style="text-align: right;">墙钟 / CPU 秒</th>
+<th style="text-align: right;">30 秒内最优原频拟合目标</th>
+<th style="text-align: right;">运行内最优原频拟合目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>900 步 Soft-CIE</td>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">68.09 / 8.66</td>
+<td style="text-align: right;">0.47393361</td>
+<td style="text-align: right;">0.47393361</td>
+</tr>
+<tr>
+<td>无 TV DBIM</td>
+<td style="text-align: right;">262</td>
+<td style="text-align: right;">440</td>
+<td style="text-align: right;">90.39 / 8.74</td>
+<td style="text-align: right;">0.00316145</td>
+<td style="text-align: right;">0.00315584</td>
+</tr>
+<tr>
+<td>DBIM+TV</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">31.44 / 3.48</td>
+<td style="text-align: right;">0.00318789</td>
+<td style="text-align: right;">0.00318782</td>
+</tr>
+</tbody>
+</table></div>
+<p>Soft-CIE 在每个报告的前缀都返回共同初值，其第 900 步训练目标为 4.64284。原 Part 1 对同一观测使用公开零初值、complex64 GPU 和旧选点目标，也返回第 0 步。两次运行使用相同接收秩和三段带宽。无 TV DBIM 在第 261 个被接受的更新找到运行内最优点，于 89.992 秒完成审计，随后到达墙钟上限。DBIM+TV 执行完本工程核验设定的 80 步。留出数据未读取。</p>
+<p><a href="runs/measured_controls_pilot/seal.json">封存清单</a> · <a href="runs/measured_controls_pilot/lanes/fresnel_2001_dielTM_dec8f_2GHz__continuous/soft_cie_900.json">Soft-CIE 回执</a> · <a href="runs/measured_controls_pilot/lanes/fresnel_2001_dielTM_dec8f_2GHz__continuous/dbim.json">DBIM 回执</a> · <a href="runs/measured_controls_pilot/lanes/fresnel_2001_dielTM_dec8f_2GHz__continuous/dbim_tv.json">DBIM+TV 回执</a></p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

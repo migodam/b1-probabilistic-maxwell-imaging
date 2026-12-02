@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理论与反证 · 测试时全波坐标场反演</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">实验报告</a> <a href="theory.html" aria-current="page">理论与反证</a> <a href="protocol.html">比较合同</a> <a href="observations.html">观测</a> <a href="baselines.html">经典对照</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>测试时物理 INR 的频谱、收敛盆与亚像元信息</h1>
+<p><strong>在同一 15 秒、同一物理输出频带和相同 TV 下，五件 Base 的 RFF-MLP 连续材料误差均高于显式 Fourier，平均高 4.95 个百分点。</strong> 两种表示共十个入选权重都仍有合法方向可同时降低原全波残差和含 TV 的目标。当前数据支持渐进开放编码有时加快恢复，对此处扩大全波收敛盆的主张给出 No-Go。另有一个连续表示的正例，光滑 Gaussian 上 RFF 配合 Gauss–Newton 得到 4.82% 材料误差，优于 32² 像素表示下限 10.36%。它在新发射与新接收交叉留出上的误差为 5.46%，同期像素 DBIM+TV 为 1.41%。<a href="theory_evidence/base32_sealed_replay.json">逐件独立复演</a> · <a href="theory_evidence/base32_key_contrasts.json">配对差及像素下限</a> · <a href="theory_evidence/descent_witness.json">实际可行的下降方向</a></p>
+<p>同一材料在不同坐标下可以走出不同的优化轨迹。本轮实际网络在 24² 网格第一个频带的检验把这种差异精确定位到了<strong>步长采用的度量</strong>。输出末端同做一阶 Fejér 低通后，5,025 参数 RFF-MLP 和 121 参数显式 Fourier 在常数起点张成相同的 9 维材料切空间。将 Gauss–Newton 阻尼统一放在材料上，两法算出的更新相差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>8.60</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup></mrow></math>。保留原权重的欧氏度量，两种材料梯度核归一化后相差 63.27%。最后一档频带在同一起点给出的切空间秩是 33 和 121，这时材料度量相同也能出现不同更新。<a href="theory_evidence/initial_charts.json">实际网络与原波场核验</a></p>
+<p><strong>格内几何既能含有真实的端口信息，也能隐藏在噪声里。</strong> 在一个像元内移动介电小圆 0.44 格，胞均值完全相同，独立解析 Maxwell 复端口却改变 17.23%。移动 0.10 格时，两个不同几何可由同一份观测解释，每种只需 1.963% 的对抗性相对噪声。此时任一重建规则至少对其中一种产生 39.68% 的连续材料相对误差。前者要求传播能够读取格内位置，后者给所有算法同一个有限数据界限。<a href="theory_evidence/subcell_ports.npz">两组原始复场</a> · <a href="theory_evidence/theory_checks.json">双精度计算回执</a></p>
+<p><img alt="单频解析介质圆柱的多个局部极小与两对同胞均小圆的端口可分性" src="theory_evidence/maxwell_counterexamples.png" /></p>
+<h2>一　完整全波和计费单位</h2>
+<p>以标量 TM 体积分为例，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi><mo>&#x0003D;</mo><mo>diag</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003C7;</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x0003D;</mo><mi>I</mi><mo>&#x02212;</mo><mi>M</mi><mi>G</mi></mrow></math>，总场 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi><mo>&#x0003D;</mo><msub><mi>U</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0002B;</mo><mi>G</mi><mi>J</mi></mrow></math>。每列对应一个发射源。将拟合端口读取、加权、掩码和归一化并入 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi></mrow></math>，带噪训练观测为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math>。全部用于反演的材料量为实数，接收场为复数。</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mi>J</mi><mo>&#x0003D;</mo><mi>M</mi><msub><mi>U</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="1em" /><mi>r</mi><mo>&#x0003D;</mo><mi>S</mi><mi>J</mi><mo>&#x02212;</mo><mi>y</mi><mo>&#x0002C;</mo><mspace width="1em" /><mi>A</mi><mspace width="0.167em" /><mover><mi>J</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>diag</mo><mo stretchy="false">&#x00028;</mo><mover><mi>&#x003C7;</mi><mo>&#x002D9;</mo></mover><mo stretchy="false">&#x00029;</mo><mi>U</mi><mo>&#x0002C;</mo><mspace width="1em" /><msup><mi>A</mi><mi>H</mi></msup><mi>&#x0039B;</mi><mo>&#x0003D;</mo><msup><mi>S</mi><mi>H</mi></msup><mi>r</mi><mo>&#x0002C;</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mo stretchy="false">&#x00028;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo fence="false" stretchy="false">&#x02016;</mo><mi>r</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mo stretchy="false">[</mo><mover><mi>&#x003C7;</mi><mo>&#x002D9;</mo></mover><mo stretchy="false">]</mo><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>p</mi></munder><msub><mover><mi>&#x003C7;</mi><mo>&#x002D9;</mo></mover><mi>p</mi></msub><mspace width="0.167em" /><mo>Re</mo><munder><mo>&#x02211;</mo><mi>s</mi></munder><mover><mrow><msub><mi>&#x0039B;</mi><mrow><mi>p</mi><mi>s</mi></mrow></msub></mrow><mo accent="true">&#x02015;</mo></mover><msub><mi>U</mi><mrow><mi>p</mi><mi>s</mi></mrow></msub><mo>&#x0002E;</mo></mrow></math>
+<p>对仅由介电率影响系数的差场有限元，同一链式法则给
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mspace width="0.167em" /><mi>d</mi><msub><mi>u</mi><mi>s</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>d</mi><mi>A</mi><mspace width="0.167em" /><msub><mi>u</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></math>。对 TE 需要使用真实两分量电场或相应 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>H</mi><mi>z</mi></msub></mrow></math> 守恒弱式，接收偏振也要对应。本轮独立圆柱反证均使用 TM。</p>
+<p>当各源共享矩阵，一次<strong>块正演加一次块伴随</strong>给出该材料点上整个权重梯度。矩阵分解可能只做一次，活跃源有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math> 个时，要为正向和反向各付相应的右端项。试探新材料需新的正演及相应分解。Gauss–Newton 每个非零 Krylov 搜索方向还需切线及其转置作用，已缓存的分解可复用。九点加速的原算子复残差、迭代矫正和实际右端项均进入账本。<a href="em.py">本轮全波实现</a> · <a href="fit.py">优化器</a></p>
+<h2>二　固定切核能解释什么</h2>
+<p>在某阶段将“坐标函数、胞内求积、输出滤波”组成材料映射 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mo>&#x0003D;</mo><msub><mo>&#x02202;</mo><mi>&#x003B8;</mi></msub><msub><mi>p</mi><mi>t</mi></msub></mrow></math>，令实化（堆叠实、虚部）和白化后的端口雅可比为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>f</mi></msub></mrow></math>。若物理目标为
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>r</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，记 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mo>&#x0003D;</mo><msub><mo>&#x02207;</mo><mi>m</mi></msub><mi>&#x003A6;</mi></mrow></math>。在固定阶段，参数欧氏梯度流满足</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>&#x003B8;</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>B</mi><mi>T</mi></msup><mi>g</mi><mo>&#x0002C;</mo><mspace width="2em" /><mover><mi>m</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>K</mi><mi>&#x003B8;</mi></msub><mi>g</mi><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>K</mi><mi>&#x003B8;</mi></msub><mo>&#x0003D;</mo><mi>B</mi><msup><mi>B</mi><mi>T</mi></msup><mo>&#x0002C;</mo><mspace width="2em" /><mover><mi>&#x003A6;</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msup><mi>B</mi><mi>T</mi></msup><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math>
+<p>因此 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 的列空间决定当前能走的材料方向，各特征值决定走多快。对同一物理函数重新缩放权重坐标即可改变普通梯度轨迹。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>B</mi><mi>T</mi></msup><mi>g</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> 仅说明一阶变化在当前切空间内消失。输出 sigmoid 接近盒面、末层取零、重复特征或水平集在数值饱和区，都能压低 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math> 的秩或有效步幅。若人工随迭代改变编码带宽或界面锐度，运动还含 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02202;</mo><mi>t</mi></msub><msub><mi>p</mi><mi>t</mi></msub></mrow></math>，阶段之间即使沿用同一组权重也可能改变材料。这部分属于显式日程。</p>
+<p>将物理和网络同时在起点线性化，暂令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。写
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo>&#x0003D;</mo><msub><mi>J</mi><mi>f</mi></msub><msub><mi>B</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mi>U</mi><mi>&#x003A3;</mi><msup><mi>V</mi><mi>T</mi></msup></mrow></math>，数据为相对起点的残差目标 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math>。零参数增量起步时</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B4;</mi><mi>&#x003B8;</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><msub><mi>&#x003C3;</mi><mi>i</mi></msub><mo>&#x0003E;</mo><mn>0</mn></mrow></munder><mfrac><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>t</mi><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msup></mrow><mrow><msub><mi>&#x003C3;</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="false">&#x00028;</mo><msubsup><mi>u</mi><mi>i</mi><mi>T</mi></msubsup><mi>b</mi><mo stretchy="false">&#x00029;</mo><msub><mi>v</mi><mi>i</mi></msub><mo>&#x0002E;</mo></mrow></math>
+<p>在这个局部模型中，每个时刻都能用显式逐模式二次罚复现同样的解，其权重为
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math>。零奇异值方向保持初态。这是一个精确的早停滤波解释。只有在物理和核都与相应空间平移相容等特殊条件下，这些模式才有理由与二维 Fourier 波数吻合。有限孔径和强散射总场通常会打破这种关系。核随材料移动时，这条固定谱公式只解释局部。显式 TV 改变驻点方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>J</mi><mi>f</mi><mi>T</mi></msubsup><mi>r</mi><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mo>&#x02207;</mo><mi>R</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>，并按当前空间梯度处理边缘。它与早停、固定带宽属于可以独立改变的三个因素。<a href="https://arxiv.org/abs/1806.07572">Jacot 等的切核原文</a> · <a href="https://arxiv.org/abs/2006.10739">Tancik 等的 Fourier 编码原文</a></p>
+<h3>对当前实现的数值核查</h3>
+<p>使用同一常数材料 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C7;</mi><mo>&#x0003D;</mo><mn>0.1</mn></mrow></math>、盒上界 7、相同 24² 方域、8 个平面波入射和 17 个半环接收。数据来自一件单独构造的解析偏心圆。各行都在<strong>未更新的同一物理起点</strong>分别启用第一档或末档带宽。数值秩阈值为最大奇异值的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>10</mn></mrow></msup></mrow></math>。表中带外份额是沿实际物理梯度做一次欧氏参数更新时，相对于全部非直流能量的比例。第一档检查方形带 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>k</mi><mi>y</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><mn>1</mn></mrow></math>，末档检查 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02264;</mo><mn>8</mn></mrow></math>。首步的百分数依赖这一组构造观测。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>实际场</th>
+<th style="text-align: right;">权重数</th>
+<th style="text-align: right;">首档／末档切秩</th>
+<th style="text-align: right;">首档／末档首步带外能量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渐进 Fourier 特征 MLP</td>
+<td style="text-align: right;">5,025</td>
+<td style="text-align: right;">33 / 33</td>
+<td style="text-align: right;">1.453% / 0.338%</td>
+</tr>
+<tr>
+<td>SIREN</td>
+<td style="text-align: right;">4,897</td>
+<td style="text-align: right;">49 / 49</td>
+<td style="text-align: right;">10.778% / 0.434%</td>
+</tr>
+<tr>
+<td>两分支水平集，3×3 Gauss 求积</td>
+<td style="text-align: right;">5,058</td>
+<td style="text-align: right;">33 / 33</td>
+<td style="text-align: right;">1.465% / 0.167%</td>
+</tr>
+<tr>
+<td>正值 Fejér 输出的 RFF</td>
+<td style="text-align: right;">5,025</td>
+<td style="text-align: right;">9 / 33</td>
+<td style="text-align: right;">均低于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>24</mn></mrow></msup><mi>&#x00025;</mi></mrow></math></td>
+</tr>
+<tr>
+<td>同一 Fejér 输出的显式 Fourier</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">9 / 121</td>
+<td style="text-align: right;">均低于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>24</mn></mrow></msup><mi>&#x00025;</mi></mrow></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>三种网络都将输出层权重初始化为零，隐藏层此刻的一阶导数全部为零。水平集的两个输出头在常数时共享同一组 32 个特征和偏置，因此切秩为 33。用完整参数向量的自动微分方向与只计算两个输出层参数张量的解析结果相对照，十项相对差的最大值为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4.95</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup></mrow></math>。实际 RFF 从整数频率环中随机抽取有限个方向，同时将原坐标送入 MLP。SIREN 调整第一层正弦自变量尺度。二者均可产生输入所列 Fourier 模式以外的输出。<a href="fields.py">模型及求积</a> · <a href="theory_evidence/initial_charts.json">逐项数值</a></p>
+<p>两条 Fejér 臂对物理材料使用相同的离散 Fourier 乘子
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x0220F;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>k</mi><mi>j</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>K</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo></msub></mrow></math>。它对应正的归一化卷积，在这里的网格与截止波数下保留材料盒并严格限制输出谱。普通盒裁剪或 sigmoid 放在带限投影之后会重新产生高次谐波。首档两切空间的正交投影相对差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.83</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math>，归一核相对差 0.633，两个欧氏首步余弦为 0.978。末档同一起点两臂的材料阻尼 GN 更新相差 69.58%，小切空间向大切空间的平均投影能量为 98.33%。两法共同输出频带，系数可达集合、局部方向及收敛后的集合需要各自验证。Fejér 对照的边界为周期边界，靠近方域两侧的结构会受环绕卷积影响。<a href="theory_evidence/initial_charts.py">对照公式和逐次重算</a></p>
+<p>另一项独立 2,081 参数测试使用 24² 真实全波导数，原目标方向导数相对中心差分误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.08</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>9</mn></mrow></msup></mrow></math>。在同一状态，显式 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><msup><mi>B</mi><mi>T</mi></msup><mi>g</mi></mrow></math> 重放参数梯度首步的材料方向，相对误差为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.08</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup></mrow></math>。将单位参数方向由 0.025 拉长到 0.4，实际材料步对一阶预测的偏离由 0.62% 增至 10.30%，切核相对变化由 2.26% 增至 35.54%。这些数字给出固定核解释的局部尺度，核发生变化本身不能证明材料恢复变好。<a href="theory_evidence/tangent_fields.npz">参数、方向与原始复场</a></p>
+<p>同一个数值盒还有一项成本差别。有限权重的 sigmoid 在数学上取盒内值，靠近空气或上界时导数缩小。投影像素可以直接抵达零并维持精确的稀疏支撑。若状态因子按非零支撑缩减，这两种材料会触发不同的实际矩阵规模。应把活跃胞数、幅度分位数和分解次数连同墙钟解读。</p>
+<h2>三　何时可能扩大强散射收敛盆</h2>
+<p>对内点光滑可逆的坐标变换，驻点在两坐标下对应。在原材料驻点，参数 Hessian 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>B</mi><mi>T</mi></msup><msub><mi>H</mi><mi>m</mi></msub><mi>B</mi></mrow></math>，可逆性保证正负惯性相同。多维的不同正定度量仍能改变下降曲线和分界流形。切空间受限时，也可能避开无用方向、把真结构排除在外、或引入仅在切面上的驻点。只有最后释放同一原物理目标和相同材料空间，再从多种<strong>相同物理初值</strong>报告合格成功的比例，才可把有限预算现象进一步解释成吸引域变化。</p>
+<p>一个局部充分条件可以说明何时有机会。对去掉参数冗余后的独立坐标 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math>，若 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>S</mi><mrow><mi mathvariant="script">F</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math> 的导数在凸邻域具有统一最小奇异值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math>，导数的 Lipschitz 常数至多 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math>，真解在该邻域中且步进不离开邻域，则无阻尼普通 GN 的一次局部估计为</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>z</mi><mo>&#x0002B;</mo></msub><mo>&#x02212;</mo><msub><mi>z</mi><mo>&#x022C6;</mo></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x02264;</mo><mfrac><mrow><mi>L</mi></mrow><mrow><mn>2</mn><mi>&#x003B1;</mi></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>z</mi><mo>&#x02212;</mo><msub><mi>z</mi><mo>&#x022C6;</mo></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003B7;</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow><mrow><mi>&#x003B1;</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math>
+<p>证明在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math> 处展开 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><msub><mi>z</mi><mo>&#x022C6;</mo></msub><mo stretchy="false">&#x00029;</mo></mrow></math>，Taylor 余项至多 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>z</mi><mo>&#x02212;</mo><msub><mi>z</mi><mo>&#x022C6;</mo></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><mn>2</mn></mrow></math>，并用伪逆范数不超过 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003B1;</mi></mrow></math>。粗阶段只有在投影偏差、数据误差、状态离散误差及进入细阶段的跳变足够小，才可能将起点送入细阶段的局部范围。若壳内弱核或细缝方向被删掉，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math> 在保留子空间里变大仍可能完全丢失目标。在过参数、活动盒面或真实权重不可辨的情况下，上式的满列秩假设要在独立的物理切方向重新检查。它没有给本轮盲队列提供经过认证的收敛半径。</p>
+<p><strong>解析 Maxwell 反例。</strong> 已知几何的均匀无耗圆柱，半径 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.45</mn><mi>&#x003BB;</mi></mrow></math>，真 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mn>6.4</mn></mrow></math>，未知量仅是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>8</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 中的介电率。8 个入射方向配 17 个半环接收，直接用柱波展开得到全部复端口。在 0.01 间隔定位后以连续一维极值搜索复核，四个数值极小为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mn>1.96377</mn><mo>&#x0002C;</mo><mn>4.18263</mn><mo>&#x0002C;</mo><mn>6.40000</mn><mo>&#x0002C;</mo><mn>7.01094</mn></mrow></math>，相对复场残差依次为 38.26%、103.38%、约零、45.43%。形式上令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><mn>7</mn><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，则 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>&#x003B5;</mi><mo>&#x002D9;</mo></mover><mi>r</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>p</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>z</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mspace width="0.167em" /><mi>d</mi><mi>&#x003A6;</mi><mo>&#x0002F;</mo><mi>d</mi><msub><mi>&#x003B5;</mi><mi>r</mi></msub></mrow></math>。在区间内部 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>p</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003E;</mo><mn>0</mn></mrow></math>，流向及各个分界点按公式保持。两种坐标分别定位的极值最大偏差为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3.51</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>8</mn></mrow></msup></mrow></math>。数值识别的真解吸引区间约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>4.56985</mn><mo>&#x0002C;</mo><mn>6.85439</mn><mo stretchy="false">&#x00029;</mo></mrow></math>。这件已知圆的反例针对“改参数就扩大盆地”的普遍主张，真实空间网络有多维可变切面，仍须做盲测。<a href="theory_evidence/cylinder_objective.npz">解析原始曲线与梯度</a></p>
+<p><strong>实际归因条件。</strong> 先比较同一 RFF 的固定频带和渐进频带，再比同一物理频带和阶段的显式 Fourier 与 RFF，再比共同 TV 的像素与坐标场。若只出现前一项收益，普通延拓已经给出解释。若改变 TV、优化器、传播或预算，分别给配对差及其费用。一个进一步的形变控制是冻结初始隐藏特征，或在线性化核 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mn>0</mn></msub></mrow></math> 下推进同一物理目标。其结果可定位移动切面贡献。阶段末的小物理残差要结合材料内部、背景、拓扑与留出端口，必要时由同一材料继续精修及反向起点重放。仅有一个起点、少数随机权重或有限墙钟时，可估计的是指定流程的到达率。</p>
+<h2>四　连续材料误差、传播误差和信息下限</h2>
+<p>对网格单元 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math>，最佳常数是胞均 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>&#x003C7;</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>C</mi></msub></mrow></math>。正交性给</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003C7;</mi><mo>&#x02212;</mo><msub><mi>m</mi><mi>h</mi></msub><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>2</mn></msubsup><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>C</mi></munder><msub><mo>&#x0222B;</mo><mi>C</mi></msub><mo stretchy="false">&#x0007C;</mo><mi>&#x003C7;</mi><mo>&#x02212;</mo><msub><mover><mi>&#x003C7;</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>C</mi></msub><msup><mo stretchy="false">&#x0007C;</mo><mn>2</mn></msup><mspace width="0.167em" /><mi>d</mi><mi>x</mi><mo>&#x0002B;</mo><munder><mo>&#x02211;</mo><mi>C</mi></munder><mo stretchy="false">&#x0007C;</mo><mi>C</mi><mo stretchy="false">&#x0007C;</mo><mspace width="0.167em" /><mo stretchy="false">&#x0007C;</mo><msub><mover><mi>&#x003C7;</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>C</mi></msub><mo>&#x02212;</mo><msub><mi>m</mi><mi>C</mi></msub><msup><mo stretchy="false">&#x0007C;</mo><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math>
+<p>对两相常对比度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>，若单元内目标面积分数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>C</mi></msub></mrow></math>，第一项恰等于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mi>C</mi></msub><mo stretchy="false">&#x0007C;</mo><mi>C</mi><mo stretchy="false">&#x0007C;</mo><mspace width="0.167em" /><msup><mi>a</mi><mn>2</mn></msup><msub><mi>f</mi><mi>C</mi></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>f</mi><mi>C</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>。父轮 32² 的闭壳、尖角细缝、分离体分别为 25.9%、40.4%、46.6% 的<strong>连续材料相对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math></strong> 下限。任意单一达到的 INR 拟合误差只是该 INR 类最佳误差的上界。小于相同度量的像素下限可以证明其确实容纳了更准的材料。该材料的端口误差仍是这一个候选的物理读数，不能冒充整个参数盒的端口下限。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/">独立几何与父轮投影证据</a></p>
+<p>对连续网络还可以给一个<strong>条件性的锐边下限</strong>。设界面为平直阶跃，真值从 0 跳至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math>，界面法向单位长度上的预测是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>m</mi></msub></mrow></math>-Lipschitz，两侧都留足 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0002F;</mo><msub><mi>L</mi><mi>m</mi></msub></mrow></math> 的距离。若预测在界面处为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x02208;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">]</mo></mrow></math>，两侧误差积分至少为</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msup><mi>c</mi><mn>3</mn></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mi>c</mi><msup><mo stretchy="false">&#x00029;</mo><mn>3</mn></msup></mrow><mrow><mn>3</mn><msub><mi>L</mi><mi>m</mi></msub></mrow></mfrac><mtext>&#x000A0;</mtext><mo>&#x02265;</mo><mtext>&#x000A0;</mtext><mfrac><mrow><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>12</mn><msub><mi>L</mi><mi>m</mi></msub></mrow></mfrac><mo>&#x0002E;</mo></mrow></math>
+<p>因为预测每走一单位最多变化 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>m</mi></msub></mrow></math>，在宽度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0002F;</mo><msub><mi>L</mi><mi>m</mi></msub></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>L</mi><mi>m</mi></msub></mrow></math> 的区间内必然留下两个线性三角形的误差，平方后积分即得。平直段可再乘沿切向长度。无统一斜率上界的连续函数能在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math> 中任意逼近这种跳跃，单凭连续性得不出正下限。SIREN 拟合高频光滑函数的能力、参数数量及查询图像的像素数都不能替代实测斜率、像素下限和独立细网评分。<a href="https://arxiv.org/abs/2006.09661">SIREN 原论文</a></p>
+<p>双分支写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>a</mi><mi>&#x003B3;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003BA;</mi><msub><mi>&#x003D5;</mi><mi>&#x003B2;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math>。几何和内部幅度分别参与</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mi>m</mi><mo>&#x0003D;</mo><mi>H</mi><mspace width="0.167em" /><mi>d</mi><mi>a</mi><mo>&#x0002B;</mo><mi>a</mi><mspace width="0.167em" /><mi>&#x003BA;</mi><mi>H</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>H</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>d</mi><mi>&#x003D5;</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>H</mi><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003BA;</mi><mi>&#x003D5;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math>
+<p>当 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003D5;</mi></mrow></math> 在界面附近近似单位符号距离时，法向过渡宽度约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003BA;</mi></mrow></math>。对理想平直阶跃，logistic 过渡每单位界面长度的平方误差恰为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>log</mi><mn>2</mn><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003BA;</mi></mrow></math>。若 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mo>&#x02207;</mo><mi>&#x003D5;</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02260;</mo><mn>1</mn></mrow></math>，物理宽度约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BA;</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02207;</mo><mi>&#x003D5;</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x00029;</mo></mrow></math>。当前实现是隐式轮廓场，未施加单位 Eikonal 约束，此处不把输出认证为符号距离。幅值和占比在混合区也可以相互补偿。应给出实际过渡宽度、饱和比例、闭壳腔是否通外、细缝和双条的共同恢复、分离体的真分量和假体。对未含真实阶跃的连续弱散射体，强制两相有自己的偏差。<a href="https://arxiv.org/html/2609.08594v3">水平集已有全波方案</a></p>
+<p><strong>从格内采样到实际传播。</strong> 设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>h</mi></msub></mrow></math> 为格内 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x000D7;</mo><mi>q</mi></mrow></math> 求积，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mi>H</mi></msub></mrow></math> 为给定传播离散，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mo>&#x0002A;</mo></msub></mrow></math> 为独立精细参考。将一次候选的误差在复端口上写成</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mi>H</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>Q</mi><mi>h</mi></msub><msub><mi>m</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00028;</mo><msub><mi>m</mi><mo>&#x022C6;</mo></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mi>F</mi><mi>H</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>Q</mi><mi>h</mi></msub><msub><mi>m</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00028;</mo><msub><mi>m</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0002B;</mo><mo stretchy="false">[</mo><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00028;</mo><msub><mi>m</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00028;</mo><msub><mi>m</mi><mo>&#x022C6;</mo></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0002E;</mo></mrow></math>
+<p>若 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mo>&#x0002A;</mo></msub></mrow></math> 接收候选的细查询，第一项包含胞内压缩和传播离散。还可插入 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00028;</mo><msub><mi>I</mi><mi>h</mi></msub><msub><mi>Q</mi><mi>h</mi></msub><msub><mi>m</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math> 独立分开这两项，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>I</mi><mi>h</mi></msub></mrow></math> 表示回填为片状常数。总平方误差含复内积交叉项，分量可能抵消。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math> 比胞心更准地积分同一个材料图，但先压成单一胞均再用同一个粗 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math>，所有胞均相同的材料都会给出同一计算端口。提高状态分辨率或保留格内 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mspace width="0.167em" /><mi>u</mi><mspace width="0.167em" /><mi>v</mi></mrow></math> 的材料矩，才可能感知其余结构。TM 的标量质量项与 TE 中逆介电率的切向／法向平均具有不同界面条件。即使已知面积分数，TE 接口仍可能需要法向、真实场分量和足够细的状态离散。<a href="https://arxiv.org/html/2503.20189v3">Hammond 等的可微子像元投影</a> · <a href="https://arxiv.org/abs/0708.1031">各向异性界面的扰动原文</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/subcell_interface_inversion_20261202/">本项目先期亚像元独立重放</a></p>
+<p><strong>确定性两点界。</strong> 任取两种材料 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></math>。若它们的端口误差球有交集，给算法该交集中的观测 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math>，至少有一边的材料绝对误差不小于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>m</mi><mn>1</mn></msub><mo>&#x02212;</mo><msub><mi>m</mi><mn>2</mn></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math>，只需三角不等式。表内两个圆属于各自假设的替代位置，始终仅有一个圆。设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>2</mn><mi>&#x003BB;</mi><mo>&#x0002F;</mo><mn>32</mn></mrow></math>、圆半径 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.2</mn><mi>h</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mn>5</mn></mrow></math>，散射场用完整 8 发 32 收解析柱波，半径 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.5</mn><mi>&#x003BB;</mi></mrow></math>。每对两真材料的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math> 范数相同，故可直接换成相对界。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>两个可能圆心的间距</th>
+<th style="text-align: right;">同一胞内的精确面积比</th>
+<th style="text-align: right;">两真材料相对距离</th>
+<th style="text-align: right;">两种无噪复场相对距离</th>
+<th style="text-align: right;">中点观测到任一候选</th>
+<th>5% 有界噪声下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.10</mn><mi>h</mi></mrow></math></td>
+<td style="text-align: right;">12.5664%</td>
+<td style="text-align: right;">79.37%</td>
+<td style="text-align: right;">3.925%</td>
+<td style="text-align: right;">1.963%</td>
+<td>两球相交，任意恢复器至少一边材料误差 ≥39.68%</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.44</mn><mi>h</mi></mrow></math></td>
+<td style="text-align: right;">12.5664%</td>
+<td style="text-align: right;">141.42%</td>
+<td style="text-align: right;">17.226%</td>
+<td style="text-align: right;">8.613%</td>
+<td>两球分离，按这两个候选可区分</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二行只检验这两个已给候选。第一行采用相对于单个目标散射场范数的有界复噪声，并明确构造共同中点。它没有给高斯噪声下的错误概率，也没有估计五大队列的平均误差。把级数截断从 18 阶增到 24 阶，在所存复端口的双精度读数下无变化。<a href="theory_evidence/theory_checks.json">面积求积、两组容差及原数据</a></p>
+<h2>五　优化器和证据的解释</h2>
+<ul>
+<li><strong>Adam</strong> 用参数梯度的一阶、二阶历史矩。固定时刻对更新方向作材料一阶展开近似为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><msub><mi>D</mi><mi>t</mi></msub><mspace width="0.167em" /><msub><mover accent="true"><mi>m</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub></mrow></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover accent="true"><mi>m</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub></mrow></math> 是参数空间的动量估计。不同阶段的重启和坐标尺度都会改变动量。Adam 运行的全过程一般不能归结为固定的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><msup><mi>B</mi><mi>T</mi></msup></mrow></math> 滤波。</li>
+<li><strong>L-BFGS</strong> 通过过去梯度差构造曲率近似，同样受坐标和阶段重启影响。线搜索中的每个已完成试探若经过原频物理审计，应保留原端口预测、完成时刻及实际花费。不同方法的相同步数可能有不同的原物理调用次数。</li>
+<li><strong>Gauss–Newton</strong> 在线性模型 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>min</mo><mi>d</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>J</mi><mi>f</mi></msub><mi>B</mi><mi>d</mi><mo>&#x0002B;</mo><mi>r</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BC;</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>d</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math> 中等价于在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mi>m</mi><mo>&#x02208;</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math> 上罚 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mspace width="0.167em" /><mi>&#x003B4;</mi><msup><mi>m</mi><mi>T</mi></msup><msup><mi>K</mi><mo>&#x0002B;</mo></msup><mi>&#x003B4;</mi><mi>m</mi></mrow></math>。对给定 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mi>m</mi></mrow></math>，范数最小的权重增量是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>B</mi><mo>&#x0002B;</mo></msup><mi>&#x003B4;</mi><mi>m</mi></mrow></math>。如需隔离表示空间，采用共同材料阻尼 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003B4;</mi><mi>m</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math>，并用正交材料基表示它。若切空间相同，正阻尼给两法相同的物理更新。当前网络 GN 使用权重坐标阻尼、有限次 Krylov 乘积与线搜索，费用和表现针对这个实际实现。准确的单次网络前后传耗时不能代替端到端原物理费用。</li>
+</ul>
+<p><strong>研究裁决口径。</strong> 材料/细网留出超过既有像素下限或基线时，另报目标内部、背景、幅值及形态，分母用同一物理量。Fresnel 以真未见源、真未见接收及其交叉块作盲预测，实物没有连续材料真图时不计算材料 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math>。同一目标的阵列、噪声和初值是配对条件。置信区间按独立材料或实物聚类，一件 Austria 轮廓的多条件仅给轮廓内描述。若同墙钟配对收益及共同传播/频带的对照不能支持网络净增量，则“通用突破强散射收敛盆”不具论文结论的资格。即使所有已测实物均无回退，有限 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 个可交换独立物体中零回退的单侧 95% 二项上界仍为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>n</mi></mrow></msup></mrow></math>。若把本轮 5 个暗室配置都当成独立实物，即便全胜，上界也有 45.07%。可交换性不足时，连该外推也需要额外证据。逐物体在线优化确实去除了跨物体训练权重，却仍有表示、校准、测量覆盖和停止规则的适用范围。</p>
+<h2>六　封存结果对两项物理主张的裁决</h2>
+<p>32² 消融共 165 个物体条件与方法配对，含五件不同 Base 及一个 Austria 轮廓的六种条件。每臂限 15 秒。独立复选的判据是墙钟内已通过原 Maxwell 审计的最低拟合端口残差。表内各阶段从 1 开始编号，括号中依次列达到或入选第 1、2、3、4 档的个数。固定带宽在其唯一阶段开放全部输入编码。Fejér 配对臂四档物理输出截止波数相同，依次是 1、3、5、8。两臂完成各档的速度可以不同。<a href="theory_evidence/ablation32_phases.json">165 条逐件阶段记录</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>Base 最高完成档／入选档</th>
+<th>Austria 最高完成档／入选档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生渐进 RFF</td>
+<td>(0,4,1,0)／(0,4,1,0)</td>
+<td>(2,4,0,0)／(2,4,0,0)</td>
+</tr>
+<tr>
+<td>输出同带 RFF</td>
+<td>(0,5,0,0)／(0,5,0,0)</td>
+<td>(1,5,0,0)／(1,5,0,0)</td>
+</tr>
+<tr>
+<td>输出同带显式 Fourier</td>
+<td>(0,3,2,0)／(0,3,2,0)</td>
+<td>(1,5,0,0)／(1,5,0,0)</td>
+</tr>
+<tr>
+<td>SIREN</td>
+<td>(1,3,1,0)／(2,3,0,0)</td>
+<td>(3,3,0,0)／(6,0,0,0)</td>
+</tr>
+<tr>
+<td>双分支水平集</td>
+<td>(1,3,0,1)／(1,3,0,1)</td>
+<td>(2,2,1,1)／(2,4,0,0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>另取 Base 中 12 法 × 5 件共 60 个入选材料，直接解总场方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>G</mi><mi>M</mi><mo stretchy="false">&#x00029;</mo><mi>E</mi><mo>&#x0003D;</mo><msub><mi>E</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></math>。在线求解器用电流方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>M</mi><mi>G</mi><mo stretchy="false">&#x00029;</mo><mi>J</mi><mo>&#x0003D;</mo><mi>M</mi><msub><mi>E</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></math>。60 个重算原复端口与在线数组的最大相对差为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3.63</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math> 以内，正演及伴随方程残差分别在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3.24</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math> 及 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3.49</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math> 以内。45 个留有连续权重的入选材料按其实际频带复算，在 32² 审计点逐点相同。表中连续材料误差用 192² 查询与已封存后的解析几何比较。双留出把 6 个全新发射和 12 个全新接收组合，预测仍用 32² 状态，与独立高分辨率 FVM 原真场对照。误差越小越好。胜数按五件物体的连续材料误差计。<a href="theory_evidence/base32_sealed_replay.json">原材料、重演训练端口及新发收</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>15 秒同物体配对</th>
+<th style="text-align: right;">连续材料均值，左／右</th>
+<th style="text-align: right;">左减右的 95% 物体重采样区间，百分点</th>
+<th style="text-align: right;">左侧胜数</th>
+<th style="text-align: right;">6×12 双留出均值，左／右</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同带 RFF／显式 Fourier</td>
+<td style="text-align: right;">89.18%／84.23%</td>
+<td style="text-align: right;">+1.66 至 +9.44</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">86.04%／79.33%</td>
+</tr>
+<tr>
+<td>原生渐进 RFF／固定带宽 RFF</td>
+<td style="text-align: right;">72.62%／91.47%</td>
+<td style="text-align: right;">−40.28 至 −1.56</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">73.40%／82.47%</td>
+</tr>
+<tr>
+<td>原生渐进 RFF／DBIM+TV</td>
+<td style="text-align: right;">72.62%／70.04%</td>
+<td style="text-align: right;">−17.43 至 +24.47</td>
+<td style="text-align: right;">2/5</td>
+<td style="text-align: right;">73.40%／40.51%</td>
+</tr>
+<tr>
+<td>3×3 求积 RFF／胞心 RFF</td>
+<td style="text-align: right;">88.49%／72.62%</td>
+<td style="text-align: right;">−1.34 至 +35.66</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">84.81%／73.40%</td>
+</tr>
+</tbody>
+</table></div>
+<p>区间枚举从这五个物体有放回抽五个的全部 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>5</mn><mn>5</mn></msup><mo>&#x0003D;</mo><mn>3125</mn></mrow></math> 种均值，取 2.5%、97.5% 分位。它描述已选材料的重采样结果，对未知物体总体的覆盖率取决于抽样设计。相同输出频带下，RFF 和显式 Fourier 的内部误差均值为 87.03% 与 81.99%，RFF 五件均较高。背景 RMS 则为 0.1432 与 0.1921，RFF 三件较低。对 Austria 同一轮廓，原训练误差均值为 95.67% 与 94.47%，RFF 六种条件中只在一种较低。该轮廓不能扩充独立样本数。<a href="theory_evidence/base32_key_contrasts.json">逐物体差、重采样区间</a> · <a href="theory_evidence/ablation32_phases.json">Austria 的实际阶段和选择</a></p>
+<p><strong>动态切核在实测中可见。</strong> 将入选点的同一材料梯度分别输入 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mrow><mover accent="true"><mi>&#x003B8;</mi><mo>&#x0005E;</mo></mover></mrow></msub></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mrow><msub><mi>&#x003B8;</mi><mn>0</mn></msub></mrow></msub></mrow></math>，均按该入选频带重建，两种方向的余弦在五件匹配 RFF 上的中位数为 0.758。实际权重参数梯度平方中，隐藏层所占比例中位数为 88.4%，初始末层置零时该比例为零。对照原始权重，五件隐藏层的欧氏位移分别在 0.0325 至 3.721 之间。这些量度针对参数的实际缩放，记录已经移动的表示及其可用方向。L-BFGS 的曲率历史也会改变实付轨迹，收益归因仍需要冻结隐藏层的实付比较。<a href="theory_evidence/base32_sealed_replay.json">逐件梯度及切核方向</a> · <a href="theory_evidence/base32_key_contrasts.json">各件隐藏层与输出层位移</a></p>
+<p><strong>对十个入选权重可构造共同的下降。</strong> 令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><mi>D</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>T</mi><mi>V</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>y</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mo fence="false" stretchy="false">&#x02016;</mo><mi>y</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math>。只读取原训练端口，取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>a</mi><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>a</mi><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x02212;</mo><mi>b</mi><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>b</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math> 的单位方向。若两梯度非零且不正好反向，在两目标上的方向导数均为负。五件 Base 的同带 RFF 与 Fourier 共十个入选点均满足。保持各自原阶段、原输出盒与原传播器，在首个有限小步逐一重解全波，原 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math> 实降 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>7.19</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math> 至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.48</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math>，含 TV 目标实降 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>7.19</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math> 至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.48</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math>，单格材料最大改变量 0.00508。这是封存后的诊断，十个官方成绩仍取原入选点。故两臂均尚能在原坐标内改进，有限预算内的领先无法单独证明到达了不同局部极小。<a href="theory_evidence/descent_witness.json">逐件方向导数、扰动大小及目标前后值</a></p>
+<p><strong>连续场穿过像素下限只在光滑标本出现。</strong> 在同一 60 例内事后遍历所有神经候选，只用于判断是否存在反例。五件中的像素下限按实际 32² 胞平均与平方矩估计，每个胞使用 16×16 中点，另有 32×32 和 64×64 的求积复核。闭壳、尖角细缝、分离体的最佳网络连续材料误差各为 56.00%、90.01%、70.66%，对应像素下限为 25.86%、40.32%、46.61%。光滑 Gaussian 的 RFF+GN 在 5.32 秒、第 1 档即取得 4.82%，低于 10.36% 的像素下限。锐边椭圆的最佳网络误差约 100%，其像素下限为 22.94%。因此连续表示确实能解开某些光滑场的像素约束，三类目标界面的重建仍主要受反演而非近似空间所限。<a href="theory_evidence/base32_key_contrasts.json">逐件像素矩、最佳网络及求积复核</a></p>
+<h2>七　2024–2026 原始工作如何限定主张</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>已核原文</th>
+<th>直接重合及边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Luo 等，ECCV 2024，<em>Imaging Interiors</em></td>
+<td>逐物体 MLP 分别表示介电率和电流，以数据、状态与 TV 联合损失训练。第 4 节采用随机空间采样和 4,000 次 Adam。文中有 224² 生成、64² 反演、Fresnel，以及 SIREN 和 TV 消融。该工作已确立微波连续坐标反演先例。本轮改为每个候选精确消去物理状态。<a href="https://arxiv.org/html/2407.09352v1">原文 §§4–5、S11</a></td>
+</tr>
+<tr>
+<td>Du 等，2025 预印本／2026 IEEE TAP，<em>Physics-Driven Neural Network for Solving Electromagnetic Inverse Scattering Problems</em></td>
+<td>每个样本以 MoM 预测散射、数据和 TV 等损失更新网络。加速分支的子区域识别采用另训的 U-Net。两部分的训练史须分开。其后坐标残差三维方法直接从归一化坐标/残差卷积估计体素对比度，再用体积分和实测检验。<a href="https://arxiv.org/html/2507.16321v1">二维原文</a> · <a href="https://arxiv.org/html/2608.09382v1">三维原文</a></td>
+</tr>
+<tr>
+<td>Chen、Tong、Guo、Ning、Liu，IEEE TCI 2026，PhyIR</td>
+<td>出版方摘要明确给出二维无监督反演、频谱配点计算完整正演 Jacobian、测量条件化编码器及 FNO 的谱特征耦合，并报告仿真与实测验证。这是“完整正演导数＋神经隐式正则”的直接先例。摘要未给出本轮逐阶段相同物理输出频带和同墙钟的因果对照。<a href="https://signalprocessingsociety.org/index.php/publications-resources/ieee-transactions-computational-imaging/2026/10/phyir-physics-inspired-implicit-representation-method-inverse-scattering-problems">IEEE Signal Processing Society 摘要</a></td>
+</tr>
+<tr>
+<td>H. Sun 等，2025 首稿／2026 IEEE TGRS</td>
+<td>Neurally represented contrast source 以位置和发射条件输入 ResMLP，并用显式 TV、状态与数据项。论文比较了全数据、无相数据、初始化和推理分辨率。改进中含电流表示及 TV 两个来源。<a href="https://arxiv.org/html/2508.10555v2">2026 版本原文</a></td>
+</tr>
+<tr>
+<td>S. Sun，2026 IEEE TAP，Alt-CC-INR</td>
+<td>连续材料网与 PR-CG 电流交替，用交叉相关损失。高对比 Austria 的主比较含多频频跳。实测为 8、9、10 GHz。作者报告 A6000 上固定迭代次数的费用。其胜例不能单独解释本轮相同单频目标的频谱延拓效果。<a href="https://arxiv.org/html/2605.26042v2">原文 §§II–III</a></td>
+</tr>
+<tr>
+<td>Du 等，2026，Fourier-spectral solver 及同年多水平集方案</td>
+<td>前者截断的是诱导电流，并配合 CIE、对比度补偿和桥连伪影抑制。后者用坐标网络学习多个软水平集，联估未知相值，在三维 Fresnel 检验。故本轮需分别区分电流谱、材料谱和几何先验，双分支的构想已有直接先例。<a href="https://arxiv.org/abs/2602.13805">电流 Fourier 原文</a> · <a href="https://arxiv.org/html/2609.08594v3">多水平集原文</a></td>
+</tr>
+<tr>
+<td>Xu 与 Heagy，IEEE TGRS 2025 与 Wang 等，2026 预印本</td>
+<td>前者在地震走时、直流电阻率反演里计算权重 Jacobian 的 SVD。后者在地震全波反演中对哈希编码逐层开放。两者支持检验切空间及渐进日程的做法。地震或静电反演的结果不可移充多次散射微波证据。<a href="https://arxiv.org/html/2503.17503v2">切空间原文</a> · <a href="https://arxiv.org/abs/2610.01081">渐进哈希原文</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>检索日期为 2026-12-02。覆盖逐物体电磁 INR、物理消元、固定谱、几何水平集、连续求积，以及不同物理中的梯度核诊断。两条 Semantic Scholar 相关性/片段查询均遇到 API 429，改以学术索引发现候选并逐一打开作者论文核查。三批 Semantic Scholar 身份复核解析了 15 个标识。另查 PhyIR 遇到 429，以 IEEE 期刊原摘要及 Crossref 的 DOI、作者和卷页核实。旧版预印本题名与后续刊名有差别时按所引版本阐述。上述检索用于限制本轮原创宣称，不构成系统综述。<a href="theory_evidence/scholar_search.json">原始搜索回执</a> · <a href="theory_evidence/scholar_verify.json">主引文核验</a> · <a href="theory_evidence/scholar_geometry_verify.json">界面两篇</a> · <a href="theory_evidence/scholar_pdnn_verify.json">PDNN 两篇</a> · <a href="theory_evidence/crossref_phyir.json">PhyIR 的 Crossref 元数据</a> · <a href="theory_evidence/scholar_phyir_verify.json">该单篇批查回执</a></p>
+<p><strong>复算。</strong> 在 Inv_SLAM 仓库根目录，以带 NumPy、SciPy、PyTorch 和 Matplotlib 的本地解释器运行。前三条分别构造解析圆柱、核查实际网络在构造目标上的切空间及生成图。它们只使用独立构造材料。后续命令读取 32² 消融的封存记录，复选原审计，再查材料及留出端口。下降验证只读训练端口及已封存参数。费用为 Mac 独立诊断实付，全波复演 162.86 秒，10 次下降见证共 25.33 秒。</p>
+<pre><code class="language-sh">dir4_theory=.artifacts/breakthrough_20261202/dir4_test_time_physics_inr/theory_evidence
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/counterexamples.py&quot;
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/initial_charts.py&quot;
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/plot_counterexamples.py&quot;
+dir4_run=.artifacts/breakthrough_20261202/dir4_test_time_physics_inr/runs/mac_ablation32
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/review_phases.py&quot; --run &quot;$dir4_run&quot; --out &quot;$dir4_theory/ablation32_phases.json&quot;
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/review_sealed.py&quot; --run &quot;$dir4_run&quot; --out &quot;$dir4_theory/base32_sealed_replay.json&quot;
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/summarize_replay.py&quot; --run &quot;$dir4_run&quot; --replay &quot;$dir4_theory/base32_sealed_replay.json&quot; --out &quot;$dir4_theory/base32_key_contrasts.json&quot;
+Gaussian/.venv_nn/bin/python &quot;$dir4_theory/descent_witness.py&quot; --run &quot;$dir4_run&quot; --out &quot;$dir4_theory/descent_witness.json&quot;
+</code></pre></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>
