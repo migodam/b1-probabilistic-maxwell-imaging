@@ -102,3 +102,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 无相位功率和 50 Ω 开关
 
 无相位功率重建使用 Austria 六条件、16 件新强散射、官方 Fresnel 五配置。射频支线在 12 件 SRAP 上区分外部终端与可触及的内侧并联。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/reproduce.html)
+
+<!-- DIR2_DEBYE_CONFIRM_20261202 -->
+
+## 多频 Debye 与有损壁内弱核
+
+用 `python3 research/experiment_handbook/lookup.py dir2_debye_confirm_20261202 --list-views` 找到 88 个完整观测。固定端口干扰的条件分析与实际盲定位并列报告。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/handoff.html)

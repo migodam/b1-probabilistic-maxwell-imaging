@@ -266,3 +266,9 @@ Part 2 中作为数值预条件的复移位与作为反演同伦的虚拟吸收�
 ## 暗室功率拟合与端口电流留出
 
 Fresnel 的散射功率要从有物复数场与空场先相减再取模。以空场幅值拟合照明时，归档仪器相位零点需要独立参考。射频的探针预测由估计材料和漂移重算驱动电流，共用真实电流的探针传递值属于诊断。 [Dir5 数据和分数](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/)
+
+<!-- DIR2_DEBYE_CONFIRM_20261202 -->
+
+## 跳频的传统候选与共同目标审计
+
+DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选优的问题。主跳频按最新完整物理回代的原频前缀回报，另保存全带择优图用作诊断。 [开发勘误](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/DEV_ERRATA_ZH.md)

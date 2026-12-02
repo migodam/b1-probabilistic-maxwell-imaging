@@ -112,3 +112,9 @@ Part 2 提供真实 1λ 起点的 6λ–8λ 多频观测。两个末频组各 12
 ## Dir5 功率及内加载读数
 
 无相位功率重建使用 Austria 六条件、16 件新强散射、官方 Fresnel 五配置。射频支线在 12 件 SRAP 上区分外部终端与可触及的内侧并联。 查询 `dir5_fresh16_power_20261202`、`dir5_austria_power_20261202`、`dir5_fresnel_power_20261202` 与 `dir5_srap12_shunted_rf_20261202`。 [完整观测与复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/reproduce.html)
+
+<!-- DIR2_DEBYE_CONFIRM_20261202 -->
+
+## 五频闭壳异弛豫弱核确认数据
+
+DIR2 的 16 个独立有核宿主已有六件同壳阴性，病灶发生位置与实际浴漂移不进训练。四种视图和五频按宿主配对。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/) · [复现包](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir2-multifreq-debye-20261202)

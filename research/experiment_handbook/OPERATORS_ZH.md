@@ -112,3 +112,9 @@ Part 2 登记精确非零支撑的原无损 VIE，支持复波数辅助因子以
 ## 无相位 TM 和内侧分流恢复
 
 `dir5_phaseless_tm` 走功率目标与材料原频审计。`dir5_shunted_rf` 使用接在未知串联漂移内侧的已知负载。 [预算和适用范围](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir5_phaseless_and_rf_cal/solver.html)
+
+<!-- DIR2_DEBYE_CONFIRM_20261202 -->
+
+## DIR2 的复对称九点、独立造数与谱 DBIM
+
+`dir2_nine_point_tm` 的普通转置利用 A=Aᵀ，与继承的轴向九点物理扩展分别计时。`dir2_fine_volume_tm` 采用复域独立积分；`dir2_spectral_dbim` 提供五频同墙钟路径。 [算子协议](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir2_multifreq_debye_weak_core_20261202/operator.html)

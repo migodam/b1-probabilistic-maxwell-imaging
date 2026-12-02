@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现 · 多频 Debye 与有损闭壳弱核</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html">报告</a> <a href="protocol.html">冻结方案</a> <a href="theory.html">理论</a> <a href="criteria.html">裁决规则</a> <a href="operator.html">九点算子</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="verdict.html">裁决</a> <a href="review.html">核验</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>DIR2 复现入口</h1>
+<p><a href="index.html">主报告</a> · <a href="protocol.html">冻结方案</a> · <a href="theory.html">理论</a> · <a href="operator.html">九点算子</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir2-multifreq-debye-20261202">公开复现包</a></p>
+<p>包内的 <code>blind/public</code> 是原始在线输入，<code>blind/reference</code> 是预测已封存后才离线使用的材料、洁净复场和留出真场，<code>blind/predictions</code> 是原始预算内预测。先复用这些数组，便能重建配对统计与共同色标图。观看或运行重新盲测时，将参考路径留给评分程序。</p>
+<h2>运行环境</h2>
+<p>本轮使用 macOS Apple Silicon 上的 CPython 3.13、NumPy 2.5.3、SciPy 1.18.1 与 Matplotlib 3.11.1，过程实际只用 CPU。所有 worker 将 BLAS 线程环境置 1。预测捕获用连续墙钟读取器，重跑时系统负载会改变截止前迭代步数。用于复核发表数字的入口是原始 <code>SEALED.json</code> 和保存预测。</p>
+<p>在解包目录运行，<code>python</code> 指向有上述依赖的环境。Mac 的 <code>sandbox-exec</code> 提供在线数据路径隔离。其他平台可直接读包评分，只有建立了等效数据隔离后才可把本地重新训练称为盲测。</p>
+<pre><code class="language-bash">export PYTHONPATH=&quot;$PWD/code:$PWD&quot;
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+
+python -B code/score.py blind blind/public blind/reference blind/predictions \
+    FROZEN_THRESHOLDS.json reproduced_scores --workers 4
+python -B code/figures.py blind/reference blind/predictions reproduced_scores \
+    development/DEV_PHYSICS.json reproduced_figures
+</code></pre>
+<p>图集改由三个绘图进程分批完成，原流水在已经完整写出评分与代表图后退出绘图阶段。其余页由 atlas_resume.log 记录。原预测、离线重解和全部统计保持同一封存版本。</p>
+<p>封存中的输出时间与阈值存档的复制时间在某些解包器中变化。复核时使用保留修改时间的标准 <code>tar -xf</code>。评分入口要求所有预测只读，也要求阈值冻结期早于原盲运行。归档原始预测不可写且其 <code>SEALED.json</code>、阈值与完整耗时都保留原始时间。</p>
+<h2>原采集与新的盲流程</h2>
+<ul>
+<li><code>code/generate.py</code> 只在获取角色运行。选一个全新目录，<code>--mode blind</code> 调用系统随机数。发布的私有 <code>acquisition_receipt.json</code> 含原 seed，供重新生成同样物理数据时用 <code>--replay-seed</code>。</li>
+<li><code>code/run_online.py</code> 为四个进程配置系统文件访问拒绝与无网络。所有被封存私有输入的路径只用于系统拒绝探针，与复场无关。在线的数值入口为 <code>code/invert.py</code>。</li>
+<li><code>code/run_offline.py</code> 启动有参考读取权限且对在线输入和预测禁止写入的评分进程。所有评分函数先读封存标志并检查期次，再读真实核和留出复场。</li>
+<li>当前 DEV 阈值可由 <code>python -B code/score.py calibrate development/predictions development/reference recalibrated_dev.json --hop-supplement development/hop_corrected</code> 从原保存 DEV 预测复算。正式完整流水线为 <code>run_blind.sh</code>，运行前给 <code>DIR2_PYTHON</code> 设环境绝对路径并在没有旧盲目录的副本运行。</li>
+<li>今日开发集采集是在最终物性真图公式落实前生成。DEV 与盲集共用接收、噪声、地图范围、弱核读出和反演。只有壁内扰动对匹配液小极点幅的细微权重不同。预先暴露的 DEV 复场、阈值、稠密谱诊断与盲集各有单独路径。</li>
+</ul>
+<p>压力件的纯弛豫和匹配液干预各固定其他材料量。</p>
+<pre><code class="language-bash">python -B code/dev_bath_control.py reproduced_bath.json
+python -B code/dev_tau_control.py reproduced_tau.json
+python -B code/dev_physics.py development/public development/reference reproduced_wide.json --wide --bounded --sphere
+</code></pre>
+<h2>九点重放</h2>
+<pre><code class="language-bash">python -B nine_point_small_audit.py --output reproduced_nine_point_small.json
+python -B nine_point_audit.py --inherited-only --repeats 3 --output reproduced_inherited.json
+python -B nine_point_audit.py --repeats 3 --output reproduced_compact.json
+python -B nine_point_audit.py --full-tangent-only --grids 64 128 --output reproduced_tangents.json
+</code></pre>
+<p>完整紧致九点 128² 材料网格对应更大的实际 PML 求解矩阵。继承轴向九点的测试数字按其实际 64²/128² 方格。二者分开读取。第三条命令可能需要更长墙钟，保存的已执行原始计时位于复现包。Astra 的单位、条件奇异值与已知位置统计判据见 <a href="theory.html">理论</a>。</p>
+<h2>结果映射</h2>
+<p>无核数据没有真核谱能量作为相对 L2 的分母。发布表把 144 条阴性视图×方法的这一个字段置 NaN。候选、绝对弱区误差、检出和全部盲判结果均来自原评分。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blind_scores/signed_scores.csv</code></td>
+<td>逐对象、孔径、噪声、方法的全部分数、分区误差、独立端口及实耗</td>
+</tr>
+<tr>
+<td><code>blind_scores/summary.json</code></td>
+<td>四视图平均、各视图与全部预定配对差的宿主自助区间</td>
+</tr>
+<tr>
+<td><code>blind_scores/spatial_and_material_model_oracles.json</code></td>
+<td>离线真值辅助的材料空间与纯相谱失配界参考</td>
+</tr>
+<tr>
+<td><code>blind_scores/held_predictions.npz</code></td>
+<td>双留出与两个交叉留出的原频预测</td>
+</tr>
+<tr>
+<td><code>blind_scores/OFFLINE_RECEIPT.json</code></td>
+<td>离线读取在预测封存之后、条数、实际正演残差</td>
+</tr>
+<tr>
+<td><code>development/DEV_PHYSICS.json</code></td>
+<td>同状态的单频/多频干扰子空间、五频网格迁移和删核</td>
+</tr>
+<tr>
+<td><code>development/DEV_WIDE_PHYSICAL_SPHERE.json</code></td>
+<td>宽壳共同坐标、有限谱 RMS 区域与白化残差信号上下界</td>
+</tr>
+<tr>
+<td><code>FROZEN_THRESHOLDS.json</code></td>
+<td>每臂×孔径×噪声的 DEV 阴性校准记录</td>
+</tr>
+</tbody>
+</table></div>
+<p>独立 Sol 复核入口与独立输出见 <a href="review.html">核验</a> 及 <a href="independent_sol/verify.py">独立代码</a>。</p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

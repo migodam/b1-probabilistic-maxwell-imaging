@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报告 · 多频 Debye 与有损闭壳弱核</title><style>
+:root{color-scheme:light;--ink:#25354a;--line:#dbe2eb;--accent:#135e8c;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.74 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}main{padding:2.6rem 0}
+nav{display:flex;gap:.3rem 1.45rem;flex-wrap:wrap;padding:.9rem 0}a{color:var(--accent);text-underline-offset:.19em}
+nav [aria-current]{font-weight:720;text-decoration-thickness:2px}h1,h2,h3{line-height:1.27}h1{font-size:clamp(2rem,4.9vw,3.05rem);margin:0 0 .82em}h2{margin:2em 0 .65em}
+p,li{max-width:84ch}li{margin:.36rem 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.wide{overflow-x:auto;margin:1.25rem 0}figure{margin:1.6rem 0}figcaption{font-size:.9rem;margin:.6rem 0;color:#405269}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .64rem}th{background:var(--paper)}
+tr:nth-child(even) td{background:#fafbfd}pre{background:var(--paper);padding:1rem;overflow:auto}
+code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{margin-block:1rem;overflow:auto}
+footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
+@media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
+</style>
+<body><header><nav aria-label="研究章节"><a href="index.html" aria-current="page">报告</a> <a href="protocol.html">冻结方案</a> <a href="theory.html">理论</a> <a href="criteria.html">裁决规则</a> <a href="operator.html">九点算子</a> <a href="reproduce.html">复现</a> <a href="verdict.html">裁决</a> <a href="review.html">核验</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1>多频 Debye 能否穿透有损闭壳盲检弱核？</h1>
+<p><strong>TAP/TMTT 主张裁决 NO-GO。</strong> 在 16 个独立有核宿主及六个同壳阴性中，双极五频原频反演的四视图综合 AUC 为 0.562 [0.188, 0.875]。满环 5% 检出 8/16，半环 10% 检出 13/16，同壳阴性任一视图报警 6/6。单个宿主四视图平均后，16 件的相对复对比误差中位数为 0.885，门控 IoU 中位数为 0.072。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/dir2-multifreq-debye-20261202">原始数组与复现包</a> · <a href="protocol.html">冻结方案</a> · <a href="criteria.html">预冻结裁决条件</a> · <a href="theory.html">理论</a> · <a href="reproduce.html">复现</a></p>
+<p>22 个材料各四个视图，六臂各一份封存预测。初值只有名义浴、宽盒和源收几何。确认数据与阈值开发所用的七个材料完全分开。物理采集使用 96² 出站体积分算子，32² 九点求解器只读带噪训练复场。评分在封存后读取私有真图和三块独立端口。在线由操作系统拒绝私有目录读取和公开数据写入。</p>
+<p>双极相对平坦联立的复对比误差差值为 -0.053 [-0.095, -0.012]，对单极为 +0.042 [+0.007, +0.085]。两阶段相对直接双极为 +0.015 [-0.022, +0.059]。这些是同宿主、相同条件和墙钟范围内的效应。</p>
+<p><a href="DEV_ERRATA_ZH.md">开发跳频勘误</a> · <a href="NEON_REVIEW_SUMMARY_ZH.md">Neon 隔离回读</a> · <a href="GPU_QUEUE_ZH.md">XINAN 自动等待</a></p>
+<h2>固定工作点和独立网格</h2>
+<p>前序闭壳的反馈为核直接辐射的 1.83 倍，复方向余弦 −0.846。随后固定估计状态出现 Debye 弱方向翻正，但六频盲解仍漏核。Neon 在隔离 CLI 对已公开数组重放，截秩的 +4.29 方向量在保留全秩时仍为正（+1.64），量级却明显降低。该历史量只指固定状态的已知弱方向。 <a href="../tm_scattering_pathology_20261202/">早期病理标本</a> · <a href="../host_decoupled_weak_target_20261202/">宿主条件实验</a></p>
+<p>本轮在三个公开开发宿主的同一原频状态计算几何、壳材频谱和全空间液体导数。核位置与形状在这一步离线已知。带内五频物理谱以实化白化后的同一核空间比较，共用几何 nuisance，这是对局部方向的数值检验。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>开发宿主</th>
+<th style="text-align: right;">自由逐频投影最小角 → 双极约束</th>
+<th style="text-align: right;">净删核白化距离</th>
+<th style="text-align: right;">自由逐频投影后 → 双极投影后</th>
+<th style="text-align: right;">32²／64² 综合逆模型误差占噪声范数</th>
+<th style="text-align: right;">独立细网净删核端口占噪声范数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEV-1</td>
+<td style="text-align: right;">53.11° → 53.37°</td>
+<td style="text-align: right;">74.52</td>
+<td style="text-align: right;">66.33 → 66.55</td>
+<td style="text-align: right;">1.623／1.625</td>
+<td style="text-align: right;">1.291</td>
+</tr>
+<tr>
+<td>DEV-2</td>
+<td style="text-align: right;">61.17° → 62.15°</td>
+<td style="text-align: right;">46.99</td>
+<td style="text-align: right;">41.82 → 41.85</td>
+<td style="text-align: right;">0.767／0.753</td>
+<td style="text-align: right;">0.785</td>
+</tr>
+<tr>
+<td>DEV-4</td>
+<td style="text-align: right;">56.55° → 56.85°</td>
+<td style="text-align: right;">52.02</td>
+<td style="text-align: right;">43.82 → 43.97</td>
+<td style="text-align: right;">0.356／0.310</td>
+<td style="text-align: right;">0.804</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="figures/development_weak_subspace.png" loading="lazy" alt="同一开发真态的干扰与核条件角及投影净信号"><figcaption>预设一条已知核方向的白化基准为 d=2.486。未知坐标搜索另由开发阴性阈值控制。</figcaption></figure>
+
+<p>所有确认采集的线性方程相对残差最大为 2.50e-10。开发表另保留跨网格对净核差的扰动、绝对每频噪声、条件奇异谱、幅度和干扰近似系数。已知两材料能区分时，仍可能在未知真实壳的盲读出中产生误报或漏报。</p>
+<p><a href="development/DEV_PHYSICS.json">开发方向与网格原表</a> · <a href="operator.html">求解器复用</a></p>
+<h3>空间宿主、匹配液与尺度对照</h3>
+<p>加入 55 个实际 16² 壳基中心，各方法共用同一空间基、几何与液体梯度。这一步由离线开发几何选定壳支持。前向盲解使用共同宽域。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>压力开发件</th>
+<th style="text-align: right;">自由逐频 d</th>
+<th style="text-align: right;">双极 d</th>
+<th style="text-align: right;">平坦 d</th>
+<th style="text-align: right;">自由逐频最小角</th>
+<th style="text-align: right;">双极最小角</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满环 5%</td>
+<td style="text-align: right;">25.644</td>
+<td style="text-align: right;">30.174</td>
+<td style="text-align: right;">36.910</td>
+<td style="text-align: right;">5.692°</td>
+<td style="text-align: right;">14.162°</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">1.724</td>
+<td style="text-align: right;">7.151</td>
+<td style="text-align: right;">0.015°</td>
+<td style="text-align: right;">2.991°</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是允许任意有符号局部补偿的线性投影。双极比自由逐频保留更多核方向，在半环压力下仍低于 2.486 的已知模板基准。平坦干扰空间更小，保留更高的 d，同时其真实有效频谱拟合误差须另计。</p>
+<p>同介质与同浴的四个 DEV 96²→128² 全端口差最大为 0.205%。压力 DEV 固定几何重解无漂与真漂移浴，半环 10% 下含漂移两假设 d 为 15.63，全端口浴扰动 d 为 8.96，核净差本身的变化 d 为 0.45。几何与宿主都是公开开发配置。确认组始终隐藏实际液体参数，而非零漂移的配对反演。</p>
+<p><a href="development/DEV_WIDE_PHYSICS.json">宽壳物理比较</a> · <a href="development/DEV_BATH_CONTROL.json">单物体配对浴干预</a></p>
+<p>把每个壳中心的五频谱扰动 RMS 限在 0.25，形变与两个浴方向也限幅。半环 10% 的自由、双极、平坦剩余 d 的凸对偶下界与可行上界依次为 [10.061, 10.061]、[11.424, 11.424]、[12.575, 12.576]。无限制双极最小范数补偿的最大单中心谱改动为 3691.7。小幅局部线性补偿与完全自由投影的可行范围差别很大。该证书只适用于固定状态、给定 55 中心和线性模型。 <a href="development/DEV_WIDE_PHYSICAL_SPHERE.json">共同 RMS 球与数值对偶</a></p>
+<h3>固定材料其余物理量，仅改变弛豫时间</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>壁 τ / 核 τ（ps）</th>
+<th style="text-align: right;">精确删核 d</th>
+<th style="text-align: right;">删核复方向变化 d</th>
+<th style="text-align: right;">全复场变化 d</th>
+<th style="text-align: right;">单极／双极核谱误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>293.5 / 40.5</td>
+<td style="text-align: right;">15.736</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.092／0.045</td>
+</tr>
+<tr>
+<td>293.5 / 125.0</td>
+<td style="text-align: right;">12.824</td>
+<td style="text-align: right;">4.745</td>
+<td style="text-align: right;">4.745</td>
+<td style="text-align: right;">0.000／0.014</td>
+</tr>
+<tr>
+<td>125.0 / 40.5</td>
+<td style="text-align: right;">14.891</td>
+<td style="text-align: right;">1.742</td>
+<td style="text-align: right;">11.306</td>
+<td style="text-align: right;">0.092／0.045</td>
+</tr>
+<tr>
+<td>125.0 / 125.0</td>
+<td style="text-align: right;">12.238</td>
+<td style="text-align: right;">5.944</td>
+<td style="text-align: right;">11.539</td>
+<td style="text-align: right;">0.000／0.014</td>
+</tr>
+</tbody>
+</table></div>
+<p>四组都使用同一个真浴、几何、ε∞、Δε、电导、端口和绝对噪声。壁的弛豫时间改变足以改变全场，但这件标本的核 τ 对删核复方向的改变更大。单极精确落在 125 ps 时可恢复该纯核谱。双固定基更能拟合此例的 40.5 ps 核，仍有残余。这是已知开发工作点的物理反事实。 <a href="development/DEV_TAU_CONTROL.json">纯 τ 对照</a></p>
+<h2>四视图联合读数</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">AUC（95% CI）</th>
+<th style="text-align: right;">任一视图误报（六阴性，精确 95% CI）</th>
+<th style="text-align: right;">核内复材料 RMS</th>
+<th style="text-align: right;">相对复对比误差</th>
+<th style="text-align: right;">门控 IoU</th>
+<th style="text-align: right;">新源×新收 NRMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">0.344 [0.098, 0.570]</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">1.290 [1.168, 1.427]</td>
+<td style="text-align: right;">1.190 [1.120, 1.268]</td>
+<td style="text-align: right;">0.008 [0.000, 0.023]</td>
+<td style="text-align: right;">0.447 [0.394, 0.503]</td>
+</tr>
+<tr>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">0.677 [0.375, 0.938]</td>
+<td style="text-align: right;">4/6 [0.223, 0.957]</td>
+<td style="text-align: right;">1.577 [1.375, 1.777]</td>
+<td style="text-align: right;">0.858 [0.781, 0.942]</td>
+<td style="text-align: right;">0.060 [0.025, 0.097]</td>
+<td style="text-align: right;">0.288 [0.256, 0.329]</td>
+</tr>
+<tr>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">0.323 [0.101, 0.578]</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">1.095 [1.020, 1.171]</td>
+<td style="text-align: right;">0.937 [0.906, 0.967]</td>
+<td style="text-align: right;">0.039 [0.007, 0.080]</td>
+<td style="text-align: right;">0.380 [0.345, 0.413]</td>
+</tr>
+<tr>
+<td>单极全频</td>
+<td style="text-align: right;">0.510 [0.197, 0.820]</td>
+<td style="text-align: right;">4/6 [0.223, 0.957]</td>
+<td style="text-align: right;">0.906 [0.807, 1.010]</td>
+<td style="text-align: right;">0.842 [0.770, 0.907]</td>
+<td style="text-align: right;">0.112 [0.045, 0.196]</td>
+<td style="text-align: right;">0.336 [0.284, 0.387]</td>
+</tr>
+<tr>
+<td>双极全频</td>
+<td style="text-align: right;">0.562 [0.188, 0.875]</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">0.883 [0.781, 0.983]</td>
+<td style="text-align: right;">0.884 [0.834, 0.933]</td>
+<td style="text-align: right;">0.110 [0.055, 0.174]</td>
+<td style="text-align: right;">0.336 [0.288, 0.382]</td>
+</tr>
+<tr>
+<td>低频→双极全频</td>
+<td style="text-align: right;">0.500 [0.146, 0.769]</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">0.822 [0.740, 0.907]</td>
+<td style="text-align: right;">0.899 [0.865, 0.933]</td>
+<td style="text-align: right;">0.184 [0.112, 0.259]</td>
+<td style="text-align: right;">0.368 [0.318, 0.423]</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="figures/independent_host_intervals.png" loading="lazy" alt="六个方法的 AUC、对比、门控 IoU 及双留出 95% 区间"><figcaption>正例连续量先对每个宿主的四个视图等权。AUC 以四个原始分数的材料内均值排序。</figcaption></figure>
+
+<h2>层别 ROC 与固定阈值</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th>方法</th>
+<th style="text-align: right;">AUC（95% CI）</th>
+<th style="text-align: right;">检出</th>
+<th style="text-align: right;">误报（精确 95% CI）</th>
+<th style="text-align: right;">新源×已见收</th>
+<th style="text-align: right;">已见源×新收</th>
+<th style="text-align: right;">新源×新收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满环 5%</td>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">0.521 [0.188, 0.781]</td>
+<td style="text-align: right;">5/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.364</td>
+</tr>
+<tr>
+<td>满环 5%</td>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">0.542 [0.250, 0.825]</td>
+<td style="text-align: right;">0/16</td>
+<td style="text-align: right;">0/6 [0.000, 0.459]</td>
+<td style="text-align: right;">0.251</td>
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">0.250</td>
+</tr>
+<tr>
+<td>满环 5%</td>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">0.365 [0.094, 0.641]</td>
+<td style="text-align: right;">9/16</td>
+<td style="text-align: right;">4/6 [0.223, 0.957]</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.273</td>
+</tr>
+<tr>
+<td>满环 5%</td>
+<td>单极全频</td>
+<td style="text-align: right;">0.490 [0.188, 0.812]</td>
+<td style="text-align: right;">5/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.273</td>
+</tr>
+<tr>
+<td>满环 5%</td>
+<td>双极全频</td>
+<td style="text-align: right;">0.562 [0.277, 0.875]</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.274</td>
+<td style="text-align: right;">0.274</td>
+</tr>
+<tr>
+<td>满环 5%</td>
+<td>低频→双极全频</td>
+<td style="text-align: right;">0.531 [0.312, 0.792]</td>
+<td style="text-align: right;">11/16</td>
+<td style="text-align: right;">3/6 [0.118, 0.882]</td>
+<td style="text-align: right;">0.328</td>
+<td style="text-align: right;">0.328</td>
+<td style="text-align: right;">0.328</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">0.229 [0.042, 0.469]</td>
+<td style="text-align: right;">11/16</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">0.414</td>
+<td style="text-align: right;">0.414</td>
+<td style="text-align: right;">0.502</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">0.562 [0.292, 0.812]</td>
+<td style="text-align: right;">7/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.327</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">0.583 [0.250, 0.859]</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.431</td>
+<td style="text-align: right;">0.485</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>单极全频</td>
+<td style="text-align: right;">0.500 [0.200, 0.812]</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">3/6 [0.118, 0.882]</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.398</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>双极全频</td>
+<td style="text-align: right;">0.375 [0.125, 0.594]</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">5/6 [0.359, 0.996]</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.352</td>
+<td style="text-align: right;">0.408</td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td>低频→双极全频</td>
+<td style="text-align: right;">0.562 [0.312, 0.850]</td>
+<td style="text-align: right;">11/16</td>
+<td style="text-align: right;">3/6 [0.118, 0.882]</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">0.347</td>
+<td style="text-align: right;">0.412</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">0.297 [0.037, 0.606]</td>
+<td style="text-align: right;">5/16</td>
+<td style="text-align: right;">4/6 [0.223, 0.957]</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.407</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">0.677 [0.321, 0.953]</td>
+<td style="text-align: right;">4/16</td>
+<td style="text-align: right;">1/6 [0.004, 0.641]</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">0.236</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">0.281 [0.025, 0.500]</td>
+<td style="text-align: right;">10/16</td>
+<td style="text-align: right;">5/6 [0.359, 0.996]</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.271</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>单极全频</td>
+<td style="text-align: right;">0.604 [0.292, 0.938]</td>
+<td style="text-align: right;">7/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">0.262</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>双极全频</td>
+<td style="text-align: right;">0.646 [0.266, 0.930]</td>
+<td style="text-align: right;">6/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.284</td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td>低频→双极全频</td>
+<td style="text-align: right;">0.667 [0.425, 0.875]</td>
+<td style="text-align: right;">12/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.339</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">0.458 [0.188, 0.740]</td>
+<td style="text-align: right;">12/16</td>
+<td style="text-align: right;">5/6 [0.359, 0.996]</td>
+<td style="text-align: right;">0.428</td>
+<td style="text-align: right;">0.428</td>
+<td style="text-align: right;">0.515</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">0.562 [0.275, 0.812]</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">3/6 [0.118, 0.882]</td>
+<td style="text-align: right;">0.257</td>
+<td style="text-align: right;">0.258</td>
+<td style="text-align: right;">0.339</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">0.490 [0.250, 0.729]</td>
+<td style="text-align: right;">6/16</td>
+<td style="text-align: right;">4/6 [0.223, 0.957]</td>
+<td style="text-align: right;">0.434</td>
+<td style="text-align: right;">0.436</td>
+<td style="text-align: right;">0.491</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>单极全频</td>
+<td style="text-align: right;">0.510 [0.225, 0.797]</td>
+<td style="text-align: right;">5/16</td>
+<td style="text-align: right;">2/6 [0.043, 0.777]</td>
+<td style="text-align: right;">0.356</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.411</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>双极全频</td>
+<td style="text-align: right;">0.500 [0.208, 0.771]</td>
+<td style="text-align: right;">13/16</td>
+<td style="text-align: right;">5/6 [0.359, 0.996]</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.316</td>
+<td style="text-align: right;">0.378</td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td>低频→双极全频</td>
+<td style="text-align: right;">0.406 [0.101, 0.735]</td>
+<td style="text-align: right;">14/16</td>
+<td style="text-align: right;">6/6 [0.541, 1.000]</td>
+<td style="text-align: right;">0.325</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.394</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="figures/roc_by_view.png" loading="lazy" alt="四个采集条件的 ROC 及预冻结阈值落点"><figcaption>点为七个开发材料中的三个无核对照校准出的阈值。在确认集上保持固定。</figcaption></figure>
+
+<h2>同宿主配对差</h2>
+<p>| A 减 B | Δ AUC | Δ 相对复对比误差 | Δ 门控 IoU | Δ 新源 | Δ 新收 | Δ 双留出 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 双极全频 − 无色散全频 DBIM | +0.240 [-0.117, +0.562] | -0.053 [-0.095, -0.012] | +0.070 [+0.009, +0.137] | -0.044 [-0.077, -0.012] | -0.046 [-0.079, -0.014] | -0.044 [-0.076, -0.013] |
+| 双极全频 − 无色散跳频 DBIM | -0.115 [-0.479, +0.188] | +0.026 [-0.054, +0.104] | +0.050 [-0.003, +0.109] | +0.058 [-0.012, +0.124] | +0.057 [-0.014, +0.124] | +0.048 [-0.017, +0.108] |
+| 双极全频 − 逐频 DBIM | +0.219 [-0.238, +0.625] | -0.306 [-0.405, -0.213] | +0.102 [+0.049, +0.163] | -0.096 [-0.127, -0.065] | -0.096 [-0.127, -0.066] | -0.111 [-0.139, -0.083] |
+| 双极全频 − 单极全频 | +0.052 [-0.098, +0.258] | +0.042 [+0.007, +0.085] | -0.003 [-0.046, +0.039] | -0.001 [-0.022, +0.018] | -0.001 [-0.022, +0.018] | +0.000 [-0.021, +0.019] |
+| 低频→双极全频 − 双极全频 | -0.062 [-0.325, +0.125] | +0.015 [-0.022, +0.059] | +0.075 [+0.004, +0.152] | +0.027 [-0.005, +0.056] | +0.028 [-0.005, +0.056] | +0.032 [+0.002, +0.057] |</p>
+<p>这些区间由 4,000 次同宿主重采样得出。六个阴性与各自阳性始终同抽。新源、新收以及双留出以跨频复场 NRMSE 计入，比较时同一臂材料代回同一名义浴全波。</p>
+<h2>材料图、真实异弛豫和已见失配</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th>共同色标图集</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满环 5%</td>
+<td><a href="figures/atlas_full05_1.png">第 1 页</a> · <a href="figures/atlas_full05_2.png">第 2 页</a></td>
+</tr>
+<tr>
+<td>半环 5%</td>
+<td><a href="figures/atlas_half05_1.png">第 1 页</a> · <a href="figures/atlas_half05_2.png">第 2 页</a></td>
+</tr>
+<tr>
+<td>满环 10%</td>
+<td><a href="figures/atlas_full10_1.png">第 1 页</a> · <a href="figures/atlas_full10_2.png">第 2 页</a></td>
+</tr>
+<tr>
+<td>半环 10%</td>
+<td><a href="figures/atlas_half10_1.png">第 1 页</a> · <a href="figures/atlas_half10_2.png">第 2 页</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>每页的白线为真壳，青线为真核，黄线为公共核分数过阈的恢复位置。全部 22 个材料在每一孔径、噪声下都有独立面板。以下三张三通道图按封存预测中的最大有效重叠、压力反例、同壳阴性最大阈值超额离线标出。整包与逐对象表同时保留未选样本。</p>
+<h3>最大门控重叠样本 · H07 满环 5%</h3>
+<p>双极解的核分数 0.232，冻结阈值 0.215。门控 IoU 0.615，双留出 NRMSE 0.176。
+真壳 τ=194.0 ps，真核 τ=92.4 ps，σ=0.256 S/m 的真壁。纯核谱的最佳离线拟合相对误差为无极 0.266、单极 0.040、双极 0.011。盲图局部复对比误差为 0.713。</p>
+<figure><img src="figures/channels_best_observed_overlap.png" loading="lazy" alt="最大门控重叠样本 ε∞、色散和电导图"><figcaption>三组色标分别固定为 ε∞ 3–9、幅之和 0–6、σ 0–0.70 S/m。</figcaption></figure>
+
+<h3>真实谱失配压力反例 · H04 满环 5%</h3>
+<p>双极解的核分数 0.169，冻结阈值 0.215。门控 IoU 0.000，双留出 NRMSE 0.450。
+真壳 τ=273.5 ps，真核 τ=45.6 ps，σ=0.598 S/m 的真壁。纯核谱的最佳离线拟合相对误差为无极 0.171、单极 0.078、双极 0.033。盲图局部复对比误差为 0.960。</p>
+<figure><img src="figures/channels_hard_spectral_case.png" loading="lazy" alt="真实谱失配压力反例 ε∞、色散和电导图"><figcaption>三组色标分别固定为 ε∞ 3–9、幅之和 0–6、σ 0–0.70 S/m。</figcaption></figure>
+
+<h3>同壳阴性代表 · H16 半环 10%</h3>
+<p>双极解的核分数 0.552，冻结阈值 0.126。门控 IoU 0.000，双留出 NRMSE 0.331。</p>
+<figure><img src="figures/channels_paired_negative.png" loading="lazy" alt="同壳阴性代表 ε∞、色散和电导图"><figcaption>三组色标分别固定为 ε∞ 3–9、幅之和 0–6、σ 0–0.70 S/m。</figcaption></figure>
+
+<div class="wide"><table>
+<thead>
+<tr>
+<th>双极全频分层</th>
+<th style="text-align: right;">独立宿主</th>
+<th style="text-align: right;">相对复对比误差均值</th>
+<th style="text-align: right;">门控 IoU</th>
+<th style="text-align: right;">双留出 NRMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规异弛豫</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">0.306</td>
+</tr>
+<tr>
+<td>高损耗且极点外推</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">0.427</td>
+</tr>
+<tr>
+<td>有角向缺口</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">0.427</td>
+</tr>
+<tr>
+<td>完整闭合壁</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">0.306</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用离线真值把五频复谱直接投影到 16² 共同空间，给真实目标几何及同一公共读出一个宽松对照。有核件中位读出 IoU 0.641，核内复 RMS 0.351。这种计算允许按频复值自由拟合且读真值，只用于表示误差的参照。</p>
+<p>高损耗组同时改变 τ 与 σ，所以观测差不能归给其中一个因素。高损耗/缺口的样本共同发生时也留在同一个配对表里。前向已使用背景漂移，反演固定名义浴。没有独立的零漂移盲干预，背景的影响不能从样本间关系推出因果。</p>
+<p><a href="blind_scores/signed_scores.csv">逐对象及分区原表</a> · <a href="blind_scores/spatial_and_material_model_oracles.json">离线材料基与谱失配</a></p>
+<h2>等墙钟和全波重解成本</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">在线全成本秒（含读写）</th>
+<th style="text-align: right;">过程 CPU 秒</th>
+<th style="text-align: right;">实际精确分解数</th>
+<th style="text-align: right;">候选完成秒</th>
+<th style="text-align: right;">独立端口外部评分秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐频 DBIM</td>
+<td style="text-align: right;">9.142 [9.121, 9.165]</td>
+<td style="text-align: right;">1.240 [1.145, 1.348]</td>
+<td style="text-align: right;">37.438 [34.250, 41.109]</td>
+<td style="text-align: right;">8.765 [8.704, 8.816]</td>
+<td style="text-align: right;">0.671 [0.635, 0.711]</td>
+</tr>
+<tr>
+<td>无色散跳频 DBIM</td>
+<td style="text-align: right;">8.596 [8.414, 8.752]</td>
+<td style="text-align: right;">1.165 [1.081, 1.255]</td>
+<td style="text-align: right;">36.703 [33.906, 39.595]</td>
+<td style="text-align: right;">7.483 [7.244, 7.664]</td>
+<td style="text-align: right;">0.684 [0.648, 0.718]</td>
+</tr>
+<tr>
+<td>无色散全频 DBIM</td>
+<td style="text-align: right;">9.003 [8.974, 9.033]</td>
+<td style="text-align: right;">1.210 [1.110, 1.323]</td>
+<td style="text-align: right;">36.719 [33.343, 40.750]</td>
+<td style="text-align: right;">7.599 [7.381, 7.818]</td>
+<td style="text-align: right;">0.661 [0.611, 0.718]</td>
+</tr>
+<tr>
+<td>单极全频</td>
+<td style="text-align: right;">8.999 [8.963, 9.038]</td>
+<td style="text-align: right;">1.221 [1.111, 1.338]</td>
+<td style="text-align: right;">35.312 [31.750, 39.078]</td>
+<td style="text-align: right;">7.565 [7.397, 7.736]</td>
+<td style="text-align: right;">0.644 [0.599, 0.695]</td>
+</tr>
+<tr>
+<td>双极全频</td>
+<td style="text-align: right;">9.003 [8.970, 9.045]</td>
+<td style="text-align: right;">1.248 [1.159, 1.344]</td>
+<td style="text-align: right;">33.844 [31.140, 36.891]</td>
+<td style="text-align: right;">7.545 [7.339, 7.752]</td>
+<td style="text-align: right;">0.643 [0.607, 0.682]</td>
+</tr>
+<tr>
+<td>低频→双极全频</td>
+<td style="text-align: right;">9.051 [9.020, 9.081]</td>
+<td style="text-align: right;">1.242 [1.136, 1.361]</td>
+<td style="text-align: right;">34.219 [31.000, 37.860]</td>
+<td style="text-align: right;">7.449 [7.244, 7.660]</td>
+<td style="text-align: right;">0.661 [0.622, 0.700]</td>
+</tr>
+</tbody>
+</table></div>
+<p>名义预算每臂 9 秒。所有 528 个确认预测均通过预算截止判定。同一任务内入射、端口、启动初始化、尾步超时、读写的实际成本按日志保留，正演采集墙钟为 223.9 秒。计时合同约束候选完成时间。计入磁盘写入和初始化摊销后，一些运行超过名义上限。共同求解多留 0.16 秒做输出，逐频最后一格可到第 9 秒，实耗见表。</p>
+<p>两阶段臂平均接受 1.83 次低频更新、1.41 次全带更新。初次全带 ε∞ 缩步涉及 62.7 个恢复壳像素，该区域由低频预测确定。</p>
+<p>跳频在 87/88 条条件记录中完成最新频端点的五频回代。其余保留最接近的已验收前缀或空浴。作为诊断的全带共同目标另在 1/88 条选择了空浴。</p>
+<p>继承的轴向 4 阶九点与本轮紧致 3×3 是两个边界合同。前者在共有前向与普通转置同一矩阵时，单分解复用相对人为再分解的五频中位墙钟加速为 64² 1.54×、128² 1.35×。独立出站解析圆柱的复端口差为 64² 2.97%–9.04%、128² 1.40%–4.60%。紧致九点 64²／128² 材料网相对重复分解的中位内核加速为 1.69×／1.54×，完整五频端口与 Jacobian 的实测墙钟为 36.16／121.25 s，过程 CPU 为 2.754／14.000 s。这组钟不含整段优化。计时期间共享 Mac 负载较高。XINAN 已登记自动等待，有受保护作业，当前表只有 Mac CPU 数据。</p>
+<p><a href="operator.html">算子、分母与原始收据</a> · <a href="blind_scores/OFFLINE_RECEIPT.json">离线评分收据</a></p>
+<h2>裁决依据</h2>
+<ul>
+<li>冻结盲检门 <strong>未通过</strong>。主 AUC、压力条件检出和同壳阴性须同时达到。</li>
+<li>绝对定量门 <strong>未通过</strong>。核中心误差中位数为 1.658 个等效核半径。局部复对比误差与门控 IoU 见首页。</li>
+<li>独立端口非劣门 <strong>通过</strong>。两个单侧留出的相对联合无色散区间上界须各不超过 0.01。</li>
+</ul>
+<p><a href="verdict.html">Astra 科研裁决</a> · <a href="review.html">独立 Sol 核验</a> · <a href="handoff.html">交接</a></p></main>
+<footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>
