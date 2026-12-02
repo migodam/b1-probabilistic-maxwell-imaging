@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现 · PDE 响应 FFT-TSOM</title><style>
+:root{font-family:system-ui,"PingFang SC",sans-serif;color:#172427;background:#f6f7f5;line-height:1.72}
+*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 36px,1120px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid #cad5d1;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:5px}
+a{color:#006d71;text-underline-offset:.2em}a[aria-current]{color:#172427;font-weight:680}
+main{padding:22px 0 40px}p,li{max-width:82ch}h1,h2,h3{line-height:1.27}h1{font-size:clamp(27px,4vw,42px);margin:.25em 0 .65em}
+h2{border-top:1px solid #cad5d1;padding-top:19px;margin-top:34px}h3{margin-top:1.5em}
+pre{white-space:pre;overflow:auto;padding:13px;background:#e9efed}code{font-size:.89em}
+.scroll{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{padding:7px 10px;border:1px solid #d2ddda;vertical-align:top;font-variant-numeric:tabular-nums;text-align:left}th{background:#e7efeb}
+img{max-width:100%;height:auto;background:white;border:1px solid #d2ddda;display:block;margin-block:.5em}
+footer{border-top:1px solid #cad5d1;padding:13px 0 27px;font-size:13px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../index.html">Maxwell 逆散射研究</a><nav><a href="index.html">报告</a> <a href="theory.html">理论</a> <a href="tables.html">实验大表</a> <a href="data.html">观测</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="figures.html">图集</a> <a href="handoff.html">交接</a></nav></header>
+<main><h1 id="b">路线 B 复现</h1>
+<p>从项目根启动，环境为项目 <code>Gaussian/.venv_nn</code> 的 Python、NumPy、SciPy、PyTorch、Matplotlib。下列变量展开时保留用户目录的空格和撇号。所有已登记观测、原九点因子及原 Maxwell 审计来自只读继承资产。公开仓库只读检出后，需按数据清单取现有 Part 1、Part 2、Route A 的冻结输入。 <a href="data.html">卷数据和留出合同</a> · <a href="FROZEN_MAC.json">单频冻结合同</a> · <a href="FROZEN_DIAGNOSTIC.json">诊断冻结合同</a></p>
+<pre><code class="language-sh">PY=Gaussian/.venv_nn/bin/python
+TASK=.artifacts/pde_response_tsom_20261202
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+</code></pre>
+<h2 id="_1">物理算子和表示</h2>
+<p>附件的独立小矩阵脚本与真实原无损盘元核分开运行。真值只在这组离线诊断和封存评分使用。固定低频种子、环带、投影状态残差和完整状态残差以相同有效秩读到自己的 Fourier 对照。对残差种子用训练端口与已付早期材料重放 12 步辅助电流。报告早期材料原档和这 12 步的开发成本。分组 hard 锁始终以当组实际接收行定义。矩阵回执用 n×源列，参考材料统一存 C 顺序。</p>
+<pre><code class="language-sh">&quot;$PY&quot; -B &quot;$TASK/theory_source/verify_pde_tsom_algebra.py&quot; --output &quot;$TASK/verification/attached_algebra_replay.json&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_diagnostics.py&quot; --layer 1
+for seed in low annulus residual residual_full
+do
+  &quot;$PY&quot; -B &quot;$TASK/routeb_diagnostics.py&quot; --layer 2 --seed &quot;$seed&quot;
+done
+&quot;$PY&quot; -B &quot;$TASK/routeb_diagnostics.py&quot; --layer 2 --seed residual --protected-anchor
+&quot;$PY&quot; -B &quot;$TASK/routeb_diagnostics.py&quot; --layer 2 --seed residual_full --protected-anchor
+&quot;$PY&quot; -B &quot;$TASK/routeb_space_angles.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_schur.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_resonance.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_reference_metrics.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_tq_ablation.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_tq_transfer.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_tq_transfer.py&quot; --score
+&quot;$PY&quot; -B &quot;$TASK/routeb_verify.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_prior_audit.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_large_probe.py&quot;
+</code></pre>
+<p>原目标测试中，原核以稠密盘元矩阵重算。稀疏伴随以独立稀疏转置求解重算。方向导数用双边差分。真实源掩码做独立 SVD，核对 <code>J_D</code>。同一点比较 FFT 与显式 Fourier、显式与隐式九点的物理方向及目标。Schur 全谱单独用同一真实状态、同一加权端口与完整实材料坐标重算。</p>
+<h2 id="_2">付费轨迹和配对盲测</h2>
+<p>生产入口只打开四个拟合清单。原频无损全波训练误差加固定弱先验负责选点。更新门使用 E01 开方，Hard 与 Soft 各自比较同一个暗增量秩、同一坐标规范、相同先验和相同仿射保留规则。显式与隐式语义控制在开发版；传统基线的不同坐标、先验或全波校正列入账本。Mac 同一观测各方法串行轮换，观测之间运行最多六个工人。墙钟包含公开输入加载、接收分解、设备设置、各阶段和当时完成的原方程审计。保存数组与离线评分另外列出。</p>
+<pre><code class="language-sh">&quot;$PY&quot; -B &quot;$TASK/routeb_online.py&quot; --queue austria \
+  --ids austria_eps4_400MHz austria_eps3p5_400MHz_limited180 \
+  --arms fourier_hard explicit_fourier_hard pde_hard implicit_pde_hard a_metric_hard fourier_soft pde_soft \
+  --steps 60 --stride 15 --out &quot;$TASK/development/replay&quot;
+&quot;$PY&quot; -B &quot;$TASK/routeb_campaign.py&quot; --workers 6
+</code></pre>
+<p>队列返回齐全后按冻结合同比较。先封存预测索引与候选数组，才由离线程序访问标签与留出端口。参照 <code>SCORE_PLAN_ZH.md</code> 选择完整声明、共同已付时间前缀和共同更新前缀。共同更新门保留每法截止前确已支付的候选。95% Bootstrap 以独立物体为单位，Austria 六条件共享一个几何。Fresnel 逐源保留核验过的训练行，对适用布局分别评分去互易留源与留收。所选辅助电流若已保存，额外解一次同原频残差方程核对式 (13.5)。 <a href="SCORE_PLAN_ZH.md">评分合同</a> · <a href="data/SOURCE_VERIFICATION.json">源掩码与训练隔离</a></p>
+<pre><code class="language-sh">&quot;$PY&quot; -B &quot;$TASK/routeb_score.py&quot; --help
+&quot;$PY&quot; -B &quot;$TASK/refresh_routeb_summary.py&quot;
+&quot;$PY&quot; -B &quot;$TASK/make_routeb_figures.py&quot;
+</code></pre>
+<h2 id="rtx">RTX 礼让队列</h2>
+<p>仅在受保护 Carve 后续评估、Part 2 既有队列、Route A 已排 CUDA 均完成，并取得共同租约和实际空闲复查后上传。三个独立网格队列覆盖两件材料。每条共同 1λ 暖启动计入原付费前缀，后续每个候选仍由原无损盘元方程完成训练审计。正式大网格数据适合机制诊断。样本规模不足以估计 12 件队列成功率。 <a href="LAYER2_DECISION.json">判别闸门</a> · <a href="dispatch/RTX_DISPATCH_ZH.md">礼让与回传</a> · <a href="dispatch/plan.freeze.json">作业计划</a></p>
+<pre><code class="language-sh">python3 -B &quot;$TASK/dispatch/xinan_routeb.py&quot; probe
+python3 -B &quot;$TASK/dispatch/xinan_routeb.py&quot; validate
+python3 -B &quot;$TASK/dispatch/xinan_routeb.py&quot; run
+</code></pre>
+<p>若本地守护已在运行，直接观察 <code>dispatch/xinan_wait.log</code> 和 <code>dispatch/returned/routeb_narrowed_v1/</code>。每组回传齐全后，在 <code>routeb_score.py seal</code> 中指定 <code>--plan</code> 和对应 <code>--job</code>，再用 <code>routeb_score.py score</code> 对原频最终材料状态及真实未见源独立复算。多频跨框架沿原 Part 2 计费合同，DBIM 对照以同实付时间为主。未到达的阶段和仅付得起空气参考的阶段保留为结果。</p>
+<h2 id="_3">十二条实现约束核对</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>约束</th>
+<th>实际实现与回执</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 电流逆的次序</td>
+<td>以同一数值稀疏因子求解后乘外侧旧对比度。独立核对与背景稀疏矩阵直接乘法的一致性。</td>
+</tr>
+<tr>
+<td>2 正伴随</td>
+<td>先乘实材料，再做因子的共轭转置回代。复数推广中外侧尺度要共轭。本轮盘元尺度为实数。</td>
+</tr>
+<tr>
+<td>3 冻结材料</td>
+<td>同一不可写参考同时生成外侧乘法和内侧因子，原目标的实时材料始终单独更新。</td>
+</tr>
+<tr>
+<td>4 近似内解</td>
+<td>4 步零初值阻尼 Jacobi 单独成臂。恒等式和背景矩阵乘法分别计数并保存实测差距。</td>
+</tr>
+<tr>
+<td>5 接收相容</td>
+<td>逐源保留实际缺失掩码，只有掩码一致的源才共享 SVD。Hard 保留原训练数据项。</td>
+</tr>
+<tr>
+<td>6 有效秩</td>
+<td>投影后按 SVD 判秩，以预定 Fourier 列补足。保存每组实际秩、正交误差及可见泄漏。</td>
+</tr>
+<tr>
+<td>7 列缩放</td>
+<td>各候选按计算所得响应建空间，未放置独立列的额外 θ。</td>
+</tr>
+<tr>
+<td>8 搜索度量</td>
+<td>九点逆用于生成基。路线 A 对照使用正定的受限原频 Hessian Gram，保持 Fourier 空间。</td>
+</tr>
+<tr>
+<td>9 材料块</td>
+<td>采用正确的 t 变换和 E+βJ。带光滑与 TV 时执行完整目标有界下降，全目标独立差分。</td>
+</tr>
+<tr>
+<td>10 仿射更新</td>
+<td>保留完整旧电流，并给 Fourier 相同宏阶段和锚规则。随机环带无须引入，确定性轮换控制核对累计方向数。</td>
+</tr>
+<tr>
+<td>11 材料切向</td>
+<td>本轮正式响应使用 Fourier 种子。状态残差筛选另行保留 −R 及其传播。材料方向乘总场的切向快照未进入正式队列。</td>
+</tr>
+<tr>
+<td>12 原始无损复算</td>
+<td>在线只以原频盘元 Maxwell 选择已付材料。独立评分另解原状态和保存的残差 RHS，逐端口核对式 (13.5)，并核对留出掩码。</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="verification/independent_double.json">独立数值</a> · <a href="verification/delivery_reconciliation.json">完成覆盖</a> · <a href="COST_LEDGER.csv">物理算子账本</a></p></main><footer><a href="REPRODUCE_ZH.md">Markdown 原文</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pde-response-tsom-20261202">封存回执与数组</a></footer></body></html>

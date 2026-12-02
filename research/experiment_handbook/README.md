@@ -120,3 +120,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 双极化界面散射
 
 使用匿名带噪训练和独立双留出评估边界积分、Soft-CIE、NIE 和 DBIM。目录含五件历史标本、16 件新材料及五个 Fresnel 装配。[报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/handoff.html)
+
+<!-- PDE_RESPONSE_TSOM_20261202 -->
+
+## PDE 响应增量空间的四层判别
+
+使用 `python3 research/experiment_handbook/lookup.py --operator pde_response_tsom_route_b` 定位。固定秩、仿射锚和原方程，复测九点响应的材料效应。 [报告](../pde_response_tsom_20261202/) · [复现](../pde_response_tsom_20261202/reproduce.html)
