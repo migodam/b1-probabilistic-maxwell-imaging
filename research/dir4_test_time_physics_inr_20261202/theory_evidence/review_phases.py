@@ -1,4 +1,4 @@
-"""Re-select every reached stage and finalist in the completed n=32 ablation study."""
+"""Re-select every reached stage and finalist in a sealed, wall-clock-bounded study."""
 import argparse
 import csv
 import json
@@ -73,7 +73,8 @@ def main():
                                   mean_delta=float(diff.mean()),wins=int((diff<0).sum()),
                                   ties=int((diff==0).sum()),losses=int((diff>0).sum())))
     phase_rows=[dict(id=ident,method=method,**r) for (ident,method),r in sorted(by.items())]
-    result=dict(seal_size=len(seal["pairs"]),expected_budget=15.,rows=phase_rows,
+    result=dict(seal_size=len(seal["pairs"]),budgets=sorted({r["budget"] for r in by.values() if "budget" in r}),
+                rows=phase_rows,
                 max_reached_means_candidate_completed_original_physics_before_deadline=True,
                 groups=summary,paired=pairs,score_rows_checked=merged)
     args.out.write_text(json.dumps(result,allow_nan=False,indent=2)+"\n")

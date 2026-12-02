@@ -9,6 +9,41 @@ from matplotlib import font_manager
 import numpy as np
 
 
+def layered_chart(folder):
+    from layered_basins import TRUTH, flow, problem
+
+    receipt = json.loads((folder/"layered_basins.json").read_text())
+    examples = receipt["opposing_switch_witnesses"]
+    axis = np.linspace(1.,8.,221)
+    e1,e2 = np.meshgrid(axis,axis)
+    material = np.stack((e1,e2),axis=-1)
+    rel = np.sqrt(2*problem(material)[0])
+    levels = [.01,.03,.08,.15,.3,.5,.7,.9,1.1,1.3]
+    fig,axes = plt.subplots(1,2,figsize=(9.3,4.45),layout="constrained",sharex=True,sharey=True)
+    for ax,w in zip(axes,examples,strict=True):
+        ax.contour(e1,e2,rel,levels=levels,colors="#bbc3cc",linewidths=.65)
+        seed=np.asarray([w["epsilon"]])
+        for rho,color,label in ((0.,"#164e75","原坐标度量"),(-.65,"#ba4c35","耦合坐标度量")):
+            time=np.r_[0.,np.geomspace(.005,6000.,180)]
+            curve,_=flow(seed,rho,time,2e-10)
+            x,y=curve[:,0,:].T
+            ax.plot(x,y,c=color,lw=2.4,label=label)
+            ax.scatter(x[-1],y[-1],c=color,s=36,edgecolor="white",linewidth=.6,zorder=3)
+        ax.scatter(*TRUTH,marker="*",s=155,c="#855f00",edgecolor="white",linewidth=.65,zorder=5)
+        ax.scatter(*seed[0],marker="s",s=38,c="#202b39",edgecolor="white",linewidth=.7,zorder=4)
+        ax.set(aspect="equal",xlim=(1,8),ylim=(1,8),xticks=[1,2,3,4,5,6,7,8],
+               xlabel="第一层相对介电率")
+        ax.set_title("共同起点（%.1f，%.1f）"%tuple(seed[0]),fontsize=12)
+    axes[0].set_ylabel("第二层相对介电率")
+    handles,labels=axes[1].get_legend_handles_labels()
+    handles.extend([plt.Line2D([],[],marker="s",ls="",color="#202b39"),
+                    plt.Line2D([],[],marker="*",ls="",markersize=11,color="#855f00")])
+    fig.legend(handles,labels+["共同起点","真材料"],loc="outside lower center",ncol=4,
+               frameon=False,fontsize=9)
+    fig.savefig(folder/"layered_flow.png",dpi=155,bbox_inches="tight",pad_inches=.12)
+    plt.close(fig)
+
+
 def main():
     folder = Path(__file__).resolve().parent
     font = Path("/System/Library/Fonts/STHeiti Light.ttc")
@@ -53,6 +88,8 @@ def main():
         ax.tick_params(length=3,color="#81909c")
     fig.savefig(folder/"maxwell_counterexamples.png",dpi=160,bbox_inches="tight",pad_inches=.12)
     plt.close(fig)
+    if (folder/"layered_basins.json").is_file():
+        layered_chart(folder)
 
 
 if __name__ == "__main__":

@@ -69,6 +69,10 @@ def matrix(ax, rows, metric, methods, *, xlabel=True):
         ax.set_xticks([x[0] for x in counts])
         ax.set_xscale("log")
         ax.set_xticks([x[0] for x in counts], [f"{x[0]:g}" for x in counts])
+        ax.minorticks_off()
+        if len({paired for _,paired in counts}) > 1:
+            ax.text(.02,.03,"Paired condition counts: " + " / ".join(str(n) for _,n in counts),
+                    transform=ax.transAxes, fontsize=7)
     ax.grid(axis="y", color="#d8dee3", alpha=.8)
     ax.spines[["top", "right"]].set_visible(False)
     if xlabel:

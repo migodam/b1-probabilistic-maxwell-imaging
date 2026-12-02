@@ -17,3 +17,11 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
   --out runs/mac_ablation32/subpixel --workers 2 \
   --methods rff rff_q3 dbim_tv soft_cie hard_cie nie som
 ```
+
+## 实际复算
+
+五件标本和七种方法共 35 个封存候选通过独立复算，70 次有限体积全波解的逐源残差最大 1.53×10⁻¹²，105 次 VIE 全波解最大 1.46×10⁻¹⁰。有限体积 73 与 109 点/λ 的双未见复场相对差为 0.46%–1.35%。独立复算每臂墙钟合计 2,139 秒，两路并行，有限体积 CPU 合计 215 秒。 [逐案审计](runs/mac_ablation32/subpixel/summary.json) · [逐案表](runs/mac_ablation32/subpixel/subpixel.csv)
+
+两种 RFF 拟合方式各提供五个固定连续候选。在 32² 传播网格上将材料中心值换成 3×3 面积求积，十个候选相对自身独立 FVM 的双未见端口误差均增加。再将同一候选加密到 48²，十个候选相对 32² 面积求积的该误差均减少。35 个候选的连续材料误差都高于各自标本在 32² 上的最优像素表示误差。 [数值及表示误差图](runs/mac_ablation32/subpixel/subpixel.png) · [同色标原图](runs/mac_ablation32/subpixel/subpixel_materials.png)
+
+评分相对于真实材料的独立 109 点/λ 复场时，七种方法的五件双未见误差中位数依次为 DBIM+TV 27.31%、SOM 32.40%、Soft-CIE 74.38%、RFF 77.86%、RFF 3×3 85.95%、Hard-CIE 和 NIE 均 87.35%。后两者在四件标本选择了逐元素相同的材料，闭壳选择不同。闭壳的 RFF 中心采样训练臂改善材料图，但其双未见复场误差 69.12%，高于 DBIM+TV 的 27.31%。 [候选材料及成本回执](runs/mac_ablation32/subpixel/summary.json)

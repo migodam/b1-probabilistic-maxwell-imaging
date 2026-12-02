@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 PAGES = {
     "REPORT_DIR4_ZH.md": ("index.html", "实验报告"),
     "THEORY_PHYSICS_INR_ZH.md": ("theory.html", "理论与反证"),
+    "ASTRA_VERDICT_ZH.md": ("review.html", "独立裁决"),
     "FROZEN_DESIGN_ZH.md": ("protocol.html", "比较合同"),
     "COHORT_METHODS_ZH.md": ("observations.html", "观测"),
     "BASELINES_ZH.md": ("baselines.html", "经典对照"),
@@ -73,6 +74,8 @@ def render():
             links.append(f'<a href="{href}"{active}>{escape(title)}</a>')
         nav = " ".join(links)
         content = markdown_html((HERE / name).read_text(encoding="utf-8"))
+        if name == "ASTRA_VERDICT_ZH.md":
+            content = content.replace('href="score/', 'href="evidence/score/')
         doc = f"""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(section)} · 测试时全波坐标场反演</title><style>{STYLE}</style>

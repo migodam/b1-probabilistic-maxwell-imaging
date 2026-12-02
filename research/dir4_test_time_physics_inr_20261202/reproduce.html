@@ -16,7 +16,7 @@ code{font-size:.89em;font-family:ui-monospace,monospace}math[display=block]{marg
 footer{padding:1rem 0 2.8rem;border-top:1px solid var(--line)}
 @media(max-width:640px){body{font-size:16px}main{padding:1.7rem 0}td,th{padding:.46rem}nav{gap:.25rem 1.05rem}}
 </style>
-<body><header><nav aria-label="研究章节"><a href="index.html">实验报告</a> <a href="theory.html">理论与反证</a> <a href="protocol.html">比较合同</a> <a href="observations.html">观测</a> <a href="baselines.html">经典对照</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a></nav></header>
+<body><header><nav aria-label="研究章节"><a href="index.html">实验报告</a> <a href="theory.html">理论与反证</a> <a href="review.html">独立裁决</a> <a href="protocol.html">比较合同</a> <a href="observations.html">观测</a> <a href="baselines.html">经典对照</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a></nav></header>
 <main><h1>按原观测复算 Dir4</h1>
 <p>本轮求解是二维标量 TM。比较文件用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C7;</mi><mo>&#x0003D;</mo><msub><mi>&#x003B5;</mi><mi>r</mi></msub><mo>&#x02212;</mo><mn>1</mn></mrow></math>。将本目录放在 Inv_SLAM 下的 <code>.artifacts/breakthrough_20261202/dir4_test_time_physics_inr/</code>。脚本从原相对路径读历史档案。<a href="observations.html">父观测、来源和可获取位置</a> · <a href="protocol.html">比较合同</a></p>
 <p>建议环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、PyTorch 2.14.0、Matplotlib 3.11.1。本轮用项目 Mac 环境。RTX 阶段使用设备登记中的 PyTorch CUDA 与祖先程序兼容的 cuDSS 0.4。小格的 Maxwell 双精度基准为稠密 LU，九点复移位仅作 Krylov 右预条件器。所有实付臂都保存独立实盒、实际设备、审计时间、总墙钟及调用频次。</p>
@@ -45,6 +45,10 @@ DIR4_PYTHON=&quot;$PWD/$py&quot; sh &quot;$dir4/run_mac_followup.sh&quot;
 </code></pre>
 <p><code>seal.json</code> 枚举已交终端预测。有审计但无人通过的臂保留结果状态并在计分视为缺失。每臂 JSON 按 <code>wall</code> 登记候选物理验收时间。相邻 NPZ 按 <code>array_index</code> 储存共同训练目标的创新低点及最后已付提议。按前缀取目标最小者。保留真实形状、视场内连续误差和观测核验风险的边界。Fresnel 未见端口用原频训练后材料在相应物理端口重解。</p>
 <p>96² 拓扑原始场重放记录在本地 <code>data/private_topology/manifest.json</code>。独立参考 FVM 重放使用 <code>audit_subpixel.py --help</code> 的已封存输入和网格选择。可用两 CPU 工作进程并保留每条细网回执。32² 每格单点和 3×3 面积积分走同一传播核。48² 另建格算子。两档独立 FVM 分别为每波长 73 和 109 点。</p>
+<p>暗室 Mac 的同费用原型使用四个 2001 条件和一个预先指明的 2005 原条件。2001 位于登记的 24² 格，2005 保持登记的 60² 校准。每次独立运行使用真实的掩码和实际迭代上限。</p>
+<pre><code class="language-sh">&quot;$py&quot; &quot;$dir4/runner.py&quot; --out &quot;$dir4/runs/mac_fresnel2001_240s&quot; --lane fresnel --match fresnel_2001 --grid 24   --methods rff,dbim_tv,soft_cie_900,dbim --backend dense --budget 240 --steps 56   --classical-steps 900 --measured-long-steps 900 --workers 1
+&quot;$py&quot; &quot;$dir4/runner.py&quot; --out &quot;$dir4/runs/mac_fresnel2005_90s&quot; --lane fresnel --match FoamDielExtTM_8GHz_6tx__dualhold --grid 60   --methods rff,dbim_tv,soft_cie_900,dbim --backend nine_cpu --budget 90 --steps 56   --classical-steps 900 --measured-long-steps 900 --workers 1
+</code></pre>
 <p>对在运行中的成果，<code>runner.py</code> 只恢复同参数完整臂。停止或外机资源中断后的残缺臂保留独立回执。外机调度每次探查已有进程，确认持续空闲后上传拟合包，并在正式队列前做 CUDA 双精度算子验证。预测回传后仍在本机按上述封存流程评分。Mac 与 RTX 的前缀分开。</p>
 <p>拟合输入若由数据所有者限制传播，按<a href="https://doi.org/10.1088/0266-5611/17/6/301">官方 Fresnel 2001</a>及<a href="https://doi.org/10.1088/0266-5611/21/6/S09">官方 Fresnel 2005</a>取得。发布网页提供派生图、误差及合法的复现代码。</p></main>
 <footer><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a></footer></body></html>

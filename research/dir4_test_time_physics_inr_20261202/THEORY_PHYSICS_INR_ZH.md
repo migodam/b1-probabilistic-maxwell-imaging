@@ -86,6 +86,17 @@
 
 **解析 Maxwell 反例。** 已知几何的均匀无耗圆柱，半径 \(0.45\lambda\)，真 \(\varepsilon_r=6.4\)，未知量仅是 \((1,8)\) 中的介电率。8 个入射方向配 17 个半环接收，直接用柱波展开得到全部复端口。在 0.01 间隔定位后以连续一维极值搜索复核，四个数值极小为 \(\varepsilon_r=1.96377,4.18263,6.40000,7.01094\)，相对复场残差依次为 38.26%、103.38%、约零、45.43%。形式上令 \(\varepsilon_r=p(z)=1+7\sigma(z)\)，则 \(\dot\varepsilon_r=-p'(z)^2\,d\Phi/d\varepsilon_r\)。在区间内部 \(p'(z)>0\)，流向及各个分界点按公式保持。两种坐标分别定位的极值最大偏差为 \(3.51\times10^{-8}\)。数值识别的真解吸引区间约为 \((4.56985,6.85439)\)。这件已知圆的反例针对“改参数就扩大盆地”的普遍主张，真实空间网络有多维可变切面，仍须做盲测。[解析原始曲线与梯度](theory_evidence/cylinder_objective.npz)
 
+**两层精确 Maxwell 说明同一度量改变可使不同初值一得一失。** 真空之间放置两层均匀非磁、无耗介质，厚度 \(0.40\lambda,0.55\lambda\)，真相对介电率为 \((4.5,6.2)\)。从法向入射的两层精确传输矩阵计算左反射、右反射和互易透射，使用三项复数的原频残差。令 \(\epsilon_i=1+7\sigma(z_i)\)。物理空间、数据和所有可达 \(\epsilon\) 完全相同，唯一改变是 \(\dot z=-K\nabla_z D\)，其中 \(K=I\) 或 \(K_{11}=K_{22}=1, K_{12}=K_{21}=-0.65\)。两者均为满秩常矩阵，在后一情形线性重写 \(z=K^{1/2}w\) 即产生该度量。两种坐标中均未增加空间平滑罚。
+
+| 相同的物理初始介电率 | \(K=I\) 的终点及相对复场误差 | 非对角 \(K\) 的终点及相对复场误差 |
+|---|---|---|
+| (5.7, 3.3) | (7.32006, 4.23978)，0.63746% | 真材料，低于 \(6\times10^{-11}\%\) |
+| (1.5, 6.9) | 真材料，低于 \(6\times10^{-11}\%\) | (1.39919, 5.36391)，122.44% |
+
+先在 11×11 初值上追踪无噪梯度流，随后针对这两个方向相反的例子用另一积分器、更严容差和更长时间复算。四个终点的材料梯度范数均小于 \(3.8\times10^{-13}\)，局部物理 Hessian 的最小特征值均大于 0.00762。规范化场 Jacobian 的中心差分误差为 \(4.13\times10^{-10}\) 以内，单频透反功率守恒误差小于 \(6.67\times10^{-16}\)。第一行的错误材料甚至可以很好地拟合场。此构造说明参数度量在多维全波问题中确实可能重分吸引域，其变化方向依赖初值。二维分层平板的结果不估计本轮微波图像总体的受益比例。[精确传输矩阵、121 个起点及长时重放](theory_evidence/layered_basins.json)
+
+![两种优化度量对同一两层 Maxwell 平板与两个共同起点的物理轨迹，等高线均为同一复端口残差](theory_evidence/layered_flow.png)
+
 **实际归因条件。** 先比较同一 RFF 的固定频带和渐进频带，再比同一物理频带和阶段的显式 Fourier 与 RFF，再比共同 TV 的像素与坐标场。若只出现前一项收益，普通延拓已经给出解释。若改变 TV、优化器、传播或预算，分别给配对差及其费用。一个进一步的形变控制是冻结初始隐藏特征，或在线性化核 \(B_0\) 下推进同一物理目标。其结果可定位移动切面贡献。阶段末的小物理残差要结合材料内部、背景、拓扑与留出端口，必要时由同一材料继续精修及反向起点重放。仅有一个起点、少数随机权重或有限墙钟时，可估计的是指定流程的到达率。
 
 ## 四　连续材料误差、传播误差和信息下限
@@ -160,13 +171,15 @@
 | 原生渐进 RFF／DBIM+TV | 72.62%／70.04% | −17.43 至 +24.47 | 2/5 | 73.40%／40.51% |
 | 3×3 求积 RFF／胞心 RFF | 88.49%／72.62% | −1.34 至 +35.66 | 1/5 | 84.81%／73.40% |
 
-区间枚举从这五个物体有放回抽五个的全部 \(5^5=3125\) 种均值，取 2.5%、97.5% 分位。它描述已选材料的重采样结果，对未知物体总体的覆盖率取决于抽样设计。相同输出频带下，RFF 和显式 Fourier 的内部误差均值为 87.03% 与 81.99%，RFF 五件均较高。背景 RMS 则为 0.1432 与 0.1921，RFF 三件较低。对 Austria 同一轮廓，原训练误差均值为 95.67% 与 94.47%，RFF 六种条件中只在一种较低。该轮廓不能扩充独立样本数。[逐物体差、重采样区间](theory_evidence/base32_key_contrasts.json) · [Austria 的实际阶段和选择](theory_evidence/ablation32_phases.json)
+区间枚举从这五个物体有放回抽五个的全部 \(5^5=3125\) 种均值，取 2.5%、97.5% 分位。它描述已选材料的重采样结果，对未知物体总体的覆盖率取决于抽样设计。相同输出频带下，RFF 和显式 Fourier 的内部误差均值为 87.03% 与 81.99%，RFF 五件均较高。背景 RMS 则为 0.1432 与 0.1921，RFF 三件较低。对 Austria 同一轮廓，原训练误差均值为 95.67% 与 94.47%，RFF 六种条件中只在一种较低。连续材料为 95.74% 与 95.37%，两法各胜三种条件。该轮廓不能扩充独立样本数。165 个最终预算的入选均由原审计独立重选并与正式评分核对，60 个独立总场复演的交叉留出与正式评分最大绝对差为 \(5.56\times10^{-16}\) 以内。[逐物体差、重采样区间](theory_evidence/base32_key_contrasts.json) · [Austria 的实际阶段和选择](theory_evidence/ablation32_phases.json)
 
 **动态切核在实测中可见。** 将入选点的同一材料梯度分别输入 \(K_{\hat\theta}\) 和 \(K_{\theta_0}\)，均按该入选频带重建，两种方向的余弦在五件匹配 RFF 上的中位数为 0.758。实际权重参数梯度平方中，隐藏层所占比例中位数为 88.4%，初始末层置零时该比例为零。对照原始权重，五件隐藏层的欧氏位移分别在 0.0325 至 3.721 之间。这些量度针对参数的实际缩放，记录已经移动的表示及其可用方向。L-BFGS 的曲率历史也会改变实付轨迹，收益归因仍需要冻结隐藏层的实付比较。[逐件梯度及切核方向](theory_evidence/base32_sealed_replay.json) · [各件隐藏层与输出层位移](theory_evidence/base32_key_contrasts.json)
 
 **对十个入选权重可构造共同的下降。** 令 \(a=\nabla_\theta D\)、\(b=\nabla_\theta(D+\lambda TV)\)，其中 \(D=\|F(p(\theta))-y\|^2/(2\|y\|^2)\)。只读取原训练端口，取 \(-a/\|a\|-b/\|b\|\) 的单位方向。若两梯度非零且不正好反向，在两目标上的方向导数均为负。五件 Base 的同带 RFF 与 Fourier 共十个入选点均满足。保持各自原阶段、原输出盒与原传播器，在首个有限小步逐一重解全波，原 \(D\) 实降 \(7.19\times10^{-7}\) 至 \(1.48\times10^{-3}\)，含 TV 目标实降 \(7.19\times10^{-7}\) 至 \(1.48\times10^{-3}\)，单格材料最大改变量 0.00508。这是封存后的诊断，十个官方成绩仍取原入选点。故两臂均尚能在原坐标内改进，有限预算内的领先无法单独证明到达了不同局部极小。[逐件方向导数、扰动大小及目标前后值](theory_evidence/descent_witness.json)
 
 **连续场穿过像素下限只在光滑标本出现。** 在同一 60 例内事后遍历所有神经候选，只用于判断是否存在反例。五件中的像素下限按实际 32² 胞平均与平方矩估计，每个胞使用 16×16 中点，另有 32×32 和 64×64 的求积复核。闭壳、尖角细缝、分离体的最佳网络连续材料误差各为 56.00%、90.01%、70.66%，对应像素下限为 25.86%、40.32%、46.61%。光滑 Gaussian 的 RFF+GN 在 5.32 秒、第 1 档即取得 4.82%，低于 10.36% 的像素下限。锐边椭圆的最佳网络误差约 100%，其像素下限为 22.94%。因此连续表示确实能解开某些光滑场的像素约束，三类目标界面的重建仍主要受反演而非近似空间所限。[逐件像素矩、最佳网络及求积复核](theory_evidence/base32_key_contrasts.json)
+
+**提高传播分辨率和进入末档的两组实际对照。** 五件 Base 改用 48² 传播，仍给每法 15 秒，胞心和 3×3 求积的 RFF 连续材料误差分别 89.194% 与 89.196%。两法各有三件入选第 1 档，双留出 85.69% 与 85.67%。独立的 32²、45 秒试验把日程的最大步数从 40 改至 16。闭壳的同带 RFF 与 Fourier 现都选择第 4 档，RFF 的材料误差 85.62% 对 86.17%，新发新收 57.22% 对 59.03%。同期 DBIM+TV 的新发新收为 26.66%。Austria \(\epsilon_r=7\)、400 MHz 满环的同带两臂都到达第 4 档，训练 SSE 选择 RFF 第 2 档和 Fourier 第 4 档，材料误差 97.75% 对 92.17%。有些条件缺少时间进入后段，另一些即使进入后段亦因原目标而选择早期材料。45 秒试验改变了日程，故其记录不能拼接为早先 15 秒运行的延长轨迹。[48² 逐件审计](theory_evidence/grid48_phases.json) · [45 秒逐件审计](theory_evidence/lateband_phases.json) · [Astra 独立裁决](ASTRA_VERDICT_ZH.md)
 
 ## 七　2024–2026 原始工作如何限定主张
 
@@ -182,16 +195,20 @@
 
 检索日期为 2026-12-02。覆盖逐物体电磁 INR、物理消元、固定谱、几何水平集、连续求积，以及不同物理中的梯度核诊断。两条 Semantic Scholar 相关性/片段查询均遇到 API 429，改以学术索引发现候选并逐一打开作者论文核查。三批 Semantic Scholar 身份复核解析了 15 个标识。另查 PhyIR 遇到 429，以 IEEE 期刊原摘要及 Crossref 的 DOI、作者和卷页核实。旧版预印本题名与后续刊名有差别时按所引版本阐述。上述检索用于限制本轮原创宣称，不构成系统综述。[原始搜索回执](theory_evidence/scholar_search.json) · [主引文核验](theory_evidence/scholar_verify.json) · [界面两篇](theory_evidence/scholar_geometry_verify.json) · [PDNN 两篇](theory_evidence/scholar_pdnn_verify.json) · [PhyIR 的 Crossref 元数据](theory_evidence/crossref_phyir.json) · [该单篇批查回执](theory_evidence/scholar_phyir_verify.json)
 
-**复算。** 在 Inv_SLAM 仓库根目录，以带 NumPy、SciPy、PyTorch 和 Matplotlib 的本地解释器运行。前三条分别构造解析圆柱、核查实际网络在构造目标上的切空间及生成图。它们只使用独立构造材料。后续命令读取 32² 消融的封存记录，复选原审计，再查材料及留出端口。下降验证只读训练端口及已封存参数。费用为 Mac 独立诊断实付，全波复演 162.86 秒，10 次下降见证共 25.33 秒。
+**复算。** 在 Inv_SLAM 仓库根目录，以带 NumPy、SciPy、PyTorch 和 Matplotlib 的本地解释器运行。第一组分别构造解析圆柱、核查实际网络在构造目标上的切空间、积分两层平板及生成图。它们只使用独立构造材料。后续命令读取消融的封存记录，复选原审计，再查材料及留出端口。下降验证只读训练端口及已封存参数。费用为 Mac 独立诊断实付，两层平板 73.19 秒，60 个全波复演 162.86 秒，10 次下降见证共 25.33 秒。
 
 ```sh
 dir4_theory=.artifacts/breakthrough_20261202/dir4_test_time_physics_inr/theory_evidence
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
 Gaussian/.venv_nn/bin/python "$dir4_theory/counterexamples.py"
 Gaussian/.venv_nn/bin/python "$dir4_theory/initial_charts.py"
+Gaussian/.venv_nn/bin/python "$dir4_theory/layered_basins.py"
 Gaussian/.venv_nn/bin/python "$dir4_theory/plot_counterexamples.py"
 dir4_run=.artifacts/breakthrough_20261202/dir4_test_time_physics_inr/runs/mac_ablation32
-Gaussian/.venv_nn/bin/python "$dir4_theory/review_phases.py" --run "$dir4_run" --out "$dir4_theory/ablation32_phases.json"
+dir4_dir=.artifacts/breakthrough_20261202/dir4_test_time_physics_inr
+Gaussian/.venv_nn/bin/python "$dir4_theory/review_phases.py" --run "$dir4_run" --scores "$dir4_dir/score/mac_ablation32/scores.csv" --out "$dir4_theory/ablation32_phases.json"
+Gaussian/.venv_nn/bin/python "$dir4_theory/review_phases.py" --run "$dir4_dir/runs/mac_grid48" --scores "$dir4_dir/score/mac_grid48/scores.csv" --out "$dir4_theory/grid48_phases.json"
+Gaussian/.venv_nn/bin/python "$dir4_theory/review_phases.py" --run "$dir4_dir/runs/mac_lateband" --scores "$dir4_dir/score/mac_lateband/scores.csv" --out "$dir4_theory/lateband_phases.json"
 Gaussian/.venv_nn/bin/python "$dir4_theory/review_sealed.py" --run "$dir4_run" --out "$dir4_theory/base32_sealed_replay.json"
 Gaussian/.venv_nn/bin/python "$dir4_theory/summarize_replay.py" --run "$dir4_run" --replay "$dir4_theory/base32_sealed_replay.json" --out "$dir4_theory/base32_key_contrasts.json"
 Gaussian/.venv_nn/bin/python "$dir4_theory/descent_witness.py" --run "$dir4_run" --out "$dir4_theory/descent_witness.json"

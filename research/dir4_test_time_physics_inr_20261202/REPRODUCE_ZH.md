@@ -40,6 +40,13 @@ DIR4_PYTHON="$PWD/$py" sh "$dir4/run_mac_followup.sh"
 
 96² 拓扑原始场重放记录在本地 `data/private_topology/manifest.json`。独立参考 FVM 重放使用 `audit_subpixel.py --help` 的已封存输入和网格选择。可用两 CPU 工作进程并保留每条细网回执。32² 每格单点和 3×3 面积积分走同一传播核。48² 另建格算子。两档独立 FVM 分别为每波长 73 和 109 点。
 
+暗室 Mac 的同费用原型使用四个 2001 条件和一个预先指明的 2005 原条件。2001 位于登记的 24² 格，2005 保持登记的 60² 校准。每次独立运行使用真实的掩码和实际迭代上限。
+
+```sh
+"$py" "$dir4/runner.py" --out "$dir4/runs/mac_fresnel2001_240s" --lane fresnel --match fresnel_2001 --grid 24   --methods rff,dbim_tv,soft_cie_900,dbim --backend dense --budget 240 --steps 56   --classical-steps 900 --measured-long-steps 900 --workers 1
+"$py" "$dir4/runner.py" --out "$dir4/runs/mac_fresnel2005_90s" --lane fresnel --match FoamDielExtTM_8GHz_6tx__dualhold --grid 60   --methods rff,dbim_tv,soft_cie_900,dbim --backend nine_cpu --budget 90 --steps 56   --classical-steps 900 --measured-long-steps 900 --workers 1
+```
+
 对在运行中的成果，`runner.py` 只恢复同参数完整臂。停止或外机资源中断后的残缺臂保留独立回执。外机调度每次探查已有进程，确认持续空闲后上传拟合包，并在正式队列前做 CUDA 双精度算子验证。预测回传后仍在本机按上述封存流程评分。Mac 与 RTX 的前缀分开。
 
 拟合输入若由数据所有者限制传播，按[官方 Fresnel 2001](https://doi.org/10.1088/0266-5611/17/6/301)及[官方 Fresnel 2005](https://doi.org/10.1088/0266-5611/21/6/S09)取得。发布网页提供派生图、误差及合法的复现代码。
