@@ -278,3 +278,8 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 历史半环路由的分母、对照与闭壳损耗
 
 旧 9/9 为半环胜场，+30.2%/+28.9% 取含两个窄弧平局的 11 条条件。旧 full DR 对照同时改变了路由和反射形式。新的同底座、同 PR 与同秩随机路由在本轮独立检验。2.5λ 旧严格局部极小的 0.05 材料损耗证书与同读数下新无损证书分别保留。 [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/theory.html) · [独立核验](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/verification.html)
+
+<!-- CAYLEY_FIXEDPOINT_20261202 -->
+## 圆盘自项加点非对角的 TM 虚部
+
+某盘点混合核有负虚部方向，32²、8λ 时使背景 Cayley 的 2 范数达 1.119。完整盘元、原档案 deconvolved 脉冲和 TE 横向度量各自验收。 [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/theory.html) · [谱数据](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/spectrum/EXACT_SPECTRA.csv)

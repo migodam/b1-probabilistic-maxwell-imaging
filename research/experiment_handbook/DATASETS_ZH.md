@@ -130,3 +130,8 @@ DIR2 的 16 个独立有核宿主已有六件同壳阴性，病灶发生位置�
 ## 双极化的 16 件独立界面材料
 
 用 dir1_bie_fresh16 查观察 ID。每件材料做全环与半环、5% 与 10% 的四个配对条件，共用双留出。历史和实测另登记为 dir1_bie_hist5 和 dir1_bie_fresnel5。[观察合同和代码](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/reproduce.html)
+
+<!-- CAYLEY_FIXEDPOINT_20261202 -->
+## 固定背景 Cayley 冻结配对
+
+cayley_fixedpoint_crucible_20261202 保留原证书闭壳、Austria、弱核和纯宿主对照、Fresnel 的来源和派生掩码。两个新低频实测视图从官方 2+4 GHz 读取相同端口折叠。 8λ 留在不可确认的资格记录。 [逐案表](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/cases.html)

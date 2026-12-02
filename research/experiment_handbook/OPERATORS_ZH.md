@@ -130,3 +130,8 @@ Part 2 登记精确非零支撑的原无损 VIE，支持复波数辅助因子以
 ## 二维多区域 Müller 与独立贴合有限元
 
 dir1_bie_muller_tmte 按每个介质区域耦合界面场迹与加权法向导数。dir1_fitted_p3 使用 P3、复坐标外层和独立体积分端口。两个入口均给出双精度核验。[理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/theory.html) · [核验](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/breakthrough_20261202/dir1_bie_dualpol_interface/verification.html)
+
+<!-- CAYLEY_FIXEDPOINT_20261202 -->
+## 固定背景 Cayley 图投影和谱体检
+
+调用 cayley_fixedpoint_native 获取紧弧和带掩码原频球投影。cayley_fixedpoint_spectrum 分列全谱与角谱有界计算。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/reproduce.html)

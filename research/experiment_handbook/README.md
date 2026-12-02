@@ -126,3 +126,8 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## PDE 响应增量空间的四层判别
 
 使用 `python3 research/experiment_handbook/lookup.py --operator pde_response_tsom_route_b` 定位。固定秩、仿射锚和原方程，复测九点响应的材料效应。 [报告](../pde_response_tsom_20261202/) · [复现](../pde_response_tsom_20261202/reproduce.html)
+
+<!-- CAYLEY_FIXEDPOINT_20261202 -->
+## Cayley 波变量的等价性与门控
+
+查询 cayley_fixedpoint_crucible_20261202 和 cayley_fixedpoint_analytic_20261202 得到完整观测 ID。闭壳真阴性、低频 Fresnel 双频、Part 2 上界均有原频复核。 [主报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/handoff.html)
