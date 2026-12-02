@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复现 · Phase-Flow 全波反演</title><style>
+:root{color-scheme:light;--ink:#1e3441;--line:#d7e1e5;--paper:#f3f7f7;--link:#00597a}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.72 system-ui,"PingFang SC",sans-serif}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+nav,main,footer{width:min(1080px,calc(100% - 2rem));margin-inline:auto}
+nav{padding:.9rem 0;display:flex;flex-wrap:wrap;gap:.25rem 1.12rem}nav [aria-current]{font-weight:700}
+main{padding:2rem 0 2.6rem}footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
+h1,h2,h3{line-height:1.3}h1{font-size:clamp(1.82rem,4vw,2.65rem);margin-top:0}
+h2{margin-top:1.85rem}p,li{max-width:94ch}a{color:var(--link);text-underline-offset:.2em}
+code{font-size:.9em}pre{overflow:auto;padding:.8rem 1rem;background:var(--paper)}
+math[display=block]{margin:1rem auto;max-width:100%;overflow:auto}
+img{width:100%;height:auto;display:block;border:1px solid var(--line);margin-top:.6rem}
+.table-scroll{width:100%;overflow:auto;margin:.6rem 0 1.3rem}
+table{border-collapse:collapse;width:100%;font-size:.89rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.5rem .6rem}
+th{background:var(--paper)}@media(max-width:650px){body{font-size:16px}td,th{min-width:7rem}main{padding-top:1.5rem}}
+</style></head><body><header><nav aria-label="研究章节"><a href="index.html">主报告</a> <a href="theory.html">理论</a> <a href="verdict.html">独立裁决</a> <a href="cases.html">逐案结果</a> <a href="gallery.html">图库</a> <a href="contract.html">实验合同</a> <a href="reproduce.html" aria-current="page">复现</a> <a href="handoff.html">交接</a> <a href="neon.html">Neon 复核</a></nav></header><main><h1>Phase-Flow 的复现入口</h1>
+<p>将本轮 ZIP 解压到 Inv_SLAM 的 <code>.artifacts/</code>，在完整 Inv_SLAM 根目录执行。Mac arm64 使用 CPython 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1、threadpoolctl 和 mpmath 1.3.0。全程使用 Mac CPU。闭合的墙钟候选与阵列在资料包内，改变主机负载时，重新计时可能改变可到达的迭代深度。</p>
+<pre><code class="language-sh">export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1
+BIN=Gaussian/.venv_nn/bin/python
+S=.artifacts/isp_xudong_20261203/dir1_phaseflow_sdri
+G=&quot;$S/gate1&quot;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>既有输入</th>
+<th>工作区位置和来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平板与圆柱的连续解析观测、Green 矩阵、资格 JSON</td>
+<td><code>.artifacts/operator_fixedpoint_isp_20261202/basin/{slab,cylinder}/observation.npz</code> 与同目录资格文件。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/operator-fixedpoint-isp-20261202">Cayley 父轮资料包</a></td>
+</tr>
+<tr>
+<td>闭壳、Austria、弱靶与各 Fresnel 折</td>
+<td><code>.artifacts/operator_fixedpoint_isp_20261202/gate1/data/{online,offline}/</code>。先按父轮复现各文件的来源和上界。原始 Fresnel EXP 在 <code>research/delegated/a2_literature/data/</code>，独立空场拟合入口来自 Part 1。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/reproduce.html">父轮数据装配</a></td>
+</tr>
+<tr>
+<td>四件 6λ／96² 的固定训练折、原复测量与既有端点</td>
+<td><code>.artifacts/part2_tap_ready_20261202/inputs/paired/</code> 和 <code>.artifacts/va_cie_tap_20261201/part2_large_scale_engine/dataset_multiband/</code>。密疏 DBIM 历史材料位于同一 Part 2 的 <code>results/inverse_r07/6_96/</code>。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/va_cie_tap_20261201/part2_large_scale_engine/">Part 2 来源</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/part2_tap_ready_20261202/reproduce.html">TAP 折装配</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Gate-0</h2>
+<p>保存原包作为原始证据。复算已封存终点只需运行两个离线评分程序。重新计时时，将默认 <code>basin/</code> 复制到独立复放目录，或给 <code>basin_run.py</code> 指定新 <code>--out</code>、再给 <code>basin_score.py</code> 指定对应 <code>--source</code>。Astra 的独立复算对封存的默认目录运行。</p>
+<pre><code class="language-sh">&quot;$BIN&quot; &quot;$S/gradient_check.py&quot;
+&quot;$BIN&quot; &quot;$S/astra_check_phaseflow.py&quot;
+&quot;$BIN&quot; &quot;$S/basin_run.py&quot;
+&quot;$BIN&quot; &quot;$S/basin_score.py&quot;
+&quot;$BIN&quot; &quot;$S/astra_check_gate0.py&quot;
+&quot;$BIN&quot; &quot;$S/basin_diagnose.py&quot;
+</code></pre>
+<p><code>audits.npz</code> 每条轨迹是墙钟、进程 CPU、原频相对复场误差、两个材料参数及阶段号。阶段 0 是变换臂的初始化，1 是变换阶段，2 是退火，3 是原始 DBIM。经典 DBIM 的原始轨迹统一记阶段 3。独立连续场与材料评分保存在 <code>metrics.csv</code>，原支出保存在 <code>costs.json</code>。η=.02/.15 的敏感度仅用 200 ms，输出到 <code>basin/diagnostic/</code>。</p>
+<h2>Gate-1</h2>
+<p>按同一物理收发 ID 核对原复散射数组、掩码与训练空场。生成仅含观测 ID、频带、上界状态和计时的在线登记。正式 Group 1–3 的单进程顺序与本轮一致。对照包括四个无边的 Fresnel 单频诊断和两个未过上界的 Austria εr=4 诊断。</p>
+<pre><code class="language-sh">&quot;$BIN&quot; &quot;$G/audit_inputs.py&quot; --restore-empty
+&quot;$BIN&quot; &quot;$G/run_gate1.py&quot; --execute
+&quot;$BIN&quot; &quot;$G/run_gate1.py&quot; --execute --include-diagnostics
+&quot;$BIN&quot; &quot;$G/score_gate1.py&quot;
+&quot;$BIN&quot; &quot;$G/summarize_gate1.py&quot;
+&quot;$BIN&quot; &quot;$S/astra_check_gate1.py&quot;
+</code></pre>
+<p>Part 2 各上界按以下顺序复放。在线阶段四个独立对象并行，同一对象的方法按冻结次序串行，单 BLAS 线程且逐臂 75 秒。受保护的在线脚本只读资格键和训练视图。</p>
+<pre><code class="language-sh">&quot;$BIN&quot; &quot;$G/part2_gate1.py&quot; qualify
+&quot;$BIN&quot; &quot;$G/part2_gate1.py&quot; archived --case part2_main_0013__6l --case part2_main_0014__6l
+for n in 0012 0013 0014 0015
+do
+    &quot;$BIN&quot; &quot;$G/part2_gate1.py&quot; online --case &quot;part2_main_${n}__6l&quot; &amp;
+done
+wait
+&quot;$BIN&quot; &quot;$G/part2_gate1.py&quot; score
+&quot;$BIN&quot; &quot;$S/astra_check_part2.py&quot;
+&quot;$BIN&quot; &quot;$G/observe_shadow.py&quot;
+</code></pre>
+<p>评分时从每一臂保存的原频审计池重选并确认墙钟，独立重解同一原 VIE 后在 <code>source_only</code>、<code>receiver_only</code>、<code>double</code> 三个不交折评分。实测历史另外存储的 <code>joint_physical</code> 保持来源。两频汇总先加复误差平方和与观测能量，再开相对范数。弱核幅值来自冻结的区域权重，同色标图和逐频表保留 raw 与 selected。</p>
+<pre><code class="language-sh">&quot;$BIN&quot; &quot;$S/summarize_phaseflow.py&quot;
+</code></pre>
+<p>复现包保留本轮代码、平板与圆柱的计时轨迹、最终 Gate-1 各方法材料与付费回执、离线评分和图。官方实测原始空场及历史大型观测按上述来源和条款恢复。预演回执在本地保留，账本分别列出。 <a href="COST_LEDGER.json">账本</a> · <a href="cases.html">逐案结果</a> · <a href="index.html">主报告</a> · <a href="handoff.html">交接</a></p></main><footer><a href="../../experiment_handbook/">Maxwell 逆散射实验手册</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/phaseflow-rytov-dbim-20261203">源码、计时轨迹和复算资料</a></footer></body></html>

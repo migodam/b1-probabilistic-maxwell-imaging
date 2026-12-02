@@ -135,3 +135,9 @@ DIR2 的 16 个独立有核宿主已有六件同壳阴性，病灶发生位置�
 ## 固定背景 Cayley 冻结配对
 
 cayley_fixedpoint_crucible_20261202 保留原证书闭壳、Austria、弱核和纯宿主对照、Fresnel 的来源和派生掩码。两个新低频实测视图从官方 2+4 GHz 读取相同端口折叠。 8λ 留在不可确认的资格记录。 [逐案表](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/cases.html)
+
+<!-- phaseflow_rytov_dbim_20261203 -->
+
+## Phase-Flow 冻结观测
+
+phaseflow_gate1_20261203 复用官方 Fresnel 全带与真实掩码、Cayley 合成与 Part 2 的 6λ／96² TAP 训练折。 [条件与逐案图](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/cases.html)

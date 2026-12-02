@@ -144,3 +144,9 @@ ve_host_nulling_train_right_multiply 只对原训练矩阵和合法实测矩形�
 
 <!-- EM_IRWRI_TV_GATE01_20261203 -->
 九点 EM IR-WRI 使用 `OpenHelmholtz` 和逐源掩码的接收空间消元。紧域等效边界读取场和法向通量。固定背景空气修正作为单独分支。正演、稀疏 LU、接收投影、凸材料内步及实际原 VIE 验收分别计时。 [实现与结果](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/reproduce.html)
+
+<!-- phaseflow_rytov_dbim_20261203 -->
+
+## 原频 VIE 的复相干切线
+
+phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频留出通过付费材料重解。 [数学与复算](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/theory.html)

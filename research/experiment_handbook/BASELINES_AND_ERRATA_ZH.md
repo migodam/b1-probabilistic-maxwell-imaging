@@ -288,3 +288,9 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 九点 Helmholtz 的舍入残差与跨算子回归
 
 固定材料可在九点 PDE 上取得近舍入误差的自洽解，原 VIE 的复场仍可能不同。真材料、零对偶且固定正 TV 时，非恒定真材沿收缩方向的一阶 TV 下降超过二次项变化。闭壳弱核的材料梯度在 32 步均指向负对比度，解释了非负盒内的空气锁定。 [原频审计和裁决](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir3_em_irwri_tv/verdict.html)
+
+<!-- phaseflow_rytov_dbim_20261203 -->
+
+## 间隔留出与相位邻接
+
+四个 Fresnel 单频间隔留出在真正相邻的同源接收角上没有合法边。把剩余端口重新当相邻会改变允许的角范围。端点平滑复积在一端真零仍有有界导数。 [边数及门控](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/cases.html)
