@@ -49,15 +49,14 @@
 
 \title{Gauge-Invariant Active Multiport Calibration and Native Port--Maxwell Observation for Microwave Material Imaging}
 
-\author{Zheng Huijie%
-\thanks{Prepared as a self-contained technical report documenting the theory, solver architecture, and numerical experiments.}}
+\author{Zheng Huijie}
 
 \maketitle
 
 \begin{abstract}
 A microwave imaging array is observed through a time-varying RF network whose port waves mix instrument response with material scattering. We analyze which switched loads can separate these effects while leaving the array connected. Five characterized background shunts identify a differential admittance chart at a common reference plane. An additional series state serves the separate task of absolute instrument calibration. Complex, dispersive bridge loads retain the shunt algebra when their electrical coupling is confined to the declared modes. We derive the branch separation and show why a bypass into a downstream mode can invalidate termination-independent characterization.
 
-The differential chart feeds an exact voltage-driven Port--Maxwell observation block with a single raw-wave likelihood. Its local sensitivity contains a two-resolvent term for errors in the internal background Green operator. Independent fine-grid scalar TM experiments test this reduction beyond Born convergence, and paired inverse experiments distinguish background-model error, calibration uncertainty and instrument updates. Background Fisher anchoring limits locally confounded updates. Its effect on reconstruction is assessed across four phantoms under a common protocol. Learned port features are evaluated as initializers using the same full-wave refinement as classical controls and scoring with disjoint ports. Circuit and imaging results are numerical. A separate two-/four-port procedure specifies what remains to be measured on a PCB and VNA.
+The differential chart feeds an exact voltage-driven Port--Maxwell observation block with a single raw-wave likelihood. Its local sensitivity contains a two-resolvent term for errors in the internal background Green operator. Independent fine-grid scalar TM experiments test this reduction beyond Born convergence, and paired inverse experiments distinguish background-model error, calibration uncertainty and instrument updates. Background Fisher anchoring limits locally confounded updates. Its effect on reconstruction is assessed across four phantoms under a common protocol. Learned port features are evaluated as initializers using the same full-wave refinement as classical controls and scoring with disjoint ports. Circuit and imaging validation is numerical. Bench qualification requires measurements on an assembled two- or four-port board.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -69,16 +68,16 @@ Active multiport calibration, linear fractional transformation, microwave imagin
 \label{sec:intro}
 Quantitative microwave imaging infers material contrast from complex observations at a finite set of antenna ports. Cable motion, temperature and live crosstalk can change these observations while the material remains fixed. Open, short, thru and related network calibrations provide a reference under the conditions of acquisition \cite{ferrero1994multiport,ferrero1995leaky,teppati2005partially,engen1979trl,ferrero1992solr,hatab2024srm}. Embedded refresh can track part of this change \cite{keysight_calpod}. The imaging question is which part of the instrument response must be determined to infer a change in the material, and at which electrical plane.
 
-We first study the ambiguity in a reciprocal or general matrix linear fractional transformation (LFT). Known load changes supply an internal reference. Five shunt backgrounds fix a chart for differential material observation, with a separate series state available when absolute impedance and the upstream instrument must be identified. The reference-plane conditions matter for a central switching board. Its downstream cables may alter both empty-chamber impedance and electromagnetic illumination \cite{haynes2012vgf,chen2017waveport,corcoles2019fem}.
+When the RF chain is modeled by a matrix linear fractional transformation (LFT), distinct instrument and device-under-test (DUT) parameters can produce the same port waves. Known load changes supply an internal reference. Five shunt backgrounds fix a chart for differential material observation, with a separate series state available when absolute impedance and the upstream instrument must be identified. The reference-plane conditions matter for a central switching board. Its downstream cables may alter both empty-chamber impedance and electromagnetic illumination \cite{haynes2012vgf,chen2017waveport,corcoles2019fem}.
 
-Next we write the exact port observation in the form of a driven integral equation. The formulation exposes which part of the model each solver uses. Gauss--Newton (GN), subspace methods and contraction-inspired iterations can share the physics and noise model while using different material search spaces \cite{chew1990dbim,chen2009tsom,zhong2009tsom,zhong2011ffttsom,zhong2016nie,zhong2019cie}. Physics-assisted learning supplies a material or current initialization and can be assessed in the same measured coordinates \cite{wei2019dcs,wei2019iclm,zhou2021mcs}. In what follows, network calibration, accurate background modeling, and the stability of the inverse solver are verified separately against their respective physical measurements or simulated controls.
+A voltage-driven integral equation relates the differential admittance at that plane to material contrast. Gauss--Newton (GN), subspace methods and contraction-inspired iterations can share the physics and noise model while using different material search spaces \cite{chew1990dbim,chen2009tsom,zhong2009tsom,zhong2011ffttsom,zhong2016nie,zhong2019cie}. Physics-assisted learning supplies a material or current initialization and can be assessed in the same measured coordinates \cite{wei2019dcs,wei2019iclm,zhou2021mcs}. The numerical experiments isolate the effects of instrument calibration, background mismatch, and inverse-solver updates using paired controls.
 
 % ============================================================================
 \section{Measurement Model and Gauge Structure}
 \label{sec:model}
 
 \subsection{Matrix LFT Model}
-Consider an $n$-port VNA connected to a strictly passive DUT through an unknown invertible $2n$-port error network $M(\omega) \in \mathrm{GL}(2n,\mathbb{C})$. Let $Z(\omega)$ be the DUT impedance normalized to a positive real reference $R_0 > 0$, with $\Herm(Z) \triangleq \tfrac{1}{2}(Z+Z^H) \succ 0$, and let $U = Z^{-1}$ be its admittance. The Cayley matrix $C_{\rm cay} = \left[\begin{smallmatrix} I & -I \\ I & I \end{smallmatrix}\right]$ maps impedance to scattering parameters via $S = \Phi_{C_{\rm cay}}(Z) = (Z - I)(Z + I)^{-1}$, where
+An $n$-port vector network analyzer (VNA) is connected to a strictly passive DUT through an unknown invertible $2n$-port error network $M(\omega) \in \mathrm{GL}(2n,\mathbb{C})$. Let $Z(\omega)$ be the DUT impedance normalized to a positive real reference $R_0 > 0$, with $\Herm(Z) \triangleq \tfrac{1}{2}(Z+Z^H) \succ 0$, and let $U = Z^{-1}$ be its admittance. The Cayley matrix $C_{\rm cay} = \left[\begin{smallmatrix} I & -I \\ I & I \end{smallmatrix}\right]$ maps impedance to scattering parameters via $S = \Phi_{C_{\rm cay}}(Z) = (Z - I)(Z + I)^{-1}$, where
 \begin{equation}
 \Phi_K(X) \triangleq (K_{11} X + K_{12})(K_{21} X + K_{22})^{-1},
 \; K = \left[\begin{smallmatrix} K_{11} & K_{12} \\ K_{21} & K_{22} \end{smallmatrix}\right].
@@ -91,32 +90,32 @@ External VNA measurements alone cannot separate an unknown error network from an
 (Z, M) \longmapsto \bigl(\Phi_{H_g}(Z),\, M H_g^{-1}\bigr)
 \label{eq:general_gauge}
 \end{equation}
-leaves $W = \Phi_{C_{\rm cay} M}(Z)$ strictly unchanged. Because \eqref{eq:general_gauge} is an exact invariance of the measurement map, adding more external excitations, stronger optimizers, or deep networks cannot resolve this ambiguity without internal intervention at the DUT plane.
+leaves $W = \Phi_{C_{\rm cay} M}(Z)$ strictly unchanged. Because \eqref{eq:general_gauge} is an exact invariance of the measurement map, the available external waves alone cannot identify the two factors.
 
-Suppose instead that I insert a single family of known passive loads between $M$ and $Z$. Pure shunt admittances $Y_i$ shift $U \mapsto U + Y_i$, which corresponds to right-multiplying $M$ by the lower-triangular shear $P_{Y_i} = \left[\begin{smallmatrix} I & 0 \\ Y_i & I \end{smallmatrix}\right]$. Within any admissible physical class that contains both perturbed solutions, every constant shunt shear $P_D$ commutes with all $P_{Y_i}$, the shift
+A single family of known passive loads between $M$ and $Z$ leaves a residual gauge. Pure shunt admittances $Y_i$ shift $U \mapsto U + Y_i$, which corresponds to right-multiplying $M$ by the lower-triangular shear $P_{Y_i} = \left[\begin{smallmatrix} I & 0 \\ Y_i & I \end{smallmatrix}\right]$. Every constant shunt shear $P_D$ commutes with all $P_{Y_i}$. Provided both parameter pairs are physically admissible, the shift
 \begin{equation}
 (U, M) \longmapsto (U + D,\, M P_{-D})
 \label{eq:shunt_shear}
 \end{equation}
-leaves all shunt measurements identical. Dually, pure series impedances $R_k$ correspond to upper-triangular shears $T_{R_k} = \left[\begin{smallmatrix} I & R_k \\ 0 & I \end{smallmatrix}\right]$ and leave
+leaves all shunt measurements identical. For pure series impedances $R_k$, the upper-triangular shears $T_{R_k} = \left[\begin{smallmatrix} I & R_k \\ 0 & I \end{smallmatrix}\right]$ preserve the measurements under
 \begin{equation}
 (Z, M) \longmapsto (Z + D,\, M T_{-D})
 \label{eq:series_shear}
 \end{equation}
-strictly unobservable across all series states. Complete calibration of a general error box therefore requires combining both shunt and series loads. By contrast, differential material imaging exploits \eqref{eq:shunt_shear} directly because $D$ cancels in $\Delta U = U_t - U_b$.
+across all series states. To calibrate a general error box, the proposed protocol combines shunt and series loads to remove these ambiguities. In differential imaging, the shunt gauge in \eqref{eq:shunt_shear} cancels in $\Delta U = U_t - U_b$.
 
 \begin{remark}[Two-, Three-, and Four-State Restricted Baselines]
 \label{rem:restricted}
-Single-family shunt loading suffices only when the error network degenerates to a pure additive series drift with zero transmission-line phase shift and zero shunt feedback:
+The following shunt-only recovery formulas assume pure additive series drift, with zero transmission-line phase shift and zero shunt feedback.
 \begin{equation}
 A_t = D + (Z^{-1} + tY)^{-1}.
 \label{eq:additive_series}
 \end{equation}
-Under \eqref{eq:additive_series}, three simplified schemes exist: (i) \emph{two-state square-root recovery} ($0, gI$), which solves $Z$ via a passive matrix square root; (ii) \emph{three-state ratio elimination} ($0, Y, 2Y$), which removes the load value via $Z = (2H_2^{-1} - H_1^{-1})^{-1}$ where $H_t = A_0 - A_t$; and (iii) \emph{four-state first-order mismatch cancellation} ($0, Y_a, Y_b, Y_a+Y_b$), which reduces branch mismatch from $O(\Delta)$ to $O(\Delta^2)$. As tested in Section~\ref{sec:cal_results}, the two- and three-state baselines perform well on pure series drift (R1) because they split energy across fewer states, but fail above $400\%$ under distributed coaxial phase shifts and inter-port crosstalk (R2).
+Under \eqref{eq:additive_series}, three simplified schemes exist: (i) \emph{two-state square-root recovery} ($0, gI$), which solves $Z$ via a passive matrix square root; (ii) \emph{three-state ratio elimination} ($0, Y, 2Y$), which removes the load value via $Z = (2H_2^{-1} - H_1^{-1})^{-1}$ where $H_t = A_0 - A_t$; and (iii) \emph{four-state first-order mismatch cancellation} ($0, Y_a, Y_b, Y_a+Y_b$), which reduces branch mismatch from $O(\Delta)$ to $O(\Delta^2)$. In Section~\ref{sec:cal_results}, the two- and three-state baselines recover $S$ accurately for pure series drift (R1). Their absolute $S$ errors exceed $400\%$ with distributed coaxial phase shifts and inter-port crosstalk (R2).
 \end{remark}
 
 \subsection{Composite LFT Linearization}
-An electronic load board permanently sits at the DUT reference plane, as shown in Fig.~\ref{fig:hardware_ladder}(a). Switching a known passive shunt admittance $Y_i$ in parallel with the DUT shifts the port admittance to $U + Y_i$. Define $J_0 = \left[\begin{smallmatrix} 0 & I \\ I & 0 \end{smallmatrix}\right]$ (so $\Phi_{J_0}(U) = U^{-1} = Z$) and the admittance shift $T_U = \left[\begin{smallmatrix} I & U \\ 0 & I \end{smallmatrix}\right]$. The raw VNA matrix in shunt state $i$ obeys the composite LFT
+In the switched-board design of Fig.~\ref{fig:hardware_ladder}(a), the loads connect at the board-side DUT reference plane. Switching a known passive shunt admittance $Y_i$ in parallel with the DUT shifts the port admittance to $U + Y_i$. Define $J_0 = \left[\begin{smallmatrix} 0 & I \\ I & 0 \end{smallmatrix}\right]$ (so $\Phi_{J_0}(U) = U^{-1} = Z$) and the admittance shift $T_U = \left[\begin{smallmatrix} I & U \\ 0 & I \end{smallmatrix}\right]$. The raw VNA matrix in shunt state $i$ obeys the composite LFT
 \begin{equation}
 W_i = \Phi_N(Y_i), \qquad N \triangleq C_{\rm cay} M J_0 T_U = \begin{bmatrix} A & B_N \\ C_N & E_N \end{bmatrix}.
 \label{eq:composite_lft}
@@ -157,14 +156,14 @@ When $\Herm(U) \succ 0$ and $r > 0$, the matrix $U - \tfrac{1}{2}h_r(U) = \tfrac
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig01_hardware_ladder.pdf}
-  \caption{Reference planes of a centrally switched array. (a) The board cut $p$ lies before the downstream feeds and the antenna feed cut $a$. The board-plane device includes feeds, antenna modes, chamber and target. (b) A shunt adds current at a shared node. A coupling path to a downstream mode can invalidate that reduction even when the isolated board is accurately measured. Diagram of the proposed hardware layout.}
+  \caption{Reference planes of a centrally switched array. (a) The board cut $p$ lies before the downstream feeds and the antenna feed cut $a$. The board-plane device includes feeds, antenna modes, chamber and target. (b) A shunt adds current at a shared node. A coupling path to a downstream mode can invalidate that reduction even when the isolated board is accurately measured.}
   \label{fig:hardware_ladder}
 \end{figure*}
 
 \input{sections/reference_planes}
 
 \subsection{Hierarchy of State-Count Protocols}
-Different measurement tasks require different state counts and physical assumptions. In particular, two seven-state schemes solve distinct problems and must be separated cleanly: \emph{seven-state ratio calibration} uses two series loads to eliminate the matrix square root for complete calibration, whereas \emph{seven-state shared-$M$ plug-in} performs six-state complete background calibration (still using one series load and a matrix square root) followed by one target scan. Table~\ref{tab:state_hierarchy} summarizes all six protocols by their exact state composition and structural role.
+\emph{Seven-state ratio calibration} uses two series loads to recover the absolute instrument and DUT parameters without a matrix square root. The \emph{seven-state shared-$M$ plug-in} uses one series load for six-state background calibration and reserves the seventh scan for the target. Table~\ref{tab:state_hierarchy} gives the state composition and observable for each protocol.
 
 \begin{table*}[!t]
 \centering
@@ -197,7 +196,7 @@ Five passive shunt states break the $\mathrm{GL}(2n,\mathbb{C})$ gauge in \eqref
 
 \begin{theorem}[Six-State Broadband Global Identifiability]
 \label{thm:six}
-Let $M \in \mathrm{GL}(2n,\mathbb{C})$ be an arbitrary invertible error network and $Z$ a strictly passive DUT ($\Herm(Z)\succ 0$). With the five shunt loads $\{Y_0,\dots,Y_4\}$ and series load $R_5 = rI$ above, assuming finite LFT charts, $\dim\ker\mathcal{L}(W,Y)=1$. Both $Z$ and $\Phi_M$ are uniquely recovered across all frequencies.
+Let $M \in \mathrm{GL}(2n,\mathbb{C})$ be an arbitrary invertible error network and $Z$ a strictly passive DUT ($\Herm(Z)\succ 0$). With the five shunt loads $\{Y_0,\dots,Y_4\}$ and series load $R_5 = rI$ above, assuming finite LFT charts, $\dim\ker\mathcal{L}(W,Y)=1$. Both $Z$ and $\Phi_M$ are uniquely determined at each frequency where these assumptions hold.
 \end{theorem}
 
 The proof is given in Appendix~\ref{app:six}. This exact model uses frequency-independent loads and applies pointwise at every frequency where its charts and load action hold. Dispersion and other board constraints are addressed in Section~\ref{sec:complex_shunt}.
@@ -220,7 +219,7 @@ For reciprocal $M \in \mathrm{Sp}(2n,\mathbb{C})$ and strictly passive $Z$, the 
 No fixed passive real-rational reciprocal network $K(s)$ can remain nontrivially nilpotent ($K(i\omega)^n = 0$ with $K(i\omega)\not\equiv 0$) over any continuous frequency interval.
 \end{proposition}
 
-Proofs of Theorem~\ref{thm:five} and Proposition~\ref{prop:broadband} appear in Appendix~\ref{app:five}. Importantly, Proposition~\ref{prop:broadband} restricts only fixed Euclidean complex-symmetric nilpotent RLC realizations, not all five-state complete calibrations. As shown below, switching to an indefinite bilinear metric produces a purely resistive four-shunt set; adding one positive scalar series state yields an ideal broadband five-state complete reciprocal calibration, but introduces severe tolerance instability instead of narrowband decay.
+Proofs of Theorem~\ref{thm:five} and Proposition~\ref{prop:broadband} appear in Appendix~\ref{app:five}. Proposition~\ref{prop:broadband} applies to fixed Euclidean complex-symmetric nilpotent RLC realizations. An indefinite bilinear metric permits a purely resistive four-shunt set. With a positive scalar series state, this set gives complete reciprocal calibration throughout the ideal model bandwidth. Its uniqueness is sensitive to load tolerance.
 
 \subsubsection{Five-Plus-One ($5+1$) and Four-Plus-One ($4+1$) Differential Quotients}
 Material imaging compares an empty chamber ($U_b$) against the same chamber holding a target ($U_t = U_b + \Delta U(X)$). When both scans share the upstream network $M$, absolute calibration is unnecessary.
@@ -243,7 +242,7 @@ Y_0 = 0,\; Y_1 = gI,\; Y_2 = g\diag\!\left(\tfrac{2}{3}, 2\right),\;
 Y_3 = \frac{g}{11}\begin{bmatrix} 10 & -2 \\ -2 & 18 \end{bmatrix},
 \label{eq:four_shunt_2port}
 \end{equation}
-which generalizes to arbitrary $n$ (Appendix~\ref{app:diff}). Adding one target scan gives a broadband $4+1$ differential protocol (and adding one positive scalar series load gives an ideal broadband five-state complete protocol). However, this four-shunt construction is not structurally stable under load tolerances: perturbing $Y_3$ by a small positive resistive amount $\delta > 0$ creates a distant reciprocal stabilizer $P_\delta$ with $\|P_\delta\|_F \approx 2/\sqrt{\delta}$ that leaves all four calibration observations invariant while shifting an unseen DUT by $O(1)$. For this reason, $4+1$ serves as a theoretical minimality result, while $5+1$ (and six-state for complete calibration) remains the robust practical default.
+which generalizes to arbitrary $n$ (Appendix~\ref{app:diff}). Adding one target scan gives a broadband $4+1$ differential protocol (and adding one positive scalar series load gives an ideal broadband five-state complete protocol). However, this four-shunt construction is not structurally stable under load tolerances: perturbing $Y_3$ by a small positive resistive amount $\delta > 0$ creates a distant reciprocal stabilizer $P_\delta$ with $\|P_\delta\|_F \approx 2/\sqrt{\delta}$ that leaves all four calibration observations invariant while shifting an unseen DUT by $O(1)$. The $4+1$ construction reaches the minimum state count in the ideal reciprocal model. Figure~\ref{fig:boundaries}(c) compares its tolerance sensitivity with the five-shunt construction.
 
 % ============================================================================
 \section{Reciprocal Stability, Symplectic Solver, and Parasitic Injectivity}
@@ -294,7 +293,7 @@ For any $n \ge 3$ under a per-port conductance budget $\sum_j w_{ij} \le b$ ($b>
 with equality attained by the planar equal-weight Ring ($w = b/2$ on every ring edge).
 \end{theorem}
 
-The proof is in Appendix~\ref{app:ring}. Splitting conductance budget $b$ across a dense complete graph shrinks each edge to $b/(n-1)$ and collapses $\mincut(w^2) = b^2/(n-1) \to 0$. A simple planar Ring keeps $\mincut(w^2) = b^2/2$ constant for every $n$. Because $T_i, D_i$ in \eqref{eq:factor} depend on the unknown RF link, Theorem~\ref{thm:ring} is positioned specifically as the optimal reciprocal gauge-branch separation topology under a fixed conductance budget, rather than a universal minimizer of $\mathrm{Cov}(\widehat{Z})$ over all RF links.
+The proof is in Appendix~\ref{app:ring}. Splitting conductance budget $b$ across a dense complete graph shrinks each edge to $b/(n-1)$ and collapses $\mincut(w^2) = b^2/(n-1) \to 0$. A simple planar Ring keeps $\mincut(w^2) = b^2/2$ constant for every $n$. Theorem~\ref{thm:ring} maximizes this load-domain branch separation under a fixed conductance budget. The covariance of $\widehat{Z}$ also depends on the RF link through $T_i$ and $D_i$ in \eqref{eq:factor}.
 
 \subsection{Injectivity Under Characterized Series Parasitics}
 Small characterized shunt parasitics preserve Stage~1 uniqueness when their norm lies below the structural gap. Stage~2 ($N, W_5 \to Z$), however, can lose injectivity under arbitrarily small reactive series parasitics if the DUT approaches a lossless boundary.
@@ -324,7 +323,7 @@ The proof is given in Appendix~\ref{app:series}.
 
 \subsection{Symplectic Reciprocal Algebraic Solver}
 \label{sec:recip_solver}
-Pairing the Ring bridge with a generic non-reciprocal algebraic solver creates a mismatch. A continuous log-ratio synchronizer estimates complex scales $s_i \in \mathbb{C}\setminus\{0\}$ across ring edges, so its continuous stability follows $\lambda_2(L_{w^2}) = b^2\sin^2(\pi/n) = O(n^{-2})$. As $n$ increases, continuous scale drift accumulates along the ring in the recovered error box $M$.
+A generic algebraic solver estimates complex scales $s_i \in \mathbb{C}\setminus\{0\}$ by continuous log-ratio synchronization across ring edges. The weighted Ring Laplacian has spectral gap $\lambda_2(L_{w^2}) = b^2\sin^2(\pi/n) = O(n^{-2})$. Section~\ref{sec:cal_results} reports the resulting scale errors in the simulated RF links.
 
 Symplectic normalization removes the continuous diagonal gauge in the exact model. Because $C_{\rm cay}^T\Jmat C_{\rm cay} = 2\Jmat$, $M^T\Jmat M = \Jmat$, $J_0^T\Jmat J_0 = -\Jmat$, and $T_U^T\Jmat T_U = \Jmat$, the composite matrix $N = C_{\rm cay} M J_0 T_U$ satisfies
 \begin{equation}
@@ -405,7 +404,7 @@ where $J_{\mathcal{O}}(X)$ and $J_Z(X)$ are the material Jacobians with respect 
 \input{sections/background_sensitivity}
 
 \subsection{The Raw-Wave Joint Likelihood}
-As illustrated in Fig.~\ref{fig:port_maxwell_arch}, We combine the $5+1$ observation map \eqref{eq:five_plus_one} with the native port equation \eqref{eq:ls_voltage} inside one raw-domain joint negative log-likelihood:
+The raw-wave joint negative log-likelihood in Fig.~\ref{fig:port_maxwell_arch} combines the $5+1$ observation map \eqref{eq:five_plus_one} with the native port equation \eqref{eq:ls_voltage}. The estimator is
 \begin{equation}
 (\widehat{X}, \widehat{\eta}) = \arg\min_{X,\eta} \Bigl\{\ell_{\mathrm{joint}}(X, \eta) + \mathcal{R}(X)\Bigr\},
 \label{eq:joint_raw}
@@ -419,7 +418,7 @@ where $\eta$ parameterizes the reciprocal background map $N_b(\eta)$ and $\mathc
 \end{aligned}
 \label{eq:joint_explicit_indep}
 \end{equation}
-where $\|R\|_{\Sigma^{-1}}^2 \triangleq \mathrm{vec}(R)^H \Sigma^{-1}\mathrm{vec}(R)$. When cross-state and inter-port noise correlations are present (as in the $16$-port experiments of Section~\ref{sec:imaging_results}), I stack all six raw residuals into a single vector $r_{\mathrm{raw}}(X,\eta)$ and apply the lower Cholesky factor $L_\Sigma$ of the full covariance $\Sigma = L_\Sigma L_\Sigma^H$ once:
+where $\|R\|_{\Sigma^{-1}}^2 \triangleq \mathrm{vec}(R)^H \Sigma^{-1}\mathrm{vec}(R)$. The $16$-port experiments of Section~\ref{sec:imaging_results} include cross-state and inter-port noise correlations. The likelihood whitens the vector $r_{\mathrm{raw}}(X,\eta)$ of all six raw residuals using the lower Cholesky factor $L_\Sigma$ of the full covariance $\Sigma=L_\Sigma L_\Sigma^H$.
 \begin{equation}
 \ell_{\mathrm{joint}}(X, \eta) = \bigl\|L_\Sigma^{-1}\, r_{\mathrm{raw}}(X, \eta)\bigr\|_2^2.
 \label{eq:joint_explicit_corr}
@@ -433,7 +432,7 @@ Noise whitening therefore occurs strictly once in raw power-wave space, with no 
 Downstream inverse-scattering methods use $(B_V, G_V, S_{\mathrm{rx}})$ and $\ell_{\mathrm{joint}}$ with the following conditions on their search spaces and objectives.
 
 \subsubsection{TSOM and FFT-TSOM}
-Following \cite{zhong2009tsom,zhong2011ffttsom,chen2010som,chen2010maa}, We take the thin singular value decomposition of the native port receiver operator $S_{\mathrm{rx}} = \sum_{i=1}^{n} \sigma_i u_i v_i^H$ and retain $L_d < n$ reliable singular modes $V_d = [v_1,\dots,v_{L_d}]$. A strict truncation permits the remaining measured modes to respond to auxiliary current updates. Only the exact receiver null space is dark. Given the baseline-anchored algebraic differential admittance $\widehat{\Delta U}_0$, the deterministic induced current is
+Following the subspace formulations in \cite{zhong2009tsom,zhong2011ffttsom,chen2010som,chen2010maa}, the method takes the thin singular value decomposition of the native port receiver operator $S_{\mathrm{rx}} = \sum_{i=1}^{n} \sigma_i u_i v_i^H$ and retain $L_d < n$ reliable singular modes $V_d = [v_1,\dots,v_{L_d}]$. A strict truncation permits the remaining measured modes to respond to auxiliary current updates. Only the exact receiver null space is dark. Given the baseline-anchored algebraic differential admittance $\widehat{\Delta U}_0$, the deterministic induced current is
 \begin{equation}
 J_d = \sum_{i=1}^{L_d} \frac{u_i^H \widehat{\Delta U}_0}{\sigma_i}\, v_i.
 \label{eq:tsom_jd}
@@ -463,10 +462,10 @@ Defining the modified contrast operator $R_\beta \triangleq (I + \beta X)^{-1} X
 J_V = R_\beta\bigl[B_V + (G_V + \beta I)\, J_V\bigr], \qquad \Delta U = S_{\mathrm{rx}} J_V.
 \label{eq:port_cie}
 \end{equation}
-Equation~\eqref{eq:port_cie} preserves the exact state equation when $I+\beta X$ is nonsingular. It does not imply a contraction. A soft state penalty with unchanged weights modifies the objective away from feasibility. To preserve the original weight $W_s$, use $(I+\beta X)^H W_s(I+\beta X)$ for the transformed residual and include its material dependence. To be precise about the scope of my implementation: rather than claiming a verbatim reproduction of one specific published NIE \cite{zhong2016nie} or CIE \cite{zhong2019cie} algorithm, I implement this unified contraction-inspired residual $r_\beta = (I + \beta X)^{-1}(J_V - X E_V)$ inside the FFT-TSOM current basis \eqref{eq:tsom_expand} across staged $\beta \in \{0.8, 0.4, 0.2\}$, solving pixelwise box-constrained updates in the $R_\beta$ chart and auditing every candidate against the exact full-wave state equation.
+Equation~\eqref{eq:port_cie} preserves the exact state equation when $I+\beta X$ is nonsingular. It does not imply a contraction. A soft state penalty with unchanged weights modifies the objective away from feasibility. To preserve the original weight $W_s$, use $(I+\beta X)^H W_s(I+\beta X)$ for the transformed residual and include its material dependence. The tested backend adapts the NIE and CIE state reformulations \cite{zhong2016nie,zhong2019cie} to the FFT-TSOM current basis \eqref{eq:tsom_expand}. It minimizes the transformed residual $r_\beta=(I+\beta X)^{-1}(J_V-XE_V)$ in stages $\beta\in\{0.8,0.4,0.2\}$ and solves box-constrained pixel updates in the $R_\beta$ chart. Each candidate is then evaluated by solving the exact full-wave state equation.
 
 \subsubsection{Physics-Inspired U-Net Initialization}
-Following \cite{wei2019dcs,wei2019iclm,zhou2021mcs}, We form $13$ physics-derived spatial channels from $(B_V, G_V, S_{\mathrm{rx}})$ and baseline-anchored $\Delta U$ (back-propagation, dominant-current contrast, one-step residual-current contrast, current magnitude, illumination mask, and per-source contrast maps). A compact U-Net predicts an initial contrast $X^0$, which then enters the exact same raw-domain full-wave Gauss--Newton backend used by classical initializers.
+Drawing on \cite{wei2019dcs,wei2019iclm,zhou2021mcs}, the initializer forms $13$ physics-derived spatial channels from $(B_V, G_V, S_{\mathrm{rx}})$ and baseline-anchored $\Delta U$ (back-propagation, dominant-current contrast, one-step residual-current contrast, current magnitude, illumination mask, and per-source contrast maps). A compact U-Net predicts an initial contrast $X^0$, which then enters the same raw-domain full-wave Gauss--Newton backend used by classical initializers.
 
 \begin{figure*}[!t]
   \centering
@@ -525,7 +524,7 @@ R4b ($0.5\%$ State Drift) & 6-State Alg / S-ML & $6.8\%$ / $4.6\%$ & $7.08\%$ / 
   \label{fig:regimes}
 \end{figure*}
 
-On the simulated coupled networks R2, R3a and R4a, six-state S-ML gives $3.1$--$3.5\times10^{-15}$ noiseless error. At the benchmark noise level, stale SOLT gives $71.8\%$--$80.5\%$ absolute error for four ports, versus $1.18\%$--$1.76\%$ for six-state S-ML. Its eight-port errors are $1.32\%$--$2.04\%$. Held-out seventh-load error is $0.14\%$--$0.16\%$ and eight-port phase error is $0.24^\circ$--$0.34^\circ$. In R1 the restricted additive-series model applies and the two-state recovery gives $0.24\%$ compared with $1.39\%$ for six-state S-ML. The restricted model and its per-state noise allocation both differ. Without modeling switch tolerances (R3b), six-state S-ML gives $50.81\%$. For switch-state-dependent drift (R4b), the tested shared-network fit gives a median $4.71\%$. These are the observed errors on the named simulation controls.
+On the simulated coupled networks R2, R3a and R4a, six-state S-ML gives $3.1$--$3.5\times10^{-15}$ noiseless error. At the benchmark noise level, stale SOLT gives $71.8\%$--$80.5\%$ absolute error for four ports, versus $1.18\%$--$1.76\%$ for six-state S-ML. Its eight-port errors are $1.32\%$--$2.04\%$. Held-out seventh-load error is $0.14\%$--$0.16\%$ and eight-port phase error is $0.24^\circ$--$0.34^\circ$. In R1 the restricted additive-series model applies and the two-state recovery gives $0.24\%$ compared with $1.39\%$ for six-state S-ML. The restricted model and its per-state noise allocation both differ. Without modeling switch tolerances (R3b), six-state S-ML gives $50.81\%$. For switch-state-dependent drift (R4b), the tested shared-network fit gives a median $4.71\%$.
 
 Table~\ref{tab:cold} benchmarks five initializers on $33$ broadband R2 trials ($n=4$, Ring bridge, $\mathrm{max\_nfev}=200$) using identical data and optimizer. Neutral cold-start fails in $29/33$ ($87.9\%$) cases. Frequency continuation traps $10/33$ ($30.3\%$) into wrong branches. Stale-SOLT warm-start succeeds under moderate drift, whereas the symplectic reciprocal initializer requires no calibration history, exhibits no failures ($0/33$) in the tested cases, and converges fastest ($4$ vs.\ $6$ evaluations).
 
@@ -549,19 +548,19 @@ General Alg.\ Init + ML & $1.29\%$ & $2.98\%$ & $0/33$ & $0/33$ & $6$ \\
 \end{table}
 
 \subsection{Live Crosstalk Sweep and Equal-Budget Baselines}
-Fig.~\ref{fig:crosstalk_baselines}(a)--(b) sweeps live inter-port crosstalk from $-48.1$~dB to $-15.3$~dB ($n=4$, $1.5$--$6$~GHz) against a diagonal per-port refresh model. At $-48.1$~dB isolation, per-port refresh has lower $\Delta S$ noise ($4.76\%$ vs.\ $14.57\%$) due to fewer states, while six-state S-ML already leads in absolute $S$ ($0.90\%$ vs.\ $4.50\%$). At the stronger measured settings ($-34.2$, $-22.8$, $-15.3$~dB), per-port refresh degrades to $22.8\%$, $93.1\%$, and $269.8\%$ absolute $S$ error ($8.2\% \to 61.8\%$ $\Delta S$). Six-state S-ML stays flat at $0.90\%$--$1.34\%$ absolute $S$ ($14.6\%$--$18.9\%$ $\Delta S$).
+Fig.~\ref{fig:crosstalk_baselines}(a)--(b) sweeps live inter-port crosstalk from $-48.1$~dB to $-15.3$~dB ($n=4$, $1.5$--$6$~GHz) against a diagonal per-port refresh model. At $-48.1$~dB isolation, per-port refresh has lower $\Delta S$ error ($4.76\%$ vs.\ $14.57\%$). Six-state S-ML has lower absolute $S$ error at the same setting ($0.90\%$ vs.\ $4.50\%$). At stronger simulated crosstalk ($-34.2$, $-22.8$, $-15.3$~dB), per-port refresh degrades to $22.8\%$, $93.1\%$, and $269.8\%$ absolute $S$ error ($8.2\% \to 61.8\%$ $\Delta S$). Six-state S-ML stays flat at $0.90\%$--$1.34\%$ absolute $S$ ($14.6\%$--$18.9\%$ $\Delta S$).
 
 Fig.~\ref{fig:crosstalk_baselines}(c) compares eight protocols under an equal budget of $60$ full-matrix time units across $19$ paired assemblies ($3$~GHz, $n=4$--$32$, $50$~dB SNR, $0.5\%$ resistor tolerance, fixed OFF, target strength $\ge 0.4$). Two shared-fixture regimes are tested: mild coupling drift (open markers) and a $-20$~dB cold-to-live crosstalk stress defined by $\max_{i\ne j}|(E_{21})_{\mathrm{live}} - (E_{21})_{\mathrm{cold}}| = 0.1$ (filled markers). Under mild drift, per-port refresh ($5.74\%$, aided by noiseless historical isolation) nearly ties Native $5+1$ ($5.78\%$). Under the $-20$~dB crosstalk stress, Native $5+1$ achieves lower median error than per-port refresh within the same test condition: median held-out wave error is $3.49\%$ versus $3.97\%$ (absolute wave error $0.0284$ vs.\ $0.0347$), differential $\Delta U$ error is $61.2\%$ versus $80.4\%$, and paired wins rise from $12/19$ to $17/19$. Native $5+1$ also achieves lower error than $7$-state shared-$M$ ($3.78\%$, improving $26/26$ assemblies in the mild $50$~dB slice with median ratio $0.925 \approx \sqrt{6/7}$), fresh dense ($6.65\%$), stale SOLT ($14.79\%$), $12$-state ($15.39\%$), and $4+1$ resistive ($26.52\%$). Because stronger coupling raises the true held-out wave norm from $0.481$ to $0.776$, methods are compared strictly within each stress condition rather than by raw percentage across conditions.
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.94\textwidth]{figures/fig03_crosstalk_baselines.pdf}
-  \caption{In-situ and equal-budget multiport calibration benchmarks. (a)--(b) Live inter-port crosstalk sweep ($n=4$, $1.5$--$6$~GHz): diagonal per-port refresh collapses above $-30$~dB, whereas six-state S-ML stays near $1\%$. (c) Equal-budget ($60$ matrix-time units) held-out DUT wave error across eight protocols under mild drift (open) and $-20$~dB cold-to-live crosstalk stress (filled, $17/19$ paired wins for Native $5+1$ over per-port refresh; the known-error-network reference is labeled Oracle).}
+  \caption{In-situ and equal-budget multiport calibration benchmarks. (a)--(b) Live inter-port crosstalk sweep ($n=4$, $1.5$--$6$~GHz): at the strongest crosstalk, absolute $S$ error reaches $269.8\%$ for diagonal per-port refresh and remains within $0.90\%$--$1.34\%$ for six-state S-ML across the sweep. (c) Equal-budget ($60$ matrix-time units) held-out DUT wave error across eight protocols under mild drift (open) and $-20$~dB cold-to-live crosstalk stress (filled, $17/19$ paired wins for Native $5+1$ over per-port refresh; the known-error-network reference is labeled Oracle).}
   \label{fig:crosstalk_baselines}
 \end{figure*}
 
 \subsection{Ring Scaling, Symplectic Solver, and Tolerance Limits}
-Fig.~\ref{fig:ring_symplectic} validates Theorem~\ref{thm:ring} and the symplectic solver from $n=4$ to $n=64$ ($b=1$, $15$ random reciprocal passive fixtures per size). In Fig.~\ref{fig:ring_symplectic}(a), the equal-weight Ring holds $\mincut(w^2) = 0.500$ for all $n$, while Complete drops to $0.0159$ and Star drops to $0.00025$ at $n=64$. In Fig.~\ref{fig:ring_symplectic}(b), generic continuous synchronization suffers $2400\times$ scale-drift growth from $0.009\%$ ($n=4$) to $22.5\%$ ($n=64$), pushing held-out DUT error to $27.8\%$. The symplectic scale-mismatch diagnostic stays below $10^{-11}\%$ and cuts $n=64$ held-out error by $2.7\times$ to $10.3\%$. Under high noise at $n=16$ (Fig.~\ref{fig:ring_symplectic}(c)), the simulated held-out error decreases ($987\% \to 124\%$ held-out at $\sigma_{\mathrm{state}}=3\times 10^{-3}$).
+Fig.~\ref{fig:ring_symplectic} compares the graph cut values from Theorem~\ref{thm:ring} and tests the symplectic solver from $n=4$ to $n=64$ ($b=1$, $15$ random reciprocal passive fixtures per size). In Fig.~\ref{fig:ring_symplectic}(a), the equal-weight Ring holds $\mincut(w^2) = 0.500$ for all $n$, while Complete drops to $0.0159$ and Star drops to $0.00025$ at $n=64$. In Fig.~\ref{fig:ring_symplectic}(b), generic continuous synchronization suffers $2400\times$ scale-drift growth from $0.009\%$ ($n=4$) to $22.5\%$ ($n=64$), pushing held-out DUT error to $27.8\%$. The symplectic scale-mismatch diagnostic stays below $10^{-11}\%$ and cuts $n=64$ held-out error by $2.7\times$ to $10.3\%$. Under high noise at $n=16$ (Fig.~\ref{fig:ring_symplectic}(c)), the simulated held-out error decreases ($987\% \to 124\%$ held-out at $\sigma_{\mathrm{state}}=3\times 10^{-3}$).
 
 \begin{figure*}[!t]
   \centering
@@ -570,7 +569,7 @@ Fig.~\ref{fig:ring_symplectic} validates Theorem~\ref{thm:ring} and the symplect
   \label{fig:ring_symplectic}
 \end{figure*}
 
-Figs.~\ref{fig:boundaries} and~\ref{fig:four_shunt} quantify the engineering limits. Offline load characterization within $\le 0.2\%$ holds $3$~GHz median $S$ error to $\le 3.18\%$ (Fig.~\ref{fig:boundaries}(a)). A fixed-RLC five-state nilpotent load tuned at $3.0$~GHz reaches $1.2$--$1.5\times 10^{-15}$ noiseless precision at $f_0$ but fails immediately off-design (Fig.~\ref{fig:boundaries}(b)), confirming Proposition~\ref{prop:broadband}. Under $0.5\%$ and $1\%$ resistor tolerances (Fig.~\ref{fig:boundaries}(c)), $5+1$ stays within $0.44\%$--$1.73\%$ from $n=4$ to $32$, whereas $4+1$ climbs to $8.75\%$--$813\%$. Fig.~\ref{fig:four_shunt} shows the cause: the untuned $4$-shunt Jacobian condition number reaches $15{,}323$ at $n=16$, and passive load perturbations $\delta \in [10^{-5}, 10^{-2}]$ create a competing reciprocal branch of norm $\|P_\delta\|_F \approx 2/\sqrt{\delta}$ that preserves all four load waves to $10^{-10}$ while shifting an unseen probe by $0.81$.
+Figs.~\ref{fig:boundaries} and~\ref{fig:four_shunt} quantify the engineering limits. Offline load characterization within $\le 0.2\%$ holds $3$~GHz median $S$ error to $\le 3.18\%$ (Fig.~\ref{fig:boundaries}(a)). A fixed-RLC five-state nilpotent load tuned at $3.0$~GHz reaches $1.2$--$1.5\times 10^{-15}$ noiseless precision at $f_0$ but fails immediately off-design (Fig.~\ref{fig:boundaries}(b)), confirming Proposition~\ref{prop:broadband}. Under $0.5\%$ and $1\%$ resistor tolerances (Fig.~\ref{fig:boundaries}(c)), $5+1$ stays within $0.44\%$--$1.73\%$ from $n=4$ to $32$, whereas $4+1$ climbs to $8.75\%$--$813\%$. Fig.~\ref{fig:four_shunt} shows two mechanisms for this sensitivity. the untuned $4$-shunt Jacobian condition number reaches $15{,}323$ at $n=16$, and passive load perturbations $\delta \in [10^{-5}, 10^{-2}]$ create a competing reciprocal branch of norm $\|P_\delta\|_F \approx 2/\sqrt{\delta}$ that preserves all four load waves to $10^{-10}$ while shifting an unseen probe by $0.81$.
 
 \begin{figure*}[!t]
   \centering
@@ -593,7 +592,7 @@ Figs.~\ref{fig:boundaries} and~\ref{fig:four_shunt} quantify the engineering lim
 \label{sec:imaging_results}
 
 \subsection{Eight-Port Multifrequency Imaging Under Complete Calibration}
-I first evaluate complete six-state calibration in an $8$-port circular imaging chamber across six frequencies ($1.5$--$5.4$~GHz) with distinct forward and inversion grids. Forward data come from a fine $48^2$ grid under drifted R2 coax+crosstalk ($\sigma_S=10^{-4}$, equal total energy), inversion runs on a coarse $20^2$ grid via L-BFGS-B with TV regularization, and $3.4$~GHz is held out for forward prediction (Table~\ref{tab:imaging_8port} and Fig.~\ref{fig:imaging_8port}).
+The complete six-state calibration benchmark simulates an $8$-port circular chamber at six frequencies ($1.5$--$5.4$~GHz) with distinct forward and inversion grids. Forward data come from a fine $48^2$ grid under drifted R2 coax+crosstalk ($\sigma_S=10^{-4}$, equal total energy), inversion runs on a coarse $20^2$ grid via L-BFGS-B with TV regularization, and $3.4$~GHz is held out for forward prediction (Table~\ref{tab:imaging_8port} and Fig.~\ref{fig:imaging_8port}).
 
 \begin{table}[!t]
 \centering
@@ -633,11 +632,11 @@ Phantom & Method & $\Delta Z$ Cal & Rel-$L_2$ & IoU & $3.4$~GHz \\
   \label{fig:imaging_8port}
 \end{figure*}
 
-Six-state S-ML restores support closely ($\mathrm{IoU}=0.77$--$0.87$) and reduces unseen $3.4$~GHz error from $20.9\%$--$26.6\%$ to $3.46\%$--$4.88\%$, whereas 2-state calibration fails ($\mathrm{IoU}=0.00$). However, subtracting two independent $6$-state calibrations adds $8.8\%$--$12.5\%$ differential noise, leaving $L_2$ error ($0.42$--$0.46$) above the known-error-network reference ($0.27$--$0.37$). This motivates moving directly to the native $5+1$ Port--Maxwell observation model.
+Six-state S-ML recovers the target support with $\mathrm{IoU}=0.77$--$0.87$ and reduces unseen $3.4$~GHz error from $20.9\%$--$26.6\%$ to $3.46\%$--$4.88\%$, whereas 2-state calibration fails ($\mathrm{IoU}=0.00$). However, subtracting two independent $6$-state calibrations adds $8.8\%$--$12.5\%$ differential noise, leaving $L_2$ error ($0.42$--$0.46$) above the known-error-network reference ($0.27$--$0.37$). The $5+1$ protocol estimates the admittance difference directly from a shared calibration.
 
 \subsection{Classical Backends on Four Frozen Materials}
 \label{sec:classical}
-Next, We evaluate the native Port--Maxwell observation model on four classical solvers with distinct forward and inversion grids. Fine-grid ($96^2$ Galerkin) $16$-port finite-aperture observations are generated at $350$~MHz (fit) and $425$~MHz (held-out) for four two-dimensional TM phantoms: Austria ring and cylinders ($\chi_{\mathrm{ring}}=1.8$, $\chi_{\mathrm{cyl}}=1.5$), shield with weak core, asymmetric scatterers, and spatially varying lossy scatterer. Inversion runs on a coarse $32^2$ grid across four front ends: \textbf{F0} (stale calibration + ideal point ports), \textbf{F1} (two-stage $7$-state shared-$M$ plug-in with a parasitic series standard), \textbf{F2} (native $5+1$ with exact $(B_V, G_V, S_{\mathrm{rx}})$ and correlated raw-wave joint likelihood \eqref{eq:joint_explicit_corr}), and \textbf{F3} (known-error-network reference using the same noisy $5+1$ waves). Subspace and contraction solvers retain $12/16$ DPCS modes in \eqref{eq:tsom_jd}, initialize $\chi^{(0)}$ from $J_d$ before the first step, and sweep $L \in \{100, 256, 400\}$ within $180$ iterations.
+Four classical solvers use the native Port--Maxwell observation model with distinct forward and inversion grids. Fine-grid ($96^2$ Galerkin) $16$-port finite-aperture observations are generated at $350$~MHz (fit) and $425$~MHz (held-out) for four two-dimensional TM phantoms: Austria ring and cylinders ($\chi_{\mathrm{ring}}=1.8$, $\chi_{\mathrm{cyl}}=1.5$), shield with weak core, asymmetric scatterers, and spatially varying lossy scatterer. Inversion runs on a coarse $32^2$ grid across four front ends: \textbf{F0} (stale calibration + ideal point ports), \textbf{F1} (two-stage $7$-state shared-$M$ plug-in with a parasitic series standard), \textbf{F2} (native $5+1$ with exact $(B_V, G_V, S_{\mathrm{rx}})$ and correlated raw-wave joint likelihood \eqref{eq:joint_explicit_corr}), and \textbf{F3} (known-error-network reference using the same noisy $5+1$ waves). Subspace and contraction solvers retain $12/16$ DPCS modes in \eqref{eq:tsom_jd}, initialize $\chi^{(0)}$ from $J_d$ before the first step, and sweep $L \in \{100, 256, 400\}$ within $180$ iterations.
 
 \input{sections/classical_results}
 
@@ -655,13 +654,13 @@ Next, We evaluate the native Port--Maxwell observation model on four classical s
 \label{sec:discussion}
 Active load switching changes which aspects of the RF chain can be estimated. It does not enlarge the set of material directions seen through a fixed bare port response. Simple chart changes preserve information if the induced noise is propagated. Repeated independent waves can improve noise precision, and additional antennas or genuinely different physical boundary conditions may increase observation rank. The shared upstream instrument and stable downstream background are separate assumptions. A target-time shunt change at the same node can add exactly the same admittance change as material at the input of the shared map, even with noiseless observations. A detector for such changes needs independent timing, channels, geometry or prior physical information.
 
-The tested central-board architecture is an in-situ calibration design. The numerical trials neither measure a hardware duty cycle nor provide a real-time validation. Reciprocity is a bilinear transpose relation. It does not imply passivity, a well-conditioned inverse or a common background over time. The calibration ambiguity is a projective complex scalar for a general invertible LFT, and only a sign after fixing its symplectic normalization. Other branches can exist for deficient standards, as the four-shunt perturbation illustrates. One-time standard characterization is applicable only within the measured topology, band, environment and switch-repeatability margins.
+The central-board design supports in-situ calibration. Timing and real-time operation require measurements on the assembled hardware. Reciprocity is a bilinear transpose relation. It does not imply passivity, a well-conditioned inverse or a common background over time. The calibration ambiguity is a projective complex scalar for a general invertible LFT, and only a sign after fixing its symplectic normalization. Other branches can exist for deficient standards, as the four-shunt perturbation illustrates. One-time standard characterization is applicable only within the measured topology, band, environment and switch-repeatability margins.
 
 Classical and learned backends retain distinct optimization contracts. A finite current basis and a soft state penalty restrict or alter the inverse problem. Candidates in this study are assessed after exact full-wave reevaluation, with the lagged frequency or disjoint ports scored separately. Cohorts include only a few independent classical materials and one trained network seed. Their paired conditions quantify sensitivity on these specimens. Generalization to new materials, absolute 3-D hardware robustness, and exact implementations of original trained current networks are open.
 
 \section{Conclusion}
 \label{sec:conclusion}
-The proposed block connects a switched-load RF observation to the Maxwell material equation at a declared reference plane. It accepts a characterized set of shunts and a shared raw-wave map, and takes the background port and field operators as explicit physical inputs. The circuit witnesses separate the case of a known dispersive shunt from state-dependent bypass coupling. The nonlinear experiments separate exact forward reduction from successful inverse recovery. Background anchoring, stronger traditional calibration, and learning are compared using independent predictions with their acquisition and computation costs. This provides a reusable observation contract whose assumptions can be tested before choosing an inversion algorithm.
+Five characterized same-plane shunts identify a differential admittance chart when the target and background scans share the upstream RF network. Background port and field operators then connect this admittance to material contrast through the voltage-driven Port--Maxwell equation. In the circuit simulations, a characterized dispersive shunt satisfies the load model when the current returns through the declared ports. Coupling to downstream modes can make that model depend on the DUT. In the strong-scattering examples, the voltage-driven reduction agrees with the independent current-driven forward calculation. Reconstruction and held-out prediction still depend on the accuracy of the background and calibration models and on the inverse solver.
 
 % ============================================================================
 \appendices
