@@ -21,7 +21,7 @@ DBIM--GN solves the state equation for the current material and linearizes the r
  J_V=J_d+(I-V_dV_d^H)T_L A_{\rm a}.
  \label{eq:tsom_expand}
 \end{equation}
-Here $A_{\rm a}$ stores current coefficients for the drives. SOM allows the full complement of $V_d$. The TSOM adaptation uses leading singular vectors of $G_V$ for $T_L$; the FFT-TSOM adaptation uses low-frequency Fourier functions \cite{chen2010som,zhong2009tsom,zhong2011ffttsom}. A finite basis may exclude part of the true current. Also, the same receiver projection can map to different raw waves as $N_b$ changes. The determined current alone does not eliminate calibration--material coupling.
+Here $A_{\rm a}$ stores current coefficients for the drives. SOM allows the full complement of $V_d$. In the port adaptation of TSOM, $T_L$ contains leading singular vectors of $G_V$. Its FFT-TSOM counterpart uses low-frequency Fourier functions \cite{chen2010som,zhong2009tsom,zhong2011ffttsom}. A finite basis may exclude part of the true current. Also, the same receiver projection can map to different raw waves as $N_b$ changes. The determined current alone does not eliminate calibration--material coupling.
 
 For a scalar $\beta$ such that $I+\beta X$ is invertible, the transformation
 \begin{equation}
@@ -29,6 +29,6 @@ For a scalar $\beta$ such that $I+\beta X$ is invertible, the transformation
  J_V=R_\beta[B_V+(G_V+\beta I)J_V]
  \label{eq:port_cie}
 \end{equation}
-preserves the state solution. It follows by adding $\beta XJ_V$ to both sides of the original state equation. Contraction of the transformed iteration requires an additional bound on $R_\beta(G_V+\beta I)$. A finite-grid spectral radius below one implies convergence of the linear fixed-point iteration for a fixed material. A norm below one gives a contraction in that norm. Neither statement determines the behavior of the material optimization. The tested contraction-inspired method uses the transformed state residual in the Fourier current space, as an adaptation of NIE and CIE \cite{zhong2016nie,zhong2019cie}.
+preserves the Maxwell state solution. A fixed-material iteration using this equation converges if the spectral radius of $R_\beta(G_V+\beta I)$ is below one. Here the shift weights the state residual $J_V-X(B_V+G_VJ_V)$ by $(I+\beta X)^{-1}$ within the same staged, low-dimensional Fourier current space as the port FFT-TSOM solver. We refer to this implementation as the \emph{shifted-state solver}. It uses prescribed real shifts and the raw-port objective. NIE and CIE motivate the transformation \cite{zhong2016nie,zhong2019cie}. The benchmark tests the resulting port solver with its particular representation and updates.
 
-The same field and data equations also determine the inputs to learned initializers. A dominant-current scheme forms material features from $J_d$ and a low-frequency current correction \cite{wei2019dcs}. An induced-current scheme predicts the missing current from a determined current and its field \cite{wei2019iclm}. A modified-contrast scheme uses a transformed material variable based on \eqref{eq:port_cie} \cite{zhou2021mcs}. In all three cases, the predicted material can be evaluated by a fresh full-wave solve in the raw waves. The learned reconstruction is an initial estimate for that inversion.
+A learned initializer can also supply the starting material. Appendix~\ref{app:learning} tests this use of the port model with a common full-wave refinement.

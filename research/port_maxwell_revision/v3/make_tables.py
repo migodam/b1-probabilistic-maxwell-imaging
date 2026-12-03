@@ -17,7 +17,7 @@ METHODS = {
 }
 BACKENDS = ("S1_DBIM_GN", "S2_TSOM", "S3_FFT_TSOM", "S4_CIE_NIE")
 CONTENT = r"""
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering
 \caption{Nonlinear imaging on five independent materials. Entries give mean material Rel-$L_2$, support IoU, and relative 425-MHz raw wave increment error in percent. All methods use the same 350-MHz noise realization, a 120-step limit, and a 90-s wall-time limit. The seven-state method uses one additional series standard. The known-network reference uses the exact simulated RF network and background at both frequencies. The split methods use the determined-current initialization from their own calibration. Table~\ref{tab:matched_calibration} compares the three GLS policies from the same start.}
 \label{tab:strong_nonlinear}
@@ -25,7 +25,7 @@ CONTENT = r"""
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-RF estimation & DBIM--GN & TSOM & FFT-TSOM & NIE/CIE adaptation \\
+RF estimation & DBIM--GN & TSOM & FFT-TSOM & Shifted state \\
 \midrule
 @VALUES@
 \bottomrule
@@ -42,7 +42,7 @@ MATCHED_CONTENT = r"""
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-GLS policy & TSOM & FFT-TSOM & NIE/CIE \\
+GLS policy & TSOM & FFT-TSOM & Shifted state \\
 \midrule
 @VALUES@
 \bottomrule

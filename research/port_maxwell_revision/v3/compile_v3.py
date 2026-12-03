@@ -23,6 +23,7 @@ ENGLISH = re.compile(
 )
 CHINESE = re.compile(r"夹具|过门|实验臂|验证臂|见证算例|见证样本|审计腔|审计日志|嫁接")
 SAMPLE_ID = re.compile(r"\b(?:pm2|pmw3|nl0[1-9])[_\\]", re.IGNORECASE)
+METHOD_VERSION = re.compile(r"\b(?:V[123]\s+Symplectic|Old algebraic)\b", re.IGNORECASE)
 INPUT = re.compile(r"\\input\{([^{}]+)\}")
 FIGURE = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^{}]+)\}")
 
@@ -57,9 +58,9 @@ def main():
     files, figures = inputs()
     hits = []
     for path, content in files.items():
-        hits.extend(scan(path.relative_to(ROOT), content, (ENGLISH, CHINESE, SAMPLE_ID)))
+        hits.extend(scan(path.relative_to(ROOT), content, (ENGLISH, CHINESE, SAMPLE_ID, METHOD_VERSION)))
     for path in sorted(figures):
-        hits.extend(scan(path.relative_to(ROOT), pdf_text(path), (ENGLISH, CHINESE, SAMPLE_ID)))
+        hits.extend(scan(path.relative_to(ROOT), pdf_text(path), (ENGLISH, CHINESE, SAMPLE_ID, METHOD_VERSION)))
     for name in PROSE:
         path = ROOT / name
         if path.exists():
@@ -69,7 +70,7 @@ def main():
     print(f"Before compilation: zero listed terms in {len(files)} TeX files and {len(figures)} PDFs.")
     subprocess.run(["tectonic", "--keep-logs", "--keep-intermediates", MANUSCRIPT.name], cwd=ROOT, check=True)
     pdf = MANUSCRIPT.with_suffix(".pdf")
-    hits = scan(pdf.name, pdf_text(pdf), (ENGLISH, CHINESE, SAMPLE_ID))
+    hits = scan(pdf.name, pdf_text(pdf), (ENGLISH, CHINESE, SAMPLE_ID, METHOD_VERSION))
     if hits:
         raise SystemExit("\n".join(hits))
     log = MANUSCRIPT.with_suffix(".log").read_text()

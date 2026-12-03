@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from fit_physical_rf import gamma_from_y, physical_terminal_waves
-from ws1_common import FISHER_DIR, P04_DIR, SOLVERS, WS1_DIR, make_coarse, read_npz, w2
+from ws1_common import P04_DIR, SOLVERS, WS1_DIR, make_coarse, read_npz, w2
 
 FIGURES = WS1_DIR.parent / "figures"
 STEM = "rf_estimation_comparison"
@@ -24,13 +24,13 @@ WARM = "#FCF4EC"
 BLUE_WASH = "#EDF5FF"
 
 METHODS = (
-    ("Fixed GLS", "fixed_gls", "F2_fixed_gls"),
-    ("GLS + covariance", None, "F2_fixed_gls_covprop"),
-    ("GLS + Fisher", "fisher0_gls", "F2_gls_fisher"),
-    ("GLS + free updates", "fixed_gls_joint", "F2_gls_free"),
-    ("Immediate joint", "joint", "F2_immediate_joint"),
-    ("7-state plug-in", "f1_original", "F1_7state"),
-    ("Known instrument", "oracle", "Oracle"),
+    ("Fixed GLS", "F2_fixed_gls"),
+    ("GLS + covariance", "F2_fixed_gls_covprop"),
+    ("GLS + Fisher", "F2_gls_fisher"),
+    ("GLS + free updates", "F2_gls_free"),
+    ("Immediate joint", "F2_immediate_joint"),
+    ("7-state plug-in", "F1_7state"),
+    ("Known instrument", "Oracle"),
 )
 METRICS = (
     ("material_l2_relative", r"Material Rel-$L_2$", 1.0),
@@ -43,18 +43,12 @@ def json_rows(path):
 
 
 def collect():
-    old = defaultdict(list)
-    for path in (FISHER_DIR/"main_results.json", FISHER_DIR/"dbim-extra_results.json"):
-        for row in json_rows(path):
-            old[row["arm"]].append(row)
     new = defaultdict(list)
     for row in json_rows(WS1_DIR/"independent_phantoms_results.json"):
         new[row["method"], row["solver"]].append(row)
-    expected = [4 for _, key, _ in METHODS if key is not None]
-    actual = [len(old[key]) for _, key, _ in METHODS if key is not None]
-    if actual != expected or any(len(new[key, s]) != 6 for _, _, key in METHODS for s in (SOLVERS[0], SOLVERS[2])):
-        raise ValueError("Expected four reference materials and six observations for each new comparison.")
-    return old, new
+    if any(len(new[key, solver]) != 6 for _, key in METHODS for solver in (SOLVERS[0], SOLVERS[2])):
+        raise ValueError("Expected six observations for each comparison.")
+    return new
 
 
 def same_material_responses():
@@ -97,63 +91,47 @@ def position(fig, x, y, w, h):
     return fig.add_axes([x/WIDTH, y/HEIGHT, w/WIDTH, h/HEIGHT])
 
 
-def line_points(axis, rows, record, field, scale, color, *, center, half_span):
-    vals = np.asarray([row[field]*scale for row in rows])
-    symbols = [(row["material_box_real_imag"][1] > 0) for row in rows]
-    if record == "new":
-        symbols = [row["material_id"] == "ind02_lossy_coreshell" for row in rows]
-    offsets = np.linspace(-half_span, half_span, len(rows))
-    axis.hlines(center, vals.min(), vals.max(), color=color, lw=.7, alpha=.32, zorder=1)
-    for value, loss, offset in zip(vals, symbols, offsets):
-        axis.scatter(value, center+offset, s=12, marker="o",
-                     facecolor="white" if loss else color, edgecolor=color, lw=.65,
-                     alpha=.62, zorder=3)
-    axis.plot(vals.mean(), center, marker="|", ms=8, mew=1.45, color=color, zorder=4)
+def line_points(axis, rows, field, scale, color, center):
+    values = np.asarray([row[field]*scale for row in rows])
+    losses = [row["material_id"] == "ind02_lossy_coreshell" for row in rows]
+    axis.hlines(center, values.min(), values.max(), color=color, lw=.7, alpha=.32, zorder=1)
+    for value, has_loss, offset in zip(values, losses, np.linspace(-.099, .099, len(rows)), strict=True):
+        axis.scatter(value, center+offset, s=12, marker="o", facecolor="white" if has_loss else color,
+                     edgecolor=color, lw=.65, alpha=.62, zorder=3)
+    axis.plot(values.mean(), center, marker="|", ms=8, mew=1.45, color=color, zorder=4)
 
 
-def top_panels(fig, old, new):
+def top_panels(fig, rows):
     chart_y, chart_h = 2.34, 1.77
-    schemes = [
-        (1.62,1.06,(.135,1.09),(.20,.60,1.00)),
-        (2.87,1.08,(1.5,89),(10,40,70)),
-        (4.23,1.18,(.171,.515),(.20,.33,.46)),
-        (5.63,1.35,(7.0,52.0),(10,25,40)),
-    ]
-    place(fig,1.62,4.57,"(a)  Reference materials",weight="bold",fontsize=9.4)
-    place(fig,4.23,4.57,"(b)  Two independent geometries",weight="bold",fontsize=9.4)
-    place(fig,1.62,4.43,"Four specimens  ·  DBIM–GN",fontsize=7.5,color=SLATE)
-    place(fig,4.23,4.43,"Three noise draws per geometry  ·  84 runs",fontsize=7.5,color=SLATE)
-    for i,(x,width,ranges,ticks) in enumerate(schemes):
-        axis = position(fig,x,chart_y,width,chart_h)
-        title, scale = METRICS[i % 2][1:]
-        place(fig,x+width/2.0,4.22,title,ha="center",fontsize=7.7)
-        axis.set(xlim=ranges,ylim=(6.55,-.52),xticks=ticks,yticks=[])
-        if i % 2 == 0:
-            axis.set_xticklabels([f"{t:.2f}" for t in ticks])
-        axis.spines["left"].set_visible(False)
-        axis.axhspan(-.48,.48,color=BLUE_WASH,zorder=0)
-        axis.xaxis.grid(ls=(0,(2.4,2.4)),lw=.55,color=GRID)
-        for line in (.5, 2.5, 4.5, 5.5):
-            axis.axhline(line,color=GRID,lw=.46,zorder=0)
-        for j,(_,before,now) in enumerate(METHODS):
-            field = METRICS[i % 2][0]
-            if i < 2:
-                if before is None:
-                    axis.text(np.mean(ranges),j,"—",fontsize=7.5,ha="center",va="center",color="#8294A2")
-                else:
-                    line_points(axis,old[before],"old",field,scale,DBIM,center=j,half_span=.09)
-            else:
-                line_points(axis,new[now,SOLVERS[0]],"new",field,scale,DBIM,center=j-.18,half_span=.099)
-                line_points(axis,new[now,SOLVERS[2]],"new",field,scale,FFT,center=j+.18,half_span=.099)
+    schemes = (
+        (1.62, 2.50, (.171, .515), (.20, .30, .40, .50)),
+        (4.45, 2.53, (7., 52.), (10, 20, 30, 40, 50)),
+    )
+    place(fig, 1.62, 4.57, "(a) Two independent geometries", weight="bold", fontsize=9.4)
+    place(fig, 1.62, 4.43, "Three noise realizations per geometry", fontsize=7.5, color=SLATE)
+    for i, (x, width, ranges, ticks) in enumerate(schemes):
+        axis = position(fig, x, chart_y, width, chart_h)
+        field, title, scale = METRICS[i]
+        place(fig, x+width/2, 4.22, title, ha="center", fontsize=7.7)
+        axis.set(xlim=ranges, ylim=(6.55, -.52), xticks=ticks, yticks=[])
         if i == 0:
-            for j,(label,_,_) in enumerate(METHODS):
+            axis.set_xticklabels([f"{tick:.2f}" for tick in ticks])
+        axis.spines["left"].set_visible(False)
+        axis.axhspan(-.48, .48, color=BLUE_WASH, zorder=0)
+        axis.xaxis.grid(ls=(0, (2.4, 2.4)), lw=.55, color=GRID)
+        for line in (.5, 2.5, 4.5, 5.5):
+            axis.axhline(line, color=GRID, lw=.46, zorder=0)
+        for j, (label, method) in enumerate(METHODS):
+            line_points(axis, rows[method, SOLVERS[0]], field, scale, DBIM, j-.18)
+            line_points(axis, rows[method, SOLVERS[2]], field, scale, FFT, j+.18)
+            if i == 0:
                 y = chart_y+((6.55-j)/7.07)*chart_h
-                place(fig,x-.12,y,label,ha="right",va="center",fontsize=7.75,
-                      weight="bold" if j == 0 else "normal",color=DBIM if j == 0 else INK)
+                place(fig, x-.12, y, label, ha="right", va="center", fontsize=7.75,
+                      weight="bold" if j == 0 else "normal", color=DBIM if j == 0 else INK)
 
 
 def passivity_panel(fig, norms, errors):
-    place(fig,1.62,1.79,"(c)  Same material, different 425 MHz RF predictions",
+    place(fig,1.62,1.79,"(b) Same material, different 425 MHz RF predictions",
           weight="bold",fontsize=9.4)
     left = position(fig,1.62,.49,2.50,1.03)
     right = position(fig,4.45,.49,2.53,1.03)
@@ -193,7 +171,7 @@ def passivity_panel(fig, norms, errors):
 
 
 def render():
-    old,new = collect()
+    new = collect()
     norms,errors = same_material_responses()
     FIGURES.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix=".plot_cache_",dir=WS1_DIR) as cache:
@@ -211,7 +189,7 @@ def render():
             "xtick.major.width":.64,"xtick.major.pad":3,"savefig.dpi":600,
         })
         fig = plt.figure(figsize=(WIDTH,HEIGHT))
-        top_panels(fig,old,new)
+        top_panels(fig,new)
         handles = [
             Line2D([],[],color=DBIM,lw=1.7,label="DBIM–GN"),
             Line2D([],[],color=FFT,lw=1.7,label="FFT-TSOM"),
@@ -236,18 +214,15 @@ def render():
         plt.close(fig)
 
     def avg(rows, key): return float(np.mean([r[key] for r in rows]))
-    early = old["fixed_gls"]
     independent = new["F2_fixed_gls",SOLVERS[0]]
     caption = (
-        "Background estimation and held-frequency prediction. (a) Four reference materials, using DBIM–GN. "
-        f"Fixed background GLS gives mean material Rel-L2 {avg(early,METRICS[0][0]):.3f} and "
-        f"425 MHz error {100*avg(early,METRICS[1][0]):.1f}%. "
-        "(b) Two independent geometries with three noise draws each and 84 completed runs. "
+        "Background estimation and held-frequency prediction. "
+        "(a) Two independent geometries with three noise draws each. "
         f"Fixed GLS with DBIM–GN gives {avg(independent,METRICS[0][0]):.3f} and "
         f"{100*avg(independent,METRICS[1][0]):.1f}%, respectively. Dark ticks mark means. "
         "Fisher constraints apply from the first scheduled update. The covariance propagation results are shown for the independent geometries. The seven-state model uses an extra series scan. "
         "The known-instrument reference uses the true simulated network. "
-        "(c) Holding the immediate-joint material fixed for the lossless, shrunken high-contrast geometry, "
+        "(b) Holding the immediate-joint material fixed for the lossless, reduced-size high-contrast geometry, "
         f"the native 425 MHz OFF and target singular values are {norms[0][0]:.2f} and {norms[0][1]:.3f}. "
         f"The held-out errors are {errors[0]:.1f}% with its fitted map, "
         f"{errors[1]:.1f}% with the known instrument, and {errors[2]:.1f}% with the fitted resistive RF model. "

@@ -1,22 +1,22 @@
 \section{Additional Numerical Comparisons}
 \label{app:additional_results}
 
-\subsection{Uncertainty and Strong Scattering}
+\subsection{Shifted State and Material Readout}
 
-\input{manuscript/table_matched_calibration}
+The shifted-state solver retains the prescribed Fourier current spaces and uses the same scalar shift for both the current and contrast updates in each stage. The original NIE uses a modified contrast with its own optimization, while the three-dimensional CIE formulation allows different shifts for the current and contrast \cite{zhong2016nie,zhong2019cie}. Although the state has the same physical zero, the scalar shift here reweights the residual used with the raw wave term. The common-start results in Table~\ref{tab:matched_calibration} and the rank study in Section~\ref{sec:strong_scattering} isolate two consequences of these implementation choices.
 
-Table~\ref{tab:matched_calibration} isolates the three GLS policies at the same initial RF map, material, and current. The eight tested conditions contain five distinct geometries.
+\subsection{Learned Initialization}
+\label{app:learning}
 
-\subsection{Learning and Discretization}
+Native $5+1$ makes the input more stable under shared RF drift, while the final material estimates from the three network inputs have overlapping performance. The median feature change is $9.34\%$ for the Native input and $79.5\%$ for the legacy input. Table~\ref{tab:w3_learning} reports the 48 out-of-distribution cases before and after the common 30-step refinement. With nominal wave data, Native U-Net followed by refinement gives mean Rel-$L_2=0.421$, compared with $0.528$ and $0.566$ for the longer TSOM and FFT-TSOM starts. Under shared drift, the paired final-error intervals relative to the legacy and seven-state network inputs are $[-0.066,0.009]$ and $[-0.050,0.001]$. The dominant-current, learned-induced-current and modified-contrast adaptations \cite{wei2019dcs,wei2019iclm,zhou2021mcs} give nominal mean errors between $0.477$ and $0.536$ using the same training and validation sets and refinement.
+\input{manuscript/table_vii_learning}
 
-The Port-DCS, Port-ICLM and Port-MCSM adaptations use 320 training and 64 validation materials. On 48 nominal test materials with the same 30-step refinement, mean Rel-$L_2$ is $0.528$, $0.477$, and $0.536$, compared with $0.421$ for the Native U-Net. Under shared drift, the paired differences in final material error are $[-0.066,0.009]$ for Native versus legacy and $[-0.050,0.001]$ for Native versus the seven-state input.
+Improving the material map can leave a large error at unused ports. Refinement fits 36 reciprocal complex wave entries, and the remaining ten are scored using their residual RMS relative to receive RMS $\sigma$. The 95th-percentile noise-only reference is $1.253\sigma$. With the true material and known calibration, 46 of 48 nominal cases meet that criterion. At 30 updates no Native reconstruction meets the criterion under nominal, shared-drift or target-only-drift conditions. None of the nominal reconstructions meets it at 120 updates. The L-shaped example in Fig.~\ref{fig:learning_reference} improves from $29.6\sigma$ to $1.92\sigma$ and remains above the reference.
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/learning_reference.pdf}
+\caption{Learned initialization and independent port prediction. (a) In-distribution and out-of-distribution material scores before and after the common refinement, distinguishing nominal, shared RF drift and target-only RF drift. (b) Nominal L-shaped example on the matched grid, with its independent wave residual and the $1.253\sigma$ noise reference.}
+\label{fig:learning_reference}
+\end{figure*}
 
-In the eight cross-grid examples, the linearized residual has a lower bound of $12.28\sigma$--$42.71\sigma$ within an infinity-norm material radius of $0.10$. The nonlinear problem over the full material set can have a different minimum.
-
-\subsection{Broadband Material Imaging after Complete Calibration}
-
-The eight-port test uses six frequencies between 1.5 and 5.4~GHz, a $48^2$ forward grid and $20^2$ TV inversion. Here $\Delta Z$ subtracts separately calibrated impedances. Six-state S-ML reduces the held-out 3.4-GHz error from $20.9\%$--$26.6\%$ with stale calibration to $3.46\%$--$4.88\%$.
-
-With the same ring, the generic continuous scale error rises from $0.009\%$ at four ports to $22.5\%$ at 64. Symplectic normalization reduces the 64-port held-out wave error from $27.8\%$ to $10.3\%$. At 16 ports and state noise $3\times10^{-3}$, held-out error drops from $987\%$ to $124\%$. The residual error at high noise remains large even with the continuous scales removed.
-
-\input{manuscript/qualitative_figures}
+Discretization can also dominate the independent wave residual. In a separate fine-to-coarse test, projecting the true material onto the inverse grid with a known RF map gives a median residual of $34.2\sigma$. An offline fit using both clean port groups attains $9.0\sigma$. In the eight examples, the linearized residual has a lower bound of $12.28\sigma$--$42.71\sigma$ within an infinity-norm radius of $0.10$, and the nonlinear problem may attain a different minimum.

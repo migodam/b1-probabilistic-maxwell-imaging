@@ -1,44 +1,77 @@
 \section{Numerical Results}
 \label{sec:cal_results}
 
+We first ask which loads are needed for absolute calibration and whether the background estimate should be updated during imaging. We then test how the calibrated map transfers across frequency, which parts of the port model affect prediction, and how the current representation limits recovery in strong scattering. The learned-initialization results are in Appendix~\ref{app:learning}.
+
+Within each paired experiment we match the noise realizations and keep the simulation and inversion grids, material constraints, and solver limits fixed. The calibration sweeps use equal acquisition budgets. In the imaging tests, the seven-state plug-in uses an additional series scan. The differential imaging tests fit the 16-port, two-dimensional transverse-magnetic data at 350~MHz. At 425~MHz we compare the predicted target-minus-OFF increment with the clean increment using relative Frobenius error. The prediction uses the fitted RF map and the modeled change in empty admittance. Appendix~\ref{app:freq_transfer} specifies the transfer and the known-network reference. For material recovery we report relative $L_2$ error in contrast and intersection over union (IoU) of the support $|\chi|\ge0.35$.
+
 \subsection{Complete Calibration with a Connected Device}
 
-The complete calibration comparison uses a coupled RF network with lossy dispersive coaxial lines. Figure~\ref{fig:broadband_results} compares calibrations over 1--6~GHz at equal total incident energy. The 2- and 3-state formulas assume additive series drift. They recover $S$ accurately in the series-drift case and give absolute errors above $400\%$ in the coupled case. With six characterized standards, reciprocal wave-domain maximum likelihood (S-ML) yields a median absolute $S$ error of $1.18\%$ on the coupled four-port network and $1.45\%$ when characterized switch parasitics are included. Unmodeled switch tolerances and state-dependent upstream drift degrade the fit, as expected when the specified standards or common-network assumption fail.
+Series-only calibration is accurate when drift is confined to a series impedance. Once loss and inter-port coupling enter the feed network, the restricted two- and three-state formulas can give absolute scattering errors above $400\%$. Figure~\ref{fig:broadband_results} and Table~\ref{tab:regimes} show that six characterized standards bring the median absolute error to $1.18\%$ in the coupled four-port case and $1.45\%$ in the case with characterized parasitics. The comparisons use equal total incident energy over 1--6~GHz. Unmodeled parasitics change the load actions used in the fit, while state-dependent drift changes the upstream network across the calibration reads.
 
-Under a separate live crosstalk sweep, diagonal per-port refresh gives $4.50\%$ absolute $S$ error at $-48.1$~dB and $269.8\%$ at $-15.3$~dB. Six-state S-ML gives $0.90\%$--$1.34\%$ over that interval. At the weakest crosstalk, per-port refresh has the smaller differential $S$ error ($4.76\%$ versus $14.57\%$). Absolute and differential accuracy depend on different signal magnitudes. The reciprocal algebraic initialization also reduces the median optimization cost from six evaluations with a stale-calibration start to four. In Table~\ref{tab:cold} we count an error as large if the absolute $S$ error exceeds the greater of $10\%$ and three times the error of the symplectic S-ML result on the same trial. Neither of these two starts produces a large error in the 33 trials. The neutral start produces 29 and frequency continuation produces 10. Median evaluation counts include runs that reach the cap.
-
-\begin{figure*}[tp]
+\begin{figure*}[!bp]
 \centering
-\includegraphics[width=.94\textwidth]{figures/complete_calibration.pdf}
-\caption{Complete calibration across six simulated 1--6 GHz operating conditions at four ports and equal incident energy. Panels show median absolute and target-differential scattering errors. The series-only baseline is exact in the ideal series model. The coupled and parasitic examples require the corresponding measured or modeled load action.}
+\includegraphics[width=\textwidth]{figures/complete_calibration.pdf}
+\caption{Complete calibration at four ports over 1--6 GHz with equal incident energy. (a) Absolute scattering error. (b) Target-differential scattering error. The coupled and parasitic cases require the corresponding modeled load actions. Table~\ref{tab:regimes} gives the numerical comparison.}
 \label{fig:broadband_results}
 \end{figure*}
-
-Figure~\ref{fig:crosstalk} includes the matched-budget comparison on 19 additional simulated assemblies. When the largest off-diagonal change in forward transmission from the cold to the live network has amplitude $0.10$ ($-20$~dB), Native $5+1$ and per-port refresh give median held-out DUT errors of $3.49\%$ and $3.97\%$. The corresponding paired preference for Native $5+1$ occurs in 17 of 19 cases. Under mild changes their median errors are close. The reciprocal scaling and the higher-frequency imaging experiments are shown in Figs.~\ref{fig:reciprocal_results} and \ref{fig:broadband_imaging}.
-
-\input{manuscript/calibration_figures}
 \input{manuscript/table_ii_regimes}
+
+Inter-port coupling also determines when per-port refresh is adequate. Over the live crosstalk sweep in Fig.~\ref{fig:crosstalk}, its absolute error grows from about $5\%$ to $270\%$, while the six-state estimate stays near $1\%$. At the weakest coupling, per-port refresh gives the smaller differential error, measured relative to the target increment. In the separate equal-time comparison, the live network is shared by the background and target. When the largest off-diagonal forward-transmission change has magnitude $0.10$ ($-20$~dB), Native $5+1$ predicts an independent DUT more accurately than per-port refresh in 17 of 19 simulated assemblies.
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/crosstalk.pdf}
+\caption{Sensitivity to inter-port crosstalk and comparison at equal acquisition budget. (a), (b) Absolute and differential errors across four-port networks with increasing live coupling. (c) Median and interquartile range of independent DUT errors across 19 paired assemblies at 3~GHz. Open markers denote mild drift and filled markers a $-20$-dB cold-to-live change. The background and target in each pair share the live RF network.}
+\label{fig:crosstalk}
+\end{figure*}
+\FloatBarrier
+
+Reciprocity prevents the continuous scale drift that appears when the ring is used to synchronize scales directly. The ring then serves to choose relative signs, and the symplectic initialization needs a median of four evaluations in wave-domain refinement, compared with six from the stale estimate (Fig.~\ref{fig:reciprocal_results} and Table~\ref{tab:cold}). Neither start exceeds the large-error threshold in any of the 33 trials. That threshold is the greater of $10\%$ absolute scattering error and three times the symplectic estimate's error on the same trial. Median evaluation counts include runs that reach the cap.
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/reciprocal_calibration.pdf}
+\caption{Discrete sign separation and reciprocal initialization. (a) Minimum squared-weight cuts at equal per-port conductance. (b) Error in continuous scales from synchronization and symplectic normalization. (c) Held-out DUT and calibrated DUT errors at 16 ports as noise increases. (d) Wave-domain initialization across 33 trials. Median evaluation counts include runs that reach the cap.}
+\label{fig:reciprocal_results}
+\end{figure*}
 \input{manuscript/table_iii_initialization}
+\FloatBarrier
+
+The additional standards also improve tolerance to characterization error. Figure~\ref{fig:load_tolerances} distinguishes three effects: error in characterized loads, the narrow tuning of a fixed RLC realization, and the load-tolerance sensitivity of the four-shunt alternative. At only $1\%$ resistor tolerance the four-shunt protocol can exceed $800\%$ differential error, consistent with the competing branch and poor conditioning in Fig.~\ref{fig:four_shunt_sensitivity}.
+\input{manuscript/load_standard_figures}
+
+With a calibrated instrument, a material estimate can predict the impedance change at an unused frequency. In the eight-port example in Fig.~\ref{fig:broadband_imaging}, six-state calibration reduces the 3.4-GHz prediction error from about $21$--$27\%$ with stale calibration to $3$--$5\%$. Table~\ref{tab:imaging_8port} separates the median calibration error in $\Delta Z$ at the fitted frequencies from the prediction error at 3.4~GHz. This test uses absolute calibration and six frequencies between 1.5 and 5.4~GHz, with a $48^2$ forward grid and $20^2$ TV inversion.
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/broadband_imaging.pdf}
+\caption{Full-wave imaging with absolute calibration on an eight-port array. The simulated frequencies span 1.5--5.4 GHz. The 3.4-GHz target impedance increment is predicted from the inverted material. All maps use the same contrast scale.}
+\label{fig:broadband_imaging}
+\end{figure*}
 \input{manuscript/table_iv_eight_port}
 
-Tables~\ref{tab:regimes} and \ref{tab:cold} give the calibration and initialization results. The full-wave reconstructions and held-frequency metrics for complete eight-port calibration are in Fig.~\ref{fig:broadband_imaging} and Table~\ref{tab:imaging_8port}. In that table $\Delta Z$ Cal is the median calibration error in the target-induced impedance increment at the fitted frequencies. The 3.4-GHz column gives the error in that increment predicted by the recovered material at the withheld frequency.
-
+\FloatBarrier
 \subsection{Fixed or Updated Background Map in Imaging?}
 \label{sec:imaging_results}
-
 \input{manuscript/classical_figure}
 \input{manuscript/table_v_classical}
 \input{manuscript/table_vi_austria}
 
-We fit the 16-port differential data at 350 MHz. The 425-MHz prediction uses the fitted map and the modeled change in empty admittance. Its score divides the Frobenius norm of the target-minus-OFF prediction error by that of the clean increment. Appendix~\ref{app:freq_transfer} gives the frequency shift and the known-network comparison.
+On the four reference materials, fixed-background GLS gives lower mean material and 425-MHz wave errors than the seven-state plug-in and the joint DBIM--GN estimates. The cross-solver comparison in Table~\ref{tab:w2_matrix} includes that estimate and the original immediate-joint implementation, and Fig.~\ref{fig:classical_imaging} shows the fixed-GLS reconstruction for Austria. Table~\ref{tab:dbim_ablation} gives the paired results for each material, so that the mean improvement can be read alongside its exceptions.
 
-The simulations use two-dimensional transverse-magnetic fields. Material scores are the relative $L_2$ error in contrast and the intersection over union (IoU) of the support $|\chi|\ge0.35$. The four reference materials use paired noise, contrast bounds, regularization and computation limits. Table~\ref{tab:w2_matrix} reports the wave errors as fractions. The two NLL columns of Table~\ref{tab:dbim_ablation} give the background and conditional target terms of \eqref{eq:joint_explicit_corr}. Across these four (Fig.~\ref{fig:rf_estimation_comparison}(a)), fixed background GLS gives mean material Rel-$L_2=0.245$, IoU $0.845$, and held-frequency error $12.4\%$. With Fisher-constrained updates, the corresponding means are $0.269$, $0.816$, and $15.1\%$. For the Austria phantom the constraint improves material error from $0.294$ with fixed GLS to $0.240$. For the shield it increases material error from $0.234$ to $0.359$ while the fitted target residual decreases. The shield illustrates the ambiguity in \eqref{eq:fisher_schur}. The residual falls while the inferred contrast moves farther from the truth.
+The effect of a Fisher constraint depends on whether the material and RF corrections produce distinguishable waves. Fisher updating improves both independent scores for Austria, lowering the material error from $0.294$ to $0.240$. For Shield both errors rise even as the fitted residual falls. Its material error increases from $0.234$ to $0.359$. The local information loss in \eqref{eq:fisher_schur} explains how these outcomes can coexist.
 
-In the strong-scattering tests, five independent geometries have peak $\Re(\epsilon_r)=2$--6 and three additional conditions vary contrast, size, or loss on those geometries. The $96^2$ current- and voltage-driven forward solutions give the same raw increments to $1.90\times10^{-11}$ relative error across the 16 frequency and material conditions. The spectral radius of $XG_V$ reaches 16.54, and the first-order Born error reaches 10.23 times the full increment. The common $32^2$ inversion grid and equal budgets in Table~\ref{tab:strong_nonlinear} compare how the algorithms operate with these waves. In this comparison we count a result as successful when its material Rel-$L_2$ is at most $0.50$, its support IoU is at least $0.50$, and its independent wave error is at most $50\%$.
+\begin{samepage}
+The material advantage of a fixed map also appears on two independent geometries, each with three noise realizations. With DBIM--GN starting from the same GLS estimate, free updates nearly double the mean material error, from $0.232$ to $0.457$, and raise held-wave error from about $15\%$ to $41\%$ (Fig.~\ref{fig:rf_estimation_comparison}(a)). The seven-state method buys slightly better wave prediction with an extra series measurement, while the fixed map gives the lower material error. These outcomes support fixed GLS as the default and independent prediction as the check when an update is considered.
+\par
+\end{samepage}
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/rf_estimation_comparison.pdf}
+\caption{RF estimation and independent prediction. (a) Two independent geometries with three noise realizations each. The vertical ticks mark means. (b) Three 425-MHz RF predictions for the same material recovered by immediate joint DBIM--GN. The dashed line at $\sigma_{\max}=1$ is the passive limit for the complete wave matrices. Wave error is normalized by the clean target-minus-OFF increment.}
+\label{fig:rf_estimation_comparison}
+\end{figure*}
 
+\FloatBarrier
 \input{manuscript/rf_estimation_results}
 \input{manuscript/port_comparison}
-\input{manuscript/learning_subspaces}
-
-\input{manuscript/table_strong_nonlinear}
-\input{manuscript/main_comparison_figures}
+\FloatBarrier
+\input{manuscript/current_space_results}

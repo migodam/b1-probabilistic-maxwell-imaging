@@ -1,4 +1,5 @@
 """Keep the original wide crosstalk and dielectric galleries with current wording."""
+from argparse import ArgumentParser
 from pathlib import Path
 from shutil import copyfile
 import sys
@@ -22,6 +23,8 @@ def publish(fig, stem, title):
         ).replace("DBIM fixture ablation", "DBIM updates").replace("W2 v2 · ", "")
         if after.startswith("pmw3_ood_test_L_001"):
             after = "Nominal target · matched grid · Native 5+1 U-Net"
+        if stem == prior.DBIM_FIGURE and after == "CIE / NIE":
+            after = "Shifted-state"
         if before != after:
             artist.set_text(after)
     name = {
@@ -32,13 +35,6 @@ def publish(fig, stem, title):
     export(fig, name)
 
 def austria_updates(fig, data, norm):
-    preferred = prior.PRESENTED_DBIM
-    try:
-        prior.PRESENTED_DBIM = "fixed_gls"
-        data["fixed_gls"] = prior.sealed_dbim_arms()["fixed_gls"]
-    finally:
-        prior.PRESENTED_DBIM = preferred
-
     prior.panel_title(fig, 5.31, 5.93, "b", "DBIM updates")
     prior.text_in(fig, 5.31, 5.72, "Native 5+1 · same Austria waves",
                   color=prior.MUTED, va="center", fontsize=7.5)
@@ -46,18 +42,42 @@ def austria_updates(fig, data, norm):
         ("joint", "Joint from step 1"),
         ("freeze15", "Freeze first 15"),
         ("fixed_gls", "Fixed background GLS"),
-        (preferred, "GLS + Fisher"),
+        ("fisher15_gls", "GLS + Fisher"),
     )):
         row = data[key]
         y = 5.00 - index * .656
         ax = prior.axes_in(fig, 5.32, y, .50, .50)
         prior.image_axis(ax, row["image"], norm, origin="lower")
-        color = prior.BLUE if key in {"fixed_gls", preferred} else prior.INK
+        color = prior.BLUE if key == "fixed_gls" else prior.INK
         prior.text_in(fig, 5.94, y+.400, label, va="center", color=color, fontsize=7.5, weight="bold")
         prior.text_in(fig, 5.94, y+.238, f"L2 {row['rel_l2']:.3f}   IoU {row['iou']:.3f}",
                       va="center", color=color, fontsize=7.5)
         prior.text_in(fig, 5.94, y+.076, f"425 MHz   {row['heldout_error_pct']:.1f}%",
                       va="center", color=prior.MUTED, fontsize=7.5)
+
+
+def austria_figure():
+    updates = prior.sealed_dbim_arms()
+    historical_choice = prior.PRESENTED_DBIM
+    try:
+        prior.PRESENTED_DBIM = "fixed_gls"
+        fixed = prior.sealed_dbim_arms()["fixed_gls"]
+    finally:
+        prior.PRESENTED_DBIM = historical_choice
+    updates["fixed_gls"] = fixed
+
+    config, maps, runs, display, metrics = prior.load_gallery(prior.W2 / "graft_metrics.json", None)
+    dbim = runs["dbim", "native_5plus1"]
+    maps[dbim["map_key"]] = fixed["image"]
+    dbim.update(cell_note="Fixed GLS", **{key: value for key, value in fixed.items() if key != "image"})
+    for solver in ("tsom", "fft_tsom", "cie"):
+        runs[solver, "native_5plus1"]["cell_note"] = "Joint updates"
+
+    fig = prior.figure(prior.GALLERY_HEIGHT)
+    prior.gallery(fig, config, maps, runs, display)
+    austria_updates(fig, updates, prior.material_norm(list(maps.values()), display[1]))
+    prior.heldout_panel(fig, config, runs, metrics[-1])
+    publish(fig, prior.DBIM_FIGURE, "Austria reconstruction and independent prediction")
 
 
 def load_tolerance_figure():
@@ -82,11 +102,19 @@ def load_tolerance_figure():
             del sys.path[:2]
 
 
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--classical-only", action="store_true", help="Render only the Austria comparison.")
+    args = parser.parse_args()
+    if not args.classical_only:
+        prior.install_figure = publish
+        prior.calibration_figure()
+    austria_figure()
+    if not args.classical_only:
+        learning.save_figure = publish
+        learning.render(require_worker=True)
+        load_tolerance_figure()
+
+
 if __name__ == "__main__":
-    prior.install_figure = publish
-    prior.calibration_figure()
-    prior.nuisance_panel = austria_updates
-    prior.dbim_figure()
-    learning.save_figure = publish
-    learning.render(require_worker=True)
-    load_tolerance_figure()
+    main()

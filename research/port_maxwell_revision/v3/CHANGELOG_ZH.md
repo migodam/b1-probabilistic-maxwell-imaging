@@ -12,4 +12,4 @@
 
 当前稿明确了旧 Appendix F 的半和平方根系数。两状态公式本身在严格耗散假设下成立。全文使用 \(e^{-i\omega t}\)，以复共轭从电路数据的 \(e^{+i\omega t}\) 约定转换；同时规定互易转置和功率共轭转置的使用位置。
 
-第一版的 Fig. 1–10 与 Tables I–VII 在报告中沿用原编号，完整对应见[图表对照](FIGURE_TABLE_CROSSWALK_ZH.md)。Fig. 6 保留三组容差和带宽实验。Fig. 9 保留介电重建矩阵、DBIM 更新和独立波三个分面，在更新分面加入同波形的固定背景 GLS。以精确原始数值修正 Table VI 的一处四舍五入，并复算点场和有限孔径的材料中位数。
+本轮将板端和天线端放到同一张硬件图，将馈线变换移入校准和观测的推导。固定背景 GLS 成为 Table V 的独立比较项及 Fig. 9 的 Native DBIM–GN 主结果。Table VI 逐件给出 Austria、Shield、Asymmetric、Lossy 的更新策略对照。学习只在附录保留一表一图，紧凑阵列的独立波对照只出现一次。共同初值表紧接强散射讨论。各图表和上稿的对应见[图表对照](FIGURE_TABLE_CROSSWALK_ZH.md)。

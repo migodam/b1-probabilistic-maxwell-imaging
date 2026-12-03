@@ -121,7 +121,7 @@ def observation():
         arrow(ax, (2.025, y), (2.202, y), color)
 
     ax.plot([5.006,5.21,5.21], [.475,.475,1.444], lw=.87, color=BLUE)
-    for i, title in enumerate(["DBIM–GN", "TSOM / FFT-TSOM", "NIE/CIE adaptation"]):
+    for i, title in enumerate(["DBIM–GN", "TSOM / FFT-TSOM", "Shifted-state solver"]):
         y = 1.32-.31*i
         box(5.44, y, 1.34, .244, "white", "#b6ccdf")
         txt(6.11, y+.12, title, fontsize=7.5)

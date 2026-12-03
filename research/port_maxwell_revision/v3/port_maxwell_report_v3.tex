@@ -2,7 +2,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,multirow,array,graphicx}
 \usepackage[dvipsnames]{xcolor}
-\usepackage{cite,microtype,iftex}
+\usepackage{cite,microtype,iftex,placeins,stfloats}
 \usepackage{hyperref}
 \setcounter{dbltopnumber}{2}
 \renewcommand{\dbltopfraction}{.90}
@@ -39,10 +39,13 @@
 \author{Zheng Huijie}
 \maketitle
 
-\renewcommand{\abstractname}{Overview}
 \begin{abstract}
 When the cables feeding a microwave array move, the measured waves can change even though the material stays in place. With the array connected, we measure the empty chamber in five characterized board settings, including OFF. Under the stated calibration conditions these measurements determine the map from added admittance to measured waves. A series state lets us separate the absolute device impedance and the RF network. For imaging, we decode one target wave matrix through the background map to obtain $\Delta U=U_t-U_b$ when both acquisitions share the upstream network. We predict that admittance difference at fixed port voltage. Eliminating the port currents gives a low-rank correction to the interior Green operator and a common observation equation for several inversion methods. We estimate the map by generalized least squares (GLS) on the background waves and keep it fixed during inversion. For Gauss--Newton inversion of four simulated 16-port targets, the mean material relative error and $425$-MHz wave prediction error are $0.245$ and $12.4\%$ with the fixed map, compared with $0.269$ and $15.1\%$ with Fisher-constrained updates. In a compact simulated array, omitting the port feedback also degrades independent prediction. The two acquisitions must share the upstream network and the forward model must describe the background at their common reference plane.
 \end{abstract}
+
+\begin{IEEEkeywords}
+Electromagnetic inverse scattering, multiport calibration, port admittance, vector network analyzer.
+\end{IEEEkeywords}
 
 \section{What the Array Measures}
 \label{sec:intro}
@@ -53,18 +56,25 @@ Calibration with known standards gives the instrument something it can distingui
 
 Material imaging compares the empty chamber with the same chamber holding a target. The common admittance offset cancels in $U_t-U_b$. Five background shunt states calibrate the map used to decode the one target measurement. We can renew the calibration after the cable moves, provided that the upstream network stays the same throughout the new background and target acquisitions. The quantity recovered from these waves is an admittance, so the Maxwell calculation must give a change in current at fixed voltage. In the field equations, the port current induced by the material radiates back into the chamber. Eliminating that current gives a low-rank correction to the Green operator \cite{haynes2012vgf,chen2017waveport,corcoles2019fem}.
 
-For each trial material, the field equations give an admittance increment. The fixed background map turns it into a wave prediction that can be compared directly with the target scan. DBIM updates the material, while SOM and TSOM first determine the part of the induced current accessible from the receive operator \cite{chew1990dbim,chen2010som,zhong2009tsom,zhong2011ffttsom}. The same measurements can also be used with modified state equations or a learned initial material \cite{zhong2016nie,zhong2019cie,wei2019dcs,wei2019iclm,zhou2021mcs}. We compare keeping the background estimate fixed with letting it change during material fitting. If material and instrument changes produce similar waves, a smaller fitting residual can accompany a less accurate material estimate.
+For each trial material, the field equations give an admittance increment. The fixed background map turns it into a wave prediction that can be compared directly with the target scan. DBIM updates the material, while SOM and TSOM first determine the part of the induced current accessible from the receive operator \cite{chew1990dbim,chen2010som,zhong2009tsom,zhong2011ffttsom}. We compare keeping the background estimate fixed with letting it change during material fitting. If material and instrument changes produce similar waves, a smaller fitting residual can accompany a less accurate material estimate.
 
 For calibration we compare against the simulated device response and test prediction on unused terminations. For imaging we compare the recovered material with the known target and ask whether it predicts waves at an unused frequency or at held-out ports. We check the power constraint on extrapolated scattering matrices separately. The examples use circuit simulations and full-wave calculations. Section~\ref{sec:rf_hardware} gives the measurements still needed on a switched board.
+
+Section~\ref{sec:model} establishes what the switched loads identify at the board plane, and Section~\ref{sec:port_maxwell} carries that result into the Maxwell model. Section~\ref{sec:solver_interfaces} describes the material and current solvers and explains when their updates can be confused with changes in the RF map. Section~\ref{sec:cal_results} tests these choices using independent wave predictions. Section~\ref{sec:rf_hardware} turns the resulting limits into requirements for the switched board and its acquisition.
 
 \input{manuscript/calibration}
 \input{manuscript/observation}
 \input{manuscript/inversion}
 \input{manuscript/numerical_results}
+\FloatBarrier
 \input{manuscript/engineering}
+\clearpage
+\raggedbottom
 \input{manuscript/conclusion}
 
 \appendices
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsectiondis}{\arabic{subsection}.}
 \input{manuscript/calibration_proofs}
 \input{manuscript/physical_and_statistical_details}
 \input{manuscript/additional_results}
