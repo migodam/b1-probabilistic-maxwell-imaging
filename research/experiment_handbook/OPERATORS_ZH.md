@@ -150,3 +150,9 @@ ve_host_nulling_train_right_multiply 只对原训练矩阵和合法实测矩形�
 ## 原频 VIE 的复相干切线
 
 phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频留出通过付费材料重解。 [数学与复算](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/theory.html)
+
+<!-- LAPLACIAN_SOM_20261203 -->
+
+## 逐源完整残差的 SOM 剖面
+
+共同状态 QR 配逐源接收低秩修正，保留原 CIE 状态 β 乘子及观测硬锁。有限粗细回流与全暗 CGLS 各支付 8 次 D/D*。 [方法与结果](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/laplacian_som_decisive_20261203/)

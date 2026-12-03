@@ -141,3 +141,9 @@ cayley_fixedpoint_crucible_20261202 保留原证书闭壳、Austria、弱核和�
 ## Phase-Flow 冻结观测
 
 phaseflow_gate1_20261203 复用官方 Fresnel 全带与真实掩码、Cayley 合成与 Part 2 的 6λ／96² TAP 训练折。 [条件与逐案图](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/cases.html)
+
+<!-- LAPLACIAN_SOM_20261203 -->
+
+## Laplacian SOM 固定材料控制
+
+两件历史几何构成 16 条离线派生读数。24²/32²、0%/2%、闭壳真峰与孔径均在物体内配对。在线四臂读取父研究原有 12 份名义 10% 观测。 [本轮合同与数组](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/laplacian_som_decisive_20261203/reproduce.html)

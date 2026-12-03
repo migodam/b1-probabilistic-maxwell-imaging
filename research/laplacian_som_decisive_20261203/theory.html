@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方程、基线与计费合同</title>
+<style>
+  :root { color-scheme: light; --text: #222a32; --muted: #4d5e6b; --accent: #155b64; --bg: #f6f7f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.75 system-ui, sans-serif; }
+  header { background: #15313a; color: #f5fcfb; padding: 1rem max(1.25rem, calc((100vw - 65rem)/2)); }
+  nav { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
+  nav a { color: #d4ede9; }
+  main { padding: 1.5rem clamp(1rem, 4vw, 3rem) 3.5rem; margin: 0 auto; max-width: 68rem; background: white; min-height: 92vh; }
+  h1 { line-height: 1.3; font-size: clamp(1.85rem, 4vw, 2.6rem); letter-spacing: -.025em; }
+  h2 { border-top: 1px solid #dfe6e6; margin-top: 2rem; padding-top: 1rem; line-height: 1.4; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  img { max-width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: .91rem; margin: .85rem 0 1rem; }
+  th, td { border-bottom: 1px solid #dee5e6; padding: .6rem .7rem; text-align: left; vertical-align: top; }
+  th { background: #e9f3f1; }
+  pre, .equation { background: #f2f6f5; padding: .8rem 1rem; overflow-x: auto; border-radius: .35rem; }
+  code { font-size: .87em; }
+  @media (max-width: 640px) { table { display: block; overflow-x: auto; } }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><nav aria-label="研究文档"><a href="index.html">报告</a> <a href="theory.html">方法</a> <a href="reproduce.html">复现</a> <a href="handoff.html">交接</a> <a href="next-theorem.html">待证问题</a></nav></header>
+<main><h1>方程、基线与计费合同</h1>
+<h2>正演和数据</h2>
+<p>二维标量 TM 使用 <span class="math">(E=B+GJ,\ J=XE,\ Y=SJ)</span>。<span class="math">(G,S)</span> 复用父研究圆盘积分 TM Green 核和准确圆盘自项，入射使用父程序复相位，独立造数为 96² 方脉冲 Galerkin 及其高阶自项。3.2λ 方域，实材料盒 [0,6]，同位置全环 16 发×32 收，右半环 8 发×16 收，额外 8 发×16 收合成探针。在线只用 <span class="math">(Y,B,G,S)</span> 及冻结实盒。真材料、干净端口、留出复场进入离线评分与预先指定的真材料诊断。低噪声、变对比度观测根据冻结源重新构造，详见冻结设计。<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tm_scattering_pathology_20261202/methods.html">父研究方法</a></p>
+<p>对 <span class="math">(S)</span> 的可靠右奇异向量 <span class="math">(V)</span> 采用 10% 相对截断，<span class="math">(J^d=V\Lambda_r^{-1}U_r^<em>Y)</span>，<span class="math">(P=I-VV^</em>)</span>。<span class="math">(J=J^d+Nz)</span> 且 <span class="math">(N)</span> 是 <span class="math">(P)</span> 的正交基。实际 FFT-TSOM 合成使用原 <span class="math">(\mathrm{span}(PF_m))</span>，保留非等距系数的 PR+ 规则。机制比较用同一张成空间的 QR。原生阶段角数 5、8、10，分别有 100、256、400 个 Fourier 列（有效秩在结果表有列）。<span class="math">(L_-)</span> 是 Neumann 图 Laplacian 限制到暗空间。任意秩扫参另用同有效秩的嵌套 Fourier。工作区对照继承原 2D CIE 链和错题本，采用固定终点 50、125、200，保存系数开方门的实际轨迹。<a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Publications.htm">FFT-TSOM 原作者书目</a> · <a href="https://mdpi-res.com/bookfiles/book/2283/Microwave_Imaging_and_Electromagnetic_Inverse_Scattering_Problems.pdf">原作者 CIE</a> · <a href="https://renchengsong.github.io/papers/TGRS2329032.pdf">作者后续 FFT-TSOM 公式</a></p>
+<h2>两种消元和源校正</h2>
+<p>暗状态将 <span class="math">(A=I-XG)</span> 和 <span class="math">(XB-AJ^d)</span> 投影到暗空间，解 <span class="math">(N^<em>ANz=N^</em>(XB-AJ^d))</span>。沿粗/细分解，设矩阵四块 <span class="math">(A_{cc},A_{cf},A_{fc},A_{ff})</span>，由细块诱导 <span class="math">(\Sigma=A_{cf}A_{ff}^{-1}A_{fc})</span>、<span class="math">(c=A_{cf}A_{ff}^{-1}b_f)</span>。精确粗解 <span class="math">((A_{cc}-\Sigma)z_c=b_c-c)</span>，再做细回代。直接删块满足 <span class="math">(A_{cc}(z_c^{\rm trunc}-z_c)=c-\Sigma z_c)</span>。净源项、反馈矩阵和两块条件互有作用。</p>
+<p>实际逐源完整残差 CIE 求 <span class="math">(\min_z|W_\beta[(I-XG)(J^d+Nz)-XB]|^2w_D+|S(J^d+Nz)-Y|^2w_S)</span>。原生使用 <span class="math">(W_\beta=\beta/(1+\beta\chi))</span>，<span class="math">(w_{D,s}=|B_s|^{-2})</span>、<span class="math">(w_{S,s}=|Y_s|^{-2})</span>。因此相对备忘录用 <span class="math">(R=\chi/(1+\beta\chi))</span> 写出的定义，状态多乘 β 并在整个比较中保留。β=0 的 CSI 合同用原状 <span class="math">(W=I)</span>，Phase 0 分开复现。各源有自己的数据与状态权重比分量。</p>
+<p>令对应逐源堆叠设计为 <span class="math">(D=[D_c,D_f])</span>。消元是 <span class="math">(|(I-D_fD_f^\dagger)(D_cz_c-b)|)</span> 的 QR/变量投影。实际实现通过公共状态 QR 和逐源接收低秩修正，避免用平方条件数的正规方程作精确参考。与暗状态 Schur 的差别可追到亮状态行、接收残差及 CIE 的重新加权。正常矩阵 <span class="math">(H=D^*D)</span> 用于说明 <span class="math">(\Sigma=H_{cf}H_{ff}^{-1}H_{fc})</span>、<span class="math">(c=H_{cf}H_{ff}^{-1}h_f)</span>，离线估计条件以及定义消融。反馈谱范数多数行用确定性幂迭代，代表源 0 个别行以极值谱复算。完整 LS 的常规逆条件指标为 <span class="math">(\sqrt{\mathrm{rcond}_1(H)})</span>，一些关键分块带源 0 奇异值。<a href="phase1/linear.py">逐源合同和实现</a></p>
+<h2>方法对照</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>采用的电流更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A0</td>
+<td>完整暗状态或完整 LS 高精度解。在线完整 LS 用等价受约束物理 LU 和小接收 Schur 方程。</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>只在同一粗空间重新优化并令细坐标为零。</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>直接投影全解。仅用于表达误差分解。</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>精确消元与精确回代。外层同一读出时应复得 A0。</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>分别移除反馈矩阵或有效源，保持另一项与精确细回代。</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>粗两步、细两步、再粗两步、再细两步，同一原始残差反馈。第二轮粗步骤包含细解带来的源和反馈。</td>
+</tr>
+<tr>
+<td>CGLS8</td>
+<td>全暗空间连续 8 个 CGLS 步；与 A5 共享原算子及逐列权重，计算 <code>D</code> 和 <code>D*</code> 各 8 次。</td>
+</tr>
+<tr>
+<td>Native</td>
+<td>现有 CIE–FFT-TSOM Hard 按原非正交坐标做逐源 PR+ 与精确一维线步，读取同一材料回归。</td>
+</tr>
+</tbody>
+</table>
+<p>在线材料读出是在 <span class="math">(r=\beta\chi/(1+\beta\chi))</span> 的同盒变换内对 <span class="math">(r(E+\beta J))</span> 作各像素加权实最小二乘，变换回到 χ。空气初值和同一个 <span class="math">(J^d)</span>，每个外步继承上一步电流。真实切线独立使用 <span class="math">(S(I-XG)^{-1}HE)</span>，亮电流随材料变化。固定 Y reduced objective 用包络定理核对梯度，误差最大相对 1.14×10⁻⁸、绝对 1.45×10⁻¹¹。<a href="phase1c/FROZEN_PROTOCOL_ZH.md">独立切线合同</a></p>
+<p>计费包含实际每臂可复用谱因子、正交化、原始残差及内层算法和已完成的原频材料候选审计。共同物理模型读取和离线留出评分从在线成本移出。表内显式分列逐外步 D、D*、额外 G 调用及稠密 LU/RHS。墙钟有并发负载影响，CPU 前缀也保留。阶段结束前已按物理拟合复核的最低训练误差材料才进入共同前缀输出。同期只设计六个材料簇，区间用于解释大小与方向。</p></main>
+</html>
