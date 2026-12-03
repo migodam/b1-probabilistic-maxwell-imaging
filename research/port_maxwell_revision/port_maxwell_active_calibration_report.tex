@@ -363,7 +363,7 @@ E = B i + G_{\rm oc} J, \qquad J = X E, \qquad v = Z_b i + C J,
 \end{equation}
 where $Z_b$ is the empty-chamber port impedance, $B$ is the background interior field per unit port current, $G_{\rm oc}$ is the open-circuit interior Green's operator, and $C = \kappa B^T$ under reciprocity.
 
-To match the $5+1$ observable $\Delta U = U_t - U_b$ natively, I switch to voltage excitation using $i = U_b v - U_b C J$ ($U_b = Z_b^{-1}$). Substituting $i$ into \eqref{eq:ls_current} eliminates the port boundary through a rank-at-most-$n$ update:
+To match the $5+1$ observable $\Delta U=U_t-U_b$, use voltage excitation with $i=U_b v-U_b C J$ and $U_b=Z_b^{-1}$. Substitution into \eqref{eq:ls_current} gives the port feedback as a rank-at-most-$n$ update:
 \begin{equation}
 B_V = B U_b, \quad G_V = G_{\rm oc} - B U_b C, \quad S_{\mathrm{rx}} = -U_b C = -\kappa B_V^T.
 \label{eq:voltage_ops}
@@ -389,7 +389,7 @@ Although the differential admittance can be recovered without identifying the ab
 Two additional physical bounds govern \eqref{eq:ls_voltage}:
 \begin{enumerate}
   \item \emph{Receiver dark-space invariance:} Because $S_\Gamma$ under any invertible port termination $\Gamma$ is left-equivalent to $C$, both $\ker S_\Gamma = \ker C$ and $G_\Gamma P_{\ker C} = G_{\rm oc} P_{\ker C}$ remain strictly invariant across current, voltage, and wave drives.
-  \item \emph{No automatic contraction gain:} Replacing $G_{\rm oc}$ with $G_V$ does not automatically shrink nonlinearity or enlarge the attraction basin. Its practical value is eliminating the mismatch caused by approximating coupled antenna ports as decoupled free-space sources.
+  \item \emph{Port feedback and contraction:} $G_V$ accounts for the loaded port feedback within the specified background. Contraction and attraction basins depend on the material, propagation and forward-state chart.
 \end{enumerate}
 
 \begin{remark}[Port-Information Rank Ceiling]
@@ -443,7 +443,7 @@ The full induced current is expanded as
 J_V(a) = J_d + (I - V_d V_d^H)\, T_L\, a,
 \label{eq:tsom_expand}
 \end{equation}
-where $T_L$ consists of either the leading $L$ right singular vectors of $G_V$ (TSOM) or a low-frequency 2-D Fourier basis (FFT-TSOM). Material contrast $\chi^{(0)}$ is initialized from $(J_d, B_V + G_V J_d)$ before the first current update. Alternating updates then minimize the joint raw-wave and state-equation objective
+For SOM an unrestricted auxiliary current spans the full complement of $V_d$, which amounts to $T_L=I$ with redundant coefficients removed. The tested TSOM and FFT-TSOM variants choose respectively leading right singular vectors of $G_V$ or low-frequency 2-D Fourier functions. These finite subspaces can exclude physically feasible currents. Material contrast $\chi^{(0)}$ is initialized from $(J_d,B_V+G_VJ_d)$ before the first current update. Alternating updates minimize the joint raw-wave and state-equation objective
 \begin{equation}
 \begin{aligned}
 \min_{a,\,X,\,\eta}\; &\ell_{\mathrm{joint}}\!\bigl(W_b, W_t;\,\eta, S_{\mathrm{rx}} J_V(a)\bigr) \\
@@ -525,7 +525,7 @@ R4b ($0.5\%$ State Drift) & 6-State Alg / S-ML & $6.8\%$ / $4.6\%$ & $7.08\%$ / 
   \label{fig:regimes}
 \end{figure*}
 
-Table~\ref{tab:regimes} and Fig.~\ref{fig:regimes} show consistent behavior across all regimes. On general coupled networks (R2, R3a, R4a), six-state S-ML achieves $3.1$--$3.5\times 10^{-15}$ noiseless error and reduces $-80$~dB error from $71.8\%$--$80.5\%$ (stale SOLT) to $1.18\%$--$1.76\%$ ($n=4$) and $1.32\%$--$2.04\%$ ($n=8$). Held-out $7$th-load error stays at $0.14\%$--$0.16\%$, and phase error stays at $0.24^\circ$--$0.34^\circ$. On pure series drift (R1), 2/3-state schemes win ($0.24\%$ vs.\ $1.39\%$) because fewer states suffer less energy splitting. Unmodeled $\pm 2\%$ switch tolerances (R3b) degrade error to $50.81\%$, confirming that one-time offline load characterization is mandatory. State-dependent drift (R4b) imposes an irreducible $4.71\%$ error floor.
+On the simulated coupled networks R2, R3a and R4a, six-state S-ML gives $3.1$--$3.5\times10^{-15}$ noiseless error. At the benchmark noise level, stale SOLT gives $71.8\%$--$80.5\%$ absolute error for four ports, versus $1.18\%$--$1.76\%$ for six-state S-ML. Its eight-port errors are $1.32\%$--$2.04\%$. Held-out seventh-load error is $0.14\%$--$0.16\%$ and eight-port phase error is $0.24^\circ$--$0.34^\circ$. In R1 the restricted additive-series model applies and the two-state recovery gives $0.24\%$ compared with $1.39\%$ for six-state S-ML. The restricted model and its per-state noise allocation both differ. Without modeling switch tolerances (R3b), six-state S-ML gives $50.81\%$. For switch-state-dependent drift (R4b), the tested shared-network fit gives a median $4.71\%$. These are the observed errors on the named simulation controls.
 
 Table~\ref{tab:cold} benchmarks five initializers on $33$ broadband R2 trials ($n=4$, Ring bridge, $\mathrm{max\_nfev}=200$) using identical data and optimizer. Neutral cold-start fails in $29/33$ ($87.9\%$) cases. Frequency continuation traps $10/33$ ($30.3\%$) into wrong branches. Stale-SOLT warm-start succeeds under moderate drift, whereas the symplectic reciprocal initializer requires no calibration history, exhibits no failures ($0/33$) in the tested cases, and converges fastest ($4$ vs.\ $6$ evaluations).
 
