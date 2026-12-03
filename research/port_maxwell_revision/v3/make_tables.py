@@ -1,4 +1,4 @@
-"""Typeset the nonlinear comparison from the complete scored acquisition set."""
+"""Typeset the nonlinear and load comparisons from saved numerical results."""
 import json
 from statistics import mean
 from pathlib import Path
@@ -71,6 +71,41 @@ def write_matched_table():
         MATCHED_CONTENT.replace("@VALUES@", "\n".join(lines)).lstrip()
     )
 
+LABEL_RANGE_CONTENT = r"""
+\begin{table}[!t]
+\centering
+\caption{Median relative differential-admittance error (\%) at 425 MHz. Fifteen paired circuit trials per cell use reference wave noise $10^{-4}$ and six units of total acquisition time, divided equally among the acquisitions of each protocol. Baseline diagonal labels span $148$--$650\,\Omega$ with $220\,\Omega$ setting $g$. The wide loads span $25$--$350\,\Omega$ with $50\,\Omega$ setting $g$. Both protocols in each pair use the same scalar load and diagonal resistor limits.}
+\label{tab:label_load_control}
+\footnotesize
+\begin{tabular}{@{}c rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{Baseline loads} & \multicolumn{2}{c}{Wide loads}\\
+\cmidrule(lr){2-3} \cmidrule(l){4-5}
+Ports & $5+1$ & $6+1$ & $5+1$ & $6+1$\\
+\midrule
+@VALUES@
+\bottomrule
+\end{tabular}
+\end{table}
+"""
+
+
+def write_load_range_table():
+    source = BASE / "ws4_envelope_and_audit" / "ws4_n64_scaling_and_envelope.json"
+    data = json.loads(source.read_text())["remedies_425MHz_pcb"]
+    protocols = (
+        "5+1_baseline_eq", "6+1_grid_sameR_eq",
+        "5+1_wideR_eq", "6+1_grid_wideR_eq",
+    )
+    rows = [{row["n"]: row["eq_budget_med_pct"] for row in data[key]["rows"]}
+            for key in protocols]
+    lines = [" & ".join([str(n), *(f"{scores[n]:.2f}" for scores in rows)]) + r" \\"
+             for n in (4, 16, 64)]
+    (BASE / "manuscript" / "table_label_range.tex").write_text(
+        LABEL_RANGE_CONTENT.replace("@VALUES@", "\n".join(lines)).lstrip()
+    )
+
+
 if __name__ == "__main__":
     data = json.loads(SOURCE.read_text())
     indexed = {(r["method"], r["solver"]): r for r in data["summary_120"]}
@@ -86,3 +121,4 @@ if __name__ == "__main__":
         lines.append(" & ".join([name, *values]) + r" \\")
     (BASE / "manuscript" / "table_strong_nonlinear.tex").write_text(CONTENT.replace("@VALUES@", "\n".join(lines)).lstrip())
     write_matched_table()
+    write_load_range_table()

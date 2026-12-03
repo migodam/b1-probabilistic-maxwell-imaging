@@ -140,7 +140,7 @@ def operating_range():
     norm = BoundaryNorm([0, 5, 20, 10000], cmap.N)
     fig = plt.figure(figsize=(7.16, 3.34))
     positions = [(0.095, .27, .395, .60), (.562, .27, .395, .60)]
-    titles = ["(a) 5+1 with one diagonal state", "(b) 6+1 with two diagonal states"]
+    titles = ["(a) Baseline loads · 5+1", "(b) Wide loads · 6+1"]
     for data, pos, title in zip(matrices, positions, titles):
         ax = fig.add_axes(pos)
         values = np.asarray(data, dtype=float)

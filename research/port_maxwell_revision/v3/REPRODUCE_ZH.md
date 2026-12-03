@@ -9,7 +9,7 @@
 | 无源网络拟合和跨频外推 | [物理网络参数化](ws1_gls_confounding_passivity/fit_physical_rf.py) | [逐材料预测](ws1_gls_confounding_passivity/physical_rf_model_results.json) · [正实 RLC 运输](ws1_gls_confounding_passivity/passive_gls_continuation_results.json) |
 | 紧凑阵列、空场归一化、反馈或传播省略 | [紧凑阵列复现](ws2_port_vs_point/README.md) | [22 次估计的材料与独立波](ws2_port_vs_point/compact_results/comparison.json) · [评分复算](ws2_port_vs_point/compact_results/score_audit.json) |
 | 真电流投影、状态变换、子空间和学习 | [子空间和学习复现](ws3_cie_subspace_learning/REPRODUCE_ZH.md) | [84 次反演](ws3_cie_subspace_learning/ws3_subspace_inverse.json) · [152 条观测复算](ws3_cie_subspace_learning/ws3_learning_residual_audit.json) |
-| PCB 端口规模、标签、噪声、损耗 | [电路数值入口](ws4_envelope_and_audit/ws4_run_analysis.py) | [尺寸和噪声](ws4_envelope_and_audit/ws4_n64_scaling_and_envelope.json) · [同基底符号对照](ws4_envelope_and_audit/label_sign_comparison.json) |
+| PCB 端口规模、标签、噪声、损耗 | [电路数值入口](ws4_envelope_and_audit/ws4_run_analysis.py) | [同阻值控制与尺寸和噪声](ws4_envelope_and_audit/ws4_n64_scaling_and_envelope.json) · [同基底符号对照](ws4_envelope_and_audit/label_sign_comparison.json) |
 
 从本轮目录重绘修改的配图、生成主表并编译报告。
 
