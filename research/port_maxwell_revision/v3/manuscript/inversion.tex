@@ -1,0 +1,34 @@
+\section{Modular Material Inversion}
+\label{sec:solver_interfaces}
+
+\subsection{Material and RF Sensitivity}
+
+Write the background and conditional target residuals in real, unit-variance coordinates. At a trial pair $(x,\eta)$, let $J_x$ be the material Jacobian for the conditional target wave and let $J_b,J_c$ be the calibration Jacobians for the background and conditional target, respectively. In a normalized chart, set $F_b=J_b^TJ_b$. Profiling the local calibration increment in a joint fit gives the effective material information
+\begin{equation}
+ \mathcal I_{\rm prof}
+   =J_x^TJ_x-
+       J_x^T J_c(F_b+J_c^TJ_c)^\dagger J_c^T J_x .
+ \label{eq:fisher_schur}
+\end{equation}
+The inverse is taken on the resolved calibration subspace. For a material direction $v$ with $\|J_xv\|_2>0$, the fraction of curvature lost is the quadratic form of the subtracted term divided by $\|J_xv\|_2^2$. Directions with large loss produce wave changes that the RF model can approximate at little background cost. This explains why a joint update can reduce the target residual without reducing material error. Conversely, an error in a fixed $N_b$ can bias the material estimate. A successful joint correction requires that the background measurements and the material response distinguish the two changes with sufficient precision.
+
+A restriction based on $F_b$ bounds the change away from the fitted background. It restores local curvature on some resolved directions and leaves the null space of $J_x$ unchanged. The confidence interpretation requires a calibrated noise model and a well-centered background optimum. The restriction cannot identify a target-time RF change when the same-map assumption has failed. The likelihood-ratio scale, rank treatment, and active-boundary update are derived in Appendix~\ref{app:uncertainty}.
+
+\subsection{Material and Current Representations}
+
+DBIM--GN solves the state equation for the current material and linearizes the raw waves with respect to the material. Current-subspace methods use the first $L_d$ singular triplets $(u_j,\sigma_j,v_j)$ of $S_{\rm rx}$ to estimate the determined current $J_d=\sum_{j\le L_d}v_j u_j^H\widehat{\Delta U}_0/\sigma_j$ from an initial decoded increment $\widehat{\Delta U}_0$. With $V_d=[v_1,\ldots,v_{L_d}]$, the remaining current is
+\begin{equation}
+ J_V=J_d+(I-V_dV_d^H)T_L A_{\rm a}.
+ \label{eq:tsom_expand}
+\end{equation}
+Here $A_{\rm a}$ stores current coefficients for the drives. SOM allows the full complement of $V_d$. The TSOM adaptation uses leading singular vectors of $G_V$ for $T_L$; the FFT-TSOM adaptation uses low-frequency Fourier functions \cite{chen2010som,zhong2009tsom,zhong2011ffttsom}. A finite basis may exclude part of the true current. Also, the same receiver projection can map to different raw waves as $N_b$ changes. The determined current alone does not eliminate calibration--material coupling.
+
+For a scalar $\beta$ such that $I+\beta X$ is invertible, the transformation
+\begin{equation}
+ R_\beta=(I+\beta X)^{-1}X,\qquad
+ J_V=R_\beta[B_V+(G_V+\beta I)J_V]
+ \label{eq:port_cie}
+\end{equation}
+preserves the state solution. It follows by adding $\beta XJ_V$ to both sides of the original state equation. Contraction of the transformed iteration requires an additional bound on $R_\beta(G_V+\beta I)$. A finite-grid spectral radius below one implies convergence of the linear fixed-point iteration for a fixed material. A norm below one gives a contraction in that norm. Neither statement determines the behavior of the material optimization. The tested contraction-inspired method uses the transformed state residual in the Fourier current space, as an adaptation of NIE and CIE \cite{zhong2016nie,zhong2019cie}.
+
+The same field and data equations also determine the inputs to learned initializers. A dominant-current scheme forms material features from $J_d$ and a low-frequency current correction \cite{wei2019dcs}. An induced-current scheme predicts the missing current from a determined current and its field \cite{wei2019iclm}. A modified-contrast scheme uses a transformed material variable based on \eqref{eq:port_cie} \cite{zhou2021mcs}. In all three cases, the predicted material can be evaluated by a fresh full-wave solve in the raw waves. The learned reconstruction is an initial estimate for that inversion.

@@ -1,0 +1,89 @@
+\section{Active Multiport Calibration}
+\label{sec:model}
+
+\subsection{Reference Planes and the Calibration Ambiguity}
+
+The array has a board plane $p$ and an antenna feed plane $a$ (Figs.~\ref{fig:hardware_ladder} and \ref{fig:reference_plane_layout}). We use $p$ as the calibration reference. The device at $p$ includes the downstream feeds, antennas, and imaging region. The reference impedance is real and positive. Unless stated otherwise, all quantities are at one frequency, impedances are divided by the scalar reference $R_0$, and admittances are multiplied by $R_0$. All phasors are written with $e^{-i\omega t}$.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=.94\textwidth]{figures/hardware_and_solver.pdf}
+\caption{Active calibration with the array connected. (a) The board inserts the five same-node shunts and one series standard at the common board nodes $p$, upstream of the connected device. (b) The shunt states determine the reciprocal map and the bridge selects relative port signs. The series state permits complete recovery. Figure~\ref{fig:reference_plane_layout} distinguishes the board and antenna planes.}
+\label{fig:hardware_ladder}
+\end{figure*}
+
+Let $M$ be the invertible $2n\times2n$ upstream chain matrix and let $Z$ and $U=Z^{-1}$ be the DUT impedance and admittance at $p$. The measured power-wave matrix is $W=\Phi_{C_{\rm cay}M}(Z)$, where
+\begin{equation}
+\begin{aligned}
+\Phi_K(D)&=(K_{11}D+K_{12})(K_{21}D+K_{22})^{-1},\\
+C_{\rm cay}&=\begin{bmatrix}I&-I\\I&I\end{bmatrix}.
+\end{aligned}
+\label{eq:lft_definition}
+\end{equation}
+All displayed fractional maps are used on finite charts. For any admissible invertible $H_g$, the replacement
+\begin{equation}
+(Z,M)\longmapsto \big(\Phi_{H_g}(Z), M H_g^{-1}\big)
+\label{eq:general_gauge}
+\end{equation}
+leaves $W$ unchanged. For a reciprocal system, the chain matrices in \eqref{eq:general_gauge} can be restricted to the symplectic class. If all standards are shunts, the translation $U\mapsto U+D$ can still be absorbed into the upstream chain matrix. The same ambiguity exists for $Z$ when all standards are series impedances. A common shunt translation cancels in a difference of two admittances.
+
+\subsection{Shunt Design and Complete Calibration}
+
+At the same port nodes, a known shunt $Y_k$ changes the input admittance to $U+Y_k$. With the impedance--admittance exchange $J_0$ and the translation $T_U$ given by
+\begin{equation}
+J_0=\begin{bmatrix}0&I\\I&0\end{bmatrix},
+\qquad
+T_U=\begin{bmatrix}I&U\\0&I\end{bmatrix},
+\end{equation}
+the measured waves satisfy
+\begin{equation}
+ W_k=\Phi_N(Y_k),\qquad
+ N=C_{\rm cay}MJ_0T_U
+    =\begin{bmatrix}A&B_N\\C_N&E_N\end{bmatrix}.
+\label{eq:composite_lft}
+\end{equation}
+A fixed OFF admittance is included in $U$ in this equation. Clearing the denominator gives $AY_k+B_N-W_k(C_NY_k+E_N)=0$, a homogeneous linear equation in the blocks of $N$. A one-dimensional null space identifies the map $\Phi_N$. Multiplication of $N$ by a nonzero complex scalar leaves the map unchanged.
+
+For exact data, a competing $N H_g$, with blocks $P,Q_h,R,T$ in $H_g$, satisfies
+\begin{equation}
+ P Y_k+Q_h=Y_k(RY_k+T).
+ \label{eq:gauge_eq}
+\end{equation}
+The states $Y_0=0,\ Y_1=gI,\ Y_2=2gI$ with $g>0$ give $Q_h=R=0$ and $P=T$. A diagonal $Y_3$ with distinct entries makes $P$ diagonal. For $Y_4=cI+\epsilon L_w$, where $L_w$ is a connected conductance Laplacian, the commuting condition forces all entries of $P$ to be equal. The same reasoning applies to complex dispersive states with the proportional and simple-spectrum conditions in Appendix~\ref{sec:complex_shunt}.
+
+Inserting a known series resistance $R_5=rI$ with $r>0$ gives
+\begin{equation}
+\begin{aligned}
+ h_r(U)&=U-(U^{-1}+rI)^{-1}=-\Phi_N^{-1}(W_5),\\
+ U&=\frac{h_r}{2}+\left(\frac{h_r^2}{4}+\frac{h_r}{r}\right)_{\rm pr}^{1/2}.
+\end{aligned}
+\label{eq:root_recover}
+\end{equation}
+Strict accretivity of $U$ selects the principal matrix square root \cite{higham1987sqrtm}. This yields $Z=U^{-1}$ and $M=C_{\rm cay}^{-1}NT_{-U}J_0$, with the projective factor fixed by a normalization. When a fixed parallel offset remains on the device side of the series element, $U$ is the effective admittance including that offset.
+
+\begin{theorem}[Six-state identifiability]
+\label{thm:six}
+For an invertible upstream chain matrix and a strictly passive DUT, the five shunts above determine $\Phi_N$. With the additional series resistance $rI$, they uniquely determine the effective DUT impedance and $\Phi_M$ at each frequency where the assumed load actions and finite charts hold.
+\end{theorem}
+
+Different measurement tasks require different state counts and physical assumptions. The reciprocal dimension count gives five states as a lower bound for full calibration at $n\ge2$. Four specially constructed reciprocal shunts and one series resistance can attain it in ideal models. Appendix~\ref{app:five} gives the fixed-frequency nilpotent construction and its bandwidth obstruction. Appendix~\ref{app:diff} gives the pure-resistance construction and its perturbation sensitivity. Two series states can replace the principal square root by a ratio identity. That seven-state absolute protocol differs from six-state absolute background calibration followed by one target acquisition.
+
+\input{manuscript/table_i_protocols}
+
+\subsection{Reciprocal Ring and Symplectic Reconstruction}
+\label{sec:symplectic}
+
+A reciprocal $M$ obeys $M^T\Jmat M=\Jmat$, where $\Jmat=\left[\begin{smallmatrix}0&I\\-I&0\end{smallmatrix}\right]$. In \eqref{eq:composite_lft}, $N^T\Jmat N=-2\Jmat$. If $L=A-W_0C_N$, then $L^TE_N=-2I$ and
+\begin{equation}
+ \mathcal P=E_NL^{-1}=-\tfrac12 E_NE_N^T.
+ \label{eq:eet}
+\end{equation}
+The first three states determine $\mathcal P$ through
+$v_k=(W_k-W_0)/(kg)$ and $\mathcal P=2v_1^{-1}-v_2^{-1}$. From the diagonal state we obtain a labelled eigenbasis $V_c$ with $E_N=V_c\diag(\xi_i)$. Equation~\eqref{eq:eet} determines $\xi_i^2$ from the diagonal of $-2V_c^{-1}\mathcal P V_c^{-T}$. The ambiguity at this stage is therefore a sign at each port.
+
+For a relative sign matrix $D_s=\diag(s_i)$ with $s_i=\pm1$, the change in the bridge load satisfies
+\begin{equation}
+ \|Y_4-D_sY_4D_s\|_F^2=8\epsilon^2\sum_{ij\in\partial S}w_{ij}^2,
+ \label{eq:cut_id}
+\end{equation}
+where $\partial S$ contains the undirected edges joining unlike signs. Under $\sum_jw_{ij}\le b$ and $n\ge3$, the maximum possible minimum cut in these squared weights is $b^2/2$. An equal-weight ring with $w=b/2$ attains the bound. On a cycle the edge signs must have positive product. For a separable edge cost, first choose the lower-cost sign on each edge. If their product is negative, reverse the sign with the smallest cost increase. This sign step takes $O(n)$ operations. The full dense algebraic reconstruction costs $O(n^3)$. Final refinement minimizes the measured wave residual. Its accuracy depends on the noise, the RF transmission, the load labels and the chart denominators. The cut result concerns the real conductance budget and the discrete sign subproblem.
