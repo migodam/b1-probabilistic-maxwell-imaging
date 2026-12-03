@@ -1,0 +1,70 @@
+\subsection{Board Plane, Antenna Plane, and the Scope of a Shunt}
+\label{sec:physical_planes}
+The VNA connector, the calibration PCB node plane $p$, and the antenna feed plane $a$ are distinct. A switched bridge on a central PCB acts where the branch currents join the through paths. With a common $n$-mode cut at $p$, the device seen by the board comprises the downstream feeds, the antennas, the chamber, and the material. Figure~\ref{fig:hardware_ladder} locates the cut. This placement avoids routing bridge edges across the aperture. It also leaves feed motion downstream of calibration.
+
+For a fixed reciprocal feed chain $D_f=[D_{ij}]_{i,j=1}^2$, use forward currents directed into the load at both planes. At zero target contrast let $T_f=D_{21}Z_a+D_{22}$ and $Z_p=(D_{11}Z_a+D_{12})T_f^{-1}$. Eliminating $i_a$ in $i_p=T_f i_a+D_{21}C_aJ$ gives the board-plane current-driven background
+\begin{equation}
+\begin{aligned}
+B_p &= B_aT_f^{-1}, & C_p&=(D_{11}-Z_pD_{21})C_a,\\
+G_p &= G_a-B_aT_f^{-1}D_{21}C_a .
+\end{aligned}
+\label{eq:downstream_embed}
+\end{equation}
+Here the blocks at $a$ describe the same field and material space as those at $p$. All inverse operations require a nonsingular loaded chart. In a full discretization, a coupled or radiating feed is part of the background domain. Equation~\eqref{eq:downstream_embed} assumes the feed speaks to the chamber through the declared port modes only. An upstream change common to the background and target can be covered by a fresh shared map. A change in $D_f$ changes the board-plane background and material response. Antenna motion changes both feed modes and possibly the domain operator. A change of the target material at fixed geometry changes $X$. The latter three effects generally overlap in the measured differential. Timing alone does not distinguish them.
+
+Let $\mathcal Y_k^{pp},\mathcal Y_k^{ph},\mathcal Y_k^{hp},\mathcal Y_k^{hh}$ be the nodal admittance blocks of an isolated branch network, with internal nodes $h$. For fixed linear switches, when $\mathcal Y_k^{hh}$ is invertible, the measured-port equivalent is
+\begin{equation}
+Y_{k,\mathrm{tot}}(\omega)=\mathcal Y_k^{pp}-\mathcal Y_k^{ph}(\mathcal Y_k^{hh})^{-1}\mathcal Y_k^{hp}.
+\label{eq:kron_board}
+\end{equation}
+This reduction preserves bilinear reciprocity and the nonnegative absorbed power of the passive network. The declared load is $Y_k=Y_{k,\mathrm{tot}}-Y_{0,\mathrm{tot}}$. A difference of passive networks may have an indefinite Hermitian part. The relevant passivity test applies to each full state. The shunt law follows from adding the branch current and the downstream load current at the \emph{same} modes. It requires a state-independent through path and no coupling bypassing the declared nodes. A switch-controlled path into a hidden antenna or feed mode gives a hidden block containing the downstream termination. Its Schur complement then depends on that termination. A single open-board measurement cannot identify a DUT-independent shunt in this case. Section~\ref{sec:rf_hardware} tests this distinction on independent loads.
+
+\subsection{Arbitrary Complex Symmetric Shunts and Finite Branch Separation}
+\label{sec:complex_shunt}
+Work at a fixed $\omega$ with finite charts and characterized complex-symmetric $Y_k$. The homogeneous equations \eqref{eq:lin_sys} remain valid for these matrices. One exact sufficient condition for a single projective branch is a one-dimensional structural kernel in \eqref{eq:gauge_eq}. It also describes how to assess perturbed standards without assuming they share eigenvectors. In the reciprocal class, a positive tangent gap certifies first-order local stability at the chosen normalized solution. Disconnected stabilizers must be checked separately.
+
+A constructive sufficient case admits a closed-form reduction even when the old ideal ring conductance model fails. Let $Y_0=0$, $Y_1=F$, $Y_2=\tau F$ where $F=F^T$ is invertible and $\tau\notin\{0,1\}$. A nonsingular complex congruence converts $F$ to $I$, for example by a Takagi factorization of $F$. Applying this congruence to all states preserves the LFT stabilizer through symplectic conjugation. The first three states force the diagonal blocks of the stabilizer to be equal and the off-diagonal blocks to vanish. Symplectic normalization then leaves $P^TP=I$. In these coordinates suppose the transformed $Y_3$ has a simple spectrum. Distinct eigenspaces of a complex symmetric matrix are orthogonal for the bilinear form $u^Tv$. Since the eigenvectors form a basis, none has zero bilinear self-product. Normalize them to obtain $V_c^TV_c=I$. The commutant in the complex orthogonal group is now just diagonal sign matrices in this basis. Repeated eigenvalues can leave block orthogonal freedom. Nearly defective eigenvectors or poorly separated labels make this reduction sensitive even at a simple spectrum.
+
+Set $K_4=V_c^T Y_{4,\mathrm{norm}} V_c$. An entry $[K_4]_{ij}\ne 0$ forces $s_is_j=1$ for exact agreement at state four. Thus a connected graph suffices for $\pm I$ as the sole symplectically normalized ambiguity. In normalized basis coordinates,
+\begin{equation}
+\|K_4-D_s K_4D_s\|_F^2
+ =8\!\sum_{\{i,j\}\in\partial S}\!|[K_4]_{ij}|^2,
+\quad D_s=\diag(s_i).
+\label{eq:complex_branch}
+\end{equation}
+To convert to the physical raw-wave bound, use $LFT$ input matrices in these coordinates or propagate the inverse congruences. In any common chart, with $W(Y)=\Phi_N(Y)$,
+\begin{equation}
+W(Y)-W(Y')=(A-W(Y)C_N)(Y-Y')(C_NY'+E_N)^{-1}.
+\label{eq:finite_lft}
+\end{equation}
+The numerator factor's smallest singular value and the denominator factor's largest singular value give a lower bound on pairwise raw-wave branch distance. For a fixed finite family, Euclidean disturbances of norm less than half the minimum raw-wave distance cannot cause a nearest-branch error. Colored noise instead requires the distance in the whitened measurement stack. This bound presumes the continuous chart is fixed. Its estimation error and uncertainty in $Y_k$ consume part of the same distance.
+
+The equal-weight real-conductance ring theorem uses an actual per-port conductance budget. Complex effective edges produced by lines, shielding and switching need not obey that budget, may develop frequency-dependent notches, and can mix under the normalizing congruence. Equation~\eqref{eq:complex_branch} is a separation identity. It provides no hardware optimum for a general distributed network. Ring parity still solves the separable weighted edge score on an exact cycle in linear time. Correlated edge errors, extra edges and the original nonlinear raw-$S$ likelihood require their own objectives. The eigenvector and dense matrix steps of the structured frame take $O(n^3)$, separately from this $O(n)$ discrete subproblem. A generic dense homogeneous SVD with $O(n^2)$ columns can take $O(n^6)$.
+
+For a quantitative perturbation check, define $h_{Y}(H)=H_{11}Y+H_{12}-YH_{21}Y-YH_{22}$ and let $D$ perturb $Y$. Then
+\begin{equation}
+\|h_{Y+D}(H)-h_Y(H)\|_F
+\le (2+2\|Y\|_2+\|D\|_2)\|D\|_2\|H\|_F.
+\label{eq:load_gamma_budget}
+\end{equation}
+Combine the weighted bounds in quadrature to bound the variation of the load-only operator. If that bound is below its positive gauge-fixed singular gap, the linearized separation survives. Relative errors in the recovered chart further depend on the RF factors in \eqref{eq:factor}; loss and denominator margins cannot be inferred from conductance topology. The associated $O(n^{-2})$ ring spectral gap describes one continuous diagonal mode family in a nonreciprocal fit. It gives no universal asymptotic law for estimated scales across noise levels and fixtures.
+
+\subsection{Mixed or Inserted Standards}
+\label{sec:mixed_standards}
+Let $K_k(\omega)$ be a characterized reciprocal $2n$-port insertion written in admittance coordinates at a common plane. Write $H_0$ for the upstream chain including conversion to waves. Then $W_k=\Phi_{H_0K_k}(U)$. Holding $U$ fixed gives a homogeneous linear inner problem
+\begin{equation}
+[I,-W_k] H_0 K_k\binom{U}{I}=0.
+\label{eq:mixed_linear}
+\end{equation}
+The joint system is generally bilinear in $H_0$ and $U$. The original projective linearization is recovered when the relative state actions are simultaneous translations in a common known physical chart. Such actions commute projectively. Even simultaneous commutation alone does not establish a translational representation. A shunt followed by a series switch usually fails that commutation test. Homogeneous variable projection can initialize a search over $U$. Full likelihood refinement must minimize the original raw residual with the correct covariance and physically admissible solutions. If load characterization itself is uncertain, the network parameter measurements enter as a separate errors-in-variables term.
+
+For $K_k=(I+E_k)T_{Y_k}$, $Z_k=U+Y_k$ and $\|E_{21,k}Z_k+E_{22,k}\|_2<1$, the effective perturbation to $Z_k$ is
+\begin{equation}
+\begin{aligned}
+\Phi_{K_k}(U)-Z_k={}&[E_{11,k}Z_k+E_{12,k}\\
+&-Z_k(E_{21,k}Z_k+E_{22,k})]\\
+&\times[I+E_{21,k}Z_k+E_{22,k}]^{-1}.
+\end{aligned}
+\label{eq:mixed_pert}
+\end{equation}
+Dropping the final inverse gives the first-order correction. It depends on the unknown termination even with exact characterization of $K_k$. When the five shunt measurements are valid, an extra known mixed state can be solved in the reduced $U$ problem as in Section~\ref{sec:rf_hardware}. Without valid shunt anchors, use \eqref{eq:mixed_linear} and check the rank and finite branches in the chosen physical class. If a nominal map has a proven lower Lipschitz constant $\alpha$ on that class, a perturbation with Lipschitz constant $e<\alpha$ preserves the lower bound $\alpha-e$. A fitted-point rank test alone cannot certify that global premise.
