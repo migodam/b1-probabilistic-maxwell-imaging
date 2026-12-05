@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观测驱动 X-Series 的复现与交接 · Inv_SLAM</title>
+<meta name="description" content="2D TE 与 3D Maxwell 的复移位收缩、暗空间与逆级数相消。">
+<style>
+:root{font:17px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#182d3c;background:#f5f7f9}
+body{margin:0} header{background:#15344a} nav{max-width:980px;margin:auto;padding:.85rem 1.1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+nav a{color:#edf7fc;font-size:.91rem} main{max-width:980px;margin:auto;background:#fff;padding:clamp(1.2rem,4vw,3.2rem);box-sizing:border-box}
+h1,h2,h3{line-height:1.38;color:#15344a} h1{font-size:clamp(1.65rem,4vw,2.5rem);margin:.1rem 0 .7rem} h2{border-bottom:1px solid #dce5eb;padding-bottom:.35rem;margin-top:2.4rem} h3{margin-top:1.8rem}
+p,li{overflow-wrap:break-word} strong{color:#0e3149} a{color:#075f82;text-underline-offset:.17em}
+img{max-width:100%;height:auto} pre{overflow:auto;padding:.9rem;background:#f0f5f8;border-radius:6px;font-size:.85rem} code{font-family:ui-monospace,monospace}
+.math-display,.table-scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:.9rem;margin:1rem 0} th,td{padding:.48rem .66rem;border:1px solid #dce5eb;vertical-align:top} th{text-align:left;background:#eef4f8} tr:nth-child(even){background:#fafcfd}
+@media(max-width:650px){table{min-width:570px} nav{gap:.5rem .8rem} .math-display{font-size:.92rem}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head><body>
+<header><nav aria-label="研究导航"><a href="index.html">研究报告</a><a href="index.html#proofs">定理</a><a href="index.html#boundaries">反例</a><a href="index.html#results">算例</a><a href="index.html#literature">文献</a><a href="handoff.html">复现与交接</a><a href="../experiment_handbook/">实验手册</a></nav></header>
+<main><h1>观测驱动 X-Series 的复现与交接</h1>
+<p><a href="index.html">定理、反例与结果</a> · <a href="PROTOCOL_ZH.md">实验合同</a> · <a href="../experiment_handbook/">实验手册</a></p>
+<p>本轮完成了 2D TE 和 3D 电介质张量 VIE 的收缩判据、观测压缩、逆级数和局部噪声界。数值见证验证了固定材料图的二、三阶相消，原始端口及留出端口均已从原方程重算。完整三材料方向在本轮已知区域内可识别。秩 2 的残差阶数仅在保留观测上成立。</p>
+<h2>复现</h2>
+<p>复现包保留最小项目路径。准备含 NumPy、SciPy、Matplotlib、PyTorch 的 Python 环境。PyTorch 供复用的 SRAP 模块导入，见证的线性代数用 NumPy／SciPy 双精度 CPU。工作区已有环境可以用 <code>Gaussian/.venv_nn/bin/python</code> 替代下文的 <code>python</code>。</p>
+<pre><code class="language-bash">python research/observation_x_series_20261206/witness.py --out x-series-replay
+</code></pre>
+<p>输出 <code>witness_results.json</code>、<code>witness_arrays.npz</code> 和 <code>witness_mechanism.png</code>。<code>models</code> 是通过所有被动性检查的主扫描，<code>rejected_initial_amplitude_scan</code> 保存首轮幅值越界。每维结果名称、支撑网格、算子、端口、三材料锚点、观测秩、噪声种子、CPU 和停机均可在 JSON 中对应。NPZ 的 <code>d2_</code> 与 <code>d3_</code> 前缀对应两个完整观测，<code>rejected_</code> 前缀对应保留失败批次。<code>truth_x</code>、<code>truth_y</code> 和候选预测用于离线核验。材料估计的输入是预定区域、锚点、训练接收增量和冻结的线性算子。</p>
+<ul>
+<li><code>odx20261206_synthetic_2d_known3_samegrid</code> 使用 2D TE 源盘积分，4×4 胞元，32 个向量状态自由度。</li>
+<li><code>odx20261206_synthetic_3d_known3_samegrid</code> 使用 3D 源球元积分，3×3×3 胞元，81 个向量状态自由度。复用了历史 SRAP 布局生成器及 Green 点核。</li>
+</ul>
+<p>交付包括<a href="witness.py">代码</a>、<a href="witness_results.json">数值与费用</a>、<a href="witness_arrays.npz">数组</a>和<a href="witness_mechanism.png">机制图</a>。完整复现包附带两条旧求积模块和三维端口模块。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/observation-x-series-20261206">项目发布页</a></p>
+<h2>延伸验证的固定合同</h2>
+<p>后续做工程对比时，三臂分别为同锚点的 \(B=0\) IBS、同锚点的复移位 IBS 和同物理模型的 DBIM。固定真实材料流形、白化、收发留出和材料初值，同时计原方程频域重解、伴随、谱设置及超过噪声门后的停止。分别记录投影残差、原端口残差和连续物理材料误差。</p>
+<p>本轮结果限定在两个同网格玩具规模合成结构。可复用的跨网材料入口为 <code>base_polarization_tmte5_20261202/bp2_20261202_shell_TE_pw18x36_train12x24_noise05</code>，全矢量入口为 <code>srap_vector12/hemi_00</code>。这些旧观测均未纳入本轮误差阶数拟合。实测端口、不同对比张量结构、跨网格以及带噪隐式优化还需各自核验。复核先读原请求和<a href="PROTOCOL_ZH.md">实验约定</a>，再定位本轮结果与数值数组。</p></main>
+</body></html>

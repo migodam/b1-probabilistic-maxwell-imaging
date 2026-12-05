@@ -148,3 +148,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## Phase-Flow 免解缠复相干
 
 查询 phaseflow_analytic_20261203 与 phaseflow_gate1_20261203 定位两件解析盆和 20 个物理视图。平板增益集中在所检未严重跳周格点，圆柱同预算未扩大。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/handoff.html)
+
+
+<!-- OBSERVATION_X_SERIES_20261206 -->
+## 观测驱动 X-Series 的矢量机制见证
+
+查询 `python3 research/experiment_handbook/lookup.py observation_x_series_20261206 --list-views` 定位两个同网格矢量观测。可复算复移位收缩、保留端口的逆级数误差阶和截断材料偏差。 [定理与报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/observation_x_series_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/observation_x_series_20261206/handoff.html)
