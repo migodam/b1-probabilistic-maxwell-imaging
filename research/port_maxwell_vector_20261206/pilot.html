@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TE／三维 Port–Maxwell 全波先导结果 · Inv_SLAM</title>
+<style>
+:root { color-scheme: light; --text: #182638; --link: #105a72; --line: #d7dfe5; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: #f2f5f6;
+  font: 16px/1.78 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+nav, main { width: min(100%, 960px); margin: 0 auto; }
+nav { display: flex; flex-wrap: wrap; gap: 7px 18px; padding: 15px 28px; }
+main { padding: 20px clamp(18px, 4.5vw, 48px) 48px; background: #fff; }
+h1, h2, h3 { line-height: 1.32; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.45rem); margin: 16px 0; }
+h2 { font-size: 1.5rem; margin-top: 2.5rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+h3 { margin-top: 1.65rem; font-size: 1.14rem; }
+a { color: var(--link); text-underline-offset: 3px; }
+p, li { overflow-wrap: anywhere; }
+.wide, pre, mjx-container[display="true"] { overflow-x: auto; }
+table { width: 100%; min-width: 540px; border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: .55rem; vertical-align: top; text-align: left; }
+th, pre { background: #edf4f5; }
+pre { padding: .7rem 1rem; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body><nav aria-label="研究目录"><a href="index.html">报告</a><a href="index.html#vie">电场与通量</a><a href="index.html#feedback">端口反馈</a><a href="index.html#calibration">主动校准</a><a href="index.html#engine">双网格</a><a href="index.html#experiments">判别实验</a><a href="pilot.html">全波先导</a><a href="handoff.html">交接</a></nav><main>
+<h1>TE／三维 Port–Maxwell 全波先导结果</h1>
+<p>Inv_SLAM · 2026-12-06</p>
+<p><strong>三组数值验证已运行。</strong> 二维 TE 在最小椭圆上复现首项异向极化，三维 PEC 腔的交叉通道从不同离散和未见端口恢复了镜像奇张量的符号。在开放域与单 PEC 平面的配对模型中，近距强体的无反馈功率波误差由 8.77% 增至 27.15%。三个结果分别使用守恒二维有限体积、三维 Yee／谱 VIE，以及自由空间并矢 VIE。三维馈电采用有限电流模与无源电路。PEC 腔的网格精度门槛仍未通过，结论限于合成先导试验。 <a href="index.html">原理论报告</a> · <a href="PILOT_FREEZE_ZH.md">试验合同</a> · <a href="#replay">复现与档案</a></p>
+<h2 id="te">1. 二维 TE／TM 的旋转奇响应</h2>
+<p>以同一连续椭圆作为正演输入，长短轴比为 3:1，表中 \(\varepsilon_r=5\)。TE 用守恒 \(H_z\)，TM 用匹配收发方向的 \(E_z\)。数字为两次镜像旋转散射幅度之差的一半，按入射归一和截面面积校正。对 TE，入射电场沿 \(x\)，沿另一传播方向读出 \(E_y\)。对 TM，表中的全角向读数保留高阶项，轴向首项则单独由傅里叶–Hankel 模态读取。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>长半轴／波长</th>
+<th>TE 角向奇响应</th>
+<th>TM 角向奇响应幅值</th>
+<th>幅值比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.025</td>
+<td>\(0.500310+0.005171i\)</td>
+<td>0.011059</td>
+<td>45.24</td>
+</tr>
+<tr>
+<td>0.050</td>
+<td>\(0.514809+0.020913i\)</td>
+<td>0.045232</td>
+<td>11.39</td>
+</tr>
+<tr>
+<td>0.080</td>
+<td>\(0.531975+0.056191i\)</td>
+<td>0.121998</td>
+<td>4.38</td>
+</tr>
+</tbody>
+</table></div>
+<p>最小椭圆趋近 TE 准静态值 0.5。三种尺寸的 TM 轴向 \(m=0\) 奇分量均低于 \(4.0\times10^{-14}\)，而其角向总奇分量随尺寸变大。这把 TE 的首项形状各向异性和标量 TM 的有限尺寸方向性区分开。长半轴从 24 格加密到 38 格后，TE 奇响应变化 0.93–1.01%。两个端点另行加密外域，变化为 0.125% 与 0.137%。圆盘解析参照的细网最大误差低于 0.97%。原始复数环数据和两极化观测编号均已给出。72 个几何与网格条件给出 144 份 TE／TM 观测，按尺寸、对比度、取向和网格配对解读。 <a href="pilot_te_observables.npz">数组</a> · <a href="pilot_te_summary.json">逐例结果与收敛</a></p>
+<h2 id="cavity">2. 三维共址极化在留出端口区分奇张量</h2>
+<p>三个独立物体为椭球、横向双体和薄片。每件保留 \(t=0,\pm0.8\) 的场，\(t\) 是已知支撑与对角介电参数条件下唯一未知的对称交叉分量 \(\varepsilon_{xy}=\varepsilon_{yx}\)。40 点每波长的精细 Yee 边旋度差分生成六端口 VNA 波，复高斯噪声尺度按参考差分 RMS 的 2% 冻结。拟合使用 24 点每波长的独立连续谱 VIE。只给拟合代码噪声波、共同空场阻抗、已知支撑和端口几何。第三个双馈位置的行和列中共 11 个复通道留出，其中 3 个同时留出源和收。预测封存后读取标签。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">正负符号判对／六条件</th>
+<th style="text-align: right;">\(t\) 绝对误差中位</th>
+<th style="text-align: right;">留出交叉误差中位／噪声 RMS</th>
+<th style="text-align: right;">双留出交叉误差中位／噪声 RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完整有限孔径</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.0131</td>
+<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">0.528</td>
+</tr>
+<tr>
+<td>空场拟合点偶极子</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.0885</td>
+<td style="text-align: right;">1.581</td>
+<td style="text-align: right;">1.829</td>
+</tr>
+<tr>
+<td>省略反馈</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.00885</td>
+<td style="text-align: right;">0.569</td>
+<td style="text-align: right;">0.605</td>
+</tr>
+<tr>
+<td>省略交叉极化</td>
+<td style="text-align: right;">无可辨符号</td>
+<td style="text-align: right;">\(0.123\)（幅值）</td>
+<td style="text-align: right;">15.622</td>
+<td style="text-align: right;">13.633</td>
+</tr>
+</tbody>
+</table></div>
+<p>六个有符号条件属于三个独立物体。去反馈臂在本组的 \(t\) 中位误差更小，完整模型的交叉留出波更接近独立参考。两者同时保留。完整模型的同奇偶数据对正负张量完全同值，镜像关系最大相对残差为 \(8.68\times10^{-16}\)。独立解电压约束状态与阻抗 Schur 消元的最大相对差小于 \(8.0\times10^{-14}\)。Yee 核也单独与实空间的旋度差分直接解、离散 PEC 本征模和脉冲响应核对。 <a href="pilot_data/cavity_summary.json">拟合摘要</a> · <a href="pilot_data/cavity_inputs.npz">拟合输入</a> · <a href="pilot_data/cavity_predictions.npz">封存预测</a></p>
+<p><strong>精度裁决。</strong> 原定细网差门槛为 0.25 倍差分噪声 RMS。32→40 点的 14 个腔体条件全部未达门槛。保留相同本地串联电路加密至 48 点后，三个有符号物体的原生波差仍为 2.12–3.33 倍噪声 RMS。同一已知空场阻抗下，该差降至 0.80–0.86 倍。原生空场阻抗变化约 3.7–3.8%。对六个有符号条件，共同背景下的交叉波复向量实归一化内积至少为 0.99997。符号机制经受了这次加密，绝对复波精度仍处在先导等级。腔体近距调谐的省反馈波误差为约 3%，而同一几何加入较大正串联电阻后为约 1%。当前原生网格差不足以用腔体这一对照单独定量裁决反馈优势。 <a href="pilot_data/cavity_refine_observables.npz">加密数组</a> · <a href="pilot_data/cavity_refinement.json">逐例量化</a></p>
+<p><img alt="两种极化的旋转奇响应、三维拟合张量与细网波误差" src="pilot_polarization_summary.png" /></p>
+<h3>六端口主动校准回放</h3>
+<p>将 14 份 Yee 本征 DUT 端口响应接入互易无源的合成馈路。在每个背景／目标对内共享同一馈路，通过五个并联标准和一个目标波恢复 \(\Delta U\)。无噪声最大相对误差为 \(2.21\times10^{-12}\)。在每个独立复波通道加入 RMS \(2\times10^{-5}\) 的复噪声后，差分导纳相对误差中位为 1.73%。五态线性初始化仅用背景波，此处未做噪声最优性结论。</p>
+<p>保留同一 DUT 和噪声前合同，把跨极化的单环改成两条互不相连的同极化环。对相对极化符号翻转同时变换 DUT 和上游链，五份背景波及目标波都逐项相等。恢复跨极化桥后，同一错误分支的原始桥波矩阵与正确分支的 Frobenius 距离最小为 0.406。五态线性系统的零空间维数分别为 2 和 1。这个回放用实际三维合成的 DUT 检查规范条件，物理板仍需独立验收。 <a href="pilot_data/cavity_rf_inputs_and_decodes.npz">校准输入与解码</a> · <a href="pilot_data/cavity_rf_summary.json">逐例结果</a></p>
+<h2 id="openpec">3. 开放域与单 PEC 面的近距反馈对照</h2>
+<p>使用同一连续立方体、两个共址双极化阵元和对齐的四个有限电流模。单 PEC 面使用精确并矢镜像核。强／弱两项为同一几何的两个预设张量，用独立调谐和共同空场阻抗干预区分端口负载效应。细网为每边 8 格的配对体积分，最高阶空间积分为 8 点。下表为删去反馈的复波误差，分母是相同配置的完整模型差分波。所有比较保留开路目标的矢量多重散射。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>强目标最近间隙</th>
+<th style="text-align: right;">开放域相对功率波误差</th>
+<th style="text-align: right;">PEC 平面相对功率波误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(0.12\lambda\)</td>
+<td style="text-align: right;">8.77%</td>
+<td style="text-align: right;">27.15%</td>
+</tr>
+<tr>
+<td>\(0.25\lambda\)</td>
+<td style="text-align: right;">4.81%</td>
+<td style="text-align: right;">14.88%</td>
+</tr>
+<tr>
+<td>\(0.75\lambda\)</td>
+<td style="text-align: right;">1.13%</td>
+<td style="text-align: right;">4.57%</td>
+</tr>
+</tbody>
+</table></div>
+<p>近距弱目标相应为 0.59% 与 1.51%。强目标在 \(0.12\lambda\) 的 PEC 平面组，固定电压的差分导纳相对误差为 35.18%。保持开放域的本地串联电路为 34.86%。在诊断中进一步固定开放域的整块空场阻抗且保留 PEC 场算子，误差仍为 28.94%，其 \(\|D_Z\|\) 为开放域的 2.76 倍。由此这个模型中的大误差可继续追溯到腔壁改变的目标回路。相同组的内部场误差为 32.81%，其三个切面和完整体电流都可重放。</p>
+<p>同校准的点偶极子在这组比较中的电压差分变化为 0.93–2.00%，而独立空场探针的电场误差为 13.52–14.16%。单一端口数据拟合可以与不同内部场并存。最强 PEC 波误差在 4、6、8 格之间依次为 26.43%、26.95%、27.17%，8 格独立加密积分后为 27.15%。最高两个积分档的整组波预测最大相对差为 0.263%，6→8 格的最大相对差约 2.13%。该组为同一 VIE 家族的网格和积分检查，采用确定性无噪声消融。 <a href="pilot_data/pilot_open_pec_port_blocks.npz">独立波块</a> · <a href="pilot_open_pec_summary.json">详细指标</a></p>
+<p><img alt="不同间隙、材料及边界下的端口反馈误差" src="pilot_open_pec_feedback.png" /></p>
+<p><img alt="固定端口电压下开放域与 PEC 平面的三个内部电场切面" src="pilot_open_pec_fields.png" /></p>
+<h2 id="replay">复现与证据边界</h2>
+<p>从项目根进入同名研究目录。二维脚本复用已有有限体积算子，运行前需准备 NumPy／SciPy 和二维参考的项目依赖。三维腔体脚本用 NumPy／SciPy，生成图另用 Matplotlib。腔体流程可依次运行 acquire、fit、score、refine，fit 只读取公开输入。开放域脚本默认计算四个网格／积分配置。完整体数组置于项目 Release，站点保留逐例指标、几何、复数端口块和计算源码。</p>
+<pre><code>python3 research/port_maxwell_vector_20261206/pilot_te_ellipse.py --eps-r 5 2 10
+python3 research/port_maxwell_vector_20261206/pilot_vec_cavity.py /tmp/pmv-cavity-replay
+python3 research/port_maxwell_vector_20261206/pilot_open_pec.py
+python3 research/port_maxwell_vector_20261206/pilot_rf.py
+</code></pre>
+<p>三个结论的计数单位分别为二维解析椭圆组、三个三维腔体物体及一个三维边界试验几何。腔体只拟合一个张量参数，支撑、对角项和背景已知。三维使用有限电流模进行全波合成。实际金属馈电、连接器和 VNA 端口还需独立实物验证。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-vector-pilot-20261206">完整数据与代码</a> · <a href="pilot_yee.py">Yee 验证脚本</a> · <a href="pilot_vec_cavity.py">腔体脚本</a> · <a href="pilot_te_ellipse.py">二维脚本</a> · <a href="pilot_open_pec.py">开放域与 PEC 脚本</a> · <a href="handoff.html">回到研究交接</a></p>
+</main></body></html>

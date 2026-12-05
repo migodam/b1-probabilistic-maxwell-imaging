@@ -159,4 +159,6 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 
 ## TE／三维 Port–Maxwell 理论与核验
 
-二维 TE 的首项极化张量、三维张量的镜像奇偶通道、端口反馈的秩不变性及极化环的最小割均附推导和复算。双网格方案复用已有 TE、三维偶极子和二维 TM 观测作回归。新的有限孔径全波与实物试验处在设计阶段。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/handoff.html)
+二维 TE 的首项极化张量、三维张量的镜像奇偶通道、端口反馈的秩不变性及极化环的最小割均附推导和复算。先导数据查询 **pmv2d_ellipse_pilot_20261206**、**pmv3d_cavity_pilot_20261206**、**pmv3d_openpec_pilot_20261206**。已运行二维有限体积、三维腔体留出端口及开域／单 PEC 面消融，腔体网格精度门槛未过。 [理论](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/) · [全波先导](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/pilot.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/handoff.html)
+
+

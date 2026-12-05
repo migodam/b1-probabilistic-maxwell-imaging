@@ -2,6 +2,8 @@
 
 Inv_SLAM · 2026-12-06 · 理论、解析复算和前瞻实验规范
 
+同日补充了三个已运行的全波先导试验，含二维奇极化、三维 PEC 腔留出端口及开放域／单 PEC 面反馈消融。 [数值先导结果](pilot.html)
+
 **最有区分度的物理结果是三维镜像奇张量的严格选择定则。** 在镜面对称的背景里，同奇偶端口无法区分镜像成对的介电张量，即使计入全部多重散射。异奇偶响应反号，且在交叉场重叠非零时一阶可见。端口反馈通过两个极化子空间的加载导纳对该响应重新定标，可以增强或削弱它。在完整端口矩阵上，固定孔径下的反馈保持材料雅可比的秩。二维 TE 的对应突破口是小截面极化张量：法向极化电荷使形状各向异性进入首项，二维 TM 的轴向响应首项只依赖面积与对比度。
 
 下文的空间间隙由物理孔径量到目标。既有 TM 的 42.84 与 0.27 个百分点分别来自更新校准、以及在两臂皆包含端口反馈时替换有限孔径。目标离最近孔径 0.13–0.15 波长的对照中，去掉反馈产生 63–130% 的独立波预测误差，孔径替换改善 2–5 个百分点。这些数值属于原有二维实验。 [Port–Maxwell V3，Calibration Refresh, Port Feedback, and Finite Apertures](https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_revision/v3/manuscript/port_comparison.tex)
@@ -438,4 +440,4 @@ CG 只用于 Hermitian 正定子问题。现有三维 FFT 前向是逐源、对�
     python3 verify_theorems.py
     python3 verify_theorems.py --skip-plot
 
-本轮全波端口实验和实物台架处在设计阶段。文献核查聚焦强奇异 VIE、端口互易、非辐射源和矢量馈电模型。ScholarQA 的 Semantic Scholar 查询和批验证返回 HTTP 429，引用使用作者、机构及出版社的原始来源。报告的镜像加载恒等式和分块割是本轮在所列假设下的推导，既有文献负责提供物理与离散化基础。 [研究交接](handoff.html) · [源 Markdown](REPORT_ZH.md) · [复算程序](verify_theorems.py) · [数值结果](theorem_checks.json)
+文献核查聚焦强奇异 VIE、端口互易、非辐射源和矢量馈电模型。ScholarQA 的 Semantic Scholar 查询和批验证返回 HTTP 429，引用使用作者、机构及出版社的原始来源。报告的镜像加载恒等式和分块割是在所列假设下的推导，既有文献负责提供物理与离散化基础。 [研究交接](handoff.html) · [源 Markdown](REPORT_ZH.md) · [复算程序](verify_theorems.py) · [数值结果](theorem_checks.json) · [已运行的全波先导](pilot.html)
