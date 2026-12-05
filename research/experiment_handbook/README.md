@@ -168,3 +168,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## Port–Maxwell 前端、标定与求解器配对
 
 查找 `python3 research/experiment_handbook/lookup.py port_maxwell_inversion_bench_20261206 --list-views`。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_inversion_bench_20261206/) · [逐物体结果](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_inversion_bench_20261206/per-object.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_inversion_bench_20261206/handoff.html)
+
+<!-- PORT_MAXWELL_LOADED_PARITY_20261206 -->
+
+## 跨极化负载的单端口材料判别
+
+查询 **pmv2d_loaded_parity_20261206** 与 **pmv3d_loaded_parity_20261206**。三次接地和一次混合桥在未知同次标量馈路下辨别镜像两支。单桥全扫存在严格无源歧义。附新 TE 缩尺、三维单 PEC 独立加载和细网反馈消融。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_loaded_parity_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_loaded_parity_20261206/handoff.html)
