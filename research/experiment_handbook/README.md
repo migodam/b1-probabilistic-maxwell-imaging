@@ -154,3 +154,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 观测驱动 X-Series 的矢量机制见证
 
 查询 `python3 research/experiment_handbook/lookup.py observation_x_series_20261206 --list-views` 定位两个同网格矢量观测。可复算复移位收缩、保留端口的逆级数误差阶和截断材料偏差。 [定理与报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/observation_x_series_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/observation_x_series_20261206/handoff.html)
+
+<!-- PORT_MAXWELL_VECTOR_20261206 -->
+
+## TE／三维 Port–Maxwell 理论与核验
+
+二维 TE 的首项极化张量、三维张量的镜像奇偶通道、端口反馈的秩不变性及极化环的最小割均附推导和复算。双网格方案复用已有 TE、三维偶极子和二维 TM 观测作回归。新的有限孔径全波与实物试验处在设计阶段。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_vector_20261206/handoff.html)

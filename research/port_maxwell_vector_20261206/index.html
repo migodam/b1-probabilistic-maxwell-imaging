@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TE 与三维 Port–Maxwell：法向通量、极化可辨识性与阵列反馈 · Inv_SLAM</title>
+<style>
+:root { color-scheme: light; --text: #182638; --link: #105a72; --line: #d7dfe5; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: #f2f5f6;
+  font: 16px/1.78 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+nav, main { width: min(100%, 960px); margin: 0 auto; }
+nav { display: flex; flex-wrap: wrap; gap: 7px 18px; padding: 15px 28px; }
+main { padding: 20px clamp(18px, 4.5vw, 48px) 48px; background: #fff; }
+h1, h2, h3 { line-height: 1.32; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.45rem); margin: 16px 0; }
+h2 { font-size: 1.5rem; margin-top: 2.5rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+h3 { margin-top: 1.65rem; font-size: 1.14rem; }
+a { color: var(--link); text-underline-offset: 3px; }
+p, li { overflow-wrap: anywhere; }
+.wide, pre, mjx-container[display="true"] { overflow-x: auto; }
+table { width: 100%; min-width: 540px; border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: .55rem; vertical-align: top; text-align: left; }
+th, pre { background: #edf4f5; }
+pre { padding: .7rem 1rem; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body><nav aria-label="研究目录"><a href="index.html">报告</a><a href="index.html#vie">电场与通量</a><a href="index.html#feedback">端口反馈</a><a href="index.html#calibration">主动校准</a><a href="index.html#engine">双网格</a><a href="index.html#experiments">判别实验</a><a href="handoff.html">交接</a></nav><main>
+<h1>TE 与三维 Port–Maxwell：法向通量、极化可辨识性与阵列反馈</h1>
+<p>Inv_SLAM · 2026-12-06 · 理论、解析复算和前瞻实验规范</p>
+<p><strong>最有区分度的物理结果是三维镜像奇张量的严格选择定则。</strong> 在镜面对称的背景里，同奇偶端口无法区分镜像成对的介电张量，即使计入全部多重散射。异奇偶响应反号，且在交叉场重叠非零时一阶可见。端口反馈通过两个极化子空间的加载导纳对该响应重新定标，可以增强或削弱它。在完整端口矩阵上，固定孔径下的反馈保持材料雅可比的秩。二维 TE 的对应突破口是小截面极化张量：法向极化电荷使形状各向异性进入首项，二维 TM 的轴向响应首项只依赖面积与对比度。</p>
+<p>下文的空间间隙由物理孔径量到目标。既有 TM 的 42.84 与 0.27 个百分点分别来自更新校准、以及在两臂皆包含端口反馈时替换有限孔径。目标离最近孔径 0.13–0.15 波长的对照中，去掉反馈产生 63–130% 的独立波预测误差，孔径替换改善 2–5 个百分点。这些数值属于原有二维实验。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_revision/v3/manuscript/port_comparison.tex">Port–Maxwell V3，Calibration Refresh, Port Feedback, and Finite Apertures</a></p>
+<h2 id="vie">1. 法向通量和强奇异 VIE</h2>
+<h3>1.1 二维 TE 和三维电场、通量方程</h3>
+<p>取 \(e^{-i\omega t}\)，物理电流密度记为 \(J\)。先取均匀各向同性背景 \(\varepsilon_b,\mu_b\)，并固定 \(\mu=\mu_b\)。目标区 \(\Omega\) 与馈源和导体分离，\(\nu=\varepsilon/\varepsilon_b\) 可为可逆张量，\(\chi=\nu-I\)。二维假设 \(\partial_z=0\)，介电张量不耦合 \(z\) 与 \(xy\)，磁场只有 \(H_z\)。三维用完整三分量。以下空间算子上的卷积均零延拓源，再限制回目标区。</p>
+<p>\[\begin{aligned}
+\nabla\times E&amp;=i\omega\mu_b H,\qquad
+\nabla\times H=J_{\rm imp}+J-i\omega\varepsilon_bE,\\
+J&amp;=-i\omega(\varepsilon-\varepsilon_b I)E,\qquad
+(\nabla\times\nabla\times-k_b^2I)E=i\omega\mu_b(J_{\rm imp}+J),\\
+k_b^2&amp;=\omega^2\mu_b\varepsilon_b,\qquad
+\mathcal K_d=(k_b^2 I_d+\nabla_d\nabla_d^T)g_d*,\\
+g_2(r)&amp;=\tfrac{i}{4}H_0^{(1)}(k_br),\qquad g_3(r)=\tfrac{e^{ik_br}}{4\pi r}.
+\end{aligned}\]</p>
+<p>在二维，\(\nabla\times\nabla\times\) 限制到平面电场后等于 \(\nabla_2\nabla_2^T-\Delta_2 I_2\)。利用 \((-\Delta-k_b^2)g_d=\delta\) 可直接验证电流到电场的 Green 算子为 \(G_b=(i\omega\mu_b/k_b^2)\mathcal K_d\)。两种物理等价写法为</p>
+<p>\[\begin{aligned}
+(I-\mathcal K_d M_\chi)E&amp;=E^{\rm inc},\\
+d=D/\varepsilon_b=\nu E,\qquad
+(M_{\nu^{-1}}-\mathcal K_d M_{I-\nu^{-1}})d&amp;=E^{\rm inc}.
+\end{aligned}\]</p>
+<p>\(M_f\) 表示按位置乘以 \(f\)。此处 \(J=-i\omega\varepsilon_b (I-\nu^{-1})d\) 仍有真实的界面极化电荷。含天线及腔壁时用相同控制条件下的 \(G_{\rm oc}\) 或 \(G_V\) 作用于物理 \(J\)，并按该条件定义入射场。只有均匀背景的部分可以直接卷积。对比电流公式以固定 \(\mu\) 为前提。磁性或磁电对比需引入等效磁流及六分量 Green 算子。2D TM 在同一约定下为 \(E_z=E^{\rm inc}_z+k_b^2g_2*(\chi_{zz}E_z)\)，没有平面 Hessian 自项。 <a href="https://arxiv.org/abs/1505.05429">Costabel、Darrigrand 与 Sakly，二维 TE 的两种 VIE</a></p>
+<p>独立的二维参考可由 \(R(v_x,v_y)=(v_y,-v_x)\) 得到。放回总介电张量和显式馈源，</p>
+<p>\[D=\frac{i}{\omega}(R\nabla H_z-J_{\rm imp}),\qquad
+\nabla\cdot(R^T\varepsilon^{-1}R\nabla H_z)+\omega^2\mu_b H_z
+=\nabla\cdot(R^T\varepsilon^{-1}J_{\rm imp}).\]</p>
+<p>界面无自由面电荷和面电流时，\(H_z\) 及系数加权的法向导数连续，分别保证切向 \(H\) 和切向 \(E\)。在源外，\(D_n\) 由 \(H_z\) 的切向导数给出。标量 \(\varepsilon\) 时 \(E_n^+/E_n^-=\varepsilon^-/\varepsilon^+\)（非零法向分量）。各向异性时
+\(E_n=(D_n-n^T\varepsilon E_\parallel)/(n^T\varepsilon n)\)，要求分母非零且有单侧迹。</p>
+<h3>1.2 界面电荷误差与相容基函数</h3>
+<p>定向 \(n\) 从负侧指向正侧，记 \([f]=f^+-f^-\)。分布恒等式给出
+\(\nabla\cdot D=(\nabla\cdot D)_{\rm pw}+[D_n]\delta_\Gamma\)。
+无自由电荷时 \([D_n]=0\)。极化电荷 \(\rho_{\rm pol}=-\nabla\cdot P\)，其中 \(P=(\varepsilon-\varepsilon_bI)E\)，故物理面电荷为 \(-[P_n]=\varepsilon_b[E_n]\)。离散模型应同时检查 Gauss 跳量和这个物理面电荷。</p>
+<p>在准静态平界面取真实法向通量 \(d_0\) 恒定，两侧 E 分别为 \(d_0/\nu_\pm\)。若切胞用分别平均的两个脉冲相乘，正侧占比 \(f\)，则</p>
+<p>\[\bar\nu\,\overline E_n-\overline{\nu E_n}
+=-f(1-f)[\nu][E_n]
+=f(1-f)\frac{(\nu_+-\nu_-)^2}{\nu_+\nu_-}d_0.\]</p>
+<p>在 \(\nu_\pm=10,1\) 且 \(f=1/2\) 时误差为 \(2.025\,d_0\)，与网格尺寸无关。若坏切胞与精确邻胞共边，其两个常量通量产生同阶的伪面电荷密度。邻近伪面电荷可以弱抵消，因而局部 \(O(1)\) 的跳量不推出全局端口误差为 \(O(1)\)。界面对齐的分片 E 可以表示正确的有跳解。采用保守面通量、同一积分合同或相容投影，也可以避免这个特定缺陷。</p>
+<p>RT0/SWG 的全局面自由度为 \(\int_f D\cdot n_f\)，单元法向迹在两侧共享，单元散度等于定向面通量和除以体积。守恒还要求求解器在无源单元满足这项和为零。材料界面外部需要用相容迹或扩展自由度，不能在目标外边界强行将 \(D_n\) 置零。由 \(E=\varepsilon^{-1}D\) 重构电场，材料乘法会保留 \(E_n\) 的物理跳变。若用连续法向基直接强制极化电流 \(J\) 的法向连续，会删除界面极化电荷。可对 \((I-\nu^{-1})D\) 使用逐材料重构及弱积分。对齐、切胞以及曲面几何误差必须另作比较。已有五件 TE 基准中，共享面跳为零没有保证真实界面及端口误差下降。 <a href="https://doi.org/10.1109/TAP.1984.1143193">Schaubert、Wilton 与 Glisson，四面体建模</a> · <a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Papers/Yin_TAP_2022.pdf">Yin 等，电通量密度的体积分方程</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/handoff.html">二维对照</a></p>
+<h3>1.3 谱、条件数与相容消元</h3>
+<p>自由空间的分布 Fourier 乘子写作</p>
+<p>\[\widehat{\mathcal K}_d(\xi)=-P_L(\xi)
++\frac{k_b^2}{|\xi|^2-k_b^2-i0}\,P_T(\xi),\qquad
+P_L=\frac{\xi\xi^T}{|\xi|^2},\quad P_T=I-P_L.\]</p>
+<p>\(-P_L\) 是不随 \(|\xi|\) 衰减的纵向项。对均匀标量 \(\nu\)，电场算子的主符号为 \(I+\chi P_L\)，横向簇为 \(1\)，纵向簇为 \(\nu\)。对分片张量，体内主符号为 \(I+P_L\chi\)，其纵向特征值为 \(\hat\xi^T\nu\hat\xi\)，体内主符号之外还要处理界面谱。例如果 \(\Omega\) 光滑、\(\nu\) 为常数标量且 \(\mu=\mu_b\)，标准 TE 电场 VIE 的本质谱为 \(\{1,\nu,(1+\nu)/2\}\)。角点会改变界面谱。三维光滑均匀目标的强奇异 Fredholm 条件也包含 \(\nu=-1\) 的排除点。合格端口场给出的有限秩反馈不移动同一函数空间的 Fredholm 本质谱，但可以改变独立特征值和小奇异值。 <a href="https://arxiv.org/abs/1505.05429">二维谱定理，定理 4.8</a> · <a href="https://www.numdam.org/articles/10.1016/j.crma.2012.01.017/">三维谱定理</a></p>
+<p>定义 \(A_E=I-\mathcal K M_\chi\)。直接换元并同样缩放残差给出 \(A_D=M_\nu A_E M_\nu^{-1}\)，因此可逆换元下特征值一致。在运输过来的范数内奇异值也一致。在有限维固定欧氏范数中，\(\kappa_2(A_D)\le\kappa_2(M_\nu)^2\kappa_2(A_E)\)，反向界同理。第一节的通量式另有一步左缩放，其残差范数不同。单看未知量名称无法推出谱或条件数改善。</p>
+<p>一个可认证的改善来自<strong>消去 Gauss 约束</strong>。在均匀背景周期盒或带相容边界的静电离散上，先提取已知源通量，再在无散子空间 \(\mathcal V_T\) 求通量校正。静电项 \(\mathcal K=-P_L\)，压缩后的算子 \(P_T M_{\nu^{-1}}|_{\mathcal V_T}\) 满足</p>
+<p>\[\nu_{\max}^{-1}\|d\|^2
+\le \langle d,P_T M_{\nu^{-1}}d\rangle
+\le \nu_{\min}^{-1}\|d\|^2\]</p>
+<p>对实对称正定材料成立，所用范数为 \(L^2\) 或对应面质量内积。网格相容时它移除了独立的纵向自由度，且能直接用受约束的材料质量内积预条件。均匀材料的静电子块为 \(\nu^{-1}I\)，其条件数为 1。在全波系统，剩余的横向频率传播、界面和腔模仍可使最小奇异值变小。高对比度、负介电率或非正规损耗问题也可能使该静电界无效。有限阵列低秩项和交错网格均需在原方程上验证。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/d_cie_flux_inversion_20261201/">D-CIE 的既有二维裁决与三维制造算例</a></p>
+<h3>1.4 二维 TE 的首项形状各向异性</h3>
+<p>让一根椭圆柱截面半轴为 \(a\ge b\)，对比度 \(\chi=\nu-1\) 为有界正标量。准静态取外加均匀 \(x\) 向电场 \(E_0\)。椭圆坐标 \(x=c\cosh u\cos v\)，边界 \(u=u_0\) 上的 \(x\) 坐标和 \(u\) 导数分别为 \(a\cos v\) 和 \(b\cos v\)。外部电势为均匀场势加 \(A e^{-(u-u_0)}\cos v\)，内部为均匀场势 \(-E_i x\)。电势连续、法向通量连续分别给出 \(A=(E_0-E_i)a\) 和 \(E_0 b+A=\nu E_i b\)。交换两轴得到另一分量。因此单位体积、除 \(\varepsilon_b\) 的极化张量主值及旋转后的异向分量为</p>
+<p>\[p_x=\frac{\chi}{1+\chi b/(a+b)},\qquad
+p_y=\frac{\chi}{1+\chi a/(a+b)},\qquad
+p_{yx}(\theta)=\tfrac12(p_x-p_y)\sin 2\theta .\]</p>
+<p>轴向 TM 的同一标本给出归一化首项 \(\chi\)，因为 \(k_b^2g_2\) 的源区作用量随尺寸缩小而趋零，固定 \(\chi\) 时为 \(O(|\chi|(k_ba)^2(1+|\log(k_ba)|))\)。TE 的退极化在该极限保持有限。因而小截面、同面积、不同方向的旋转椭圆，TE 在首项区分，TM 轴向首项重合。这里的 TE 异向读数来自不同方向的端口或近场投影。一个传播方向的二维 TE 只有一个横向电模。 <a href="https://dspace.lib.ntua.gr/xmlui/handle/123456789/20390">椭圆柱独立全波参照，Tsogkas 等</a></p>
+<h2 id="observability">2. Helmholtz 分解、端口暗空间和材料信息</h2>
+<h3>2.1 紧支撑梯度的精确零响应</h3>
+<p>在均匀背景，先把 \(J\) 零延拓到全空间，再用 \(P_T,P_L\) 定义 \(J_{\rm sol},J_{\rm irr}\)。这两个正交分量通常各自有域外尾部。自由空间的远场为</p>
+<p>\[E^\infty(\hat r)=c_d\,(I-\hat r\hat r^T)\widehat J(k_b\hat r).\]</p>
+<p>传播壳上的纵向分量严格为零，横向分量也可能在壳上为零。例如对任意光滑紧支撑的二维旋转梯度或三维旋度 \(q\)，取 \(J=(\Delta+k_b^2)q\)。它无散且其 Fourier 变换在壳上消失，甚至在目标外没有场。紧支撑无散电流的 \(\int J=0\)，故其静态电偶极矩为零。磁偶极 \(\frac12\int r\times J\) 可以非零，也可以被对称性消去。分解本身无法为每个向量分配唯一辐射多极阶。 <a href="https://doi.org/10.1103/PhysRevD.8.1044">Devaney 与 Wolf，非辐射源的条件</a></p>
+<p>对分离的物理端口，有更强的近场零空间结论。若 \(\phi\in H_0^1(\Omega)\)，则 \(J=\varepsilon_b\nabla\phi\) 的端口响应严格为零。这一结论也允许非均匀对称背景张量 \(\varepsilon_b(r)\)。对每个无源接收测试场 \(b_j\)，\(\nabla\cdot(\varepsilon_b b_j)=0\)，故</p>
+<p>\[\int_\Omega b_j^T\,\varepsilon_b\nabla\phi
+=-\int_\Omega\phi\,\nabla\cdot(\varepsilon_b b_j)=0 .\]</p>
+<p>等价地，局部电场 \(E=(i\omega)^{-1}\nabla\phi\)、\(H=0\) 满足由此 \(J\) 激发的 Maxwell 方程，延拓到外部为零。递推辐射、矢量近场和增加端口极化均保留这一精确零空间。金属或端口源位于源支撑内时需重新定义边界和测试场。</p>
+<p>在有界 \(\Omega\) 内若选择 \(J=J_{\rm sol}+\nabla\phi\) 且 \(\phi\) 有非零边界迹，均匀背景的接收积分含 \(\int_{\partial\Omega}\phi\,b_j\cdot n\)。将域内梯度直接乘指示函数，与把 \(\phi\) 零延拓后再取梯度相差一个分布面项。采用切向无散分量的 Hodge 分解时，梯度部分可减去同边界迹的调和延拓，剩下的零迹梯度严格为暗。由真实材质产生的界面极化电荷可驱动辐射，因为完整的局域极化电流能够带非零横向壳分量。\(\nabla\cdot J\) 非零的源可以有可见的电偶极。</p>
+<h3>2.2 何时能谈奇异值衰减</h3>
+<p>给定 \(n\) 个端口时，\(S_{\rm rx}\) 的复秩至多为 \(n\)。在严格零迹梯度子空间，所有奇异值都为零。对可见部分，可用接收场的源外光滑性给出有条件的衰减上界。设所有接收测试场在含目标的同质球／圆盘 \(B_R\) 内无源，\(\Omega\subset B_a\)，取 \(a&lt;R'&lt;R\)。每个笛卡尔分量满足 Helmholtz 方程。按圆谐／球谐展开并截断到阶 \(L\)，数据算子的近似秩不超过二维 \(2(2L+1)\)、三维 \(3(L+1)^2\)。对固定 \(k_b,R',a\)，高阶正则 Bessel 径向因子在两个半径的 \(L^2\) 球范数比至多为 \(C(a/R')^{L+1}\)。这是由大阶下的径向主项 \(r^{\ell}\) 及角向正交性得到的。对端口行的误差平方求和，即有</p>
+<p>\[\sigma_{r_L+1}(S_{\rm rx})\le
+C\left(\frac{a}{R'}\right)^{L+1}
+\left(\sum_j\|b_j^{\rm rx}\|_{L^2(B_{R'})}^2\right)^{1/2}.\]</p>
+<p>\(b_j^{\rm rx}\) 可包含已知端口权重。该界可限制到任一电流子空间，有限端口时还受 \(n\) 硬截断。可见奇异值的下界依赖阵列、间距、测量噪声及场方向。分层、散射体离探头很近或背景在源球内不均匀时，上述球谐界的假设需要检查。近场可以提高对高空间频率的灵敏度。在平面同质间隙，横向波数 \(|\xi_\parallel|&gt;k_b\) 的模态通过距离 \(s\) 衰减为 \(\exp[-s\sqrt{|\xi_\parallel|^2-k_b^2}]\)，与严格零迹梯度的全距离零响应不同。</p>
+<h3>2.3 单极化、双极化和三极化的秩</h3>
+<p>在互易场质量归一化后，扰动公式为</p>
+<p>\[\delta\Delta U=-\kappa E_V^T(\delta X)E_V,\qquad
+X=-i\omega(\varepsilon-\varepsilon_b I).\]</p>
+<p>由 \(J_V=(I-XG_V)^{-1}XB_V\) 微分得 \(\delta J_V=(I-XG_V)^{-1}\delta X\,E_V\)。互易性使 \((I-XG_V)^{-T}B_V=(I-G_VX)^{-1}B_V=E_V\)，从而得到上式。每个材料基函数对应全波发收场的体积分，张量基需要所有对称交叉乘积。这里的转置为双线性配对。</p>
+<p>若未知量有 \(p\) 个实参数，实际评估的是已白化、掩码后复雅可比的实化秩。单频、完整、互易 \(n\) 端口最多给出 \(n(n+1)/2\) 个不同复数，实秩上限为 \(\min(p,n(n+1))\)。固定物理布置和加载，增加已测独立通道会增加 Fisher 信息的半正定项。相关噪声在线性化时用新增通道在旧通道上的条件创新，秩提升当且仅当新增独立行作用于旧零空间。重新布设天线或固定总驻留时间后重新分配扫描，旧测量条件已变，不能沿用该单调性结论。</p>
+<p>具体地，同一小体积内若只照明和接收 \(x\) 方向，Born 雅可比只取 \(\delta\varepsilon_{xx}\)。加入线性独立的 \(y\) 方向场以及 \(xy\) 通道后，独立读到横向对称块的 \(xx,yy,xy\) 三个复方向。完整的第三个局部场方向可在三维近场或多个角向照明中进一步接近六个对称张量方向。固定传播方向有 \(\operatorname{rank}P_T=2\)，即使加第三个正交馈电也只有两个远场电自由度。实际有效秩应结合噪声和外加约束判定。完整复矩阵的可逆变换不制造材料信息，第 3 节给出两种变换实例。</p>
+<h2 id="feedback">3. 多极化端口的互易性、反馈与选择定则</h2>
+<h3>3.1 同一参考面上的可消元系统</h3>
+<p>在包含馈线、有限天线和固定腔壁的空背景，定义端口电流朝器件内，开路 Green 隔离的是端口电流增量。用 \(n=n_{\rm ant}n_{\rm pol}\) 个已声明的端口模，写为</p>
+<p>\[E=Bi+G_{\rm oc}J,\qquad v=Z_bi+CJ.\]</p>
+<p>Lorentz 恒等式在电流源条件下为</p>
+<p>\[\int_{\partial V}(E_1\times H_2-E_2\times H_1)\cdot n
+=\int_\Omega(E_2\cdot J_1-E_1\cdot J_2).\]</p>
+<p>要求背景的 \(\varepsilon_b^T=\varepsilon_b,\ \mu_b^T=\mu_b\)，导体、阻抗壁、外部出射条件及馈路同样互易。损耗可以保留。若包含双各向异性，Lorentz 互易还需 \(\xi^T=-\zeta\)，相应的本构与源配对也要扩充。磁偏置非互易介质或非互易馈路会改变恒等式。双极化端口可耦合、可简并，端口模需先选互易配对并作双线性归一化。在任意未平衡的波导模基中，对称的是带模态 Gram 的散射矩阵。</p>
+<p>以端口截面外法向和朝内 \(i\) 定义表面项 \(v_2^Ti_1-v_1^Ti_2\)。取状态 1 为开路体电流，状态 2 为无体电流的端口驱动 \(i_2\)。得到 \(-i_2^TCJ=\int_\Omega(Bi_2)\cdot J\)。物理 SI 配对在此约定下 \(\kappa=-1\)。用网络参考阻抗、场量和二维单位长度重新归一化时显式记录 \(\kappa\)。离散真实基中若质量矩阵为 \(M_h\)，则 \(C=\kappa B^T M_h\)，可用质量平衡坐标简写为 \(C=\kappa B^T\)。取两次纯端口试验还给出 \(Z_b^T=Z_b\)。馈线和天线若分别求解，需将 \(B,C,G_{\rm oc},Z_b\) 一起变换到 \(p\)。会直接辐射的馈线纳入场域。 <a href="https://arxiv.org/abs/1301.2458">Svendsen、Haakestad 与 Skaar，波导模的双线性互易</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_revision/v3/manuscript/observation.tex">现有 Port–Maxwell 的参考面变换</a></p>
+<p>当 \(Z_b\) 可逆时消去端口电流。堆叠单位电压激励列得到</p>
+<p>\[\begin{aligned}
+B_V&amp;=B U_b,\quad U_b=Z_b^{-1},\\
+F&amp;=B U_b C,\quad G_V=G_{\rm oc}-F,\quad \operatorname{rank}F\le n,\\
+E_V&amp;=B_V+G_VJ_V,\quad J_V=XE_V,\quad
+\Delta U=-U_b C J_V=-\kappa B_V^T J_V.
+\end{aligned}\]</p>
+<p>末式在普通离散坐标仍带 \(M_h\)。秩及对称性源于消元和互易，架构在 2D TM、2D TE、3D 都成立。若背景和目标共享 \(M\) 及 OFF 寄生，已知并联加载在同一节点上以加法作用，则原来的 \(5+1\) 精确解码仍成立。纯并联解码提供差分量，状态方程仍要用独立物理背景的绝对 \(U_b,B,C,G_{\rm oc}\)，或另做绝对校准来约束 \(U_b\)。负载与隐藏的下游模式耦合时，应验证该等效加载是否独立于端接。</p>
+<h3>3.2 精确回路指标与孔径误差指标</h3>
+<p>定义开路目标响应 \(T_{\rm oc}=(I-XG_{\rm oc})^{-1}X\)、\(D_Z=C T_{\rm oc}B\) 和无量纲回路 \(K=U_b D_Z\)。以下要求开路材料问题和加载后的端口阻抗均处于有限、可逆的图表。\(D_Z\) 是固定端口电流下的目标差分阻抗。两种电压预测之间存在精确关系</p>
+<p>\[\begin{aligned}
+\Delta U&amp;=(Z_b+D_Z)^{-1}-U_b,\\
+\Delta U_0&amp;=-U_bD_ZU_b,\qquad
+\Delta U=(I+K)^{-1}\Delta U_0,\\
+\Delta U-\Delta U_0&amp;=-K\Delta U.
+\end{aligned}\]</p>
+<p>\(\Delta U_0\) 保留精确空背景、孔径与开路体散射，只令状态传播 \(F=0\)。因此省略反馈的相对误差恰为 \(\|K\Delta U\|_F/\|\Delta U\|_F\le\|K\|_2\)，条件允许时还应报告 \(\sigma_{\min}(I+K)\)。无量纲小量 \(\|K\|_2\ll1\) 是小反馈误差的充分条件。\(\|K\|_2\) 大仍需检查激励和接收在该子空间的投影。固定一个不变的单模通道，误差比恰等于 \(|K|\)。对白化、掩码或非线性波坐标，实际报告相同运算后两预测的距离与噪声之比。用原始波差，分母取相同端口读数的差分噪声 RMS，并另给总差分信号归一量。</p>
+<p>如果要比较退极化与反馈的<strong>内部作用</strong>，令 \(G_{\rm dep}=-(i\omega\mu_b/k_b^2)P_L\)，用同一范数计算</p>
+<p>\[\eta_{\rm dep}=
+\frac{\|T_{\rm oc} F J\|}{\|T_{\rm oc} G_{\rm dep}J\|},\qquad
+\eta_{\rm loop}=\|T_{\rm oc}F\|_2 .\]</p>
+<p>用实际或设计冻结的 \(J\)，同时报分子分母。分母为零时比值不定义。电流回路 \(T_{\rm oc}BU_bC\) 与端口回路有相同非零谱，因为它们是 \(T_{\rm oc}B\) 与 \(U_bC\) 的两种乘序。两者的奇异值可以不同。若 \(\eta_{\rm loop}&lt;1\)，电流相对开路驱动解的改变量上界为 \(\eta_{\rm loop}/(1-\eta_{\rm loop})\)。端口反馈项随 \(J\) 变小，其绝对数据差在弱对比 \(X=tX_1\) 时为 \(O(t^2)\)，故三维反馈可任意弱。接近加载共振、紧凑馈源和强电流重叠则可以给出大值。无源性和互易性不决定强度排序。</p>
+<p>一个可计算的尺度预测来自可近似为均匀极化的亚波长目标。若目标尺度远小于场变化尺度、背景的光滑散射修正未产生共振，可用</p>
+<p>\[D_Z \simeq -i\omega\varepsilon_b|\Omega|\,\kappa\, B(r_0)^T
+\mathsf P_{\rm qs}\,B(r_0)\]</p>
+<p>预筛距离和方向。\(\mathsf P_{\rm qs}\) 是除 \(\varepsilon_b\) 与体积的准静态极化张量。均匀 3D 椭球的第 \(j\) 主值为 \(\chi/(1+\chi L_j)\)，\(L_j\) 由半轴积分得到，
+\(L_j=(abc/2)\int_0^\infty[(s+a_j^2)\sqrt{(s+a^2)(s+b^2)(s+c^2)}]^{-1}ds\)。
+在 \(k_b s\ll1\) 且有效偶极近似成立的同轴距扫中，没有对称零点的往返通道，其两个矢量耦合腿提供 \(s^{-6}\)（3D）或 \(s^{-4}\)（2D TE）的近场尺度，轴向 TM 的两个相应 Green 腿为对数相乘。这个尺度需乘目标极化、发收方向和 \(U_b\)，在分布孔径或壁反射不可忽略时由实际 \(D_Z\) 取代。 <a href="https://doi.org/10.1016/S0020-7225%2801%2900048-9">椭球的低频退极化积分</a></p>
+<p>校准点偶极子的 \(D_{Z,\rm pt}\) 可与全孔径采用完全相同的端口回路。若 \(U_t^{A,P}=(Z_b+D_Z^{A,P})^{-1}\)，则</p>
+<p>\[\Delta U_A-\Delta U_P=-U_t^A(D_Z^A-D_Z^P)U_t^P .\]</p>
+<p>令点偶极位置、方向与矩由空背景固定。均匀背景、目标距离实际孔径 \(s\)、孔径半尺度 \(a_p\) 时，局部展开的参数为 \(a_p(k_b+s^{-1})\)。在无抵消的单个分量中一阶孔径力矩产生一阶修正，若第一空间矩为零则首个修正通常为二阶。一般可用孔径电流的绝对矩乘 Green 导数的上确界估计绝对场误差，分量相消处相对误差可很大。TE 的准静态近场强奇异项为 \(r^{-2}\)，3D 为 \(r^{-3}\)，TM 源区只有对数奇异。贴片边缘、波导倏逝模与离目标很近的半波振子可使 \(a_p/s\) 失去小量性质。定量预判用 \(\|U_t^A(D_Z^A-D_Z^P)U_t^P\|\) 及独立孔径场验证，馈源名称本身没有给出大误差下界。 <a href="https://doi.org/10.1109/APS.2011.5996473">Haynes 与 Moghaddam，端口向量 Green 模型</a></p>
+<h3>3.3 秩不变与镜像奇张量的选择定则</h3>
+<p><strong>固定孔径、完整端口图表的秩不变。</strong> \(D_Z\mapsto(Z_b+D_Z)^{-1}-U_b\) 是可逆坐标变换。对材料扰动</p>
+<p>\[\delta\Delta U=-U_t\,\delta D_Z\,U_t,\qquad
+\delta\Delta U_0=-U_b\,\delta D_Z\,U_b .\]</p>
+<p>两侧因子可逆，故实化材料雅可比的秩和核相同。完整、无噪的全局等价类也相同。对同一 \(D_Z\) 的导数矩阵，未掩码、未白化的算子奇异值受 \(\sigma_{\min}(U_t)^2\) 与 \(\sigma_{\max}(U_t)^2\) 的乘法界；这个界来自 \(\mathrm{vec}\) 的 Kronecker 乘积。去掉一些极化读数或放在带噪波坐标后，灵敏度及可用秩可以改变。已知可逆的 \(\Phi_{N_b}\) 在完整矩阵上也保持秩。对同一 DUT 多次切换已知上游端接相当于把相同本征数据映射到多个坐标，可以改善测量精度，其材料秩上限仍为本征数据的秩。</p>
+<p><strong>跨极化重辐射。</strong> 设 \(P_y\) 提取目标内的 \(y\) 向场或指定的异极化测试场，</p>
+<p>\[P_y(-F)J_x=-\sum_{p,q} (P_y B_p)\,(U_b)_{pq}\,(C_qJ_x).\]</p>
+<p>例如 \(x\) 端口先接收目标散射，端口导纳的 \(yx\) 分块将该电压扰动变为 \(y\) 端口电流，有限 \(y\) 孔径再辐射。天线场并非处处纯极化，所以即便 \(U_b\) 极化对角，\(B,C\) 的场重叠仍可形成异极化项。由几何、材料和端口一起决定的对称性可以严格封锁该通道。</p>
+<p>设镜像作用在电场上为 \(\mathcal R E(r)=Q E(Q^T r)\)，\(Q=\operatorname{diag}(1,-1,1)\)，在磁场上附加 \(\det Q\)。设端口奇偶在同一基中为 \(P=\operatorname{diag}(I_+,-I_-)\)。背景、支撑、终端条件和馈路镜像不变，因而 \([G_{\rm oc},\mathcal R]=0,\ \mathcal R B=BP,\ P Z_b=Z_b P\)。取目标 \(\varepsilon(t)=\varepsilon_e+t f(r)(e_x e_y^T+e_y e_x^T)\)，\(f\) 镜像偶。则 \(\mathcal R X(t)\mathcal R^{-1}=X(-t)\)。对状态方程施加这些对称关系并用解的唯一性，得</p>
+<p>\[D_Z(-t)=P D_Z(t)P,\qquad \Delta U(-t)=P\Delta U(t)P .\]</p>
+<p>因此所有同奇偶块为偶函数，所有异奇偶块为奇函数。相同材料支撑上 \(\pm t\) 的同奇偶数据完全一样。若 \(D'_{Z,-+}(0)\) 非零，跨块在 \(t=0\) 一阶恢复符号。交叉场重叠是该非零条件，可用第 2 节的扰动公式预先核算。镜像选择定则本身也可能存在于标量问题。三维独特之处是可以在同一视线、共址的两个横向电模之间读出 \(\varepsilon_{xy}\)，也能把两个张量的同奇偶响应锁为完全相同。一个二维 TM 轴向通道没有这个材料自由度。未解嵌的非对称馈路会混合奇偶，故直接检验平面 \(p\) 上的 \(\Delta U\)。</p>
+<p>在 \(t=0\) 的镜像偶目标上已经存在同奇偶加载。由导纳导数精确得到</p>
+<p>\[\left.\frac{d\Delta U_{-+}}{dt}\right|_0=
+-U_{t,-}(0)\,D'_{Z,-+}(0)\,U_{t,+}(0).\]</p>
+<p>省略反馈用 \(U_{b,\pm}\) 替换 \(U_{t,\pm}(0)\)。每个扇区只有一个有效端口模时，反馈倍率为
+\((1+D_{Z,--}(0)/z_{b,-})^{-1}(1+D_{Z,++}(0)/z_{b,+})^{-1}\)。
+两个互易且加载后仍严格正定的代数例，倍率分别为 \(16/9\) 和 \(16/25\)。它们说明即便已观察到奇张量响应，反馈仍可能朝两个方向变化。 <a href="verify_theorems.py">复算脚本</a> · <a href="theorem_checks.json">核验数值</a></p>
+<h2 id="calibration">4. 极化分块主动校准</h2>
+<h3>4.1 端口标签、符号分支与准确性</h3>
+<p>原协议以 \(Y=0,gI,2gI\) 固定分式变换的增广剪切和等比例块。对归一化互易链，剩余的是复正交变换 \(O^T O=I\)。一个或多个实对角标号 \(D_\ell\) 把允许的 \(O\) 限制在共同特征空间。若任意两电端口的联合标签不同，剩余只为符号矩阵 \(S=\operatorname{diag}(s_i)\)。接下来使用已知实桥导纳 \(Y_{\rm br}=\alpha I+L_w\)，全局符号对 LFT 无影响。接收机端口必须读到整矩阵且有关 LFT 分母可逆。重复标签时可能存在连续的块正交自由度，须由额外标准或可独立验证的硬件模型解除。</p>
+<p>若错误分支翻转顶点集 \(A\) 的符号，则只有穿越 \(\partial A\) 的两个转置元改变，每元大小为 \(2|w_{ij}|\)。所以平方 Frobenius 分支距离恰为</p>
+<p>\[\|Y_{\rm br}-SY_{\rm br}S\|_F^2=8\sum_{\{i,j\}\in\partial A}|w_{ij}|^2 .\]</p>
+<p>设 \(\lambda_{\rm cut}=\min_{\emptyset\ne A\ne V}\sum_{\partial A}|w_{ij}|^2\)。加载图连通等价于剩余符号唯一至全局符号。对带复寄生的已表征标准，用实际 off-diagonal 元计算这个距离。以下预算最优性仅用于非负实电阻桥。</p>
+<p>写 \(\Phi_N(Y)=(A_0Y+B_0)(C_NY+E_N)^{-1}\)。有限差满足</p>
+<p>\[\Phi_N(Y)-\Phi_N(Y')=(A_0-W(Y)C_N)(Y-Y')(C_NY'+E_N)^{-1}.\]</p>
+<p>若在候选负载集合中左因子最小奇异值至少为 \(\ell&gt;0\)，右分母范数至多为 \(r\)，原始复波矩阵向量化及白化在所用对称空间上的最小斜率为 \(\alpha_w&gt;0\)，那么任意分支最小波距离至少为 \(d_{\min}\ge\alpha_w(\ell/r)\sqrt{8\lambda_{\rm cut}}\)。在正确白化的确定性误差模型中，满足 \(\eta_{\rm meas}+\eta_{\rm pred}&lt;d_{\min}/2\) 保证选对分支。\(\eta_{\rm pred}\) 是各候选受连续校准误差和标准误差影响的统一上界。对各分支均值已知和单位实 Gaussian 白噪声，成对出错概率至多 \(\exp(-d_S^2/8)\)，各错误分支累加给概率上界。固定最小割并不随阵列自动给出固定的全局正确率，因为候选数、白化和采集时间也进入该界。</p>
+<h3>4.2 电端口环与分块环的精确最小割</h3>
+<p>每个电端口的桥电导预算为 \(\sum_j w_{ij}\le b\)。对于任意非负实加权图、\(n\ge3\)，有 \(\lambda_{\rm cut}\le b^2/2\)。若有一个端口的所有边都不大于 \(b/2\)，其单点割平方和至多 \((b/2)\sum_j w_{ij}\le b^2/2\)。否则，每个端口恰有一条大于 \(b/2\) 的边，这些边构成完全匹配。割去一对由权 \(h&gt;b/2\) 连接的端口，外向平方和至多 \(2(b-h)^2&lt;b^2/2\)。所有边重均为 \(b/2\) 的环达到上界。树的每条边均为割，若想达到该上界，则每条边重至少为 \(b/\sqrt2\)，它的任一非叶端口都会超预算。因此实现同一最优下界需要至少 \(n\) 条桥。</p>
+<p>对 \(m\) 个 \(q=2,3\) 极化模块，可在模块内走一条串联于图上的 \(q\) 节点路径，再用 \(m\) 条跨模块边将这些路径接成单环。这里每条实体电阻仍为节点间并联桥。这一布线有 \(m(q-1)\) 条本地桥和 \(m\) 条远连，共 \(n=mq\) 条，达到 \(b^2/2\)。当远连只追求连通时，理论下限为 \(m-1\)。若各模块已经通过独立标准对齐其内部符号，可把模块收缩为单一符号顶点。相邻模块桥矩阵 \(H_i\) 的平方割权为 \(\|H_i\|_F^2\)，收缩环最小割为其中最小的两项之和，顶点集取这两条边所围的弧即可。若内部仍可分裂，这个收缩割只是完整最小割的上界。一个充分条件是每个模块内部最小割已经达到收缩环的最小割。每模块聚合的实电导预算也可用 \(\|H_i\|_F\le\sum |(H_i)_{jk}|\) 转换成上述 \(b^2/2\) 结果，常数按模块预算计。</p>
+<p>若硬件要求每个极化都有贯穿阵列的同极化环，考虑 \(C_m\) 的 \(q\) 个副本，以及每个阵元内部的 \(K_q\) 全连接。环桥统一权 \(a\)，阵元内每桥权 \(c\)，预算 \(2a+(q-1)c\le b\)，\(m\ge3\)。其精确结果为</p>
+<p>\[\lambda_{\rm cut}=\min\{m(q-1)c^2,\quad 2a^2+(q-1)c^2,\quad 2q a^2\}.\]</p>
+<p>证明按被切开的极化层数分类。零层被切开时，至少选中一整个层及排除一整个层，每个阵元最少跨 \(q-1\) 条本地边。部分层被切开时，至少切两条同层边。若每个阵元都整组纳入或排除，则所有层都会被切开；因此该类还至少切 \(q-1\) 条本地边。所有层被切开时至少切 \(2q\) 条环边。三个下界分别由隔离一整层、一个电端口、一个物理阵元达到。零本地桥保留每个极化层的独立符号。</p>
+<p>最优均匀权重可闭式计算。令 \(u=(q-1)c/b\)，用满预算。三个候选割除以 \(b^2\) 依次为 \(m u^2/(q-1)\)、\((1-u)^2/2+u^2/(q-1)\) 和 \(q(1-u)^2/2\)。下包络依次上升、凸、下降，换段点</p>
+<p>\[u_1=\frac{1}{1+\sqrt{2(m-1)/(q-1)}},\qquad
+u_2=\frac{1}{1+\sqrt{2}/(q-1)}\]</p>
+<p>是仅有的两个最优候选，代入割式取较大者。\(m=32,q=2\) 得 \(c/b=0.112689,\ a/b=0.443656,\ \lambda_{\rm cut}/b^2=0.406359\)。与单环相比，这种拓扑多了同极化冗余路径和本地桥，并满足所有极化各自绕一圈的布线约束。它的平方割常数小于任意布线可选时的 \(1/2\)。若边误差已独立化且边似然可加，每模块有 \(2^q\) 个符号状态。枚举第一个模块的固定状态，在链上递推后补环边，复杂度为 \(O(m\,2^{3q})\)，固定 \(q\) 即线性。任意原始波协方差或 LFT 候选代价通常不具这种分边结构。此时可用递推做初始化，并在原波距离上复核分支。</p>
+<h3>4.3 连续标签误差、精确稀疏假设与目标解码</h3>
+<p>标签解决连续标号误差，桥解决离散符号。设互易框架的无穷小旋转 \(\Omega^T=-\Omega\)。对标签 \(D_\ell=\operatorname{diag}(y_{\ell i})\)，</p>
+<p>\[\sum_\ell q_\ell\|[D_\ell,\Omega]\|_F^2
+=2\sum_{i&lt;j}\left(\sum_\ell q_\ell |y_{\ell i}-y_{\ell j}|^2\right)|\Omega_{ij}|^2 .\]</p>
+<p>以实导纳固定跨度 \(L\) 和固定总标签驻留为例，单标签的最优最小斜率为 \(L/(n-1)\)。用两个标签的近方形格，最小斜率为 \(\Theta(L/\sqrt n)\)，且在固定二维盒内由圆盘打包得同阶上限。64 个电端口在 \(8\times8\) 等驻留标签下为 \(L/(7\sqrt2)\)，最差标签方向比单标签提高 \(9/\sqrt2\)。这是标签子问题的逆斜率，不能直接当作 \(\Delta U\) 或材料误差的噪声阶数。原 64 端口实验还同时受导纳跨度影响；425 MHz 同驻留比较中宽单标签与宽双标签对应 11.66% 与 2.94% 的中位差分误差。 \(6+1\) 中的六个背景状态为三个标量、两个标签和一个桥，另有一份目标波。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_revision/v3/manuscript/engineering.tex">已有双对角标号实验</a></p>
+<p>若可以<strong>精确限制规范化后的允许混合切空间</strong>到一张支持图 \(\mathcal E\)，上式只在该图的边取最小值。用图的 \(k\) 色给冲突电端口赋不同标签，单轴最小间距可达 \(L/(k-1)\)，双轴近方形网格为 \(\Theta(L/\sqrt k)\)。若 \(k\) 有固定上界，标签逆斜率与总端口数无关。重复标签时这只是受限模型的局部结果，还应审计全局可允许的分支。近似稀疏时，漏项的白化预测残差须计入误差预算。在任意未知互易链中，天线的弱远程耦合不能推出该切空间稀疏。取分别只在各极化层内连通的已知并联标准。即便天线 \(U_b\) 完全稠密且严格无源，用 \(S=\mathrm{diag}(I,-I)\) 将 DUT 以 \(S(\cdot)S\) 共轭，并在上游链吸收 \(\operatorname{diag}(S,S)\)，原始标准波会逐项不变。已知跨极化桥、已知极化参考 DUT 或有证据的上游结构约束才能排除此分支。</p>
+<p>目标图表的微分可把校准误差传到实际输出。记 \(L_t=A_0-WC_N,\ R_t=C_NY+E_N\)，则原始波误差和校准系数误差的一阶关系为</p>
+<p>\[\delta Y=L_t^{-1}\big[\delta W R_t-\delta A_0Y-\delta B_0+
+W(\delta C_NY+\delta E_N)\big] .\]</p>
+<p>其 Frobenius 误差上界由 \(\|L_t^{-1}\|_2\) 乘中括号内各项的范数之和给出。在正确分支内，白化标准波 Jacobian \(J_b\) 的去规范最小奇异值若为 \(\sigma_b&gt;0\)，且导数 Lipschitz 常数为 \(L_b\)，在 \(\|\delta\theta\|\le\sigma_b/L_b\) 内，标准波预测的变化至少为 \((\sigma_b/2)\|\delta\theta\|\)。真实模型和拟合模型的残差都不超过 \(\eta\) 时，得参数误差 \(\|\delta\theta\|\le4\eta/\sigma_b\)。因此阵列选型要同时看割、标签、RF 图表和目标噪声。背景与目标采集相关时，在原波空间共用条件创新协方差，或联合白化一次。</p>
+<p><img alt="单位体积的椭圆准静态响应与双层校准环最小割" src="vector_port_diagnostics.png" /></p>
+<p>穷举两层 \(m=3\)–7 和三层 \(m=3\)–5 的非平凡割，在每个图十组权重下复核了公式。两端口反馈恒等式的最大绝对残差为 \(6.25\times10^{-17}\)。这些复算使用解析及代数模型。 <a href="verify_theorems.py">复现程序</a> · <a href="theorem_checks.json">完整数值</a></p>
+<h2 id="engine">5. 2D TE 与 3D 双网格引擎</h2>
+<h3>5.1 独立真值、合法输入与算子复用</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>独立细网采集</th>
+<th>实际反演及可复用入口</th>
+<th>收敛与移植</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D TE</td>
+<td>解析界面切边的守恒 \(H_z\) FVM，带独立端口边界及 PML。现有 73／109 背景点每波长是起始参照，继续加密目标内最短波长、尖角与馈隙。</td>
+<td>E 胞积分 VIE 与 D/RT0 两臂共享同一材料空间。复用现有 TE 的通量重构和材料导数。二维端口为带长度归一的 TE 线端口或狭缝模，按 Maxwell 模态定义。</td>
+<td>圆柱级数、分层及小椭圆极化矩相互检查。相同粗材料分别喂给细网参考和逆网格，度量表示误差与前向离散误差。</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>曲面拟合的高阶 Nédélec FEM 或独立 FDTD，含 PEC、有限孔径、馈隙以及真实模式端接；PML、端口截面和网格各自加密。</td>
+<td>首版用带矩积分的并矢 FFT，保留相容 D 或交错通量臂。完整天线/馈路通过空背景混合场求解得到 \(B,C,G_{\rm oc},Z_b\)。复用 SRAP 的核应用、批处理和原残差检查。</td>
+<td>Mie 球、均匀/分层板、空阵列互易与功率检查。参考端口从独立求解决定，反演积分从另一套格点和材料转移计算。</td>
+</tr>
+</tbody>
+</table></div>
+<p>先验证同一解析几何在细网之间的原始复端口和跨极化信号。工程起始验收可把最高两级细网的差要求为白化差分噪声 RMS 的 0.25 倍以下，再检验小信号交叉通道和对参数导数的变化。把实际误差与门槛一起保存，门槛属于本轮设计。每个臂共用同一带噪 \(W_{b,k},W_t\)、装置版本、模式归一、协方差和合法掩码。正演独立重新离散材料，逆网格不得回流到真值网格生成测量。采集应另存无噪声基准、对比参数、真值端口及未参与拟合的发／收模。禁止拿这些离线证据选在线候选或调参。</p>
+<p>封存可复用的三个物理合同如下。二维参照可用 ID <strong>bp2_20261202_ellipse_TE_pw18x36_train12x24_noise05</strong> 及其 TM 同物体视图。工作树未见该观测 NPZ，原 Release 保留获取入口。三维 <strong>hemi_00</strong> 的本地 \(Y\) 已读出为 \(32\times16\)，配对视图 <strong>plane_grid_00</strong>。它们是点偶极式矢量数据，用于回归现有求解器。二维 TM 的 <strong>near_ridge__pec__425mhz__compact_v1</strong> 等可用于原始波和反馈基线。三个数据合同都缺少三维有限双极化馈电、可切换加载标准、独立目标奇交叉读数同时存在的样本。它们不能区分本轮全 3D 的四个模型。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/base_polarization_20261202/reproduce.html">二维复现与数据</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/vector/physics.py">三维源文件</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">观测 ID 登记</a></p>
+<h3>5.2 自项、近邻和 FFT</h3>
+<p>分解 \(g_d=g_{d,0}+(g_d-g_{d,0})\)，静电基核为 \(g_{2,0}=-\log r/(2\pi)\)、\(g_{3,0}=1/(4\pi r)\)。用形状一致的排除体 \(V_\delta\) 写分布式 Hessian，</p>
+<p>\[\partial_i\partial_j g_d =
+\operatorname{PV}_{V}\big((\partial_i\partial_jg_d)_{r\ne0}\big)
+-L_{ij}(V)\delta_0,\qquad
+L_{ij}(V)=-\int_{\partial V}\partial_i g_{d,0}\,n_j\,dS.\]</p>
+<p>圆／球排除分别给 \(L=I/2,I/3\)。主值积分、排除体和 \(L\) 须使用同一合同。这是源区分布自项。椭圆或椭球实物的退极化张量由整个目标的边值问题决定，通常与该离散自项不同。对方格／立方格的点测自胞也要积分剩余的有限频率项。近邻、共面／共边和异分量偏移体分别做解析静态矩积分、奇异性消减或 Duffy 变换，再高阶积分余项。Galerkin 双胞积和点测单胞积不可混用。制造算例检查主值加自项和离散散度恒等式。 <a href="https://www.nist.gov/publications/electric-dyadic-greens-functions-source-region">Yaghjian，源区并矢的奇异积分</a></p>
+<p>Toeplitz 卷积做零填充，每轴不少于 \(2N_j-1\) 或其合适 FFT 长度。交错面坐标使用匹配的几何相位和离散梯度、散度配对。存储线性操作的准确伴随，包括 pad/crop、体积权、分量交换和复共轭。固定 PEC 与天线引起的非平移不变背景响应可写成均匀核加剩余项。平面简单时用镜像积分，否则用独立 MoM/FEM 的边界响应，另测试其近似误差和互易性。已有 SRAP 自胞使用 \(-I/3\) 加主导辐射修正，作为历史回归保留。新高对比粗网需用上面的同一近邻及自胞积分验证。</p>
+<h3>5.3 精确伴随、求解容差与设备</h3>
+<p>以质量平衡的电流坐标定义 \(A=I-XG_V,\ b=XB_V\)，预测 \(f(J)\) 可包括端口接收、掩码和原波 LFT。令 \(\mathcal L=D_J f\)，\(r=f(J)-y\)，完整半平方目标为 \(\frac12\|W r\|^2+\mathcal R(x)\)，其中 \(W^H W\) 是实际协方差的逆或指定条件创新权重。对于冻结的 \(B_V,G_V\)，写</p>
+<p>\[\begin{aligned}
+A\delta J &amp;= (\delta X)E,\qquad  E=B_V+G_VJ,\\
+A^H\Lambda&amp;=\mathcal L^H W^H W r,\\
+D_x\ell[\delta x]&amp;=\Re\,\operatorname{tr}(\Lambda^H(\delta X)E)
++D_x\mathcal R[\delta x].
+\end{aligned}\]</p>
+<p>若背景也随参数更新，切线方程还含 \(X(\delta B_V+\delta G_VJ)\)，观测也需加直接项。用 LFT 的左右乘微分实现 \(\mathcal L\)。例如线性接收 \(S J\) 的矩阵伴随是 \(S^H\)，一般 \(F_J[H]=L\,H\,R^{-1}\) 的伴随为 \(L^H(\cdot)R^{-H}\)。有质量矩阵时 \(A^\dagger=M_h^{-1}A^H M_h\)，不能用物理互易的 \(A^T\) 代替。守恒 \(H_z\) FVM 则从其离散方程 \(A_hh=b_h\) 直接求 \(\delta h=A_h^{-1}(\delta b_h-\delta A_h h)\)，并对通量插值与接收迹做伴随。</p>
+<p>验收公式为</p>
+<p>\[\frac{|\langle \mathcal L h,z\rangle-\langle h,\mathcal L^\dagger z\rangle|}
+{\|\mathcal Lh\|\|z\|+\|h\|\|\mathcal L^\dagger z\|}\quad\text{及}\quad
+\langle WJ_x\,d_x,z\rangle_{\mathbb R}
+=d_x^T\Re[(WJ_x)^Hz].\]</p>
+<p>用随机复源和实材料方向，分别检查核、端口、LFT、掩码、整链 JVP/VJP。另做中心差分或 Taylor 梯度收敛，确保缩步后出现二阶区间以及残差平台。小规模 FP64 的无求解算子点积目标可设 \(10^{-10}\)，设备 FP32 以核误差和最终梯度误差的实测为准。物理互易另外用 \(Z_b-Z_b^T\)、\(C-\kappa B^TM_h\) 和差分导纳的反对称残差检查。附带的复数三端口质量配对例含掩码、白化和分式波，点积相对误差为 \(7.05\times10^{-17}\)，材料方向差分最低绝对误差为 \(8.84\times10^{-14}\)。这项复算检查代数链路。 <a href="theorem_checks.json">数值明细</a></p>
+<p>对线性数据算子 \(\mathcal L\)，以实际原方程相对残差控制迭代误差。令 \(r_f=b-A\widetilde J\)，\(r_a=\mathcal L^H W^H W(\mathcal L\widetilde J-y)-A^H\widetilde\Lambda\)。误差界为</p>
+<p>\[\begin{aligned}
+e_J &amp;\le \|A^{-1}\|\|r_f\|,\\
+e_\Lambda &amp;\le \|A^{-H}\|\big(\|r_a\|+\|W\mathcal L\|^2e_J\big),\\
+|\delta g(\delta X)|&amp;\le
+\|\delta X\|\big(e_\Lambda\|E\|_F+\|\widetilde\Lambda\|_F\|G_V\|e_J\big).
+\end{aligned}\]</p>
+<p>其中 \(e_J,e_\Lambda\) 是矩阵误差范数。原波非线性 LFT 时，第二式的 \(\|W\mathcal L\|^2\) 改成伴随右端作为 \(J\) 的局部 Lipschitz 常数。为避免在小梯度处把相对误差抬高，在线接受准则同时测试方向导数绝对误差和步长下实际目标下降。按源记录 \(r_f,r_a\)、最大原方程残差和缩紧一数量级后的梯度变化。小号 FP64 模型可用 SVD 给出 \(\|A^{-1}\|\)，大号近似值应标为估计。</p>
+<p>CG 只用于 Hermitian 正定子问题。现有三维 FFT 前向是逐源、对角预条件的 BiCGSTAB，CG 出现在投影。因此三维外辐射 VIE 默认先用可复用 BiCGSTAB 或右预条件 GMRES，并在原方程检查每列。使用 CG 解正则化正规方程或 SPD 投影时需分别验证正定性，未正则化正规方程将条件数平方。RTX 4060 上在测得显存后按源批流式计算，优先共享核、端口基和 \(n\times n\) 的 Woodbury 消元，同时记录近谐振的 \(\sigma_{\min}(I+K)\)。以 FP64 CPU 或 GPU 小例核对 FP32 核、前向、伴随和梯度。计费包含预计算、传输、正伴随 RHS、Krylov、候选的独立原物理验收和超时。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/vector/physics.py">实际 FFT 前向</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/srap_cie_array_study_20261121/vector/projection.py">投影 CG</a></p>
+<h2 id="experiments">6. 三个判别实验</h2>
+<p>所有实验在同一物理几何和噪声数组上配对比较。A 为有限孔径全矢量及完整反馈。B 为仅用空背景标定的矢量点偶极子，保持 \(Z_b\)、反馈方程及背景腔体，再用独立空场点位检验孔径拟合。C 用与 A 相同的 \(B,C,G_{\rm oc},U_b\)，只删除状态回路。D 从同一端口合同取同极化块，将异极化物理预测置零，对完整独立数据评分。另做在 A 上只屏蔽拟合交叉通道的观测臂，以区分“漏掉物理分量”和“少读几个测量”。各臂共享粗材料空间、先验、初值、数据权重、付费预算与停止判据。校准图相同，必要时仅干预图而固定正演合同。标为幅度百分比的指标要明示分母，互易重复项用上三角或完整协方差处理。</p>
+<h3>6.1 二维 TE 旋转椭圆和通量跳量</h3>
+<p>取长短轴比 \(3:1\)、\(\nu=2,5,10\) 的绝缘椭圆，长半轴从 \(0.025\lambda\) 到 \(0.08\lambda\)，\(\theta=\pm45^\circ,0^\circ,90^\circ\) 成组。分别使用沿两主方向的匹配空场及对其敏感的不同 TE 接收方位，使用同物体 TM 配对。小物体先做精确参数化或切胞；像素反演用足以表示短轴的局部网格。目标附近设置对齐／错半格的独立界面实验，用拟合与错位界面区分常量通量、切胞混合及几何误差。</p>
+<p><strong>裁决读数。</strong> 验证归一化极化矩的主轴比、\(p_{yx}\) 反号和面积缩放。误差按真界面切割状态报告 \([D_n]\) 和 \(-[P_n]\)，再报跨网格复端口。保留圆截面和小尺寸局限作为零对照。把波导线孔径的目标距离从开阔值缩到约 \(0.15\lambda\)，让 B 和 C 的误差作用能分别出现，D 用异向投影的固定接收掩码。若实测 TE 的方向差不高于细网差或信号噪声，该尺度下的形状判别仍未建立。二维 TE 的两方向是阵列几何投影，在记录中标清。</p>
+<h3>6.2 三维同视线双极化镜像试验</h3>
+<p>共址 \(x,y\) 振子、双馈贴片或两正交波导模，用空场筛选接近同一 \(z\) 视线且满足镜像奇偶的成对端口。对镜像偶形状取基准介电主值 \((4,4,3)\)，以对称小损耗及 \(t=0,\pm0.5,\pm1\) 的 \(\varepsilon_{xy}=\varepsilon_{yx}\) 构造样本。半波线长、馈隙和连接器均在细网保留。旋转或翻转同一件样品得到 \(\pm t\) 配对。加一个同形各向同性样品。三极化扩展保留同一硬件，比较同视线与多角度／近场下第三端口的条件创新。</p>
+<p><strong>裁决读数。</strong> 比较 \([U_{-+}(t)+U_{-+}(-t)]/2\) 的对称漏量、\([U_{-+}(t)-U_{-+}(-t)]/(2t)\) 的复斜率、两符号假设的白化距离和完全留出的交叉发收。C 的偏离应和双边加载预测一致。D 必须在理想对称合同中给 \(\pm t\) 相同的同奇偶似然。对 B，保留在相同空场拟合下的交叉幅相及方向误差。额外在合成板载入两种保持相同电气 DUT 的已知标准，纯层内桥与跨层桥配对。纯层内桥对全局相对符号给相同原波，跨层桥才提供可计量的符号距离。物理装置若不满足镜像，先用空场及零样品定量测出不对称泄漏。</p>
+<h3>6.3 紧凑 PEC 与探头终端的三维反馈试验</h3>
+<p>同一有限孔径多极化阵列，目标最近距离取 \(0.12,0.25,0.75\lambda\)，将无壁与可测的有限 PEC 背板成对。馈线和空腔在每组独立建模，选择可调的被动测试终端或探头，覆盖空场极化混合很小和较大的工况。在实验开发样品上预先定出低、高 \(\|K\|\) 的频率和终端候选，再用未见样品检验。采用弱目标开域作反馈阴性对照，强介电短缝、薄片或斜张量作机制样品。模型补一个去除 PEC 传播而仍保留反馈的诊断臂，核查壁背景与反馈的不同作用。可用独立弱扰动近场探头或细网监测器观察重辐射场；只做上游端接扫掠时，各波矩阵仍由同一端口响应变换得到。</p>
+<p><strong>裁决读数。</strong> 在每个候选含已知或离线真值材料的位置，先用 \(\|K\Delta U\|/\|\Delta U\|\) 及 \(\sigma_{\min}(I+K)\) 预测删回路的损失，再用跨网原波和留出发收检验。B 对 A 的差应与独立空场的有限孔径误差以及 \(D_Z\) 的双边传播相符。C 对 A 的差应随回路和终端变化，D 的差应随可见交叉项变化。各曲线同时给全矩阵和交叉块差分信噪比。试验立项线可取大反馈样本中 A/C 的白化差高于差分噪声 RMS 的 3 倍，且 A 在完全留出上优于 C。用低反馈组保留反例。数值门槛应在正式物体解盲前冻结，以上是首次设计值。</p>
+<p>三个算例都按独立物体或工件分组，频率、旋转、布阵、噪声、初值和预算作为配对条件。校准与空场可在训练前获得，物体真值只进生成与离线评分。若有学习或调参，按物体划分训练、验证与盲测，正式跑分时执行物体级交叉验证与配对区间。输出材料连续误差、目标内部和背景、同色标图、三维三切面和体积，以及未见发射／接收、正例和反例。把未过的细网验收、超时和误差碰到噪声的样本保留下来。</p>
+<h2 id="reproduce">复现和证据范围</h2>
+<p>解析核验从本目录运行下面命令。NumPy 是数值依赖，可选 Matplotlib 重生图。输出是定长 JSON 和静态图，可与页面附件直接对应。</p>
+<pre><code>python3 verify_theorems.py
+python3 verify_theorems.py --skip-plot
+</code></pre>
+<p>本轮全波端口实验和实物台架处在设计阶段。文献核查聚焦强奇异 VIE、端口互易、非辐射源和矢量馈电模型。ScholarQA 的 Semantic Scholar 查询和批验证返回 HTTP 429，引用使用作者、机构及出版社的原始来源。报告的镜像加载恒等式和分块割是本轮在所列假设下的推导，既有文献负责提供物理与离散化基础。 <a href="handoff.html">研究交接</a> · <a href="REPORT_ZH.md">源 Markdown</a> · <a href="verify_theorems.py">复算程序</a> · <a href="theorem_checks.json">数值结果</a></p>
+</main></body></html>
