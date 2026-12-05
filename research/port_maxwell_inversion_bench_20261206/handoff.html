@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port–Maxwell 反演配对交接 · Inv_SLAM</title>
+<style>
+:root{background:#f1f4f1;color:#172a27;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0}header{background:#183d38}nav{max-width:1100px;margin:auto;padding:.85rem 1.1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+nav a{color:#edf8f1}main{background:white;max-width:1100px;margin:auto;padding:clamp(1rem,3vw,2.6rem);box-sizing:border-box}
+h1,h2,h3{line-height:1.3;color:#164039}h1{font-size:clamp(1.7rem,3vw,2.55rem);margin-top:.25rem}h2{border-bottom:1px solid #ceddd7;padding-bottom:.4rem;margin-top:2rem}
+a{color:#056459;text-underline-offset:.14em}strong{color:#164039}pre,.math-display,.table-scroll{overflow:auto}
+pre{padding:.85rem;background:#edf5f2;border-radius:6px}code{font-family:ui-monospace,monospace}img{max-width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1rem 0}th,td{padding:.42rem .55rem;border:1px solid #d8e4de;vertical-align:top;text-align:left}
+th{background:#edf5f2;white-space:nowrap}tr:nth-child(even){background:#f8faf9}[hidden]{display:none!important}
+.controls{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}input,select{padding:.45rem .65rem;border:1px solid #779c91;border-radius:4px;font:inherit}
+@media(max-width:650px){table{min-width:550px}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head><body><header><nav aria-label="研究导航">
+<a href="index.html">研究报告</a><a href="per-object.html">逐物体结果</a><a href="handoff.html">复现与交接</a><a href="../experiment_handbook/">实验手册</a>
+</nav></header><main><h1>Port–Maxwell 反演配对交接</h1>
+<p><a href="index.html">中文综合报告</a> · <a href="per-object.html">逐物体结果</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-inversion-bench-20261206">复现包</a></p>
+<h2>资料来源和读出</h2>
+<ul>
+<li>TM 复用报告 V3 紧凑阵列、独立材料和 W2 v2 的封存带噪数据，根路径为 Inv_SLAM 的 <code>.artifacts/port_maxwell_20261203/</code>。同一场景的 425 MHz 数据和真值仅在评分阶段读取。旧代码和观测的定位见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-revision">报告 V3 发布入口</a>及其 <code>report_v3/REPRODUCE_ZH.md</code>。</li>
+<li>TE 旧格有平面波但没有可直接复用的负载观测。两件合成母几何、全波端口、掩码和材料数组见新复现包。3D 复用原 PEC 腔的 <code>cavity_inputs.npz</code>、<code>cavity_contract.json</code> 和评分分档，出处为<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-vector-pilot-20261206">矢量先导发布</a>。</li>
+<li>结果表中 <code>material</code> 是每一数据组自己的主材料相对误差。TM 为 96² 上的分段延拓，TE 为独立连续样点积分，3D 为已知支持的张量 Frobenius 比。<code>held_native</code> 用该臂自己的预测映射，<code>held_common</code> 用统一完整的物理映射。<code>held_space_native</code> 在 TM 是软件隐藏的 350 MHz 端口，在 TE 是未使用物理位置。3D 的 <code>held_both</code> 是同时留发与收的三条通道。避免跨行混用。</li>
+<li><code>g_mvp</code> 是实际应用体域传播矩阵或 FFT 算子所处理的 RHS 总列数。<code>rhs_fwd</code>、<code>rhs_adj</code> 记线性求解列，<code>lu</code> 记材料因子分解。它们是独立费用。<code>gate_</code> 列来自同一物体、同一检查点，同时通过相对参照终点的材料和留出 5% 余量。空列表示未在保存的审计网格中达到门槛。</li>
+</ul>
+<h2>复现命令</h2>
+<p>在 Inv_SLAM 根运行，使用已有含 NumPy、SciPy、Matplotlib、threadpoolctl 的 Python。Windows GPU 重放额外需要 PyTorch 并沿用现有 XINAN 租约。所有示例输出写到本轮目录。</p>
+<pre><code class="language-sh">study=research/port_maxwell_inversion_bench_20261206
+run=.artifacts/port_maxwell_inversion_bench_20261206
+python=Gaussian/.venv_nn/bin/python
+
+&quot;$python&quot; -B &quot;$study/tm.py&quot; fit --workers 3
+&quot;$python&quot; -B &quot;$study/tm.py&quot; fit --family w2 ind --calibration-isolation --workers 2
+&quot;$python&quot; -B &quot;$study/tm.py&quot; score --workers 3
+
+&quot;$python&quot; -B &quot;$study/replay_loads.py&quot; prepare --sealed &quot;$run/tm/sealed&quot; --output &quot;$run/tm_loaded_matrices.npz&quot;
+&quot;$python&quot; -B &quot;$study/replay_loads.py&quot; compare --input &quot;$run/tm_loaded_matrices.npz&quot; --output &quot;$run/tm_load_replay_cpu.json&quot; --repeats 7
+python3 -B &quot;$study/stage_gpu.py&quot; --wait 240
+
+&quot;$python&quot; -B &quot;$study/te2d/run.py&quot;
+&quot;$python&quot; -B &quot;$study/te2d/run.py&quot; --inverse-grid 24 --out &quot;$run/te2d/refine_n24&quot;
+&quot;$python&quot; -B &quot;$study/te2d/profile_trial_reuse.py&quot;
+
+&quot;$python&quot; -B &quot;$study/vector3d/run_vector3d.py&quot; fit
+&quot;$python&quot; -B &quot;$study/vector3d/run_vector3d.py&quot; score
+&quot;$python&quot; -B &quot;$study/vector3d/mesh_intervention.py&quot; fit
+&quot;$python&quot; -B &quot;$study/vector3d/mesh_intervention.py&quot; score
+&quot;$python&quot; -B &quot;$study/vector3d/plot_vector3d.py&quot;
+
+&quot;$python&quot; -B &quot;$study/summarize.py&quot;
+</code></pre>
+<p>复现包含评分后的配对表、全部审计轨迹、终点材料及矢量原始合成波。本轮首次掩码失败在 <code>tm/failed_first_mask/</code>。现有冻结输入恢复优先按各原发布包的路径放置。完整重跑到现有输出时已封存 TM 臂会复用，可指定新的 <code>--out</code> 目录重测。所有物理结论需要分别追到对应对象与观测 ID。后续扩大算力前，优先做拟合与评分双网格的同一原波误差门。</p></main></body></html>

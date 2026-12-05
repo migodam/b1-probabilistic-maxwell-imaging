@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port–Maxwell 接入经典反演后的精度与成本 · Inv_SLAM</title>
+<style>
+:root{background:#f1f4f1;color:#172a27;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0}header{background:#183d38}nav{max-width:1100px;margin:auto;padding:.85rem 1.1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+nav a{color:#edf8f1}main{background:white;max-width:1100px;margin:auto;padding:clamp(1rem,3vw,2.6rem);box-sizing:border-box}
+h1,h2,h3{line-height:1.3;color:#164039}h1{font-size:clamp(1.7rem,3vw,2.55rem);margin-top:.25rem}h2{border-bottom:1px solid #ceddd7;padding-bottom:.4rem;margin-top:2rem}
+a{color:#056459;text-underline-offset:.14em}strong{color:#164039}pre,.math-display,.table-scroll{overflow:auto}
+pre{padding:.85rem;background:#edf5f2;border-radius:6px}code{font-family:ui-monospace,monospace}img{max-width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1rem 0}th,td{padding:.42rem .55rem;border:1px solid #d8e4de;vertical-align:top;text-align:left}
+th{background:#edf5f2;white-space:nowrap}tr:nth-child(even){background:#f8faf9}[hidden]{display:none!important}
+.controls{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}input,select{padding:.45rem .65rem;border:1px solid #779c91;border-radius:4px;font:inherit}
+@media(max-width:650px){table{min-width:550px}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head><body><header><nav aria-label="研究导航">
+<a href="index.html">研究报告</a><a href="per-object.html">逐物体结果</a><a href="handoff.html">复现与交接</a><a href="../experiment_handbook/">实验手册</a>
+</nav></header><main><h1>Port–Maxwell 接入经典反演后的精度与成本</h1>
+<p>2026-12-06 · 冻结 TM 回放、二维 TE 负载桥接与三维 PEC 腔矢量复验</p>
+<p><strong>优先保留完整端口反馈、当前背景标定和解析切线。</strong> 紧凑 TM 中，在同一 DBIM 后端加入反馈，使连续材料相对 L2 的中位数从 <strong>0.949 降到 0.472</strong>，完整物理重放的 425 MHz 留出误差从 <strong>53.51% 降到 19.81%</strong>。把保留完整耦合的点端口再换成有限孔径，材料中位数只从 <strong>0.484 降到 0.472</strong>。新鲜的背景标定和反馈项的收益大于这组数据的孔径细化收益。</p>
+<p><strong>最可靠的加速来自同一材料的重复使用。</strong> 两件 TM 的六种串联负载重放，Schur 把材料 LU、求解 RHS 和体域场恢复 MVP 都降为原来的六分之一，同精度 CPU 墙钟快 <strong>5.88–6.50 倍</strong>。固定一个负载做成像时，保留直接 LU，复用接受试步，并在互易条件成立时从已有总场生成 Jacobian。</p>
+<p><strong>矢量迁移有条件。</strong> TE 椭圆在高低负载和缺测下都保留明显收益。三维在原 24 PPW 先导合同上改善材料，但不稳定改善留出。改变评分网格就能翻转留出排序，重新加密拟合也会改变材料排名。</p>
+<p><a href="per-object.html">逐物体、逐工况结果表</a> · <a href="results/per_object.csv">CSV</a> · <a href="handoff.html">复现与交接</a> · <a href="PROTOCOL_ZH.md">实验合同</a></p>
+<h2>1. 材料和留出能改善多少</h2>
+<h3>同后端换前端</h3>
+<p>TM 紧凑组沿用 V3 已保存的 96² 采集及 32² 反演，五个背景态标定，350 MHz 拟合和 425 MHz 整频留出。两件独立母材料均有开域和 PEC 配对，四行用同一 TV、材料盒、截止和原始波。表中的误差每格是<strong>连续材料相对 L2／共同完整物理重放的 425 MHz 波误差</strong>。材料用 32² 估计延拓到 96² 保存的真材料逐胞元比较。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>同一 DBIM–GN</th>
+<th style="text-align: right;">双体开域</th>
+<th style="text-align: right;">双体 PEC</th>
+<th style="text-align: right;">斜脊开域</th>
+<th style="text-align: right;">斜脊 PEC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有限孔径，省略反馈</td>
+<td style="text-align: right;">.882 / 46.76%</td>
+<td style="text-align: right;">1.135 / 56.80%</td>
+<td style="text-align: right;">1.016 / 60.06%</td>
+<td style="text-align: right;">.853 / 50.22%</td>
+</tr>
+<tr>
+<td>点端口，完整耦合与终端</td>
+<td style="text-align: right;">.501 / 21.76%</td>
+<td style="text-align: right;">.480 / 19.33%</td>
+<td style="text-align: right;">.466 / 21.77%</td>
+<td style="text-align: right;">.487 / 25.90%</td>
+</tr>
+<tr>
+<td>有限孔径，完整反馈</td>
+<td style="text-align: right;">.472 / 18.68%</td>
+<td style="text-align: right;">.469 / 15.82%</td>
+<td style="text-align: right;">.471 / 21.09%</td>
+<td style="text-align: right;">.478 / 20.94%</td>
+</tr>
+</tbody>
+</table></div>
+<p>完整反馈相对省略反馈在四条上同时改善材料和共同留出。只细化孔径时，材料是 3/4 改善，斜脊开域反而从 .466 升到 .471。共同留出四条均改善，原生模型的留出中位数也从 23.01% 降到 20.26%。在 PEC 条件只错用开域内部 Green，双体／斜脊的共同留出增至 31.33%／31.43%，材料增至 .617／.657。空场标定不足以代替反射传播。</p>
+<h3>固定物理和后端，只改变现场标定</h3>
+<p>以下两臂均用同一完整有限孔径反馈和同一边缘目标波协方差。无当前背景标定臂用公开名义阻抗和理想上游直通。现场臂从原五个背景态单独拟合 GLS，再冻结仪器，目标材料仍只从原目标波估计。此对照量的是当前背景扫描相对名义直通的收益。它未借用真仪器参数来估材料，也未比较两份真实实验室校准证书。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>原观测配对</th>
+<th style="text-align: right;">名义到现场标定的材料 L2</th>
+<th style="text-align: right;">名义到现场标定的 425 MHz 原生留出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PM2 双体，名义环境</td>
+<td style="text-align: right;">.953 → .407</td>
+<td style="text-align: right;">88.53% → 16.51%</td>
+</tr>
+<tr>
+<td>同双体，目标期非共享漂移</td>
+<td style="text-align: right;">.951 → .631</td>
+<td style="text-align: right;">88.87% → 68.81%</td>
+</tr>
+<tr>
+<td>独立开口腔形条</td>
+<td style="text-align: right;">1.170 → .415</td>
+<td style="text-align: right;">78.04% → 17.22%</td>
+</tr>
+<tr>
+<td>独立有损核壳</td>
+<td style="text-align: right;">1.411 → .290</td>
+<td style="text-align: right;">127.16% → 12.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同样已有五态时，W2 五条件的中位材料误差从代数解的 .412 降到 GLS 的 .398，原生留出从 13.34% 降到 12.41%。传播标定协方差把在线中位墙钟由 13.75 s 降至 8.18 s，却把原生留出推到 26.81%。W2 五条和 V3 两条独立回放中，协方差臂没有一条通过以固定 GLS 终点为参照的联合 5% 门。这项加权改动不进入默认路径。双体目标期漂移下，代数标定的材料 .625／原生留出 67.79%，反而略优于 GLS 的 .632／68.86%。空场精化无法估计仅在目标期发生的变化。</p>
+<h2>2. 同精度实际省下的时间和 MVP</h2>
+<p>统一以同物体参照终点的材料和共同物理留出误差各放宽 5% 为过门条件。软件隐藏端口组另要求 350 MHz 原生隐藏波过门。在每个已评分检查点使用同一份在线最优候选。TM 用固定迭代下标的已封存检查点，首次命中的实付数是可比上界。3D 后端对子问题逐训练目标改善候选评分。未过门的行保留删失，不计算一个很快但不达标的速度比。全程的累计墙钟另列，拒步与正演审核均收费。</p>
+<h3>互易切线与 CIE 分裂</h3>
+<p>在互易的对角 TM 对比下，若 \(G^{T}=G\) 且 \(S=\kappa B^{T}\)，由 \(E=(I-GX)^{-1}B\) 可得</p>
+<div class="math-display">\[S(I-XG)^{-1}=\kappa E^{T}.\]</div>
+<p>用存下的 \(E\) 直接组装精确 GN 导数，每次免去 16 列接收伴随三角解。代码先核验矩阵的转置对称和端口归一化。独立验证给出与伴随实现的相对差 \(2.08\times10^{-15}\)，与原正演的中心差分相对差 \(3.50\times10^{-10}\)。四个完整前端的终点材料相对差低于 \(3.6\times10^{-6}\)。每个 120 步紧凑臂的 1,920 个伴随三角解 RHS 降为 0，显式体域场恢复仍为 1,936 MVP。三工人同机分批记录的四条墙钟均缩短，约 4%–14%。组内全部臂使用相同单线程 BLAS，几百分点差值仍受并发负载影响。过门时已支付的伴随 RHS 也降为 0，具体时点见逐物体表。</p>
+<p>同一完整前端、同一确定性电流材料初值下，四条紧凑条件的 CIE 分裂终点材料为 .392–.398，配对 DBIM 为 .469–.480。共同留出为 10.25%–17.23% 对 15.80%–21.19%。CIE 的总物理 G MVP 约 30,944–31,200，对应 DBIM 1,968。在参照精度处，CIE 付 2,656–14,336 MVP，配对 DBIM 付 80–240 MVP。CIE 墙钟只在双体 PEC 的这次首过门出现小幅优势，斜脊两条需要约 2.3–2.5 倍墙钟。CIE 的价值在该组是<strong>达到更好的终点</strong>。W2 名义双体以及 V3 两独立几何中，CIE 的共同留出均劣于同初值 DBIM，因而保留 DBIM 默认路径。</p>
+<h3>多负载 Schur 和单负载性能诊断</h3>
+<p>每个材料 \(X\) 用相同原核解一次开路电流响应 \(J_I\)，保存 \(\Delta Z=CJ_I\)。任一额外串联负载 \(L\) 的目标导纳由 \((Z_b+L+\Delta Z)^{-1}\) 得到。针对同一个已经拟合的材料，只有小端口系统随负载改变。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>实际配对测试</th>
+<th style="text-align: right;">直接法</th>
+<th style="text-align: right;">复用法</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TM，六种负载，同一后验材料</td>
+<td style="text-align: right;">6 LU，96 材料 RHS，96 G MVP</td>
+<td style="text-align: right;">1 LU，16 RHS，16 MVP</td>
+<td>两个场景 CPU 墙钟快 5.88–6.50×。最大复量相对差 \(2.76\times10^{-15}\)。</td>
+</tr>
+<tr>
+<td>3D，六种负载，同一后验材料</td>
+<td style="text-align: right;">6 LU，36 RHS，36 MVP</td>
+<td style="text-align: right;">1 LU，6 RHS，6 MVP</td>
+<td>三个热重放约 6.0–6.9×，最大波差 \(1.16\times10^{-13}\)。</td>
+</tr>
+<tr>
+<td>TE，单一高电阻椭圆，已复用接受试步</td>
+<td style="text-align: right;">37 LU，296 RHS，0.793 s</td>
+<td style="text-align: right;">37 LU，222 RHS，0.935 s</td>
+<td>九次轮转中位。材料分解仍占主要时间。</td>
+</tr>
+<tr>
+<td>3D，同材料和留出精度的解析 TRF 对 Powell</td>
+<td style="text-align: right;">Powell 27 LU，162 MVP，81.77 ms</td>
+<td style="text-align: right;">TRF 4 LU，24 MVP，12.74 ms</td>
+<td>14/14 两者都达门。逐条件时间比中位 5.48×。</td>
+</tr>
+</tbody>
+</table></div>
+<p>TE 二次优化前两法各做 55 次材料 LU。双方都复用已接受试步后各降至 37 次，直接法墙钟从 1.151 降到 0.793 s，Schur 从 1.228 降到 0.935 s。单独剖析确认材料 LU 占 76%–82%，8 阶端口求解只占毫秒级。在同一 5% held 门，复用后的 Schur 用 18 个 RHS 对 24 个，墙钟 0.072 s 对 0.057 s。逐物体表里也给出了以<strong>同时过材料和留出</strong>作判据的成本。</p>
+<p>RTX 4060 通过既有共享租约排队。等待期内其他计算占用设备，未进入可计时窗口。重放输入已放入本轮专用目录。这里引用的墙钟全部来自实际 CPU 作业，未用 CUDA 外推。</p>
+<p><img alt="同一实际审计候选的墙钟和 G MVP 轨迹" src="results/quality_cost.png" /></p>
+<h2>3. 更现实的条件在哪里改变排序</h2>
+<ul>
+<li><strong>紧凑阵列与遮挡。</strong> PEC 的内部反射误差能显著抹掉完整端口收益。有限孔径与耦合点端口的材料排序在斜脊开域翻转，频率留出仍支持有限孔径。TM 软件屏蔽四个物理位置后，双体开域完整端口的材料从 .472 升到 .551，共同 425 MHz 留出从 18.68% 升到 34.12%。在该缺测组仍优于点端口的 .561 和 34.52%。350 MHz 隐藏通道的原生留出为 15.27% 对 22.46%。背后的终端仍在，不能外推为拆除或开路探头。</li>
+<li><strong>非共享漂移。</strong> 对 PM2 复用同一双体及同一噪声实现，两种分析口径下留出都显著变差。固定 GLS 的原生 425 MHz 留出由 16.43% 升到 68.86%，共同物理留出由 15.71% 升到 38.33%。本轮未用目标真漂移拟合。后续若有独立目标期锚端，相同几何才适合测试实时重标定。</li>
+<li><strong>TE 负载与缺测。</strong> 24² 反演时，椭圆的低负载、高负载和掉通道材料误差分别从 .437/.383/.445 降到 .277/.262/.273，共同留出从 12.3%/11.6%/12.5% 降到 3.3%/2.6%/3.6%。壳体高电阻的留出由 40.1% 降至 3.1%，而低电阻和掉通道的材料差都小于 .003，并会随 18²→24² 改变符号。串联电阻变化是端口负载干预。W2/V3 的有损材料为已知合成试样，未用不同几何间的差来认定损耗主效应。</li>
+<li><strong>3D 近场与离散补偿。</strong> 14 条 40 PPW Yee 合成观测中，24 PPW 解析 TRF 完整前端相对有限孔径省反馈臂的材料中位数从 3.243% 降到 2.424%。共同完整电压态留出从 3.309% 升到 3.660%。固定拟合候选，只把评分从 24 提到 36 PPW，近距调谐两臂的留出从 2.334%/1.808% 翻到 1.830%/3.242%。中距同向翻转。真材上的留出误差同时降低，复波残差的负交叉项显示省反馈候选的材料误差抵消了更多粗网离散误差。36 PPW 重新拟合后，两例又转为省反馈候选材料更准，且真材留出残差仍超过 1 倍噪声。这个范围无法建立实测优势。</li>
+</ul>
+<p><img alt="紧凑 TM 同色标材料对照" src="results/tm_material_maps.png" /></p>
+<h2>4. 已改实现、下一步预算与适用范围</h2>
+<p>互易 Jacobian 复用、严格掩码似然和多负载 Schur 在新代码中可复现。TE 保留已接受试步的线性状态。三维完成完整电压态、去反馈、点偶极三个前端的双后端比较，并补了网格交叉复核。二维拟合和评分分进程，所有候选只按训练目标选择。用于验收的真实仪器、真材、留出波在封存后读取。TM 缺测首轮四次因为空背景批轴错形，在第一个导数处停止。失败原样留档，修正后四条全部跑满 120 步并重新评分。</p>
+<p>下轮算力优先放在<strong>跨网原物理端口合格的完整前端 DBIM/LM</strong>，对互易布局启用精确切线复用，多负载才启用 Schur 批复用。紧凑强非线性 TM 保留 CIE 作为材料精度优先的配对臂，先做现有电流算子的 MVP 预计算和足够预算前缀。暂缓全域显式 X-Series 和传播标定协方差的扩大。TE 先缩小参考网格误差，3D 先解决评分网格引发的材料补偿，再投入未知形状、大电尺寸或强张量重复。当前证据来自历史已曝光及本轮合成，未做实际硬件采集。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_inversion_bench_20261206/te2d/RESULTS_ZH.md">二维 TE 完整子报告</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_inversion_bench_20261206/vector3d/RESULTS_ZH.md">三维完整子报告</a></p></main></body></html>
