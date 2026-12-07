@@ -1,0 +1,184 @@
+"""Fit legal Fresnel PP packets and seal complex predictions on the T4."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+for env in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","MKL_NUM_THREADS"):
+    os.environ[env]="1"
+
+import cupy as cp
+import numpy as np
+
+
+def write_json(path, report):
+    pending = path.with_name(path.name + ".part")
+    pending.write_text(json.dumps(report,ensure_ascii=False,allow_nan=False) + "\n")
+    pending.replace(path)
+
+
+def save_material(path, material):
+    pending = path.with_name(path.name + ".part")
+    with pending.open("wb") as f:
+        np.savez_compressed(f, material=material, epsilon_real=1+material[0], loss_at_6_ghz=material[1])
+    pending.replace(path)
+
+
+def fit_cie(model, keys, observed, output, deadline):
+    from cie3d import solve_cie3d, fresnel_cie_block
+    from fresnel_dbim import FresnelPorts
+
+    n=model.geometry.n
+    best={"material":np.zeros((2,n,n,n),dtype=np.float32),
+          "cost":float(np.linalg.norm(observed)), "audit":[]}
+
+    def candidate(contrast, event):
+        step=event["step"]
+        if step not in (1,2,3,5) and step%5:
+            return
+        if perf_counter() >= deadline:
+            return
+        estimate=np.stack((cp.asnumpy(contrast.real).reshape(n,n,n),np.zeros((n,n,n),dtype=np.float32)))
+        audit_start=perf_counter()
+        try:
+            verified, detail=model.predict(estimate,keys,enforce_contract=False)
+        except ArithmeticError as error:
+            best["audit"].append({"step":step,"status":"state_residual_rejected","reason":str(error),
+                                  "audit_seconds":perf_counter()-audit_start})
+            return
+        seconds=perf_counter()-audit_start
+        rms=float(np.linalg.norm(verified-observed))
+        paid = perf_counter() <= deadline
+        improved = paid and rms<best["cost"]
+        best["audit"].append({"step":step,"status":"accepted" if improved else "rejected",
+                              "fit_relative_l2":rms/np.linalg.norm(observed),
+                              "audit_seconds":seconds,"completed_in_budget":paid})
+        if improved:
+            best.update(material=estimate,cost=rms)
+            save_material(output/"checkpoint_material.npz",estimate)
+            write_json(output/"checkpoint_receipt.json",best["audit"][-1])
+
+    blocks=[]
+    for f in np.unique(keys[:,0]):
+        pos=np.flatnonzero(keys[:,0]==f)
+        ports=FresnelPorts(model.geometry,keys[pos],cp,np.complex64)
+        backend=model.backend(int(f))
+        blocks.append(fresnel_cie_block(ports,observed[pos],model.calibration.by_frequency[int(f)],
+                                        backend.greengrid,
+                                        lambda arr, solver=backend: solver.greengrid(arr,adjoint=True)))
+    remaining=deadline-perf_counter()
+    if remaining<=0:
+        return best["material"], {"stop_reason":"wall_in_operator_preparation",
+                                  "audit":best["audit"],"final_training_rel_l2":1.0}, np.zeros_like(observed)
+
+    result=solve_cie3d(blocks,(n,n,n),xp=cp,bounds=((0.,7.),(0.,0.)),wall_seconds=remaining,
+                       on_iterate=candidate,host_coefficients=True,return_currents=False)
+    receipt={"stop_reason":result["stop"],"cie_timed_receipt":result["history"],
+             "cie_stages":result["stages"],"cie_frequencies":result["frequencies"],
+             "audit":best["audit"], "final_training_rel_l2":best["cost"]/np.linalg.norm(observed)}
+    return best["material"],receipt,None
+
+
+def main():
+    from fresnel_dbim import Calibration, FresnelDBIM, LMOptions, load_online, save_predictions
+    from gpu_backend import FrequencyBackends
+    from chaumet_cg import fit_chaumet_cg, CGOptions
+
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data",type=Path,default=Path("blind_online"))
+    parser.add_argument("--output",type=Path,default=Path("fresnel_t4_sealed"))
+    parser.add_argument("--observation",choices=("raw_difference","iop_processed"))
+    parser.add_argument("--target",choices=("target-01","target-02","target-03"))
+    parser.add_argument("--arm",choices=("dbim","cie","chaumet","dbim_plain"))
+    parser.add_argument("--n",type=int,default=24)
+    parser.add_argument("--budget",type=float,default=150.)
+    parser.add_argument("--solver",default="jacobi_recycle",
+                        choices=("jacobi_recycle","jacobi_bicgstab","jacobi_fast","fourier_adapt","passive_recycle"))
+    parser.add_argument("--ridge",type=float,default=5e-5)
+    parser.add_argument("--smoothness",type=float,default=1e-3)
+    args=parser.parse_args()
+
+    targets=(args.target,) if args.target else ("target-01","target-02","target-03")
+    views=(args.observation,) if args.observation else ("iop_processed","raw_difference")
+    args.output.mkdir(exist_ok=True,parents=True)
+    device=cp.cuda.runtime.getDeviceProperties(0)["name"]
+    device=device.decode() if isinstance(device,bytes) else device
+    for view in views:
+        calibration=Calibration.load(args.data/view/"calibration.json")
+        geometry=calibration.geometry(args.n,.160)
+        for ordinal,target in enumerate(targets):
+            rotation=("dbim","cie","chaumet")
+            shift=ordinal % len(rotation)
+            arms=(args.arm,) if args.arm else rotation[shift:]+rotation[:shift]
+            for arm in arms:
+                output=args.output/view/target/arm
+                seal=output/"sealed_receipt.json"
+                if seal.is_file():
+                    continue
+                started=perf_counter()
+                output.mkdir(exist_ok=True,parents=True)
+                keys,y,design=load_online(args.data/view,target,calibration)
+                method="plain" if arm=="dbim_plain" else args.solver
+                factory=FrequencyBackends(width=16,method=method,warm_ports=arm!="dbim_plain")
+                model=FresnelDBIM(geometry,calibration,factory,xp=cp,options=LMOptions(
+                    steps=18,cg_steps=10,loss_max=0.,cache_fields_on_host=False,
+                    ridge=args.ridge,smoothness=args.smoothness,
+                    budget_seconds=max(0.,args.budget-(perf_counter()-started))), reciprocal=arm!="dbim_plain")
+                tag={"view":view,"target":target,"arm":arm,"n":args.n,"width_mm":160,"budget_s":args.budget,
+                     "fit_channels":len(y),"prediction_channels":len(design),"state_solver":method,
+                     "double_precision_audit":"T4 original dyadic convolution",
+                     "ridge":args.ridge,"smoothness":args.smoothness}
+                print(json.dumps({"kind":"fresnel_fit_start",**tag}),flush=True)
+                def keep(material, fit, event):
+                    save_material(output/"checkpoint_material.npz",material)
+                    write_json(output/"checkpoint_receipt.json",event)
+
+                if arm in ("dbim","dbim_plain","chaumet"):
+                    fitted=(model.fit(keys,y,on_checkpoint=keep) if arm in ("dbim","dbim_plain") else
+                            fit_chaumet_cg(model,keys,y,on_checkpoint=keep,
+                                          options=CGOptions(steps=200,trials_per_step=6)))
+                    material=fitted.material
+                    train_rel=float(np.linalg.norm(fitted.fit_waveform-y)/np.linalg.norm(y))
+                    receipt={"stop_reason":fitted.stop_reason,"history":fitted.history,
+                             "final_training_rel_l2":train_rel}
+                else:
+                    material,receipt,_=fit_cie(model,keys,y,output,started+args.budget)
+                cp.cuda.get_current_stream().synchronize()
+                fit_seconds=perf_counter()-started
+                stats_before={str(k[0]):v.stats() for k,v in factory.all.items()}
+                save_material(output/"material.npz",material)
+                print(json.dumps({"kind":"fresnel_fit_finished",**tag,"fit_s":fit_seconds,
+                                  "fit_rel_l2":receipt["final_training_rel_l2"]}),flush=True)
+                try:
+                    pred, scoring_metadata=model.predict(material,design)
+                    save_predictions(output/"prediction.npz",design,pred)
+                except ArithmeticError as err:
+                    write_json(output/"prediction_failure.json",{**tag,"reason":str(err),"fit_s":fit_seconds,
+                                                              "fit_receipt":receipt,"fit_mvp_ledger":stats_before})
+                    print(json.dumps({"kind":"fresnel_prediction_failed",**tag,"reason":str(err)}),flush=True)
+                else:
+                    write_json(seal,{**tag,"fit_s":fit_seconds,"total_s":perf_counter()-started,
+                                    "fit_receipt":receipt,"prediction_metadata":scoring_metadata,
+                                    "fit_mvp_ledger":stats_before,
+                                    "overall_mvp_ledger":{str(k[0]):v.stats() for k,v in factory.all.items()},
+                                    "device":device})
+                    print(json.dumps({"kind":"fresnel_pred_sealed",**tag,"total_s":perf_counter()-started,
+                                      "fit_rel_l2":receipt["final_training_rel_l2"]}),flush=True)
+                del model,factory
+                cp.get_default_memory_pool().free_all_blocks()
+
+
+if __name__=="__main__":
+    if "BUNDLED_SOURCES" not in globals():
+        main()
+    else:
+        with TemporaryDirectory(prefix="port-maxwell-fresnel-blind-") as tmp:
+            source=Path(tmp)
+            for name, code in BUNDLED_SOURCES.items():
+                (source/name).write_text(code,encoding="utf-8")
+            sys.path.insert(0,str(source))
+            main()
+

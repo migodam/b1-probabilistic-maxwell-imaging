@@ -2,6 +2,8 @@
 
 2026-12-07
 
+**2026-12-08 更新**　[真实 Colab T4 账本、Fourier–Local 新推导与 Fresnel 3D 标尺](refine/README.md)。下文保留初始方案及 CPU 阴性对照。
+
 **负虚移位有收缩理论，端到端 2–4 倍提速仍待测。** 当活跃区域只有一种介质，逐胞元预条件在该区域等于乘同一个复数。原始状态 GMRES 在精确算术下做同样的更新。能检验虚移位价值的是同时存在多种材料、空腔或连续对比度的迭代状态。Fresnel 的三件测试实物检验校准后的复波外推。它们的标称介电常数约为 2.3–3.05，强散射仿真的介电常数 5–8 由独立算例覆盖。
 
 本轮已完成 81 维三维见证的 FP64 CPU 回放、IOP 原始文件及缺测掩码审计、实际数据分包和离线评分入口。XINAN 上的 RTX 4060 Laptop GPU 本轮连接超时。GPU 微基准有入口，四臂的大网格求解、TwoSpheres 幅相标定、三件实物盲预测和速度比均待执行。已核对前期 [X-Series 定理](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/observation_x_series_20261206/) 和 [Port–Maxwell 互易切线](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_inversion_bench_20261206/)。
