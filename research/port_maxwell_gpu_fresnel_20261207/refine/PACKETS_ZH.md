@@ -81,8 +81,16 @@ python "$refine/score_cylinder_pose.py" --online "$casework/online/iop_processed
 在固定的 81 源强散射核壳上重放两种 Fourier 代理、两种参考和是否回收，包含原选择器成本和所有实际原核卷积。一套物理配置单独执行，避免与实测任务共用计时段。 [符号压缩和逆块约束](THEORY_ZH.md)
 
 ```bash
-python "$refine/support_t4_replay.py" --out support_t4_replay --select-old-reference
+python "$refine/support_t4_replay.py" --out support_t4_replay --select-old-reference --include-independent
 python "$refine/support_t4_replay.py" --out support_t4_double --shape double --select-old-reference
 python "$refine/collect_solver_panel.py" operator_full_fp64 evidence
 python "$refine/collect_solver_panel.py" operator_isolated_fp64 evidence
+```
+
+作者原谱 Vector CBS 和 CIE-I 论文几何各有独立入口。两份回执保留各自的正演、材料网格与停止规则。
+
+```bash
+python "$refine/native_cbs_t4.py" --out native_cbs_direct --sources 16 --maxiter 1000 \
+  --install-dir macromax_runtime
+python "$refine/cie_paper_t4.py" --out cie_paper_t4 --budget 900
 ```

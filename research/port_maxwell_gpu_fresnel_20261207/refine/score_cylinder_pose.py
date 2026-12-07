@@ -28,8 +28,9 @@ def main():
         if not all((folder / name).is_file() for name in ("sealed_receipt.json", "prediction.npz", "material.npz")):
             raise RuntimeError(f"Wait for both new prediction seals before scoring: {seed}")
         receipt = json.loads((folder / "sealed_receipt.json").read_text())
-        if ((receipt["view"], receipt["n"], receipt["budget_s"], receipt["state_solver"], receipt["coarse_seed"])
-                != ("iop_processed", 24, 210, "jacobi_fast", seed)
+        if ((receipt["view"], receipt["target"], receipt["arm"], receipt["n"],
+             receipt["budget_s"], receipt["state_solver"], receipt["coarse_seed"])
+                != ("iop_processed", "target-02", "dbim_continuation", 24, 210, "jacobi_fast", seed)
                 or receipt["calibration_id"] != cal["calibration_id"]
                 or receipt["calibration_id"] != height["calibration_id"]
                 or not np.isclose(receipt["center_z_mm"], 1000 * height["height_m"])):

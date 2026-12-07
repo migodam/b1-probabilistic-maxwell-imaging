@@ -294,3 +294,7 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 间隔留出与相位邻接
 
 四个 Fresnel 单频间隔留出在真正相邻的同源接收角上没有合法边。把剩余端口重新当相邻会改变允许的角范围。端点平滑复积在一端真零仍有有界导数。 [边数及门控](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/isp_xudong_20261203/dir1_phaseflow_sdri/cases.html)
+
+## Fresnel 3D Cylinder 的有效高度与名义 IoU
+
+原封 $z=0$ Cylinder 形态分数使用读图的标称中心。真实 PP 上下照射配对给出 +36.75 mm 的有效高度。由全训练行计算的居中镜面对称模型复波误差下界分别是官方 71.42% 和原始 69.73%。已知物体平移后的有限距离全波复算和原盲测各自保存。改用新摆位后的材料形态需注明高度的来源和本实物的曝光史。 [相位、独立标尺、原封评分与诊断](../port_maxwell_gpu_fresnel_20261207/refine/CYLINDER_ZH.md)

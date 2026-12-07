@@ -97,40 +97,54 @@ def solve_arm(physical, contrast, source, proxy_kind, reference_kind, keep, old_
         physical, contrast, f, proxy_kind, reference_kind, old_reference, reselect)
     setup_seconds = perf_counter() - started
     setup_counts = backend.stats()
-    currents = cp.zeros_like(b)
-    recycled = None
     groups = []
-    for first in range(0, len(b), BLOCK_WIDTH):
-        last = min(first + BLOCK_WIDTH, len(b))
-        z, recycled, work = block_gmres(
-            cp, state, right.apply, b[first:last], recycle=recycled, keep=keep,
-            restart_cols=RESTART_COLS, max_column_mvp=MAX_STEPS*(last-first), rtol=INTERNAL_RTOL,
-            state_with_green=state_with_green)
-        currents[first:last] = z
-        if not np.isfinite(work["relative_residual"]):
-            work["relative_residual"] = None
-        groups.append({"first_source": first, "source_count": last-first, **work})
-    stream.synchronize()
-    solve_seconds = perf_counter() - started - setup_seconds
+    if keep is None:
+        backend.method = "passive_bulk"
+        backend.last_x = contrast.copy()
+        backend.right = right.apply
+        _, _, residual = backend.solve_rows(contrast, f, max_steps=MAX_STEPS)
+        stream.synchronize()
+        completed = perf_counter()
+        solve_seconds = backend.ledger["gpu_state_seconds"]
+        audit_seconds = backend.ledger["fp64_audit_seconds"]
+    else:
+        currents = cp.zeros_like(b)
+        recycled = None
+        for first in range(0, len(b), BLOCK_WIDTH):
+            last = min(first + BLOCK_WIDTH, len(b))
+            z, recycled, work = block_gmres(
+                cp, state, right.apply, b[first:last], recycle=recycled, keep=keep,
+                restart_cols=RESTART_COLS, max_column_mvp=MAX_STEPS*(last-first), rtol=INTERNAL_RTOL,
+                state_with_green=state_with_green)
+            currents[first:last] = z
+            if not np.isfinite(work["relative_residual"]):
+                work["relative_residual"] = None
+            groups.append({"first_source": first, "source_count": last-first, **work})
+        stream.synchronize()
+        solve_seconds = perf_counter() - started - setup_seconds
 
-    start_audit = perf_counter()
-    residual = np.empty(len(f), dtype=np.float64)
-    total = cp.empty_like(f)
-    backend._audit(cp.asarray(contrast, dtype=cp.complex128), f, currents, total, residual, np.arange(len(f)))
-    stream.synchronize()
-    completed = perf_counter()
+        start_audit = perf_counter()
+        residual = np.empty(len(f), dtype=np.float64)
+        total = cp.empty_like(f)
+        backend._audit(cp.asarray(contrast, dtype=cp.complex128), f, currents, total, residual, np.arange(len(f)))
+        stream.synchronize()
+        completed = perf_counter()
+        audit_seconds = completed - start_audit
     counts = Counter(backend.stats())
     regular = counts["active_rhs_mvp"] - counts["bulk_rhs_mvp"]
-    expected_regular = sum(group["operator_rhs"] for group in groups) + setup_counts.get("selection_state_probe_rhs", 0)
-    expected_bulk = sum(group["preconditioner_rhs"] for group in groups) + setup_counts.get("bulk_rhs_mvp", 0)
-    if (regular, counts["bulk_rhs_mvp"], counts["fp64_rhs_mvp"]) != (expected_regular, expected_bulk, N_SOURCE):
-        raise ArithmeticError("FFT work ledger disagrees with the block and original-residual counters")
+    if counts["fp64_rhs_mvp"] != N_SOURCE:
+        raise ArithmeticError("The original-residual audit must pay for each source")
+    if keep is not None:
+        expected_regular = sum(group["operator_rhs"] for group in groups) + setup_counts.get("selection_state_probe_rhs", 0)
+        expected_bulk = sum(group["preconditioner_rhs"] for group in groups) + setup_counts.get("bulk_rhs_mvp", 0)
+        if (regular, counts["bulk_rhs_mvp"]) != (expected_regular, expected_bulk):
+            raise ArithmeticError("FFT work ledger disagrees with the block counters")
 
     admitted = np.isfinite(residual) & (residual <= AUDIT_RTOL)
     return {
         "proxy": proxy_kind, "reference": reference_kind, "keep": keep, **stats,
         "setup_seconds": setup_seconds, "solve_seconds": solve_seconds,
-        "audit_seconds": completed - start_audit, "wall_seconds": completed - started,
+        "audit_seconds": audit_seconds, "wall_seconds": completed - started,
         "live_allocator_mib": cp.get_default_memory_pool().used_bytes()/2**20,
         "setup_counts": setup_counts, "stats": dict(counts),
         "original_fp32_rhs": regular, "fourier_bulk_fp32_rhs": counts["bulk_rhs_mvp"],
@@ -147,6 +161,8 @@ def main():
                         help="The lossless double runs the two paired endpoint methods")
     parser.add_argument("--select-old-reference", action="store_true",
                         help="Recompute and charge the original four-source selector")
+    parser.add_argument("--include-independent", action="store_true",
+                        help="Also compare both proxies with independently batched GMRES")
     args = parser.parse_args()
 
     import cupy as cp
@@ -165,6 +181,7 @@ def main():
               "sources": N_SOURCE, "input_generator": "operator_t4_study.inputs", "block_width": BLOCK_WIDTH,
               "restart_cols": RESTART_COLS, "max_steps_per_rhs": MAX_STEPS, "internal_rtol": INTERNAL_RTOL,
               "audit_rtol": AUDIT_RTOL, "select_old_reference": args.select_old_reference,
+              "include_independent": args.include_independent,
               "device": name, "device_total_mib": int(total), "cupy_version": cp.__version__}
     start_case = perf_counter()
     physical = Kernel3(config["n"], side=1.08*config["diameter"])
@@ -197,8 +214,11 @@ def main():
                                  "common_fp32_warm_seconds": warm_seconds, "common_fp32_warm_counts": warm_counts})
 
     arms = ARMS if args.shape == "shell" else (("gershgorin", "historical", 6), ("support_psd", "inverse_mean", 6))
+    if args.include_independent:
+        arms += (("gershgorin", "historical", None), ("support_psd", "inverse_mean", None))
     for proxy, reference, keep in arms:
-        arm = f"{proxy}_{reference}_keep{keep}"
+        scheme = "independent" if keep is None else f"keep{keep}"
+        arm = f"{proxy}_{reference}_{scheme}"
         path = args.out/f"{arm}.json"
         if path.is_file():
             continue
