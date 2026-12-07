@@ -14,6 +14,7 @@ from scipy.interpolate import BarycentricInterpolator
 from pec_vie import green_at, circuit_impedance
 from blind_models import (make_array, select_array, apply_load, upper_indices, CENTER, WIDTH,
                          EPS_BACKGROUND, frequency_for, SIGMA, passivity, shunt_states, rf_terms)
+from mac_memory_slot import reserve_mac_memory_slot
 from phantoms import make_object, profile
 from dev_reference import smooth_profile
 from fem_reference import mesh_fixture,tensor_cf
@@ -296,6 +297,7 @@ def reference_options(out,**overrides):
 
 def main():
     opts=options_parser().parse_args()
+    reserve_mac_memory_slot("三维 NGSolve 边元")
     f=frequency_for(opts.block)
     if opts.legacy:
         from forward_gate import pilot_geometry

@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 from time import perf_counter, process_time
 
 import numpy as np
@@ -14,6 +15,10 @@ HERE=Path(__file__).resolve().parent
 PRIORITY=('TEWB01','TEWB02','TEWB04','TEWB05','TEWB07','TEWB08')
 
 def evaluate(cases,grids,budget,tag):
+    if max(grids) >= 180:
+        sys.path.append(str(HERE.parent / 'em'))
+        from mac_memory_slot import reserve_mac_memory_slot
+        reserve_mac_memory_slot('二维 TE 细网留出重解')
     begin,cpu=perf_counter(),process_time()
     out=HERE/'native_holdout';out.mkdir(exist_ok=True)
     scores={}

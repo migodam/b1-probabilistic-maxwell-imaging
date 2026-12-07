@@ -9,6 +9,7 @@ import numpy as np
 
 from acquisition import independent_noise, make_fixture, qualify_pair, records_at
 from blind_models import SIGMA, OBS_BLOCKS, frequency_for, make_array, select_array, upper_indices
+from mac_memory_slot import reserve_mac_memory_slot
 from phantoms import contrast, make_object
 
 
@@ -171,4 +172,6 @@ if __name__ == "__main__":
     par.add_argument("--out", type=Path, default=HERE / "dev")
     par.add_argument("--workers", type=int, default=1)
     cfg = par.parse_args()
+    if max(cfg.n + (cfg.pulse_n or [])) >= 36:
+        reserve_mac_memory_slot("三维细网并矢 FFT")
     {"preview": preview, "acquire": acquire, "references": references}[cfg.stage](cfg)

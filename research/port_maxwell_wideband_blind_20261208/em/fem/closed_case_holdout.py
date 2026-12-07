@@ -12,6 +12,7 @@ from assemble_qualified import load_grid
 from blind_models import (CENTER, EPS_BACKGROUND, OBS_BLOCKS, WIDTH, apply_load, frequency_for,
                           make_array, select_array, upper_indices)
 from dev_reference import smooth_profile
+from mac_memory_slot import reserve_mac_memory_slot
 from pec_vie import circuit_impedance, green_at
 from phantoms import contrast
 from scattered import reference_options, solve_scattered
@@ -42,6 +43,7 @@ def run(args):
         prefix = args.out / f"{sample}__{block}_fem_p2{order}"
         path = prefix.with_suffix(".npz")
         if not path.exists():
+            reserve_mac_memory_slot("三维 NGSolve 持出重解")
             opts = reference_options(prefix, order=2, target_order=order, threads=args.threads, block=block,
                                      h=.26, h_target=.05, surface_order=15, cheb=25, vox=75, quad=9,
                                      quadratic_interp=True, fit_shoulders=True, volume_born=True,
