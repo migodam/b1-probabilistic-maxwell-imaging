@@ -180,3 +180,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 多极化桥图与未知支撑盲反演协议 {#port-maxwell-bridge-graph}
 
 跨极化标准的稳定子、长线条数受限的精确平方割、线性时间符号同步和开关寄生重放。附双留出及末两级细网审计的 TE／3D 单 PEC 面前瞻协议。 [定理和复算](../port_maxwell_bridge_graph_20261207/index.html) · [协议](../port_maxwell_bridge_graph_20261207/protocol.html) · [交接](../port_maxwell_bridge_graph_20261207/handoff.html)
+
+<!-- PORT_MAXWELL_IN_SITU_20261207 -->
+
+## 矢量 Port–Maxwell 目标在位可辨识性
+
+证明深位串联的端口子空间充要条件。给出目标在位图表、串联最优尺度、同开补偿并联的局部噪声界与复波切线。已执行端口矩阵核对。二维六件、三维八件全波检验已预注册。
+[理论与复算](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/) · [算法](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/algorithm.html) · [实验规程](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/design.html)
