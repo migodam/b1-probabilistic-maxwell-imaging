@@ -209,3 +209,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 宽带复色散极化图与单 PEC 强反馈
 
 查找 pmwb_te6g_exposed_20261208 和 pmwb_pec_strong_control_20261208。宽带端口在两个已曝光材料上见到不同的隔离底线，四电端口原生复波强正控通过双网格。盲反演的实际评分继续追踪。 [报告](../port_maxwell_wideband_blind_20261208/index.html) · [复算](../port_maxwell_wideband_blind_20261208/handoff.html)
+
+<!-- PORT_MAXWELL_ADAPTIVE_20261208 -->
+
+## 目标在位的无源自适应补偿与跨网格成像
+
+登记号 **pmad08_te**、**pmad08_vector**。包括封存仪器与材料数据、两个独立空间离散、两步等采集比较、原波噪声与材料误差的反例。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_adaptive_20261208/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_adaptive_20261208/reproduce.html) · [原始波与代码](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-adaptive-20261208)

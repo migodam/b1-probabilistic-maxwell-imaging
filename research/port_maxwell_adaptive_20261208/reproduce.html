@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据、代码与复算 · Inv_SLAM</title>
+<style>
+:root {color-scheme:light;--ink:#17273a;--link:#165a6c;--line:#d6e0e6}
+* {box-sizing:border-box}
+body {margin:0;background:#ecf2f4;color:var(--ink);font:16px/1.78 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav {width:min(1080px,100%);margin:auto;padding:18px clamp(16px,4vw,46px)}
+nav {display:flex;flex-wrap:wrap;gap:7px 22px}
+main {background:#fff;padding-bottom:45px}
+h1,h2,h3 {line-height:1.35} h2 {border-bottom:1px solid var(--line);margin-top:2.2rem}
+a {color:var(--link);text-underline-offset:3px} pre,.wide,.equation {overflow-x:auto}
+pre,th {background:#f1f6f7} pre {padding:14px}
+img {display:block;max-width:100%;height:auto;margin:8px 0 20px}
+math[display=block] {margin:.5rem auto}
+table {width:100%;min-width:590px;border-collapse:collapse}
+th,td {padding:.45rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+</style></head>
+<body><nav aria-label="研究报告"><a href="index.html">主报告</a> <a href="theory.html">定理与证明</a> <a href="protocol.html">实验规程</a> <a href="evidence/results.html">逐对象结果</a> <a href="reproduce.html">复算</a> <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-adaptive-20261208">复现包</a></nav><main><h1 id="_1">数据、代码与复算</h1>
+<p>本轮复算包在同一项目的 Release。解包后从包根执行。需要 Python 3.13、NumPy、SciPy 和 Matplotlib。CPU 默认双精度。可将以下命令的 python3 替换为工作区现有的 Gaussian/.venv_nn/bin/python。</p>
+<h2 id="_2">复算已封存结果</h2>
+<p>目录 .artifacts/port_maxwell_adaptive_20261208 包含合法采集、封存端口、盲拟合候选、两套参考网格复阻抗、独立复波及分数。score.py 在所有 264 个拟合结果存在时才打开留出。已算出的评分文件会复用。重算图表与两档噪声统计可直接使用这些原数组。</p>
+<pre><code>study=research/port_maxwell_adaptive_20261208
+python3 "$study/score.py" --workers 4
+python3 "$study/summarize.py"
+python3 "$study/verify_theory.py"
+python3 "$study/circuit_study.py"
+python3 "$study/resonant.py"
+</code></pre>
+<p>证据中的绝对复波以归一化功率波为单位。cases.csv 逐条记录实际 RMS，sigma_rms 用生成阶段封存的单通道复 RMS 除。电路压力试验重复不是独立材料。两维训练频率都是 0.88、1.00 倍中心频率。独立第三频率为 1.12。合法包不含该频率目标、防止泄露的原始遮罩外波或材料真值；可重现的连续真材料函数仅被参考生成与评分调用。</p>
+<h2 id="_3">从连续几何重新获取和反演</h2>
+<p>已有采集文件按名称复用。要重新生成，给各命令提供相同、独立的 --run 目录。只保存已通过原方程残差检查的全波块。下面默认使用配对运行的迭代上限和时间预算。</p>
+<pre><code>study=research/port_maxwell_adaptive_20261208
+work=.artifacts/port_maxwell_adaptive_reproduction
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+python3 "$study/reference.py" --run "$work" --dimension 2
+python3 "$study/reference.py" --run "$work" --dimension 2 --refined
+python3 "$study/reference.py" --run "$work" --dimension 3
+python3 "$study/reference.py" --run "$work" --dimension 3 --refined
+python3 "$study/acquire.py" --run "$work" --dimension 2
+python3 "$study/acquire.py" --run "$work" --dimension 3
+python3 "$study/fit.py" --run "$work" --dimension 2 --workers 2
+python3 "$study/fit.py" --run "$work" --dimension 3 --grids 16 --workers 2
+python3 "$study/fit.py" --run "$work" --dimension 3 --grids 24 --workers 3
+python3 "$study/score.py" --run "$work" --workers 4
+python3 "$study/summarize.py" --run "$work"
+</code></pre>
+<p>待 score 完成后再读图。每个 .npz 的 report 内含已付材料试步、全波频率块数、原态残差、停止理由、独立端口、第三频率和连续介电材料得分。程序调用的小矩阵 GLS 与格林符号源文件一并入包，来源分别是 2026-12-06 支路反演和矢量 Port–Maxwell 先导。没有引入真实受限实测或训练标签。</p>
+<p><a href="theory.html">理论</a> · <a href="protocol.html">实验规程</a> · <a href="evidence/results.html">全波结果</a> · <a href="index.html">主报告</a></p></main></body></html>
