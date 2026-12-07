@@ -187,3 +187,11 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 
 证明深位串联的端口子空间充要条件。给出目标在位图表、串联最优尺度、同开补偿并联的局部噪声界与复波切线。已执行端口矩阵核对。二维六件、三维八件全波检验已预注册。
 [理论与复算](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/) · [算法](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/algorithm.html) · [实验规程](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_in_situ_20261207/design.html)
+
+<!-- INTERFACE_OED_20261207 -->
+
+## TE 界面共享迹和 Port–Maxwell 的条件采集设计
+
+在已曝光锐边 TE 原始 FVM 波上，固定 32² 母网的新共享界面迹将双留出清洁偏差降 11.17 倍。同网格三维 Mie 强球仍高于 20σ。支路开发件公布 7³ 和 16³ 联合五锚奇异谱及最少新增有效实方向。本轮复用现有观测，未增加盲母体。
+
+[主报告](../interface_oed_20261207/index.html) · [盲测协议](../interface_oed_20261207/protocol.html) · [复现](../interface_oed_20261207/handoff.html)
