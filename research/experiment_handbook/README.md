@@ -215,3 +215,11 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 目标在位的无源自适应补偿与跨网格成像
 
 登记号 **pmad08_te**、**pmad08_vector**。包括封存仪器与材料数据、两个独立空间离散、两步等采集比较、原波噪声与材料误差的反例。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_adaptive_20261208/) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_adaptive_20261208/reproduce.html) · [原始波与代码](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-adaptive-20261208)
+
+<!-- NONSPHERICAL_TRACE_20261208 -->
+
+## 三维非球介质壳的厚度辨识
+
+在同预算下比较重复、升频与斜角，并以独立全波验证壁厚与材料的分辨率。六件参考合格非球盲体、同物体对照及故障账本。
+
+[主报告](../nonspherical_trace_20261208/index.html) · [逐体结果](../nonspherical_trace_20261208/tables.html) · [复现](../nonspherical_trace_20261208/reproduce.html)

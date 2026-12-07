@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现 | 三维非球壳的厚度辨识</title><link rel="stylesheet" href="report.css">
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head><body><header><div class="frame"><a class="project" href="../experiment_handbook/">Inv_SLAM</a>
+<nav aria-label="研究导航"><a href="index.html">论文主报告</a> <a href="theory.html">理论</a> <a href="tables.html">逐体结果</a> <a href="data.html">观测与参考</a> <a href="forward.html">精确前端</a> <a href="reproduce.html">复现</a> <a href="witness.html">两体证据</a> <a href="protocol.html">冻结协议</a></nav></div></header><main class="frame"><h1 id="_1">复现三维非球辨识实验</h1>
+<h2 id="_2">输入和依赖</h2>
+<p>从本轮 Release 解压 <code>nonspherical-trace-reproduce.zip</code> 到空目录。运行根目录下的 <code>research/</code> 入口。需要 Python 3.11+，NumPy、SciPy 1.15+、threadpoolctl、Matplotlib、Markdown。结果使用 macOS arm64 的 CPU 与单线程 BLAS，各母体可并行。先用合法包跑反演。预测冻结后才运行 <code>score_nonspherical.py</code>。Release 中发布的已评分母体及原留出包以后属于已曝光数据。</p>
+<h2 id="_3">复现有限二体的分辨率</h2>
+<pre><code class="language-bash">export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+P=research/nonspherical_trace_20261208
+D=.artifacts/nonspherical_trace_20261208
+python &quot;$P/design.py&quot; --out &quot;$D/design-replay.json&quot;
+python &quot;$P/ambiguity.py&quot; --out &quot;$D/ambiguity-replay.json&quot;
+python &quot;$P/chart_validation.py&quot; --mfs
+python &quot;$P/chart_state_check.py&quot;
+</code></pre>
+<p><code>design.py</code> 只加载公开锚，<code>ambiguity.py</code> 只用公开锚原孔径波做有限调参，额外块用于受控检验。<code>reference_ambiguity.py</code> 在同几何上使用独立 Cartesian 电磁偶极传播，复现白化距离；其读取证据和命令列在 <a href="data.html">独立参考</a>。完整证明的公开薄层例可运行 <code>python "$P/theory_evidence/thin_layer.py"</code>。已曝光旧壳近似极限的重放和依赖见该目录 <code>replay.py</code>。</p>
+<h2 id="_4">复现已冻结的四臂和开封前扩展</h2>
+<pre><code class="language-bash">python &quot;$P/nonspherical_inverse.py&quot; --jobs 4 --out &quot;$D/replay_fits&quot;
+ids=(ns_trace26_n01 ns_trace26_n02 ns_trace26_n03 ns_trace26_n04 ns_trace26_n05 ns_trace26_n06 ns_trace26_n07)
+python &quot;$P/enriched.py&quot; --jobs 4 --wall-degree 4 --fits &quot;$D/replay_fits&quot; \
+  --out &quot;$D/replay_enriched&quot; --id &quot;${ids[@]}&quot;
+python &quot;$P/enriched.py&quot; --jobs 1 --wall-degree 4 --wall-model logratio \
+  --fits &quot;$D/replay_fits&quot; --out &quot;$D/replay_logwall&quot; --id ns_trace26_n05
+python &quot;$P/score_nonspherical.py&quot; --jobs 4 --fits &quot;$D/replay_enriched&quot; --logwall &quot;$D/replay_logwall&quot; \
+  --out &quot;$D/replay_score&quot; --curves --id &quot;${ids[@]}&quot;
+python &quot;$P/report_tables.py&quot; --source &quot;$D/replay_score/results.json&quot;
+python &quot;$P/figures.py&quot; --results &quot;$D/replay_score/results.json&quot; --fits &quot;$D/replay_enriched&quot;
+python &quot;$P/exposed_extra_scan.py&quot; --fits &quot;$D/replay_enriched&quot; --out &quot;$D/replay_extra&quot;
+python &quot;$P/score_nonspherical.py&quot; --jobs 3 --fits &quot;$D/replay_extra&quot; --out &quot;$D/replay_extra_score&quot; \
+  --id ns_trace26_n03 ns_trace26_n04 ns_trace26_n05
+</code></pre>
+<p><code>legal/</code> 仅含复原波和共用配置，<code>sealed/</code> 只供独立评分。光用合法包即可产生预测。每一臂的优化回放、停止原因、精确切线、外推诊断、直接因子分解和正/切线 RHS 数均可追踪。回放速度随 BLAS、并发、硬件而异。这里的成本单位是直接因子分解和 RHS。</p></main></body></html>
