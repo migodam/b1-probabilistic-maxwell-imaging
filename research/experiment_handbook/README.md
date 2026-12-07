@@ -203,3 +203,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 在两颗已曝光强球上，固定母网 Q2 几何与共享 E/H 迹共同通过 2σ。正演机制、两种独立盲合同、逐物体复波和总费用一同交付。
 
 [主报告](../maxwell_interface_rank_20261208/index.html) · [定理](../maxwell_interface_rank_20261208/theory.html) · [复现](../maxwell_interface_rank_20261208/reproduce.html)
+
+<!-- PORT_MAXWELL_WIDEBAND_BLIND_20261208 -->
+
+## 宽带复色散极化图与单 PEC 强反馈
+
+查找 pmwb_te6g_exposed_20261208 和 pmwb_pec_strong_control_20261208。宽带端口在两个已曝光材料上见到不同的隔离底线，四电端口原生复波强正控通过双网格。盲反演的实际评分继续追踪。 [报告](../port_maxwell_wideband_blind_20261208/index.html) · [复算](../port_maxwell_wideband_blind_20261208/handoff.html)
