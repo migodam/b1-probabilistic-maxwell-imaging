@@ -11,9 +11,11 @@ def index(keys):
     return {tuple(row): number for number, row in enumerate(keys)}
 
 
-def score(design_path, predictions_path, held_path, observation, noise_path):
+def score(design_path, predictions_path, held_path, observation, noise_path, *, select_keys=None):
     with np.load(design_path, allow_pickle=False) as packet:
         design = packet["keys"]
+    if select_keys is not None:
+        design = design[select_keys(design)]
     with np.load(predictions_path, allow_pickle=False) as packet:
         keys, waveform = packet["keys"], packet["waveform"]
     if not np.array_equal(keys, design) or waveform.shape != (len(design),):
@@ -22,9 +24,12 @@ def score(design_path, predictions_path, held_path, observation, noise_path):
         raise ValueError("Every prediction must be a finite complex value")
     with np.load(held_path, allow_pickle=False) as packet:
         positions = index(design)
-        selected = np.array([positions[tuple(row)] for row in packet["keys"]], dtype=int)
-        data, groups = packet[observation], packet["group"]
         eval_keys = packet["keys"]
+        data, groups = packet[observation], packet["group"]
+    if select_keys is not None:
+        include = select_keys(eval_keys)
+        eval_keys, data, groups = eval_keys[include], data[include], groups[include]
+    selected = np.array([positions[tuple(row)] for row in eval_keys], dtype=int)
     delta_sq = abs(waveform[selected] - data)**2
     ref_sq = abs(data)**2
     sigma = None

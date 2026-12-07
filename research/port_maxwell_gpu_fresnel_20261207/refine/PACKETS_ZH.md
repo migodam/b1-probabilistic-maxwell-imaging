@@ -46,3 +46,5 @@ python "$refine/score_t4_release.py" --sealed "$casework/fresnel_fp64_sealed" \
 ```
 
 五组评分文件按照全部复数通道的能量聚合。每件目标有相同色标的三个正交切面，以及公开名义体积的 IoU。保留每个频点的复数误差与实际计费表。标准误差和校准候选可在 [TwoSpheres 审计](evidence/twospheres_audit.json) 中查看。
+
+加入合法低频续推时使用 `--include-continuation`。完成 [48³ 读出](fresnel_fine_readout.py) 后再加 `--readout "$casework/fresnel_verified_readout"`。评分入口先检查所选阵列、标定与封存回执，再访问评分目录。细网格复算只覆盖 7.50、7.75 和 8.00 GHz 的 TP，材料沿用原来封存的 $24^3$ 体素。

@@ -18,6 +18,10 @@ VIEWS = {"raw_difference":"raw_difference", "iop_processed":"iop_scatter"}
 ARMS = ("dbim", "cie", "chaumet")
 
 
+def out_of_band_tp(keys):
+    return np.isin(keys[:, 0], (7500, 7750, 8000)) & (keys[:, 4] == 1)
+
+
 def operator_cost(ledger):
     def total(key):
         return sum(row.get(key,0) for row in ledger.values())
@@ -42,6 +46,7 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--include-plain",action="store_true")
     parser.add_argument("--include-continuation",action="store_true")
+    parser.add_argument("--readout",type=Path)
     args = parser.parse_args()
     triples = list(product(VIEWS,TARGETS,ARMS))
     if args.include_plain:
@@ -53,16 +58,29 @@ def main():
                           for name in ("sealed_receipt.json","prediction.npz","material.npz"))]
     if missing:
         raise RuntimeError(f"Complete the prediction seals before opening scoring labels: {missing}")
-    args.out.mkdir(parents=True,exist_ok=True)
-    results = []
+    receipts, fine_receipts = {}, {}
+    calibrations = {view:json.loads((args.online/view/"calibration.json").read_text()) for view in VIEWS}
     for view,target,arm in triples:
         folder = args.sealed / view / target / arm
         receipt = json.loads((folder/"sealed_receipt.json").read_text())
         if (receipt["view"],receipt["target"],receipt["arm"])!=(view,target,arm):
             raise ValueError("Prediction and seal identify different targets or algorithms")
-        calibration=json.loads((args.online/view/"calibration.json").read_text())
-        if receipt["calibration_id"]!=calibration["calibration_id"]:
+        if receipt["calibration_id"]!=calibrations[view]["calibration_id"]:
             raise ValueError("Prediction seal must use the scored calibration version")
+        receipts[view,target,arm] = receipt
+        if args.readout is not None and view=="iop_processed" and arm!="dbim_plain":
+            refined = args.readout / target / arm
+            if not all((refined/name).is_file() for name in ("sealed_receipt.json","prediction.npz")):
+                raise RuntimeError(f"Complete the fine projection before opening scoring labels: {refined}")
+            fine = json.loads((refined/"sealed_receipt.json").read_text())
+            if (fine["view"],fine["target"],fine["arm"],fine["calibration_id"],
+                fine["original_grid"],fine["forward_grid"]) != (view,target,arm,receipt["calibration_id"],24,48):
+                raise ValueError("Fine projection must use the same candidate and calibration")
+            fine_receipts[view,target,arm] = fine
+    args.out.mkdir(parents=True,exist_ok=True)
+    results = []
+    for (view,target,arm),receipt in receipts.items():
+        folder = args.sealed / view / target / arm
         observed = score(args.online/view/f"{target}_predict_keys.npz",folder/"prediction.npz",
                          args.vault/f"{target}_held.npz",VIEWS[view],None)
         slug = f"{view}_{target}_{arm}"
@@ -81,6 +99,18 @@ def main():
                   "prediction_original_vie_max":max(r["original_vie_residual_max"]
                                              for r in receipt["prediction_metadata"]),
                   "slices":f"{slug}.png"}
+        fine = fine_receipts.get((view,target,arm))
+        if fine is not None:
+            refined = args.readout / target / arm
+            result["fine_readout"] = {
+                "forward_grid":fine["forward_grid"],"seconds":fine["wall_seconds"],
+                "mvp":operator_cost(fine["ledger"]),
+                "prediction_original_vie_max":max(r["original_vie_residual_max"]
+                                                  for r in fine["prediction_metadata"]),
+                "complex_blind":score(args.online/view/f"{target}_predict_keys.npz",
+                                      refined/"prediction.npz",args.vault/f"{target}_held.npz",
+                                      VIEWS[view],None,select_keys=out_of_band_tp),
+            }
         results.append(result)
     (args.out/"scorecard.json").write_text(json.dumps(results,indent=2,allow_nan=False)+"\n")
 
