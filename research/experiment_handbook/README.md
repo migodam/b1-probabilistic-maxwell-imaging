@@ -174,3 +174,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 跨极化负载的单端口材料判别
 
 查询 **pmv2d_loaded_parity_20261206** 与 **pmv3d_loaded_parity_20261206**。三次接地和一次混合桥在未知同次标量馈路下辨别镜像两支。单桥全扫存在严格无源歧义。附新 TE 缩尺、三维单 PEC 独立加载和细网反馈消融。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_loaded_parity_20261206/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_loaded_parity_20261206/handoff.html)
+
+<!-- PORT_MAXWELL_BRIDGE_GRAPH_20261207 -->
+
+## 多极化桥图与未知支撑盲反演协议 {#port-maxwell-bridge-graph}
+
+跨极化标准的稳定子、长线条数受限的精确平方割、线性时间符号同步和开关寄生重放。附双留出及末两级细网审计的 TE／3D 单 PEC 面前瞻协议。 [定理和复算](../port_maxwell_bridge_graph_20261207/index.html) · [协议](../port_maxwell_bridge_graph_20261207/protocol.html) · [交接](../port_maxwell_bridge_graph_20261207/handoff.html)
