@@ -65,12 +65,13 @@ class FresnelGeometry:
     rx_az_offset_deg: float = 0.0
     tx_mode: str = "plane"
     radius_m: float = 1.796
+    center_z_m: float = 0.0
 
     def __post_init__(self):
-        values = (self.width_m, self.radius_m, self.tx_az_offset_deg, self.rx_az_offset_deg)
+        values = (self.width_m, self.radius_m, self.tx_az_offset_deg, self.rx_az_offset_deg, self.center_z_m)
         if self.n < 1 or not np.all(np.isfinite(values)) or self.width_m <= 0:
             raise ValueError("Require a positive cube and finite Fresnel geometry")
-        if self.radius_m <= np.sqrt(3) * self.width_m / 2:
+        if self.radius_m <= abs(self.center_z_m) + np.sqrt(3) * self.width_m / 2:
             raise ValueError("Antenna radius intersects the reconstruction box")
         if self.tx_mode not in ("plane", "dipole"):
             raise ValueError("tx_mode must be plane or dipole")
@@ -82,7 +83,7 @@ class FresnelGeometry:
     @property
     def points(self):
         axis = self.h * (np.arange(self.n) - (self.n - 1) / 2)
-        return np.stack(np.meshgrid(axis, axis, axis, indexing="ij"), axis=-1).reshape(-1, 3)
+        return np.stack(np.meshgrid(axis, axis, axis + self.center_z_m, indexing="ij"), axis=-1).reshape(-1, 3)
 
 
 def _validate_keys(keys):
@@ -143,8 +144,8 @@ class Calibration:
     def load(cls, path):
         return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
-    def geometry(self, n, width_m=0.125):
-        return FresnelGeometry(n, width_m, **self.geometry_overrides)
+    def geometry(self, n, width_m=0.125, *, center_z_m=0.0):
+        return FresnelGeometry(n, width_m, **self.geometry_overrides, center_z_m=center_z_m)
 
 
 @dataclass

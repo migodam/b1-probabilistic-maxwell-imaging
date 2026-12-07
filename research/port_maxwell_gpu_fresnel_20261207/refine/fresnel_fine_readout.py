@@ -47,10 +47,12 @@ def main():
             material=np.repeat(material,2,axis=axis)
         start=perf_counter()
         factory=FrequencyBackends(width=8,method="jacobi_bicgstab",warm_ports=False)
-        model=FresnelDBIM(cal.geometry(48,receipt["width_mm"]/1000),cal,factory,xp=cp,reciprocal=True)
+        center_z_mm=receipt.get("center_z_mm",0.)
+        geometry=cal.geometry(48,receipt["width_mm"]/1000,center_z_m=center_z_mm/1000)
+        model=FresnelDBIM(geometry,cal,factory,xp=cp,reciprocal=True)
         pred,metadata=model.predict(material,keys)
         save_predictions(output/"prediction.npz",keys,pred)
-        report={"view":view,"target":target,"arm":arm,"original_grid":24,"forward_grid":48,
+        report={"view":view,"target":target,"arm":arm,"original_grid":24,"forward_grid":48,"center_z_mm":center_z_mm,
                 "calibration_id":cal.id,"wall_seconds":perf_counter()-start,"prediction_metadata":metadata,
                 "ledger":{str(key[0]):provider.stats() for key,provider in factory.all.items()}}
         partial=seal.with_suffix(".part")

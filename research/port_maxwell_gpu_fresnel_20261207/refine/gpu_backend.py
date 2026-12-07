@@ -225,7 +225,7 @@ class FrequencyBackends:
     def __call__(self, mhz, geometry):
         from fresnel_dbim import wave_number
 
-        key = (int(mhz), geometry.n, geometry.width_m)
+        key = (int(mhz), geometry.n, geometry.width_m, geometry.center_z_m)
         if key not in self.all:
             k = wave_number(mhz)
             physical=Kernel3(geometry.n,side=geometry.width_m,k=k)

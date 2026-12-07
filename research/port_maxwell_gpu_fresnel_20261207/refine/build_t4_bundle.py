@@ -9,10 +9,12 @@ SHARED = ("kernel3.py", "batched_vie.py", "block_recycle.py", "fourier_local.py"
 FRESNEL = ("fresnel_dbim.py", "cie3d.py", "chaumet_cg.py")
 ENTRY_POINTS = {
     "operator": ("operator_t4_study.py", (*SHARED, "vector_cbs.py")),
+    "support": ("support_t4_replay.py", (*SHARED, "operator_t4_study.py")),
     "fresnel": ("run_fresnel_t4.py", (*SHARED, *FRESNEL)),
     "standard": ("verify_twospheres_t4.py", (*SHARED, "fresnel_dbim.py")),
     "native-cbs": ("native_cbs_t4.py", ("kernel3.py", "operator_t4_study.py")),
     "paper-cie": ("cie_paper_t4.py", (*SHARED, "cie3d.py", "operator_t4_study.py")),
+    "readout": ("fresnel_fine_readout.py", (*SHARED, "fresnel_dbim.py")),
 }
 UNPACK_ONLINE = '''
 from pathlib import Path

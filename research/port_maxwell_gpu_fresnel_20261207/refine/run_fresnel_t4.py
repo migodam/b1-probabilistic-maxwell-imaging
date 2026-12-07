@@ -82,23 +82,59 @@ def fit_cie(model, keys, observed, output, deadline):
     return best["material"],receipt,None
 
 
+def choose_coarse_seed(model, keys, observed, deadline):
+    """Compare simple radial seeds with air using the lowest fit-only frequency."""
+    selected = keys[:, 0] == min(keys[:, 0])
+    low_keys, low_observed = keys[selected], observed[selected]
+    geometry = model.geometry
+    distance = np.linalg.norm(geometry.points - (0., 0., geometry.center_z_m), axis=1)
+    shape = (geometry.n,) * 3
+    best, best_error = None, float(np.linalg.norm(low_observed))
+    trials = []
+    for radius_in_cells in (1.5, 2.5, 3.5):
+        fraction = np.clip(radius_in_cells + .5 - distance / geometry.h, 0, 1).reshape(shape)
+        for contrast in (1., 2., 3.):
+            if perf_counter() >= deadline:
+                return best, trials
+            material = np.zeros((2, *shape), dtype=np.float32)
+            material[0] = contrast * fraction
+            trial = {"radius_in_cells": radius_in_cells, "contrast": contrast,
+                     "frequency_MHz": int(low_keys[0, 0])}
+            try:
+                waveform, audit = model.predict(material, low_keys, enforce_contract=False)
+                error = float(np.linalg.norm(waveform - low_observed))
+                trial["original_vie_residual_max"] = audit[0]["original_vie_residual_max"]
+                trial["fit_relative_l2"] = error / float(np.linalg.norm(low_observed))
+                if error < best_error and perf_counter() < deadline:
+                    best, best_error = material, error
+            except ArithmeticError as failure:
+                trial["failure"] = str(failure)
+            trials.append(trial)
+    return best, trials
+
+
 def continuation_initial(model,keys,observed,budget,settings):
     """Fit only permitted low-band rows on a small grid before the full audit."""
+    from dataclasses import replace
     from scipy.ndimage import zoom
     from fresnel_dbim import FresnelDBIM,LMOptions
     from gpu_backend import FrequencyBackends
 
     admitted=keys[:,0]<=5000
-    geometry=model.calibration.geometry(12,model.geometry.width_m)
+    geometry=replace(model.geometry,n=12)
     factory=FrequencyBackends(16,"jacobi_fast")
     coarse=FresnelDBIM(geometry,model.calibration,factory,xp=cp,reciprocal=True,
                        options=LMOptions(steps=18,cg_steps=10,loss_max=0.,ridge=settings.ridge,
                                          smoothness=settings.smoothness,budget_seconds=budget))
     start=perf_counter()
-    fit=coarse.fit(keys[admitted],observed[admitted],enforce_contract=False)
+    seed, trials = None, []
+    if settings.coarse_seed == "radial_grid":
+        seed, trials = choose_coarse_seed(coarse, keys[admitted], observed[admitted], start + budget / 2)
+        coarse.options = replace(coarse.options, budget_seconds=max(0., start + budget - perf_counter()))
+    fit=coarse.fit(keys[admitted],observed[admitted],initial=seed,enforce_contract=False)
     initial=zoom(fit.material,(1,model.geometry.n/12,model.geometry.n/12,model.geometry.n/12),order=1)
     log={"grid":12,"fit_MHz":np.unique(keys[admitted,0]).tolist(),"wall_seconds":perf_counter()-start,
-         "fit_stop":fit.stop_reason,"history":fit.history,
+         "fit_stop":fit.stop_reason,"history":fit.history,"seed_trials":trials,
          "mvp_ledger":{str(k[0]):v.stats() for k,v in factory.all.items()}}
     return initial,log
 
@@ -116,6 +152,8 @@ def main():
     parser.add_argument("--arm",choices=("dbim","cie","chaumet","dbim_plain","dbim_continuation"))
     parser.add_argument("--n",type=int,default=24)
     parser.add_argument("--budget",type=float,default=150.)
+    parser.add_argument("--center-z-mm",type=float,default=0.,help="Translate the inversion box vertically in the fixed scanner frame")
+    parser.add_argument("--coarse-seed",choices=("air","radial_grid"),default="air")
     parser.add_argument("--solver",default="jacobi_recycle",
                         choices=("jacobi_recycle","jacobi_bicgstab","jacobi_fast","fourier_adapt","passive_recycle"))
     parser.add_argument("--ridge",type=float,default=5e-5)
@@ -129,7 +167,7 @@ def main():
     device=device.decode() if isinstance(device,bytes) else device
     for view in views:
         calibration=Calibration.load(args.data/view/"calibration.json")
-        geometry=calibration.geometry(args.n,.160)
+        geometry=calibration.geometry(args.n,.160,center_z_m=args.center_z_mm/1000)
         for ordinal,target in enumerate(targets):
             rotation=("dbim","cie","chaumet")
             shift=ordinal % len(rotation)
@@ -139,8 +177,10 @@ def main():
                 seal=output/"sealed_receipt.json"
                 if seal.is_file():
                     saved=json.loads(seal.read_text())
-                    if (saved.get("calibration_id"),saved["n"],saved["budget_s"])!=(calibration.id,args.n,args.budget):
-                        raise ValueError("Use a new results directory after changing calibration, grid or budget")
+                    frozen = (saved.get("calibration_id"), saved["n"], saved["budget_s"],
+                              saved.get("center_z_mm",0.), saved.get("coarse_seed","air"))
+                    if frozen != (calibration.id,args.n,args.budget,args.center_z_mm,args.coarse_seed):
+                        raise ValueError("Use a new results directory after changing calibration, grid, budget or initialization")
                     continue
                 started=perf_counter()
                 output.mkdir(exist_ok=True,parents=True)
@@ -152,6 +192,7 @@ def main():
                     ridge=args.ridge,smoothness=args.smoothness,
                     budget_seconds=max(0.,args.budget-(perf_counter()-started))), reciprocal=arm!="dbim_plain")
                 tag={"view":view,"target":target,"arm":arm,"n":args.n,"width_mm":160,"budget_s":args.budget,
+                     "center_z_mm":args.center_z_mm,"coarse_seed":args.coarse_seed,
                      "calibration_id":calibration.id,
                      "fit_channels":len(y),"prediction_channels":len(design),"state_solver":method,
                      "double_precision_audit":"T4 original dyadic convolution",

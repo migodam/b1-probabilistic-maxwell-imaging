@@ -73,6 +73,36 @@ $$
 
 离散周期符号可能欠被动，即使原始开放域的接触算子具有物理耗散符号。过于保守的圆盘会把 $\mu$ 压到很小。第二条支路以每个频点 $-\ell_\xi$ 的正部给代理的虚 Hermitian 部分加单位修正，不改物理 Green。式中的代理误差项需照常入账。实际选参考还比较 $\mu_0$、圆盘点、中间点和局部 Jacobi 的四源一阶原残差，并以小块逆 Frobenius 上界排除病态候选。所有试探卷积和代价保留。
 
+### 按实际材料支撑构造卷积逆
+
+设 $S=\{j:\chi_j\ne0\}$ 是当前已给材料的支撑，$C(d)$ 是原填充周期格上的并矢卷积核。用实际支撑内能出现的胞元对数给各位移加权
+
+$$
+w_S(d)=\frac{|S\cap(S-d)|}{|S|},\qquad C_S(d)=w_S(d)C(d).
+$$
+
+权重由指示函数的 FFT 自相关得到。填充侧长不小于 $2n-1$ 时，物理相对位移没有混叠。令 $\Phi_\xi$ 将三分量常向量映到 $S$ 上的归一化平面波 $|S|^{-1/2}e^{i\xi\cdot r}u$，直接数同一位移的胞元对即得
+
+$$
+\widehat C_S(\xi)=\Phi_\xi^H G_{SS}\Phi_\xi.
+$$
+
+由于 $\Phi_\xi^H\Phi_\xi=I$，这个三分量块也使 $\|G_{SS}\Phi_\xi-\Phi_\xi A\|_F$ 最小。$w_S(0)=1$ 保留原接触项。若原离散 $G_{SS}$ 被动，压缩块也被动。原核的有限胞元离散仍可产生很小的负虚部方向。逐模式将 $\operatorname{Im}_H\widehat C_S$ 的负特征值截零得到 $\widehat C_S^+$，这是对该 Hermitian 虚部的最近 Frobenius 被动修正。截零可改变代理的自项，原 VIE 的自项照原核复核。 [$3\times3$ 实现](fourier_local.py) · [循环预条件的已有工作](https://doi.org/10.1137/0909051) · [并矢体积分方程上的循环预条件](https://arxiv.org/abs/1903.09802)
+
+在已给定的非零支撑，原电流方程左乘 $X^{-1}$ 后为 $(X^{-1}-G_{SS})J=X^{-1}b$。用同一个 $\Phi_\xi$ 压缩材料项，得到 $q_0 I$，其中 $q_0=|S|^{-1}\sum_{j\in S}1/\chi_j$。取 $a=\Re q_0$，选定逆块 Frobenius 上限 $L>\sqrt3$，令
+
+$$
+\beta=\max\!\left(-\Im q_0,\frac{\sqrt3|a|}{\sqrt{L^2-3}}\right),\qquad q=a-i\beta,\qquad \mu=1/q.
+$$
+
+对当前被动正介电对比度有 $a>0$。每个 $A_\xi=qI-\widehat C_S^+(\xi)$ 都满足 $\operatorname{Im}_H A_\xi\preceq-\beta I$，所以 $\sigma_{\min}(A_\xi)\ge\beta$，继而 $\|(I-\mu\widehat C_S^+)^{-1}\|_F\le\sqrt3|q|/\beta\le L$。同样由
+
+$$
+\operatorname{Im}_H(A_\xi^{-1})=-A_\xi^{-H}(\operatorname{Im}_H A_\xi)A_\xi^{-1}\succeq\frac{\beta}{\max_\eta\|A_\eta\|_2^2}I
+$$
+
+知归一化的 Fourier 逆压缩回支撑后仍非奇异，再乘左右局部因子仍可用作右预条件。这个证明给出的保障是逆块的稳定与预条件不丢解。原残差和实测费用决定是否节省迭代。此处沿用 $L=24$，只对迭代时实际已有的材料支撑使用权重。 [相同核壳、相同 81 源的机制对照](support_t4_replay.py)
+
 ## 4. 多源和材料更新的原方程回收
 
 设物理坐标中的回收列为 $U$，同一材料的像 $C_U=M_X U$ 经薄 QR 已正交化，记 $\Pi=I-C_U C_U^H$。对任意原残差 $R$，先作

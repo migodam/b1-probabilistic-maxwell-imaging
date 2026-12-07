@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.fft import fftn, ifftn
 
 
 def frobenius_six(spectrum):
@@ -74,6 +75,53 @@ def inverse_symbol(green_six, contrast):
 
 def physical_six(physical):
     return np.ascontiguousarray(physical.hat.transpose(3, 0, 1, 2), dtype=np.complex128)
+
+
+def support_weighted_symbol(physical, contrast):
+    """Fourier symbol of the exact pair-overlap tapered Green stencil."""
+    support = np.asarray(contrast).reshape(physical.n, physical.n, physical.n, 3) != 0
+    if np.any(support != support[..., :1]):
+        raise ValueError("The support must be common to all three polarizations")
+    occupied = support[..., 0]
+    count = np.count_nonzero(occupied)
+    green = physical_six(physical)
+    if not count:
+        return np.zeros_like(green)
+    if physical.pad < 2 * physical.n - 1:
+        raise ValueError("The padded grid must preserve distinct physical offsets")
+    mask_hat = fftn(occupied, s=(physical.pad,) * 3)
+    pairs = np.rint(ifftn(abs(mask_hat)**2).real)
+    weight = pairs / count
+    axes = (-3, -2, -1)
+    return fftn(ifftn(green, axes=axes) * weight, axes=axes)
+
+
+def project_proxy_passivity(spectrum):
+    """Nearest PSD Hermitian imaginary part for each complex symmetric block."""
+    rows, cols = np.triu_indices(3)
+    imag = np.empty((*spectrum.shape[1:], 3, 3), dtype=np.float64)
+    imag[..., rows, cols] = np.moveaxis(spectrum.imag, 0, -1)
+    imag[..., cols, rows] = imag[..., rows, cols]
+    values, vectors = np.linalg.eigh(imag)
+    negative = np.minimum(values, 0.)
+    correction = (vectors * (-negative)[..., None, :]) @ vectors.swapaxes(-1, -2)
+    projected = spectrum.copy()
+    projected.imag += np.moveaxis(correction[..., rows, cols], -1, 0)
+    return projected, float(np.min(values)), float(np.linalg.norm(negative.ravel()))
+
+
+def support_reference(contrast, inverse_bound=24.):
+    """Use mean inverse susceptibility and the passive-mode Frobenius bound."""
+    active = np.asarray(contrast, dtype=np.complex128)
+    active = active[active != 0]
+    if not active.size:
+        return 0j, 0j, 0.
+    mean_inverse = complex(np.mean(1 / active))
+    real = mean_inverse.real
+    damping = max(-mean_inverse.imag, np.sqrt(3) * abs(real) / np.sqrt(inverse_bound**2 - 3))
+    if damping == 0:
+        return 0j, mean_inverse, 0.
+    return 1 / complex(real, -damping), mean_inverse, float(damping)
 
 
 class FourierLocal:
