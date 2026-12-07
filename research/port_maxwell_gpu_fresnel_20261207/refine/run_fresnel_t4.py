@@ -82,6 +82,27 @@ def fit_cie(model, keys, observed, output, deadline):
     return best["material"],receipt,None
 
 
+def continuation_initial(model,keys,observed,budget,settings):
+    """Fit only permitted low-band rows on a small grid before the full audit."""
+    from scipy.ndimage import zoom
+    from fresnel_dbim import FresnelDBIM,LMOptions
+    from gpu_backend import FrequencyBackends
+
+    admitted=keys[:,0]<=5000
+    geometry=model.calibration.geometry(12,model.geometry.width_m)
+    factory=FrequencyBackends(16,"jacobi_fast")
+    coarse=FresnelDBIM(geometry,model.calibration,factory,xp=cp,reciprocal=True,
+                       options=LMOptions(steps=18,cg_steps=10,loss_max=0.,ridge=settings.ridge,
+                                         smoothness=settings.smoothness,budget_seconds=budget))
+    start=perf_counter()
+    fit=coarse.fit(keys[admitted],observed[admitted],enforce_contract=False)
+    initial=zoom(fit.material,(1,model.geometry.n/12,model.geometry.n/12,model.geometry.n/12),order=1)
+    log={"grid":12,"fit_MHz":np.unique(keys[admitted,0]).tolist(),"wall_seconds":perf_counter()-start,
+         "fit_stop":fit.stop_reason,"history":fit.history,
+         "mvp_ledger":{str(k[0]):v.stats() for k,v in factory.all.items()}}
+    return initial,log
+
+
 def main():
     from fresnel_dbim import Calibration, FresnelDBIM, LMOptions, load_online, save_predictions
     from gpu_backend import FrequencyBackends
@@ -92,7 +113,7 @@ def main():
     parser.add_argument("--output",type=Path,default=Path("fresnel_t4_sealed"))
     parser.add_argument("--observation",choices=("raw_difference","iop_processed"))
     parser.add_argument("--target",choices=("target-01","target-02","target-03"))
-    parser.add_argument("--arm",choices=("dbim","cie","chaumet","dbim_plain"))
+    parser.add_argument("--arm",choices=("dbim","cie","chaumet","dbim_plain","dbim_continuation"))
     parser.add_argument("--n",type=int,default=24)
     parser.add_argument("--budget",type=float,default=150.)
     parser.add_argument("--solver",default="jacobi_recycle",
@@ -117,6 +138,9 @@ def main():
                 output=args.output/view/target/arm
                 seal=output/"sealed_receipt.json"
                 if seal.is_file():
+                    saved=json.loads(seal.read_text())
+                    if (saved.get("calibration_id"),saved["n"],saved["budget_s"])!=(calibration.id,args.n,args.budget):
+                        raise ValueError("Use a new results directory after changing calibration, grid or budget")
                     continue
                 started=perf_counter()
                 output.mkdir(exist_ok=True,parents=True)
@@ -128,6 +152,7 @@ def main():
                     ridge=args.ridge,smoothness=args.smoothness,
                     budget_seconds=max(0.,args.budget-(perf_counter()-started))), reciprocal=arm!="dbim_plain")
                 tag={"view":view,"target":target,"arm":arm,"n":args.n,"width_mm":160,"budget_s":args.budget,
+                     "calibration_id":calibration.id,
                      "fit_channels":len(y),"prediction_channels":len(design),"state_solver":method,
                      "double_precision_audit":"T4 original dyadic convolution",
                      "ridge":args.ridge,"smoothness":args.smoothness}
@@ -136,19 +161,35 @@ def main():
                     save_material(output/"checkpoint_material.npz",material)
                     write_json(output/"checkpoint_receipt.json",event)
 
-                if arm in ("dbim","dbim_plain","chaumet"):
-                    fitted=(model.fit(keys,y,on_checkpoint=keep) if arm in ("dbim","dbim_plain") else
+                prefix=None
+                if arm=="dbim_continuation":
+                    from dataclasses import replace
+                    initial,prefix=continuation_initial(model,keys,y,min(45.,args.budget/4),args)
+                    model.options=replace(model.options,budget_seconds=max(0.,started+args.budget-perf_counter()))
+                    try:
+                        fitted=model.fit(keys,y,on_checkpoint=keep,initial=initial)
+                    except ArithmeticError as failure:
+                        prefix["fine_initial_rejected"]=str(failure)
+                        model.options=replace(model.options,budget_seconds=max(0.,started+args.budget-perf_counter()))
+                        fitted=model.fit(keys,y,on_checkpoint=keep)
+                if arm in ("dbim","dbim_plain","chaumet","dbim_continuation"):
+                    if arm!="dbim_continuation":
+                        fitted=(model.fit(keys,y,on_checkpoint=keep) if arm in ("dbim","dbim_plain") else
                             fit_chaumet_cg(model,keys,y,on_checkpoint=keep,
-                                          options=CGOptions(steps=200,trials_per_step=6)))
+                                           options=CGOptions(steps=200,trials_per_step=6)))
                     material=fitted.material
                     train_rel=float(np.linalg.norm(fitted.fit_waveform-y)/np.linalg.norm(y))
                     receipt={"stop_reason":fitted.stop_reason,"history":fitted.history,
                              "final_training_rel_l2":train_rel}
+                    if prefix is not None:
+                        receipt["coarse_frequency_prefix"]=prefix
                 else:
                     material,receipt,_=fit_cie(model,keys,y,output,started+args.budget)
                 cp.cuda.get_current_stream().synchronize()
                 fit_seconds=perf_counter()-started
                 stats_before={str(k[0]):v.stats() for k,v in factory.all.items()}
+                if prefix is not None:
+                    stats_before.update({"n12_"+k:v for k,v in prefix["mvp_ledger"].items()})
                 save_material(output/"material.npz",material)
                 print(json.dumps({"kind":"fresnel_fit_finished",**tag,"fit_s":fit_seconds,
                                   "fit_rel_l2":receipt["final_training_rel_l2"]}),flush=True)
@@ -160,10 +201,13 @@ def main():
                                                               "fit_receipt":receipt,"fit_mvp_ledger":stats_before})
                     print(json.dumps({"kind":"fresnel_prediction_failed",**tag,"reason":str(err)}),flush=True)
                 else:
+                    total_ledger={str(k[0]):v.stats() for k,v in factory.all.items()}
+                    if prefix is not None:
+                        total_ledger.update({"n12_"+k:v for k,v in prefix["mvp_ledger"].items()})
                     write_json(seal,{**tag,"fit_s":fit_seconds,"total_s":perf_counter()-started,
                                     "fit_receipt":receipt,"prediction_metadata":scoring_metadata,
                                     "fit_mvp_ledger":stats_before,
-                                    "overall_mvp_ledger":{str(k[0]):v.stats() for k,v in factory.all.items()},
+                                    "overall_mvp_ledger":total_ledger,
                                     "device":device})
                     print(json.dumps({"kind":"fresnel_pred_sealed",**tag,"total_s":perf_counter()-started,
                                       "fit_rel_l2":receipt["final_training_rel_l2"]}),flush=True)

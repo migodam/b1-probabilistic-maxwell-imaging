@@ -23,14 +23,20 @@ def cluster(f, order):
     return k, c, np.asarray(c.interaction())
 
 
+def cluster_response(system, incident):
+    _, matrix, interaction=system
+    # The helicity basis retains electric/magnetic mixing even for a dielectric sphere.
+    return solve(interaction,np.asarray(matrix)@incident,check_finite=False)
+
+
 def field(system, angles, rotation, src_offset):
-    k, c, mat = system
+    k, c, _ = system
     src, si = np.unique(angles[:, :2],axis=0,return_inverse=True)
     rx, ri = np.unique(angles[:, 2],return_inverse=True)
     # Separate source offset tests the discrepancy between nominal and file azimuths.
     vectors = [directions(a+rotation+src_offset,p) for a,p in src]
     waves = [np.asarray(tm.plane_wave(-v,e.tolist(),k0=k).expand(c.basis)) for v,ep,et in vectors for e in (ep,et)]
-    coeff = solve(mat,np.diag(np.asarray(c))[:,None]*np.asarray(waves).T,check_finite=False)
+    coeff = cluster_response(system,np.asarray(waves).T)
     xyz = np.asarray([directions(a+rotation,90)[0]*R for a in rx])
     rec = -np.asarray(tm.efield(xyz,basis=c.basis,k0=k,modetype='singular'))[:,2,:]
     y = (rec@coeff).reshape(len(rx),len(src),2)
@@ -107,7 +113,7 @@ def fit(data, out, results):
         grid.setdefault(key,[]).extend(row['errs'])
     rot,off,conj=min(grid,key=lambda q:np.mean(grid[q]))
     obs_names=('raw_difference','iop_processed')
-    output=[dict(calibration_id='TwoSpheres-treams-L10-'+o,observation=o,
+    output=[dict(calibration_id='TwoSpheres-treams-full-helicity-L10-'+o,observation=o,
                  geometry=dict(tx_az_offset_deg=rot+off,rx_az_offset_deg=rot,tx_mode='plane',radius_m=R),
                  conjugate_model=conj,by_frequency={}) for o in obs_names]
     arrays={}
@@ -232,6 +238,21 @@ def independent_checks(data):
     return report
 
 
+def validate_cluster_response():
+    system=cluster(8000,8)
+    _,matrix,_=system
+    rng=np.random.default_rng(812)
+    v=rng.standard_normal((len(matrix),3))+1j*rng.standard_normal((len(matrix),3))
+    from_library=np.asarray(matrix.interaction.solve())@v
+    gap=rel(cluster_response(system,v),from_library)
+    values=np.asarray(matrix)
+    offdiagonal=float(np.linalg.norm(values-np.diag(values.diagonal()))/np.linalg.norm(values))
+    if gap>1e-12:
+        raise ArithmeticError("Coupled sphere response disagrees with treams' interaction solver")
+    return {"frequency_MHz":8000,"order":8,"helicity_offdiagonal_fraction":offdiagonal,
+            "relative_discrepancy_with_library_interaction":gap}
+
+
 def save_transfers(out):
     arrays={}
     for obs in ('raw_difference','iop_processed'):
@@ -244,6 +265,32 @@ def save_transfers(out):
     np.savez_compressed(out/'transfers.npz',**arrays)
 
 
+def check_measured_reciprocity(data, predictions):
+    """Use only PP pairs recorded in both directions on the standard's equator."""
+    result={}
+    with np.load(predictions,allow_pickle=False) as arrays:
+        for f in np.unique(data[0]['keys'][:,0]):
+            keys,y,ok=unpack(data,f)
+            physical=arrays[f'physical_{f}'][:,0]
+            include=(keys[:,1]==90)&ok[:,0]
+            lookup={(a,r):j for j,(a,_,r) in enumerate(keys) if include[j]}
+            matched=[(j,lookup[(r,a)]) for (a,r),j in lookup.items() if a<r and (r,a) in lookup]
+            left,right=np.asarray(matched,dtype=int).reshape(-1,2).T
+
+            def discrepancy(a,b):
+                denominator=np.sqrt((np.linalg.norm(a)**2+np.linalg.norm(b)**2)/2)
+                return float(np.linalg.norm(a-b)/denominator) if denominator else None
+
+            row={'pairs':len(matched),'model_plane_dipole':discrepancy(physical[left],physical[right])}
+            for j,name in enumerate(('raw_difference','iop_processed')):
+                a,b=y[left,0,j],y[right,0,j]
+                row[name]=dict(as_measured=discrepancy(a,b),
+                               model_difference_removed=discrepancy(a*physical[right].conj(),
+                                                                    b*physical[left].conj()))
+            result[str(f)]=row
+    return result
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('standard_dir',type=Path)
@@ -254,5 +301,9 @@ if __name__=='__main__':
     fit(data,args.output,candidates(data,args.output))
 
 
-    (args.output/'independent_checks.json').write_text(json.dumps(independent_checks(data),indent=2))
+    checks=independent_checks(data)
+    checks['coupled_response']=validate_cluster_response()
+    (args.output/'independent_checks.json').write_text(json.dumps(checks,indent=2))
     save_transfers(args.output)
+    reciprocal=check_measured_reciprocity(data,args.output/'standard_predictions.npz')
+    (args.output/'reciprocity.json').write_text(json.dumps(reciprocal,indent=2))

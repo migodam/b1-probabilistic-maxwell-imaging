@@ -41,10 +41,13 @@ def main():
     parser.add_argument("--vault",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--include-plain",action="store_true")
+    parser.add_argument("--include-continuation",action="store_true")
     args = parser.parse_args()
     triples = list(product(VIEWS,TARGETS,ARMS))
     if args.include_plain:
         triples.append(("iop_processed","target-02","dbim_plain"))
+    if args.include_continuation:
+        triples.extend(("iop_processed",target,"dbim_continuation") for target in TARGETS)
     missing = ["/".join(row) for row in triples
                if not all((args.sealed.joinpath(*row)/name).is_file()
                           for name in ("sealed_receipt.json","prediction.npz","material.npz"))]
@@ -57,6 +60,9 @@ def main():
         receipt = json.loads((folder/"sealed_receipt.json").read_text())
         if (receipt["view"],receipt["target"],receipt["arm"])!=(view,target,arm):
             raise ValueError("Prediction and seal identify different targets or algorithms")
+        calibration=json.loads((args.online/view/"calibration.json").read_text())
+        if receipt["calibration_id"]!=calibration["calibration_id"]:
+            raise ValueError("Prediction seal must use the scored calibration version")
         observed = score(args.online/view/f"{target}_predict_keys.npz",folder/"prediction.npz",
                          args.vault/f"{target}_held.npz",VIEWS[view],None)
         slug = f"{view}_{target}_{arm}"
@@ -65,6 +71,7 @@ def main():
                                       loss_at_6_ghz=data["loss_at_6_ghz"],plot=args.out/f"{slug}.png")
             material_max = float(np.max(data["epsilon_real"]))
         result = {"view":view,"target":TARGETS[target],"arm":arm,"fit_budget_s":receipt["budget_s"],
+                  "calibration_id":receipt["calibration_id"],
                   "fit_seconds":receipt["fit_s"],"total_seconds":receipt["total_s"],
                   "fit_rel_l2":receipt["fit_receipt"]["final_training_rel_l2"],
                   "stop_reason":receipt["fit_receipt"]["stop_reason"],
