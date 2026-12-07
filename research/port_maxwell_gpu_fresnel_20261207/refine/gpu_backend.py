@@ -12,12 +12,13 @@ from kernel3 import Kernel3
 
 class VectorBackend:
     def __init__(self, physical, *, width=12, block_width=4, method="fourier_recycle", plans=None,
-                 cache_green=True, warm_ports=False):
+                 cache_green=True, warm_ports=False, residual_refinement=False):
         self.physical = physical
         self.width, self.block_width = width, block_width
         self.method = method
         self.cache_green = cache_green
         self.warm_ports = warm_ports
+        self.residual_refinement = residual_refinement
         self.port_cache = {}
         self.worker = DyadicGPU(physical, plans)
         self.xp = self.worker.cp
@@ -169,8 +170,49 @@ class VectorBackend:
             self._audit(x64,f,states,total,audit_resid,bad)
             stream.synchronize()
             self.ledger["fp64_audit_seconds"] += perf_counter()-audit_start
+            if self.residual_refinement:
+                self._correct_near_residual(x64, f, states, total, audit_resid, right)
 
         return states,total,audit_resid
+
+    def _correct_near_residual(self, contrast, incident, state, total, residual, right):
+        """Correct borderline FP32 states using a right-hand side formed by the FP64 original VIE."""
+        cp = self.xp
+        stream = cp.cuda.get_current_stream()
+        near = np.flatnonzero((residual > 1e-5) & (residual <= 1e-3))
+        width = min(8, self.width)
+        for first in range(0, len(near), width):
+            indices = near[first:first + width]
+            saved_state, saved_total = state[indices], total[indices]
+            saved_residual = residual[indices].copy()
+            audit_start = perf_counter()
+            j = cp.asarray(saved_state, dtype=cp.complex128)
+            f = cp.asarray(incident[indices], dtype=cp.complex128)
+            g = self.worker.apply(j, audit=True)
+            defect = cp.asarray(f * contrast - (j - contrast * g), dtype=cp.complex64)
+            stream.synchronize()
+            self.ledger["fp64_audit_rhs"] += len(indices)
+            self.ledger["fp64_audit_seconds"] += perf_counter() - audit_start
+
+            solve_start = perf_counter()
+            z, _ = restarted_gmres(cp, lambda v: self.apply_state(right(v)), defect,
+                                   restart=24, max_steps=128, rtol=5e-3)
+            state[indices] = saved_state + right(z)
+            stream.synchronize()
+            self.ledger["gpu_state_seconds"] += perf_counter() - solve_start
+
+            audit_start = perf_counter()
+            self._audit(contrast, incident, state, total, residual, indices)
+            accepted = np.isfinite(residual[indices]) & (residual[indices] < saved_residual)
+            rejected = indices[~accepted]
+            if len(rejected):
+                state[rejected] = saved_state[~accepted]
+                total[rejected] = saved_total[~accepted]
+                residual[rejected] = saved_residual[~accepted]
+            stream.synchronize()
+            self.ledger["fp64_audit_seconds"] += perf_counter() - audit_start
+            self.ledger["residual_correction_rhs"] += len(indices)
+            self.ledger["residual_correction_qualified_rhs"] += int(np.sum(residual[indices] <= 1e-5))
 
     def _audit(self, contrast, incident, state, total, residual, indices):
         cp = self.xp
@@ -216,9 +258,10 @@ class VectorBackend:
 
 class FrequencyBackends:
     """One FFT workspace across all frequencies in an inference case."""
-    def __init__(self, width, method, *, warm_ports=True):
+    def __init__(self, width, method, *, warm_ports=True, residual_refinement=False):
         self.width, self.method = width, method
         self.warm_ports = warm_ports
+        self.residual_refinement = residual_refinement
         self.plans = {}
         self.all = {}
 
@@ -230,6 +273,6 @@ class FrequencyBackends:
             k = wave_number(mhz)
             physical=Kernel3(geometry.n,side=geometry.width_m,k=k)
             self.all[key] = VectorBackend(physical,width=self.width,method=self.method,plans=self.plans,
-                                          warm_ports=self.warm_ports)
+                                          warm_ports=self.warm_ports,residual_refinement=self.residual_refinement)
         return self.all[key]
 

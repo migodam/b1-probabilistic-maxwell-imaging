@@ -160,14 +160,14 @@ def _section(target, chi, width_mm, axis, coordinate):
     return fraction, estimated, inside
 
 
-def _render(path, arrays, target, width_mm):
+def _render(path, arrays, target, width_mm, box_center_z_mm):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(2, 3, figsize=(9.3, 6.6), constrained_layout=True)
     extent = [-width_mm / 2, width_mm / 2] * 2
-    dimensions = ("x", "y", "z")
+    dimensions = ("x", "y", "$z-z_0$" if box_center_z_mm else "z")
     slices = FRAMES[target]["slices_mm"]
     for index, (reference, estimated, true_outline) in enumerate(arrays):
         axes_names = [name for k, name in enumerate(dimensions) if k != index]
@@ -183,12 +183,13 @@ def _render(path, arrays, target, width_mm):
                 ax.contour(true_outline.T, [0.5], extent=extent, origin="lower",
                            colors="white", linewidths=0.5, alpha=0.6)
     fig.colorbar(mesh, ax=axes, label="Real relative permittivity", extend="both", shrink=0.80)
-    fig.suptitle(target)
+    title = f"{target}, box center $z_0$ = {box_center_z_mm:+g} mm" if box_center_z_mm else target
+    fig.suptitle(title)
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def score_geometry(epsilon_real, target, width_mm, *, loss_at_6_ghz=None, plot=None):
+def score_geometry(epsilon_real, target, width_mm, *, loss_at_6_ghz=None, plot=None, box_center_z_mm=0.0):
     """Score a material checkpoint against fixed figures in the same physical coordinates."""
     target = TARGETS.get(target, target)
     if target not in FRAMES:
@@ -248,7 +249,7 @@ def score_geometry(epsilon_real, target, width_mm, *, loss_at_6_ghz=None, plot=N
             "mean": float(np.mean(loss)), "max": float(np.max(loss)),
         }
     if plot is not None:
-        _render(plot, arrays, target, width_mm)
+        _render(plot, arrays, target, width_mm, box_center_z_mm)
     return report
 
 

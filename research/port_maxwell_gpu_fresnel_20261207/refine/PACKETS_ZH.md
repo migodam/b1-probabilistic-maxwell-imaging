@@ -71,8 +71,13 @@ for seed in air radial_grid; do
     --budget 210 --solver jacobi_fast --center-z-mm 36.75 --coarse-seed "$seed" \
     --output "$casework/pose/cylinder_pose_$seed"
 done
+python "$refine/run_fresnel_t4.py" --data "$casework/online" \
+  --target target-02 --observation iop_processed --arm dbim_continuation \
+  --budget 210 --solver jacobi_fast --center-z-mm 36.75 --coarse-seed radial_grid \
+  --bootstrap-grid 24 --bootstrap-max-mhz 4000 --refine-residual \
+  --output "$casework/pose/cylinder_pose_resolved_bootstrap"
 python "$refine/score_cylinder_pose.py" --online "$casework/online/iop_processed" \
-  --sealed "$casework/pose" --vault "$casework/scorer" --out "$casework/pose_scored" \
+  --sealed "$casework/pose" --vault "$casework/scorer" --out "$casework/pose_scored" --include-resolved \
   --height "$casework/cylinder_diagnostic/mirror_height_iop_processed.json"
 ```
 
