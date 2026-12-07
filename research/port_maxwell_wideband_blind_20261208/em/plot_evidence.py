@@ -1,11 +1,13 @@
 """Publication plots of physically matched control and sealed 3D material slices."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import chi2
 
 
 def matching(data, dest):
@@ -60,13 +62,42 @@ def slices(path, dest):
     plt.close(fig)
 
 
+def cohort(path, dest):
+    with path.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    arms = ("full", "drop_feedback", "drop_cross", "co_only")
+    labels = ("Full", "No feedback", "No cross increment", "Co-polar only")
+    ids = sorted({row["observation_id"] for row in rows})
+    colors = ("#206582", "#b65424", "#80649d", "#429174", "#a27315", "#96466e")
+    by_id = {(row["observation_id"], row["arm"]): row for row in rows}
+    panels = (("rel_l2", "Continuous tensor relative error", None), ("volume_iou", "Volume IoU", None),
+              ("h1_common_sigma", "H1 RMS / noise", 4), ("h2_common_sigma", "H2 RMS / noise", 36))
+    fig, axes = plt.subplots(2, 2, figsize=(10, 6), layout="constrained")
+    for ax, (key, title, count) in zip(axes.flat, panels, strict=True):
+        for position, case in enumerate(ids):
+            values = [float(by_id[case, arm][key]) for arm in arms]
+            ax.plot(range(len(arms)), values, "o-", lw=1.15, ms=4, color=colors[position % len(colors)],
+                    label=case.rsplit("_", 1)[-1])
+        if count is not None:
+            ax.axhline(np.sqrt(chi2.ppf(.975, 2*count)/(2*count)), color=".34", linestyle="--", lw=1)
+            ax.set_yscale("log")
+        ax.set(xticks=range(len(arms)), xticklabels=labels, title=title)
+        ax.tick_params(axis="x", labelsize=8)
+        ax.grid(axis="y", color=".91")
+    axes[0,0].legend(title="Case", fontsize=8, ncol=3)
+    fig.savefig(dest, dpi=190)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=["matching","slices"])
+    parser.add_argument("kind", choices=["matching","slices","cohort"])
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.kind == "matching":
         matching(json.loads(args.source.read_text()), args.destination)
-    else:
+    elif args.kind == "slices":
         slices(args.source, args.destination)
+    else:
+        cohort(args.source, args.destination)

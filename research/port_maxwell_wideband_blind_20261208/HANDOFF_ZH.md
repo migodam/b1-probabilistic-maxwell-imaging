@@ -24,4 +24,12 @@
     cd research/port_maxwell_wideband_blind_20261208/te
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 invert.py --case TEWB01 --arm te te_drop --seal /tmp/pmwb-te-replay
 
-三维同一物体经频率、端接和网格重复均属于同一材料。未解封的确认几何和未见复波随正式评分归档。[上轮盲测原协议](../port_maxwell_bridge_graph_20261207/protocol.html)
+三维同一物体经频率、端接和网格重复均属于同一材料。`em/qualified/legal/` 和 `em/qualified/co_only/` 提供标准及目标训练原波。逐对象保留完整的加载、源与频率合同。`em/blind_data/reference/` 给出两种独立离散的每一级原波及误差方向。`em/qualified/sealed/` 仅供四臂候选封存后的独立评分。下列命令可在 macOS 上从合法包重新拟合第一件确认材料，随后用独立物理在两级谱网重解。若 24→32 未达到 0.25σ，按同一物体的四臂继续用 32→40 重解并保留两套输出。
+
+    cd research/port_maxwell_wideband_blind_20261208/em
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+    python3 run_qualified.py --data qualified --out /tmp/pmwb3d-fits --identifiers pmwb3d_blind_01
+    python3 score_blind.py --data qualified --predictions /tmp/pmwb3d-fits --out /tmp/pmwb3d-scores --identifiers pmwb3d_blind_01 --n 24 32
+    python3 verify_blind_evidence.py --study .
+
+`run_qualified.py` 使用 macOS 的读路径隔离。其他系统可在只包含输出目录与两份合法包的环境里直接调用 `invert_blind.py --chart normalized --stages 10:12 14:10 --seconds 240`，并用 `--data` 和 `--out` 指定该环境的两个路径。CPU 默认双精度。安装 MLX 的 Mac 可设置 `PM_MAXWELL_METAL=1` 让 Metal 解短精度修正，终点仍检查完整复双精度 Maxwell 方程。 [三维对象与逐例原波](em/inversion.html) · [上轮盲测原协议](../port_maxwell_bridge_graph_20261207/protocol.html)

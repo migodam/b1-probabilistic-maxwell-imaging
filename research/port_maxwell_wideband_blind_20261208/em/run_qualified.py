@@ -30,12 +30,13 @@ def main():
         HERE/"phantoms.py",
         HERE/"prepare_blind.py",
         HERE/"assemble_qualified.py",
+        HERE/"__pycache__",
     )
     profile = ["(version 1)","(allow default)"]
     for path in restrictions:
         exact = "literal" if path.suffix else "subpath"
         profile.append(f"(deny file-read* ({exact} {json.dumps(str(path))}))")
-    path = out/"legal_read.sb"
+    path = out/f"{os.getpid()}_legal_read.sb"
     path.write_text("\n".join(profile)+"\n")
     sandbox=shutil.which("sandbox-exec")
     if sandbox is None:

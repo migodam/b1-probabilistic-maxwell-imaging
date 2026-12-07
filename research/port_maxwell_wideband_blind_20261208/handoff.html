@@ -21,7 +21,7 @@ p,li{overflow-wrap:anywhere}
 .equation{padding:.3em 0}
 pre{padding:12px} code{font-size:.9em}
 img{display:block;max-width:100%;height:auto;border:1px solid var(--line)}
-</style><body><nav><a href="index.html">证据报告</a><a href="handoff.html">复算入口</a><a href="paper.html">母论文结构</a><a href="theory/index.html">宽带定理</a><a href="theory/faults.html">容错桥图</a><a href="em/physics.html">端口反馈控制式</a><a href="te/index.html">二维九件盲测</a><a href="te/priority_180s/index.html">二维盲测</a><a href="HANDOFF_ZH.md">源文</a></nav><main><h1 id="portmaxwell">宽带 Port–Maxwell 证据交接</h1>
+</style><body><nav><a href="index.html">证据报告</a><a href="handoff.html">复算入口</a><a href="paper.html">母论文结构</a><a href="theory/index.html">宽带定理</a><a href="theory/faults.html">容错桥图</a><a href="em/physics.html">端口反馈控制式</a><a href="te/index.html">二维九件盲测</a><a href="te/priority_180s/index.html">二维盲测</a><a href="em/inversion.html">三维六件盲测</a><a href="HANDOFF_ZH.md">源文</a></nav><main><h1 id="portmaxwell">宽带 Port–Maxwell 证据交接</h1>
 <p>2026-12-08 · 阶段证据</p>
 <p>宽带理论、四电端口正控制、独立三维前向开发对照及九件二维未知支撑已复算。三维确认物体继续按逐块细网验收和四臂封存。<a href="index.html">报告</a> · <a href="theory/index.html">宽带定理</a> · <a href="theory/faults.html">容错证明</a> · <a href="te/index.html">二维逐例</a></p>
 <p>从现有 B1 完整项目根重放宽带证据。依赖 NumPy、SciPy 和 Matplotlib。理论输入中的 TE 端口数组已经随本页提供。</p>
@@ -40,4 +40,11 @@ python3 research/port_maxwell_wideband_blind_20261208/em/feedback_sweep.py
 <pre><code>cd research/port_maxwell_wideband_blind_20261208/te
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 invert.py --case TEWB01 --arm te te_drop --seal /tmp/pmwb-te-replay
 </code></pre>
-<p>三维同一物体经频率、端接和网格重复均属于同一材料。未解封的确认几何和未见复波随正式评分归档。<a href="../port_maxwell_bridge_graph_20261207/protocol.html">上轮盲测原协议</a></p></main></body></html>
+<p>三维同一物体经频率、端接和网格重复均属于同一材料。<code>em/qualified/legal/</code> 和 <code>em/qualified/co_only/</code> 提供标准及目标训练原波。逐对象保留完整的加载、源与频率合同。<code>em/blind_data/reference/</code> 给出两种独立离散的每一级原波及误差方向。<code>em/qualified/sealed/</code> 仅供四臂候选封存后的独立评分。下列命令可在 macOS 上从合法包重新拟合第一件确认材料，随后用独立物理在两级谱网重解。若 24→32 未达到 0.25σ，按同一物体的四臂继续用 32→40 重解并保留两套输出。</p>
+<pre><code>cd research/port_maxwell_wideband_blind_20261208/em
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 run_qualified.py --data qualified --out /tmp/pmwb3d-fits --identifiers pmwb3d_blind_01
+python3 score_blind.py --data qualified --predictions /tmp/pmwb3d-fits --out /tmp/pmwb3d-scores --identifiers pmwb3d_blind_01 --n 24 32
+python3 verify_blind_evidence.py --study .
+</code></pre>
+<p><code>run_qualified.py</code> 使用 macOS 的读路径隔离。其他系统可在只包含输出目录与两份合法包的环境里直接调用 <code>invert_blind.py --chart normalized --stages 10:12 14:10 --seconds 240</code>，并用 <code>--data</code> 和 <code>--out</code> 指定该环境的两个路径。CPU 默认双精度。安装 MLX 的 Mac 可设置 <code>PM_MAXWELL_METAL=1</code> 让 Metal 解短精度修正，终点仍检查完整复双精度 Maxwell 方程。 <a href="em/inversion.html">三维对象与逐例原波</a> · <a href="../port_maxwell_bridge_graph_20261207/protocol.html">上轮盲测原协议</a></p></main></body></html>
