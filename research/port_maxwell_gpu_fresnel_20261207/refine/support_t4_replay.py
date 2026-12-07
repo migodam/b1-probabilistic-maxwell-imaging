@@ -21,12 +21,15 @@ RESTART_COLS = 36
 MAX_STEPS = 384
 INTERNAL_RTOL = 4e-6
 AUDIT_RTOL = 1e-5
-OLD_REFERENCE = complex(1.2144027588992428, 0.9796348843996279)
+HISTORICAL_REFERENCES = {
+    "shell": complex(1.2144027588992428, 0.9796348843996279),
+    "double": complex(3.5110193716718943, 0.4912759211710261),
+}
 ARMS = (*product(("gershgorin", "support_psd"), ("historical", "inverse_mean"), (6,)),
         ("gershgorin", "historical", 0), ("support_psd", "inverse_mean", 0))
 
 
-def prepare_arm(physical, contrast, f, proxy_kind, reference_kind, reselect):
+def prepare_arm(physical, contrast, f, proxy_kind, reference_kind, old_reference, reselect):
     import numpy as np
     from fourier_local import (FourierLocal, project_proxy_passivity, reference_contrast,
                                repair_proxy_passivity, support_reference, support_weighted_symbol)
@@ -67,12 +70,12 @@ def prepare_arm(physical, contrast, f, proxy_kind, reference_kind, reselect):
     elif reselect:
         settings = reference_contrast(old_proxy, contrast, physical.self_term)
         mu = backend._select_reference(contrast, b, settings, old_proxy)
-        if not np.isclose(mu, OLD_REFERENCE, rtol=1e-11, atol=1e-13):
-            raise ArithmeticError(f"Historical reference selection chose {mu!r}, expected {OLD_REFERENCE!r}")
+        if not np.isclose(mu, old_reference, rtol=1e-11, atol=1e-13):
+            raise ArithmeticError(f"Historical reference selection chose {mu!r}, expected {old_reference!r}")
         stats["reference_origin"] = "paid original source-probe selection"
     else:
-        mu = OLD_REFERENCE
-        stats["reference_origin"] = "frozen operator_core_t4.json historical result"
+        mu = old_reference
+        stats["reference_origin"] = "frozen matched operator panel historical result"
 
     right = FourierLocal(backend.worker, physical, contrast, mu, proxy)
     stats["bulk_frobenius_max"] = right.bulk_norm_bound
@@ -81,7 +84,7 @@ def prepare_arm(physical, contrast, f, proxy_kind, reference_kind, reselect):
     return backend, state_op, state_with_green, right, b, stats
 
 
-def solve_arm(physical, contrast, source, proxy_kind, reference_kind, keep, reselect):
+def solve_arm(physical, contrast, source, proxy_kind, reference_kind, keep, old_reference, reselect):
     import cupy as cp
     import numpy as np
     from block_recycle import block_gmres
@@ -91,7 +94,7 @@ def solve_arm(physical, contrast, source, proxy_kind, reference_kind, keep, rese
     started = perf_counter()
     f = cp.asarray(source, dtype=cp.complex64)
     backend, state, state_with_green, right, b, stats = prepare_arm(
-        physical, contrast, f, proxy_kind, reference_kind, reselect)
+        physical, contrast, f, proxy_kind, reference_kind, old_reference, reselect)
     setup_seconds = perf_counter() - started
     setup_counts = backend.stats()
     currents = cp.zeros_like(b)
@@ -140,6 +143,8 @@ def solve_arm(physical, contrast, source, proxy_kind, reference_kind, keep, rese
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("support_t4_results"))
+    parser.add_argument("--shape", choices=tuple(HISTORICAL_REFERENCES), default="shell",
+                        help="The lossless double runs the two paired endpoint methods")
     parser.add_argument("--select-old-reference", action="store_true",
                         help="Recompute and charge the original four-source selector")
     args = parser.parse_args()
@@ -155,7 +160,8 @@ def main():
     if "T4" not in name:
         raise RuntimeError("This matched replay requires an NVIDIA T4")
     args.out.mkdir(parents=True, exist_ok=True)
-    config = {"n": 32, "diameter": 1.5, "shape": "shell", "peak_eps": 8, "loss_tangent": .05,
+    config = {"n": 32, "diameter": 1.5, "shape": args.shape, "peak_eps": 8,
+              "loss_tangent": .05 if args.shape == "shell" else 0.,
               "sources": N_SOURCE, "input_generator": "operator_t4_study.inputs", "block_width": BLOCK_WIDTH,
               "restart_cols": RESTART_COLS, "max_steps_per_rhs": MAX_STEPS, "internal_rtol": INTERNAL_RTOL,
               "audit_rtol": AUDIT_RTOL, "select_old_reference": args.select_old_reference,
@@ -190,13 +196,15 @@ def main():
                                  "common_fp64_admission_gpu_rhs": 16, "common_fp64_admission_cpu_rhs": 8,
                                  "common_fp32_warm_seconds": warm_seconds, "common_fp32_warm_counts": warm_counts})
 
-    for proxy, reference, keep in ARMS:
+    arms = ARMS if args.shape == "shell" else (("gershgorin", "historical", 6), ("support_psd", "inverse_mean", 6))
+    for proxy, reference, keep in arms:
         arm = f"{proxy}_{reference}_keep{keep}"
         path = args.out/f"{arm}.json"
         if path.is_file():
             continue
         print(json.dumps({"kind": "support_t4_start", "arm": arm}), flush=True)
-        result = solve_arm(physical, contrast, source, proxy, reference, keep, args.select_old_reference)
+        result = solve_arm(physical, contrast, source, proxy, reference, keep,
+                           HISTORICAL_REFERENCES[args.shape], args.select_old_reference)
         row = {**config, "arm": arm, **result, "common_case_build_seconds": case_seconds,
                "wall_with_case_build_seconds": result["wall_seconds"] + case_seconds,
                "wall_with_case_build_and_admission_seconds": result["wall_seconds"] + case_seconds + admission + warm_seconds}

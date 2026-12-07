@@ -8,19 +8,24 @@ from time import perf_counter
 import numpy as np
 
 from batched_vie import bicgstab_rows, restarted_gmres
+from fourier_local import FourierLocal, project_proxy_passivity, support_reference, support_weighted_symbol
 from fresnel_dbim import Calibration, FIT_MHZ, FresnelPorts, StateSolution, load_online, wave_number
 from fresnel_geometry_score import FRAMES, TARGETS, nominal_fraction
 from kernel3 import Kernel3
 
 
 class CPUState:
-    def __init__(self, kernel):
+    def __init__(self, kernel, use_support=False):
         self.kernel = kernel
+        self.use_support = use_support
+        self.cp = np
         self.mvp = 0
+        self.bulk = 0
 
-    def green(self, rows):
-        self.mvp += len(rows)
-        return self.kernel.apply(np.ascontiguousarray(rows.T)).T
+    def apply(self, rows, *, spectrum=None):
+        self.bulk += len(rows) if spectrum is not None else 0
+        self.mvp += len(rows) if spectrum is None else 0
+        return self.kernel.apply(np.ascontiguousarray(rows.T), spectrum=spectrum).T
 
     def solve(self, contrast, incident, *, mode_ids):
         n = self.kernel.n
@@ -31,24 +36,36 @@ class CPUState:
         diagonal = 1 / (1 - x * self.kernel.self_term)
 
         def original(rows):
-            return rows - self.green(rows) * x
+            return rows - self.apply(rows) * x
+
+        def right_action(rows):
+            return rows * diagonal
+
+        if self.use_support:
+            proxy, _, _ = project_proxy_passivity(support_weighted_symbol(self.kernel, x))
+            reference, _, _ = support_reference(x)
+            right_action = FourierLocal(self, self.kernel, x, reference, proxy).apply
 
         def preconditioned(rows):
-            return original(rows * diagonal)
+            return original(right_action(rows))
 
         currents, totals, residuals = [], [], []
         for start in range(0, len(b), 4):
             rhs = slice(start, start + 4)
-            solution = bicgstab_rows(np, preconditioned, b[rhs], max_steps=192, rtol=2e-7)
-            current = solution * diagonal
-            field = self.green(current)
+            if self.use_support:
+                solution, _ = restarted_gmres(np, preconditioned, b[rhs], restart=64, max_steps=384, rtol=2e-7)
+            else:
+                solution = bicgstab_rows(np, preconditioned, b[rhs], max_steps=192, rtol=2e-7)
+            current = right_action(solution)
+            field = self.apply(current)
             relative = np.linalg.norm(b[rhs] - current + x * field, axis=1) / scale[rhs]
             bad = (~np.isfinite(relative)) | (relative > 1e-5)
             if np.any(bad):
+                restart, steps = (96, 640) if self.use_support else (64, 512)
                 repair, _ = restarted_gmres(np, preconditioned, b[rhs][bad],
-                                            restart=64, max_steps=512, rtol=2e-7)
-                current[bad] = repair * diagonal
-                field[bad] = self.green(current[bad])
+                                            restart=restart, max_steps=steps, rtol=2e-7)
+                current[bad] = right_action(repair)
+                field[bad] = self.apply(current[bad])
                 relative[bad] = np.linalg.norm(
                     b[rhs][bad] - current[bad] + x * field[bad], axis=1
                 ) / scale[rhs][bad]
@@ -104,10 +121,10 @@ def mirror_height(calibration, keys, measured):
     }
 
 
-def predict_nominal(calibration, keys, measured, contrast, kernel, height_m):
+def predict_nominal(calibration, keys, measured, contrast, kernel, height_m, use_support):
     frequency = int(keys[0, 0])
     geometry = calibration.geometry(kernel.n, kernel.side, center_z_m=height_m)
-    backend = CPUState(kernel)
+    backend = CPUState(kernel, use_support)
     ports = FresnelPorts(geometry, keys, np, np.complex128)
     field = ports.physical(contrast, backend)
     predicted = calibration.by_frequency[frequency].map_wave(field.waveform, keys[:, 4])
@@ -123,6 +140,7 @@ def predict_nominal(calibration, keys, measured, contrast, kernel, height_m):
         "posthoc_fit_only_gain": [float(gain.real), float(gain.imag)],
         "posthoc_fit_only_gain_relative_l2": float(np.linalg.norm(gain * predicted - measured) / norm),
         "mvp": backend.mvp,
+        "preconditioner_fft_columns": backend.bulk,
     }
 
 
@@ -132,6 +150,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--grid", nargs="+", type=int, default=(24, 48), choices=(24, 48))
     parser.add_argument("--pose", choices=("centered", "mirror_height"), default="centered")
+    parser.add_argument("--frequencies", nargs="+", type=int, choices=FIT_MHZ, default=(4000, 5000, 6000, 7250))
+    parser.add_argument("--solver", choices=("diagonal", "support"), default="diagonal")
     parser.add_argument("--height-only", action="store_true", help="Measure parity from either online view")
     parser.add_argument("--target", choices=tuple(TARGETS), default="target-02")
     parser.add_argument("--standard-pp", type=Path, help="Use the independent TwoSpheres PP standard for the height-only control")
@@ -175,12 +195,13 @@ def main():
         n = full_grid // 2
         width = .080
         contrast = {v: (epsilon - 1) * nominal_fraction("Cylinder", n, width * 1000, v) for v in variants}
-        for frequency in (4000, 5000, 6000, 7250):
+        for frequency in args.frequencies:
             use = keys[:, 0] == frequency
             kernel = Kernel3(n, side=width, k=wave_number(frequency))
             for variant in variants:
                 pose_suffix = "" if args.pose == "centered" else "_mirror_height"
-                path = args.out / f"nominal_cylinder_n{full_grid}_{frequency}_{variant}{pose_suffix}.json"
+                solver_suffix = "" if args.solver == "diagonal" else "_support"
+                path = args.out / f"nominal_cylinder_n{full_grid}_{frequency}_{variant}{pose_suffix}{solver_suffix}.json"
                 if path.is_file():
                     continue
                 tick = perf_counter()
@@ -188,11 +209,12 @@ def main():
                     "calibration_id": calibration.id, "variant": variant, "known_geometry_diagnostic": True,
                     "full_grid": full_grid, "support_grid": n, "frequency_MHz": frequency,
                     "nominal_permittivity": epsilon, "loss_tangent": 0., "pp_fit_rows": int(use.sum()),
-                    "device": "CPU complex128", "center_z_m": height_m,
+                    "device": "CPU complex128 original operator", "center_z_m": height_m, "solver": args.solver,
                     "fit_only_mirror_height": args.pose == "mirror_height", "held_observation_access": False,
                 }
                 try:
-                    row.update(predict_nominal(calibration, keys[use], measured[use], contrast[variant], kernel, height_m))
+                    row.update(predict_nominal(calibration, keys[use], measured[use], contrast[variant], kernel,
+                                               height_m, args.solver == "support"))
                 except ArithmeticError as error:
                     row["error"] = str(error)
                 row["solve_wall_seconds"] = perf_counter() - tick

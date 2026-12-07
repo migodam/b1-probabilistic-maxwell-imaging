@@ -89,7 +89,8 @@ def choose_coarse_seed(model, keys, observed, deadline):
     geometry = model.geometry
     distance = np.linalg.norm(geometry.points - (0., 0., geometry.center_z_m), axis=1)
     shape = (geometry.n,) * 3
-    best, best_error = None, float(np.linalg.norm(low_observed))
+    observed_norm = float(np.linalg.norm(low_observed))
+    best, best_error = None, observed_norm
     trials = []
     for radius_in_cells in (1.5, 2.5, 3.5):
         fraction = np.clip(radius_in_cells + .5 - distance / geometry.h, 0, 1).reshape(shape)
@@ -104,7 +105,7 @@ def choose_coarse_seed(model, keys, observed, deadline):
                 waveform, audit = model.predict(material, low_keys, enforce_contract=False)
                 error = float(np.linalg.norm(waveform - low_observed))
                 trial["original_vie_residual_max"] = audit[0]["original_vie_residual_max"]
-                trial["fit_relative_l2"] = error / float(np.linalg.norm(low_observed))
+                trial["fit_relative_l2"] = error / observed_norm
                 if error < best_error and perf_counter() < deadline:
                     best, best_error = material, error
             except ArithmeticError as failure:
@@ -117,7 +118,7 @@ def continuation_initial(model,keys,observed,budget,settings):
     """Fit only permitted low-band rows on a small grid before the full audit."""
     from dataclasses import replace
     from scipy.ndimage import zoom
-    from fresnel_dbim import FresnelDBIM,LMOptions
+    from fresnel_dbim import FresnelDBIM, LMOptions, _BudgetReached
     from gpu_backend import FrequencyBackends
 
     admitted=keys[:,0]<=5000
@@ -131,16 +132,24 @@ def continuation_initial(model,keys,observed,budget,settings):
     if settings.coarse_seed == "radial_grid":
         seed, trials = choose_coarse_seed(coarse, keys[admitted], observed[admitted], start + budget / 2)
         coarse.options = replace(coarse.options, budget_seconds=max(0., start + budget - perf_counter()))
-    fit=coarse.fit(keys[admitted],observed[admitted],initial=seed,enforce_contract=False)
+    seed_rejection = None
+    try:
+        fit=coarse.fit(keys[admitted],observed[admitted],initial=seed,enforce_contract=False)
+    except (ArithmeticError, _BudgetReached) as failure:
+        if seed is None:
+            raise
+        seed_rejection = str(failure) or "time_budget_in_seeded_original_audit"
+        coarse.options = replace(coarse.options, budget_seconds=max(0., start + budget - perf_counter()))
+        fit=coarse.fit(keys[admitted],observed[admitted],enforce_contract=False)
     initial=zoom(fit.material,(1,model.geometry.n/12,model.geometry.n/12,model.geometry.n/12),order=1)
     log={"grid":12,"fit_MHz":np.unique(keys[admitted,0]).tolist(),"wall_seconds":perf_counter()-start,
-         "fit_stop":fit.stop_reason,"history":fit.history,"seed_trials":trials,
+         "fit_stop":fit.stop_reason,"history":fit.history,"seed_trials":trials,"seed_rejection":seed_rejection,
          "mvp_ledger":{str(k[0]):v.stats() for k,v in factory.all.items()}}
     return initial,log
 
 
 def main():
-    from fresnel_dbim import Calibration, FresnelDBIM, LMOptions, load_online, save_predictions
+    from fresnel_dbim import Calibration, FresnelDBIM, LMOptions, _BudgetReached, load_online, save_predictions
     from gpu_backend import FrequencyBackends
     from chaumet_cg import fit_chaumet_cg, CGOptions
 
@@ -209,8 +218,8 @@ def main():
                     model.options=replace(model.options,budget_seconds=max(0.,started+args.budget-perf_counter()))
                     try:
                         fitted=model.fit(keys,y,on_checkpoint=keep,initial=initial)
-                    except ArithmeticError as failure:
-                        prefix["fine_initial_rejected"]=str(failure)
+                    except (ArithmeticError, _BudgetReached) as failure:
+                        prefix["fine_initial_rejected"]=str(failure) or "time_budget_in_seeded_original_audit"
                         model.options=replace(model.options,budget_seconds=max(0.,started+args.budget-perf_counter()))
                         fitted=model.fit(keys,y,on_checkpoint=keep)
                 if arm in ("dbim","dbim_plain","chaumet","dbim_continuation"):

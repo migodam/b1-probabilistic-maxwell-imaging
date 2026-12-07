@@ -56,12 +56,17 @@ class Kernel3:
         self.hat = fftn(stencil, axes=(0, 1, 2))
         self.hat_h = self.hat.conj()
 
-    def apply(self, field, adjoint=False):
+    def apply(self, field, adjoint=False, *, spectrum=None):
         n = self.n
         axes = (0, 1, 2)
         field = field.reshape(n, n, n, 3, -1)
         x = fftn(field, s=(self.pad,) * 3, axes=axes)
-        c = self.hat_h if adjoint else self.hat
+        if spectrum is None:
+            c = self.hat_h if adjoint else self.hat
+        else:
+            c = np.moveaxis(spectrum, 0, -1)
+            if adjoint:
+                c = c.conj()
         c = c[..., None]
         y = np.empty_like(x)
         y[..., 0, :] = c[..., 0, :] * x[..., 0, :] + c[..., 1, :] * x[..., 1, :] + c[..., 2, :] * x[..., 2, :]

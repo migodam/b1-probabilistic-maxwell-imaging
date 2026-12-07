@@ -48,3 +48,41 @@ python "$refine/score_t4_release.py" --sealed "$casework/fresnel_fp64_sealed" \
 五组评分文件按照全部复数通道的能量聚合。每件目标有相同色标的三个正交切面，以及公开名义体积的 IoU。保留每个频点的复数误差与实际计费表。标准误差和校准候选可在 [TwoSpheres 审计](evidence/twospheres_audit.json) 中查看。
 
 加入合法低频续推时使用 `--include-continuation`。完成 [48³ 读出](fresnel_fine_readout.py) 后再加 `--readout "$casework/fresnel_verified_readout"`。评分入口先检查所选阵列、标定与封存回执，再访问评分目录。细网格复算只覆盖 7.50、7.75 和 8.00 GHz 的 TP，材料沿用原来封存的 $24^3$ 体素。
+
+## 开封后的圆柱摆位诊断
+
+以下步骤在原盲测封存和评分完成后执行。CPU 诊断只读取原来合法的拟合波并使用已发表的圆柱正演模型。`--standard-pp` 可指定独立 TwoSpheres PP 文件，用同一式子检查标准高度。新反演只用训练复波得到的有效高度，沿用同一 13 频和 210 秒拟合预算。 [圆柱掩码、推导和结果](CYLINDER_ZH.md)
+
+```bash
+python "$refine/fresnel_nominal_audit.py" --online "$casework/online/iop_processed" \
+  --out "$casework/cylinder_diagnostic" --pose mirror_height
+python "$refine/fresnel_nominal_audit.py" --online "$casework/online/iop_processed" \
+  --out "$casework/cylinder_diagnostic" --pose centered
+python "$refine/fresnel_nominal_audit.py" --online "$casework/online/raw_difference" \
+  --out "$casework/cylinder_diagnostic" --height-only
+```
+
+将上一步回执的高度传给具有原网格宽度的两条 T4 反演。原始的 $z=0$ 盲测使用自己的封存目录。实际重放的高度为 +36.75 mm。
+
+```bash
+for seed in air radial_grid; do
+  python "$refine/run_fresnel_t4.py" --data "$casework/online" \
+    --target target-02 --observation iop_processed --arm dbim_continuation \
+    --budget 210 --solver jacobi_fast --center-z-mm 36.75 --coarse-seed "$seed" \
+    --output "$casework/pose/cylinder_pose_$seed"
+done
+python "$refine/score_cylinder_pose.py" --online "$casework/online/iop_processed" \
+  --sealed "$casework/pose" --vault "$casework/scorer" --out "$casework/pose_scored" \
+  --height "$casework/cylinder_diagnostic/mirror_height_iop_processed.json"
+```
+
+## 按材料支撑构造卷积逆的同卡对照
+
+在固定的 81 源强散射核壳上重放两种 Fourier 代理、两种参考和是否回收，包含原选择器成本和所有实际原核卷积。一套物理配置单独执行，避免与实测任务共用计时段。 [符号压缩和逆块约束](THEORY_ZH.md)
+
+```bash
+python "$refine/support_t4_replay.py" --out support_t4_replay --select-old-reference
+python "$refine/support_t4_replay.py" --out support_t4_double --shape double --select-old-reference
+python "$refine/collect_solver_panel.py" operator_full_fp64 evidence
+python "$refine/collect_solver_panel.py" operator_isolated_fp64 evidence
+```
