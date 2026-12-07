@@ -285,6 +285,7 @@ class Fixture:
 
         duration = 0
         initial = rhs if start is None else np.moveaxis(start, -1, 0)
+        batch = min(batch, max(1, 2_400_000 // np.prod(self.kernel.fft_shape)))
         for begin in range(0, len(rhs), batch):
             group = slice(begin, min(begin + batch, len(rhs)))
             if self.metal is None:

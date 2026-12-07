@@ -1,5 +1,7 @@
 """An optional Metal correction solver. Callers verify the original FP64 equations."""
 
+import os
+
 import numpy as np
 
 from pec_vie import IMAGE
@@ -9,6 +11,8 @@ class MetalKernel:
     def __init__(self, original):
         import mlx.core as mx
 
+        # Keep released work buffers from competing with other reference solves.
+        mx.set_cache_limit(int(os.environ.get("PM_MAXWELL_METAL_CACHE_MIB", "384")) * 2**20)
         self.mx = mx
         self.n = original.n
         self.shape = original.fft_shape
