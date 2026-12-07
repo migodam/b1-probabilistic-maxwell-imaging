@@ -195,3 +195,11 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 在已曝光锐边 TE 原始 FVM 波上，固定 32² 母网的新共享界面迹将双留出清洁偏差降 11.17 倍。同网格三维 Mie 强球仍高于 20σ。支路开发件公布 7³ 和 16³ 联合五锚奇异谱及最少新增有效实方向。本轮复用现有观测，未增加盲母体。
 
 [主报告](../interface_oed_20261207/index.html) · [盲测协议](../interface_oed_20261207/protocol.html) · [复现](../interface_oed_20261207/handoff.html)
+
+<!-- MAXWELL_INTERFACE_RANK_20261208 -->
+
+## 粗网共享传输迹与可分辨反演维数
+
+在两颗已曝光强球上，固定母网 Q2 几何与共享 E/H 迹共同通过 2σ。正演机制、两种独立盲合同、逐物体复波和总费用一同交付。
+
+[主报告](../maxwell_interface_rank_20261208/index.html) · [定理](../maxwell_interface_rank_20261208/theory.html) · [复现](../maxwell_interface_rank_20261208/reproduce.html)
