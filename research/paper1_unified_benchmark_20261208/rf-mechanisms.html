@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>射频误差 · Port–Maxwell</title><style>
+:root{--ink:#182d42;--sub:#425a70;--accent:#0b5cad;--line:#dbe5ee;--soft:#f2f7fc}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font-family:system-ui,'PingFang SC',sans-serif;
+  font-size:16px;line-height:1.75}nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav>div{display:flex;gap:.6rem 1.1rem;align-items:center;flex-wrap:wrap;max-width:1160px;margin:auto;padding:13px 24px}
+nav a{font-size:.91rem;color:var(--sub);text-decoration:none}nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav .home{font-weight:720;color:var(--ink);margin-right:.65rem}
+main{max-width:900px;margin:0 auto;padding:32px 24px 54px}main.wide-main{max-width:1320px}
+h1,h2,h3{line-height:1.28;font-weight:720}h1{font-size:clamp(2rem,5vw,3.05rem);margin:18px 0 20px}
+h2{font-size:1.46rem;margin:2.35rem 0 .75rem}h3{font-size:1.13rem;margin:1.9rem 0 .65rem}
+p{margin:.65rem 0 1rem}a{color:var(--accent);text-decoration-thickness:.08em;text-underline-offset:.18em}
+img{display:block;max-width:100%;height:auto;margin:1.7rem auto;border:1px solid var(--line);border-radius:8px}
+.wide{overflow-x:auto;margin:1rem 0 1.6rem}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.53}
+th,td{padding:.55rem .63rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead{background:var(--soft)}tbody tr:nth-child(even){background:#f9fbfd}td[style*=right],th[style*=right]{text-align:right}
+pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);border-radius:6px;line-height:1.55}
+code{font-family:ui-monospace,monospace;font-size:.86em}p code,li code{padding:.08rem .2rem;background:var(--soft);overflow-wrap:anywhere}
+.equation{overflow-x:auto;padding:.35rem 0}footer{border-top:1px solid var(--line);padding:1rem 0;margin-top:2.7rem;color:var(--sub);font-size:.9em}
+@media print{nav{display:none}main{max-width:none;padding:0}img{break-inside:avoid;max-height:594pt}h2{break-after:avoid}}
+</style></head>
+<body><nav><div><a class="home" href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/">Port–Maxwell</a><a href="index.html">主报告</a><a href="results.html">统一总表</a><a href="mechanisms.html">失效机制</a><a href="conditions.html">工况对照</a><a href="rf-mechanisms.html" aria-current="page">射频误差</a><a href="joint-updates.html">联合射频更新</a><a href="engineering.html">工程比较</a><a href="handoff.html">复算</a><a href="figures.html">图注</a></div></nav>
+<main class="wide-main"><h1 id="_1">校准误差、无源性与局部信息</h1>
+<p>除无源性栏外，每件材料先在采集频率上取中位数，再在物体间取中位数。无源性栏给出估计的新加载功率波曾出现最大奇异值大于一的独立材料数。模型波的端口、时间和噪声定义见各组来源。</p>
+<p>Schur 损失指实部和虚部的等精度局部方向中，消去不确定仪器后保留的信息迹所减少的比例。最大噪声倍数是原波标准差的最大放大因子。逐口标定的误差传播采用各自已付费的标量 SOL 观测。精确仪器对照在该项只计算扣除有噪空场的代价。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>标定</th>
+<th>误差模型</th>
+<th style="text-align: right;">母材料数</th>
+<th style="text-align: right;">留出加载 RMS/σ</th>
+<th style="text-align: right;">裸 ΔU 误差 (%)</th>
+<th style="text-align: right;">波奇异值 &gt;1</th>
+<th style="text-align: right;">Schur 损失</th>
+<th style="text-align: right;">RMS 噪声倍数</th>
+<th style="text-align: right;">最大噪声倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE R1</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.162</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.162</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.418</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.535</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.494</td>
+<td style="text-align: right;">9.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">14.7</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">2.54</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">16.4</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">2.72</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.651</td>
+<td style="text-align: right;">11.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.762</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">2.78</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.613</td>
+<td style="text-align: right;">11.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.762</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">2.78</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.585</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">14.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.93</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.479</td>
+<td style="text-align: right;">58.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.332</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.162</td>
+<td style="text-align: right;">6.52</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">30.7</td>
+<td style="text-align: right;">23.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">13.8</td>
+<td style="text-align: right;">27.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.498</td>
+<td style="text-align: right;">11.4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">13.6</td>
+<td style="text-align: right;">50.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">2.56</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">15.4</td>
+<td style="text-align: right;">58.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.544</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">14.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.763</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">2.77</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.612</td>
+<td style="text-align: right;">14.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.763</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">2.77</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.446</td>
+<td style="text-align: right;">13.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.585</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.446</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.94</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.477</td>
+<td style="text-align: right;">69.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.332</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">7.26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">348</td>
+<td style="text-align: right;">8.31e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">97.1</td>
+<td style="text-align: right;">2.31e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">343</td>
+<td style="text-align: right;">8.62e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">343</td>
+<td style="text-align: right;">8.62e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">3.58e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">2.56</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">3.68e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.544</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">2.3e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">2.66</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">35.5</td>
+<td style="text-align: right;">2.3e+03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">2.66</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.443</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.583</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">1.79</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.443</td>
+<td style="text-align: right;">20.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.589</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">1.89</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.474</td>
+<td style="text-align: right;">76.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.328</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">1.41</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.171</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.173</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.595</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.564</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.564</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">20.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">5.59</td>
+<td style="text-align: right;">26.2</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">14.4</td>
+<td style="text-align: right;">24.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">5.76</td>
+<td style="text-align: right;">27.4</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.681</td>
+<td style="text-align: right;">4.72</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.822</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.646</td>
+<td style="text-align: right;">4.72</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.822</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">4.92</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">1.54</td>
+<td style="text-align: right;">4.16</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">23.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">3.35</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">23.8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.412</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">3.13</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.782</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">23.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">13.2</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.602</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.555</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">22.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">25.3</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">15.3</td>
+<td style="text-align: right;">27.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.832</td>
+<td style="text-align: right;">5.67</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.686</td>
+<td style="text-align: right;">5.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.821</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">4.24</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.641</td>
+<td style="text-align: right;">5.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.821</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">4.24</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">5.88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.813</td>
+<td style="text-align: right;">1.54</td>
+<td style="text-align: right;">4.14</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">1.42</td>
+<td style="text-align: right;">3.35</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">28.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">3.13</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Known RF network, equal VNA time</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Stale offline SOLT</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">868</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Per-port refresh</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">91.9</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Seven-state shared-map plug-in</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">878</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Native 5+1 fixed GLS</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">878</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.91</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">519</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">25.3</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">538</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.832</td>
+<td style="text-align: right;">5.67</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Upstream series</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">50.9</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.816</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">4.07</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Upstream series with fitted shunt</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12.6</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.816</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">4.07</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Deep series, no compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.808</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">3.97</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Deep series, fixed protection</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">18.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">3.27</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Deep series, two-step compensation</td>
+<td>Coupled calibration chart</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.697</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.406</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">3.03</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R1</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.535</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.86</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R2</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.535</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.87</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.402</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.32</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td>TE R3</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.501</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr>
+<td>3D R1</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.548</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">2.02</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.493</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.49</td>
+</tr>
+<tr>
+<td>3D R2</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">2.04</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Known RF network, equal VNA time</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.41</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.37</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Stale offline SOLT</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.493</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.49</td>
+</tr>
+<tr>
+<td>3D R3</td>
+<td>Per-port refresh</td>
+<td>Scalar SOL uncertainty or noisy empty reference</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.517</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: right;">1.97</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Known RF network, equal VNA time</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.246</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.501</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">1.98</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Stale offline SOLT</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">0.329</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.501</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">1.98</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Per-port refresh</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.631</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">2.22</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Seven-state shared-map plug-in</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1.27</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">3.32</td>
+<td style="text-align: right;">10.1</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Native 5+1 fixed GLS</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1.17</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">3.32</td>
+<td style="text-align: right;">10.1</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">11.7</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">82.3</td>
+<td style="text-align: right;">529</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">25.8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">81.1</td>
+<td style="text-align: right;">515</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Upstream series</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.75</td>
+<td style="text-align: right;">2.93</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.7</td>
+<td style="text-align: right;">43.6</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Upstream series with fitted shunt</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.26</td>
+<td style="text-align: right;">2.93</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.7</td>
+<td style="text-align: right;">43.6</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Deep series, no compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.46</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.3</td>
+<td style="text-align: right;">42.1</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Deep series, fixed protection</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.46</td>
+<td style="text-align: right;">1.61</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">3.67</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R1</td>
+<td>Deep series, two-step compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9.05</td>
+<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">2.72</td>
+<td style="text-align: right;">9.16</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Known RF network, equal VNA time</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.501</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">1.97</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Stale offline SOLT</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">59.6</td>
+<td style="text-align: right;">40.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.513</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">2.07</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Per-port refresh</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">25.4</td>
+<td style="text-align: right;">29.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">2.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Seven-state shared-map plug-in</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">3.31</td>
+<td style="text-align: right;">10.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Native 5+1 fixed GLS</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">3.32</td>
+<td style="text-align: right;">10.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">17.2</td>
+<td style="text-align: right;">47.9</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">92.2</td>
+<td style="text-align: right;">590</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">18.3</td>
+<td style="text-align: right;">52.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">561</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Upstream series</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.77</td>
+<td style="text-align: right;">3.52</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.7</td>
+<td style="text-align: right;">43.8</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Upstream series with fitted shunt</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.18</td>
+<td style="text-align: right;">3.52</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.7</td>
+<td style="text-align: right;">43.8</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Deep series, no compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.48</td>
+<td style="text-align: right;">3.48</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">11.3</td>
+<td style="text-align: right;">42.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Deep series, fixed protection</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.48</td>
+<td style="text-align: right;">1.88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.903</td>
+<td style="text-align: right;">3.67</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R2</td>
+<td>Deep series, two-step compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9.08</td>
+<td style="text-align: right;">1.83</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">2.71</td>
+<td style="text-align: right;">9.18</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Known RF network, equal VNA time</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.215</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">1.82</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Stale offline SOLT</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.513</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">2.07</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Per-port refresh</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">34.6</td>
+<td style="text-align: right;">38.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.496</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">2.11</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Seven-state shared-map plug-in</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">70.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">3.31</td>
+<td style="text-align: right;">10.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Native 5+1 fixed GLS</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">70.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">3.32</td>
+<td style="text-align: right;">10.2</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Resistive 4+1, 0.5% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">316</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">92.2</td>
+<td style="text-align: right;">590</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Resistive 4+1, 1% load tolerance</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">319</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">561</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Upstream series</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">52.5</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">11.1</td>
+<td style="text-align: right;">41.4</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Upstream series with fitted shunt</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">15.7</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">11.1</td>
+<td style="text-align: right;">41.4</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Deep series, no compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7.99</td>
+<td style="text-align: right;">3.79</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">10.7</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Deep series, fixed protection</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7.99</td>
+<td style="text-align: right;">2.05</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">3.57</td>
+<td style="text-align: right;">13.7</td>
+</tr>
+<tr>
+<td>TM · 350 MHz R3</td>
+<td>Deep series, two-step compensation</td>
+<td>TM RF-only board replay</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8.55</td>
+<td style="text-align: right;">2.03</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.758</td>
+<td style="text-align: right;">2.64</td>
+<td style="text-align: right;">8.86</td>
+</tr>
+</tbody>
+</table></div><footer><a href="tables/RF_MECHANISMS.md">Markdown 原稿</a></footer></main>
+</body></html>

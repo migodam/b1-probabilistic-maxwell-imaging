@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程比较 · Port–Maxwell</title><style>
+:root{--ink:#182d42;--sub:#425a70;--accent:#0b5cad;--line:#dbe5ee;--soft:#f2f7fc}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font-family:system-ui,'PingFang SC',sans-serif;
+  font-size:16px;line-height:1.75}nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav>div{display:flex;gap:.6rem 1.1rem;align-items:center;flex-wrap:wrap;max-width:1160px;margin:auto;padding:13px 24px}
+nav a{font-size:.91rem;color:var(--sub);text-decoration:none}nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav .home{font-weight:720;color:var(--ink);margin-right:.65rem}
+main{max-width:900px;margin:0 auto;padding:32px 24px 54px}main.wide-main{max-width:1320px}
+h1,h2,h3{line-height:1.28;font-weight:720}h1{font-size:clamp(2rem,5vw,3.05rem);margin:18px 0 20px}
+h2{font-size:1.46rem;margin:2.35rem 0 .75rem}h3{font-size:1.13rem;margin:1.9rem 0 .65rem}
+p{margin:.65rem 0 1rem}a{color:var(--accent);text-decoration-thickness:.08em;text-underline-offset:.18em}
+img{display:block;max-width:100%;height:auto;margin:1.7rem auto;border:1px solid var(--line);border-radius:8px}
+.wide{overflow-x:auto;margin:1rem 0 1.6rem}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.53}
+th,td{padding:.55rem .63rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead{background:var(--soft)}tbody tr:nth-child(even){background:#f9fbfd}td[style*=right],th[style*=right]{text-align:right}
+pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);border-radius:6px;line-height:1.55}
+code{font-family:ui-monospace,monospace;font-size:.86em}p code,li code{padding:.08rem .2rem;background:var(--soft);overflow-wrap:anywhere}
+.equation{overflow-x:auto;padding:.35rem 0}footer{border-top:1px solid var(--line);padding:1rem 0;margin-top:2.7rem;color:var(--sub);font-size:.9em}
+@media print{nav{display:none}main{max-width:none;padding:0}img{break-inside:avoid;max-height:594pt}h2{break-after:avoid}}
+</style></head>
+<body><nav><div><a class="home" href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/">Port–Maxwell</a><a href="index.html">主报告</a><a href="results.html">统一总表</a><a href="mechanisms.html">失效机制</a><a href="conditions.html">工况对照</a><a href="rf-mechanisms.html">射频误差</a><a href="joint-updates.html">联合射频更新</a><a href="engineering.html" aria-current="page">工程比较</a><a href="handoff.html">复算</a><a href="figures.html">图注</a></div></nav>
+<main class="wide-main"><h1 id="_1">同一材料上的求解费用与断桥容错</h1>
+<p>在六件 TE 和六件单 PEC 双极化材料的封存候选上，每件在中心频率轮转顺序实测 3 次。直接与复用最多相差 3.6e-07σ。互易切线对独立接收解的最大相对差 8.7e-16，中心差分最大相对差 1.5e-06。线性场的最大相对残差 2e-08，原波最大奇异值 0.8831。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>电磁模型</th>
+<th>计算</th>
+<th style="text-align: right;">直接或独立解 RHS</th>
+<th style="text-align: right;">复用 RHS</th>
+<th style="text-align: right;">墙钟中位（s），两种路线</th>
+<th style="text-align: right;">CPU 中位（s），两种路线</th>
+<th style="text-align: right;">逐件墙钟倍率中位与范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2-D TE</td>
+<td>单端接</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.107 / 0.135</td>
+<td style="text-align: right;">0.107 / 0.135</td>
+<td style="text-align: right;">0.80 (0.77--0.81)</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>六端接</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.641 / 0.135</td>
+<td style="text-align: right;">0.641 / 0.135</td>
+<td style="text-align: right;">4.74 (4.66--4.84)</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>已有场后构造切线</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.135 / 0.001</td>
+<td style="text-align: right;">0.135 / 0.001</td>
+<td style="text-align: right;">123.13 (119.60--127.52)</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>单端接与切线</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.270 / 0.136</td>
+<td style="text-align: right;">0.270 / 0.136</td>
+<td style="text-align: right;">1.98 (1.95--2.02)</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>单端接</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.399 / 0.356</td>
+<td style="text-align: right;">0.399 / 0.356</td>
+<td style="text-align: right;">1.13 (1.06--1.19)</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>六端接</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">2.385 / 0.356</td>
+<td style="text-align: right;">2.383 / 0.356</td>
+<td style="text-align: right;">6.74 (6.51--7.10)</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>已有场后构造切线</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.396 / 0.044</td>
+<td style="text-align: right;">0.396 / 0.044</td>
+<td style="text-align: right;">8.91 (8.60--9.43)</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>单端接与切线</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.753 / 0.401</td>
+<td style="text-align: right;">0.753 / 0.400</td>
+<td style="text-align: right;">1.88 (1.87--1.89)</td>
+</tr>
+</tbody>
+</table></div>
+<p>墙钟倍率按同一件材料的两路线时间相除，再以六件报告中位与范围。模型装配单独计费。切线对照双方从同一已算正演状态开始，比较独立求接收场或复用发射场。单端接与切线同时把共同的一次开路状态费用加回。</p>
+<p>桥路试验遍历每种布线的零、一、二处已诊断开路，共 7,572 组。每件使用同一复热噪声和同一桥态残余方向，桥态残余幅值 0.001。成功率由材料内求平均后再在六件中等权汇总。分量相对符号欠定时，以所得解及全部等价分量翻号分别计算差分导纳误差。右列先对每件取最坏故障及最坏符号，再报中位。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>电磁模型</th>
+<th>布线</th>
+<th style="text-align: right;">开路数</th>
+<th style="text-align: right;">最坏平方割</th>
+<th style="text-align: right;">唯一正确符号</th>
+<th style="text-align: right;">所选解 ΔY 误差</th>
+<th style="text-align: right;">最坏故障与等价符号 ΔY 误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2-D TE</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">130.25%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">130.25%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">137.14%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>One ring</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0128</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">14.61%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>One ring</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0064</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">14.61%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>One ring</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">145.70%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0144</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">14.61%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0108</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">14.61%</td>
+</tr>
+<tr>
+<td>2-D TE</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0072</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">14.61%</td>
+<td style="text-align: right;">14.61%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">126.45%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">126.45%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Separate polarization rings</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">137.62%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>One ring</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0128</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">1.90%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>One ring</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0064</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">1.90%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>One ring</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">138.51%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0144</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">1.90%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0108</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">1.90%</td>
+</tr>
+<tr>
+<td>3-D single PEC</td>
+<td>Four-edge-connected ladder</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0072</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.90%</td>
+<td style="text-align: right;">1.90%</td>
+</tr>
+</tbody>
+</table></div>
+<p>全端口诊断在 TE 读 16 个电端口，三维读训练阵列的 12 个电端口。两处开路能切断单环的符号关系，四边连通布线仍保留至少两条割边。此处的 60 dB 是合成残余的波幅，与真实开关板的器件隔离对应关系有待实测。对任意相位残余的特殊案例可查宽带分析。</p>
+<p><a href="engineering_design.md">可重放合同</a> · <a href="engineering_results.csv">逐件工程表</a> · <a href="../port_maxwell_wideband_blind_20261208/theory/THEORY_ZH.md">宽带泄漏分析</a></p><footer><a href="engineering_results.md">Markdown 原稿</a></footer></main>
+</body></html>

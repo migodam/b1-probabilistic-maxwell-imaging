@@ -229,3 +229,12 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 3D Maxwell 强散射统一盲测
 
 同一物理合同比较 T4 状态求解、Fresnel 暗室原波和双留出薄壳。 [研究报告](../paper2_unified_benchmark_20261208/index.html) · [英文图注](../paper2_unified_benchmark_20261208/FIGURE_CAPTIONS.md) · [数据与复算](../paper2_unified_benchmark_20261208/handoff.html)
+
+
+<!-- PAPER1_UNIFIED_PORT_MAXWELL_20261208 -->
+
+## 多端口校准与全矢量反演的配对对照
+
+在同一批母材料上比较三种射频工况，复用独立验证的二维 TE、单 PEC 三维及两类二维 TM。逐件保存材料、未见端口、新频率以及实测计算时间。
+
+[报告](../paper1_unified_benchmark_20261208/index.html) · [结果](../paper1_unified_benchmark_20261208/results.html) · [复算](../paper1_unified_benchmark_20261208/handoff.html) · [源码与原始结果](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper1-unified-benchmark-20261208)
