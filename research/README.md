@@ -286,3 +286,9 @@ P0-Q通过，限定为QUALIFIED_DISCRETE_FULLWAVE；原两墙体8项完整观测
 ## 单频有限孔径采样与 Routed AP
 
 [研究报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/) · [暗室盲图](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/fresnel.html) · [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/reproduce.html) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/dir3_sampling_routed_ap_20261202/handoff.html)
+
+
+<!-- PAPER2_UNIFIED_BENCHMARK_20261208 -->
+## 3D Maxwell 强散射统一盲测
+
+同一物理合同比较 T4 状态求解、Fresnel 暗室原波和双留出薄壳。 [研究报告](paper2_unified_benchmark_20261208/index.html) · [英文图注](paper2_unified_benchmark_20261208/FIGURE_CAPTIONS.md) · [数据与复算](paper2_unified_benchmark_20261208/handoff.html)

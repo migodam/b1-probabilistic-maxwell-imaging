@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper 2 复算与交接</title><link rel="stylesheet" href="report.css"><main><h1>复算 Paper 2 的三张表和四幅图</h1>
+<p>本轮真实测量继承两篇 Fresnel 论文的观察坐标、原始波列和饱和条目。合成壳保留全部训练、留出、拟合候选和重解波。每个对象的两套预算都是同一母体的配对条件。数据字典在 <a href="FREEZE_ZH.md">冻结合同</a>。Fresnel 原测量从官方来源取得，由原项目解析脚本生成同一掩码。 <a href="https://doi.org/10.1088/0266-5611/25/2/024001">实验组原始发布</a> · <a href="../port_maxwell_gpu_fresnel_20261207/fresnel_split.py">既有文件解析</a></p>
+<h2>设备与目录</h2>
+<p>使用已授权的 Colab Tesla T4 运行 <code>voxel/</code>、<code>fresnel_interface/</code>、<code>atlas/t4_*.py</code> 与高阶参考。运行时包括 Python、NumPy、SciPy、<code>threadpoolctl</code>、CUDA 匹配的 CuPy 和 <code>treams</code>。按阶段单卡独占。Mac 只运行低维共享迹，最多两个 1 线程 BLAS 工作者。公开包不需要用户的 Colab 会话或传输凭据。</p>
+<pre><code class="language-bash">export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
+p2=research/paper2_unified_benchmark_20261208
+work=.artifacts/paper2_unified_benchmark_20261208
+</code></pre>
+<h2>三维薄壳</h2>
+<p>原参考生成在与反演分离的目录运行。生成入口将材料种子和高阶波保存在评分库，只把 <code>online/</code> 与 <code>query/</code> 交给候选生成。公开归档中的已实现噪声和两档复波可直接复用，免去重新生成。四个母体的最大参考差分别是 0.03642、0.09114、0.03027 和 0.02381σ。</p>
+<pre><code class="language-bash"># 在分离的 Colab 参考目录，加载生成包后执行
+python -u &quot;$p2/shell/issue_reference.py&quot; acquire-colab --jobs 2
+
+# Mac，小维共享迹；目录结构按公开包
+python -u &quot;$p2/shell/run_local.py&quot; --jobs 2
+
+# Colab，在在线包解压根目录执行；每个阶段单独等终态
+python -u voxel/campaign.py shell
+python -u voxel/campaign.py shell_historical
+python -u voxel/campaign.py shell_extended
+
+# 回到评分机，审计所有训练和预测终态，再解封评分
+python -u &quot;$p2/shell/score_sealed.py&quot; --jobs 2 \
+  --gpu-root &quot;$work/colab/paper2_unified/shell_extended&quot; \
+  --gpu-root &quot;$work/colab/paper2_unified/shell_fits&quot;
+python &quot;$p2/shell/render_shell.py&quot; --main-figure &quot;$p2/figures/figure3_blind_shell&quot; \
+  --all-cuts &quot;$p2/figures/shell_sections&quot;
+</code></pre>
+<p><code>readout</code> 的独立笛卡尔偶极复解只取已经封存的材料与留出几何。参考端和候选端共用功率波单位，布局、离散退化及时间由脚本登记。它提供卷积或迹层误差的诊断，主盲分采用首次注册的各臂预测。 <a href="shell/RANK_AND_READOUT_ZH.md">候选物理解耦</a></p>
+<p>评分目录 <code>waves/</code> 每件实物写一个 CSV。<code>use</code> 指明拟合或留出，<code>block</code> 对应采集组；发射和接收模式从 1 起编。每行保留实测与预测复波的实部和虚部，同时保留合成数据的清洁参考。<code>error_over_noise_rms</code> 为该通道的复差幅度除以噪声均方根。同一留出块内对该列做均方根，得到表 3 对应的一件材料波误差。<code>cuts/</code> 包含每个真材及重建截面的完整数值，三个坐标面与图使用同一顺序。</p>
+<h2>Fresnel 实测与体素</h2>
+<p>公开档案给出全部可用的预测键和冻结仪器条件。加入同一官方 PP 输入后，先生成五组预测并落盘。<code>run.py</code> 对连续双球和连续圆柱直接优化实参数，<code>voxel/fresnel.py</code> 读取同一原复波、掩码、极化和位置。所有重解在 Colab。历史 TwoSpheres 追加定标允许比较同条件法，官方的独立金属球标定作为同靶主轴。</p>
+<p>从官方来源恢复原始档的入口如下。给重制的拟合包和评分库使用新的输出目录。<code>--audit</code> 写来源和合法掩码的统计。实测预测数组中的 <code>keys</code> 与请求文件逐行对应，<code>waveform</code> 保存同样顺序的完整复数波。已封存数组与官方实测波可直接用于复算精度。</p>
+<pre><code class="language-bash">prior=.artifacts/port_maxwell_gpu_fresnel_20261207
+rebuild=&quot;$work/fresnel_resplit&quot;
+python research/port_maxwell_gpu_fresnel_20261207/fresnel_split.py \
+  --raw &quot;$prior/raw&quot; --fetch --audit &quot;$rebuild/audit.json&quot; \
+  --online &quot;$rebuild/online&quot; --vault &quot;$rebuild/scorer_raw&quot; \
+  --observation iop_processed
+</code></pre>
+<pre><code class="language-bash"># Colab 在线包根目录
+python -u voxel/campaign.py fresnel
+python -u voxel/campaign.py fresnel_original_schedule
+export PYTHONPATH=refine:voxel
+python -u voxel/fresnel_fixed_material.py --case spheres
+python -u voxel/fresnel_fixed_material.py --case cylinder_centered
+python -u voxel/fresnel_fixed_material.py --case cylinder_aligned
+</code></pre>
+<p>连续界面的各阶段用 <a href="fresnel_interface/README_ZH.md">运行说明</a> 的三个在线包。务必保留 <code>SEALED.json</code>、拟合材料和完整复波请求数组。后处理可重建各条目的绝对 RMS、相对 L2、材料体积 IoU 和三正交切面。</p>
+<p>周向圆柱封存后，数值诊断复用固定高度候选，在 4.00、7.50、7.75 和 8.00 GHz 请求上把每个 Fourier 模式的壁面及端盖匹配环加倍。它的接收键和材料来自原封存，保存新旧配点波差、两级边界细化差和独立边界跳量。 <a href="fresnel_interface/boundary_resolution.py">配点复核源码</a></p>
+<pre><code class="language-bash"># Colab, in the cyclic cylinder packet with the sealed candidates present
+python -u boundary_resolution.py --case cylinder_fixed
+</code></pre>
+<pre><code class="language-bash">colab=&quot;$work/colab&quot;
+online=&quot;$work/fresnel_online/data/iop_processed&quot;
+vault=.artifacts/port_maxwell_gpu_fresnel_20261207/scorer_raw
+python &quot;$p2/fresnel_interface/score.py&quot; --online &quot;$online&quot; --vault &quot;$vault&quot; \
+  --sealed &quot;$colab/paper2_interface_challenge/interface_challenge&quot; \
+  --out &quot;$work/offline_challenge&quot; --case two_cubes_two_spheres cube_spheres_two_spheres
+python &quot;$p2/fresnel_score_all.py&quot; --online &quot;$online&quot; --vault &quot;$vault&quot; \
+  --cyclic &quot;$colab/paper2_interface_cyclic/interface_cyclic&quot; \
+  --fixed &quot;$colab/paper2_unified/fresnel_fixed_material&quot; \
+  --challenge &quot;$work/offline_challenge/scorecard.json&quot;
+python &quot;$p2/figure_fresnel.py&quot;
+</code></pre>
+<h2>算子与文章文件</h2>
+<p>从旧 99 行及原附面板直接读账本。新增标量移位复用完全相同的原核、源数预算和双精度残差门。旧／新支撑代理对 (D/\lambda_0=2.5) 有耗壳的迁移使用四臂同机配对。</p>
+<pre><code class="language-bash"># Colab，在已有共同 FFT 文件加入实验代码后执行
+PYTHONPATH=refine python -u t4_shift.py scalar_shift
+PYTHONPATH=refine python -u t4_support_large.py support_large
+
+# 评分机，在新 T4 收据回传到 atlas/new_t4 后制图
+python &quot;$p2/atlas/build.py&quot;
+python &quot;$p2/figure_mechanism.py&quot;
+python &quot;$p2/paper_tables.py&quot; --shell &quot;$work/shell/score/results.json&quot;
+</code></pre>
+<p>LaTeX 表使用 <code>booktabs</code> 与 <code>graphicx</code>。逐物体 CSV/JSON 和复波档案在同一发布页。学习阶段为零，在线拟合、独立参考生成、冻结材料重解和评分绘图分开计账。</p>
+<p>成稿图采用《构建 IEEE 配图流水线》的 7.16 英寸双栏画板、共享样式、固定色标和实际渲染布局检查。图内使用英文与论文方法原名。PDF 嵌入字体，PNG 原尺寸 600 DPI。图 1 和图 4 可从已有公开账本单独重绘。图 2 和图 3 读取评分阶段保存的波误差与切面数组。 <a href="FIGURE_CAPTIONS.md">英文图注和数据入口</a></p>
+<pre><code class="language-bash">python &quot;$p2/render_figures.py&quot; --figures 1 4
+python &quot;$p2/render_figures.py&quot;
+</code></pre>
+</main></html>

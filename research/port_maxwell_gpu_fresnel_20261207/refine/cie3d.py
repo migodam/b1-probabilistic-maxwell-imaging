@@ -232,7 +232,7 @@ def _material_least_squares(target, old, beta, bounds, xp):
         second = xp.where(quadratic & (q != 0), qc / xp.where(q != 0, q, 1), 0)
         linear = xp.where((qa == 0) & (qb != 0), -qc / xp.where(qb != 0, qb, 1), 0)
         for t in (0, 1, first, second, linear):
-            candidate = start + (end - start) * xp.clip(t, 0, 1)
+            candidate = start + (end - start) * xp.clip(xp.asarray(t), 0, 1)
             distance = abs(1 - 1 / (1 + beta * candidate) - target)**2
             improve = distance < best_dist
             best, best_dist = xp.where(improve, candidate, best), xp.where(improve, distance, best_dist)

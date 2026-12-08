@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper 2 三维 Maxwell 逆散射统一对照</title><link rel="stylesheet" href="report.css"><main><h1>三维强散射反演中，算力、界面和采集各解决什么</h1>
+<p>同一个介电体可以在某张网格上把 Maxwell 方程解得很准，却预测错另一个频率的波。实验依次改变求解器、材料表示和照射方式，追踪哪一步改变了最后的预测。第一组固定材料与网格，比较求解同一个三维状态方程的时间。第二组用 Fresnel 暗室的数据比较体素和连续界面。第三组检验新薄壳，内壁和外壁的形状以及介电常数都由拟合波估计。</p>
+<p>在高对比有耗核壳上，支撑适应预条件器保留全部 81 个达标入射，在 1.5λ₀ 与 2.5λ₀ 条件分别把同一批独立求解缩短到 14.92 与 19.39 秒。在 Fresnel 双球上，连续界面把最好的体素基线 66.33% 的留出高频交叉极化误差降到 39.66%。在圆柱上，连续界面改善了形状和同极化预测，而高频交叉极化误差仍为 112.56%，配点加密后尚有 25.36% 的末两档预测差。新四个合成物体的独立双壁模型有 3 件同时通过两个 1.253σ 留出门，延长预算的 24³ 体素臂为 0 件。 <a href="tables/index.html">三张入稿主表</a> · <a href="FIGURE_CAPTIONS.md">英文图注</a></p>
+<h2>三种数字分别表示什么</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>图上读数</th>
+<th>实际含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>49 个达标／共 81 个入射</td>
+<td>给定同一个材料和网格，81 个照射方向各解一次。49 个解的原 Maxwell 方程相对残差达到 10⁻⁵。</td>
+</tr>
+<tr>
+<td>14.92 秒</td>
+<td>从求解器自身设置到复核原方程的实测墙钟。该行全部 81 个入射达标。公共算子构造及热身另记。</td>
+</tr>
+<tr>
+<td>23.27 倍噪声</td>
+<td>固定真材料重解的无噪复波差，其均方根是实验设定噪声均方根的 23.27 倍。</td>
+</tr>
+<tr>
+<td>实测复波误差 100%</td>
+<td>对 Fresnel 的一组波，将预测全置零就会得到 100%。归一分母为同一组实测复波的二范数，幅度与相位一起比较。</td>
+</tr>
+<tr>
+<td>体积交并比 0.70</td>
+<td>重建体和参考体的相交体积占并集的 70%。材料误差另算介电常数在整个工作盒内的差，包括内部和背景。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>1　同一个三维方程，先比解出来多少，再比时间</h2>
+<p>99 行主面板来自同一 NVIDIA T4 设备。每个材料与网格条件配 11 个求解器，每种方法解 81 个配对入射。同一个原方程留下的缺陷决定一个入射是否合格，时间与达标数分别报告。支撑适应预条件器使用材料所占据的体积构造近似逆。求解器仍用原并矢体积分方程检查结果。它的收益可以追踪到需要的卷积次数。</p>
+<p><img src="atlas/figure1_solver_atlas.png" alt="State convergence and time to qualify all illuminations"></p>
+<ul>
+<li>中等对比的无耗双体在 32³ 网格上，峰值相对介电常数为 5。对角预条件双共轭梯度稳定法在 16.69 秒内通过全部 81 个入射。</li>
+<li>有耗核壳在 32³ 网格上，峰值为 8，损耗角正切 0.05，直径 1.5 个波长。批独立求解中，支撑适应与逆对比度均值把卷积列从 32,266 减至 16,464，时间从 28.01 秒降到 14.92 秒。两臂均通过全部 81 个入射。14.92 秒含单臂设置与审核，共同构造及预热计入时为 16.77 秒。</li>
+<li>无耗高对比双体在 32³ 网格上，旧傅里叶预条件分组复用有 50 个入射达标，改用支撑适应后有 49 个达标。这是该材料、频率与预算下的失败。物理共振需要另外定位谱结构以及频移、损耗干预的响应。</li>
+</ul>
+<p>直径 2.5 个波长的有耗核壳上，批独立求解的同机配对由 33.58 秒降至 19.39 秒，总卷积列由 37,612 降至 21,546。分组回收的配对由 54.95 秒降至 32.17 秒。四种设置均通过全部 81 个入射。19.39 秒计入共同构造和精度资格后为 21.09 秒。 <a href="atlas/new_t4/support_large/aggregate.json">较大电尺寸的逐源审计</a></p>
+<p>标量负虚移位在均匀各向同性体对比度的合法支撑上只缩放约化方程。方程两边同除一个复常数后，广义最小残量法的搜索空间与原残差极小点相同。新 T4 的均匀支撑配对中，无移位、实移位及负虚移位均用 1,320 个迭代卷积列通过五个入射，墙钟 0.89–0.90 秒。三种标量臂在三个被测的 32³ 高对比构型上均用满卷积预算，各有 0 个入射在预算内达标。MacroMax 用自己的卷积算子过门，并把移回共同体积分方程后的残差另列。固定材料收缩迭代与后文更新材料及电流的三维收缩积分方程反演分别计费。 <a href="atlas/index.html">求解器逐臂查看</a> · <a href="atlas/table1_all_arms.csv">表 1 全数据</a> · <a href="atlas/README.md">原残差和标量移位证明</a> · <a href="atlas/figure1_solver_atlas.pdf">图 1 英文 PDF</a></p>
+<h2>2　拿同极化暗室数据，预测没参与拟合的复波</h2>
+<p>Fresnel 3D 的两种规则实物分别为双球与圆柱。每种拟合使用 4.00–7.25 GHz 的 13 个同极化频点，留出其中的 5.25 GHz，同时封存全部交叉极化以及 7.50、7.75、8.00 GHz 的两极化测试波。同极化指收发使用相同的极化，交叉极化指收发极化互相正交。预测只读这些测试的频率、角度和极化键。双球用发布者在独立金属球上得到的传递标定。圆柱同一比较复用独立于圆柱的双球转移标定，同时报告未知高度和固定 +36.75 毫米。曾读过双球目标波的追加标定仅列作曝光诊断。 <a href="https://www.fresnel.fr/3Ddatabase/">Fresnel 原始实验与数据</a> · <a href="FREEZE_ZH.md">标定与冻结合同</a></p>
+<p>在共同的同频、同极化、同测量视图下，比较五类方法。失真 Born 迭代用当前材料的全波场更新体素，并用总变差惩罚抑制相邻网格数值振荡。Chaumet–Belkebir 共轭梯度在一轮更新内使用冻结激发场。三维傅里叶收缩积分方程让电流与材料交替更新，报告共同墙钟和原式傅里叶日程两组。低频粗网格起步的体素方法先用长波定位，再用短重启互易更新。连续方法直接估计双球或带端盖圆柱的尺寸、位置与介电常数，在界面匹配电场和磁场的切向分量。已知的对象家族属于先验，具体尺寸和材料由合法拟合波估计。 <a href="https://doi.org/10.3390/jimaging5020027">Zhong–Xu 方法</a> · <a href="https://doi.org/10.1088/0266-5611/25/2/024003">Chaumet–Belkebir 方法</a> · <a href="fresnel_interface/README_ZH.md">连续界面与周向求解</a></p>
+<p><img src="figures/figure2_fresnel.png" alt="Fresnel cross-polarization holdout and three orthogonal material sections"></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物和比较</th>
+<th style="text-align:right">新频率同极化复波误差</th>
+<th style="text-align:right">新频率交叉极化复波误差</th>
+<th style="text-align:right">体积交并比</th>
+<th style="text-align:right">端到端时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoSpheres，低频起步 DBIM–LM</td>
+<td style="text-align:right">47.61%</td>
+<td style="text-align:right">66.33%</td>
+<td style="text-align:right">0.721</td>
+<td style="text-align:right">225.88 秒</td>
+</tr>
+<tr>
+<td>TwoSpheres，连续双球界面</td>
+<td style="text-align:right">38.36%</td>
+<td style="text-align:right">39.66%</td>
+<td style="text-align:right">0.893</td>
+<td style="text-align:right">313.44 秒</td>
+</tr>
+<tr>
+<td>Cylinder 固定高度，低频起步 DBIM–LM</td>
+<td style="text-align:right">91.46%</td>
+<td style="text-align:right">103.80%</td>
+<td style="text-align:right">0.137</td>
+<td style="text-align:right">230.48 秒</td>
+</tr>
+<tr>
+<td>Cylinder 固定高度，循环连续界面</td>
+<td style="text-align:right">47.78%</td>
+<td style="text-align:right">112.56%</td>
+<td style="text-align:right">0.911</td>
+<td style="text-align:right">169.83 秒</td>
+</tr>
+<tr>
+<td>Cylinder 自由高度，循环连续界面</td>
+<td style="text-align:right">47.27%</td>
+<td style="text-align:right">113.22%</td>
+<td style="text-align:right">0.895</td>
+<td style="text-align:right">167.32 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>双球连续模型的全盒介电对比度误差为 0.332，低频起步体素为 0.547。带内未参加拟合的交叉极化误差从 42.79% 降为 27.26%，5.25 GHz 的交叉极化误差从 36.41% 降为 23.80%。表中两臂都使用独立金属球定标下的官方观测。双球历史追加校准的连续结果另作为同靶曝光记录。圆柱在拟合频率上的交叉极化误差随循环界面降至约 75%，新高频的交叉极化仍超过 100% 零预测参考。下节的网格与边界配点复核给出了这项外推的数值精度限制。 <a href="fresnel_results/table2_fresnel.csv">实测逐臂误差与材料评分</a> · <a href="figures/figure2_fresnel.pdf">图 2 PDF</a> · <a href="figures/fresnel_all_sections.pdf">实测全臂三切面</a></p>
+<p>相同 210 秒名义拟合预算下，双球的 24³ 体素完成七次材料更新，拟合同极化波误差 49.80%，端到端 222.24 秒。48³ 完成两次更新，误差 84.91%，端到端 340.28 秒。同一封存材料在 24³ 与 48³ 的重解隔离传播离散差。重新拟合 48³ 同时改变材料自由度和已完成的优化进度。已开始的状态检查计入实际墙钟，表中保留预算及实测用时。</p>
+<p>双球的 24³ 封存材料逐块常数嵌入 48³ 后，7.50–8.00 GHz 的模型间差值为同极化 16.09%、交叉极化 24.49%，以同材料的 48³ 复波作分母。细网重解耗时 218.6 秒。这个数测传播离散对已选材料的影响，独立于两网格各自重新拟合的结果。</p>
+<p>双球的 FFT–CIE-I 共同预算结果把已见同极化波拟合到 60.96% 误差。采用原式 Fourier 日程并放宽到 900 秒，第一阶段在 216 步达到系数停机门，第二阶段做了 456 步至预算结束，误差为 47.93%，总计 925.32 秒。重解波的最坏原状态相对残差为 3.83 × 10⁻⁶。每条曲线的训练停止原因和冻结后读出费用在表 2 的逐臂收据中。</p>
+<p>固定高度圆柱的原式日程做了 758 步，首阶段在到达系数门前花完 900 秒。对末次材料重解后，合法同极化误差为 133.62%，比零波预测的 100% 高，最坏原状态残差为 3.93 × 10⁻⁶。自由高度网格下的原式日程进入第二阶段，末次拟合误差为 80.34%，端到端 968.06 秒。共同预算 CIE-I 对若干候选支付原波审核费用，并保留最优合法拟合，固定高度的一臂最终保留零对比度。两种选择规则照样报告耗时和封存波。</p>
+<p>两组摆位下，圆柱五个共同预算的体素对照的合法拟合误差在 89.31% 至 100.00% 之间。独立的已知材料诊断在 4 GHz 把圆柱移高 +36.75 毫米后，体素正演的相对复波误差由 133.3% 降到 20.0%。这两个比较分别测量有限墙钟内的未知支撑材料反演，以及已知材料下的摆位作用。 <a href="../port_maxwell_gpu_fresnel_20261207/refine/CYLINDER_ZH.md">圆柱摆位的固定材料诊断</a></p>
+<p>圆柱的循环界面解给出 38.44% 与 37.91% 的已见波误差，分别对应固定高度和自由高度。自由拟合把圆柱中心估为 +35.59 毫米。固定高度的同一材料在末两档间，高频交叉极化波差达 79.38%。4 GHz 最细档在拟合边界点的切向跳量低于 0.9%，独立错位点的跳量超过原场的十倍。循环 FFT 还原的矩阵作用与原矩阵的直接乘积一致。固定等效偶极基、材料和接收参数，将壁面及端盖的匹配环加倍，末两档的高频交叉极化波差降至 25.36%。最细档 8 GHz 在同一套独立边界点上的电场跳量由原场的 14.22 倍降至 3.81 倍，磁场由 20.93 倍降至 2.18 倍。数值匹配改善但仍有明显的界面离散依赖。圆柱的交叉极化分数以此为解释边界。 <a href="fresnel_results/cylinder_boundary_resolution.json">圆柱配点与逐频误差</a></p>
+<p>TwoCubes 和 CubeSpheres 的拓扑对照沿用同一合法 PP 输入与相同校准。低频起步 DBIM–LM 在两个实物的新高频交叉极化误差为 <strong>54.55% 和 54.15%</strong>，固定双球先验为 <strong>92.49% 和 94.76%</strong>。对应体积交并比在 TwoCubes 上是 0.715 和 0.382，在 CubeSpheres 上是 0.413 和 0.398。固定双球对 CubeSpheres 的合法拟合误差仍能到 22.95%，其未见波和连续介电误差提供独立区分。这两件实物明确量出固定双球拓扑的适用边界。 <a href="fresnel_results/table2_fresnel.csv">表 2 与两种拓扑对照</a> · <a href="figures/two_cubes_two_spheres_orthogonal_sections.pdf">TwoCubes 三切面</a> · <a href="figures/cube_spheres_two_spheres_orthogonal_sections.pdf">CubeSpheres 三切面</a></p>
+<h2>3　薄壳要测两种变化，才能分开壁厚和材料</h2>
+<p>薄壳的切向电响应首先随厚度 t 和介电常数差的乘积 t(ε−1) 变化。增厚和减小介电常数能相互补偿。涉及法向位移的响应则含 t(1−1/ε)。二者对厚度和介电常数的导数一般指向不同方向。选择斜高频照射的判据是，在去除其它形貌和材料方向能解释的波之后，剩下多少独立的壁厚灵敏度。相同 32 模式下，公开设计样本中斜高频最弱灵敏度为 2.928 倍噪声，高频同向重复为 2.745 倍。该计算在四个新材料的评分之前冻结。 <a href="THEORY_ZH.md">壁厚辨识的推导</a> · <a href="shell/RANK_AND_READOUT_ZH.md">固定图表内的扰动传播</a></p>
+<p>四个新独立材料中有三件内外壁之间厚度随位置变化的非共形壳，以及一件圆角强非球高对比体。笛卡尔电／磁偶极参考的末两级波差，在所有拟合、留出块上的最大值依次为 0.036、0.091、0.030、0.024 倍噪声，均低于事前规定的 0.1 倍。三件新壳固定内外壁比例时，拟合误差为 4.06–4.60 倍噪声；允许两壁分别变化后降为 0.79–0.98 倍。拟合之外还需验证两组真复波。原六件与这些新材料属于两个独立账本。 <a href="shell/reference_qualification.csv">参考求解资格</a> · <a href="shell/PROTOCOL_ZH.md">盲测过程</a></p>
+<p>对每个材料分别预测未见角度与未见频率。每块包含 10 个独立复数通道，误差用该块复波差的均方根除以噪声均方根。两项都低于 1.253 倍时计一次严格通过。对清洁波完全预测正确的固定材料，受两个独立噪声块影响，严格联合通过概率为 90.23%。四件样本的通过数直接报告，另列较宽的三倍门、介电材料误差和体积交并比。 <a href="THEORY_ZH.md">双留出概率推导</a></p>
+<p><img src="figures/figure3_blind_shell.png" alt="Independent angle and frequency holdouts with three orthogonal shell sections"></p>
+<p>新四件上，独立双壁传输迹有 <strong>3 件</strong>同时达到两个 1.253σ 门，<strong>4 件</strong>同时进入 3σ。固定壁比例臂在两道门均为 <strong>1 件</strong>，通过者为无内壁的高对比应力体，两法在此选到同一个实心分支。其余五臂在两道门均为 <strong>0 件</strong>。历史六件在本轮四块观测上回放，独立双壁有 <strong>4 件</strong>通过严格双门，<strong>6 件</strong>进宽门。历史组的材料与此前诊断已有接触，两个分母各自报告。 <a href="shell/table3.csv">表 3 汇总</a> · <a href="shell/per_specimen.csv">逐件结果</a> · <a href="figures/figure3_blind_shell.pdf">图 3 PDF</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>新材料</th>
+<th style="text-align:right">独立双壁的角度误差（倍噪声）</th>
+<th style="text-align:right">频率误差（倍噪声）</th>
+<th style="text-align:right">全盒材料相对误差</th>
+<th style="text-align:right">体积交并比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>薄壳 A</td>
+<td style="text-align:right">1.245</td>
+<td style="text-align:right">0.969</td>
+<td style="text-align:right">0.328</td>
+<td style="text-align:right">0.897</td>
+</tr>
+<tr>
+<td>薄壳 B</td>
+<td style="text-align:right">1.337</td>
+<td style="text-align:right">1.407</td>
+<td style="text-align:right">0.290</td>
+<td style="text-align:right">0.919</td>
+</tr>
+<tr>
+<td>薄壳 C</td>
+<td style="text-align:right">0.642</td>
+<td style="text-align:right">0.967</td>
+<td style="text-align:right">0.363</td>
+<td style="text-align:right">0.876</td>
+</tr>
+<tr>
+<td>复形高对比体</td>
+<td style="text-align:right">0.916</td>
+<td style="text-align:right">1.030</td>
+<td style="text-align:right">0.105</td>
+<td style="text-align:right">0.989</td>
+</tr>
+</tbody>
+</table></div>
+<p>在新四件上，独立双壁的材料相对误差中位数是 0.309，体积交并比中位数是 0.908，原求解和两组重解合计 8.61 秒。延长预算的 24³ DBIM–TV 分别为 0.849、0.331 和 326.36 秒，角度及频率误差中位数仍为 32.29、34.33 倍噪声。FFT–CIE-I 的两类误差中位数为 50.67 与 98.28 倍，端到端中位数 138.06 秒。传输迹使用 Mac 的单线程小矩阵，体素使用 Colab T4。相应墙钟体现本次端到端流程的费用。</p>
+<p>薄壳 B 的合法波误差为 0.906 倍噪声，两组预测却超过严格门。冻结这份材料后，以独立笛卡尔电／磁偶极重新求解，分别得到 1.335 和 1.427 倍噪声。两种前向对同一材料的预测只差 0.016 和 0.036 倍。改进前向离散不足以消除这次超门。独立求解器中该候选与清洁真波仍相差 0.535 和 0.766 倍，贡献和噪声相加的实际方向决定最终超门。四件候选的独立参考差都过 0.1 倍噪声，独立重解额外花 26.53–47.26 秒，诊断费用单记。 <a href="shell/per_specimen.csv">误差分解与双留出逐例记录</a></p>
+<h2>4　用同一材料重解，定位是网格、物理模型还是观测出问题</h2>
+<p><img src="figures/figure4_error_mechanisms.png" alt="Error budget and distinguishability in fixed-material controls"></p>
+<p>左侧强球把体内场、近邻体胞、切胞本构、其余传播和接收积分转成同一复波坐标里的差。负贡献表示与总体误差反向，相消时粗网可以看起来更准。中间固定同一个真球，只换界面计算，在特定算例中将 23.27 倍噪声的差降至 7.38 × 10⁻⁷ 倍。右侧限定两个已知薄壳候选，在同一噪声及采集数下，原频率重复的最优判错概率是 45.98%，斜高频降至 0.036%。 <a href="../maxwell_interface_rank_20261208/">原误差向量和薄壳原波</a> · <a href="figures/figure4_error_mechanisms.pdf">图 4 英文 PDF</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>观测到的情况</th>
+<th>能定位的原因</th>
+<th>针对本实验的判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态原方程残差高，增加迭代有所改善</td>
+<td>固定网格上的状态求解预算不足</td>
+<td>先看达标入射数，再比较全完成的时间。对角求解在中等对比介质上是强对照。</td>
+</tr>
+<tr>
+<td>状态残差合格，同材细化后复波仍变化明显</td>
+<td>有限网格的界面或者传播误差</td>
+<td>用封存材料在不同网格或独立界面求解器上重解。24³ 体胞上测到的噪声倍数只约束该合同。</td>
+</tr>
+<tr>
+<td>同材重解稳定，合法拟合仍有结构化偏差</td>
+<td>形状模型、发射模型、摆位或标定</td>
+<td>用加密圆柱及自由高度配对，外加双球先验跨形状对照。</td>
+</tr>
+<tr>
+<td>两材料均拟合得好，未见波无法同时解释</td>
+<td>观测对某些材料方向缺少独立响应</td>
+<td>用白化后剔除扰动切线的灵敏度选采集，再由新材料盲测验收。</td>
+</tr>
+<tr>
+<td>状态与离散均合格，拟合波改善而两组留出仍超门</td>
+<td>优化到达的材料、模型偏差或不可辨识方向</td>
+<td>用固定材料独立重解分开候选的离散差和材料差，保留配对反例。</td>
+</tr>
+</tbody>
+</table></div>
+<p>神经场、体素和曲面都是材料表示。它们的端口误差仍受采集、三个数值误差来源及物理模型约束。这里检验的是表内实跑的离散和更新，对其它体素积分、带切界积分的神经场及未知任意拓扑仍给出条件边界。 <a href="BOUNDARIES_ZH.md">反例与适用条件</a> · <a href="https://arxiv.org/abs/0704.0033">DDA 网格收敛</a></p>
+<h2>该发展哪部分算法</h2>
+<p>支撑适应 Fourier–Local 的直接价值是减少高对比有耗状态的卷积次数。中等对比条件已有更快的 Jacobi BiCGSTAB。对符合光滑双壁模型的材料，独立内外壁加跨频斜照使可用复波支持了更精确的材料，这一方向的主验证来自四个新物体。局部秩分析可以挑采集，单次散射或错误的固定壁比例仍可能严重失配。圆柱需要先解决边缘切向场的独立收敛检验，高频交叉极化才适合做模型选择。复杂实物的固定双球反例保留了通用体素反演的角色。</p>
+<h2>表、原波与复算</h2>
+<p><a href="tables/index.html">三张英文主表与 LaTeX</a> · <a href="FIGURE_CAPTIONS.md">英文 Figure 1–4 图注</a> · <a href="THEORY_ZH.md">从原波到材料更新的推导</a> · <a href="handoff.html">复算和交接</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper2-unified-benchmark-20261208">完整复波与材料数据包</a></p>
+</main></html>
