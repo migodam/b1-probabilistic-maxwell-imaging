@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维 TE 和三维单 PEC 少端口 Maxwell 成像的秩、等时反演与器件损耗试验">
+<title>交接与复现 · Inv_SLAM</title><style>
+:root {color-scheme: light; --ink:#172d3d; --sub:#3e5663; --line:#d4e0e5; --link:#065f74; --wash:#eef4f5}
+* {box-sizing:border-box}
+body {margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer {width:min(1120px,100%);margin:auto;padding:20px clamp(16px,4vw,48px)}
+nav {display:flex;flex-wrap:wrap;gap:6px 19px}
+nav a {font-size:.93em}
+nav [aria-current] {font-weight:700}
+main {background:#fff;padding-bottom:42px}
+h1,h2,h3 {line-height:1.3}
+h1 {font-size:clamp(1.85rem,4vw,2.85rem);margin:20px 0 14px}
+h2 {border-top:1px solid var(--line);padding-top:18px;margin-top:33px}
+h3 {margin-top:23px}
+a {color:var(--link);text-underline-offset:3px}
+a:focus-visible {outline:3px solid #de891d;outline-offset:3px}
+pre,.wide {overflow:auto}
+pre,th {background:var(--wash)}
+pre {padding:12px}
+img {display:block;max-width:100%;height:auto;margin:10px auto 12px}
+table {width:100%;min-width:540px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94em}
+th,td {padding:.45rem .55rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+footer {color:var(--sub);font-size:.87em}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">研究报告</a><a href="methods.html">推导与算子</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="handoff.html" aria-current="page">交接与复现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-parasitic-ceiling-break-20261209">完整数据</a></nav><main><h1 id="_1">交接与复现</h1>
+<p><a href="index.html">主报告</a> · <a href="methods.html">算子与推导</a> · <a href="freeze.html">实验合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-parasitic-ceiling-break-20261209">完整复现包</a></p>
+<h2 id="_2">冻结输入和数组</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>资产</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evidence/fit_contract_{te,3d}.json</code></td>
+<td>每一实验设置及真实采时、热噪声和合法空场偏差信息</td>
+</tr>
+<tr>
+<td><code>evidence/legal_{te,3d}.npz</code></td>
+<td>合法训练/空场原始复波、名义端接、码、两套空背景端口阻抗、对象 ID</td>
+</tr>
+<tr>
+<td><code>evidence/sealed_{te,3d}.npz</code></td>
+<td>独立网格物性、清洁与带噪 H1/H2、实际馈路和每挡容差、完整端口矩阵</td>
+</tr>
+<tr>
+<td><code>evidence/acquisition_{te,3d}.json</code></td>
+<td>来源、原方程、逐物体数值审计、网格偏差，留给离线评分</td>
+</tr>
+<tr>
+<td><code>evidence/predictions_{te,3d}.npz</code></td>
+<td>封存后的材料候选、H1/H2 原波预测及计分真值</td>
+</tr>
+<tr>
+<td><code>evidence/fit_checkpoints/{te,3d}/</code></td>
+<td>复现 ZIP 内的原检查点，含拟合原波、馈路、完整散射矩阵和试步费用</td>
+</tr>
+<tr>
+<td><code>evidence/rank_arrays_{te,3d}.npz</code></td>
+<td>空场及开发件的全波切线、各图案响应及实奇异值，含端接误差与电缆闭合分支</td>
+</tr>
+<tr>
+<td><code>evidence/scored_*.csv</code></td>
+<td>逐对象、配对、预算和硬件门限，全阵列参考资格在表内</td>
+</tr>
+<tr>
+<td><code>evidence/timing.csv</code>、<code>timing_meta.json</code></td>
+<td>同机三条路径的实际重复计时、分解/RHS、原波、方向差分</td>
+</tr>
+<tr>
+<td><code>evidence/grid_audit.json</code></td>
+<td>三层网格、双留出和训练空间隔离的独立抽查</td>
+</tr>
+<tr>
+<td><code>evidence/pattern_sensitivity*.{csv,npz}</code></td>
+<td>高 SNR 短/长码、邻域点与 120 次配对，含相同噪声方向、合法波及候选</td>
+</tr>
+<tr>
+<td><code>evidence/h2_modulation.csv</code></td>
+<td>H2 总差分、去匹配基线和跨码中心化后的独立复波检查</td>
+</tr>
+</tbody>
+</table></div>
+<p>合法包的 <code>&lt;条件&gt;_raw</code> 第一维对应 <code>objects</code>，其余轴为图案、接收、发射。训练矩阵按互易上三角取样，复制得到下三角。封存包的 <code>truth</code> 是反演网格的连续介电体胞均值，<code>truth_fine</code> 是参考网格胞均值。H1 以两新增模式对四原站模式读出。H2 是相同主阵四主动口的八个新码与 1.12 倍工作频率。标签明确标识采集及方法视图。码、噪声、预算和复测共享独立材料 ID。对象本轮前没有作为任何已归档论文目标使用，公开后按已曝光登记。</p>
+<p>旧算子复核使用 <code>te_loaded_20261206_ellipse_-1_f0.88000_hz208_sp156</code>、<code>pmvl3d_pec_near_minus__n11q8</code> 与 <code>pmv3p_20261206_open_g12__weak__n4_q5</code> 的离散合同。源网格读取来自各原登记，旧目标原波主要用于查算子，不计入本轮十二件。</p>
+<h2 id="_3">从头复跑</h2>
+<p>在该研究所在工作树根目录执行。推荐 Python 3.13，安装 NumPy、SciPy、Matplotlib、threadpoolctl。公开复现包在同一目录结构附上必需的 Dec 6 <code>pilot_open_pec.py</code>。本次实际环境为 Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。</p>
+<pre><code class="language-bash">STUDY=research/port_maxwell_parasitic_ceiling_break_20261209
+REPLAY=.artifacts/port_maxwell_parasitic_ceiling_break_20261209/replay
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+python &quot;\(STUDY/acquire.py&quot; --output &quot;\)REPLAY/evidence&quot;
+python &quot;\(STUDY/fit.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --work &quot;$REPLAY/checkpoints&quot; --workers 4 --max-nfev 45
+python &quot;\(STUDY/evaluate.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --work &quot;\(REPLAY/checkpoints&quot; --output &quot;\)REPLAY/evidence&quot; --figures &quot;$REPLAY/figures&quot;
+python &quot;\(STUDY/rank.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --figures &quot;$REPLAY/figures&quot;
+python &quot;\(STUDY/grid_audit.py&quot; --evidence &quot;\)REPLAY/evidence&quot;
+python &quot;\(STUDY/optimization_audit.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --work &quot;$REPLAY/checkpoints&quot;
+python &quot;\(STUDY/optimization_audit.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --work &quot;$REPLAY/checkpoints&quot; --verify-scores
+python &quot;\(STUDY/h2_modulation.py&quot; --evidence &quot;\)REPLAY/evidence&quot;
+for round in initial bracket budget120; do
+    python &quot;\(STUDY/sensitivity.py&quot; --round &quot;\)round&quot; --evidence &quot;\(REPLAY/evidence&quot; --official &quot;\)REPLAY/checkpoints&quot; --output &quot;$REPLAY/evidence&quot;
+done
+python &quot;\(STUDY/plot_short_code.py&quot; --evidence &quot;\)REPLAY/evidence&quot; --output &quot;$REPLAY/figures/short_code_3d.png&quot;
+# For wall-clock comparisons, run in isolation on one machine:
+python &quot;\(STUDY/benchmark.py&quot; --output &quot;\)REPLAY/evidence&quot; --repetitions 6
+</code></pre>
+<p>拟合从已经写完的单对象检查点自动续跑。更改先验、迭代数或数据时使用独立的检查点路径。拟合进程只读取合法 NPZ 和 <code>fit_contract</code>。离线评分根据预期日程检查每个完成端点。结果中单列步数上限、停机、计算墙钟和成像门限。图中两维均使用共同对比度色标，三维展示物性真值质心附近的三切面，体积得分来自整个网格。</p>
+<p>档案的最小在线工作集为合法 NPZ、合法合同和求解器。材料真值及 H1/H2 由离线评分端保管。报告、代码、封存原波、最终候选和复算表均是复现资产。</p></main>
+<footer>2026-12-09 · Inv_SLAM · <a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer></body></html>

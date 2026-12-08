@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维 TE 和三维单 PEC 少端口 Maxwell 成像的秩、等时反演与器件损耗试验">
+<title>寄生端口的材料秩与等时成像 · Inv_SLAM</title><style>
+:root {color-scheme: light; --ink:#172d3d; --sub:#3e5663; --line:#d4e0e5; --link:#065f74; --wash:#eef4f5}
+* {box-sizing:border-box}
+body {margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer {width:min(1120px,100%);margin:auto;padding:20px clamp(16px,4vw,48px)}
+nav {display:flex;flex-wrap:wrap;gap:6px 19px}
+nav a {font-size:.93em}
+nav [aria-current] {font-weight:700}
+main {background:#fff;padding-bottom:42px}
+h1,h2,h3 {line-height:1.3}
+h1 {font-size:clamp(1.85rem,4vw,2.85rem);margin:20px 0 14px}
+h2 {border-top:1px solid var(--line);padding-top:18px;margin-top:33px}
+h3 {margin-top:23px}
+a {color:var(--link);text-underline-offset:3px}
+a:focus-visible {outline:3px solid #de891d;outline-offset:3px}
+pre,.wide {overflow:auto}
+pre,th {background:var(--wash)}
+pre {padding:12px}
+img {display:block;max-width:100%;height:auto;margin:10px auto 12px}
+table {width:100%;min-width:540px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94em}
+th,td {padding:.45rem .55rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+footer {color:var(--sub);font-size:.87em}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html" aria-current="page">研究报告</a><a href="methods.html">推导与算子</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="handoff.html">交接与复现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-parasitic-ceiling-break-20261209">完整数据</a></nav><main><h1 id="_1">腔内可切换寄生端口突破了少端口的材料秩上限</h1>
+<p>2026-12-09 · 二维 TE 与三维单 PEC 面 · 各六件独立合成目标</p>
+<p><strong>总体裁决 PIVOT。</strong> 四端和两端在三维上都达到了十二口的局部代数实秩 156。计入采时、接收噪声、负载容差及共享线缆后，三维仍有超过主动裸端口上限的可辨方向。正式 30 图案硬件扫描未达到近全阵列门限。相同六件物体上的高 SNR 短码重放给出了一个四端的达标点。逐图案重做全波的开销可通过端口 Schur 消元大幅压缩。</p>
+<h2 id="1">1. 秩突破的证据</h2>
+<p>给已有主动端口串接任意数量的外置无源图案，所有信号仍通过同一个少端互易矩阵。单频两端和四端验证分别精确停在 6 和 20 个实方向。腔内寄生电流改变进入体域的激励组合 \(Q\)。材料切线因此变成逐态不同的 \(Q^T(dS)Q\)。样本数只给上界，完整全端口材料映射还受有限照明、空间及极化约束。 <a href="methods.html">模型与推导</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>施测阵列</th>
+<th style="text-align: right;">主动口数</th>
+<th style="text-align: right;">外置加载实秩</th>
+<th style="text-align: right;">三态寄生实秩</th>
+<th style="text-align: right;">同阵全口实秩</th>
+<th style="text-align: right;">65 dB 三态有效秩</th>
+<th style="text-align: right;">65 dB 全口有效秩</th>
+<th style="text-align: right;">85 dB 三态有效秩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE，12 个阵列模式</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>TE，12 个阵列模式</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr>
+<td>TE，16 个阵列模式</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td>TE，16 个阵列模式</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td>三维单 PEC，12 个模式</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">56</td>
+</tr>
+<tr>
+<td>三维单 PEC，12 个模式</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">69</td>
+</tr>
+</tbody>
+</table></div>
+<p>表以空背景为线性化点，寄生和外置加载均为 \(K=60\)。相对数值阈值为 \(10^{-10}\)。有效秩按 12 s 内实际驻留时间白化，以每胞 RMS 0.10 材料模式的一倍噪声响应为门，计入固定容差相关性并消去了共享电缆。85 dB 的全阵列有效秩为二维 12/16 模式的 49/57 和三维的 106。三维 \(K=30\) 时两端有效秩为 28、四端为 37。二维 16 口四端从 65 dB 的 14 升到 85 dB 的 27，才越过结构上限 20。 <a href="evidence/rank.csv">谱和逐条件秩表</a></p>
+<p><a href="figures/material_rank_spectra.png"><img alt="二维与三维材料 Jacobian 的奇异值谱" src="figures/material_rank_spectra.png" /></a></p>
+<p>二态三维的两端、四端结构实秩分别为 136 和 140，均超过原主动口上限，但低于三态的 156。独立严格无源反例中，两套网络的完整散射矩阵相差 6.57%，全部 256 个二态码的主动原波只相差 8.04×10⁻¹⁷。内部存在两个稳定终端值时，连续参考面规约给出每个隐藏口一个复不可见方向。三态移除这一连续障碍后仍有对角负载的符号规约。 <a href="review.html">独立反例和直接带载校验</a></p>
+<h2 id="2-12">2. 同一 12 秒的盲反演</h2>
+<p>二维用 16 电模式闭合 PEC TE。三维用 12 电模式的开放单 PEC 面。每维六件连续介电体由独立细网生成，写出合法训练观测后再拟合。H1 是两个新增物理模式对四个主阵模式的复波。H2 使用未拟合的 1.12 倍频和八个新端接码。两组留出由封存后的材料重算。 <a href="freeze.html">操作合同</a></p>
+<h3 id="_2">主工况与双留出</h3>
+<p>下表以六件独立材料的中位数报告。寄生扫描 30 图案，参考 SNR 65 dB，导通电阻 3.5 Ω。H1/H2 为预测与清洁复波的 RMS 除以各留出的目标差分 RMS。每组模拟带噪复波、清洁绝对 RMS、每件材料的总量和分区误差均随表存档。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">主动口</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE 16</td>
+<td>全阵理想标定</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.428</td>
+<td style="text-align: right;">0.713</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.068</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>固定端接</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.843</td>
+<td style="text-align: right;">0.340</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">0.534</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>原生原波</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.837</td>
+<td style="text-align: right;">0.380</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">0.505</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>Virtual VNA + 材料</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">0.515</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>固定端接</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.757</td>
+<td style="text-align: right;">0.494</td>
+<td style="text-align: right;">0.076</td>
+<td style="text-align: right;">0.336</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>原生原波</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.749</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.333</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td>Virtual VNA + 材料</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">0.487</td>
+<td style="text-align: right;">0.100</td>
+<td style="text-align: right;">0.358</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>全阵理想标定</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">0.732</td>
+<td style="text-align: right;">0.076</td>
+<td style="text-align: right;">0.056</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>固定端接</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.294</td>
+<td style="text-align: right;">0.290</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>原生原波</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">0.071</td>
+<td style="text-align: right;">0.195</td>
+<td style="text-align: right;">0.219</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>Virtual VNA + 材料</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.862</td>
+<td style="text-align: right;">0.071</td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.214</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>固定端接</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.837</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">0.137</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>原生原波</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.808</td>
+<td style="text-align: right;">0.332</td>
+<td style="text-align: right;">0.130</td>
+<td style="text-align: right;">0.113</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td>Virtual VNA + 材料</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.809</td>
+<td style="text-align: right;">0.332</td>
+<td style="text-align: right;">0.128</td>
+<td style="text-align: right;">0.113</td>
+</tr>
+</tbody>
+</table></div>
+<p>主工况下原生方法在两个维度和两种口数上均有 6/6 件 Rel-L2 低于固定端接。三维四端的 IoU 有 5/6 胜出，H2 中位改善，H1 中位由 0.125 升到 0.130。三维四端原生的内部相对 L2 中位为 0.771，背景 RMS 为 0.132。双球目标的 H1、H2 相对差分别约为 0.132、0.116，阈值后的恢复体积为零。全阵列在两维各有 5/6 达到绝对图像参考门，少端主工况于近全阵列联合门均为 0/6。 <a href="evidence/scored_objects.csv">逐件材料、体积与复波</a> · <a href="evidence/scored_pairs.csv">共同基准配对</a></p>
+<p><a href="figures/reconstructions_3d.png"><img alt="3D 六件样本，质心处同色标正交三切面" src="figures/reconstructions_3d.png" /></a></p>
+<p>三维图统一用 0–4 的实介电对比度色标。目标内部、背景和体积均以整个三维重建评分。二维用相同物性尺度。 <a href="figures/reconstructions_te.png">二维同色标原图</a></p>
+<h3 id="_3">小图案数、两阶段和馈路漂移</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>阵列</th>
+<th style="text-align: right;">主动口</th>
+<th style="text-align: right;">原生 Rel-L2，K=10 / 30 / 60</th>
+<th style="text-align: right;">Virtual VNA Rel-L2，K=10 / 30 / 60</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE 16</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.840 / 0.837 / 0.832</td>
+<td style="text-align: right;">0.835 / 0.847 / 0.821</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.746 / 0.749 / 0.753</td>
+<td style="text-align: right;">0.810 / 0.742 / 0.745</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.864 / 0.864 / 0.869</td>
+<td style="text-align: right;">0.864 / 0.862 / 0.869</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.792 / 0.808 / 0.814</td>
+<td style="text-align: right;">0.798 / 0.809 / 0.814</td>
+</tr>
+</tbody>
+</table></div>
+<p>Virtual VNA 先对称复矩阵自由反演，用空场固定隐藏端符号，并剖面化共同馈路，把观测信息矩阵传给第二阶段。完整散射的相对误差容易被大对角背景掩盖。主工况下，TE 两端和四端的阶段一全矩阵偏差中位为 0.136、0.149，材料散射增量偏差为 9.12、10.14 倍。三维为 0.114、0.056 与 6.79、3.29 倍。矩阵级增量误差明显，两阶段的精度传递仍保住了大部分可用观测约束，使材料端点与原生法接近。TE 四端 K=10 时原生材料中位更低，K=30 时两阶段中位更低。三维两端 K=10 只有 60 维实波，自由全阵有 156 维，原生及剖面化两阶段都可返回受先验约束的解。 <a href="evidence/scored_budget.csv">预算与原波对照</a> · <a href="methods.html">拟合约定</a></p>
+<p>主动线缆的共享对角传输可以解释本轮 Regime II 漂移。四个主工况组合上，原生对数幅值误差中位 RMS 为 1.34–3.09×10⁻⁴，相位为 0.015–0.022°。相同少端数据把漂移固定为零时，Rel-L2 中位升到 3.19–4.24。TE 故意撤掉合法空场校准后，两端/四端的相对材料误差为 0.997/0.945。同网格对照仍有近全阵列缺口。</p>
+<p>根据 Neon 对 H2 的复核建议，另从预测与真值同时扣掉匹配端接的主动散射增量，并计算跨码中心化的差分。纯码变项的 RMS 占总 H2 差分的材料中位比例为 TE 9.4%、三维 37.5%。四端原生主工况对这部分的相对误差为 0.577、0.123，理想全阵为 0.076、0.041。共同 H2 总波检验与纯寄生调制检验提供了两种不同的约束。 <a href="evidence/h2_modulation.csv">纯调制逐例</a></p>
+<p>全实验 996 个端点均有原物理预测及评分。650 个按目标变化量停止，346 个到达 45 次材料评估上限。三维和二维各有 498 个端点。独立复算 912 个配对逐对象门限，与原判定一致。 <a href="evidence/optimization_audit.csv">停机与加长重放</a></p>
+<h2 id="3">3. 开关损耗、噪声和可用边界</h2>
+<p>负载包括 2–5 Ω 导通电阻、0.5% 固定容差、封装电感和关断电容。采用模拟的单位入射功率波 SNR，并把相同 12 s 内校准、切换及源驻留都计入。主运行在 65 dB、导通电阻 3.5 Ω 时，两端每图案每源驻留 186 ms，四端为 88.4 ms。理想全阵列每源驻留约为 0.749 s（TE）和 0.999 s（三维）。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>主阵</th>
+<th style="text-align: right;">主动口数</th>
+<th style="text-align: right;">典型单程耦合</th>
+<th style="text-align: right;">两程中值乘积</th>
+<th style="text-align: right;">一次往返矩阵 RMS</th>
+<th style="text-align: right;">所有往返的图案差分 RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE 16</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">−41.7 dB</td>
+<td style="text-align: right;">−83.4 dB</td>
+<td style="text-align: right;">−62.8 dB</td>
+<td style="text-align: right;">−61.4 dB</td>
+</tr>
+<tr>
+<td>TE 16</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−42.7 dB</td>
+<td style="text-align: right;">−85.4 dB</td>
+<td style="text-align: right;">−66.0 dB</td>
+<td style="text-align: right;">−65.9 dB</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">−26.2 dB</td>
+<td style="text-align: right;">−52.4 dB</td>
+<td style="text-align: right;">−34.1 dB</td>
+<td style="text-align: right;">−32.9 dB</td>
+</tr>
+<tr>
+<td>单 PEC 12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−30.3 dB</td>
+<td style="text-align: right;">−60.5 dB</td>
+<td style="text-align: right;">−38.9 dB</td>
+<td style="text-align: right;">−37.5 dB</td>
+</tr>
+</tbody>
+</table></div>
+<p>单程按所有 \(S_{AB}\) 系数幅度中值计。一次往返保留 \(S_{AB} Γ S_{BA}\) 的相干和。图案差分在完整多程回波中减去各码均值。将 A/B 双向耦合置零时，所有开关回波严格为零。这些是空场的幅度预算，材料方向的辨识力用白化奇异值和独立目标诊断。 <a href="evidence/radiative_paths.csv">双程原表</a></p>
+<h3 id="30">预定 30 图案扫描</h3>
+<p>两维各有 48 个硬件工况，包含 45、55、65、75、85、95 dB，导通电阻 2/5 Ω，额外反射损失 0/3/6 dB。近全阵列门综合逐件材料误差、IoU 和双留出，并要求至少 4/6 件通过，同时检查全阵列的绝对成像质量。每维有 40 个工况的参照达到资格，另 8 个工况的全阵列本身尚未达到绝对门。预定扫描无达标工况。</p>
+<ul>
+<li><strong>两端。</strong> TE 全部为 0/6。三维最多 1/6（95 dB、零额外损耗、2 Ω 或 5 Ω），加入 3 dB 或 6 dB 后在 95 dB 均为 0/6。</li>
+<li><strong>四端。</strong> TE 全部为 0/6。三维最佳 3/6（95 dB、2 Ω、零额外损耗），中位 Rel-L2/IoU 为 0.351/0.747，十二口全阵为 0.304/0.833。加 3 dB 时降为 2/6，提示较低中位 L2 可以与较少联合达标件并存。</li>
+<li><strong>高 SNR 加长预算。</strong> 独立重复 95 dB、5 Ω、零额外损耗，四端和全阵都给至 120 次材料评估。二维仍为 0/6，三维由 2/6 升至 3/6，三维四端六件均达到目标函数停止条件。</li>
+</ul>
+<p><a href="figures/hardware_boundary.png"><img alt="近全阵列边界，预定 K=30" src="figures/hardware_boundary.png" /></a></p>
+<h3 id="_4">三维短码的相邻工况重放</h3>
+<p>正式扫描显示四端三维接近门限后，使用相同六件、相同接收噪声方向及等时预算，重放 10 和 60 个图案。10 图案严格取原有嵌套码的前十个。四端每源每图案驻留在 10/30/60 图案时分别为 271.2/88.4/42.7 ms。图案数改变了码的多样性与每态读数精度。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">三维主动口</th>
+<th style="text-align: right;">图案数</th>
+<th style="text-align: right;">参考 SNR</th>
+<th style="text-align: right;">导通 Ω</th>
+<th style="text-align: right;">额外反射损耗</th>
+<th style="text-align: right;">达近全阵列的对象</th>
+<th style="text-align: right;">Rel-L2 / IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0.516 / 0.721</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">0.418 / 0.750</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0.455 / 0.619</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3 dB</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0.554 / 0.595</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">85 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">0.413 / 0.786</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;"><strong>4/6</strong></td>
+<td style="text-align: right;">0.360 / 0.787</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0.367 / 0.779</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.5 dB</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0.360 / 0.767</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3 dB</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">0.366 / 0.819</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">0.363 / 0.747</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0 dB</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0.349 / 0.741</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">95 dB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3 dB</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">0.353 / 0.741</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>四端三维的已验证点是 95 dB、2 Ω、零额外反射损失、10 个图案。</strong> 85 dB 和新增 1.5 dB 损耗分别落到 2/6 和 3/6。95 dB 是单位入射波的参考，达标格的每个实分量热噪声约 7.64×10⁻⁶，模型方差标尺约 1.43×10⁻⁵。因此更高仪表标称 SNR 的收益还依赖夹具和网格误差。两端覆盖至 95 dB、2 Ω 和零额外损失，试过的图案数中最多 2/6。当前搜索范围无可用两端边界。详表保留所有离散采样点。</p>
+<p>短码达标的四件是斜椭球、双球、交叉长条和三叶体（01、02、04、06）。偏心壳和渐变胶囊的主要失败项是连续材料误差，六件 H1、H2 都通过相对门。45 次四端 H1/H2 中位是 0.036/0.018。将该工况与理想全阵一起提高到 120 次，12 个拟合均以目标函数变化条件停止，相同四件通过。四端 Rel-L2/IoU 为 0.366/0.789，全阵为 0.307/0.833。两次重放共享相同六件材料，适用范围是这套合成夹具和测试电路。 <a href="evidence/pattern_sensitivity.csv">图案数逐例</a> · <a href="evidence/pattern_sensitivity_bracket.csv">相邻点逐例</a> · <a href="evidence/pattern_sensitivity_budget120.csv">120 次复核</a></p>
+<p><a href="figures/short_code_3d.png"><img alt="四端十图案和全阵列在 95 dB 的三维同色标三切面" src="figures/short_code_3d.png" /></a></p>
+<h2 id="4">4. 同机速度与精度</h2>
+<p>Apple M4 上串行 BLAS，固定已公开开发件，六次交错重复。一次复波和整场材料切线为计时单位。下面的因子分解和右端涵盖每个候选材料。一次性的前向夹具初始化为 TE 40.0 ms、三维 262.8 ms，单列于计时档案。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>全波夹具</th>
+<th style="text-align: right;">主动口</th>
+<th style="text-align: right;">图案数</th>
+<th style="text-align: right;">逐图案体域重解 ms</th>
+<th style="text-align: right;">共享全端波域 ms</th>
+<th style="text-align: right;">共享全端阻抗域 ms</th>
+<th style="text-align: right;">波域相对逐图案加速</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">38.66</td>
+<td style="text-align: right;">5.43</td>
+<td style="text-align: right;">4.83</td>
+<td style="text-align: right;">7.12×</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">117.19</td>
+<td style="text-align: right;">5.86</td>
+<td style="text-align: right;">5.63</td>
+<td style="text-align: right;">20.00×</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">229.24</td>
+<td style="text-align: right;">6.67</td>
+<td style="text-align: right;">6.44</td>
+<td style="text-align: right;">34.37×</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40.64</td>
+<td style="text-align: right;">5.56</td>
+<td style="text-align: right;">5.04</td>
+<td style="text-align: right;">7.31×</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">123.15</td>
+<td style="text-align: right;">7.22</td>
+<td style="text-align: right;">6.79</td>
+<td style="text-align: right;">17.06×</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">243.71</td>
+<td style="text-align: right;">8.75</td>
+<td style="text-align: right;">8.63</td>
+<td style="text-align: right;">27.87×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">137.59</td>
+<td style="text-align: right;">15.24</td>
+<td style="text-align: right;">14.60</td>
+<td style="text-align: right;">9.03×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">412.81</td>
+<td style="text-align: right;">13.38</td>
+<td style="text-align: right;">13.59</td>
+<td style="text-align: right;">30.85×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">823.45</td>
+<td style="text-align: right;">13.21</td>
+<td style="text-align: right;">14.42</td>
+<td style="text-align: right;">62.32×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">153.37</td>
+<td style="text-align: right;">14.60</td>
+<td style="text-align: right;">14.98</td>
+<td style="text-align: right;">10.50×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">438.57</td>
+<td style="text-align: right;">15.98</td>
+<td style="text-align: right;">16.79</td>
+<td style="text-align: right;">27.44×</td>
+</tr>
+<tr>
+<td>三维单 PEC</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">871.09</td>
+<td style="text-align: right;">14.59</td>
+<td style="text-align: right;">14.67</td>
+<td style="text-align: right;">59.70×</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐图案法支付 K 次体域因子和 \(K N_A\) 个 RHS。共享法支付一次体域因子与 N 个 RHS，再付每个图案的小系统和材料切线收缩。两条共享法的时间接近。逐图案增广体域的复波相对差幅最大 9.71×10⁻¹⁶，材料 Jacobian 相对差最大 1.42×10⁻¹⁴，方向中心差分最大 2.71×10⁻⁹，实际状态方程残差最大 3.22×10⁻¹⁵。这给出同核重复求解的直接加速，以及可由一般波端口求解器实现的共享因子基准。 <a href="evidence/timing.csv">同机原表</a> · <a href="evidence/timing_meta.json">重复计时和精度</a></p>
+<h2 id="5">5. 证据适用范围</h2>
+<p>当前是带理想端口归一化的两套合成夹具。三维目标区单边 0.24 个自由空间波长，背景为单 PEC 面开放结构。实际偏置网络、连接器、安装误差、关断隔离和测量系统调态时延尚需要实物表征。两层独立求解网格和额外加密属于各自同一离散族。加密复算抽查三件预定目标，最后两级的校准后 H1/H2 差分相对差中位数为 TE 1.44%/0.84%、三维 1.42%/1.77%。二维楔形 H1 仍达 1.154 倍名义接收噪声。这使 85–95 dB 的试验同时受模型误差影响。 <a href="evidence/grid_audit.json">网格、留出和复算审计</a></p>
+<p>秩突破与等价消元已通过。四端三维值得在相同物理线缆数下优先提高最弱方向的实用灵敏度，并用未见实物验证短码工作窗口。两端以及正式二维、三维 30 图案工况均无近全阵列部署依据。此处的 PIVOT 指向四端、强耦合寄生和可验证的短码。对比指标保持实材料、独立复波和相同采时。</p>
+<p><a href="handoff.html">复现与文件合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-parasitic-ceiling-break-20261209">完整原始数组、代码和图</a> · <a href="../experiment_handbook/index.html">实验手册</a></p></main>
+<footer>2026-12-09 · Inv_SLAM · <a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer></body></html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二维 TE 和三维单 PEC 少端口 Maxwell 成像的秩、等时反演与器件损耗试验">
+<title>独立复核 · Inv_SLAM</title><style>
+:root {color-scheme: light; --ink:#172d3d; --sub:#3e5663; --line:#d4e0e5; --link:#065f74; --wash:#eef4f5}
+* {box-sizing:border-box}
+body {margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer {width:min(1120px,100%);margin:auto;padding:20px clamp(16px,4vw,48px)}
+nav {display:flex;flex-wrap:wrap;gap:6px 19px}
+nav a {font-size:.93em}
+nav [aria-current] {font-weight:700}
+main {background:#fff;padding-bottom:42px}
+h1,h2,h3 {line-height:1.3}
+h1 {font-size:clamp(1.85rem,4vw,2.85rem);margin:20px 0 14px}
+h2 {border-top:1px solid var(--line);padding-top:18px;margin-top:33px}
+h3 {margin-top:23px}
+a {color:var(--link);text-underline-offset:3px}
+a:focus-visible {outline:3px solid #de891d;outline-offset:3px}
+pre,.wide {overflow:auto}
+pre,th {background:var(--wash)}
+pre {padding:12px}
+img {display:block;max-width:100%;height:auto;margin:10px auto 12px}
+table {width:100%;min-width:540px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94em}
+th,td {padding:.45rem .55rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+footer {color:var(--sub);font-size:.87em}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">研究报告</a><a href="methods.html">推导与算子</a><a href="freeze.html">冻结合同</a><a href="review.html" aria-current="page">独立复核</a><a href="handoff.html">交接与复现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-parasitic-ceiling-break-20261209">完整数据</a></nav><main><h1 id="_1">独立复核 · 可切换寄生端口的可辨识性</h1>
+<h2 id="_2">可检验的主张</h2>
+<p>单频、材料固定、所有状态共享同一 DUT。令主动端数为 \(p\)，可切换的隐藏端数为 \(h\)，总端数为 \(N=p+h\)，材料实坐标数为 \(d\)。只变外部 \(p\) 端网络，任何加载波均为同一个主动互易矩阵的函数，材料 Jacobian 的实秩至多为 \(p(p+1)\)，即两端 6、四端 20。内部独立带载端口改变体内照明，多个状态能增加材料可见方向。整个材料映射经过完整互易 \(S\) 矩阵，\(K\) 个加载状态的通用实上界是 \(\min[d,Kp(p+1),N(N+1)]\)。只有能分别激励或终接的物理端口才进入 \(N\)。每个状态的完整互易矩阵需激励全部 \(p\) 个源，数学计数和采时分别验收。</p>
+<h2 id="_3">两档隐藏端口的连续歧义</h2>
+<p>写入射、出射关系 \(b=Sa\)，并令 \(a_h=\Gamma b_h\)，其中 \(\Gamma\) 是隐藏端复反射的对角矩阵。固定主动源矩阵 \(I_p\)，全端入射场为</p>
+<p>$$
+Q_\Gamma=\begin{bmatrix}I_p\ (I-\Gamma S_{hh})^{-1}\Gamma S_{ha}\end{bmatrix},\qquad
+\delta S_{\rm eff}=Q_\Gamma^T\delta S Q_\Gamma .
+$$</p>
+<p>对只在 \(g_1,g_2\) 两个已知值间切换的第 \(i\) 个隐藏端，取 \(E_i=e_ie_i^T\)，下面的互易扰动对整个二值码本均不可见。</p>
+<p>$$
+G_i=E_i-\tfrac12(g_1+g_2)(E_iS+SE_i)+g_1g_2SE_iS .
+$$</p>
+<p>令 \(u_i=e_i^TSQ_\Gamma\)，则 \(e_i^TQ_\Gamma=\gamma_i u_i\)，所以 \(Q_\Gamma^TG_iQ_\Gamma=(\gamma_i-g_1)(\gamma_i-g_2)u_i^Tu_i\)。在 \(S=0\) 各方向即为 \(E_i\)，故一般位置下这 \(h\) 个复方向线性独立。二档通用网络的实切向上界收紧至 \(N(N+1)-2h\)。材料流形有自己的方向，仍可超过主动端上界。</p>
+<p>这也能构造有限幅度的严格无源反例。只在一个隐藏端改变波坐标，令 \((a_i',b_i')^T=T(a_i,b_i)^T\)，其中 \(T=\exp(zM)\)，\(M_{11}=-M_{22}=(g_1+g_2)/2, M_{12}=-g_1g_2, M_{21}=1\)。这个变换保持两条直线 \(a_i=g_jb_i\)。将变换扩展至全端的分块矩阵 \(A,B,C,D\)，得到 \(S'=(C+DS)(A+BS)^{-1}\)。当 \(S\) 严格无源且 \(z\) 充分小时，\(S'\) 也严格无源。用下表第一行的网络、\(z=0.08+0.05i\) 改变第一个隐藏端，\(|S'|_2=0.7000783\)。完整 \(S\) 的相对差达 <strong>6.57%</strong>，256 个二值码的最大主动矩阵差为 \(8.04\times10^{-17}\)。单独把该端换为第三档 \(0.21i\) 后，主动矩阵差为 0.0023375。对角加载还保留独立端口符号歧义。三档可解除上述连续歧义，绝对有向的隐藏端预测还需独立带符号参考或适合的跨接。文献已有八端口混响腔验证。 <a href="https://arxiv.org/abs/2403.08074">Virtual VNA</a> · <a href="https://doi.org/10.1109/TAP.2025.3553371">Virtual VNA 2.0</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>主动 + 隐藏</th>
+<th style="text-align: right;">每个方案的状态数</th>
+<th style="text-align: right;">两档网络实秩</th>
+<th style="text-align: right;">三档网络实秩</th>
+<th style="text-align: right;">三档最小/最大奇异值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 + 8</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">0.00194</td>
+</tr>
+<tr>
+<td>4 + 8</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">0.00507</td>
+</tr>
+<tr>
+<td>2 + 24</td>
+<td style="text-align: right;">223</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">702</td>
+<td style="text-align: right;">0.000405</td>
+</tr>
+<tr>
+<td>4 + 24</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">764</td>
+<td style="text-align: right;">812</td>
+<td style="text-align: right;">0.000342</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中是无量纲、严格无源互易随机网络，未拟合材料或估计硬件信噪比。每行重置 NumPy 随机种子 2903，独立标准正态生成 \(X\) 的实部、虚部，取 \(S=0.7(X+X^T)/|X+X^T|_2\)。用同一随机流先抽二档 \((-0.72,0.84)\)，再抽三档 \((-0.72,0.84,0.21i)\)。每个隐藏端、每个状态独立等概率抽取。对完整复对称矩阵的独立上三角元计算 \(Q^T\delta S Q\) 的上三角，以相对阈值 \(10^{-11}\) 计复秩再乘二。两档首隐藏端 \(|JG_i|/|G_i|_F\) 在四例均小于 \(1.7\times 10^{-16}\)。加大端数后，即使三档代数满秩，最弱网络方向的响应也只有最强方向的约万分之三到四。</p>
+<h2 id="_4">材料与硬件判读约定</h2>
+<ul>
+<li>在相同的材料基、参数尺度和频率上比较外部加载、内部加载与直接逐端全阵。计结构秩时报告谱和舍入阈值。判断实用性时用测量噪声白化，再按限定的材料扰动计超过噪声的有效方向。复噪声 RMS 为 \(\sigma\) 时，每个独立实部与虚部的标准差为 \(\sigma/\sqrt{2}\)。只读一次的对称上三角和正反向独立采样对应不同协方差。含共同漂移时应在增广 Fisher 中消去干扰参数，或直接使用各状态间相关的协方差。若校准已知，只能给出条件 Fisher。</li>
+<li>按冻结合同分别核验 H1 新物理站点、H2 新频率加新码的绝对复波误差。H2 同时改变频率和码型，一次失配可能来自两者中的任一项。网络拟合的数值残差只能说明对拟合码的解释。已标定空场提供的符号、虚拟矩阵的规范对齐以及真值只能用于离线评估的配准，要分别说明。用已评分的旧材料做新测量可检验机制，盲测独立性还取决于既往曝光、形状生成和冻结时点。</li>
+<li>端口多次往返通过 \((I-\Gamma S_{hh})^{-1}\) 保留。直接示范只留一次往返、内部耦合置零或两程只作用一程后的敏感度，才能把损失归到相应路径。双程有损路径的幅度乘积、2 Ω 和 5 Ω 导通电阻、0.5% 个体容差均需进入观测端。容差可以固定在板上跨状态共享。每次读数新抽的误差描述另一种设备。估计与评分的负载若完全同值，应说明这代表已表征的部件。</li>
+<li>时间合同同时计源切换、调态、驻留、标定和重复测量。直接带载体域可选 Woodbury、符号分析、矩阵分解或多右端缓存。逐码重装方程用于证明带载体域一致性。若声称更快，还需与同一材料处最佳合法缓存实现作同机、同线程配对，两端均计首次建立和重复调用。物理采时与计算用时各自报告。</li>
+<li>每个维度按六个独立母体逐例评估，二维 TE 与三维单 PEC 面分别计数。同一物体的多个预算或开关码属于配对条件。用连续材料相对误差、内部误差、背景、三维三切面与体积、独立留出复波共同裁决。直接全阵与寄生阵列均失准时，误差的比值接近一也不能证明两法均可用。</li>
+</ul>
+<h2 id="_5">完整体域与材料切向的独立重放</h2>
+<p>使用本轮 <code>forward.py</code> 和 <code>network.py</code>，在独立选择的均匀材料 \(x=0.2\) 处运行。二维为 18² 材料格、16 个物理端，三维为 6³ 材料格、12 个物理端、单 PEC 面。每组用前 \(p\) 端作为主动端，32 个码从上表的三档均匀独立抽样。用种子 306 的同一 NumPy 随机流，逐维先取单位高斯材料方向，再按 2、4 主动端次序取码。下表两种秩阈值均相对该组最大奇异值，未做噪声白化，均匀物体单独计为机制检查。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: right;">主动端</th>
+<th style="text-align: right;">材料秩，\(10^{-9}\)</th>
+<th style="text-align: right;">材料秩，\(10^{-4}\)</th>
+<th style="text-align: right;">原波中心差分相对误差</th>
+<th style="text-align: right;">直接带载材料导数与端口消元的相对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">\(7.01\times10^{-8}\)</td>
+<td style="text-align: right;">\(1.47\times10^{-14}\)</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">152</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">\(4.92\times10^{-8}\)</td>
+<td style="text-align: right;">\(9.33\times10^{-15}\)</td>
+</tr>
+<tr>
+<td>三维</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">\(1.09\times10^{-9}\)</td>
+<td style="text-align: right;">\(7.54\times10^{-16}\)</td>
+</tr>
+<tr>
+<td>三维</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">\(1.06\times10^{-9}\)</td>
+<td style="text-align: right;">\(5.98\times10^{-16}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>中心差分步长为 \(10^{-4}\)。直接带载对照取第 2 和第 10 个码，分别组装含端接电流的体域方程，比较完整主动复波和全部材料导数。四组的原波相对差均小于 \(8.0\times10^{-16}\)。开放全部端口取得的功率波矩阵，TE 与三维谱范数分别为 0.7021 和 0.6338。三维算例的 156 个代数方向达到 12 端上限。提高相对门限后只剩 57 或 72 个方向。二维和三维均超过仅在主动参考面换负载时的 6/20 个方向。这一组同网格导数验证不计入六母体盲反演。</p>
+<h2 id="_6">允许缓存的计算对照</h2>
+<p>固定四个主动端、12 个三值码和同一均匀材料，单线程在同一台 Mac 上计四次交错重复的中位。每次都从该材料计算全部波和全部材料导数，三法共享事先构造的几何与空场。电流域缓存从同一组开路体域解计算 \(Z,\delta Z\)。每个码只解小系统 \(I_h=-(Z_{hh}+Z_L)^{-1}Z_{ha}\)，用 \(P=(I_p,I_h^T)^T\) 构造 \(Z_{\rm eff}=Z_{a,:}P\) 和 \(\delta Z_{\rm eff}=P^T\delta ZP\)，最后转成功率波。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: right;">波域缓存</th>
+<th style="text-align: right;">电流／阻抗域缓存</th>
+<th style="text-align: right;">逐码增广体域直接求解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TE，18² 材料格</td>
+<td style="text-align: right;">5.36 ms</td>
+<td style="text-align: right;">5.05 ms</td>
+<td style="text-align: right;">42.16 ms</td>
+</tr>
+<tr>
+<td>三维单 PEC，6³ 材料格</td>
+<td style="text-align: right;">11.81 ms</td>
+<td style="text-align: right;">10.49 ms</td>
+<td style="text-align: right;">129.94 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>三法的最大相对波差为 \(8.3\times10^{-16}\)，材料导数相对差为 \(1.3\times10^{-14}\)。两种缓存均显著快于逐码求解，且各自在每个材料迭代支付一次体域因子成本。四次毫秒级计时用于说明同等缓存的差距量级。大型网格下的计算加速仍应由对应网格的实测决定。重放用种子 325，按 TE、三维顺序抽取三档等概率码。四轮的施测次序分别为波域／阻抗域／直接、阻抗域／直接／波域、直接／波域／阻抗域和首轮次序。</p>
+<h2 id="_7">连续材料的网格加密与双留出验真</h2>
+<p>在最终反演评分前锁定开发件（索引 −1）和正式物体 0、2、5。每一级重新积分同一连续几何，TE 依次使用 18²、28²、40² 材料格，三维使用 6³、9³、11³。按原硬件会话复算两端／四端 K30 的实际端接与馈路，另保留全阵校准波。H1 与 H2 复算各自的测量图案。每一对网格先比较实际未校正波，再把较细网的空场阻抗加到较粗网的目标阻抗增量上，重算加载与 Cayley 变换。表内为独立三件正式物体的<strong>差分信号相对误差中位数</strong>，最后一列是较细两级三件中最大的复波 RMS 误差除以该通道的复噪声 RMS。拟合波以 65 dB 的冻结驻留计算，H1/H2 使用各自的冻结噪声。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th style="text-align: right;">TE 18→28</th>
+<th style="text-align: right;">TE 28→40</th>
+<th style="text-align: right;">TE 最大噪声倍数</th>
+<th style="text-align: right;">三维 6→9</th>
+<th style="text-align: right;">三维 9→11</th>
+<th style="text-align: right;">三维最大噪声倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接全阵</td>
+<td style="text-align: right;">2.39%</td>
+<td style="text-align: right;">1.47%</td>
+<td style="text-align: right;">0.811</td>
+<td style="text-align: right;">6.00%</td>
+<td style="text-align: right;">2.03%</td>
+<td style="text-align: right;">0.710</td>
+</tr>
+<tr>
+<td>两端 K30 原波</td>
+<td style="text-align: right;">2.68%</td>
+<td style="text-align: right;">1.72%</td>
+<td style="text-align: right;">0.477</td>
+<td style="text-align: right;">3.27%</td>
+<td style="text-align: right;">2.20%</td>
+<td style="text-align: right;">0.256</td>
+</tr>
+<tr>
+<td>四端 K30 原波</td>
+<td style="text-align: right;">2.38%</td>
+<td style="text-align: right;">1.49%</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">3.32%</td>
+<td style="text-align: right;">2.02%</td>
+<td style="text-align: right;">0.135</td>
+</tr>
+<tr>
+<td>H1 新站点</td>
+<td style="text-align: right;">2.40%</td>
+<td style="text-align: right;">1.44%</td>
+<td style="text-align: right;">1.154</td>
+<td style="text-align: right;">3.22%</td>
+<td style="text-align: right;">1.42%</td>
+<td style="text-align: right;">0.514</td>
+</tr>
+<tr>
+<td>H2 新频率与码型</td>
+<td style="text-align: right;">2.11%</td>
+<td style="text-align: right;">0.84%</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">2.72%</td>
+<td style="text-align: right;">1.77%</td>
+<td style="text-align: right;">0.440</td>
+</tr>
+</tbody>
+</table></div>
+<p>TE 的空场在网格间有显著变化。28→40 不校正时，全阵原波差为 14.83–14.84 倍噪声，H2 为 19.95–20.08 倍，三件的实际端接两端 K30 原波也有 16.42–16.62 倍。三维的空场与材料格无关，两种校准结果相同。TE 楔形的末两级 H1 波差超过一次读数噪声，且其差异从 0.982 增长到 1.154 倍。跨材料中位缩小与逐例单调收敛有不同含义。热噪声会随提高 SNR 下降，离散误差仍然存在。65 dB 下小于一倍噪声的方向，到 95 dB 也可能由离散误差主导。</p>
+<p>两个几何的名义网格均按新增 H1 站点扩展端口方程，然后取原开路阻抗主块恢复主阵，再分别按实际端接求全阵和以新站点接收的波。TE 在名义阵列外使用新增模式 16/17，距最近原站点 0.204 个自由空间波长。三维使用模式 12/13，距离为 0.214。各自 H2 的八个 1.12 倍频码与四端训练的 60 个码及六个空场码逐行相交均为零。重新生成并与五种封存名义波比较，TE 最大绝对差 \(1.19\times10^{-16}\)，三维相同。两个维度的合法与封存 NPZ 没有同名键。拟合读出单独的 fit_contract，其中包含训练条件和由开发件确定的校正误差。H2 同时改变了频率和端接，不能仅由该指标归因于其中一项。</p>
+<p>三层网格所有正演的最大相对状态残差，TE 为 \(1.29\times10^{-14}\)，三维为 \(2.03\times10^{-15}\)。最小归一化耗散电阻分别为 0.1722、0.2283，散射最大奇异值分别不超过 0.7064、0.6978。加密比较使用原求解器的同一离散族、有限电流孔径和相同电路模型。三维的单平面 PEC、固定站位、已知支撑盒和无色散标量材料限制了外推。独立 FEM、不同夹具、色散材料、带连接器的实物原波仍缺乏本轮验证。复算与逐例数据保存在 <a href="grid_audit.py">独立网格审计</a> 和 <a href="evidence/grid_audit.json">网格及读出全表</a>。</p>
+<h2 id="_8">高信噪比的优化预算复核</h2>
+<p>正式 65 dB 基准中，两维的全阵、两端与四端 K30 原生方法各自六件均由目标函数相对变化（ftol）停止。两维 K30 的虚拟方法共 24 次材料拟合，有 23 次由 ftol 停止，TE 四端有一件用满 45 次。到 95 dB 时，TE 四端 5 Ω 零附加损耗与其全阵参考均六件用尽 45 次。三维对应全阵三件用满 45 次。为检验端点选择对裁决的影响，固定这两个 95 dB 工况和全部六个物体，将两臂材料预算均提高到 120 次。从共同初值 0.12 重新开始，保留原权重、上下界和先验，只解除 35 秒墙钟限制。每个有费用的试步都会重新计算材料波与完整切向。24 次重放的第 45 个付费前缀（已 ftol 停机者取终点）的材料数组均与正式结果逐项相同。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">共同材料评估次数上限</th>
+<th style="text-align: right;">TE 全阵有用</th>
+<th style="text-align: right;">TE 四端接近全阵</th>
+<th style="text-align: right;">三维全阵有用</th>
+<th style="text-align: right;">三维四端接近全阵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>TE 的全阵／四端材料相对误差中位数从正式的 0.241/0.420 下降到 0.224/0.384。120 次预算下 IoU 中位数为 0.888/0.734。四端六件中还有四件用尽 120 次。三维的全阵／四端相对误差中位数则由 0.304/0.342 变为 0.307/0.339，IoU 为 0.833/0.771。三维两臂 12 次拟合在 38–75 次间全部由 ftol 停止。增加预算使一件三维物体进入接近全阵的范围，整体仍低于 4/6 门限。这个复核针对 5 Ω、0 dB 附加损耗、95 dB 的四端，其他开关或 SNR 条件使用正式预算判读。<a href="optimization_audit.py">单线程重放入口</a> · <a href="evidence/optimization_audit.csv">逐前缀与停机记录</a></p>
+<h2 id="_9">正式数组裁决</h2>
+<p>从两份正式预测数组逐项重算全图材料误差、IoU、H1 与 H2 差分波误差，再与相同维度、同母体、同 SNR 的全阵比较。二维和三维各核验 498 个终点与 456 个配对，912 个对象级门及其全阵有用标志全部一致。与正式分数表的最大连续量差分别为 \(8.89\times10^{-16}\) 和 \(1.78\times10^{-15}\)。停机记录覆盖 996 个正式终点，可执行 <code>python optimization_audit.py --verify-scores</code> 重验。</p>
+<p>两维在主工况 65 dB 均有 5/6 件全阵参考达到预定质量。K30 的两端与四端原生方法分别对照全阵，两维的四组均为 0/6 接近。在 3D 四端，静态布置、原生加载和两阶段加载的 IoU 中位数依次为 0.216、0.332 和 0.332，直接全阵为 0.732。加载提供部分有用信息，完整硬件扫描仍没有达到冻结的 4/6 且全阵有用的工况。结合体域复核、谱与预算重放，本轮支持物理秩突破，成像裁决为 <strong>PIVOT</strong>。在新布局上仍可检验更强耦合与不同噪声范围。</p></main>
+<footer>2026-12-09 · Inv_SLAM · <a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer></body></html>

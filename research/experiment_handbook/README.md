@@ -244,3 +244,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 二维 Austria 的瞬态增益诊断
 
 用 `python3 research/experiment_handbook/lookup.py transient_growth_tm_20261209 --list-views` 查找 30 个配对输入。固定数据的单次电流注入、同噪声重复强迫与全波静态切线分别复算。 [报告](../transient_growth_tm_20261209/index.html) · [复现](../transient_growth_tm_20261209/REPRODUCE.md)
+
+
+<!-- PORT_MAXWELL_PARASITIC_CEILING_20261209 -->
+
+## 腔内可切换寄生端口与少端口材料秩
+
+查询 `pmpc09_te` 和 `pmpc09_3d` 的完整观测 ID。两套全波模型各有六个独立对象，双留出、新端口、等采时、两阶段 Virtual VNA、材料奇异谱及器件损耗全部归档。 [报告](../port_maxwell_parasitic_ceiling_break_20261209/index.html) · [交接](../port_maxwell_parasitic_ceiling_break_20261209/handoff.html)

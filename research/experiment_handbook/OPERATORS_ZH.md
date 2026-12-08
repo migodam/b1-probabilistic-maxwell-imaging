@@ -162,3 +162,10 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 逐步记录 TSOM 与 CIE-TSOM 的切线
 
 `transient_growth_tm_20261209_update` 保存实材料、实际 Fourier 系数和 PR 历史。`transient_growth_tm_20261209_diagnostics` 从原轨迹按固定物理尺度注入扰动，分别计更新、自动微分与全波复核。 [运行方法](../transient_growth_tm_20261209/REPRODUCE.md)
+
+
+<!-- PORT_MAXWELL_PARASITIC_CEILING_20261209 -->
+
+## 体域带载重求解与全端块复用
+
+同一材料比较 TE 守恒有限体积与三维单 PEC 矢量积分的增广带载状态、波域反馈及阻抗 Schur。计实际体域因子、右端、材料导数和同机原波残差。原波 DBIM 与两阶段 Virtual VNA 读取共同合法观测。 [算子与实验](../port_maxwell_parasitic_ceiling_break_20261209/methods.html) · [复现](../port_maxwell_parasitic_ceiling_break_20261209/handoff.html)
