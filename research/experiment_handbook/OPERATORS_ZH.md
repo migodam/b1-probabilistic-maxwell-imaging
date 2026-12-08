@@ -156,3 +156,9 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 逐源完整残差的 SOM 剖面
 
 共同状态 QR 配逐源接收低秩修正，保留原 CIE 状态 β 乘子及观测硬锁。有限粗细回流与全暗 CGLS 各支付 8 次 D/D*。 [方法与结果](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/laplacian_som_decisive_20261203/)
+
+
+<!-- transient_growth_tm_20261209 -->
+## 逐步记录 TSOM 与 CIE-TSOM 的切线
+
+`transient_growth_tm_20261209_update` 保存实材料、实际 Fourier 系数和 PR 历史。`transient_growth_tm_20261209_diagnostics` 从原轨迹按固定物理尺度注入扰动，分别计更新、自动微分与全波复核。 [运行方法](../transient_growth_tm_20261209/REPRODUCE.md)

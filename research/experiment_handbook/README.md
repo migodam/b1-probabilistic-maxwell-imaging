@@ -238,3 +238,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 在同一批母材料上比较三种射频工况，复用独立验证的二维 TE、单 PEC 三维及两类二维 TM。逐件保存材料、未见端口、新频率以及实测计算时间。
 
 [报告](../paper1_unified_benchmark_20261208/index.html) · [结果](../paper1_unified_benchmark_20261208/results.html) · [复算](../paper1_unified_benchmark_20261208/handoff.html) · [源码与原始结果](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper1-unified-benchmark-20261208)
+
+
+<!-- transient_growth_tm_20261209 -->
+## 二维 Austria 的瞬态增益诊断
+
+用 `python3 research/experiment_handbook/lookup.py transient_growth_tm_20261209 --list-views` 查找 30 个配对输入。固定数据的单次电流注入、同噪声重复强迫与全波静态切线分别复算。 [报告](../transient_growth_tm_20261209/index.html) · [复现](../transient_growth_tm_20261209/REPRODUCE.md)

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维逆散射瞬态噪声增益</title><link rel="stylesheet" href="../experiment_handbook/handbook.css">
+<style>main img { display:block; max-width:100%; height:auto; border:1px solid var(--rule); background:white; }
+nav a { white-space:nowrap; } .math { font-family: serif; } .wide.math { padding: .45rem 0; }</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../experiment_handbook/">Maxwell 逆散射研究</a>
+<nav><a href="index.html">实验报告</a><a href="handoff.html">给 GPT Pro</a><a href="reproduce.html">复现</a>
+<a href="results_summary.csv">逐运行数据</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/transient-growth-tm-20261209">原始轨迹</a></nav></header>
+<main><h1 id="_1">二维逆散射中，测量噪声会在中间迭代放大吗？</h1>
+<p><strong>会。在同一个 Austria 合成目标上，CIE-TSOM 的材料噪声增益最高到 15.57 倍。</strong> 在另一档条件中，电流增益第 3 步到 12.46 倍，第 200 步降到 1.18 倍，最后 20 步的增益已趋平。把测量固定，单独扰动正在更新的电流，材料变化仍能超过输入的归一化幅度 100 倍。这个实验把“仪器看不清某种材料变化”和“算法某一步自己容易放大一个状态误差”放到了两个可分别复算的测试中。</p>
+<p>这里的“增益”是相对量。0.1% 的复数测量误差对应 15.57 倍，表示带噪与清洁两张材料图相差约真材料范数的 1.56%。它衡量两条轨迹的差距。最终图像距真实材料的误差另计。</p>
+<p><a href="results_summary.csv">逐运行评分</a> · <a href="PROTOCOL_ZH.md">冻结合同</a> · <a href="REPRODUCE.md">复现与原始轨迹</a> · <a href="GPT_PRO_PROMPT.md">可直接交给 GPT Pro 的问题</a></p>
+<h2 id="60">三档对比度，同一个目标，60 条配对轨迹</h2>
+<p>同一个 Austria 三件式几何，χ 取 0.5、2、4。同样的 16 个入射与 32 个接收，96² 方脉冲 Galerkin 生成复波，64² 圆盘配点反演。χ=4 的清洁波与历史观测逐点一致，原始方程残差低于 2×10⁻¹¹。保留了额外 8 源、16 收做原波预测复核。三档对比度和随机种子属于同一材料家族的配对条件。</p>
+<p>FFT-TSOM 先用接收算子的奇异向量估计 28 个较可靠的电流方向，并在迭代中固定这部分。其余电流在投影后的 100 个 Fourier 列内更新，随后由电流与总场估计每个像素的材料。CIE-TSOM 用同样的电流空间、物理材料约束、逐源 PR+ 共轭梯度更新与线搜索。它改用 <span class="math">(r=\beta x/(1+\beta x))</span> 回读材料，并重加权状态残差，固定 β=2。双方从空气初值开始，运行 200 轮。这个共同合同限定了比较的范围。原论文的多阶段与更多正则化配置留给后续实验。 <a href="https://www.mdpi.com/2313-433X/5/2/27">FFT-TSOM 公式与来源</a></p>
+<p>每档 3 个噪声幅度 × 3 个方向，加清洁参考。两方法共享同一次抽到的复高斯方向，分别调到确切的 0.1%、1%、2% 相对范数。每次反演在所有迭代重复用同一份带噪数据。每一档的 x、J 和总场尺度来自独立细网参考，且始终固定。材料增益为 <span class="math">((|x_k^\delta-x_k^0|/x_*)/(|\eta|/|Y|))</span>，电流增益同理。真实材料只进入离线度量。冻结接收谱时，初拟 2% 截断会保留全部 32 个方向，所以在启动反演前改为父研究的 10% 截断。</p>
+<h2 id="a">A．同一份测量噪声，什么时候达到峰值？</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">χ</th>
+<th>方法</th>
+<th style="text-align: right;">1% 噪声的材料峰值，三种子</th>
+<th style="text-align: right;">峰值所在轮</th>
+<th style="text-align: right;">第 200 轮增益，三种子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td>FFT-TSOM</td>
+<td style="text-align: right;">0.52–0.56</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.24–0.25</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td>CIE-TSOM</td>
+<td style="text-align: right;">0.93–2.95</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.25–0.26</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>FFT-TSOM</td>
+<td style="text-align: right;">0.095–0.144</td>
+<td style="text-align: right;">32–34</td>
+<td style="text-align: right;">0.06–0.07</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>CIE-TSOM</td>
+<td style="text-align: right;">2.56–4.16</td>
+<td style="text-align: right;">29–31</td>
+<td style="text-align: right;">0.63–0.79</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>FFT-TSOM</td>
+<td style="text-align: right;">0.078–0.084</td>
+<td style="text-align: right;">26–29</td>
+<td style="text-align: right;">0.04–0.05</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>CIE-TSOM</td>
+<td style="text-align: right;">0.71–2.61</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.19–0.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>0.1% 时，χ=2 CIE-TSOM 三个峰值为 <strong>14.07、12.86、15.57</strong>，分别出现在第 30、22、22 轮。它们在 1% 和 2% 下产生了不同峰值和时刻。对所有 27 条带噪轨迹，材料增益峰超过 1 的次数，FFT-TSOM 为 1，CIE-TSOM 为 21。弱对比度 CIE-TSOM 的 1% 种子 8301，电流峰值 12.46 主要来自更新电流，确定电流恒为 1.06，更新电流分量峰值 12.42。材料在同一轮达到 2.95，末轮 0.25。这条轨迹满足预先规定的尾窗稳定条件。54 条中 24 条满足尾窗条件，χ=2 的 CIE-TSOM 没有一条满足。后续讨论把末轮值称为预算终点。</p>
+<p><img alt="三档噪声的材料和电流增益曲线" src="figures/noise_gains.png" loading="lazy" decoding="async" /></p>
+<h3 id="_2">波拟合、真实材料和噪声增益各说了什么</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">χ</th>
+<th style="text-align: right;">清洁材料相对 L2，TSOM / CIE</th>
+<th style="text-align: right;">重解原 Maxwell 后训练复波误差</th>
+<th style="text-align: right;">重解后留出复波误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">54.8% / 53.2%</td>
+<td style="text-align: right;">26.7% / 26.0%</td>
+<td style="text-align: right;">29.8% / 28.9%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">94.7% / 97.9%</td>
+<td style="text-align: right;">93.2% / 91.2%</td>
+<td style="text-align: right;">90.2% / 81.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">94.8% / 80.7%</td>
+<td style="text-align: right;">91.0% / 99.7%</td>
+<td style="text-align: right;">91.1% / 94.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>把算法里的辅助电流换成用其输出材料严格解出的物理电流，留出误差达到 28.9%–95.2%（含 1% 第一个种子）。把真材料投影到 64² 后做同样的全波重解，三档留出误差仅 0.32%、2.01%、2.92%。本轮的空气出发、单级反演存在真实材料和状态拟合失败。由此可研究两条误差轨迹怎样分开以及重新接近。它无法确立已经物理收敛的算法也会受同样幅度的冲击。逐轮记录保存材料真值误差、目标内部与背景、真实电流/总场误差、拟合端口残差和原 Maxwell 残差。还记录了原状态残差在更新电流与回读材料前后如何变化。</p>
+<p><img alt="同色标的真值、清洁及 1% 噪声重构" src="figures/reconstructions.png" loading="lazy" decoding="async" /></p>
+<p><img alt="材料误差、辅助电流数据拟合和原 Maxwell 不一致轨迹" src="figures/residual_trajectories.png" loading="lazy" decoding="async" /></p>
+<h2 id="b">B．锁住同一份数据，误差还能走哪条路？</h2>
+<p>状态包括实材料、复 Fourier 电流系数，以及 PR 的上一梯度和上一方向。扰动后继续运行原更新，历史照常继承。注入放在第 3、40、130 步的清洁状态，再看未来 1、3、5、10 步。材料注入使用当时材料盒的内点，靠近边界时缩小幅度以保证双侧都在盒内，保留原探针记录。电流注入落在实际 Fourier 优化空间，并按合成后的物理电流范数归一化。分支检查追踪材料裁剪、PR 截零和下坡方向重启。</p>
+<p>确定电流是当前实现中由接收数据定死的亮分量 <span class="math">(J_d=S_d^+Y)</span>，更新电流是 <span class="math">(J_a)</span>。固定 Y 后，任何合法状态扰动都无法改变 <span class="math">(J_d)</span>。因此算法里的 <span class="math">(J_a\to J_d)</span> 和 <span class="math">(x\to J_d)</span> 均为零。为单独问“确定电流估错一步会怎样”，我们在一次更新给 <span class="math">(J_d)</span> 加偏差，随即恢复原锚点，后续步骤继续相同 Y。物理耦合另算。即使算法固定 <span class="math">(J_d)</span>，Maxwell 核里的 <span class="math">(P_dXGP_a)</span> 仍可非零。</p>
+<p>χ=2、CIE-TSOM 第 40 步，<span class="math">(P_aXGP_d)</span>、<span class="math">(P_dXGP_a)</span> 的范数分别是 5.49、2.62，<span class="math">(P_aXGP_a)</span> 的范数下界为 4.68。同一时刻，随机材料扰动到电流的一步增益约 0.19，随机暗电流到材料约 1.56，单次确定电流锚点偏差到材料约 4.01。最后一个通道在第 10 步仍有约 5.99。图中用正负各一次的非线性重放核验随机注入，三个起点、四个时距均给全。每组热图只用一个固定随机方向，极端方向见下一节。</p>
+<p><img alt="各注入时刻与观测时刻的传播热图" src="figures/cascade_heatmap.png" loading="lazy" decoding="async" /></p>
+<h2 id="c">C．谱半径、实际有限时间增益和方向</h2>
+<p><span class="math">(A_k=D_zT_k)</span> 是清洁轨迹当前位置的一步微分，保留完整更新历史。通过实标量材料与实虚电流的自动微分计算矩阵乘向量和伴随乘向量。对比 <span class="math">(A_k^h)</span> 与 <span class="math">(A_{k+h-1}\cdots A_k)</span>。前者把同一个局部更新重复使用，后者使用实际每一步的更新。范数用随机子空间给出可验证下界，附奇异对的双侧残差。谱半径是有限 Arnoldi 子空间的 Ritz 估计，附独立残差。尺度使用固定 <span class="math">(x_<em>)</span>、<span class="math">(J_</em>)</span> 和初始梯度参考范数，剔除历史量后另报物理 x/J 块。未组装稠密迭代 Jacobian。</p>
+<p>χ=2、CIE 第 40 步的 <strong>暗电流到下一步材料</strong> 范数下界为 <strong>102.99</strong>。按估计到的危险方向实际施加小扰动，中心差分得到约 <strong>103</strong>，归一化材料导数在 ε=10⁻⁶ 的相对偏差为 1.6×10⁻⁵。第 130 步这一物理通道仍有 101.22 的范数下界。早期是否更危险取决于扰动来源和观测时刻。全状态范数有明显的历史变量尺度依赖，物理通道的这个 100 倍见证使用的是电流和材料的固定物理单位。</p>
+<p>同一个第 40 步的危险方向，未来 1、3、5、10 步的实际重放增益为 <strong>103、14.52、7.37、9.00</strong>。沿轨迹重新为第 10 步寻找危险输入，下界回升到 125.61。它对应不同的起始方向。对同一个完整状态输入方向，实际 10 步乘积的增益为 3.67×10³，冻结幂为 4.20×10⁷。相邻迭代头两个完整状态方向的最大绝对对齐约 6.4×10⁻⁶，本轮没有看到这些最大方向连续对齐。</p>
+<p>局部切线里把每步的 PR 历史扰动置零，保持原参考轨迹，第 40 步那个暗电流方向的第 10 步增益从约 9.0 升为约 1.03×10⁵。这说明在这个方向上，原历史带来的反馈抑制了后续的放大。这个数值是切线消融，实际重启或取消 PR 会另走一条轨迹。0.1% 和 1% 复波确实导致部分裁剪、PR 截零和重启分支不同，见时序证据。</p>
+<p>已找到的强见证伴随若干大于 1 的可靠局部 Ritz 值。χ=2 TSOM 在第 3 步有小于 1 的 Ritz 估计 0.9986，领先残差 0.00494，距离 1 太近。现阶段没有达到“谱半径严格小于 1，但因非正规方向耦合作用而爆发”的判据。</p>
+<p><img alt="冻结幂、实际乘积和投影到材料的增益" src="figures/operator_gains.png" loading="lazy" decoding="async" /></p>
+<p><a href="figures/operator_summary.csv">算子、奇异对残差及物理块逐项表</a></p>
+<h2 id="d">D．哪部分物理关系放大了材料？</h2>
+<p>原 Maxwell 模型为 <span class="math">(E=B+GJ)</span>。记状态不一致量 <span class="math">(R=J-XE)</span>。同一原模型的微扰严格满足</p>
+<div class="wide math">\[
+(I-XG)\delta J=\delta X E+\delta R.
+\]</div>
+
+<p>如果电流严格服从 Maxwell 关系，则物理材料切线为 <span class="math">(S(I-XG)^{-1}\operatorname{diag}(E))</span>。在真材料处离线复算这个切线及同噪声的岭逆。χ=2，阻尼取最大奇异值的 1% 时，三个噪声方向的固定切线材料增益为 1.41–1.59，取 5% 时为 0.372–0.403。该比较使用同一物理单位和同一波扰动。它量化某一真材料附近的静态病态程度，并说明数值依赖阻尼选择。固定 Y 的微扰实验提供了独立的算法传播证据。 <a href="physical_reference.py">全波切线与真材料参考</a></p>
+<p>在一个像素处，对不同入射求源权内积 <span class="math">(\langle\cdot,\cdot\rangle_w)</span>。未碰材料裁剪时，两种回读统一给出</p>
+<div class="wide math">\[
+\delta x=\frac{(1+\beta x)\left\{\operatorname{Re}\langle V,\delta J-x\delta E\rangle_w+\operatorname{Re}\langle\delta V,R\rangle_w\right\}}{\|V\|_w^2},
+\qquad V=E+\beta J.
+\]</div>
+
+<p>这里普通 TSOM 的 β=0 指 <strong>普通最小二乘回读的公式</strong>。第一项来自电流与诱导场的即时差，第二项来自原 Maxwell 状态未满足时的失配。精确物理一致时 <span class="math">(R=0)</span>，<span class="math">(V=(1+\beta x)E)</span>，两种回读的切线相同。χ=2、CIE 第 40 步的危险方向在最弱总场十分位内承载约 100% 的材料扰动能量，两个项的归一化范数分别约 87 和 18。将两个向量叠加后得到约 103 的增益。</p>
+<p>在看过主轨迹后，另检查峰值附近的第 2、29、2 步。χ=2，第 29 步暗电流到材料的下界是 116.81，真实中心扰动复算是 116.81。保留这一步输出的同一个 J、E 和同一个扰动，仅换成普通回读，材料增益为 6.29。第 40 步同场同扰动比较为 102.99 对 6.29。普通回读把 CIE 敏感的前五个像素夹到材料盒下界，所以这项对照同时包含回读形式与活跃约束的变化。若对 CIE 回读仅令切线 <span class="math">(\delta E=0)</span>，两步分别降到 8.00 和 4.74。弱有效场、场扰动和回读失配在这两个时刻共同起作用。</p>
+<p>弱例 χ=0.5 的第 2 步给出反例。同场回读取 60.59 和 60.90，换 CIE 材料坐标本身不足以解释这个早期峰。该步物理内部传播 <span class="math">(XG)</span> 的领先 Ritz 模约 0.475，范数下界约 1.399。反演整体更新的领先 Ritz 模约 165.3。三个数字描述两种不同算子。</p>
+<p><img alt="高风险电流方向、材料变化、失配项和局部总场" src="figures/dangerous_directions.png" loading="lazy" decoding="async" /></p>
+<h3 id="_3">测量噪声会到达这些方向吗？</h3>
+<p>对重复使用的数据误差，线性传播为 <span class="math">(\delta z_{k+1}=A_k\delta z_k+B_k\eta)</span>，每一项使用同一个 η，包含它对确定电流的影响。用反向伴随逐步回溯同一个末轮材料方向，得到每次数据注入的有符号贡献。相反号的贡献会抵消，因此把每一步增益相加会误读结果。</p>
+<p>χ=2、CIE、种子 8301，第 30 步的测量切线材料增益为 10.10，中心差分核对的相对误差为 2.43×10⁻⁵，且它和实际 0.1% 复波噪声造成的材料变化方向余弦为 0.935。前 4 步、第 5–19 步、第 20–30 步的有符号贡献约为 +2.35、+5.72、+2.04。中段在这个峰上贡献最多。χ=0.5、CIE 第 3 步则有约 94% 的同方向尺度来自首步。早晚排序取决于观测到哪一轮和输入方向。</p>
+<p>以同一总噪声作归一化，把 χ=2 种子 8301 的波噪声拆成接收保留和丢弃的奇异方向，第 30 步各自给出 1.39 与 8.89 的材料增益。丢弃方向输入范数仅占 34%，本例却驱动了更大的变化。在同一输出轮，实际 0.1% 的材料差分能量有 <strong>86.2%</strong> 落在第 29 步五个最高增益的暗电流到材料输出方向里，其中第一方向占 63.7%。这只证明这一次波噪声的输出集中。第 40 步前五个增益下界为 103.0、70.1、39.0、34.9、25.6，说明至少五个方向强放大，剩余尾谱仍待测。弱、强对比度的同一五方向指标分别只有 26.8% 和 12.8%。</p>
+<p>把测量切线延伸到第 130 或 200 步会得到很大的数值。χ=2、4 的 CIE 情况在 10⁻⁶ 测量扰动下，末段中心差分已经与线性预测显著分离，并触发裁剪分支变化。缩小到 10⁻¹⁰ 和 10⁻¹² 后，两档 CIE 的第 200 步切线分别复核至 0.043% 和 0.247% 的相对误差，双侧分支一致。χ=4 的 2.15×10⁶ 是在极小扰动范围复核到的局部导数。真实 0.1%、1%、2% 曲线早已跨过该线性范围，差距可达多个数量级。</p>
+<p><img alt="真实带噪与切线传播的比较及有符号时间贡献" src="figures/data_cascade.png" loading="lazy" decoding="async" /></p>
+<h2 id="_4">最小干预</h2>
+<p>看见 χ=2 的实际噪声峰之后，将 CIE 的第 21–34 轮电流线步乘 0.5，保持数据、更新预算与所有其他条件。三条 1% 轨迹的材料峰值从 4.16、2.56、3.94 变为 2.62、2.72、2.63。两个方向减小，一个方向变大。种子 8301 的峰从第 31 轮移到第 36 轮，材料恢复无稳定改善。两者共享同一套缓存，均为 200 轮原更新，干预没有新增 Green 算子调用。</p>
+<h2 id="_5">文献边界与裁决</h2>
+<p>SOM 用接收谱区分可直接估计和需要优化的电流。TSOM 再限制待优化电流空间。Zhong 等的 NIE 和后续 CIE-I 改写散射方程，用新的材料表示减小所刻画的多重散射非线性，并配合子空间和交替迭代。这里的结果针对同一单级 TSOM 与 CIE-TSOM 合同。已有论文的换元或截断不能直接推出整个 PR+ 交替更新对重复测量噪声的有限步增益界。相关的一般分析包括非正规矩阵的瞬态增长和反问题的迭代正则化。对已有论文是否覆盖这个特定电磁观测传递算子的更广文献调查仍有价值。 <a href="https://dblp.uni-trier.de/rec/journals/tgrs/Chen10.html">SOM</a> · <a href="https://doi.org/10.1088/0266-5611/25/8/085003">TSOM</a> · <a href="https://doi.org/10.1109/TAP.2016.2535492">NIE</a> · <a href="https://www.mdpi.com/2313-433X/5/2/27">CIE-I</a> · <a href="https://people.maths.ox.ac.uk/trefethen/publication/PDF/1993_57.pdf">非正规瞬态增长</a> · <a href="https://research.jku.at/en/publications/a-convergence-analysis-of-the-landweber-iteration-for-nonlinear-i/">非线性 Landweber 正则化</a></p>
+<ol>
+<li><strong>可重复的瞬态噪声峰存在。</strong> χ=0.5 的电流和 χ=2 的材料分别给出早期与中期见证。尾窗稳定和物理准确性已单独报告。</li>
+<li><strong>存在算法的额外动态通道。</strong> 在固定测量时，真实的电流扰动依然可以强烈放大。静态物理切线也有噪声敏感性，两个贡献的大小需要分别定量。</li>
+<li><strong>本轮 β=2 的 CIE 没有消除峰值。</strong> 可出现更高峰，同时强反差的材料终点某些指标也能改善。适用范围限于这个配对设置。</li>
+<li><strong>弱总场附近的材料回读是可定位的放大通道。</strong> 中等对比度的高风险方向与一条真实带噪轨迹有明确重叠，且受较弱接收奇异方向驱动。早期弱模型、局部空间集中和 PR 反馈各有不同表现。整个增益算子为低秩的主张仍缺尾谱和新方向验证。</li>
+<li><strong>决策。</strong> 值得追查 Transient-Aware CIE 与 Maxwell-consistent Tangent Transport 的数学条件。先从实际测量可到达的方向判断，比较固定局部弱场和动态反馈两个因素，补上原频全波能合格的第二件物体。通用 Transient-Growth SOM 仍需独立材料、原配置与物理精度约束的证据。</li>
+</ol>
+<p><a href="GPT_PRO_PROMPT.md">给 GPT Pro 的完整问题与证伪条件</a> · <a href="evidence/chi2_cie_checkpoint40.json">χ=2 第 40 步原始诊断</a> · <a href="evidence/chi2_same_field.json">同场回读与差分步长</a></p></main><footer><a href="TRANSIENT_GROWTH_REPORT_ZH.md">本页 Markdown 源文</a></footer></body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞬态增益实验的复现入口</title><link rel="stylesheet" href="../experiment_handbook/handbook.css">
+<style>main img { display:block; max-width:100%; height:auto; border:1px solid var(--rule); background:white; }
+nav a { white-space:nowrap; } .math { font-family: serif; } .wide.math { padding: .45rem 0; }</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../experiment_handbook/">Maxwell 逆散射研究</a>
+<nav><a href="index.html">实验报告</a><a href="handoff.html">给 GPT Pro</a><a href="reproduce.html">复现</a>
+<a href="results_summary.csv">逐运行数据</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/transient-growth-tm-20261209">原始轨迹</a></nav></header>
+<main><h1 id="_1">复现和读取逐步状态</h1>
+<p><a href="TRANSIENT_GROWTH_REPORT_ZH.md">实验主报告</a> · <a href="PROTOCOL_ZH.md">配对合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/transient-growth-tm-20261209">原始数组和逐轮 JSON</a></p>
+<p>工作目录为现有 <code>b1-probabilistic-maxwell-imaging</code> 的根。Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、PyTorch 2.14.0、Matplotlib。本轮在同一台 macOS arm64 工作站、单线程 CPU 执行，每批六臂并发。CPU FP64/complex128，96² 和 64² 波场随数据包提供。离线物理复算、自动微分诊断和存盘不计入 200 步基线在线时间。</p>
+<p>先解包 <code>shared_diagnostics.zip</code> 与三档 <code>austria_*.zip</code> 到同一目录。以下 <code>art</code> 为解压目录。工作区执行时可设为 <code>.artifacts/transient_growth_tm_20261209</code>。<code>--geometry</code> 可重建缓存，比较原轨迹优先用已存 <code>dictionary.npz</code>，以保留 SVD 基方向。若需要从父研究重生成数据，先把<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tm-scattering-pathology-20261202">父研究原始证据</a>中的 <code>data/private/austria.npz</code> 放回父研究目录，执行 <code>observations.py</code>。在线只使用 <code>observations</code> 中的合法复波与几何。真值用于离线统计与诊断尺度。</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+study=research/transient_growth_tm_20261209
+art=.artifacts/transient_growth_tm_20261209
+
+# 缺观测或需要重建时
+python &quot;$study/observations.py&quot; &quot;$art/observations&quot;
+python &quot;$study/run.py&quot; &quot;$art&quot; --geometry
+
+for case in austria_c0p5 austria_c2 austria_c4; do
+  for method in tsom cie; do
+    python &quot;$study/run.py&quot; &quot;$art&quot; --case &quot;$case&quot; --method &quot;$method&quot;
+    for phase in checkpoints targeted data; do
+      python &quot;$study/dynamics.py&quot; &quot;$art&quot; --case &quot;$case&quot; --method &quot;$method&quot; --phase &quot;$phase&quot;
+    done
+  done
+  python &quot;$study/physical_reference.py&quot; &quot;$art&quot; --case &quot;$case&quot; --endpoints
+  python &quot;$study/mechanism_controls.py&quot; &quot;$art&quot; --case &quot;$case&quot;
+done
+python &quot;$study/run.py&quot; &quot;$art&quot; --case austria_c2 --method cie --damp 0.5 21 34
+python &quot;$study/summarize.py&quot; &quot;$art&quot;
+python &quot;$study/diagnostic_results.py&quot; &quot;$art&quot; &quot;$study/figures&quot;
+</code></pre>
+<p><code>observations.py</code> 调用父研究 <code>fine.py</code> 的方脉冲 Galerkin FFT，使用 96² 收敛至各源原方程 3×10⁻¹¹。<code>update.py</code> 复用项目校审过的原生 Fourier TSOM/CIE 的非正交投影系数、逐源 PR+、材料盒和原闭式回读。与历史 <code>cie_tsom_baseline.py</code> 的 9 步双臂回放差异分别不超过 3.05×10⁻¹⁶ 和 1.78×10⁻¹⁵。在原轨迹上用自动微分伴随与中心差分同时核验切线。复现只需要本轮脚本与父研究 TM Green/细网实现，历史回放校验入口可传原实现单独运行。</p>
+<p>每轨迹 <code>.npz</code> 保存 <code>x[k]</code>、<code>A[k]</code>、训练复波 <code>Y</code>、逐源实线步与 PR 记录 <code>update[k-1]</code>。清洁参考额外保存 <code>g[k]</code> 和 <code>p[k]</code>，可直接恢复完整历史。<code>.json</code> 保存原 Maxwell 残差、数据残差、材料误差和数学状态。由共享字典精确读第 k 步 J、E，以下 (U_d) 是确定接收左奇异向量，(U) 是实际 Fourier 优化空间的基。</p>
+<pre><code class="language-python">import numpy as np
+
+with np.load(&quot;observations/dictionary.npz&quot;) as H, np.load(&quot;runs/austria_c2/cie/clean.npz&quot;) as z:
+    k = 40
+    d = (H[&quot;U_d&quot;].conj().T @ z[&quot;Y&quot;]) / H[&quot;sigma_d&quot;][:, None]
+    J = H[&quot;Vd&quot;] @ d + H[&quot;U&quot;] @ z[&quot;A&quot;][k]
+    E = H[&quot;B&quot;] + H[&quot;GVd&quot;] @ d + H[&quot;GU&quot;] @ z[&quot;A&quot;][k]
+    x = z[&quot;x&quot;][k]
+</code></pre>
+<p>共享频率几何构造 128 个 G 和 128 个 S 列，约 0.25 秒。每一步实际执行六次体内基乘、三次接收基乘，批宽 16。每一步的原 Green FFT 次数为零，缓存正是这些基的原 Green 作用。原始回执的 <code>native_fourier_dense_actions_per_step=6</code> 指体内基乘，汇总表分别列出体内和接收。各方法的状态重解另计。</p>
+<p><code>diagnostics/&lt;case&gt;/&lt;method&gt;/checkpoint_k.json</code> 含冻结与实轨迹乘积、投影奇异值、近似特征值与残差、所有微扰差分步长、投影源/终点和聚合时间。<code>directions_k.npz</code> 保存右/左方向和物理地图。<code>data.json</code> 保存整段测量切线、固定种子保留与丢弃接收分量，以及各误差注入时段的有符号分解。<code>physical/&lt;case&gt;.npz</code> 保存真材料物理切线谱、三组阻尼响应、原波预测及留出复波。<code>results_summary.csv</code> 逐行保存噪声种子、峰值、预算终点、尾窗判断、原残差和全时间记录入口。</p></main><footer><a href="REPRODUCE.md">本页 Markdown 源文</a></footer></body></html>
