@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复现与交接 · PR–SOM 与材料子空间</title><style>
+:root{--ink:#182d42;--sub:#425a70;--accent:#0b5cad;--line:#dbe5ee;--soft:#f2f7fc}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font-family:system-ui,'PingFang SC',sans-serif;
+  font-size:16px;line-height:1.75}nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav>div{display:flex;gap:.6rem 1.1rem;align-items:center;flex-wrap:wrap;max-width:1160px;margin:auto;padding:13px 24px}
+nav a{font-size:.91rem;color:var(--sub);text-decoration:none}nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav .home{font-weight:720;color:var(--ink);margin-right:.65rem}
+main{max-width:900px;margin:0 auto;padding:32px 24px 54px}main.wide-main{max-width:1320px}
+h1,h2,h3{line-height:1.28;font-weight:720}h1{font-size:clamp(2rem,5vw,3.05rem);margin:18px 0 20px}
+h2{font-size:1.46rem;margin:2.35rem 0 .75rem}h3{font-size:1.13rem;margin:1.9rem 0 .65rem}
+p{margin:.65rem 0 1rem}a{color:var(--accent);text-decoration-thickness:.08em;text-underline-offset:.18em}
+img{display:block;max-width:100%;height:auto;margin:1.7rem auto;border:1px solid var(--line);border-radius:8px}
+.wide{overflow-x:auto;margin:1rem 0 1.6rem}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.53}
+th,td{padding:.55rem .63rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead{background:var(--soft)}tbody tr:nth-child(even){background:#f9fbfd}td[style*=right],th[style*=right]{text-align:right}
+pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);border-radius:6px;line-height:1.55}
+code{font-family:ui-monospace,monospace;font-size:.86em}p code,li code{padding:.08rem .2rem;background:var(--soft);overflow-wrap:anywhere}
+.equation{overflow-x:auto;padding:.35rem 0}footer{border-top:1px solid var(--line);padding:1rem 0;margin-top:2.7rem;color:var(--sub);font-size:.9em}
+@media print{nav{display:none}main{max-width:none;padding:0}img{break-inside:avoid;max-height:594pt}h2{break-after:avoid}}
+</style></head>
+<body><nav><div><a class="home" href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/">Port–Maxwell</a><a href="index.html">报告</a><a href="methods.html">推导与算法</a><a href="results.html">逐件结果</a><a href="handoff.html" aria-current="page">复现与交接</a></div></nav>
+<main><h1 id="_1">复现与交接</h1>
+<p><a href="index.html">主报告</a> · <a href="PROTOCOL_ZH.md">判据与切分</a> · <a href="results.html">逐件结果与原图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-prsom-material-subspace-20261209">原始数组与源码</a></p>
+<p>解压数据包到一个工作根，保留 <code>research/</code> 和 <code>.artifacts/</code> 的相对位置。包内含 21 件的父训练波、已知网络和独立评分原始资料、原四后端所需源码、全套新求解器、已封存终点和轨迹、复波、电流数组与逐件图。复算依赖 Python、NumPy、SciPy、Matplotlib、threadpoolctl。网页渲染另需 Markdown 和 latex2mathml。包内旧 TM 评分源码的工作根改为相对位置，数值逻辑沿用原版本。</p>
+<p>从工作根运行。标准目录中已有完整结果时，在线入口原样复用已封存的作业。要重计墙钟，给两次拟合及评分同一个新的 <code>--out</code> 目录。本轮先在相同单线程环境逐件运行四后端，再运行新方法，组内固定轮转顺序。矢量原评分的可选 Metal 修正按原基准资格启用，原始评分也可纯 CPU 复算。</p>
+<pre><code class="language-sh">study=research/port_maxwell_prsom_material_subspace_20261209
+out=.artifacts/port_maxwell_prsom_material_subspace_20261209
+python=python3
+
+&quot;$python&quot; -B &quot;$study/campaign.py&quot; --out &quot;$out&quot; --methods dbim tsom fft_tsom shifted
+&quot;$python&quot; -B &quot;$study/campaign.py&quot; --out &quot;$out&quot; --methods prsom dual takagi takagi_control prsom_fourier
+&quot;$python&quot; -B &quot;$study/audit_dual.py&quot; --out &quot;$out/dual_audit&quot;
+&quot;$python&quot; -B &quot;$study/score_campaign.py&quot; --out &quot;$out&quot;
+&quot;$python&quot; -B &quot;$study/audit_campaign.py&quot; --out &quot;$out&quot;
+&quot;$python&quot; -B &quot;$study/summarize.py&quot; --out &quot;$out&quot;
+&quot;$python&quot; -B &quot;$study/figures.py&quot; --out &quot;$out&quot;
+uv run --with markdown --with latex2mathml python -B &quot;$study/render_site.py&quot;
+</code></pre>
+<p><code>observations.csv</code> 记录 21 个完整冻结构成，TM 包留存两个方向的 12² 原波，矢量包留存 78 个独立复数样本。H1 取未见站点，H2 取独立频率。已保存结果中每个材料的所有臂复用同一份波和方差。在线 <code>campaign.py</code> 只打开背景和训练合法包。真材料和 H1/H2 由 <code>score_campaign.py</code> 独立打开。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>同批证据</th>
+<th>如何读取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector_online/*.npz</code> 和 <code>tm/online/*/*.npz</code></td>
+<td>零起点，按共同原波目标改善的全波候选，终点材料、合法训练观测、预测、方差、入池时间</td>
+</tr>
+<tr>
+<td>同名 JSON</td>
+<td>状态调用、拒步、迟到终止、各方法的实秒数、候选审计与模态释放记录</td>
+</tr>
+<tr>
+<td><code>current_basis/*_band0.npz</code></td>
+<td>PR-SOM 的实际基、截断可见基、全接收行基、数据锚及辅助电流。若终点秩更高，另有 <code>_terminal.npz</code></td>
+</tr>
+<tr>
+<td><code>current_scores/*__truth.npz</code></td>
+<td>同离散上的真材料、内部体电流及目标支持。候选同名文件保存完整 Maxwell 电流、投影尾和可用的辅助电流</td>
+</tr>
+<tr>
+<td><code>vector_scores/*.npz</code> 和 <code>tm/scores/*/*.npz</code></td>
+<td>真值及恢复图、测得和清洁的留出波、各网格预测。3D 保存迹的体积和材料图表可重算的张量参数</td>
+</tr>
+<tr>
+<td><code>dual_audit/*.npz</code></td>
+<td>高分辨率实化 Jacobian、自由集、TV、阻尼、先验梯度、原端口导数和所有对照方向</td>
+</tr>
+<tr>
+<td><code>paired_results.csv</code> 和 <code>delivery_audit.json</code></td>
+<td>逐件全部指标、网格资格、波分复算、共同输入与付费审计核对</td>
+</tr>
+</tbody>
+</table></div>
+<p>投影用同一真材料在同一反演离散上的精确受载电流做参考。在线有电流子空间的臂给出最优线性投影及实际含噪仿射锚的投影。两者对全域最小二乘投影，再分别量全域和真目标内部。无子空间截断的材料更新臂保存由其材料重解的电流误差。收敛的状态求解残差另列。</p>
+<p>同频 Takagi 轴由目标训练原波逆 RF、噪声推送、Takagi 分解及固定 3/6/9/12 顺序决定。TM 按历史标量原波权重执行，完整协方差用于模态轴排序。当前比较的阈值与发射、接收屏蔽规则均在<a href="PROTOCOL_ZH.md">冻结合同</a>。</p><footer><a href="REPRODUCE_ZH.md">Markdown 原稿</a></footer></main>
+</body></html>

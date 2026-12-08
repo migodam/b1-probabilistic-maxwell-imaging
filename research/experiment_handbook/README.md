@@ -251,3 +251,11 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 腔内可切换寄生端口与少端口材料秩
 
 查询 `pmpc09_te` 和 `pmpc09_3d` 的完整观测 ID。两套全波模型各有六个独立对象，双留出、新端口、等采时、两阶段 Virtual VNA、材料奇异谱及器件损耗全部归档。 [报告](../port_maxwell_parasitic_ceiling_break_20261209/index.html) · [交接](../port_maxwell_parasitic_ceiling_break_20261209/handoff.html)
+
+
+<!-- PM_PRSOM_MATERIAL_SUBSPACE_20261209 -->
+## 端口约化电流与互易材料空间
+
+查找 `pmprsom_tm_20261209`、`pmprsom_te_20261209`、`pmprsom_pec_20261209`。21 件已封存材料复用原单频带噪波，对照 PR-SOM、端口 Woodbury、Takagi 与四种旧后端。保存双留出、投影电流和单线程成本。
+
+[报告](../port_maxwell_prsom_material_subspace_20261209/index.html) · [复现](../port_maxwell_prsom_material_subspace_20261209/handoff.html)
