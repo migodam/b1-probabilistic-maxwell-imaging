@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复现与数据 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">三态寄生端口的耦合与成像门槛</a>
+<a href="theory.html">可辨识定理与链路预算</a>
+<a href="protocol.html">冻结实验合同</a>
+<a href="geometry.html">腔体、探针与无源性</a>
+<a href="bridge.html">5+1 在位校准</a>
+<a href="audit.html">独立复核</a>
+<a href="handoff.html" aria-current="page">复现与数据</a></nav>
+<main><h1 id="_1">数据、复算与中断恢复</h1>
+<p><a href="index.html">研究报告</a> · <a href="theory.html">理论</a> · <a href="protocol.html">冻结合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highq-parasitic-20261209">完整复现包</a></p>
+<p>用项目工作树或将复现包解压到同一根目录。目录保留父轮源文件和输入的原位置。安装 <a href="requirements.txt">requirements.txt</a> 中的依赖。实际运行使用 Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1，并将每个求解进程的 BLAS 限为一线程。若重跑，请用独占的新输出目录；完整旧端点保留在复现包里。</p>
+<h2 id="_2">主要资产</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>research/port_maxwell_highq_parasitic_20261209/config_*.json</code></td>
+<td>空场确定的探针几何、接触电阻、阻抗变压、材料外背景和被动匹配。原失败闭腔保留为 config_closed。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../{near,closed_modal,weak,dual,near_ref12}/contract.json</code></td>
+<td>完整对象 ID、硬件工况、驻留、实轴热噪声及材料模型地板。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../{near,closed_modal,weak,dual,near_ref12}/legal.npz</code></td>
+<td>每工况训练原复波、名义端接、已知空场。处于第一维的对象顺序与 objects 一致。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../{near,closed_modal,weak,dual,near_ref12}/sealed.npz</code></td>
+<td>原母体离散材料、实际器件容差、真实带载波、未参与训练的 H1/H2 清洁及带噪波。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../*/fits/</code></td>
+<td>每条件每个对象四方法端点、原波、计算收据，Virtual VNA 附阶段一全矩阵和奇异值。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../*/scores/predictions.npz</code></td>
+<td>封存后生成的三维材料与双留出预测数组。objects / pairs / hardware 三张表可用 verify.py 重算。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../link/rank_spectra.npz</code></td>
+<td>空背景和固定开发材料的实谱。rank_budget、radiative_paths、snr_thresholds、maxwell_fd 四表对应同名物理锚点和原码矩阵。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../bridge_*</code></td>
+<td>5+1 的合法标准与原波、校准误差、拟合和盲留出。其中每条输出只对应已列工况和物体。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../timing*/</code></td>
+<td>逐码波端 VGF、预装 VGF、带载增广体解、缓存波域及阻抗 Schur 的原始壁钟和因子/RHS 计数。</td>
+</tr>
+<tr>
+<td><code>.artifacts/.../geometry_*.{npz,json}</code>、<code>closed_modal_*.json</code></td>
+<td>不同口径的空场、12 和 14 口以及更密模态、极点、匹配元件和实际无源性。</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pmpc09_3d_XX/&lt;几何目录&gt;/&lt;条件&gt;</code> 是完整观测 ID，例如 <code>pmpc09_3d_01/near/p4_k20_s80_r2_l1</code>。r 和 l 分别是 Ω 和单程馈线 dB。独立 H1/H2 为同对象的 <code>/h1</code> 与 <code>/h2</code>。父标本原始归档和暴露史见 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_parasitic_ceiling_break_20261209/handoff.html">父轮合法输入说明</a>。</p>
+<h2 id="_3">从头运行</h2>
+<pre><code class="language-sh">study=research/port_maxwell_highq_parasitic_20261209
+out=.artifacts/port_maxwell_highq_parasitic_20261209/replay
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python -B &quot;$study/theory_verify.py&quot;
+python -B &quot;\(study/window.py" all --geometry weak --profile comparison --directory "\)out/weak&quot; --workers 4
+python -B &quot;\(study/window.py" all --geometry near --geometry-config "\)study/config_near.json&quot; --directory &quot;$out/near&quot; --workers 4
+python -B &quot;\(study/window.py" all --geometry closed_modal --geometry-config "\)study/config_closed_modal_dual.json&quot; --directory &quot;$out/closed_modal&quot; --workers 4
+python -B &quot;\(study/window.py" all --geometry dual --geometry-config "\)study/config_dual.json&quot; --profile point --directory &quot;$out/dual&quot; --workers 4
+printf '%s\n' '{&quot;k&quot;:20,&quot;snr&quot;:80,&quot;ron&quot;:2,&quot;loss&quot;:1}' &gt; &quot;$out/near_spot.json&quot;
+python -B &quot;\(study/window.py" all --geometry near --geometry-config "\)study/config_near.json&quot; --directory &quot;\(out/near_ref12" --reference-n 12 --single "\)out/near_spot.json&quot; --replay --workers 4
+for case in weak near closed_modal dual near_ref12; do
+    python -B &quot;\(study/score_window.py" "\)out/$case&quot; --workers 4
+done
+python -B &quot;\(study/link_budget.py" "\)out/weak&quot; &quot;\(out/near" "\)out/closed_modal&quot; &quot;\(out/dual" --output "\)out/link&quot;
+python -B &quot;\(study/verify.py" "\)out/weak&quot; &quot;\(out/near" "\)out/closed_modal&quot; &quot;\(out/dual" "\)out/near_ref12&quot; --output &quot;$out/verification.json&quot;
+</code></pre>
+<p><code>window.py fit</code> 会按原输入自动跳过已有完整端点。每天记录墙钟可能不同。改变几何、迭代政策、数据或损耗定义须开启新目录。固定端接／全阵完全等价的检查点可用 <code>--prior-baselines</code> 复用。原第一次封闭腔的近窗负例和物理证书见数据包的 <code>closed/preview</code>、<code>geometry_closed_balanced_validation.*</code>。其几何使用 <code>config_closed.json</code>。</p>
+<p>九点边界的加长复算使用包内 <code>closed_budget</code> 已冻结的合法子合同。将其中 <code>contract.json</code>、<code>legal.npz</code>、<code>sealed.npz</code> 和 <code>acquisition.json</code> 四个文件复制到独立目录，用 <code>window.py fit --max-nfev 200 --stage1-nfev 120 --workers 4 --directory &lt;独立目录&gt;</code>，随后用 <code>score_window.py</code> 重新评分。独立噪声的同一 70 dB 点使用 <code>closed_70_spot.json</code>，以 <code>window.py all --geometry closed_modal --geometry-config ... --single &lt;复现包里的闭腔选点 JSON&gt; --replay --max-nfev 200 --stage1-nfev 120 --directory &lt;独立目录&gt;</code> 从头生成及拟合。两组共用 12 秒计算上限。</p>
+<p>空场精度、实际 12／14 端、三维材料与双留出模型复核用 <code>geometry_scan.py --validate-selected --geometry closed_modal_dual</code>。几何比较与 Q 分别用 <code>--closed-modal-window</code>、<code>--closed-modal-poles</code>、<code>--repaired-development</code>。将 <code>--out</code> 指向独立目录。</p>
+<p>封存格点后，读取各 <code>scores/summary.json</code> 的 <code>bridge_choice.condition</code>。逐个执行：</p>
+<pre><code class="language-sh">condition=\((python -c 'import json,sys; print(json.load(open(sys.argv[1]))["bridge_choice"]["condition"])' "\)out/closed_modal/scores/summary.json&quot;)
+python -B &quot;\(study/bridge.py" --stage all --source "\)out/closed_modal&quot; --condition &quot;\(condition" --out "\)out/bridge_closed_modal&quot;
+python -B &quot;\(study/bridge.py" --stage verify --out "\)out/bridge_closed_modal&quot;
+python -B &quot;\(study/timing.py" "\)out/near&quot; &quot;\(out/closed_modal" --output "\)out/timing&quot;
+python -B &quot;\(study/figures.py" "\)out/near&quot; &quot;\(out/closed_modal" "\)out/dual&quot; --link &quot;\(out/link" --output "\)out/figures&quot;
+</code></pre>
+<p>计时在空闲机器上执行。用 <code>timing.py --use-best</code> 读取实测最佳工作点的同硬件参数。报告中的三切面以相同介电对比度色标输出，体积与误差由整个三维数组计分。注册目录按独立物体计数，码数、频率、重复热噪和硬件配置均使用原对象 ID。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

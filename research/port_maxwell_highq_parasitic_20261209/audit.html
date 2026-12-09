@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立复核 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">三态寄生端口的耦合与成像门槛</a>
+<a href="theory.html">可辨识定理与链路预算</a>
+<a href="protocol.html">冻结实验合同</a>
+<a href="geometry.html">腔体、探针与无源性</a>
+<a href="bridge.html">5+1 在位校准</a>
+<a href="audit.html" aria-current="page">独立复核</a>
+<a href="handoff.html">复现与数据</a></nav>
+<main><h1 id="_1">强耦合寄生端口实验的独立审计</h1>
+<p>核对采集、拟合、评分、链路预算及速度比较，独立读取各几何的测量合同、无源性与计时回执。下列抽查次数对应运行中快照。最终窗口与逐件通过数以完整六件表及相应速度回执为准。<a href="protocol.html">冻结合同</a></p>
+<h2 id="_2">采集时间、插损与拟合输入</h2>
+<p>近场与封闭腔各有 180 个寄生工况、15 个参考条件，每几何共 2,250 个方法－对象终点。四个工作目录的采集均满足「空场＋码切换＋发射源切换＋每源每码驻留」合计 12 s，最大舍入差 \(1.78\times10^{-15}\) s。四活动口、75 dB、十码的空场为 1.032 s，每源每码驻留 0.2712 s；二十码后为 0.1341 s。全十二口获 0.999 s/源，匹配固定四口为 2.753 s/源。十码单实轴热噪标准差为 \(7.64\times10^{-5}\)，二十码为 \(1.09\times10^{-4}\)。参考 SNR 按单位入射波与 100 ms 的<strong>复 RMS</strong>定义，生成器、实堆叠拟合及谱检验采用复 RMS 除以 \(\sqrt2\) 的单实轴标准差。H1/H2 固定复 RMS 为 \(2\times10^{-4}\)。<a href="window.py">采集与拟合</a> · <a href="../port_maxwell_parasitic_ceiling_break_20261209/design.py">父轮时钟及开关定义</a></p>
+<p>单程匹配馈线插损 \(L\) dB 使负载反射幅度乘 \(10^{-L/10}\)。读取同码近场与封闭腔的合法包，1.0、1.5 dB 相对零损耗的反射范数比分别为 0.794328 和 0.707946。该项与 PIN 的导通电阻和 0.5% R/L/C 容差分别记账。H2 固定使用父轮 1.12 倍频的另一套八码、额定开关负载；各训练硬件条件共用这个 H2 夹具。这检验材料的变频与换码外推，每个损耗/容差实现在 H2 的端到端误差另需复验。</p>
+<p>核读拟合入口，它只打开合法包与合同，按本对象、活动端和工况选择训练波。独立开发件与已知空场决定校正和模型地板。四个目录的合法包均无目标真值、无噪目标波、实际容差和 H1/H2 字段。主工况使用已知馈路、名义负载和已知空背景作解算，测量时仍为少口方法扣除六个同步空场采集的时间。六个母体已在历史研究使用；由硬件窗挑出串联点后，在此批材料上的新噪声试验属于配对复核。</p>
+<h2 id="_3">计算预算与联合门</h2>
+<p>另一个 12 s 是每次拟合的计算上限。直接法、固定和全阵至多 45 次材料评估；Virtual VNA 的两阶段共享这 12 s，阶段一至多 48 次、预留上限占一半，阶段一协方差及后续体场计入总时间。共同几何装配另列。底层求解可以超过墙钟，回退只接纳已有记录的截止前最优物理材料。抽查弱腔 98、近场 150、闭腔 247、双频匹配 22 个原始终点回执，当时 517 个均有合法截止时间。应分别读取实际运行、求解器总时间和截止前选材时间。<a href="window.py">拟合与回退</a></p>
+<p>同件材料须满足 \(\mathrm{L2}_{\rm direct}-\mathrm{L2}_{\rm full}\le.08\)、\(\mathrm{IoU}_{\rm full}-\mathrm{IoU}_{\rm direct}\le.08\)。还须在 H1、H2 的清洁和含噪复 RMS 四项均严格小于<strong>各自两个对照</strong>，四臂均有预算内解且物理网络回读通过无源性。全阵在同工况至少 4/6 有用另计；材料通过数和全组中位数不能替代逐件联合计数。速度门须在相应活动口数、码数及损耗的原波和切线通过等价检查后另行核对。串联工况选择只筛 75、80 dB，所有 \(\le80\) dB 窗口的 GO 判断还须检查 65、70 dB 各档。<a href="score_window.py">逐对象评分</a></p>
+<p>从采集物理账本取各训练、留出和网格审计中的 \(\lambda_{\min}(I-S^HS)\) 最小值，弱腔 0.5132、近场 0.01626、闭腔 0.02248、双频匹配 0.5134。对应已生成的实际容差加载目标的最小值为 0.7087、0.8156、0.03580、0.9032。这些检查针对模型的无噪物理矩阵，不涵盖带噪数值或两步回读的中间网络。</p>
+<h2 id="_4">奇异值预算与速度口径</h2>
+<p>截断预算利用有限回返余项、入射映射范数、完整材料切线范数和实际白化范数上界，夹住同一实验坐标下的有效秩。每个开关元件的容差沿码共享一个方向，根据中心差和均匀误差标准差生成。使用开发件跨网差作为非随机误差的<strong>等效噪声地板</strong>是经验近似；对新物体没有逐件误差上界。严格秩界对应同一锚点、名义器件、同一局部切线与这套协方差模型。64 项回返的精确度检验同点局部谱，盲体成像仍须独立评分。标量「弱腔谱乘路径增强」使用去码均值的谱和热噪声，比较对象也应使用相同去均值热噪谱。<a href="link_budget.py">链路预算实现</a> · <a href="theory.html">闭式界</a></p>
+<p>固定种子 45 的独立小矩阵核验使用六端口严格被动互易矩阵、两个活动口、四码和五个实材料方向。批量加载函数的中心差与精确加载切线相对差 \(1.10\times10^{-11}\)。首次回返的实堆叠算子误差为 0.00581，计算上界 0.0441；八项时分别为 \(8.85\times10^{-7}\)、\(1.16\times10^{-5}\)。对白化矩阵直接计算 \(\|WCW^T-I\|_F=1.70\times10^{-14}\)。</p>
+<p>速度程序每次重算待测材料的全波及切线，比较按码重做波端 VIE、按码增广、共享波矩阵和共享阻抗 Schur；同线程，重复计时前对照全部码的原波和切线。计时采用开发件加 0.03 的全域正对比度，覆盖完整活动支撑。其比率属于这样的一次全波＋切线调用。稀疏支撑、Virtual VNA 第一阶段及整个反演的实耗分别计。正式成像含已知空背景阻抗偏差校正，引用速度时应明确计时模型的空场选取，并读取同窗原始墙钟中位数比和各次记录。<a href="timing.py">速度对照</a></p>
+<h2 id="_5">完整硬件窗与独立重放</h2>
+<p>以原始逐对象成绩重算材料差、原波 H1/H2 清洁及含噪四项、预算与无源性标志，近场和最终模态闭腔各 1,080 个四方法配对，联合标志与登记表逐项一致。每个正式装置覆盖原题全部 \(5\times2\times3\times2\times3=180\) 格、2,250 个端点。筛出四活动口、参考 SNR ≤80 dB、插损 ≥0.5 dB 后各有 48 格。全部有合格全阵对照；近场通过 0／1／2 件的工况数为 32／15／1；最终闭腔通过 0／1／2／3 件的工况数为 22／19／6／1。两组均无 4/6。最终模态闭腔采集审计的最小 \(I-S^HS\) 裕度为 0.01242，早期粗网闭腔的数值另列。<a href="evidence/near_pairs.csv">近场逐件</a> · <a href="evidence/closed_modal_pairs.csv">最终闭腔逐件</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>选点及其用途</th>
+<th>原窗联合通过</th>
+<th style="text-align: right;">同窗速度比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最终闭腔整个合规窗唯一最佳，70 dB、2 Ω、1 dB、20 码</td>
+<td>01、03、06；材料过门 4 件，双留出优于 Virtual VNA 4 件，交集 3 件</td>
+<td style="text-align: right;">16.357×</td>
+</tr>
+<tr>
+<td>最终闭腔限定 75–80 dB 的串联选择，75 dB、3.5 Ω、1.5 dB、10 码</td>
+<td>01、06，共 2 件</td>
+<td style="text-align: right;">8.572×</td>
+</tr>
+<tr>
+<td>近场最佳，80 dB、2 Ω、1.5 dB、15 码</td>
+<td>01、03，共 2 件</td>
+<td style="text-align: right;">12.503×</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中分子是<strong>预先装配每码波端口 VGF 后</strong>，对同一材料逐码分别重解的墙钟中位数；分母是实际直接法使用的<strong>一次体解加波坐标 Schur 消元</strong>的墙钟中位数（计时表中的 precompiled_waveport / cached_wave）。这三点均严格区分状态调用的加速与整个逆问题的效果。最终 75 dB 闭腔点、近场点以及闭腔 75 dB／20 码优先点的 Native 5+1 串联，均为材料门 0/6、联合门 0/6；三者串联 Rel-L2 中位数分别为 0.599、0.501 和 0.585。<a href="evidence/timing.csv">四端标准窗速度</a> · <a href="evidence/timing_best.csv">最终两点速度</a> · <a href="bridge.html">校准串联的合同与逐件表</a></p>
+<p>将九个接近门限的闭腔点在原波上都给足 12 s，材料／Virtual 第一阶段评估上限由 45／48 放宽到 200／120。144 个重放端点、54 个逐件配对中，联合通过 0／1／2 件的工况数为 1／3／5，最高 2/6。70 dB 的原窗最佳在相同测量重放后由 3/6 降为 2/6，材料 5/6、双留出优于 Virtual 2/6。再保持同求解预算和同一组实际开关容差，仅改用独立热噪声，材料 6/6 且优于固定端接 6/6，优于 Virtual 0/6，联合 0/6。该点没有表现出稳定的逐件留出优势。二者都是原六件物体的配对复验。</p>
+<p>以上数据支持强耦合和多码复用的机制，但不支持在本次硬件窗放宽近全阵成像的联合门槛。有效材料秩、成像成绩、同频语义下的端口返回 dB 和每一步计算速度应分别引用；原弱系统的其他成功门定义与本轮更严的联合门也要保留各自口径。模型的无源性和同码体解等价已核验，材料空间离散仍有误差，高 \(Q\) 的偏频损失及硬件装配尚无实物复验。<a href="geometry.html">几何与网格核验</a></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

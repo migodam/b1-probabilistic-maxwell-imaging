@@ -270,3 +270,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## Regime III 宽带校准和 PCB—3D 容差
 
 查询 **pmr3c09_n2**、**pmr3c09_n4**、**pmr3c09_3d** 的完整观测 ID。三臂低采时、同面尾部等观测反例和静态匹配券／实际工作点的配对成像证据。 [报告](../port_maxwell_regime3_dispersive_closure_20261209/index.html) · [交接](../port_maxwell_regime3_dispersive_closure_20261209/handoff.html)
+
+
+<!-- PORT_MAXWELL_HIGHQ_PARASITIC_20261209 -->
+
+## 三态寄生端口的耦合与硬件门槛
+
+查询以 `pm_highq_parasitic_20261209` 开头的数据族及各物体完整 ID。 [报告](../port_maxwell_highq_parasitic_20261209/index.html) · [复现](../port_maxwell_highq_parasitic_20261209/handoff.html)

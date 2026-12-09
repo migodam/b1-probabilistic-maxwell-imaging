@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可辨识定理与链路预算 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">三态寄生端口的耦合与成像门槛</a>
+<a href="theory.html" aria-current="page">可辨识定理与链路预算</a>
+<a href="protocol.html">冻结实验合同</a>
+<a href="geometry.html">腔体、探针与无源性</a>
+<a href="bridge.html">5+1 在位校准</a>
+<a href="audit.html">独立复核</a>
+<a href="handoff.html">复现与数据</a></nav>
+<main><h1 id="_1">三态寄生端口的可辨识条件与材料链路预算</h1>
+<p>物理主张是：在固定驻留时间和读出噪声下，提高活动口与寄生口的耦合，是否能让更多<strong>独立材料方向</strong>越过检测门。要分别检验完整互易网络的结构可辨识性、实际十至二十个码字的局部秩、热噪和负载误差下的有效材料秩。定理 1 在未知复网络空间成立，定理 2 接入 Maxwell 材料切线。单件材料仍须用未见端口和频率独立核验。</p>
+<h2 id="1">定理 1：两态的复维数与三态构造性恢复</h2>
+<p>令 \(a=N_A,m=N_B\)，互易波网络 \(S=\left[\begin{smallmatrix}A&amp;B\\B^T&amp;D\end{smallmatrix}\right]\)。主动口对每个已知、可独立改变各位置的对角加载 \(\Gamma\) 给出复矩阵
+\[
+F(\Gamma)=A+BQ_\Gamma B^T,\qquad
+Q_\Gamma=(I-\Gamma D)^{-1}\Gamma=\Gamma(I-D\Gamma)^{-1}.
+\]
+各逆取在所测负载没有极点的图表。复波互易用普通转置，能量、奇异值和被动性用共轭转置。选各口第一档为 \(\Gamma_0\)。记
+\[
+F_0=F(\Gamma_0),\quad V=B(I-\Gamma_0D)^{-1},\quad
+T=D(I-\Gamma_0D)^{-1}.
+\]
+\(T=T^T\)。改变一个子集 \(I\) 的反射量 \(\delta_i=\gamma_i-\gamma_{0i}\ne0\)，消去仍在基准档的端口，得到
+\[
+F_I-F_0=V_I\big[\operatorname{diag}_{i\in I}(1/\delta_i)-T_{II}\big]^{-1}V_I^T. \tag{1}
+\]
+例如，从 \(Q_\Gamma-Q_0=(I-\Gamma D)^{-1}(\Gamma-\Gamma_0)(I-D\Gamma_0)^{-1}\) 逐因子提出基准预解式，再限制到 \(I\) 即得。该坐标双向可逆，\(D=T(I+\Gamma_0T)^{-1}\)，\(B=V(I+\Gamma_0T)^{-1}\)，\(A=F_0-BQ_0B^T\)，允许基准反射为零。</p>
+<h3 id="1_1">第 1 部分：两态</h3>
+<p>每个端口只有一个非零变化，记 \(H=\operatorname{diag}(1/\delta_i)\)。对任意可逆复对角 \(R=\operatorname{diag}(r_i)\)，在可逆图表中取
+\[
+F'_0=F_0,\quad V'=VR,\quad T'=H-R(H-T)R.
+\]
+在 (1) 的每个子矩阵中，两个 \(R_I\) 与逆矩阵左右的 \(R_I^{-1}\) 恰好抵消。因此即使穷举全部 \(2^m\) 个码字，也无法分辨这族网络。等价地，在第 \(i\) 个负载的变化量 \(z\) 上，变换诱导 Möbius 映射
+\[
+\phi_i(z)=\{H_{ii}+r_i^{-2}(z^{-1}-H_{ii})\}^{-1}.
+\]
+它固定 \(0,\delta_i\)；第三个互异点要求 \(r_i^2=1\)。在 \(V\) 的各列非零且网络位于严格被动集合内部时，\(r_i=1\) 的小复邻域产生 \(m\) <strong>个独立复维度</strong>的严格被动网络。若预先施加严格无损、已知网络块或已知的 Maxwell 参数流形，保持这些先验的族应另外求交。</p>
+<p><strong>维数何时恰为 \(m\)。</strong> 基准、每个单口改变、每对端口同时改变均已测，且 \(v_i=V_{:i}\ne0\)。单口确定 \(w_iw_i^T\)，其中 \(w_i=v_i/\sqrt{H_{ii}-T_{ii}}\)。所以 \(w_i\) 只有符号自由度。写 \(e=-T_{ij}/\sqrt{(H_{ii}-T_{ii})(H_{jj}-T_{jj})}\)，二口响应差 \(Y_{ij}\) 满足
+\[
+(1-e^2)Y_{ij}=w_iw_i^T+w_jw_j^T-e(w_iw_j^T+w_jw_i^T).
+\]
+当两列非零时，交叉和 \(w_iw_j^T+w_jw_i^T\ne0\)（选 \(w_i\) 的一个非零分量，先查对应对角，再查其整行）。因此该式给 \(e\) 至多两个选择，任选一个 \(w_i\) 的符号后依然只有有限分支。留下的连续自由度恰是每口选择 \(H_{ii}-T_{ii}\)。常规点上 Jacobian 因而有 \(m\) 个复零向量；少码、不可见端口或临界点可以留下额外零向量。两态结构不必给低维材料模型留下同数目的材料零向量。</p>
+<h3 id="2">第 2 部分：三态</h3>
+<p><strong>充分条件。</strong> 各口三档已知互异，基准下每列 \(v_i\ne0\)，且基准、所有单口的两种改变及每对口四种非零改变都可测。于是仅需 \(1+2m+4\binom m2=1+2m^2\) 个码字，全部 \(S\) 可恢复到
+\[
+S'\;=\;\operatorname{diag}(I_a,E)S\operatorname{diag}(I_a,E),
+\qquad E=\operatorname{diag}(\pm1,\ldots,\pm1)
+\]
+的精确等价类。满笛卡尔积自然覆盖这些码。端口有标签时不含任意置换。证明不要求 \(a\ge m\)，甚至 \(a=1\) 亦可。</p>
+<ol>
+<li>改变 \(i\) 的两个非零档得到 \(Y_l=v_iv_i^T/(1/\delta_{il}-T_{ii})\)，\(l=1,2\)。由 \((Y_1-Y_2)T_{ii}=Y_1/\delta_{i1}-Y_2/\delta_{i2}\) 唯一恢复对角元和 \(v_iv_i^T\)。任取一个非零对角元开平方，再以该列回读其余分量，确定 \(v_i\) 到一个符号。</li>
+<li>固定 \(j\) 于一档非零改变，令 \(d=1/\delta_j-T_{jj}\)、\(h=T_{ij}\)。相对于这个新基准再改变 \(i\)，两口的 \(2\times2\) Schur 消元给出 \(T'_{ii}=T_{ii}+h^2/d\)，\(v'_i=v_i+v_jh/d\)。重复第 1 步得到 \(h^2\) 及 \(v'_iv_i'^T\)。若该条件列为零，就换用 \(j\) 的第二档；两档的 \(d\) 不同，且 \(v_i\ne0\)，两档不能同时消掉这列。</li>
+<li>差矩阵 \(v'_iv_i'^T-v_iv_i^T-(h/d)^2 v_jv_j^T=(h/d)(v_iv_j^T+v_jv_i^T)\) 给出 \(h\)，包括 \(h=0\)。对所有 \(i,j\) 恢复 \(T\)，再逆变换到 \(S\)。改变第 1 步选定的符号恰给上面的对角共轭，该变换与所有允许的对角负载对易，故每一支确实有相同原波。</li>
+</ol>
+<p>这是一项可检验的<strong>充分</strong>条件。某列在此基准熄灭时，可换基准耦合出该列。若隐藏块完全孤立，任何负载都无法识别该块。仅知道 \(\operatorname{rank} B=\min(a,m)\) 不排除 \(a&lt;m\) 时有零列且与其他寄生口隔离。反过来，\(a=1\) 的非零列已足以实施上述构造，故一般不能将满列秩作为必要条件。三档若总是同步切换，例如 \(\Gamma_k=\gamma_k I\)，则 \(B\mapsto BO,\ D\mapsto O^TDO\) 对任何 \(O^TO=I\) 保持全部观测；取实正交 \(O\) 可严格保持被动范数。独立编码是结论的重要假设。已有 Virtual VNA 工作证明了已知三负载对复互易网络的恢复及离散符号，耦合标准可进一步破除符号；这里给出适用于少活动口的直接构造、两态纤维维数及短码判据。<a href="https://ieeexplore.ieee.org/abstract/document/10929660">Virtual VNA 原文</a> · <a href="https://ieeexplore.ieee.org/document/10944250">Virtual VNA 2.0</a></p>
+<h3 id="_2">满笛卡尔三态的全局充要条件</h3>
+<p>设所有 \(3^m\) 个组合均能测得无噪复矩阵，网络处于严格被动开集，各测试负载都无极点。<strong>在全部互易网络中，完整 \(S\) 可识别到上述端口符号，当且仅当每个隐藏口的有理响应 \(\partial F/\partial\gamma_i\) 不恒为零。</strong></p>
+<p>证明分三步。第一，公共分母 \(p(\gamma)=\det(I-D\Gamma)\) 对每个 \(\gamma_i\) 至多一次。对 \(F_{uv}\)，矩阵
+\[
+\begin{bmatrix} A_{uv}&amp;-B_{u:}\Gamma\\ B_{v:}^T&amp;I-D\Gamma\end{bmatrix}
+\]
+的行列式等于 \(p F_{uv}\)，其每个隐藏列也只仿射依赖自己的 \(\gamma_i\)。故两网络若在所有网格点一致，将两个有理函数交叉相乘，所得差多项式的各变量次数至多 2，且在三点张量积网格上全零。逐变量三点插值即得恒等于零，因此两网络在所有无极点负载处的有理响应相同。分子、分母有公共因子时这一论证仍成立。</p>
+<p>第二，令 \(v_i(\Gamma)=B(I-\Gamma D)^{-1}e_i\)，直接微分得 \(\partial_iF=v_i(\Gamma)v_i(\Gamma)^T\)。若每个导数不恒为零，各列只在各自的真代数子集上同时为零。可为两网络选同一个虚拟基准，使两网络全部列非零且图表可逆，再在足够小的非零改变量上执行第 2 部分的恢复。所需响应均由第一步的有理恒等式给出。证明不要求物理开关真正有第四档，这一步在无噪代数辨识中成立。</p>
+<p>第三，若某 \(\partial_iF\equiv0\)，则 \(BQ_\Gamma e_i=\gamma_i v_i(\Gamma)\equiv0\)。仅令 \(D\mapsto D+t e_i e_i^T\)，Sherman–Morrison 恒等式给原波变化
+\[
+\frac{t(BQ_\Gamma e_i)(BQ_\Gamma e_i)^T}{1-t(Q_\Gamma)_{ii}}=0.
+\]
+小 \(t\) 保持严格被动与所测图表，给出真正的连续歧义。由此，直接耦合的零列可以通过其他寄生口间接可见。数值例以一个活动口观测两个隐藏口，第二口无直接耦合。九个三态波先插值成有理函数，再移到第二列范数为 0.00753 的虚拟基准，恢复全网络的相对误差为 \(2.90\times10^{-13}\)。切断隐藏口之间的连接后，改变第二口自反射使全网络相差 9.86%，所有九个读数完全相同。该充要条件适于结构分析；完整笛卡尔采集费用随 \(m\) 指数增长。</p>
+<h3 id="_3">实际短码的局部判据</h3>
+<p>令 \(L_k=[I_a;\ Q_kB^T]\)，每码保留原生互易上三角。微分为 \(\delta F_k=L_k^T(\delta S)L_k\)。将该线性映射作用于全体对称基并堆叠为 \(H\)。在复网络的正则点，\(H\) 满列秩等价于有微分可逆的局部网络回读；奇异点不能只由导数亏秩断言非线性纤维必为正维。恢复整个 \(S\) 必须 \(K a(a+1)/2\ge (a+m)(a+m+1)/2\)。真实材料切线为实矩阵，应用 \(\delta S=J_S\delta x,\ \delta x\in\mathbb R^p\) 后再堆叠实部、虚部。在 \(a=2,\ K=10,15,20\) 时，单频材料实秩分别最多 60、90、120；十二口的 156 维上限在这三次短码测试中均不可达到。</p>
+<h2 id="2_1">定理 2：双程耦合、驻留时间和有效材料秩</h2>
+<p><strong>端口链路。</strong> 对任意两码 \(\Gamma_k,\Gamma_l\) 有精确有限差分
+\[
+\Delta F_{kl}=B R_k^L(\Gamma_k-\Gamma_l)R_l^R B^T,\qquad
+R_k^L=(I-\Gamma_kD)^{-1},\quad R_l^R=(I-D\Gamma_l)^{-1}.
+\]
+这给上界
+\[
+\|\Delta F_{kl}\|_2\le
+\frac{\|B\|_2^2\,\|\Delta\Gamma_{kl}\|_2}
+{\sigma_{\min}(I-\Gamma_kD)\ \sigma_{\min}(I-D\Gamma_l)}. \tag{2}
+\]
+若 \(B\) 满列秩，则每个非零奇异值还满足
+(\sigma_i(\Delta F_{kl})\ge \sigma_{\min}(B)^2\,\sigma_i(\Delta\Gamma_{kl})/
+(|I-\Gamma_k D|_2|I-D\Gamma_l|_2))，由薄 QR 和奇异值最小增益逐因子相乘得到。实际 \(a&lt;m\) 时可用薄 SVD \(B=U\Sigma V^H\)；此时非零奇异值精确等于 \(\Sigma[V^H(Q_k-Q_l)\bar V]\Sigma\) 的非零奇异值。中间矩阵可能为零。例取 \(a=1,m=2,D=0\)，\(B=.2[1,i]\) 或 \(.2[1,1]\)，\(\Delta\Gamma=I/2\)。两者 \(\|B\|_2=.28284\)，完整网络均严格被动，而波差分别为 0 和 0.04。单一双程 dB 数没有普适的非零下界。</p>
+<p><strong>材料链路。</strong> 源自原问题的 \(J_S\) 包含 \(\delta A,\delta B,\delta D\)。每一幅度相同的背景波仍可能对应截然不同的材料导数。码差的材料导数为
+\[
+\delta(F_k-F_l)=
+\delta B\,\Delta Q\,B^T+B\,\Delta Q\,\delta B^T
++B[\Delta Q\,\delta D\,Q_k+Q_l\,\delta D\,\Delta Q]B^T.
+\]
+特别地，\(\delta B\) 通道为一阶 \(B\)，\(\delta D\) 通道为二阶 \(B\)。不能把所有材料奇异值用 \(|B|^2\) 同比放大。用于正式原波反演时保留 \(\delta A\)；若先取码差，必须同步变换噪声协方差并保留所需的直通信息。</p>
+<p>设 \(\mathcal J\) 在每码对 \(\delta F_k=L_k^T(J_S\delta x)L_k\) 取原始观测行，复实堆叠。材料增量定标 \(s_x\) 沿用每胞 RMS 0.10，即均匀网格 \(s_x=.1\sqrt p\)（另一个材料先验须显式替换）。写
+\[
+\mathcal M=s_x\,P C^{-1/2}\mathcal J,\qquad
+r_{\rm eff}=\#\{i:\sigma_i(\mathcal M)\ge1\}.
+\]
+\(C\) 为选定的波噪声实坐标协方差。父实验由复 RMS 定义参考 SNR，生成的圆高斯噪声每个实轴的标准差为复 RMS 除以 \(\sqrt2\)，实堆叠矩阵按该单轴标准差白化。固定会话误差可线性化为 \(C=C_{\rm thermal}+J_\eta\Sigma_\eta J_\eta^T\)，同一开关在多码的扰动共享一列。联合空场行白化后，对需要剖面的无先验馈路参数用投影 \(P=I-U_\nu U_\nu^T\)；有先验则可增广观测。这里应给待比较算子使用同一已定义好的 \(P,C\)。负载模型存在偏差时，该秩是局部检测尺度，独立材料端到端误差仍应实测。<a href="../port_maxwell_parasitic_ceiling_break_20261209/design.py">父实验噪声生成与采时</a></p>
+<p>等驻留时 \(t_d=(T-t_{\rm blank}-K t_{\rm switch}-Ka t_{\rm source})/(Ka)&gt;0\)，
+\(\sigma_{\rm th,axis}=(A_{\rm ref}/\sqrt2)10^{-\mathrm{SNR}_{\rm ref}/20}\sqrt{t_{\rm ref}/t_d}\)。
+纯热噪、公共 \(t_d\)、无额外消元时，令 \(h_i=\sigma_i(\mathcal J)\)，则第 \(i\) 个材料方向的闭式参考门为
+\[
+\mathrm{SNR}_{i,\rm req} =
+20\log_{10}\frac{A_{\rm ref}}{\sqrt2\,s_x h_i}
++10\log_{10}\frac{t_{\rm ref}}{t_d}.
+\]
+在固定总时间下，白化的单码增益近似 \(1/\sqrt K\)。若仅重复相同方向，堆叠的 \(\sqrt K\) 最多抵消这项时间损失，不能产生新增方向。开关容差会随高 \(Q\) 放大：小 \(\delta\Gamma\) 的原波一阶响应为 \(B R_k^L\delta\Gamma R_k^R B^T\)，与物理码差共享双预解式。同时检验 \(\det(I-\Gamma_kD)\) 的极点及更有尺度意义的最小奇异值。高谐振增强和近极点误差放大可同时发生。</p>
+<p><strong>有限成本的上下界。</strong> 不需在每个码字重解体场。若只保留 \(q+1\) 次寄生反射，取
+\[
+\widetilde Q_k=\Gamma_k\sum_{u=0}^q (D\Gamma_k)^u,\quad
+e_k=\frac{\|\Gamma_k\|_2\|(D\Gamma_k)^{q+1}\|_2}{\sigma_{\min}(I-D\Gamma_k)},
+\qquad \|Q_k-\widetilde Q_k\|_2\le e_k.
+\]
+这是有限余项恒等式，即使无限 Neumann 级数不收敛亦成立。对 \(\widetilde L_k=[I;\widetilde Q_kB^T]\) 记 \(d_k=e_k\|B\|_2\)，\(j=\|J_S:\ell_2^p\to(\mathbb C^{n\times n},\|\cdot\|_F)\|\)。在无加权上三角组包下，每码切线误差不超过 \(a_k=j\,d_k(2\|\widetilde L_k\|_2+d_k)\)，由双线性项展开和 Frobenius 乘积界得到。设
+\[
+\varepsilon=s_x\|P C^{-1/2}\|_2(\textstyle\sum_k a_k^2)^{1/2}.
+\]
+以 \(\widetilde L_k\) 代替 \(L_k\) 所得 \(\widetilde{\mathcal M}\) 与真切线的二范数差至多 \(\varepsilon\)。若取不同的真材与背景锚点，另需有界的 \(J_S\)、\(B,D\) 差；未经量化的跨材料变化只能作为经验预测。由奇异值扰动界得到闭式有效秩区间
+\[
+\#\{i:\sigma_i(\widetilde{\mathcal M})-\varepsilon\ge1\}
+\ \le r_{\rm eff}\le\
+\#\{i:\sigma_i(\widetilde{\mathcal M})+\varepsilon\ge1\}. \tag{3}
+\]
+也可用已知精确小端口算子和 \(J_S\) 计算更紧的算子差；那属于事后误差诊断。任何模型省略的材料方向、噪声定标或消元空间的变化均应计入误差。上式的宽区间本身表明低阶链路预测的信息不足。</p>
+<h2 id="_4">数值核验</h2>
+<p>下表使用固定种子生成的严格被动互易矩阵，对每次直接有理式计算、显式规范移动、三态矩阵回读和解析微分独立核验。小例使用全笛卡尔，大例使用单／双口结构码。数值秩按相对 \(10^{-10}\) 判定。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>活动／隐藏口</th>
+<th style="text-align: right;">两态复零维数</th>
+<th style="text-align: right;">两态最大绝对波差</th>
+<th style="text-align: right;">两态等价全网络相对差</th>
+<th style="text-align: right;">三态复秩／未知数</th>
+<th style="text-align: right;">三态全网络回读误差（消除符号后）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1／3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">\(3.74\times10^{-17}\)</td>
+<td style="text-align: right;">18.1%</td>
+<td style="text-align: right;">10／10</td>
+<td style="text-align: right;">\(6.98\times10^{-14}\)</td>
+</tr>
+<tr>
+<td>2／4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">\(4.67\times10^{-17}\)</td>
+<td style="text-align: right;">13.5%</td>
+<td style="text-align: right;">21／21</td>
+<td style="text-align: right;">\(3.77\times10^{-15}\)</td>
+</tr>
+<tr>
+<td>2／10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">\(5.19\times10^{-17}\)</td>
+<td style="text-align: right;">30.1%</td>
+<td style="text-align: right;">78／78</td>
+<td style="text-align: right;">\(1.97\times10^{-14}\)</td>
+</tr>
+<tr>
+<td>4／8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">\(7.90\times10^{-17}\)</td>
+<td style="text-align: right;">22.5%</td>
+<td style="text-align: right;">78／78</td>
+<td style="text-align: right;">\(6.55\times10^{-15}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>在同网络再取单个固定种子的嵌套随机短码，\(a=2\) 的 \(K=10,15,20\) 复网络秩为 30、45、60；\(a=4\) 得 77、78、78。前一组覆盖了输出行上限，后一组十码即使行数够仍少一维。具体工程码必须重测。链路小例用 15 码、十个实参数方向和相关噪声。精确有效秩为 5。首次返程预测中心值也为 5，但保守区间为 \([0,10]\)；保留到 \(q=4\) 时变为 \([5,5]\)，算子实际误差 0.00395，封闭上界 0.0897。这些有限网络试验用于检验公式，未充当任何 Maxwell 腔的工程证据。<a href="theory_verification.json">逐例机器回执</a> · <a href="theory_verify.py">复现脚本</a></p>
+<p>从项目根目录执行：</p>
+<pre><code class="language-sh">OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Gaussian/.venv_nn/bin/python -B research/port_maxwell_highq_parasitic_20261209/theory_verify.py
+</code></pre></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

@@ -174,3 +174,10 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## Touchstone 开关板与复端口标定
 
 `pmhw09_nodal_twin` 是含分布线及开关寄生的 2n 端口 Schur 消元。`pmhw09_vna` 从 .s2p/.s4p 到五态辛初始化、GLS、下游 F1−F0、独立真值与无源审核。`pmhw09_field_compare` 评分冻结 q 面留出、噪声掩码和未见复波。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/reproduce.html)
+
+
+<!-- PORT_MAXWELL_HIGHQ_PARASITIC_20261209 -->
+
+## 闭腔高 Q 与近场寄生端口算子
+
+复用三维矩阵的场切线与原波评分。附闭腔模态一致性、逐码体解及阻抗 Schur、等时间链路预算。 [算子](../port_maxwell_highq_parasitic_20261209/geometry.html)
