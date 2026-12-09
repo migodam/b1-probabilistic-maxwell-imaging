@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>总报告 · Port–Maxwell 求解器与台架</title><style>
+:root{--ink:#182d42;--sub:#425a70;--accent:#0b5cad;--line:#dbe5ee;--soft:#f2f7fc}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font-family:system-ui,'PingFang SC',sans-serif;
+  font-size:16px;line-height:1.75}nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav>div{display:flex;gap:.6rem 1.1rem;align-items:center;flex-wrap:wrap;max-width:1160px;margin:auto;padding:13px 24px}
+nav a{font-size:.91rem;color:var(--sub);text-decoration:none}nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav .home{font-weight:720;color:var(--ink);margin-right:.65rem}
+main{max-width:900px;margin:0 auto;padding:32px 24px 54px}main.wide-main{max-width:1320px}
+h1,h2,h3{line-height:1.28;font-weight:720}h1{font-size:clamp(2rem,5vw,3.05rem);margin:18px 0 20px}
+h2{font-size:1.46rem;margin:2.35rem 0 .75rem}h3{font-size:1.13rem;margin:1.9rem 0 .65rem}
+p{margin:.65rem 0 1rem}a{color:var(--accent);text-decoration-thickness:.08em;text-underline-offset:.18em}
+img{display:block;max-width:100%;height:auto;margin:1.7rem auto;border:1px solid var(--line);border-radius:8px}
+.wide{overflow-x:auto;margin:1rem 0 1.6rem}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.53}
+th,td{padding:.55rem .63rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead{background:var(--soft)}tbody tr:nth-child(even){background:#f9fbfd}td[style*=right],th[style*=right]{text-align:right}
+pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);border-radius:6px;line-height:1.55}
+code{font-family:ui-monospace,monospace;font-size:.86em}p code,li code{padding:.08rem .2rem;background:var(--soft);overflow-wrap:anywhere}
+.equation{overflow-x:auto;padding:.35rem 0}footer{border-top:1px solid var(--line);padding:1rem 0;margin-top:2.7rem;color:var(--sub);font-size:.9em}
+@media print{nav{display:none}main{max-width:none;padding:0}img{break-inside:avoid;max-height:594pt}h2{break-after:avoid}}
+</style></head>
+<body><nav><div><a class="home" href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/">Port–Maxwell</a><a href="index.html" aria-current="page">总报告</a><a href="results.html">求解器结果</a><a href="bench.html">双支柱台架</a><a href="ledger.html">跨实验总账</a><a href="handoff.html">复现</a><a href="protocol.html">配对合同</a><a href="solver.html">求解器实现</a><a href="crossover.html">线性步边界</a></div></nav>
+<main><h1 id="portmaxwell">Port–Maxwell 规范求解器与低成本双支柱台架</h1>
+<p><strong>总裁决 PIVOT。</strong> 在六件 14³ 三维上，紧 Jacobi CG 基本复现了 Woodbury 的材料和留出中位数。旧实验中松 CG 的 0.615 在这次同机重跑降到 0.566，旧收益里包含完整原波审核次数不同带来的差异。当前统一规范采用共享原波 DBIM/LM、Jacobi CG 和有验证范围的初值规则。双支柱台架的物料与加工预算为 US&#36;1,074.55。廉价三态墙的秩提升成立，近全阵成像为 NO-GO。</p>
+<h2 id="_1">同一原始测量上的求解器消融</h2>
+<p>共 21 件独立材料。二维 TM 包含四经典、五强散射，二维 TE 六件，单 PEC 面三维六件。三维 14³ 与 20³ 使用同一张量材料坐标、同一合法训练波与噪声、同一未见端口 H1 和未见频率 H2。二维沿用 32² TM 复材料与 TE 的 64² 原传播、33² 材料坐标。12 秒结果是同一 20 秒过程的实际前缀，只接收已经完成原波审核的候选。Born 暖启动、退步及状态重解都计时，空背景共同准备另列。各母体的三档等向噪声是配对重放。</p>
+<p>六个配置中，紧 Jacobi 的三个容差独立计时。历史 TE 与 PEC 松 CG 已含 Jacobi，可直接归因于内层精度和其后续轨迹。历史 TM 用稀疏 TV 预条件，另做同容差的松 Jacobi 隔开预条件和容差。Woodbury 在同一自由集和先验上将正规方程压到 156 个实互易观测坐标。为了排查某方法只是付得起更多候选，除同墙钟外又按两臂较少的完成审计数对齐共同训练目标，并记录何时首次达到 Woodbury 的已付最终目标。</p>
+<h3 id="_2">三维切线的精度解释了多少</h3>
+<p>实验 2 的六件 14³ 三维在 20 秒内，松 CG 与对偶的付费原波审计数中位依次为 25 和 83，材料误差为 0.615 和 0.557。本轮同机重跑在相同物体上达到 84 和 81 次，松 CG 的材料误差降到 0.566，Woodbury 仍约 0.557。原对照的工作量分叉很明显，单靠旧终点差不能把改善归于端口对偶的精确性。本轮按时完成的独立评分支持紧 CG 可逼近对偶的三项中位数，当前松组与对偶的原差明显缩小。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>14³，20 秒，6 件</th>
+<th style="text-align: right;">材料相对 L₂</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内层时间 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零 + 松 CG</td>
+<td style="text-align: right;">.5664</td>
+<td style="text-align: right;">4.1525</td>
+<td style="text-align: right;">1.7349</td>
+<td style="text-align: right;">.6617</td>
+<td style="text-align: right;">.0144</td>
+</tr>
+<tr>
+<td>零 + Jacobi 10⁻³</td>
+<td style="text-align: right;">.5513</td>
+<td style="text-align: right;">4.0114</td>
+<td style="text-align: right;">1.7055</td>
+<td style="text-align: right;">.6632</td>
+<td style="text-align: right;">.0215</td>
+</tr>
+<tr>
+<td>零 + Jacobi 10⁻⁴</td>
+<td style="text-align: right;">.5586</td>
+<td style="text-align: right;">3.9997</td>
+<td style="text-align: right;">1.7194</td>
+<td style="text-align: right;">.6632</td>
+<td style="text-align: right;">.0260</td>
+</tr>
+<tr>
+<td>零 + Woodbury</td>
+<td style="text-align: right;">.5573</td>
+<td style="text-align: right;">4.0047</td>
+<td style="text-align: right;">1.7065</td>
+<td style="text-align: right;">.6624</td>
+<td style="text-align: right;">.0482</td>
+</tr>
+<tr>
+<td>零 + 自适应 CG</td>
+<td style="text-align: right;">.5487</td>
+<td style="text-align: right;">3.9838</td>
+<td style="text-align: right;">1.7072</td>
+<td style="text-align: right;">.6633</td>
+<td style="text-align: right;">.0239</td>
+</tr>
+<tr>
+<td>Classic-Born + Jacobi 10⁻⁴</td>
+<td style="text-align: right;">.5471</td>
+<td style="text-align: right;">3.9743</td>
+<td style="text-align: right;">1.7016</td>
+<td style="text-align: right;">.6642</td>
+<td style="text-align: right;">.0281</td>
+</tr>
+<tr>
+<td>PF-Born + Jacobi 10⁻⁴</td>
+<td style="text-align: right;">.5466</td>
+<td style="text-align: right;">3.9643</td>
+<td style="text-align: right;">1.7013</td>
+<td style="text-align: right;">.6645</td>
+<td style="text-align: right;">.0292</td>
+</tr>
+</tbody>
+</table></div>
+<p>与 Woodbury 同件比较，10⁻⁴ CG 有两件三项全赢、两件全输。10⁻³ 有三件三项全赢。20 秒前缀的内部步只花 0.026 与 0.048 秒，真实总墙钟中位为 20.060 与 20.051 秒。紧 CG 的线性步更快，整轮差约 9 毫秒且端点在相同 20 秒截止线内。当前三维的主要费用落在全波重解与候选审核。高维逐体素微基准给出的是线性步倍率。</p>
+<p>20³ 的 20 秒冷启动中，对偶为 .577/4.90σ/1.82σ，10⁻⁴ 为 .580/4.91σ/1.77σ。Classic-Born 把三项中位带到 .565/4.36σ/1.75σ，较对偶同件三项全赢 5/6。PF-Born 为 .562/4.35σ/1.71σ，但相对 Classic-Born 同件三项全赢只有 1/6。20³ 较 14³ 降低相同预算能买到的原波重解数。以 10⁻⁴ 组为例，20 秒内中位从 80 次降至 21.5 次。两网格所有 nominal 终点通过末两级独立网格精度门，任何一臂都没有三维双留出同时落入噪声门的对象。</p>
+<h3 id="_3">二维反例</h3>
+<p>20 秒经典 TM 的零紧 CG 与对偶材料中位同为 .379，强 TM 同为 .429。强 TM 的 H1 约 8.22σ、H2 约 20.12σ。数值正规方程精度接近，留出仍远于噪声，单频材料盆限制不能由内层求解器更换消除。</p>
+<p>TE 同预算的松 CG 得 .541/0.850σ/1.090σ，10⁻⁴ 为 .577/0.861σ/1.066σ，Woodbury 为 .578/0.864σ/1.059σ。更精确的线性方向换来轻微的 H2 改善，材料和 H1 中位反向。TE 的松容差保持更好的材料性能。 <a href="results.html">三维逐件轨迹、二维同色标和双留出</a></p>
+<p>TEWB08 的紧 CG 端口误差为 1.06σ 和 1.11σ，材料误差仍为 1.211，IoU 只有 .206。强 TM 的 nl03 在松、紧、对偶三臂中材料误差均约 1.189，H1、H2 约为 37.1σ、63.2σ。PEC03 在三维 XY 剖面显出主物体，但弱小分离体在三个冷启动臂中都过于模糊。三类反例分别指出端口拟合与材料的差距、关系到状态／材料盆的困难，以及形状分离仍需更多物理信息。 <a href="figures/maps_te.png">TE 原图</a> · <a href="figures/cuts_pmwb3d_blind_03.png">PEC03 三切面</a></p>
+<p><a href="results.html">全部逐件结果、预算和同色标图</a> · <a href="protocol.html">原波与材料评分合约</a> · <a href="solver.html">实现细节</a></p>
+<h2 id="jacobi-woodbury">Jacobi 和 Woodbury 的耗时边界</h2>
+<p>逐体素同一物理切线上，78 复通道的近精确 Jacobi CG 在 14³、20³、24³、32³ 分别快 1.87、5.23、5.85、10.93 倍。两条曲线的交叉区出现在小 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math>，容差、物理负载和端口掩码可以推动它移动。有效自由材料坐标比正演网格大小更直接。在 PEC00 的 14³ 旧终点，全部 2,744 个场体素映到仅 34 个自由更新坐标，低阻尼下 Woodbury 比 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math> Jacobi CG 快 2.56 倍。相同 78 复通道，20³ 也使用 552 个材料图表总坐标，其旧终点剩 209 个自由坐标，此时三次计时跨过胜负线。</p>
+<p><img alt="材料自由维数和通道数的实测交叉" src="figures/crossover.png" /></p>
+<p>成本比较逐臂查实正规残差。TE 零材料的一个低阻尼格中 Woodbury 为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.65</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>10</mn></mrow></msup></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>10</mn></mrow></msup></mrow></math> Jacobi 为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6.82</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>11</mn></mrow></msup></mrow></math>。全图保留这一类浮点限制、时间重叠区和切换区间，另附实测每次数据。 <a href="crossover.html">逐体素与真实图表的交叉</a></p>
+<h2 id="_4">暖启动、高噪声门和唯一运行入口</h2>
+<p>在原档 14³ 的 12 秒前缀，Classic 与 PF 相对历史松 CG 都有 6/6 件三项改善。与同样从实测波构造的 Classic-Born 比，PF 只在 2/6 件三项更好。20³ 名义档，PF 的 H2 中位低于 Classic，且对对偶有几件正例，20 秒与 Classic 的三项联合优势仍只有 1/6。保留 Classic 作为单 PEC 原档的缺省暖启。</p>
+<p>EIV 比值估计通过反演波图的噪声，在端口反馈驱动里的相对幅度。原档、0.001、0.01 分别在同一母体上按同一噪声方向重放。固定 EIV ≤0.5 的门在主网格的中／高档分别启动 PF 15/21、7/21。TE 甚至在高噪档全部退到 Classic，三种暖启的材料都 0/6 优于同噪声零起点。TM 的跨对象收益多在千分之一以下，强 TM 的留一选择始终回到关闭。按母材料留一的分支选择仅作敏感性诊断，实际计时的门控结果同时包括拟合 K 和判门费用。</p>
+<p>20³ 的中噪 EIV 中位为 0.191，六件都启用了实际门控的 PF。12 秒时相对零起点有 4/6 件三项同时改善，材料配对差中位 −0.00387；20 秒时为 3/6 和 −0.00030。高噪 EIV 中位为 0.804，六件均回退 Classic，两个预算虽各有 3/6 件三项严格下降，材料配对中位改善只有约 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>5.4</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>。20³ 的留一选门在 12 秒和 20 秒的三项相对变化等权平均分别为 +1.09% 和 +0.24%。可在 20³ 中噪、短预算时保留付费试用。当前收益的规模和持续性不足以触发缺省切换。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>运行条件</th>
+<th>统一引擎的配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名义原波，经典或强 TM</td>
+<td>零 + Jacobi CG，正规残差 10⁻⁴。</td>
+</tr>
+<tr>
+<td>名义原波，二维 TE</td>
+<td>零 + 历史 Jacobi CG，0.045。</td>
+</tr>
+<tr>
+<td>名义原波，14³ 或 20³ 单 PEC</td>
+<td>Classic-Born + Jacobi CG，10⁻⁴。</td>
+</tr>
+<tr>
+<td>0.001／0.01 的同方向噪声重放</td>
+<td>零 + Jacobi CG，10⁻⁴。</td>
+</tr>
+<tr>
+<td>复核异常方向、要求近精确，或已实测通过费用门的小自由集</td>
+<td>选择同一正规方程的 Woodbury 参考，核查真实残差与预算。</td>
+</tr>
+</tbody>
+</table></div>
+<p>规范入口用公开物理族、可用训练波和已知噪声档选择同一个原波 DBIM/LM。所有输入保持固定先验、盒约束及审计。以上配置来自本轮已曝光配对数据，范围与逐件例外已列。PF 保留为原档单 PEC 的付费对照，尤其便于复核 20³ 短预算的 H2 增益。当前证据不足以用一个 EIV 值自动切换 PF。 <a href="standard_solver.py">规范入口</a> · <a href="canonical_solver.json">冻结配置</a> · <a href="results.html">新旧分组的逐件依据</a></p>
+<h2 id="_5">双支柱首件预演</h2>
+<h3 id="phase-a-mems">Phase A · 五颗 MEMS，二端口在位校准</h3>
+<p>复用 2P_C 主要节点，保留五个开关位、固定的 A 串联臂和一块拼板内 C-Y、C-S、2×Thru 见证件。三件原耦合 RLC DUT，在 2.4–3.5 GHz 的 13 点上，Native 5+1 将最坏留出原波误差从 Stale SOLT 的 54.48–63.23% 降到 0.096–0.169%。这组电路对照给 Stale SOLT 六倍净积分，开关驻留和 VNA 源重新激励的真实费用须在台架上登记。</p>
+<p>2 fF 的旁路使跨终止导纳变化达 0.281–0.309%，超出 0.20% 首件验收线，此时留出原波误差仍只有 0.159–0.223%。首件须同时读三件留出负载、独立 q 面及跨终止导纳。由此能识别仅凭原波看起来良好、低层标定已失去迁移性的情况。 <a href="bench.html">全频电路复算和首周验收</a></p>
+<h3 id="phase-b">Phase B · 廉价开关把秩抬起来，三维成像还要单独过门</h3>
+<p>同一组原单 PEC 3D 公开装置在四个活动 VNA 端口、八个寄生开关、75 dB 参考动态范围下，固定 50 Ω 的有效秩为 20，PE42430/PE42440 的已曝光材料点有效秩为 52/53。理想 2 Ω 切换给材料误差中位 .613、IoU .663。真实 PE42430 得 .719/.491，PE42440 得 .711/.452，固定 50 Ω 得 .715/.631。两款低价料都未复现理想模型的形状和留出改善。移除短馈线损耗、只留理想的关断耦合或改为三种电抗端接的附加臂也保留了逐件数据。</p>
+<p>换成规格覆盖 3.36 GHz 的 PE42540，形状性能仍未补回，得 .711/.484。用原厂开关模型的独立码计算 3.36 GHz H2，清洁波误差相对目标入场信号为 .123。低价器件 PE42440 只切两张寄生卡时，空场点和开发材料点的有效秩从 20 分别提到 33 与 34，得 .713/.467，与八卡的 .711/.452 接近。两卡和宽带臂相对固定端接均为 0/6 件在材料、IoU、H1、H2 四项同时胜出。相同标准下，理想 2 Ω 有 5/6 件，廉价 PE42430 有 1/6 件。秩提升通过本次数值预演，低成本近全阵成像为 NO-GO。</p>
+<p>宽带和两卡数据均用同一六件母体，4 个活动口和同一个 12 模电磁算子。两卡条件把其他六个隐藏口匹配固定。60 个拟合端点来自同六件合成母体，本轮实板和实物成像均为 0 件。边缘场不同的六探针实物墙需要重新表征。 <a href="MVP_BENCH.json">60 条正式拟合、原厂数据和负载</a> · <a href="bench.html">码字、参考面及预算合同</a></p>
+<h3 id="vna">同一台 VNA 的移接与工程钱数</h3>
+<p>用同一 4 端口机先完成 A 的 p/q 电路券与二端口目标在位，再把四条相稳线接 B 的四个活动探针。每次移接重放独立的反射和透射标准。A 实测只签收对应的二端口校准，B 仍单独验证四口交叠、复耦合、空墙、码字重复与真实 IFBW 和驻留。如果只能用两物理仪表端口，按相同公共参考执行六个端口对连接，互易重测只能作为相位一致性检查。</p>
+<p>五颗 MEMS 首板预算 US&#36;929.20，八开关寄生墙 US&#36;145.35，新购物料与快板加工总计 US&#36;1,074.55。预算以复用 VNA、校准件、四个活动探针、相稳线和本地加工能力为前提。三周目标取决于现货、控阻板叠层和 PCBA 履约。两款低价全矩阵器件标到 3.0 GHz。延至 3.36 GHz 时，需按宽带实测参数重新验收或将台架缩频后重新表征。 <a href="MVP_HARDWARE_BOM.csv">逐项报价</a> · <a href="bench.html">厂包、实测门与三周甘特</a></p>
+<h2 id="_6">跨实验可引用的数据</h2>
+<p>V5.1 和实验 1–4 的拟合、台架及负载重放根据源观测、噪声参考面与预算登记。本轮为同一批 21 件增加求解器路径和按母体留一的暖启比较，硬件重放沿用实验 3 的六件母体。合并计数时重复预算、网格、墙面切换方案和合成噪声不增加物体数。H1/H2 的原波 RMS/σ、相对空场增量误差、VNA 采集用时和 CPU 求解分别保留字段。</p>
+<p>441 次在线运行产生 882 个按时封存的端点。每个端点均以原训练波和独立 H1/H2 复波复算，80,059 个内层线性步按完成时刻登记。另在 51³ 的真实连续参考上独立重算 14³ 的松 CG、紧 CG 与 Woodbury 共 18 个体积张量端点。全域材料相对误差的复算差不超过 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6.7</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup></mrow></math>。 <a href="delivery_audit.json">截止时间、原波核验</a> · <a href="ledger_tensor_replay.json">独立张量复算</a></p>
+<p><a href="ledger.html">中文总账与适用条件</a> · <a href="master_ledger.json">机器可读总账</a> · <a href="handoff.html">全部复算入口</a></p><footer><a href="REPORT_ZH.md">Markdown 原稿</a></footer></main>
+</body></html>

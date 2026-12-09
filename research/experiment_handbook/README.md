@@ -277,3 +277,11 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 三态寄生端口的耦合与硬件门槛
 
 查询以 `pm_highq_parasitic_20261209` 开头的数据族及各物体完整 ID。 [报告](../port_maxwell_highq_parasitic_20261209/index.html) · [复现](../port_maxwell_highq_parasitic_20261209/handoff.html)
+
+
+<!-- PORT_MAXWELL_UNIFIED_SOLVER_MVP_20261209 -->
+## Port–Maxwell 统一求解与双支柱首件
+
+同一原始波重放松／紧 Jacobi 与 Woodbury，保留已付 12/20 秒端点。另附三种原厂开关、同六件单 PEC 母体的寄生墙重放和二口校准券。
+
+[报告](../port_maxwell_unified_solver_mvp_20261209/index.html) · [复现](../port_maxwell_unified_solver_mvp_20261209/handoff.html) · [跨实验总账](../port_maxwell_unified_solver_mvp_20261209/ledger.html)

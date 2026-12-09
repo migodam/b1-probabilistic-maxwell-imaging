@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨实验总账 · Port–Maxwell 求解器与台架</title><style>
+:root{--ink:#182d42;--sub:#425a70;--accent:#0b5cad;--line:#dbe5ee;--soft:#f2f7fc}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font-family:system-ui,'PingFang SC',sans-serif;
+  font-size:16px;line-height:1.75}nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav>div{display:flex;gap:.6rem 1.1rem;align-items:center;flex-wrap:wrap;max-width:1160px;margin:auto;padding:13px 24px}
+nav a{font-size:.91rem;color:var(--sub);text-decoration:none}nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav .home{font-weight:720;color:var(--ink);margin-right:.65rem}
+main{max-width:900px;margin:0 auto;padding:32px 24px 54px}main.wide-main{max-width:1320px}
+h1,h2,h3{line-height:1.28;font-weight:720}h1{font-size:clamp(2rem,5vw,3.05rem);margin:18px 0 20px}
+h2{font-size:1.46rem;margin:2.35rem 0 .75rem}h3{font-size:1.13rem;margin:1.9rem 0 .65rem}
+p{margin:.65rem 0 1rem}a{color:var(--accent);text-decoration-thickness:.08em;text-underline-offset:.18em}
+img{display:block;max-width:100%;height:auto;margin:1.7rem auto;border:1px solid var(--line);border-radius:8px}
+.wide{overflow-x:auto;margin:1rem 0 1.6rem}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.53}
+th,td{padding:.55rem .63rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead{background:var(--soft)}tbody tr:nth-child(even){background:#f9fbfd}td[style*=right],th[style*=right]{text-align:right}
+pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);border-radius:6px;line-height:1.55}
+code{font-family:ui-monospace,monospace;font-size:.86em}p code,li code{padding:.08rem .2rem;background:var(--soft);overflow-wrap:anywhere}
+.equation{overflow-x:auto;padding:.35rem 0}footer{border-top:1px solid var(--line);padding:1rem 0;margin-top:2.7rem;color:var(--sub);font-size:.9em}
+@media print{nav{display:none}main{max-width:none;padding:0}img{break-inside:avoid;max-height:594pt}h2{break-after:avoid}}
+</style></head>
+<body><nav><div><a class="home" href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/">Port–Maxwell</a><a href="index.html">总报告</a><a href="results.html">求解器结果</a><a href="bench.html">双支柱台架</a><a href="ledger.html" aria-current="page">跨实验总账</a><a href="handoff.html">复现</a><a href="protocol.html">配对合同</a><a href="solver.html">求解器实现</a><a href="crossover.html">线性步边界</a></div></nav>
+<main class="wide-main"><h1 id="portmaxwell">Port–Maxwell 跨实验总账</h1>
+<p>V5.1 与四项 12 月 9 日实验的主要成像表共涉及 <strong>33 个不同的合成母材料</strong>。前三个共享来源的集合并集是 21 件，其中 PFC 使用 17 件；寄生编码实验另建 12 件。电路扫频有 6 个合成 RLC DUT（每种 2p/4p 布局各三件）。封闭 PEC 腔的谱诊断另用 3 件母体。所有这些来源交付的实板、实腔或实物成像样本数均为 <strong>0</strong>。完整总账保存逐物体数值、采集与优化时钟、原观测号、源表行号、列名与源文件规模。<a href="master_ledger.json">可查询 JSON</a> · <a href="ledger_build.py">生成程序</a></p>
+<h2 id="_1">观测、预算与计数</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>档案和领域</th>
+<th>独立物体与观测</th>
+<th>采集与计算合同</th>
+<th>留出分数的分母</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V5.1 统一后端，TM / TE / 单 PEC</td>
+<td>TM Classic 4、Strong 5，TE 6、PEC 6；696 条各工况记录。矢量训练 0.88/1.00/1.12，TM 350 MHz</td>
+<td>统一后端拟合 20 s 上限；矢量三频 VNA 16 s/频，共 48 s。全 16 口旧 TM 实验另列</td>
+<td>独立含噪 H1/H2 的 RMS/σ。TM 为保留口与 425 MHz；矢量为空间留出与 1.18 倍频交叉极化，网格合格才计波分</td>
+</tr>
+<tr>
+<td>实验 1，PFC</td>
+<td>共享 Strong 5、TE 6、PEC 6。大双体无损和高对比环是配对控制。17 件中 16 件原波端谱半径超过 1</td>
+<td>零漂移理想 RF，2/6/12 s 真实计算前缀；矢量三频。TM 与 PEC 的理想波由父 DUT 矩阵与原噪声方向重放</td>
+<td>主表用清洁复波偏差；逐件文件同时给独立含噪 RMS/σ。同网格、原反演网格预报和独立算子重解分别登记</td>
+</tr>
+<tr>
+<td>实验 2，PR-SOM</td>
+<td>与 V5.1 同一 21 母体，180 条终点，统一 R1 中心单频或 TM 的 350 MHz</td>
+<td>Apple M4 单线程上限 20 s。零材料，共享固定合法 RF 图；专用初始化、建基、拒步、原模型审计均计时</td>
+<td>独立含噪 RMS/σ。矢量全 108 条经末两级网格差 ≤0.25σ。TM 96²/32² 有独立观测，无统一末两级门</td>
+</tr>
+<tr>
+<td>实验 3，腔壁寄生</td>
+<td>新建确定性标量 TE 6 和单 PEC 6，登记 <code>pmpc09_te_01…06</code>、<code>pmpc09_3d_01…06</code>；不同于上面六个张量 <code>pmwb3d_blind</code> 物体</td>
+<td>12 s 为模拟仪器采空背景、切换、发射和目标驻留的总额；优化另记实际秒数、nfev、停止原因。主合同与加大优化上限的重放分开</td>
+<td>H1 为新站，H2 为 1.12 倍频新码；原文比值为清洁复波误差 RMS 除以清洁目标相对空场的 RMS。JSON 单列含噪版与绝对 RMS</td>
+</tr>
+<tr>
+<td>实验 4，0.5–4.0 GHz 电路</td>
+<td>2p/4p 各 3 个 RLC DUT；141 点、三种容差角、接线与重复测量均属配对</td>
+<td>模拟开关板、重复积分及 Touchstone 数字重放；基准与 16 倍净积分单列</td>
+<td>外载完整原波误差 %、裸 q 导纳差分误差 %、跨终止变化 % 是三个不同量。没有材料 L2、IoU 或成像 H1/H2</td>
+</tr>
+</tbody>
+</table></div>
+<p>V5.1 主报告的 PDF 元数据为 <em>Main Research Report V5.1</em>、20 页；同目录伴随技术报告的 PDF 元数据为 <em>Full Technical Report V5.1</em>、58 页，文件名保留 <code>v5</code>。实际两文件在工作区 <code>.artifacts/port_maxwell_20261203/report_v5/</code>。九项公式核验及主 TeX 的九个完整原表进入 JSON，成像数据直接来自父基准。<a href="../paper1_unified_benchmark_20261208/tables/UNIFIED_MAIN_TABLE.csv">统一逐件数据</a> · <a href="../port_maxwell_pfc_ie_20261209/ARCHIVED_INPUTS_ZH.md">PFC 观测谱系</a> · <a href="../port_maxwell_prsom_material_subspace_20261209/observations.csv">PR-SOM 观测编号</a> · <a href="../port_maxwell_parasitic_ceiling_break_20261209/FREEZE_ZH.md">寄生采集冻结合同</a></p>
+<p>本轮机器总账把物理族统一为二维 TM、二维 TE、三维单 PEC 和 RF 电路。TM 保留经典与强散射亚组。TE 的 64² 是全域网格，在线记录中的 28² 为场 ROI，33² 才是 1,089 个材料参数。三维 14³/20³ 是全波离散，两网共用 552 个实材料图表坐标；各步可动坐标由盒自由集决定。TM 的 32² 材料栅格按各件约束允许实或复对比度。</p>
+<h2 id="v51">V5.1 的校准收益与失效边界</h2>
+<ul>
+<li>在 1–6 GHz、4 口 C2 同轴串扰合同，绝对 S 的相对误差中位数是 Stale SOLT 71.8%、二态限制式 516.8%、六态 S-ML 1.18%；同一次六态方案的 ΔS 误差为 19.3%，第七种外载原波误差为 0.16%。外载能预测到很准仍可能有很大的差分误差。64 口等六单位采集时间下，扩大并联标准的量程、再增设第二个对角标号态，使 ΔU 中位误差从 45.79% 到 11.66% 到 2.94%。电路仿真和材料成像分开计数。</li>
+<li>R2 的已知固定材料、新负载原波 RMS/σ 从 Stale 的 TE/3D 30.7/35.8、逐口 SOL 的 13.8/13.2，降到 Native 5+1 的 0.50/0.56。该项测 RF 外推。使用估计材料的 3D R2 DBIM、Native 后端中位 L2/IoU/H1/H2 为 0.606/0.643/4.10/1.74。去掉端口反馈后 L2/IoU/H2 变为 0.922/0.314/7.05。TE 中去掉纵向场导致 0/6 通过双波门。</li>
+<li>目标期目标侧寄生变化的 R3 中，单纯更新上游已知网络仍使固定真材误差达 94.6σ/89.6σ。下游串联的固定真材误差降至 TE 0.44–0.47σ、3D 0.65–0.70σ。实际成像另有 15 条 3D R3 候选的细网比较未收敛，共同分母须使用双方合格的材料。旧 4 件 TM 全 16 口拟合的固定 GLS 平均 L2 为 0.245；改用 12×12、共同零起点和双留出的 4 件中位为 0.399。二者保留各自原合同。<a href="../paper1_unified_benchmark_20261208/tables/UNIFIED_MAIN_TABLE.md">V5.1 所用后端与物理消融表</a></li>
+</ul>
+<h2 id="1-2">实验 1 和 2 的成像及算法结果</h2>
+<p><strong>PF-Born。</strong> 对全部 16 个强散射母体，端口反馈剥离带来的额外谱半径跨过 1 计 0/16。普通实移位与 PF 实移位都使同样 12 件跨过。整个 17 件的一步 PF-Born 对普通 Born，原生噪声下材料、H1、H2 同时改善 10/17，材料误差配对中位下降 3.37%；σ=0.01 时变成 3/17，材料、H1、H2 中位分别上升 3.07%、11.36%、2.57%。在三维六件 12 s 三频 DBIM 上，PF-Born 对空腔起点的三指标均改善 6/6，材料降 20.34%，但对普通 Born 只有 3/6 三项同时改善，材料降 1.67%。同网格 PEC00 的 L2 由 0.755 降至 0.575；同网格 TEWB01 从 0.310 升至 0.557。封闭腔补充的 3 个谱机制样本没有 H2，Yee 网格差 4.16–12.56σ。<a href="../port_maxwell_pfc_ie_20261209/REPORT_ZH.md">PFC 数据与判读</a> · <a href="../port_maxwell_pfc_ie_20261209/results/ideal/reference.csv">独立复波重解表</a></p>
+<p><strong>PR-SOM 与 Takagi。</strong> TE 的 PR-SOM L2 为 0.624、内部仿射电流尾 0.208；3D 为 0.843、0.405，两族中位均未达原门。固定锚 Fourier 的 TE 内部尾约 0.204。在强 TM 的 5 件上，Takagi / 松 CG / 全通道 Woodbury / 固定 Fourier 次序的 L2 中位分别为 0.903/0.429/0.429/0.429。Takagi 仅 3/5 材料稍好，H1/H2 的中位数却由 DBIM 的 8.23/20.15σ 增至 37.34/59.00σ。<a href="../port_maxwell_prsom_material_subspace_20261209/RESULTS_ZH.md">PR-SOM 决策与逐件记录</a></p>
+<p><strong>原材料对偶谜题。</strong> 相同三维六件、14³ 张量逆网、20 s 单频原波，Woodbury 相对原松 CG 的材料和 H1/H2 各 6/6 改善。TE 恰有反例，Woodbury 的波通过数从 5/6 升到 6/6，材料中位从 0.541 升到 0.581。在另外一件固定锚、逐体素标量的一步等式验证中，Woodbury 与严容差 Jacobi CG 在 14/20/24/32³ 分别花费 0.0350/0.205/0.553/2.775 s 和 0.0119/0.0255/0.0834/0.300 s。两者正规方向相对差 ≤1.02×10⁻⁹。只比较 20³ 稠密 Cholesky 的 0.741 s 时，Woodbury 快 3.61 倍。上述单步测试有 156 个实测量行，不提供任意通道数、有效自由集或预条件器的通用交点。<a href="../port_maxwell_prsom_material_subspace_20261209/REPORT_ZH.md">单步计时和六件材料合同</a></p>
+<h2 id="3">实验 3 的秩与硬件窗口</h2>
+<p>三维 12 模夹具、2/4 主动端，固定外接负载的代数实秩为 6/20，三态内置寄生均达 156。65 dB 下有效秩仅 29/37，同条件全阵为 69；85 dB 两端/四端为 56/69。尚存二态连续歧义的被动反例，在主动波差 8.04×10⁻¹⁷ 时全 S 可差 6.57%。达到 156 是局部代数结果，冻结 30 码正式扫描的近全阵列成像未过门。<a href="../port_maxwell_parasitic_ceiling_break_20261209/REPORT_ZH.md">秩与反例</a></p>
+<p>同一 6 件的<strong>已曝光短码重放</strong>在 4 个主动口、10 码、95 dB、2 Ω、零额外反射损耗下有 4/6 过原近全阵门，L2/IoU 中位 0.360/0.787。降到 85 dB 为 2/6，95 dB 加 1.5 dB 损耗为 3/6。原门同时要求 L2 ≤全阵的 1.25 倍、绝对 L2 差 ≤0.10、IoU 至多降 0.10，H1/H2 清洁误差比各至多升 0.15；全阵另有自身可用门。K=10、4p 三维一次体求解复用比逐码重解快 10.50 倍，K=30 为 27.44 倍，K=60 为 59.70 倍。两端 K=10 为 9.03 倍。不能将 30/60 码的 27–62 倍替换到达标的 10 码硬件点。<a href="../port_maxwell_parasitic_ceiling_break_20261209/evidence/pattern_sensitivity.csv">逐物体编码结果</a> · <a href="../port_maxwell_parasitic_ceiling_break_20261209/evidence/timing.csv">同机正演与导数计时</a></p>
+<p><strong>少装寄生卡时的可辨识性。</strong> 设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math> 是主动口数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math> 是独立切换的腔内端口数。把其余固定终端一次消去，每个频率依赖的连续全端口数据最多有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002B;</mo><mi>h</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002B;</mo><mi>h</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 个实参数。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 个端接码又只给 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 行，材料切线秩受两者和材料实参数数目三重限制。原三维 2p+10、4p+8 都保留了 12 个口。60 码、65 dB 空腔的热噪有效秩分别为 29/38，计容差和电缆后为 29/37。若只有 <strong>4 或 6 个总口</strong>，代数上界分别降到 20、42。若“4 或 6”指<strong>额外安装的寄生卡数</strong>，2p+4/6 的上界为 42/72，4p+4/6 为 72/110，10 码、2p 的行数还会截到 60。这些上界可由端口维数直接验证。散射几何、复态间距和噪声决定实际有效秩。新六口合同保留四主动口，另两张卡选归档索引 10、11，其余六口固定 50 Ω；75 dB、原 30 码在两张卡上去重为 8 码。六口上限 42 与十二口全墙的 156 分列。成像的 4/6 始终按原六件母物体计数。<a href="../port_maxwell_parasitic_ceiling_break_20261209/evidence/rank.csv">原阵列及秩逐行数据</a> · <a href="bench.html">新台架实际接线</a></p>
+<h2 id="4">实验 4 的数字台架</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>指标（全频带、各自原定义）</th>
+<th style="text-align: right;">2p</th>
+<th style="text-align: right;">4p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弯缆前 Stale SOLT 预测新外载，最大原波误差</td>
+<td style="text-align: right;">73.68%</td>
+<td style="text-align: right;">119.84%</td>
+</tr>
+<tr>
+<td>逐口 SOL，保留旧跨口项</td>
+<td style="text-align: right;">26.71%</td>
+<td style="text-align: right;">28.33%</td>
+</tr>
+<tr>
+<td>Native 5+1，固定 GLS</td>
+<td style="text-align: right;">0.231%</td>
+<td style="text-align: right;">0.176%</td>
+</tr>
+<tr>
+<td>Native 的裸 q 导纳差分最大误差</td>
+<td style="text-align: right;">1.57%</td>
+<td style="text-align: right;">1.86%</td>
+</tr>
+<tr>
+<td>目标后寄生双臂，基准积分，最坏 q 差分误差</td>
+<td style="text-align: right;">20.65%</td>
+<td style="text-align: right;">23.58%</td>
+</tr>
+<tr>
+<td>同双臂，16 倍净积分</td>
+<td style="text-align: right;">5.26%</td>
+<td style="text-align: right;">5.99%</td>
+</tr>
+<tr>
+<td>第三臂 68.1 Ω 加 16 倍积分</td>
+<td style="text-align: right;">3.14%</td>
+<td style="text-align: right;">3.71%</td>
+</tr>
+</tbody>
+</table></div>
+<p>原并联选择器共用支路在高端的负载双差达 90.0%/59.3%，改为 p 侧独立注入后合成同节点双差回到数值零；q 侧未知新增 100 fF 可令外推误差仍 &lt;0.43%，裸 q 差分误差却达 33.60%–48.37%。2 fF 状态相关旁路使最坏跨终止变化 0.139%/0.125%，5 fF 时达 0.346%/0.312%。六件 DUT 每件有 5–10 个双臂竞争根频点。原 2p/9 颗 MEMS 元件估约 975 美元，另加 PCB、钢网与贴装 250–500 美元；原 4p/16–17 颗估 1,475–1,847 美元，另加 350–750 美元加工。以上为历史工程估价与电路模型。真实复开关 Γ、焊接寄生、跨参考面旁路、稳定性、漂移、物流和整机 VNA 量测均待首件验证。<a href="../port_maxwell_hardware_bench_20261209/REPORT_ZH.md">合成 Touchstone 与板级预演</a> · <a href="../port_maxwell_hardware_bench_20261209/results/series_dwell.json">逐 DUT 积分结果</a></p>
+<h2 id="_2">本轮台架的独立重放</h2>
+<p><strong>支柱 I。</strong> 五颗 MEMS 的两端口首件模型复用旧实验的三件两端口 RLC。2.4–3.5 GHz、零旁路下，各 DUT 未校正的最坏留出原波误差为 57.58%、63.23%、54.48%，Native 5+1 校正后为 0.116%、0.096%、0.169%。同三件裸 q 导纳差分的最坏误差为 0.508%、0.460%、0.494%。加入 10 fF 跨面旁路后，留出原波仍在 0.650–0.736%，校准券的留出原波误差为 0.526–0.609%。校准券导纳增量对 q 侧终端的依赖才与预定 0.20% 门同定义，2 fF 旁路为 0.281–0.309%，10 fF 为 1.421–1.563%，两档三件均越门。原六件电路登记中只复用这三件。<a href="bench.html">台架模型及验收门</a></p>
+<p><strong>支柱 II。</strong> 下表对同六件 3D 单 PEC 材料逐件配对。每组 VNA 采集预算为 12 s，参考 SNR 为 75 dB。秩取空域锚点，列为数值秩 / 计热噪声、参考模型误差及线缆后的秩。H1/H2 是洁净留出波的 RMS 偏差除以洁净目标与空场增量的 RMS。最后一列依次为相对固定端接改善 L2、IoU、H1、H2 的件数。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>装置与器件</th>
+<th style="text-align: right;">主动＋切换口</th>
+<th style="text-align: right;">码数</th>
+<th style="text-align: right;">秩</th>
+<th style="text-align: right;">L2 / IoU 中位</th>
+<th style="text-align: right;">H1 / H2 中位</th>
+<th style="text-align: right;">逐指标改善件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定 50 Ω</td>
+<td style="text-align: right;">4＋0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20 / 20</td>
+<td style="text-align: right;">0.715 / 0.631</td>
+<td style="text-align: right;">0.101 / 0.080</td>
+<td style="text-align: right;">参照</td>
+</tr>
+<tr>
+<td>理想 2 Ω</td>
+<td style="text-align: right;">4＋8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">156 / 56</td>
+<td style="text-align: right;">0.613 / 0.663</td>
+<td style="text-align: right;">0.075 / 0.053</td>
+<td style="text-align: right;">6/5/6/6</td>
+</tr>
+<tr>
+<td>理想 3.5 Ω</td>
+<td style="text-align: right;">4＋8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">156 / 54</td>
+<td style="text-align: right;">0.620 / 0.663</td>
+<td style="text-align: right;">0.078 / 0.054</td>
+<td style="text-align: right;">6/5/5/6</td>
+</tr>
+<tr>
+<td>PE42430</td>
+<td style="text-align: right;">4＋8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">156 / 50</td>
+<td style="text-align: right;">0.719 / 0.491</td>
+<td style="text-align: right;">0.125 / 0.139</td>
+<td style="text-align: right;">5/2/1/1</td>
+</tr>
+<tr>
+<td>PE42440</td>
+<td style="text-align: right;">4＋8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">156 / 50</td>
+<td style="text-align: right;">0.711 / 0.452</td>
+<td style="text-align: right;">0.155 / 0.141</td>
+<td style="text-align: right;">2/1/1/1</td>
+</tr>
+<tr>
+<td>PE42540 宽带</td>
+<td style="text-align: right;">4＋8</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">156 / 50</td>
+<td style="text-align: right;">0.711 / 0.484</td>
+<td style="text-align: right;">0.160 / 0.122</td>
+<td style="text-align: right;">4/1/0/1</td>
+</tr>
+<tr>
+<td>PE42440 稀疏墙</td>
+<td style="text-align: right;">4＋2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">42 / 33</td>
+<td style="text-align: right;">0.713 / 0.467</td>
+<td style="text-align: right;">0.135 / 0.141</td>
+<td style="text-align: right;">2/1/0/1</td>
+</tr>
+</tbody>
+</table></div>
+<p>PE42430 有 5/6 件 L2 改善，配对中位方向与两臂各取中位所得的方向不同；只有 1/6 件 H1 改善。两卡墙在 8 个去重码上达到 42 个代数实方向、33 个有效方向，固定端接为 20/20，仍无一件 H1 优于固定端。宽带 PE42540 的独立 3.36 GHz 同器件留频 H2 清洁归一误差中位为 0.123；表中 0.122 来自其原父合同留频。名义 48 行、两卡 6 行、宽带 6 行共 60 个端点，每件材料只算一次。当前预算为 A 929.20、B 145.35，总计 1,074.55 美元。报价、拼板、到场日期和实物整机性能待验收。<a href="MVP_BENCH.json">完整逐件数与器件预算</a> · <a href="bench.html">硬件原理、器件与实物空白</a></p>
+<!-- CURRENT-SOLVER-START -->
+<h2 id="_3">本轮规范求解器</h2>
+<p>总计 882 条已评分端点，含名义 450 条、改变噪声尺度 432 条，共用 21 件旧母材料。12 s 与 20 s 是同一付费运行的前缀。两独立原波用原封存噪声尺度评分，同档合成留出重放在 JSON 内另列。</p>
+<p>真时钟、选解和原波核对通过 441 个实际前缀对。使用同一原波的重复网格没有增加独立样本。</p>
+<h3 id="_4">名义观测</h3>
+<p>每格依次为六件或对应族全部母体的材料 L2、H1/σ、H2/σ 中位数。右列按同一母体三项均严格改善计。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>物理族</th>
+<th style="text-align: right;">正演网格</th>
+<th style="text-align: right;">时间</th>
+<th style="text-align: right;">松 CG</th>
+<th style="text-align: right;">紧 CG 10⁻³</th>
+<th style="text-align: right;">紧 CG 10⁻⁴</th>
+<th style="text-align: right;">精确 Woodbury</th>
+<th style="text-align: right;">10⁻⁴ 对 Woodbury 联合胜数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">12 s</td>
+<td style="text-align: right;">0.594 / 4.575 / 1.852</td>
+<td style="text-align: right;">0.563 / 4.242 / 1.747</td>
+<td style="text-align: right;">0.566 / 4.377 / 1.769</td>
+<td style="text-align: right;">0.572 / 4.301 / 1.749</td>
+<td style="text-align: right;">2/6</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">0.566 / 4.152 / 1.735</td>
+<td style="text-align: right;">0.551 / 4.011 / 1.705</td>
+<td style="text-align: right;">0.559 / 4.000 / 1.719</td>
+<td style="text-align: right;">0.557 / 4.005 / 1.706</td>
+<td style="text-align: right;">2/6</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">12 s</td>
+<td style="text-align: right;">0.700 / 6.948 / 2.478</td>
+<td style="text-align: right;">0.584 / 5.257 / 2.003</td>
+<td style="text-align: right;">0.585 / 4.927 / 1.854</td>
+<td style="text-align: right;">0.575 / 4.697 / 1.891</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">0.634 / 5.201 / 2.160</td>
+<td style="text-align: right;">0.580 / 4.603 / 1.792</td>
+<td style="text-align: right;">0.580 / 4.905 / 1.773</td>
+<td style="text-align: right;">0.577 / 4.899 / 1.815</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">12 s</td>
+<td style="text-align: right;">0.541 / 0.850 / 1.098</td>
+<td style="text-align: right;">0.601 / 0.867 / 1.078</td>
+<td style="text-align: right;">0.577 / 0.862 / 1.066</td>
+<td style="text-align: right;">0.576 / 0.863 / 1.067</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">0.541 / 0.850 / 1.090</td>
+<td style="text-align: right;">0.594 / 0.867 / 1.079</td>
+<td style="text-align: right;">0.577 / 0.861 / 1.066</td>
+<td style="text-align: right;">0.578 / 0.863 / 1.059</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">12 s</td>
+<td style="text-align: right;">0.379 / 6.136 / 10.243</td>
+<td style="text-align: right;">0.379 / 6.137 / 10.245</td>
+<td style="text-align: right;">0.379 / 6.138 / 10.247</td>
+<td style="text-align: right;">0.379 / 6.137 / 10.245</td>
+<td style="text-align: right;">3/4</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">0.379 / 6.136 / 10.243</td>
+<td style="text-align: right;">0.379 / 6.137 / 10.245</td>
+<td style="text-align: right;">0.379 / 6.138 / 10.247</td>
+<td style="text-align: right;">0.379 / 6.137 / 10.245</td>
+<td style="text-align: right;">3/4</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">12 s</td>
+<td style="text-align: right;">0.428 / 8.040 / 20.018</td>
+<td style="text-align: right;">0.428 / 8.083 / 20.016</td>
+<td style="text-align: right;">0.428 / 8.046 / 19.996</td>
+<td style="text-align: right;">0.428 / 8.010 / 19.976</td>
+<td style="text-align: right;">2/5</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">20 s</td>
+<td style="text-align: right;">0.429 / 8.235 / 20.154</td>
+<td style="text-align: right;">0.429 / 8.221 / 20.124</td>
+<td style="text-align: right;">0.429 / 8.220 / 20.124</td>
+<td style="text-align: right;">0.429 / 8.220 / 20.124</td>
+<td style="text-align: right;">2/5</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="14320-s">最初的 14³、20 s 六件物体逐件回放</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>母体</th>
+<th style="text-align: right;">松 CG</th>
+<th style="text-align: right;">紧 CG 10⁻⁴</th>
+<th style="text-align: right;">精确 Woodbury</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pmwb3d_blind_00</td>
+<td style="text-align: right;">0.549 / 4.456 / 1.584</td>
+<td style="text-align: right;">0.533 / 4.140 / 1.538</td>
+<td style="text-align: right;">0.533 / 4.131 / 1.537</td>
+</tr>
+<tr>
+<td>pmwb3d_blind_01</td>
+<td style="text-align: right;">0.568 / 3.297 / 1.452</td>
+<td style="text-align: right;">0.550 / 3.094 / 1.386</td>
+<td style="text-align: right;">0.557 / 3.164 / 1.401</td>
+</tr>
+<tr>
+<td>pmwb3d_blind_02</td>
+<td style="text-align: right;">0.650 / 4.549 / 1.796</td>
+<td style="text-align: right;">0.630 / 4.453 / 1.734</td>
+<td style="text-align: right;">0.629 / 4.478 / 1.735</td>
+</tr>
+<tr>
+<td>pmwb3d_blind_03</td>
+<td style="text-align: right;">0.538 / 8.354 / 2.038</td>
+<td style="text-align: right;">0.538 / 8.373 / 2.041</td>
+<td style="text-align: right;">0.539 / 8.303 / 2.046</td>
+</tr>
+<tr>
+<td>pmwb3d_blind_04</td>
+<td style="text-align: right;">0.571 / 3.849 / 1.712</td>
+<td style="text-align: right;">0.567 / 3.860 / 1.705</td>
+<td style="text-align: right;">0.568 / 3.878 / 1.708</td>
+</tr>
+<tr>
+<td>pmwb3d_blind_05</td>
+<td style="text-align: right;">0.565 / 3.835 / 1.758</td>
+<td style="text-align: right;">0.570 / 3.849 / 1.759</td>
+<td style="text-align: right;">0.558 / 3.684 / 1.705</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="eiv">含筛选成本的 EIV 门</h3>
+<p>20 s 冻结阈值 0.5。各行按同一母体、同噪声原始波、同网格与空腔 10⁻⁴ 紧 CG 配对。门回退后实际使用普通 Born。三指标的严格改善按 L2 / H1 / H2 计。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>族</th>
+<th style="text-align: right;">网格</th>
+<th style="text-align: right;">训练噪声 σ</th>
+<th style="text-align: right;">实际选 PF</th>
+<th style="text-align: right;">相对空腔逐项改善</th>
+<th style="text-align: right;">三项同时改善</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">5 / 5 / 5</td>
+<td style="text-align: right;">4/6</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0 / 2 / 1</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1 / 0 / 2</td>
+<td style="text-align: right;">0/4</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">3 / 2 / 3</td>
+<td style="text-align: right;">1/5</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">5 / 5 / 4</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4 / 5 / 5</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>TE</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">4 / 4 / 4</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">3 / 3 / 3</td>
+<td style="text-align: right;">3/4</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">4 / 3 / 4</td>
+<td style="text-align: right;">3/5</td>
+</tr>
+<tr>
+<td>3D PEC</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6 / 3 / 4</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>14³ 的 20 s，紧 CG 10⁻⁴ 与 Woodbury 的累计材料正规求解中位约为 0.026 / 0.048 s，父进程墙钟中位为 20.060 / 20.051 s。两者名义预算相同，全波候选和拒步仍占绝大多数时间。单步边界采用另外的固定切线、明确自由集和独立时钟。各族全部臂与评分资格逐件见附表。<a href="results.html">全臂端点</a> · <a href="crossover.html">计时边界</a> · <a href="REVIEW_ASTRA_ZH.md">对照与裁决</a></p>
+<!-- CURRENT-SOLVER-END -->
+
+<h2 id="_5">逐物体对照索引</h2>
+<p>下表直接取各历史源表的单件记录。选择材料误差与复波预测可同时解释的对照；完整方法、条件与失败记录保存在总账的 <code>imaging_rows</code>。H1/H2 单位随列标题标明。每个对象只在同一行内比较。</p>
+<h3 id="pfc12-s-tm">PFC，12 s、原生噪声、三频矢量或单频 TM</h3>
+<p>每格为材料 L2 / H1 / H2。H1/H2 为清洁偏差除以 σ。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>物理族</th>
+<th>母材料</th>
+<th style="text-align: right;">零</th>
+<th style="text-align: right;">Born</th>
+<th style="text-align: right;">PF-Born</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_00</td>
+<td style="text-align: right;">0.702 / 15.956 / 4.168</td>
+<td style="text-align: right;">0.579 / 8.614 / 2.031</td>
+<td style="text-align: right;">0.579 / 7.134 / 2.456</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_01</td>
+<td style="text-align: right;">0.832 / 16.754 / 5.664</td>
+<td style="text-align: right;">0.616 / 7.727 / 2.917</td>
+<td style="text-align: right;">0.604 / 6.834 / 2.501</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_02</td>
+<td style="text-align: right;">0.807 / 8.394 / 3.401</td>
+<td style="text-align: right;">0.697 / 6.573 / 2.127</td>
+<td style="text-align: right;">0.687 / 6.386 / 2.229</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_03</td>
+<td style="text-align: right;">0.719 / 39.338 / 5.244</td>
+<td style="text-align: right;">0.644 / 14.475 / 3.771</td>
+<td style="text-align: right;">0.577 / 19.233 / 2.902</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_04</td>
+<td style="text-align: right;">0.757 / 8.332 / 3.032</td>
+<td style="text-align: right;">0.602 / 4.521 / 2.186</td>
+<td style="text-align: right;">0.594 / 4.050 / 2.067</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_05</td>
+<td style="text-align: right;">0.768 / 11.913 / 5.158</td>
+<td style="text-align: right;">0.625 / 6.581 / 2.989</td>
+<td style="text-align: right;">0.606 / 5.820 / 2.725</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB01</td>
+<td style="text-align: right;">0.412 / 0.043 / 0.362</td>
+<td style="text-align: right;">0.472 / 0.062 / 0.410</td>
+<td style="text-align: right;">0.586 / 0.076 / 0.918</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB02</td>
+<td style="text-align: right;">0.515 / 0.051 / 0.222</td>
+<td style="text-align: right;">0.536 / 0.058 / 0.257</td>
+<td style="text-align: right;">0.580 / 0.060 / 0.290</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB04</td>
+<td style="text-align: right;">0.360 / 0.050 / 0.255</td>
+<td style="text-align: right;">0.501 / 0.063 / 0.313</td>
+<td style="text-align: right;">0.426 / 0.050 / 0.267</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB05</td>
+<td style="text-align: right;">0.433 / 0.035 / 0.279</td>
+<td style="text-align: right;">0.600 / 0.054 / 0.408</td>
+<td style="text-align: right;">0.594 / 0.057 / 0.463</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB07</td>
+<td style="text-align: right;">0.683 / 0.047 / 0.456</td>
+<td style="text-align: right;">0.802 / 0.030 / 0.535</td>
+<td style="text-align: right;">0.688 / 0.051 / 0.469</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB08</td>
+<td style="text-align: right;">0.654 / 0.059 / 0.289</td>
+<td style="text-align: right;">0.879 / 0.087 / 0.499</td>
+<td style="text-align: right;">0.859 / 0.062 / 0.402</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl01</td>
+<td style="text-align: right;">0.378 / 3.737 / 2.676</td>
+<td style="text-align: right;">0.380 / 4.324 / 2.641</td>
+<td style="text-align: right;">0.381 / 4.499 / 2.609</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl02</td>
+<td style="text-align: right;">0.496 / 12.437 / 8.484</td>
+<td style="text-align: right;">0.594 / 16.947 / 12.158</td>
+<td style="text-align: right;">0.817 / 9.961 / 13.829</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl03</td>
+<td style="text-align: right;">1.673 / 151.000 / 118.333</td>
+<td style="text-align: right;">1.216 / 71.300 / 85.854</td>
+<td style="text-align: right;">1.215 / 69.808 / 84.560</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl04</td>
+<td style="text-align: right;">1.069 / 142.878 / 93.126</td>
+<td style="text-align: right;">1.281 / 143.507 / 88.773</td>
+<td style="text-align: right;">1.496 / 142.089 / 93.577</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl05</td>
+<td style="text-align: right;">1.176 / 139.970 / 61.895</td>
+<td style="text-align: right;">1.094 / 86.392 / 50.780</td>
+<td style="text-align: right;">1.003 / 120.866 / 53.729</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pr-som-20-s">PR-SOM 父合同，20 s、单频</h3>
+<p>每格为材料 L2 / H1 / H2。H1/H2 为独立含噪 RMS/σ。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>物理族</th>
+<th>母材料</th>
+<th style="text-align: right;">松 CG</th>
+<th style="text-align: right;">Woodbury</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_00</td>
+<td style="text-align: right;">0.586 / 5.424 / 1.714</td>
+<td style="text-align: right;">0.532 / 4.124 / 1.541</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_01</td>
+<td style="text-align: right;">0.691 / 5.366 / 1.985</td>
+<td style="text-align: right;">0.556 / 3.169 / 1.400</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_02</td>
+<td style="text-align: right;">0.734 / 5.704 / 2.294</td>
+<td style="text-align: right;">0.629 / 4.479 / 1.735</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_03</td>
+<td style="text-align: right;">0.580 / 10.395 / 2.218</td>
+<td style="text-align: right;">0.539 / 8.270 / 2.043</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_04</td>
+<td style="text-align: right;">0.617 / 4.578 / 1.903</td>
+<td style="text-align: right;">0.568 / 3.888 / 1.709</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>pmwb3d_blind_05</td>
+<td style="text-align: right;">0.614 / 4.478 / 2.080</td>
+<td style="text-align: right;">0.557 / 3.686 / 1.701</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB01</td>
+<td style="text-align: right;">0.500 / 0.974 / 0.924</td>
+<td style="text-align: right;">0.526 / 0.976 / 0.913</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB02</td>
+<td style="text-align: right;">0.531 / 0.826 / 1.002</td>
+<td style="text-align: right;">0.571 / 0.855 / 1.019</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB04</td>
+<td style="text-align: right;">0.550 / 0.695 / 1.091</td>
+<td style="text-align: right;">0.564 / 0.689 / 1.100</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB05</td>
+<td style="text-align: right;">0.479 / 0.823 / 1.145</td>
+<td style="text-align: right;">0.591 / 0.816 / 1.151</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB07</td>
+<td style="text-align: right;">1.035 / 0.873 / 1.116</td>
+<td style="text-align: right;">0.888 / 0.877 / 1.022</td>
+</tr>
+<tr>
+<td>TE</td>
+<td>TEWB08</td>
+<td style="text-align: right;">1.038 / 1.035 / 1.171</td>
+<td style="text-align: right;">1.231 / 1.050 / 1.148</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td>pm2_001</td>
+<td style="text-align: right;">0.366 / 5.476 / 8.931</td>
+<td style="text-align: right;">0.366 / 5.477 / 8.934</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td>pm2_002</td>
+<td style="text-align: right;">0.440 / 3.928 / 18.180</td>
+<td style="text-align: right;">0.440 / 3.928 / 18.180</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td>pm2_003</td>
+<td style="text-align: right;">0.391 / 6.796 / 11.556</td>
+<td style="text-align: right;">0.391 / 6.797 / 11.556</td>
+</tr>
+<tr>
+<td>TM Classic</td>
+<td>pm2_004</td>
+<td style="text-align: right;">0.329 / 16.831 / 8.104</td>
+<td style="text-align: right;">0.329 / 16.832 / 8.104</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl01</td>
+<td style="text-align: right;">0.398 / 1.858 / 1.974</td>
+<td style="text-align: right;">0.398 / 1.858 / 1.974</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl02</td>
+<td style="text-align: right;">0.351 / 5.389 / 7.210</td>
+<td style="text-align: right;">0.351 / 5.390 / 7.212</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl03</td>
+<td style="text-align: right;">1.189 / 37.112 / 63.240</td>
+<td style="text-align: right;">1.189 / 37.114 / 63.233</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl04</td>
+<td style="text-align: right;">0.429 / 8.234 / 20.154</td>
+<td style="text-align: right;">0.429 / 8.220 / 20.124</td>
+</tr>
+<tr>
+<td>TM Strong</td>
+<td>nl05</td>
+<td style="text-align: right;">0.901 / 66.595 / 73.332</td>
+<td style="text-align: right;">0.901 / 66.596 / 73.332</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="95-db2">寄生四端短码，95 dB、2 Ω、零额外损耗</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>三维母材料</th>
+<th style="text-align: right;">L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">清洁 H1 / 信号</th>
+<th style="text-align: right;">清洁 H2 / 信号</th>
+<th>近全阵门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pmpc09_3d_01</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.019</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>pmpc09_3d_02</td>
+<td style="text-align: right;">0.502</td>
+<td style="text-align: right;">0.720</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.025</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>pmpc09_3d_03</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.854</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.011</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>pmpc09_3d_04</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">0.556</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.025</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>pmpc09_3d_05</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.017</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>pmpc09_3d_06</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.613</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">0.015</td>
+<td>通过</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="141-q">电路双臂与三臂，每件在 141 点取最坏 q 差分误差</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>DUT</th>
+<th style="text-align: right;">双臂 1×</th>
+<th style="text-align: right;">双臂 16×</th>
+<th style="text-align: right;">三臂 16×</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2p RLC 1</td>
+<td style="text-align: right;">10.79%</td>
+<td style="text-align: right;">2.69%</td>
+<td style="text-align: right;">2.20%</td>
+</tr>
+<tr>
+<td>2p RLC 2</td>
+<td style="text-align: right;">20.65%</td>
+<td style="text-align: right;">5.26%</td>
+<td style="text-align: right;">3.14%</td>
+</tr>
+<tr>
+<td>2p RLC 3</td>
+<td style="text-align: right;">15.67%</td>
+<td style="text-align: right;">3.93%</td>
+<td style="text-align: right;">2.03%</td>
+</tr>
+<tr>
+<td>4p RLC 1</td>
+<td style="text-align: right;">20.99%</td>
+<td style="text-align: right;">5.24%</td>
+<td style="text-align: right;">3.32%</td>
+</tr>
+<tr>
+<td>4p RLC 2</td>
+<td style="text-align: right;">23.58%</td>
+<td style="text-align: right;">5.99%</td>
+<td style="text-align: right;">3.71%</td>
+</tr>
+<tr>
+<td>4p RLC 3</td>
+<td style="text-align: right;">21.55%</td>
+<td style="text-align: right;">5.46%</td>
+<td style="text-align: right;">3.45%</td>
+</tr>
+</tbody>
+</table></div><footer><a href="MASTER_LEDGER_ZH.md">Markdown 原稿</a></footer></main>
+</body></html>
