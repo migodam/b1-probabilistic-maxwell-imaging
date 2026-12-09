@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>实测管线 · Port–Maxwell VNA 台架</title>
+<link rel="stylesheet" href="bench.css">
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><a href="../experiment_handbook/">Maxwell 逆散射实验手册</a><nav aria-label="本轮文档"><a href="index.html">报告</a><a href="hardware.html">板卡与采购</a><a href="sop.html">台架 SOP</a><a href="reproduce.html" aria-current=page>实测管线</a><a href="handoff.html">交接</a><a href="design.html">冻结合同</a></nav></header>
+<main><h1 id="touchstone">Touchstone 复算与实测输入</h1>
+<p>使用 Python 3.13。输入支持标准 Touchstone 的 RI、MA、DB、频率单位、端口顺序和正实参考阻抗。读取后归一到 50 Ω 功率波。所有相关文件使用共同频率栅格。2p 和 4p 波直接读 <code>.s2p</code> 和 <code>.s4p</code>；夹具 2n 矩阵可用整表或匹配端接的 <code>.s2p</code> 对。JSON 中相对路径从该 JSON 所在目录解析。</p>
+<pre><code class="language-bash">python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+python simulate.py --output results_local --examples ./touchstone_local
+python series_dwell.py --output results_local/series_dwell.json
+python layout_margin.py --output results_local/layout_margin.json
+</code></pre>
+<p>复算默认 141 点，端点 0.5 和 4 GHz。实际采集按 SOP。保存的 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/port-maxwell-hardware-bench-20261209/touchstone_examples.zip">Touchstone 样例</a> 含 2p/4p、传统两法、常规双臂、带复核臂和 50 次循环。展开后根目录是 <code>touchstone</code>，全部为合成示例。按下列命令表征、解算、评分。</p>
+<pre><code class="language-bash">run=touchstone/n4
+python bench.py characterize &quot;$run/offline/manifest.json&quot; &quot;$run/offline/board.npz&quot;
+python bench.py solve &quot;$run/regime_ii/legal/manifest.json&quot; &quot;$run/regime_ii/fitted&quot;
+python bench.py score &quot;$run/regime_ii/held/manifest.json&quot; &quot;$run/regime_ii/score.json&quot; --solved &quot;$run/regime_ii/fitted&quot;
+python bench.py solve &quot;$run/regime_ii/legal/stale.json&quot; &quot;$run/regime_ii/stale&quot;
+python bench.py solve &quot;$run/regime_ii/legal/sol.json&quot; &quot;$run/regime_ii/sol&quot;
+python bench.py solve &quot;$run/regime_iii/legal/manifest.json&quot; &quot;$run/regime_iii/fitted&quot;
+python bench.py score &quot;$run/regime_iii/held/manifest.json&quot; &quot;$run/regime_iii/score.json&quot; --solved &quot;$run/regime_iii/fitted&quot;
+python bench.py repeat &quot;$run/repeat/manifest.json&quot; &quot;$run/repeat/covariance.npz&quot;
+</code></pre>
+<p>将 <code>n4</code> 改成 <code>n2</code> 处理两端口。第三串联臂的原始数据在 <code>n2_witness</code> 或 <code>n4_witness</code>，分别使用各自的离线清单与 Regime III 合法输入、留出清单。冻结条件和真实开关字见<a href="design.html">实验合同</a>与<a href="switch_table.csv">切换表</a>。</p>
+<h2 id="_1">夹具表征清单</h2>
+<pre><code class="language-json">{
+  &quot;run_type&quot;: &quot;measured&quot;,
+  &quot;ports&quot;: 2,
+  &quot;characterization_load&quot;: &quot;known_paired_match_at_q.s2p&quot;,
+  &quot;states&quot;: {
+    &quot;off&quot;: &quot;board_off.s4p&quot;,
+    &quot;g&quot;: &quot;board_g.s4p&quot;,
+    &quot;two_g&quot;: &quot;board_two_g.s4p&quot;,
+    &quot;label&quot;: &quot;board_label.s4p&quot;,
+    &quot;ring&quot;: &quot;board_ring.s4p&quot;,
+    &quot;series&quot;: &quot;board_serial.s4p&quot;
+  },
+  &quot;nominal_series_ohm&quot;: [24.9, 24.9],
+  &quot;audit_terminations&quot;: {&quot;X_independent&quot;: &quot;q_check.s2p&quot;},
+  &quot;launches&quot;: [&quot;a1_to_p1.s2p&quot;, &quot;a2_to_p2.s2p&quot;, &quot;b1_to_q1.s2p&quot;, &quot;b2_to_q2.s2p&quot;]
+}
+</code></pre>
+<p><code>launches</code> 的 port 1 朝外、port 2 朝内。已经在 \(p/q\) 校准面的文件可省略该项。在仪器完成 SOLT 或 TRL 后，Python 做可选的独立 launch 逆嵌，再核查互易、无源、\(\Delta Y\) 子块和留出终止。夹具顺序为 \(p_1,\ldots,p_n,q_1,\ldots,q_n\)。4p 离线某状态可以是 <code>.s8p</code>，或替换成 <code>{"pairs":[[1,2,"p1-p2.s2p"],[1,3,"p1-p3.s2p"]],"max_diag_spread":0.002}</code> 并补齐全 28 对。每对文件的 port 1、2 和升序编号一致。第三臂增列 <code>series_witness</code>。若 4p 未装串联，可省略 <code>series</code> 及标称差阻。</p>
+<h2 id="_2">解算清单</h2>
+<p>Native 读取背景五态和目标 OFF。须给 <code>background_bare</code> 才同时输出物理 DUT 的 \(\Delta U\) 和绝对 S。仅测 \(p\) 面商空间时可省略，这时输出 \(\Delta X=F_0(U_t)-F_0(U_b)\)。</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;board02_load_A_bend01&quot;,
+  &quot;method&quot;: &quot;native&quot;,
+  &quot;characterization&quot;: &quot;../offline/board.npz&quot;,
+  &quot;background_bare&quot;: &quot;empty_at_q.s2p&quot;,
+  &quot;anchor_waves&quot;: {
+    &quot;off&quot;: &quot;empty_off.s2p&quot;, &quot;g&quot;: &quot;empty_g.s2p&quot;, &quot;two_g&quot;: &quot;empty_2g.s2p&quot;,
+    &quot;label&quot;: &quot;empty_label.s2p&quot;, &quot;ring&quot;: &quot;empty_ring.s2p&quot;
+  },
+  &quot;target_wave&quot;: &quot;new_off.s2p&quot;,
+  &quot;hold_models&quot;: {
+    &quot;X1&quot;: {&quot;state&quot;: &quot;ring&quot;, &quot;q_load&quot;: &quot;addition_1_at_q.s2p&quot;}
+  }
+}
+</code></pre>
+<ul>
+<li><code>downstream</code> 用同一目标期五态，以 <code>series_wave</code> 代替 <code>target_wave</code>。可选 <code>series_witness_wave</code>，须独立表征第三臂且记录计时。</li>
+<li><code>stale</code> 给 <code>feed</code> 文件或匹配的 pair 对象，顺序先 \(m\) 后 \(p\)。给 <code>target_wave</code>，另可给在评分前独立测得的 <code>known_p_addition</code>。</li>
+<li><code>sol</code> 在 stale 配置加 <code>"sol": [{"known":["short.s1p","open.s1p","match.s1p"],"observed":["p1short.s1p","p1open.s1p","p1match.s1p"]},…]</code>。每口独立三扫。跟踪根初选以弯前直通的物理相位为参考。</li>
+<li><code>hold_models</code> 给加量 \(\Delta U\) 的 \(S(\Delta U)\)。它可以是换载前后从独立三端校准件提取的并联部分。空着可做未知裸负载估计。</li>
+<li><code>repeat</code> 的清单用 <code>characterization</code>、<code>reference_anchors</code> 和 50 个含全部五态的 <code>cycles</code> 对象。参考五态独立于 50 次。协方差输出可经 <code>covariance</code> 输入 solve。每频点向量按 <code>off,g,two_g,label,ring</code>，每态上三角按行遍历，先实部后虚部。样本协方差保留 75%，加 25% 对角成分与 \(10^{-12}I\)。系统性表征不确定度仍需独立估计。串联可给 <code>series_covariance</code> 和 <code>witness_covariance</code> 的单态每频块。两个串联状态时两者一起给，或共同使用单位权。</li>
+</ul>
+<h2 id="_3">留出评分</h2>
+<pre><code class="language-json">{
+  &quot;observed&quot;: {
+    &quot;X1&quot;: {&quot;wave&quot;: &quot;measured_with_X1.s2p&quot;, &quot;zero_wave&quot;: &quot;independent_zero.s2p&quot;}
+  },
+  &quot;bare_truth&quot;: &quot;independently_calibrated_DUT.s2p&quot;,
+  &quot;delta_q_truth&quot;: &quot;independent_delta.npz&quot;
+}
+</code></pre>
+<p>真值只交给 <code>score</code>。不带已知加量时可只提供 <code>bare_truth</code>，按独立裸 q S 评分。另可用 <code>bench.py delta</code> 读 <code>{"background":"empty_q.s4p","target":"position1_q.s4p"}</code> 输出 <code>independent_delta.npz</code>。H-4 的留出源收用冻结的互易掩码评分，输出独立真实波、拟合校正和全波对照。向 SOP 记录位置、掩码和频带，算法主分支及留出均须可追溯。</p>
+<p>H-4 独立全波对照用 <code>python field_compare.py h4.json h4_result.json</code>，输入例中参考面全为 \(q\)。每次实物只受实际几何与网格合同约束，CSV 保存掩码、原复 S 差及复 \(\Delta U\)。</p>
+<pre><code class="language-json">{
+  &quot;measurement&quot;: {&quot;background&quot;: &quot;q_empty.s4p&quot;, &quot;target&quot;: &quot;q_object_hold.s4p&quot;},
+  &quot;prediction&quot;: {&quot;background&quot;: &quot;em_empty.s4p&quot;, &quot;target&quot;: &quot;em_object_hold.s4p&quot;},
+  &quot;repeat_pairs&quot;: [
+    {&quot;background&quot;: &quot;emptyA1.s4p&quot;, &quot;target&quot;: &quot;emptyA2.s4p&quot;},
+    {&quot;background&quot;: &quot;emptyB1.s4p&quot;, &quot;target&quot;: &quot;emptyB2.s4p&quot;},
+    {&quot;background&quot;: &quot;emptyC1.s4p&quot;, &quot;target&quot;: &quot;emptyC2.s4p&quot;}
+  ],
+  &quot;held_channels&quot;: [[1,4],[4,1],[2,4],[4,2],[3,4],[4,3],[4,4],[1,3],[3,1]],
+  &quot;band_ghz&quot;: [[0.5,4.0]]
+}
+</code></pre>
+<p>与解算器预测相比较时，可把目标 q 文件换成锁定的 <code>bare.s4p</code>，其余沿同一实验记录。小信号域使用独立重复噪声给逐通道权重。最多保留 \(q\) 面数据的对角协方差，网格、端口掩码和实物成对仍按 SOP 管理。</p>
+<h2 id="_4">数学和输出</h2>
+<p>导纳乘 \(Z_0=50\,\Omega\)，阻抗除以 \(Z_0\)。板的 \(p\) 面载荷 \(L_j=F_j(U_{\rm cal})-F_0(U_{\rm cal})\)，\(F_j\) 是 2n 端口在 \(q\) 端接后的 Schur 补。互易 chart 为 \(W(X)=A+K(Q+X)^{-1}K^T\)，用两个近标量态、标号本征向量和桥相对符号做 \(O(n^3)\) 初始化。GLS 使用实测完整复 \(L_j\)。近标量结构不能稳定解标签时，齐次 SVD 后备一般为 \(O(n^6)\)，在诊断中计次。</p>
+<p>共享馈路时 \(\Delta X=W^{-1}(W_t)\)，用已知背景和 \(F_0^{-1}\) 恢复 \(q\)。在 \(p\) 发生跳变时，chart 从目标期五态求得。下游观测为 \(X_j=F_j(U)-F_0(U)\)。以正实串联近似的主根初始化，再按真实 \(F_0,F_1\) 在原波域拟合。可堆叠物理第三臂及其解析切线。严格无源与局部满秩同时成立时仍需竞争根验证。输出 <code>prediction.npz</code>、可用时的裸 DUT Touchstone、留出预测及 <code>solve.json</code>。审计看逐频退出原因、残差、根候选、\(\sigma_{\max}\) 和条件数，保留原始波及所有失败频点。</p>
+<p><a href="sop.html">实测 SOP</a> · <a href="calibration.py">算法核心</a> · <a href="bench.py">Touchstone 入口</a> · <a href="circuit_twin.py">电路模型</a></p></main><footer><a href="REPRODUCE_ZH.md">本页 Markdown</a> · Inv_SLAM · 2026-12-09</footer></body></html>

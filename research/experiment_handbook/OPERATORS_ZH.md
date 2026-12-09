@@ -169,3 +169,8 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 体域带载重求解与全端块复用
 
 同一材料比较 TE 守恒有限体积与三维单 PEC 矢量积分的增广带载状态、波域反馈及阻抗 Schur。计实际体域因子、右端、材料导数和同机原波残差。原波 DBIM 与两阶段 Virtual VNA 读取共同合法观测。 [算子与实验](../port_maxwell_parasitic_ceiling_break_20261209/methods.html) · [复现](../port_maxwell_parasitic_ceiling_break_20261209/handoff.html)
+
+
+## Touchstone 开关板与复端口标定
+
+`pmhw09_nodal_twin` 是含分布线及开关寄生的 2n 端口 Schur 消元。`pmhw09_vna` 从 .s2p/.s4p 到五态辛初始化、GLS、下游 F1−F0、独立真值与无源审核。`pmhw09_field_compare` 评分冻结 q 面留出、噪声掩码和未见复波。 [复现](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/reproduce.html)

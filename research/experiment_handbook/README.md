@@ -259,3 +259,8 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 查找 `pmprsom_tm_20261209`、`pmprsom_te_20261209`、`pmprsom_pec_20261209`。21 件已封存材料复用原单频带噪波，对照 PR-SOM、端口 Woodbury、Takagi 与四种旧后端。保存双留出、投影电流和单线程成本。
 
 [报告](../port_maxwell_prsom_material_subspace_20261209/index.html) · [复现](../port_maxwell_prsom_material_subspace_20261209/handoff.html)
+
+
+## 2／4 端口 Port–Maxwell VNA 首件设计
+
+查询 `pmhw09_n2`、`pmhw09_n4` 的完整观测 ID。带寄生复波、桥环、独立 p 注入、三种弯缆对照、两/三臂及 50 次切换重放全部为合成证据。另有 BOM、VNA 试验 SOP 和独立实物全波待验合同。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/handoff.html)
