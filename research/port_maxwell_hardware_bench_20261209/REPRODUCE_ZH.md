@@ -49,7 +49,7 @@ python bench.py repeat "$run/repeat/manifest.json" "$run/repeat/covariance.npz"
 }
 ```
 
-`launches` 的 port 1 朝外、port 2 朝内。已经在 \(p/q\) 校准面的文件可省略该项。在仪器完成 SOLT 或 TRL 后，Python 做可选的独立 launch 逆嵌，再核查互易、无源、\(\Delta Y\) 子块和留出终止。夹具顺序为 \(p_1,\ldots,p_n,q_1,\ldots,q_n\)。4p 离线某状态可以是 `.s8p`，或替换成 `{"pairs":[[1,2,"p1-p2.s2p"],[1,3,"p1-p3.s2p"]],"max_diag_spread":0.002}` 并补齐全 28 对。每对文件的 port 1、2 和升序编号一致。第三臂增列 `series_witness`。若 4p 未装串联，可省略 `series` 及标称差阻。
+`launches` 的 port 1 朝外、port 2 朝内。已经在 \(p/q\) 校准面的文件可省略该项。在仪器完成 SOLT 或 TRL 后，Python 做可选的独立 launch 逆嵌，再核查互易、无源、\(\Delta Y\) 子块和留出终止。夹具顺序为 \(p_1,\ldots,p_n,q_1,\ldots,q_n\)。4p 离线某状态可以是 `.s8p`，或替换成 `{"pairs":[[1,2,"p1-p2.s2p"],[1,3,"p1-p3.s2p"]],"max_diag_spread":0.002}` 并补齐全 28 对。每对文件的 port 1、2 和升序编号一致。若驻留载荷有已测复反射，另加 `"terminations": ["term1.s1p",…,"term8.s1p"]`，顺序和物理测量口一致。代码将每口驻留载荷嵌入匹配参考、重组子矩阵并移回 50 Ω。要求某口未参与任何对时均接相同已测驻留载荷。第三臂增列 `series_witness`。若 4p 未装串联，可省略 `series` 及标称差阻。
 
 ## 解算清单
 
@@ -77,6 +77,28 @@ Native 读取背景五态和目标 OFF。须给 `background_bare` 才同时输�
 - `sol` 在 stale 配置加 `"sol": [{"known":["short.s1p","open.s1p","match.s1p"],"observed":["p1short.s1p","p1open.s1p","p1match.s1p"]},…]`。每口独立三扫。跟踪根初选以弯前直通的物理相位为参考。
 - `hold_models` 给加量 \(\Delta U\) 的 \(S(\Delta U)\)。它可以是换载前后从独立三端校准件提取的并联部分。空着可做未知裸负载估计。
 - `repeat` 的清单用 `characterization`、`reference_anchors` 和 50 个含全部五态的 `cycles` 对象。参考五态独立于 50 次。协方差输出可经 `covariance` 输入 solve。每频点向量按 `off,g,two_g,label,ring`，每态上三角按行遍历，先实部后虚部。样本协方差保留 75%，加 25% 对角成分与 \(10^{-12}I\)。系统性表征不确定度仍需独立估计。串联可给 `series_covariance` 和 `witness_covariance` 的单态每频块。两个串联状态时两者一起给，或共同使用单位权。
+
+## 注入位置的独立核验
+
+`bench.py injection qc.json injection.json` 从已去嵌到 \(p\) 的真实臂 ON/OFF 波出发，核验注入 \(\Delta P\) 与终止和串臂状态无关。给 `independent_injection`，为单独 C-I 样券的“注入开减注入关”导纳换成的 `.s2p/.s4p`。`arms` 中 A、B 各含至少三件独立终止，同 ID 和同参考面。已装 C 臂也加入。例中每个省略处都用自己对应的文件。报告给两类 0.20% 比较和绝对 mS。
+
+```json
+{
+  "independent_injection": "C-I_delta_as_S.s2p",
+  "arms": {
+    "A": {
+      "X1": {"off": "A_X1_off.s2p", "on": "A_X1_on.s2p"},
+      "X2": {"off": "A_X2_off.s2p", "on": "A_X2_on.s2p"},
+      "X3": {"off": "A_X3_off.s2p", "on": "A_X3_on.s2p"}
+    },
+    "B": {
+      "X1": {"off": "B_X1_off.s2p", "on": "B_X1_on.s2p"},
+      "X2": {"off": "B_X2_off.s2p", "on": "B_X2_on.s2p"},
+      "X3": {"off": "B_X3_off.s2p", "on": "B_X3_on.s2p"}
+    }
+  }
+}
+```
 
 ## 留出评分
 

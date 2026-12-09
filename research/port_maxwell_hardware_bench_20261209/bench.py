@@ -5,6 +5,7 @@ Commands and manifest contracts are in REPRODUCE_ZH.md and SOP_ZH.md.
 
 import argparse
 from hashlib import sha256
+from itertools import combinations
 import json
 from pathlib import Path
 from time import perf_counter
@@ -509,10 +510,46 @@ def delta_reference(manifest, output):
     })
 
 
+def audit_injection(manifest, output):
+    """Test whether the calibrated injection changes the same p load in all arms."""
+    spec = read_json(manifest)
+    base = manifest.parent
+    f, independent = read_s(base / spec["independent_injection"])
+    n = independent.shape[-1]
+    if n not in (2, 4):
+        raise ValueError("Injection coupon must have two or four p ports")
+    y_ref = s_to_y(independent)
+    if np.any(fro(y_ref) < WAVE_FLOOR):
+        raise ValueError("The independent injection reference needs a nonzero signal on-band")
+    if not {"A", "B"} <= set(spec["arms"]):
+        raise ValueError("Measure both A and B arms")
+    expected = set(spec["arms"]["A"])
+    if len(expected) < 3 or any(set(arm) != expected for arm in spec["arms"].values()):
+        raise ValueError("Each arm must have the same three or more independent terminations")
+    traces = {}
+    checks = {}
+    for arm, terminations in spec["arms"].items():
+        for key, pair in terminations.items():
+            lower = s_to_y(waves_at(base, pair["off"], n, f))
+            upper = s_to_y(waves_at(base, pair["on"], n, f))
+            trace = upper - lower
+            id_ = f"{arm}/{key}"
+            traces[id_] = trace
+            checks[id_] = band_metrics(error(trace, y_ref), f)
+    mutual = {}
+    for (label_a,a), (label_b,b) in combinations(traces.items(), 2):
+        id_ = f"{label_a} vs {label_b}"
+        mutual[id_] = band_metrics(fro(a-b)/fro(y_ref), f)
+    worst = max(item["max_pct"] for item in [*checks.values(), *mutual.values()])
+    write_json(output, {"max_difference_pct": worst, "within_0_20pct": worst <= .2,
+                        "independent_reference_comparison": checks, "all_pair_comparisons": mutual,
+                        "independent_peak_mS": float(fro(y_ref).max()*1000/Z0)})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("characterize", "solve", "repeat", "score", "delta"):
+    for name in ("characterize", "solve", "repeat", "score", "delta", "injection"):
         command = sub.add_parser(name)
         command.add_argument("manifest", type=Path)
         command.add_argument("output", type=Path)
@@ -523,7 +560,7 @@ def main():
         score_run(args.solved.resolve(), args.manifest.resolve(), args.output.resolve())
     else:
         function = {"characterize": characterize, "solve": solve_run, "repeat": repeat_run,
-                    "delta": delta_reference}[args.action]
+                    "delta": delta_reference, "injection": audit_injection}[args.action]
         function(args.manifest.resolve(), args.output.resolve())
 
 

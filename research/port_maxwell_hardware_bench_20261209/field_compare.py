@@ -24,9 +24,11 @@ def compare(manifest, output):
     ms, ps = m1-m0, p1-p0
     my, py = s_to_y(m1)-s_to_y(m0), s_to_y(p1)-s_to_y(p0)
     repeats = []
+    repeat_waves = []
     for pair in spec["repeat_pairs"]:
         a, b = (waves_at(base, pair[key], n, f) for key in ("background", "target"))
         repeats.append(s_to_y(b)-s_to_y(a))
+        repeat_waves.append(b-a)
     if len(repeats) < 3:
         raise ValueError("Provide at least three independent blank/reseat pairs to estimate noise")
     nodes = []
@@ -52,9 +54,16 @@ def compare(manifest, output):
     coverage = np.count_nonzero(use) / (len(held) * np.count_nonzero(maskf))
     norm = np.linalg.norm((signal/sig)[use])
     pct = (float(100*np.linalg.norm(((signal-prediction)/sig)[use])/norm) if norm else None)
+    wave_difference = (ms-ps)[:, *idx]
+    wave_noise = np.maximum(np.sqrt(np.mean(abs(np.asarray(repeat_waves))**2, axis=0)), 1e-8)
+    wave_rms_sigma = (float(np.sqrt(np.mean(abs((wave_difference/wave_noise[:, *idx])[use])**2)))
+                      if np.any(use) else None)
+    wave_rms_abs = (float(np.sqrt(np.mean(abs(wave_difference[use])**2))) if np.any(use) else None)
     passive = {key: float(spectrum(values).max()) for key,values in
                (("measured_empty",m0),("measured_target",m1),("fullwave_empty",p0),("fullwave_target",p1))}
     write_json(output, {"weighted_delta_q_error_pct": pct, "coverage_at_snr10": coverage,
+                        "held_raw_delta_s_rms_sigma": wave_rms_sigma,
+                        "held_raw_delta_s_rms_absolute": wave_rms_abs,
                         "held_channels": sorted(map(list, spec["held_channels"])),
                         "field_error_and_snr_gate": bool(coverage >= .8 and pct is not None and pct <= 10),
                         "reciprocity_pairs_used": True, "passivity_sigmas": passive})

@@ -100,6 +100,17 @@ def uncoupled_fixture(launches):
     return fixture
 
 
+def termination_adapters(gamma):
+    """Lossless port adapters whose matched inner reflection is gamma."""
+    if np.any(abs(gamma) >= 1):
+        raise ValueError("Pair reconstruction needs passive, partially matched terminations")
+    t = np.sqrt(1 - abs(gamma)**2)
+    adapters = np.empty((*gamma.shape, 2, 2), complex)
+    adapters[..., 0, 0], adapters[..., 1, 1] = -gamma.conj(), gamma
+    adapters[..., 0, 1] = adapters[..., 1, 0] = t
+    return adapters
+
+
 def read_network(spec, directory, n, frequency=None):
     """Read an n-port file or reconstruct from pair files with other ports matched."""
     if isinstance(spec, str):
@@ -115,6 +126,15 @@ def read_network(spec, directory, n, frequency=None):
         frequency = f
     if set(pairs) != set(combinations(range(n), 2)):
         raise ValueError(f"All {n * (n - 1) // 2} distinct pairs are required")
+    adapters = None
+    if "terminations" in spec:
+        if len(spec["terminations"]) != n:
+            raise ValueError("Provide one measured s1p termination at each physical port")
+        gamma = np.stack([read_s(directory / name, 1, frequency)[1][:, 0, 0]
+                          for name in spec["terminations"]])
+        adapters = termination_adapters(gamma)
+        for (i, j), s in pairs.items():
+            pairs[i, j] = cascade_s(uncoupled_fixture(adapters[[i, j]]), s)
     result = np.empty((len(frequency), n, n), complex)
     diag = [[] for _ in range(n)]
     for (i, j), s in pairs.items():
@@ -133,4 +153,9 @@ def read_network(spec, directory, n, frequency=None):
         raise ValueError("Pair repeat budget must be positive and finite")
     if max_spread > budget:
         raise ValueError(f"Pairwise diagonal spread {max_spread:g} exceeds {budget:g}")
-    return frequency, result, {"max_pair_diagonal_spread": max_spread}
+    stats = {"max_pair_diagonal_spread": max_spread,
+             "pair_termination_correction": adapters is not None}
+    if adapters is not None:
+        result = deembed_s(uncoupled_fixture(adapters), result)
+        stats["max_raw_termination_reflection"] = float(abs(gamma).max())
+    return frequency, result, stats
