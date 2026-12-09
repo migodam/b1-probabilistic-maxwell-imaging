@@ -310,3 +310,9 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## E23　开关板 ΔP 星点、旁路与双臂分支
 
 原共用并联短线注入在合成测试中使已表征负载变化最高 90%（2p）。独立星点支路和同一 \(q\) 终止下的 p 态双差是物理校核。在 4 GHz 附近，相同原波可对应不同无源解；原波 <2% 也不能排除错把 q 侧尾部当材料。另存候选、独立 q 真值与第三串联臂。 [反例及规程](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/#regime-iii)
+
+
+<!-- PORT_MAXWELL_REGIME3_DISPERSIVE_CLOSURE_20261209 -->
+## Regime III 的竞争根告警和成像门
+
+实验 4 的高频告警计的是竞争被动根；已选分支的错支要另用封存真值评分。可观测性还要区分同面恒定尾部和状态相关尾部。匹配负载上的 2 fF 电路门并不能代替 3D 退化门；20 fF 的通过正例依赖独立实际工作点表征。 [原波、反例和三维闭环](../port_maxwell_regime3_dispersive_closure_20261209/index.html)

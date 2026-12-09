@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>尾部诊断 · Regime III 宽带与 3D 容差</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#182d3b;--dim:#4d6371;--line:#d5e1e6;--wash:#eef4f6;--link:#075c73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer{width:min(1120px,100%);margin:auto;padding:18px clamp(16px,4vw,48px)}
+main{background:#fff;padding-bottom:42px}
+nav{display:flex;flex-wrap:wrap;gap:5px 18px}
+nav [aria-current]{font-weight:700}
+h1,h2,h3{line-height:1.34}
+h1{font-size:clamp(1.8rem,4vw,2.75rem)}
+h2{border-top:1px solid var(--line);padding-top:16px;margin-top:31px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #de891d;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:16px auto 9px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:14px}
+table{width:100%;min-width:525px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92em}
+th,td{padding:.43rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">主报告</a><a href="theory.html">Patch B</a><a href="branch.html">宽带消歧</a><a href="tail.html" aria-current="page">尾部诊断</a><a href="imaging.html">成像闭环</a><a href="freeze.html">实验合同</a><a href="review.html">独立复核</a><a href="handoff.html">复现与交接</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-regime3-dispersive-closure-20261209">原始数组与代码</a></nav><main><h1 id="q">q 侧分流尾部的可辨识性与留一报警</h1>
+<h2 id="_1">评分前冻结</h2>
+<p>以实验 4 的六件耦合 RLC、141 个频点、原工作带与 1× 接收噪声为固定数据族。使用带 68.1 Ω 见证臂的名义板，给目标期上游增加原试验的 p 端跳变；反演只使用目标在位的五组标准与 A/B 臂。独立的三次已知外加负载波和第三臂波仅作诊断。背景导纳差分使用另一次含噪的、用同样五态与 A/B 测得的空载体基线；裸导纳真值不进入反演。四次独立复噪声方向在 0、20、50、100、200 fF 间配对。</p>
+<ul>
+<li>同面尾部接在 q₀，所有目标状态共同存在。等价材料对照将同一电容从夹具搬入 DUT。另一个阳性对照只在第三臂接通时出现相同的 q₀ 电容，其他所有状态共享同一次无尾观测。</li>
+<li>整带报警分数分别取三份外加负载复波残差 RMS、未参与拟合的第三臂复波残差 RMS、估计的 ΔY₀₀ 虚部对 ω 的整带最小二乘斜率，以及全频最小 Hermitian 电导特征值的负部。导纳归一化用 50 Ω。直接的违反无源性分数阈值为零。</li>
+<li>对每个被留出的 RLC，报警器只使用其余五件的无故障会话确定各特征的中位数、MAD 与报警阈值。联合分数为四项标准化分数的最大值。用训练无故障会话的 95% 高位顺序统计量给出一个实际工作点，严格大于阈值报警，另给完整 ROC。每件四次噪声等权；六器件等权，频率、码型和噪声数均不增加独立样本量。阈值冻结后，评估同一材料表内的变化及严格等观测材料反例。</li>
+</ul>
+<h2 id="_2">原波灵敏度、夹角与有限幅度反例</h2>
+<p>设每一频率每一物理状态的已表征板导纳分块为 <span class="arithmatex">\(A_k,B_k,B_k^T,D_k\)</span>，用 50 Ω 归一。<span class="arithmatex">\(U\)</span> 是裸 DUT，<span class="arithmatex">\(L_k\)</span> 是已知的外加 q 端负载，<span class="arithmatex">\(E=e_0e_0^T\)</span> 选择实际装有尾电容的端口。设 <span class="arithmatex">\(M_k=D_k+U+L_k+j\omega Z_0CE\)</span>，终接后的 p 端导纳与原始 VNA 波为</p>
+<div class="arithmatex">\[
+Y_k=A_k-B_kM_k^{-1}B_k^T,\quad W_k=F_k(Y_k).
+\]</div>
+<p><span class="arithmatex">\(F_k\)</span> 包括 Cayley 变换和电缆的两次传播。固定频率和器件状态，令 <span class="arithmatex">\(T_k=B_kM_k^{-1}\)</span>；对任意对称材料扰动 <span class="arithmatex">\(H\)</span> 和尾部扰动 <span class="arithmatex">\(c\)</span> 均有</p>
+<div class="arithmatex">\[
+D W_k[H,c]=D F_k(Y_k)\big[T_k(H+j\omega Z_0cE)T_k^T\big].
+\]</div>
+<p>例如当 <span class="arithmatex">\(S=(I+Y_k)^{-1}(I-Y_k)\)</span>，前端散射分块为 <span class="arithmatex">\(a,b,c_f,d\)</span>，则 <span class="arithmatex">\(W=a+bS(I-dS)^{-1}c_f\)</span>。Cayley 的微分为 <span class="arithmatex">\(\delta S=-2(I+Y_k)^{-1}\delta Y_k(I+Y_k)^{-1}\)</span>，完整原波微分是 <span class="arithmatex">\(b(I-Sd)^{-1}\delta S(I-dS)^{-1}c_f\)</span>。板和电缆的非交换矩阵次序在这里保留。</p>
+<p>把不同状态与频率的实虚部堆叠，并按接收噪声协方差白化。材料 Jacobian 为 <span class="arithmatex">\(J_U\)</span>，单位尾部方向为 <span class="arithmatex">\(j_C\)</span>，相对于自由材料切空间的主夹角满足</p>
+<div class="arithmatex">\[
+\sin\theta=\frac{\|(I-J_UJ_U^\dagger)j_C\|_2}{\|j_C\|_2}.
+\]</div>
+<p>当 <span class="arithmatex">\(j_C\ne0\)</span> 且材料允许 <span class="arithmatex">\(H(\omega)=j\omega Z_0E\)</span> 时，两者给出同一原波扰动，故 <span class="arithmatex">\(\theta=0\)</span>。这对任意已知开关状态、任意外加负载与频率数成立。若材料受限到已知支撑或有限参数可行族，只需在式中替换对应的材料 Jacobian，此时主夹角和检测阈值依赖实际先验。</p>
+<p>取两个物理可实现的严格耗散 RLC。一件的已知材料为 <span class="arithmatex">\(U\)</span>，在夹具 q₀ 对地装上正电容 <span class="arithmatex">\(C\)</span>；另一件材料为 <span class="arithmatex">\(U'=U+j\omega Z_0CE\)</span>，夹具没有尾部。二者的 <span class="arithmatex">\(M_k\)</span> 逐状态相同，原波和任意原波统计量的分布完全相同。<span class="arithmatex">\(U'\)</span> 正是给第零个节点增加一个非负电容；它保留互易性、因果性以及电导 Hermitian 部的正定裕量。对这两个无标签候选，任意阈值上的 TPR 都等于 FPR，等先验下的最优 AUC 为 0.5。若 C 只随某一独立状态改变，同一个 <span class="arithmatex">\(U'\)</span> 一般无法同时满足各个状态，留出的测量可提供故障证据。</p>
+<p>数值检验对全频逐点构造自由复对称材料基，将十种实际驱动／挑战态的上三角波对中央差分。每个正对称非对角元素只计一次，并使用原孪生相应的接收噪声权重。主夹角的数值比较仅消去自由材料；接收端未标定的额外状态漂移可能削弱阳性对照。单次噪声 RMS 对角为 <span class="arithmatex">\(10^{-4}\)</span>，因原生成器对两向独立噪声取平均，非对角为 <span class="arithmatex">\(10^{-4}/\sqrt2\)</span>。<a href="evidence/tail_tangent.json">解析导数、独立电路戳与夹角实数</a></p>
+<p>六件继承父实验已曝光的 <code>pmhw09_n2_dut1</code> 至 <code>pmhw09_n2_dut3</code> 与 <code>pmhw09_n4_dut1</code> 至 <code>pmhw09_n4_dut3</code>。背景与目标电路分别由父生成器的对应参数产生。本次改变测量条件，不增加母器件。五锚与双串联臂的 <code>fit_chart</code>、<code>recover_series</code> 和分布式板、电缆均调用实验 4 原实现。训练时不给第三臂、三个外加负载读数或真实裸网络；独立诊断允许读实际测得的这四份挑战波。第三臂阳性对照重复使用同一份物理训练与外加负载记录，因此其数值差异只来自诊断时接入的 68.1 Ω 路径。每个噪声方向还需一次背景五锚和双臂会话来估计斜率参照，额外采时不能计入普通双臂的一次观测。</p>
+<p>六件 RLC 的本底电阻、电感和电容各异，父代码给它们施加的<strong>目标期 q₀ 自导纳增量完全相同</strong>。以物理西门子计，</p>
+<div class="arithmatex">\[
+\Delta Y_{00}(\omega)=1/270+j\omega(130\,{\rm fF})+(470+j\omega\,2.4\,{\rm nH})^{-1}.
+\]</div>
+<p>用六件原数组核对，该式最大误差 <span class="arithmatex">\(7.89\times10^{-18}\)</span> S。它在 141 点上的理想线性斜率恒为 <strong>119.3235 fF</strong>。因此按整件交叉验证可以检验不同本底、噪声和分支恢复下的报警稳定性，但给不出未知材料斜率本身的分布。</p>
+<p>六器件同面尾部的原波灵敏度 RMS 是每 fF <span class="arithmatex">\(1.03\)</span>–<span class="arithmatex">\(2.93\times10^{-5}\)</span>，故夹具输入端接收到可测变化。去除自由材料方向后，整带夹角仅 <span class="arithmatex">\(2.60\times10^{-14}\)</span>–<span class="arithmatex">\(7.78\times10^{-14}\)</span> 度；只在第三臂接通的阳性对照为 80.98°–81.74°。原波解析导数相对中央差分误差 <span class="arithmatex">\(1.69\)</span>–<span class="arithmatex">\(3.22\times10^{-9}\)</span>。两个等观测解释的最小 Hermitian 电导均为 13.32–22.95 mS。这个电导按每件、全频与全部特征值取最小，然后报告六件的范围。</p>
+<p>原波留出以 X1/X2/X3 三个不同已知 q 负载、指定的 ring/label/ring 状态采集；第三臂残差独立比较未拟合的 68.1 Ω 原波。两项均先依各上三角条目的接收标准差加权再求 RMS。父标定实现默认对拟合上三角使用等权，报告沿用该实现。对预测输出做隔离复核时，从一份 2p、100 fF 会话的输入映射中物理移除全部挑战波，只留 5 个校准态和 24.9 Ω 臂；重算 141 点裸导纳和四项挑战波预测，与原档的最大差均为零。各试次的竞争根数量、拟合失败和裸材料差分最坏误差随原始诊断分数保存。</p>
+<h2 id="_3">六件器件的报警结果</h2>
+<p>下表给出实际工作点。每格是留出器件上报出的会话数，分母均为 24，独立器件数均为 6。容值列依次为 20、50、100、200 fF。同一报告使用每折其余五件的无尾会话确定阈值，名义 5% 只描述训练分位位置。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>在线指标</th>
+<th style="text-align: right;">无尾误报</th>
+<th>固定材料库，同面尾部检出</th>
+<th>仅第三臂触发的尾部检出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X1–X3 留出原波</td>
+<td style="text-align: right;">2/24</td>
+<td>0、0、0、0</td>
+<td>2、2、2、2</td>
+</tr>
+<tr>
+<td>未拟合第三臂</td>
+<td style="text-align: right;">1/24</td>
+<td>1、1、1、2</td>
+<td>24、24、24、24</td>
+</tr>
+<tr>
+<td>跨频电纳增量斜率</td>
+<td style="text-align: right;">1/24</td>
+<td>24、24、24、24</td>
+<td>1、1、1、1</td>
+</tr>
+<tr>
+<td>局部无源性违背</td>
+<td style="text-align: right;">0/24</td>
+<td>0、0、0、0</td>
+<td>0、0、0、0</td>
+</tr>
+<tr>
+<td>四项联合</td>
+<td style="text-align: right;">3/24</td>
+<td>24、24、24、24</td>
+<td>24、24、24、24</td>
+</tr>
+</tbody>
+</table></div>
+<p>同面 100 fF 时，X1–X3 和未拟合第三臂的 AUC 分别为 0.443 和 0.552；四个容值的跨频斜率 AUC 均为 1。无尾时估计斜率为 112.82–125.53 fF，加 100 fF 后为 212.39–225.76 fF。该材料库的背景导纳跨件变动，目标期的理想斜率却完全相同。把阴性对象换为携带等效材料电容的严格无源 DUT，六件、所有频率、所有状态两种解释之间的最大原波差只有 <span class="arithmatex">\(3.98\times10^{-16}\)</span>。此时所有指标的 AUC 均为 <strong>0.500</strong>，斜率和联合判据也将全部 24 个合法材料会话报为故障。同一诊断结果无法区分电容来自板端或材料端。</p>
+<p>只在第三臂接通时出现的尾部，68.1 Ω 诊断残差四档 AUC 均为 1，六件在四次噪声下全部检出。100 fF 时其标准化 RMS 达 5.24–12.47，无故障为 2.17–2.50。外加负载留出波与斜率对这一故障的 AUC 均为 0.5。工作点上，联合报警的实际误报率为 12.5%，高于单独使用第三臂的 4.2%。这种状态选择性是阳性对照的明示物理条件，仅凭第三臂通过验收无法排除所有状态共有的 q 侧分流。</p>
+<p><img alt="100 fF 三种物理假设下的整件留一 ROC" src="evidence/tail_roc_100ff.png" /></p>
+<p>所有试次的裸材料／背景均由各自 1× 含噪会话恢复。在同面 100 fF 下，估计的对比导纳相对于真实裸对比导纳，频带最坏相对误差按会话在 31.74%–58.78% 之间。0 fF 时该范围仍为 12.36%–44.59%。各会话成功求解 141 个频点，同时有 2–11 个目标频点保留父双臂求解器的竞争根告警。主动监控的优先量应随可疑路径而定。对所有状态共同出现在 q₀ 的尾部，需要独立结构约束或 q 侧表征；对随某一臂切换的故障应使用独立见证臂；已知材料色散模板可以报警偏离，报警原因仍需额外物理信息验证。</p>
+<p>在本机用实验 4 的 Python 环境运行。两种端口配置各用一个 BLAS 线程，同时与其他实验共享机器；各自实际墙钟为 134.71 秒和 319.08 秒。大数组写入项目外置盘的本轮 .artifacts 目录。 <a href="evidence/tail_scores.csv">逐会话裸分数</a> · <a href="evidence/tail_thresholds.csv">逐折可部署阈值</a> · <a href="evidence/tail_fold_scores.csv">逐折标准化分数</a> · <a href="evidence/tail_roc_summary.csv">三种假设全档 ROC 与物体级分数</a> · <a href="evidence/tail_roc_points.csv">完整 ROC 点</a> · <a href="evidence/tail_run.json">运行口径与原波地址</a></p>
+<pre><code>python -B tail_run.py --ports 2
+python -B tail_run.py --ports 4
+python -B tail_tangent.py
+python -B tail_score.py
+</code></pre></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_regime3_dispersive_closure_20261209/TAIL_ZH.md">查看 Markdown 源文件</a></footer>
+</body></html>

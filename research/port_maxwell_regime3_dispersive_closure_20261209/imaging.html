@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成像闭环 · Regime III 宽带与 3D 容差</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#182d3b;--dim:#4d6371;--line:#d5e1e6;--wash:#eef4f6;--link:#075c73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer{width:min(1120px,100%);margin:auto;padding:18px clamp(16px,4vw,48px)}
+main{background:#fff;padding-bottom:42px}
+nav{display:flex;flex-wrap:wrap;gap:5px 18px}
+nav [aria-current]{font-weight:700}
+h1,h2,h3{line-height:1.34}
+h1{font-size:clamp(1.8rem,4vw,2.75rem)}
+h2{border-top:1px solid var(--line);padding-top:16px;margin-top:31px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #de891d;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:16px auto 9px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:14px}
+table{width:100%;min-width:525px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92em}
+th,td{padding:.43rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">主报告</a><a href="theory.html">Patch B</a><a href="branch.html">宽带消歧</a><a href="tail.html">尾部诊断</a><a href="imaging.html" aria-current="page">成像闭环</a><a href="freeze.html">实验合同</a><a href="review.html">独立复核</a><a href="handoff.html">复现与交接</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-regime3-dispersive-closure-20261209">原始数组与代码</a></nav><main><h1 id="4-ghz">4 GHz 首板误差到三维成像的配对闭环</h1>
+<h2 id="_1">物理主张与参考面</h2>
+<p>同一块两端板的状态相关跨面旁路可以在独立外载原波误差很小的时候，先扰动承载材料信息的差分波。用六件已有曝光的独立单 PEC 材料，检验 0–100 fF 旁路及 0–1% 开关漂移何时破坏六件的 2%／5% 四指标联合门。比较固定射频、同一夹具、同一码、同噪声方向、同驻留状态和相同反演先验。六件之外的频率、档位、噪声与标定方案只作配对条件。 <a href="freeze.html">冻结合同</a> · <a href="evidence/imaging_contract.json">逐条件定义</a></p>
+<p>训练真值直接取父 <code>pmpc09_3d</code> 已封存的 9³ 单 PEC 全矢量 VIE 12×12 复功率波，保留归一化频率 1.00、电孔径、夹具排布、对象、共极化定义和波导端口排序。将自由空间波长解释成 <span class="arithmatex">\(c/4\,\mathrm{GHz}=74.95\,\mathrm{mm}\)</span>，则材料盒边长 <span class="arithmatex">\(0.24\lambda_0=17.99\,\mathrm{mm}\)</span>。该几何比例下电尺寸相同。保留原 2 个有源模式（零起点编号 1、8）和前 30 个三档掩码，以 4.00 GHz 的元件阻抗重新计算 10 个被动端的实际 PIN 端接，再读出两端 <span class="arithmatex">\(S_q\)</span>。Maxwell 使用 <span class="arithmatex">\(e^{-i\omega t}\)</span>，电路孪生使用 <span class="arithmatex">\(e^{+i\omega t}\)</span>，所以将完整加载 <span class="arithmatex">\(S_q\)</span> 取复共轭后用同一个 50 Ω 归一化转换成 <span class="arithmatex">\(U_q\)</span>。拟合用父 6³ 网格和固定空场阻抗校正。印板工作在 4.00 GHz。留出 H1 保留原新增物理站点。留出 H2 保留父 1.12 倍频原波和独立编码，物理频率解释为 4.48 GHz 的理想 q 面参照。 <a href="../port_maxwell_parasitic_ceiling_break_20261209/FREEZE_ZH.md">父 3D 冻结</a> · <a href="imaging_model.py">物理采集</a></p>
+<p>实验 4 的损耗板把已知 <span class="arithmatex">\(U\)</span> 终止到下游 q，取归一化上游导纳 <span class="arithmatex">\(P_s(U)=Y_{pp,s}-Y_{pq,s}(Y_{qq,s}+U)^{-1}Y_{qp,s}\)</span>。端接的所有网格场及反射路径均保留。铜电容直接冲压至父桥电阻侧节点与下游相邻 q，开关状态控制这条已有铜旁路的驱动。正向漂移的纯触点臂改变 <code>Corner.ron_ohm</code>，固定频率线性项、被动电阻及其余元件保持原参数。父实验温漂臂复用原 <code>drift</code>，同时改变导通触点与基准电阻，并保留按状态固定的 <code>δ/4</code> 重复性分量。扫描的是固定驻留与温度合同下的正向剩余参数变化。 <a href="../port_maxwell_hardware_bench_20261209/REPORT_ZH.md">实验 4 电路与温漂</a> · <a href="../port_maxwell_hardware_bench_20261209/circuit_twin.py">节点电路</a></p>
+<h2 id="native-51">Native 5+1 与评分</h2>
+<p>每个固定的隐藏端接码分别采空材料 OFF／G／2G／标签／桥五态与目标 OFF，合计 180 个互易两端矩阵及 360 次源访问。板、电缆、端接码和接收噪声方向在每类干预内固定。接收波独立上三角的复 RMS 为 <span class="arithmatex">\(10^{-4}\)</span> 或 <span class="arithmatex">\(10^{-5}\)</span>；低噪声档将同一复噪声方向缩小十倍。两档均为合成测量合同。每个码由父 <code>fit_chart</code> 拟合互易 chart，以已表征 OFF 板作 p→q 映射。DBIM 直接最小化原始目标 OFF 复波和共同材料先验，模拟用 <span class="arithmatex">\(C_k[P_0(U(x,k))-P_0(U_{b,k})]\)</span>，解析切线通过 Cayley 变换、互易 Schur 和 chart。共同材料初值 0.12、盒约束 [0,4]、高斯先验 0.75、邻差先验 0.55，最多 80 次求值，30 秒总钟。独立开发件给出 p 波每实分量 <span class="arithmatex">\(3.95\times10^{-6}\)</span> 的模型差地板，与接收噪声平方合成。 <a href="imaging_fit.py">标定与拟合</a> · <a href="../port_maxwell_hardware_bench_20261209/calibration.py">父 Native 5+1</a></p>
+<ul>
+<li><strong>静态旁路匹配券（<code>coupon</code>）</strong>采用实验 4 原合同。离线匹配负载上的相对标准 <span class="arithmatex">\(P_s(I)-P_0(I)\)</span> 和 OFF 嵌入均包含同一静态 C。目标及空场各状态均实际经过含 C 的板。组合档的匹配券包含 C，在线额外注入规定的电阻漂移。</li>
+<li><strong>零旁路匹配券（<code>nominal</code>）</strong>采用无旁路、无漂移的离线板。它是纯触点和父温漂的主臂。对静态旁路，则代表换上未重新表征的板这一额外应力。</li>
+<li><strong>已知工作点表征（<code>characterized</code>）</strong>采用独立已知空场终止下的真实多态差及表征后的 OFF 板，随后只读同样的带噪空场和目标波。该正控需要额外 PCB 表征能力，不把这种信息计入普通 5+1。</li>
+<li><strong>物理成像参照</strong>分别在理想 q 面取原两端 30 码或全 12 端原波，同接收波噪声档、共同 6³ DBIM。这两种理想参考面的单次读数没有板和电缆损失。列出独立源访问的区别，按成像绝对质量解释两种参照。</li>
+</ul>
+<p>原始材料、原 H1/H2、含干预电路的留出波及未知器件参数均由评分入口读取。H1 按两个新增模式接收、原四个固定模式发射的独立块评分。H2 取新频率新码的互易上三角。两者分别保留清洁及含噪绝对复 RMS，并以清洁目标减空场的 RMS 归一。额外的 4 GHz 电路外样本在 q 加实验 4 的 X1、X2、X3，比较未进入目标拟合的 p 面 RING／LABEL／RING 原波。外样本同时报告绝对独立分量 RMS、以本条件清洁原波为分母、以同物体零缺陷清洁原波为共同分母的相对误差。<code>p_5p1</code> 从同一目标 OFF 直接反嵌，<code>p_closedloop</code> 以 3D DBIM 材料重解后向外样本前推。另报告用旧馈路后直接反嵌的 <code>p_before</code>。 <a href="evidence/imaging_objects.csv">逐对象评分</a> · <a href="imaging_score.py">评分器</a></p>
+<p>材料指标为全域相对 L2、真支撑内相对 L2、背景 RMS、阈值 0.35 的 IoU 及对应体积。每件用同方法同噪声的零缺陷对象成对计算 Rel-L2、H1、H2 的比值增量及 IoU 相对损失。零 IoU 单列并用有符号绝对百分点，维持 0 的对象可过相对门，其绝对质量按 Rel-L2≤0.65 且 IoU≥0.45 另判。同一档须六件四项同时通过。由离散扫描给出首次失效与连续通过前缀。 <a href="evidence/imaging_conditions.csv">逐条件汇总</a> · <a href="evidence/imaging_thresholds.csv">2%／5% 首失效记录</a></p>
+<p>20 fF 独立开发件验证了 p→q 拼接。已知空场标准拟合后的 chart 原波与直接将实板、馈路和 Maxwell q 负载级联相差 <span class="arithmatex">\(3.73\times10^{-16}\)</span>。在固定单位材料方向上，解析切线与直接物理中心差分的相对差为 <span class="arithmatex">\(2.73\times10^{-9}\)</span>。无噪空场五态最大独立复 RMS 残差 <span class="arithmatex">\(1.35\times10^{-16}\)</span>。各类清洁采集复波的最大奇异值不超过 0.548。 <a href="imaging_audit.py">算子复核</a> · <a href="evidence/imaging_operator_audit.json">机器回执</a></p>
+<h2 id="_2">首板裁决</h2>
+<p>主扫对 <strong>10–20 fF 放宽方案给出否决</strong>。使用父实验原静态 C 匹配券，最小非零采样值 2 fF 已同时破坏两个完整成像降级门。该失败在原 2p 质量偏低的主噪声档和绝对质量足够的低噪声档都出现。后者 2 fF 仍有 4/6 件达到绝对筛选，六件严格保质门则为 0/6。故「有四件可成像」与「接受该板级容差」须各自签收。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>接收波复 RMS</th>
+<th>参考面／方法</th>
+<th style="text-align: right;">Rel-L2 中位</th>
+<th style="text-align: right;">IoU 中位</th>
+<th style="text-align: right;">H1／H2 中位</th>
+<th style="text-align: right;">绝对可用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(10^{-4}\)</span></td>
+<td>两端 Native 5+1 零缺陷</td>
+<td style="text-align: right;">0.880</td>
+<td style="text-align: right;">0.085</td>
+<td style="text-align: right;">0.275／0.309</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10^{-4}\)</span></td>
+<td>理想 q 面原两端</td>
+<td style="text-align: right;">0.691</td>
+<td style="text-align: right;">0.622</td>
+<td style="text-align: right;">0.083／0.096</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10^{-4}\)</span></td>
+<td>理想 q 面全 12 端</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.039／0.032</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10^{-5}\)</span></td>
+<td>两端 Native 5+1 零缺陷</td>
+<td style="text-align: right;">0.540</td>
+<td style="text-align: right;">0.748</td>
+<td style="text-align: right;">0.065／0.071</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10^{-5}\)</span></td>
+<td>理想 q 面原两端</td>
+<td style="text-align: right;">0.413</td>
+<td style="text-align: right;">0.783</td>
+<td style="text-align: right;">0.034／0.045</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(10^{-5}\)</span></td>
+<td>理想 q 面全 12 端</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.833</td>
+<td style="text-align: right;">0.019／0.014</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_3">静态旁路</h3>
+<p>静态 C 主臂（匹配券已有同一铜旁路）的读数如下。负载与 p 波列均取全样本最差。p 波用每个对象同噪声零缺陷的清洁外样本波固定分母，成像中位来自全物体评分。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">最差负载迁移</th>
+<th style="text-align: right;"><span class="arithmatex">\(10^{-4}\)</span> p 原波 / Rel-L2 / IoU</th>
+<th style="text-align: right;"><span class="arithmatex">\(10^{-5}\)</span> p 原波 / Rel-L2 / IoU</th>
+<th><span class="arithmatex">\(10^{-4}\)</span> / <span class="arithmatex">\(10^{-5}\)</span> 两门首次结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0 fF</td>
+<td style="text-align: right;">数值零</td>
+<td style="text-align: right;">0.100% / 0.880 / 0.085</td>
+<td style="text-align: right;">0.010% / 0.540 / 0.748</td>
+<td>两档 6/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">2 fF</td>
+<td style="text-align: right;">0.201%</td>
+<td style="text-align: right;">0.102% / 0.877 / 0.084</td>
+<td style="text-align: right;">0.018% / 0.604 / 0.549</td>
+<td>两档均失败</td>
+</tr>
+<tr>
+<td style="text-align: right;">5 fF</td>
+<td style="text-align: right;">0.501%</td>
+<td style="text-align: right;">0.107% / 0.876 / 0.127</td>
+<td style="text-align: right;">0.036% / 0.781 / 0.357</td>
+<td>两档均失败</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 fF</td>
+<td style="text-align: right;">0.997%</td>
+<td style="text-align: right;">0.125% / 0.881 / 0.169</td>
+<td style="text-align: right;">0.068% / 1.026 / 0.250</td>
+<td>两档均失败</td>
+</tr>
+<tr>
+<td style="text-align: right;">20 fF</td>
+<td style="text-align: right;">1.972%</td>
+<td style="text-align: right;">0.178% / 0.922 / 0.150</td>
+<td style="text-align: right;">0.135% / 1.650 / 0.229</td>
+<td>两档均失败</td>
+</tr>
+<tr>
+<td style="text-align: right;">100 fF</td>
+<td style="text-align: right;">8.215%</td>
+<td style="text-align: right;">0.666% / 1.493 / 0.127</td>
+<td style="text-align: right;">0.658% / 3.074 / 0.110</td>
+<td>两档均失败</td>
+</tr>
+</tbody>
+</table></div>
+<p>2 fF 的主噪声档有 0/6 件通过 2% 门、1/6 件通过 5% 门，最差 H1 相对恶化 6.80%。低噪声档两门均为 0/6，<code>pmpc09_3d_02</code> 的 H1 率先恶化至相对 +147.46%。低噪声下第 5 fF 档的绝对可用件数降到 2/6，10 fF 和 20 fF 均为 0/6。外样本 p 原波仍只占完整波的 0.068% 和 0.135%。完整反射波分母掩盖材料差分的失真。</p>
+<p><img alt="4 GHz 静态旁路的电路及成像曲线" src="evidence/imaging_capacitance.png" /></p>
+<h3 id="_4">触点漂移</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>漂移条件</th>
+<th><span class="arithmatex">\(10^{-4}\)</span> 2%／5% 连续通过前缀</th>
+<th><span class="arithmatex">\(10^{-5}\)</span> 2%／5% 连续通过前缀</th>
+<th>首次失效的主要指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯触点 <span class="arithmatex">\(R_{on}\)</span></td>
+<td>两门均通过至 +0.2%，+0.5% 首破</td>
+<td>2% 仅过零点，5% 通过 +0.1%</td>
+<td>IoU，低噪声 +0.1% 最坏损失 4.35%，+0.2% 为 5.56%</td>
+</tr>
+<tr>
+<td>父 4 触点与电阻同漂</td>
+<td>仅零点，+0.1% 首破</td>
+<td>仅零点，+0.1% 首破</td>
+<td>主噪声 IoU 损失 33.3%，低噪声 H2 恶化 54.52%</td>
+</tr>
+<tr>
+<td>2 fF 与 +0.1% 同漂</td>
+<td>仅零点</td>
+<td>仅零点</td>
+<td>主噪声 IoU，低噪声 H1 恶化 164.81%</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="固定驻留合同时的开关漂移曲线" src="evidence/imaging_drift.png" /></p>
+<h3 id="_5">独立外样本原波与成像</h3>
+<p>在 <code>pmpc09_3d_01</code>、20 fF、主噪声档，静态匹配券使三组独立外样本的绝对 p 波 RMS 从旧馈路反嵌的 0.1726 降到在线 5+1 反嵌的 <span class="arithmatex">\(2.85\times10^{-4}\)</span>，经 3D 闭环为 <span class="arithmatex">\(2.60\times10^{-4}\)</span>。同一对象使用零旁路匹配券时，20 fF 材料 Rel-L2／IoU 为 1.219／0，改用正确 C 匹配券为 0.840／0.370，加入已知工作点表征为 0.848／0.439。匹配券结果的 H1 归一误差 0.311，已知工作点为 0.164，接近同物体的零缺陷 0.166。该样本同时给出工程正例和单看原波的反例。 <a href="evidence/imaging_objects.csv">逐对象同分母数据</a></p>
+<p>20 fF 的已知工作点正控在两档均有 6/6 件通过两道相对门。低噪声的中位 Rel-L2／IoU 从匹配券的 1.650／0.229 恢复到 0.541／0.748，绝对可用 5/6，四项合计最大恶化 0.771%。100 fF 的同一正控在低噪声仍有 6/6 件通过 5% 门，2% 门仅 2/6。静态 C 匹配券与正控共享正确的 OFF 板，所以这组恢复把主要损伤定位到标准跨终止迁移。恢复幅度依赖额外的独立工作点信息。 <a href="evidence/imaging_conditions.csv">正控和普通匹配券</a></p>
+<h3 id="_6">算时与停止</h3>
+<p>Mac 上四个并发拟合各限制一个 BLAS 线程，468 个计划端点共用 371.27 秒墙钟。各对象另存五态标定、DBIM 和全段墙钟。主噪声 234/234 触发 <code>ftol</code>，低噪声 183/234 触发 <code>ftol</code>、51/234 达 80 次评估上限，无墙钟截断。低噪声物理零点和 2 fF 匹配券均 6/6 触发 <code>ftol</code>，所以首次相对失效来自已达到算法停止条件的端点。低噪声 20 fF 匹配券仅 1/6 触发 <code>ftol</code>，其余材料误差按支付完共同预算的端点评读。 <a href="evidence/imaging_objects.csv">逐件停机记录</a></p>
+<h2 id="_7">复算入口</h2>
+<p>在具 Python 3.13、NumPy、SciPy、scikit-rf、threadpoolctl 与 Matplotlib 的同一环境，从仓库根运行下列入口。父目录保持只读，所有脚本使用 <code>-B</code>。工作目录中的 <code>imaging_legal.npz</code> 存全部合法原波和配件，<code>imaging_characterized_control.npz</code> 存已知表征正控，<code>imaging_sealed.npz</code> 存物理真值外部原波和生成噪声。<code>fit/</code> 的每个检查点含最终连续材料、原波预测、30 个 chart、真实停机和完整目标轨迹。评分后 <code>imaging_predictions.npz</code> 另保存每件材料及 H1/H2 预测。</p>
+<pre><code class="language-bash">I=research/port_maxwell_regime3_dispersive_closure_20261209
+python -B &quot;$I/imaging_model.py&quot;
+python -B &quot;$I/imaging_audit.py&quot;
+python -B &quot;$I/imaging_fit.py&quot; --workers 4
+python -B &quot;$I/imaging_score.py&quot;
+python -B &quot;$I/imaging_figures.py&quot;
+</code></pre></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_regime3_dispersive_closure_20261209/IMAGING_ZH.md">查看 Markdown 源文件</a></footer>
+</body></html>

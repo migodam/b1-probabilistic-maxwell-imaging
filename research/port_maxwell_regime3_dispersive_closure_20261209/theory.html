@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch B · Regime III 宽带与 3D 容差</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#182d3b;--dim:#4d6371;--line:#d5e1e6;--wash:#eef4f6;--link:#075c73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+main,nav,footer{width:min(1120px,100%);margin:auto;padding:18px clamp(16px,4vw,48px)}
+main{background:#fff;padding-bottom:42px}
+nav{display:flex;flex-wrap:wrap;gap:5px 18px}
+nav [aria-current]{font-weight:700}
+h1,h2,h3{line-height:1.34}
+h1{font-size:clamp(1.8rem,4vw,2.75rem)}
+h2{border-top:1px solid var(--line);padding-top:16px;margin-top:31px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #de891d;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:16px auto 9px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:14px}
+table{width:100%;min-width:525px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92em}
+th,td{padding:.43rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">主报告</a><a href="theory.html" aria-current="page">Patch B</a><a href="branch.html">宽带消歧</a><a href="tail.html">尾部诊断</a><a href="imaging.html">成像闭环</a><a href="freeze.html">实验合同</a><a href="review.html">独立复核</a><a href="handoff.html">复现与交接</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-regime3-dispersive-closure-20261209">原始数组与代码</a></nav><main><h1 id="patch-b">Patch B · 双臂差分的局部放大与全局多根</h1>
+<p><span class="arithmatex">\(p\)</span> 是馈路与板之间，<span class="arithmatex">\(q\)</span> 是下游串联臂与 DUT 之间。所有导纳已乘 <span class="arithmatex">\(Z_0=50\,\Omega\)</span>。对臂 <span class="arithmatex">\(j\)</span>，记离线表征的对称块为</p>
+<div class="arithmatex">\[
+\mathcal Y_j =
+\begin{pmatrix} A_j&amp;B_j\\ B_j^T&amp;D_j\end{pmatrix},
+\qquad F_j(U)=A_j-B_j(D_j+U)^{-1}B_j^T .
+\]</div>
+<p>目标期的共同上游变化并入 <span class="arithmatex">\(A\)</span> 臂的五态 chart。在该图表可逆处，消除未知上游量后的两态数据是 <span class="arithmatex">\(F_B(U)-F_A(U)\)</span>。这一消元要求上游扰动在所有态中相同。父拟合实际使用图表映射后的复功率波。 <a href="../port_maxwell_hardware_bench_20261209/circuit_twin.py">父节点算子</a> · <a href="../port_maxwell_hardware_bench_20261209/calibration.py">父校准</a></p>
+<h2 id="_1">短命题</h2>
+<p>设 <span class="arithmatex">\(T_j=B_j(D_j+U)^{-1}\)</span>。两臂差分对互易材料增量 <span class="arithmatex">\(H=H^T\)</span> 的导数为 <span class="arithmatex">\(T_BHT_B^T-T_AHT_A^T\)</span>。若 <span class="arithmatex">\(T_A\)</span> 可逆，令 <span class="arithmatex">\(M=T_A^{-1}T_B\)</span>。两臂差分的局部失秩当且仅当存在 <span class="arithmatex">\(i\le j\)</span> 满足 <span class="arithmatex">\(\mu_i(M)\mu_j(M)=1\)</span>。证明是把差分导数左、右各乘 <span class="arithmatex">\(T_A^{-1}\)</span> 和 <span class="arithmatex">\(T_A^{-T}\)</span>，得到 <span class="arithmatex">\(H\mapsto MHM^T-H\)</span>。将 <span class="arithmatex">\(M\)</span> 三角化后，其在对称张量上的特征值为成对乘积。数值稳定性以奇异值判定，尤其在 <span class="arithmatex">\(M\)</span> 非正规时。</p>
+<p>标量时 <span class="arithmatex">\(T_B^2-T_A^2\)</span> 的模等于</p>
+<div class="arithmatex">\[
+ \sqrt{(|T_B|^2-|T_A|^2)^2+
+             4|T_A T_B|^2\sin^2(\arg T_B-\arg T_A)}.
+\]</div>
+<p>双程传递幅度接近且相对电长接近 <span class="arithmatex">\(0\bmod\pi\)</span> 时，差分接近抵消。同一个外部馈路在可逆范围内旋转左右两臂，保留导数的秩。各串联臂连同各自开关和停驻支路，改变各自的 <span class="arithmatex">\(D_j\)</span> 与 <span class="arithmatex">\(B_j\)</span>。这使不同臂在高频变得相近，也会移动另一根的无源边界。</p>
+<p>全局歧义可由标量二次式单独看出。令 <span class="arithmatex">\(b_j=B_j\)</span>、<span class="arithmatex">\(d_j=D_j\)</span>、<span class="arithmatex">\(\eta=F_B(y)-F_A(y)-(A_B-A_A)\)</span>。有限且远离极点的候选满足</p>
+<div class="arithmatex">\[
+ \eta y^2 + [\eta(d_A+d_B)-b_A^2+b_B^2]y
+             +\eta d_A d_B-b_A^2d_B+b_B^2d_A=0 .
+\]</div>
+<p>当 <span class="arithmatex">\(\eta\ne0\)</span>，两根距离为 <span class="arithmatex">\(|\sqrt{\Delta}|/|\eta|\)</span>，其中 <span class="arithmatex">\(\Delta\)</span> 是该二次式判别式。<span class="arithmatex">\(\Delta=0\)</span> 时局部一阶消失。即便两根距离很大，二者同时落进右半平面也足以产生全局歧义。理想纯串联（0 Ω 对 <span class="arithmatex">\(r&gt;0\)</span>）的两根由 <span class="arithmatex">\(v=-y/(1+ry)\)</span> 相联。严格无源 <span class="arithmatex">\(y\)</span> 的 <span class="arithmatex">\(\mathrm{Re}[y/(1+ry)] = (\mathrm{Re}\,y+r|y|^2)/|1+ry|^2&gt;0\)</span>，所以 <span class="arithmatex">\(v\)</span> 被无源性排除。含传输线和寄生的板可有两个无源根。</p>
+<h2 id="_2">独立物理消融</h2>
+<p>在六件原 RLC 的 141 点重算 <span class="arithmatex">\(T_j\)</span>，在全频保留完整复对称矩阵。使用无噪声精确 chart 与父程序初始化列表，重复检索可见的被动候选。这里按 3 件各自累加配对频点，候选计数为可证实的下界。只缩放板内所有线段的相移，保持线损和各个集中元件。无介电频散运行置 <span class="arithmatex">\(\varepsilon(f)\)</span> 的二次项为零，保留频率乘电长。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>臂几何对照</th>
+<th style="text-align: right;">2p 竞争点合计</th>
+<th style="text-align: right;">4p 竞争点合计</th>
+<th style="text-align: right;">2p 最小 <span class="arithmatex">\(\sigma\)</span></th>
+<th style="text-align: right;">4p 最小 <span class="arithmatex">\(\sigma\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理想集中串联</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.4452</td>
+<td style="text-align: right;">0.4534</td>
+</tr>
+<tr>
+<td>原板</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.0441</td>
+<td style="text-align: right;">0.0196</td>
+</tr>
+<tr>
+<td>只移除介电频散项</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">0.0448</td>
+<td style="text-align: right;">0.0198</td>
+</tr>
+<tr>
+<td>相移减半</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0731</td>
+<td style="text-align: right;">0.0290</td>
+</tr>
+<tr>
+<td>相移加 25%</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">0.0343</td>
+<td style="text-align: right;">0.0162</td>
+</tr>
+</tbody>
+</table></div>
+<p>原板竞争点位于 3.675–4.000 GHz。最弱方向上两臂差分前的相位夹角约 14–18°，幅度比约 0.87–0.95。真值附近的局部最小奇异值仍为正，竞争根距所选解却有约 1.13 到 1.45 倍的相对范数。固定介电常数依旧出现异根，板内累积相位是本套消融的主因。理想 chart 使用已知空态参考，仅用于离线剥去测量噪声和标定误差，因此表中点数可不同于端到端数据。 <a href="evidence/theory_sensitivity.csv">逐件逐频切线与候选</a></p>
+<h2 id="_3">连续性何时必然无能为力</h2>
+<p>一个严格被动的整频带反例可只用电阻与并联电容。令 <span class="arithmatex">\(\alpha(s)=1+s(60\,\mathrm{ps})\)</span>，把下列每个归一化电导节点矩阵及裸 DUT 电导乘 <span class="arithmatex">\(\alpha(s)\)</span>。</p>
+<div class="arithmatex">\[
+ \mathcal{Y}_A/\alpha=\begin{pmatrix}1&amp;-1\\-1&amp;2\end{pmatrix},
+ \quad
+ \mathcal{Y}_B/\alpha=\begin{pmatrix}1&amp;-0.8\\-0.8&amp;1\end{pmatrix}.
+\]</div>
+<p>令两个裸 DUT 的电导为 <span class="arithmatex">\(2,53/11\)</span>，对应上游未知分流分别为 <span class="arithmatex">\(1,0.896666\ldots\)</span>。二者在任意频点的 A 和 B 输入导纳完全相等。两条路径解析、严格被动、频率光滑，且裸 DUT 相差 140.91%。校准前后任意只用这两臂的原波检验均无从区分。加上 <span class="arithmatex">\(\mathcal{Y}_C/\alpha=\bigl(\begin{smallmatrix}1.15&amp;-0.9\\-0.9&amp;1.3\end{smallmatrix}\bigr)\)</span>，最高绝对复波差为 0.00232。群延迟惩罚只有在预设材料或分支速度模型排除一条完整路径时才会获得唯一性。 <a href="evidence/theory_passive_example.json">反例参数和重算</a></p>
+<p>有限噪声下，以协方差 <span class="arithmatex">\(\Sigma\)</span> 白化两条路径的平均复波（实数化后）。若均值的白化欧氏距离为 <span class="arithmatex">\(d\)</span>，两条固定等先验高斯路径的最优错判率为 <span class="arithmatex">\(\Phi(-d/2)\)</span>。<span class="arithmatex">\(d=0\)</span> 时整频带累计仍为 50%。实际基准低端的单被动根提供了路径起点。连续追踪的有效性须和 <span class="arithmatex">\(q\)</span> 平面最坏误差门分开判。</p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_regime3_dispersive_closure_20261209/THEORY_ZH.md">查看 Markdown 源文件</a></footer>
+</body></html>
