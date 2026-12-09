@@ -17,7 +17,7 @@
 |4p，独立注入和串联，17 颗 MEMS|约 1,562–1,847|350–750|
 |4p，无串联的专用铜稿|约 910|300–650|
 
-工程估计备料、面板加工和贴装 3–6 周，缺货时按厂商开关标准交期 10 周另加制造。已有输出含 10 个装配配置、98 个锁存状态、逐引脚网表和供电/终止装配。首板需要板厂实际叠层、场求解、PCB 布图及 DRC，之后通过 C-Y/C-S/C-M/C-I/C-X 样券、2p，再决定 4p。用户输入 V5.1 主报告 §2.3、§2.5 与 §5 作为拟合及硬件验收起点。§5 给数字证据与实测优先事项。 [BOM](bom.csv) · [逐引脚网表](pcb_connectivity.csv) · [开关表](switch_table.csv) · [ADGM1304 资料](https://www.analog.com/media/en/technical-documentation/data-sheets/ADGM1304.pdf) · [桥图依据](../port_maxwell_bridge_graph_20261207/)
+工程估计备料、面板加工和贴装 3–6 周，缺货时按厂商开关标准交期 10 周另加制造。已有输出含 10 个装配配置、103 个锁存状态、逐引脚网表和供电/终止装配。首板需要板厂实际叠层、场求解、PCB 布图及 DRC，之后通过 C-Y/C-S/C-M/C-I/C-X 样券、2p，再决定 4p。用户输入 V5.1 主报告 §2.3、§2.5 与 §5 作为拟合及硬件验收起点。§5 给数字证据与实测优先事项。 [BOM](bom.csv) · [逐引脚网表](pcb_connectivity.csv) · [开关表](switch_table.csv) · [ADGM1304 资料](https://www.analog.com/media/en/technical-documentation/data-sheets/ADGM1304.pdf) · [桥图依据](../port_maxwell_bridge_graph_20261207/)
 
 ## 141 点全频带电路预演
 

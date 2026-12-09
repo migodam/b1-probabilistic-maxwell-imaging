@@ -213,7 +213,12 @@ def assembly(name, ports, graph, injection, series):
     series_a = [signal for signal in control if signal.startswith(("EN_UDP", "EN_UDQ")) and signal.endswith("_2")]
     series_b = [signal for signal in control if signal.startswith(("EN_UDP", "EN_UDQ")) and signal.endswith("_3")]
     graph_en = [signal for signal in control if signal.startswith("EN_UBP") and signal in active_control]
-    states = [("ALL_OPEN", [], "RF off, break-before-make only")]
+    states = [("ALL_OPEN", [], "RF blank: startup, shutdown, or no-injection A/B break")]
+    injection = None
+    if separate_injection or shared_injection:
+        injection = "EN_USH1_4" if shared_injection else "EN_UINJ1_1"
+        if series:
+            states.append(("Sdn_BREAK_deltaP", [injection], "RF blank: open A/B, retain injection"))
     for state, throw, use_bridge, use_series in (
         ("Y0", None, False, series_a), ("Y1_g", 1, False, series_a),
         ("Y2_2g", 2, False, series_a), ("Y3_label", 3, False, series_a),
@@ -223,11 +228,13 @@ def assembly(name, ports, graph, injection, series):
             continue
         enabled_shunts = [] if throw is None else [f"EN_USH{i}_{throw}" for i in range(1, ports + 1)]
         selected = list(use_series) + enabled_shunts + (graph_en if use_bridge else [])
-        states.append((state, selected, "normal"))
-        if separate_injection or shared_injection:
-            signal = "EN_USH1_4" if shared_injection else "EN_UINJ1_1"
+        note = "shunt break: retain arm A" if state == "Y0" else "normal"
+        states.append((state, selected, note))
+        if injection is not None:
             note = "shared neck negative control" if shared_injection else "independent p1 injection"
-            states.append((state + "_deltaP", selected + [signal], note))
+            if state == "Y0":
+                note += "; shunt break retains arm A and injection"
+            states.append((state + "_deltaP", selected + [injection], note))
     state_rows = [(name, state, mask(signals), ";".join(signals), notes) for state, signals, notes in states]
     assert len(rows) == len({(refdes, pin) for _, refdes, pin, *_ in rows})
     assert len(control) == len(slot_rows)
