@@ -22,7 +22,7 @@ def show(work, output, case_numbers=(0, 1)):
         ("cap_020", "coupon", "20 fF\nmatched coupon"),
         ("cap_020", "characterized", "20 fF\nknown working point"),
     ]
-    fig, axes = plt.subplots(3*len(case_numbers), 5, figsize=(11.8, 3.95*len(case_numbers)),
+    fig, axes = plt.subplots(3*len(case_numbers), 5, figsize=(11.8, 4.22*len(case_numbers)),
                              layout="constrained")
     planes = ("yz", "xz", "xy")
     for ri, index in enumerate(case_numbers):
@@ -55,7 +55,8 @@ def show(work, output, case_numbers=(0, 1)):
                 ax.set_yticks([])
                 for spine in ax.spines.values():
                     spine.set_color("#d4dae2")
-    fig.colorbar(view, ax=axes, shrink=.64, pad=.018, label="Dielectric contrast χ")
+    fig.colorbar(view, ax=axes, location="bottom", shrink=.52, aspect=38, pad=.018,
+                 label="Dielectric contrast χ")
     fig.suptitle("4 GHz · 2-port Native 5+1 · fixed color scale and truth-centered slices",
                  fontsize=12, fontweight="bold")
     output.parent.mkdir(exist_ok=True, parents=True)
