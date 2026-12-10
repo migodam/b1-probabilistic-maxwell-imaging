@@ -188,3 +188,10 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 开关相位扰动和实材料 Jacobian
 
 用冻结仪表复波重放相位误差，用已保存的材料重算单频切线。 [公式、相位红线和 216 维核分解](../port_maxwell_sensitivity_and_nullspace_20261210/index.html)
+
+
+<!-- PORT_MAXWELL_VVNA_STRONG_CONTROLS_20261210 -->
+
+## 无源互易网络与局部 Fisher 白化
+
+两阶段加入带解析切线的被动 Cayley、符号锚定、截断和阻尼协方差，使用原 Maxwell 材料盒与双留出。 [推导](../port_maxwell_vvna_strong_controls_20261210/methods.html) · [复算](../port_maxwell_vvna_strong_controls_20261210/handoff.html)

@@ -292,3 +292,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 三态寄生开关相位公差与单频材料零空间
 
 查询 pmsens10_closed75、pmsens10_near75、pmsens10_near80、pmjac10_216。 [报告](../port_maxwell_sensitivity_and_nullspace_20261210/index.html) · [逐件数据和复现](../port_maxwell_sensitivity_and_nullspace_20261210/handoff.html)
+
+
+<!-- PORT_MAXWELL_VVNA_STRONG_CONTROLS_20261210 -->
+
+## 无源 Virtual VNA 的强两阶段对照
+
+复用 pm_highq_parasitic_20261209_closed_modal 和 pm_highq_parasitic_20261209_near 的 4 主动口、20 码观测。 [报告](../port_maxwell_vvna_strong_controls_20261210/index.html) · [复算](../port_maxwell_vvna_strong_controls_20261210/handoff.html)

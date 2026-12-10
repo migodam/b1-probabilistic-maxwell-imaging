@@ -316,3 +316,10 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## Regime III 的竞争根告警和成像门
 
 实验 4 的高频告警计的是竞争被动根；已选分支的错支要另用封存真值评分。可观测性还要区分同面恒定尾部和状态相关尾部。匹配负载上的 2 fF 电路门并不能代替 3D 退化门；20 fF 的通过正例依赖独立实际工作点表征。 [原波、反例和三维闭环](../port_maxwell_regime3_dispersive_closure_20261209/index.html)
+
+
+<!-- PORT_MAXWELL_VVNA_STRONG_CONTROLS_20261210 -->
+
+## 归档自由 S 的第二阶段已传递局部信息
+
+父轮 Virtual VNA 的自由性位于第一阶段。第二阶段传入原波 Jacobian 的 Fisher 白化和残差的一阶投影。比较新增协方差前须分别配对该实现、居中的 Fisher 目标和标量无权目标。 [配对证据](../port_maxwell_vvna_strong_controls_20261210/index.html)

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据与复算 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">无源 Virtual VNA 与三维原波直反演</a>
+<a href="methods.html">无源约束与似然推导</a>
+<a href="audit.html">独立核验</a>
+<a href="protocol.html">冻结设计</a>
+<a href="handoff.html" aria-current="page">数据与复算</a></nav>
+<main><h1 id="_1">数据与复算</h1>
+<p>新实验只重放父轮的 <code>closed_modal</code> 和 <code>near</code>。两套均是 <code>pmpc09_3d_01</code> 到 <code>pmpc09_3d_06</code> 六个已曝光母体的配对合成全波数据。完整观测 ID 形如 <code>pmpc09_3d_01/closed_modal/p4_k20_s70_r2_l1</code>。<code>legal.npz</code> 均为原文件，<code>sealed.npz</code> 用于端点写完后的材料及 H1/H2 评分。 <a href="../port_maxwell_highq_parasitic_20261209/protocol.html">父轮原始合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-vvna-strong-controls-20261210">本轮复现包</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROTOCOL_ZH.md</code>、<code>METHODS_ZH.md</code></td>
+<td>冻结设计、旧法区别、无源与 Fisher 推导</td>
+</tr>
+<tr>
+<td><code>campaign.py</code>、<code>estimators.py</code></td>
+<td>合法复波重放、墙钟和停止原因</td>
+</tr>
+<tr>
+<td><code>score.py</code>、<code>verify.py</code></td>
+<td>复用父轮评分，复算原波、白化、材料、留出波及导数</td>
+</tr>
+<tr>
+<td><code>mechanism.py</code></td>
+<td>原波似然剖面、无源边界、同盒 Maxwell 距离</td>
+</tr>
+<tr>
+<td><code>evidence/scores.csv</code>、<code>summary.csv</code>、<code>paired_wins.csv</code></td>
+<td>逐件分数、全部格点中位值／IQR、逐件优势与配对数</td>
+</tr>
+<tr>
+<td><code>evidence/stage1_objects.csv</code>、<code>stage1_summary.csv</code></td>
+<td>全 S 误差、两阶段误差比、Fisher 有效秩和条件数</td>
+</tr>
+<tr>
+<td><code>evidence/lambda_sensitivity.csv</code>、<code>timing_repeat.csv</code></td>
+<td>权重网格、事后最优、归档与未摊销计时</td>
+</tr>
+<tr>
+<td><code>.artifacts/…/stage1/</code>、<code>fits/</code>、<code>timing/</code></td>
+<td>冻结的网络估计、材料端点、复波和计算收据</td>
+</tr>
+<tr>
+<td><code>.artifacts/…/predictions.npz</code></td>
+<td>材料与真实 H1/H2 复波预测。键为 <code>geometry__condition__index__method__variant</code>，波键另加 <code>__h1</code> 或 <code>__h2</code>，真材料用 <code>geometry__truth__index</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>复现包含两套原封存包、实际配对使用的归档基线、父算子依赖和本轮产物。解压至独占目录，在目录根安装 <a href="requirements.txt">依赖</a>。如需检查原端点，直接对已生成的复现包执行 <code>score.py</code> 和 <code>verify.py</code>，把证据输出指向新的目录。生产由每进程一条 BLAS 线程的 Apple M4 完成，墙钟以复算所在机器为准。</p>
+<pre><code class="language-sh">vvna_study=research/port_maxwell_vvna_strong_controls_20261210
+vvna_replay=.artifacts/port_maxwell_vvna_strong_controls_20261210/replay
+python -B &quot;\(vvna_study/campaign.py" primary --out "\)vvna_replay&quot; --workers 6
+python -B &quot;\(vvna_study/campaign.py" anchor --out "\)vvna_replay&quot; --workers 6
+python -B &quot;\(vvna_study/campaign.py" lambda --out "\)vvna_replay&quot; --workers 6
+python -B &quot;\(vvna_study/campaign.py" extended --out "\)vvna_replay&quot; --workers 6
+python -B &quot;\(vvna_study/campaign.py" long_material --out "\)vvna_replay&quot; --workers 6
+python -B &quot;\(vvna_study/campaign.py" timing --out "\)vvna_replay&quot; --workers 1
+python -B &quot;\(vvna_study/campaign.py" seal --out "\)vvna_replay&quot;
+python -B &quot;\(vvna_study/score.py" --out "\)vvna_replay&quot; --evidence &quot;$vvna_replay/evidence&quot;
+python -B &quot;\(vvna_study/verify.py" --out "\)vvna_replay&quot; --evidence &quot;$vvna_replay/evidence&quot;
+python -B &quot;\(vvna_study/mechanism.py" --out "\)vvna_replay&quot; --evidence &quot;$vvna_replay/evidence&quot;
+python -B &quot;\(vvna_study/figures.py" --scores "\)vvna_replay/evidence/scores.csv&quot; \
+  --predictions &quot;\(vvna_replay/predictions.npz" --output "\)vvna_replay/figures&quot;
+</code></pre>
+<p>各阶段从完整检查点继续。计时阶段需等其他反演进程退出。父轮几何、开关、采集和评分入口保留原位。 <a href="index.html">研究裁决</a> · <a href="audit.html">独立审计</a></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

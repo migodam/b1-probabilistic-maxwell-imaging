@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无源约束与似然推导 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">无源 Virtual VNA 与三维原波直反演</a>
+<a href="methods.html" aria-current="page">无源约束与似然推导</a>
+<a href="audit.html">独立核验</a>
+<a href="protocol.html">冻结设计</a>
+<a href="handoff.html">数据与复算</a></nav>
+<main><h1 id="_1">三态寄生端口的局部似然与无源约束</h1>
+<p>四个活动端口做 20 次互易复数测量。每个码有 10 个独立上三角复数读数，合计 400 个实分量。12 端全互易网络有 78 个复数坐标，也就是 156 个实参数。设第 \(k\) 码的端接反射为 \(\Gamma_k\)。</p>
+<p>\[
+f_k(S)=S_{AA}+S_{AB}(I-\Gamma_k S_{BB})^{-1}\Gamma_k S_{BA},\qquad
+T_k=\begin{bmatrix} I\\ (I-\Gamma_k S_{BB})^{-1}\Gamma_k S_{BA}\end{bmatrix},\qquad
+df_k=T_k^T(dS)T_k.
+\]</p>
+<p>上式按活动端和隐藏端的块顺序排列。活动端符号固定为正的对角符号矩阵 \(D\) 与对角端接交换，因而 \(f_k(DSD)=f_k(S)\)。在线从 256 个隐藏符号组合中沿用父轮名义空场锚定，第二阶段使用同一端口相位基准。离线另算允许符号变化的最小全 \(S\) 误差。符号是离散的，SVD 判断的是切空间中的连续弱方向。20 码的局部满秩描述给定终点附近的观测信息。Virtual VNA 的三态构造和符号歧义见原文与父轮数学核验。 <a href="https://arxiv.org/abs/2403.08074">del Hougne 原文</a> · <a href="../port_maxwell_highq_parasitic_20261209/theory.html">父轮数学核验</a></p>
+<h2 id="_2">第一阶段的无源保证</h2>
+<p>\[
+Y=LL^T+\epsilon I+iB,\qquad B=B^T\in\mathbb{R}^{12\times12},\qquad
+Q=(I+Y)^{-1},\quad S=2Q-I,\quad dS=-2Q(dY)Q.
+\]</p>
+<p>实下三角 \(L\) 由空场逆 Cayley 的实部 Cholesky 初始化。两段空场岭继续使用原 \(S\) 上三角坐标，标准差先为 \(0.06/4\)，再为 \(0.06\)。取 \(\epsilon=10^{-12}\) 以尽量保持原空场映射，并记录初值差。\(Y\) 对称，\(I+Y\) 严格增生且可逆。功率守恒矩阵</p>
+<p>\[
+I-S^\dagger S=4Q^\dagger(LL^T+\epsilon I)Q\succ0
+\]</p>
+<p>因而严格正定。每个迭代试点都由该参数图生成。隐藏符号的酉相似变换保留奇异值。协方差在输出的物理复 \(S\) 坐标里计算。</p>
+<h2 id="fisher">Fisher 白化与目标尺度</h2>
+<p>原波残差 \(r(S)\) 按实部、虚部相同的分量标准差除权，同一个互易量仅取一次。每格 \(\sigma^2=\sigma_\mathrm{thermal}^2+\sigma_\mathrm{model}^2\) 来自父合同。Cov 使用相同权重的 Jacobian \(J=U\operatorname{diag}(s)V^T\)，得到 \(F=J^TJ\)。这是既定测量似然在给定网络处的 Fisher 信息。地板模型给出跨网格误差标度，固定开关容差和模型偏差仍可能关联。</p>
+<p>在 \(s_i/s_1&gt;\mathrm{rtol}\) 的子空间保留</p>
+<p>\[
+W=\operatorname{diag}(s_i)V_r^T,\qquad
+\Sigma_S=V_r\operatorname{diag}(s_i^{-2})V_r^T,\qquad b=U_r^Tr(\hat S).
+\]</p>
+<p>实现与复算保存平方根因子，避免构造并求逆正规矩阵。令 \(d=\operatorname{pack}(S(X)-\hat S)\)。主比较的相对截断是 \(10^{-9}\)，锚点另做 \(10^{-3}\)。阻尼取 \(\delta=s_r^2\)，让保留协方差特征值成为 \(1/(s_i^2+\delta)\)，相应白化权重为 \(\sqrt{s_i^2+\delta}\)。剔除方向保持零权重。最弱保留方向的白化权重至多提高到 \(\sqrt2\) 倍。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>Stage 1</th>
+<th>Stage 2 数据项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>归档 <code>vvna_free</code></td>
+<td>自由互易 \(S\)</td>
+<td>\(\|b+Wd\|^2\)</td>
+</tr>
+<tr>
+<td><code>vvna_passive</code></td>
+<td>无源互易 \(S\)</td>
+<td>\(\|b+Wd\|^2\)</td>
+</tr>
+<tr>
+<td><code>vvna_cov</code></td>
+<td>同归档自由 \(S\)</td>
+<td>\(\|Wd\|^2\)</td>
+</tr>
+<tr>
+<td><code>vvna_passive_cov</code></td>
+<td>同无源 \(S\)</td>
+<td>\(\|Wd\|^2\)</td>
+</tr>
+<tr>
+<td><code>vvna_free_ols</code> / <code>vvna_passive_ols</code></td>
+<td>分别自由、无源</td>
+<td>\(\alpha^2\|d\|^2\)</td>
+</tr>
+<tr>
+<td><code>pm_one_stage</code></td>
+<td>全波材料参数</td>
+<td>\(\|r(S(X))\|^2\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>无权对照用空场 \(\alpha=\|J_{\rm blank}\|_F/\sqrt{156}\) 将方向精度统一为一个与观测尺度一致的标量。白化方法的数据平方和与直接法同用实分量 \(\sigma\)，乘数为 1。全部保留原材料岭与一阶邻差。改变 \(\lambda\) 时两项惩罚同乘 \(\lambda\)，默认 1。留一选择使用五个训练母体的平均材料 Rel-L2，所留母体的材料和 H1/H2 不参与该次选择。另列全六件的事后网格最优作为敏感度读数。</p>
+<p>归档的 \(\|b+Wd\|^2\) 和居中协方差 \(\|Wd\|^2\) 的实质区别是一阶项 \(2b^TWd\)。即使第一阶段在先验或约束下停止，原波残差梯度通常仍存在。精确似然的二阶曲率还包含残差乘观测二阶导数，越过局部范围后会出现更高阶项。直接反演按完整带载映射计算每次试步的原波。</p>
+<h2 id="_3">局部近似和无源边界</h2>
+<p>令 \(S_t=\hat S+tD\)，对同一组原波计算精确 \(r(S_t)\)、线性化 \(r(\hat S)+tJd\) 和平方误差。若 \(G=I-\Gamma_kS_{BB}\)，则 \(\dot T_{k,B}=G^{-1}\Gamma_k(D_{BA}+D_{BB}T_{k,B})\)，方向二阶导数为 \(2T_k^TD\dot T_k\)。白化半平方误差的曲率含 \(\|Jd\|^2+r^Tr''\)。实数据剖面可量化曲率、去线性项后正负向的不对称和可行区间。噪声抽样分布需要独立重复采集来鉴别。</p>
+<p>对接近 1 的奇异值组，检查 \(\operatorname{Herm}(U_\mathrm{near}^\dagger D V_\mathrm{near})\) 的特征值。实际可行性取 \(S_t\) 的直接奇异值。相同盒约束下的无惩罚全矩阵 Frobenius 拟合给出找到的最近 Maxwell \(S(X)\) 距离上界。在该点按自由材料变量的切线分解法向残差，并审计材料上下界的梯度符号。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

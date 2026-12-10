@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立核验 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">无源 Virtual VNA 与三维原波直反演</a>
+<a href="methods.html">无源约束与似然推导</a>
+<a href="audit.html" aria-current="page">独立核验</a>
+<a href="protocol.html">冻结设计</a>
+<a href="handoff.html">数据与复算</a></nav>
+<main><h1 id="_1">两阶段强对照的独立科研审计</h1>
+<h2 id="_2">从原波到材料的两种局部目标</h2>
+<p>用上三角互易坐标堆叠实部、虚部，共 156 个实变量。按测量合同白化原波残差，再消去电缆等连续干扰参数，得到残差 r 和导数 J。原函数 <code>_profile</code> 对 J 作奇异值分解，在保留子空间内给出 W = diag(s)Vᵀ、b = Uᵀr。令 d 为材料预测全 S 与第一阶段终点的坐标差，原方法向第二阶段传入 ‖b + Wd‖²；丢弃的正交残差平方在这个局部模型中是常数。新居中 Fisher 目标 ‖Wd‖² 与之相差常数及 2 bᵀWd。即使第一阶段完全收敛，网络岭先验或无源边界也允许原波似然的梯度非零。阶段一迭代上限也可能留下梯度。故归档自由 S 与居中协方差的差异含有一阶信息变化。另设自由、无源两种无权距离才能分辨数据加权的贡献。重复奇异值或近简并谱下宜比较二次型和 score 向量，不宜逐列比较奇异向量。</p>
+<h2 id="_3">协方差的度量、边界与离散符号</h2>
+<p>对保留的 sᵢ，局部高斯协方差为 1/sᵢ²，条件数为 (s_max/s_min,ret)²。未识别方向取零精度，伪逆的零特征值不可读成该方向估计没有不确定度。按合同定义的阻尼协方差为 1/(sᵢ²+δ)，反推马氏白化权重为 √(sᵢ²+δ)。δ 代表另加的各向同性网络精度，须记录单位、数值和子空间。若报告谱滤波或岭估计量的抽样方差，则应另写公式。坐标系采用上三角各元素等权；全矩阵 Frobenius 范数对非对角元素具有双重计数。</p>
+<p>对某个达到 σ=1 的单奇异方向，无源集合的可行扰动满足 Re(u* dS v)≤0。若多个方向同时贴边，对相应奇异向量组 U、V，条件为 Herm(U* dS V) 的最大特征值 ≤0。应记录接近 1 的奇异值个数及容差，检查每条取样路径的最大奇异值，区分可行集合的单边性、装载观测的非线性与有限迭代。即使 Cayley 表示确保严格内点，数值余量很小时，高斯椭球仍可穿出可行集合。互易坐标的 Fisher 是观测在环境坐标的局部度量；在边界或附近，约束估计量的分布可被截切或投到边界。</p>
+<p>对角被动负载与端口符号变换 D 对易，主动口 D=+1，八个被动口各可取 ±1。S 与 DSD 预测相同主动加载波，构成至多 256 个表示。该离散歧义不会产生连续切向零模。参考面按名义空场确定，逐对象最小真值符号误差仅供离线诊断。任何“20 码欠定”主张应由实测谱、秩阈值及保留谱条件数支持。</p>
+<h2 id="_4">用当前观测检查高斯近似与可达性</h2>
+<p>对趋向材料预测网络的弦线 S(t)=Ŝ+t(S(X)−Ŝ)，直接计算相同干扰参数处理方式下的带载残差平方。无源端点之间的线段可行；负 t 延拓须单独查可行性。比较精确平方和增量、带 score 的二次增量和居中增量，分别量化忽略高阶项及去掉原波梯度的作用。若局部模型剖面消除了连续干扰参数，精确比较也应剖面重拟合；冻结干扰参数时须披露此差异。单一噪声实现能判断沿指定路径的二次近似，无法估计重复测量的抽样分布。非线性最小化得到的盒内投影残差是最短距离的上界，单个局部解的正残差不足以证明存在严格正的不可达距离。</p>
+<p>六个独立目标是复用、曾曝光的配对队列。披露胜、负、平的定义，各格报告目标级差值。扫描相邻 SNR 的符号翻转只定位采样格和区间。报告单线程墙钟的共享阶段摊销与单臂独立计费口径，保持方法间可比。默认先验比较应与留一物体选择、同物体后见最优分别呈现。</p>
+<h2 id="_5">封存后独立数值核验</h2>
+<p>在主预测、灵敏度预测和独立串行计时均有封存清单后开启真值。逐件从原始拟合文件取材料，与父轮真值重新计算相对误差、阈值 0.35 的 IoU，再调用父轮留出前向算子，由复波和干净留出读数独立计算 H1、H2 误差。H1 用冻结接收条目，H2 用对称上三角，复波 RMS 分母为 0.0002。核验覆盖闭腔 5 档与开腔 3 档、两主方法、六件，共 96 个拟合；四指标逐项与 scores.csv 完全一致。默认成绩行按几何、硬件格和母物体去重得到 198 个配对条件，其中闭腔 180 个、开腔 18 个。同一批六件被重复观测，历史上已经评分；本轮在增补计算的预测封存后才使用真值。</p>
+<p>直接对全部网络终点的复 S 作奇异值分解。自由终点 142/198 违反无源，最大奇异值 1.06539621。主无源 0/198 违反，最大值 0.9999999999980815；加长阶段一 0/48 违反，最大值 0.9999999999980733。逐例按冻结阈值 1e−9 重数测量雅可比奇异值，198 个自由和 198 个无源终点的保留秩全为 156。本合同下离散符号、弱方向、边界与迭代上限均需分别解释。</p>
+<p>闭腔 70 dB、2 Ω、单程损耗 1 dB，直接法与联合两阶段的 Rel-L2 中位数分别为 0.41534 与 0.50654，IoU 为 0.69871 与 0.72207，H1/σ 为 1.63697 与 1.57419，H2/σ 为 3.93254 与 4.35242。按相同顺序，直接法在六件中的严格胜数分别为 4、1、2、5。闭腔 80 dB 时 H2 的两组中位数为 3.31525 与 3.30522，直接法逐件胜 5/6。85 dB 时 Rel-L2 为 0.45619 与 0.45461，直接法同样逐件胜 5/6。组中位数各自选取的中央对象可能不同，两种统计量须并报。开腔 70 dB 联合方法的 IoU 中位数较高（0.77604 比 0.76282）；75 dB 两组中位数均为 0.80000。</p>
+<p>闭腔 75、80、85 dB 三个锚点共 18 对中，默认 45 次材料评估下，联合两阶段有 11 对连自身居中目标都比直接法所达材料更高，成对代价差的中位数为 +20.8848。材料上限放宽至 200 次后，仅 2/18 仍出现这一现象，差的中位数降至 −0.0128。这个比较以各法的同预算变体配对。它给出了优化终点影响的直接证据；单凭默认预算上的材料或留出差距，无法把差距全部归因于 Fisher 压缩。在这些已曝光母体上，核心结论是各指标与预算依赖的配对权衡，尚无跨目标族普遍优势或连续 SNR 临界点的证明。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>
