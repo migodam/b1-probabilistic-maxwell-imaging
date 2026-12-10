@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计时实现 · Port–Maxwell 公平对照</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#153547;--dim:#536975;--line:#d6e1e6;--paper:#fff;--wash:#f2f6f7;--link:#12678b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1160px,100%);margin:auto;padding:19px clamp(16px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+nav [aria-current]{font-weight:700}
+main{background:var(--paper);padding-block:32px 44px}
+h1,h2,h3{line-height:1.34}
+h1{margin-top:0;font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{border-top:1px solid var(--line);padding-top:17px;margin-top:34px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #aa5827;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:18px auto 8px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:15px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}
+th,td{padding:.44rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">审计报告</a><a href="handoff.html">交接与复现</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="timing.html" aria-current="page">计时实现</a><a href="equal-time.html">等时实现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">原始数组与脚本</a></nav><main><h1>子实验 A：体分解、端口更新与完整材料切线</h1>
+<p>检验固定离散模型的每步计算费用。三条主臂都从同一公开开发材料出发，为每个端接码返回完整的复波 <span class="arithmatex">\(p\times p\)</span> 矩阵及对所有材料系数的 Jacobian。独立对象计数不适用于这些计时重复。封闭腔沿用 <code>closed_modal</code> 合同、合法空场阻抗校正和 p4 码前缀，网格 6³。原单 PEC 三维和二维 TE 分别用 <code>benchmark.py</code> 的 6³、18² 材料、p4 端口、公开开发材料和 <code>load_source=study</code>。三套模型都在本身的中心频率。 <a href="freeze.html">本轮冻结合同</a> · <a href="../port_maxwell_highq_parasitic_20261209/timing.py">高 Q 原计时</a> · <a href="../port_maxwell_parasitic_ceiling_break_20261209/benchmark.py">父计时代码</a></p>
+<h2>共享分解的两种公式</h2>
+<p>记材料体算子 <span class="arithmatex">\(A\)</span>、电流源列 <span class="arithmatex">\(B\)</span>、线性端口电压读出 <span class="arithmatex">\(R\)</span>、本地馈路阻抗 <span class="arithmatex">\(D\)</span>。三维的 <span class="arithmatex">\(A=I-GX\)</span>，<span class="arithmatex">\(R=CX\)</span>，极化乘子 <span class="arithmatex">\(X\)</span> 含源频相位。TE 的 <span class="arithmatex">\(A\)</span> 为父保守 <span class="arithmatex">\(H_z\)</span> 稀疏算子，<span class="arithmatex">\(R\)</span> 为父电场功读出。把主动参考电阻与被动终端合并到对角阵 <span class="arithmatex">\(L_k\)</span>，单位主动入射波的电流解满足</p>
+<div class="arithmatex">\[
+A E_k-B I_k=0,\qquad R E_k+(D+L_k)I_k=2J_A,
+\]</div>
+<p>其中 <span class="arithmatex">\(J_A\)</span> 把四个主动激励嵌入端口空间。先消去电流给出逐码体算子 <span class="arithmatex">\(A+B(D+L_k)^{-1}R\)</span>。三维把该低秩更新直接编成每个码的 VGF，再分别因子化材料后的复稠密矩阵。冻结开发材料处每个体素均非零，体求解已返回整个物理场。这个基准保留原预编译 VGF，并省掉对满支撑场的重复传播和选址副本。TE 仍使用父增广稀疏方程。其码固定端口块及 RHS 预先编成 CSC，每个材料点只装配一次共有网格算子，随后每个码分别组装增广块、调 SuperLU 及求完整父 TE 切线。 <a href="timing_operators.py">四臂实现</a></p>
+<p>先消去体未知量给出 <span class="arithmatex">\(E_{\mathrm{oc}}=A^{-1}B\)</span> 和 <span class="arithmatex">\(Z=D+R E_{\mathrm{oc}}\)</span>。这是对同一低秩系统实施 block-LU 的写法。一次体积 LU 和 <span class="arithmatex">\(N\)</span> 个 RHS 后，Woodbury 体场臂按每码解 <span class="arithmatex">\(Q_k=(Z+L_k)^{-1}J_A\)</span>，回填 <span class="arithmatex">\(E_{\mathrm{oc}}Q_k\)</span> 并以互易局部功逐码形成完整切线。四端波为 <span class="arithmatex">\(I_p-2(Q_k)_A\)</span>。体场回填按全码批量乘法计算。TE 逐码调用父 <code>_derivative</code> 对加载场执行同一套守恒离散导数。 <a href="timing_operators.py">四臂实现</a></p>
+<p>Port–Maxwell 臂沿用父 <code>cached_schur</code> 的端口分块。先解隐端 <span class="arithmatex">\(N_B\)</span> 阶，再解主动 <span class="arithmatex">\(p\)</span> 阶，得到同一个 <span class="arithmatex">\(Q_k\)</span>。它一次构造 <span class="arithmatex">\(\partial Z\)</span>，所有码都用 <span class="arithmatex">\(2Q_k^T(\partial Z)Q_k\)</span> 形成材料切线。体场臂的局部二次型与此转置合同变换相等。第四臂把 Woodbury 的全端口线性解和同一 <span class="arithmatex">\(\partial Z\)</span> 端口收缩合用，外部返回与 Port–Maxwell 完全相同。两者的体分解、体 RHS 和开路切线相同，每码仅在端口分块求解的组织上有区别。完整体场回填的比较用于量化这一具体代数组织，每码场和局部功可被端口收缩删除，实际费用也取决于场长、端口数、材料维数和 BLAS 的批处理形状。 <a href="timing_operators.py">四臂实现</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>实现</th>
+<th style="text-align: right;">伴随同一材料点的体分解</th>
+<th style="text-align: right;">体 RHS</th>
+<th>每码小块阶数</th>
+<th>完整切线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐码预编译 VGF／TE 增广</td>
+<td style="text-align: right;"><span class="arithmatex">\(K\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(Kp\)</span></td>
+<td>三维无，TE Cayley 为 <span class="arithmatex">\(p\)</span></td>
+<td>每码体场局部功</td>
+</tr>
+<tr>
+<td>Woodbury 体场</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="arithmatex">\(N\)</span></td>
+<td><span class="arithmatex">\(N\)</span></td>
+<td>每码回填 <span class="arithmatex">\(p\)</span> 列并做体场局部功</td>
+</tr>
+<tr>
+<td>Port–Maxwell</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="arithmatex">\(N\)</span></td>
+<td><span class="arithmatex">\(N_B,p\)</span></td>
+<td>一次开路局部功，逐码端口收缩</td>
+</tr>
+<tr>
+<td>Woodbury 端口收缩正控</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="arithmatex">\(N\)</span></td>
+<td><span class="arithmatex">\(N\)</span></td>
+<td>一次开路局部功，逐码端口收缩</td>
+</tr>
+</tbody>
+</table></div>
+<p>三维中体场臂每码将 <span class="arithmatex">\(M=3m\)</span> 维场乘以 <span class="arithmatex">\(N\times p\)</span> 电流映射，再做 <span class="arithmatex">\(m\)</span> 组三分量局部积，量级为 <span class="arithmatex">\(MNp+3mp^2\)</span>。本实现的通用端口收缩每码约有 <span class="arithmatex">\(m(N^2p+Np^2)\)</span> 个复乘项，另有一次开路切线开销。在 <span class="arithmatex">\(N=12,p=4\)</span> 的小端口全输出工况，省去体场回填能否降低净耗时取决于这两种乘法及其内存布局。若只输出完整波与切线，两条快速算法可选择相同的内部组织。若还需要所有码的物理场，逐码回填是额外且可单独计量的输出。</p>
+<h2>计量与复算</h2>
+<p>四臂各一次完整的不计时预热，再用循环顺序与反序的八次计时，每臂在每个位置各两次。开始点为已建空腔、输入同一材料和预编译常数，结束点为全部码的复波及完整 Jacobian 张量返回。记录每次墙钟和进程 CPU，同时记录各工况前后的系统负载。空腔与端口构造、逐码预编译、审计、结果压缩另计。常驻数组按独立 NumPy／CSC 底层缓冲计数，进程 RSS 独立采样。现存缓冲的统计口径与在线峰值不同。按同一 K 和两种张量的逐码 Frobenius 范数核对每对方法，归一分母取两臂中较小的范数。门槛为严格小于 <span class="arithmatex">\(10^{-13}\)</span>。还使用原父 <code>cached_schur</code> 复算所有码的完整两种张量。 <a href="evidence/timing_parity.csv">逐码等价表</a> · <a href="evidence/timing_receipt.json">硬件与成本回执</a></p>
+<p>四臂共完成 288 次有效计时和 1470 条逐码方法对核对。完整波和 Jacobian 的全局最大逐码相对差分别为 <span class="arithmatex">\(1.618\times10^{-15}\)</span> 和 <span class="arithmatex">\(2.856\times10^{-14}\)</span>。新实现与父 <code>cached_schur</code> 的最大 Jacobian 差为 <span class="arithmatex">\(8.244\times10^{-15}\)</span>。正式原始结果中最大的加载波谱范数为 0.98259。 <a href="timing_verify.py">独立复核入口</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">PM 相对预编译逐码，墙钟／CPU</th>
+<th style="text-align: right;">PM 相对 Woodbury 体场，墙钟／CPU</th>
+<th style="text-align: right;">PM 相对 Woodbury 端口收缩，墙钟／CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>封闭腔</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9.50×／8.38×</td>
+<td style="text-align: right;">1.05×／0.81×</td>
+<td style="text-align: right;">0.90×／0.75×</td>
+</tr>
+<tr>
+<td>封闭腔</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">17.60×／14.45×</td>
+<td style="text-align: right;">1.03×／1.00×</td>
+<td style="text-align: right;">1.53×／1.25×</td>
+</tr>
+<tr>
+<td>封闭腔</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">18.26×／18.91×</td>
+<td style="text-align: right;">1.15×／1.19×</td>
+<td style="text-align: right;">0.87×／1.07×</td>
+</tr>
+<tr>
+<td>单 PEC 三维</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">7.41×／8.26×</td>
+<td style="text-align: right;">0.77×／0.89×</td>
+<td style="text-align: right;">0.71×／0.68×</td>
+</tr>
+<tr>
+<td>单 PEC 三维</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">25.72×／26.40×</td>
+<td style="text-align: right;">0.81×／0.91×</td>
+<td style="text-align: right;">0.89×／0.97×</td>
+</tr>
+<tr>
+<td>单 PEC 三维</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">58.25×／51.99×</td>
+<td style="text-align: right;">1.22×／1.20×</td>
+<td style="text-align: right;">1.38×／1.16×</td>
+</tr>
+<tr>
+<td>二维 TE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5.00×／5.21×</td>
+<td style="text-align: right;">0.99×／0.81×</td>
+<td style="text-align: right;">0.87×／0.92×</td>
+</tr>
+<tr>
+<td>二维 TE</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">17.12×／15.82×</td>
+<td style="text-align: right;">1.30×／1.21×</td>
+<td style="text-align: right;">1.27×／1.34×</td>
+</tr>
+<tr>
+<td>二维 TE</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">18.16×／21.04×</td>
+<td style="text-align: right;">0.84×／0.97×</td>
+<td style="text-align: right;">0.76×／1.03×</td>
+</tr>
+</tbody>
+</table></div>
+<p>倍率为对照的时间中位除以 Port–Maxwell 时间中位。进程 CPU 中位下，Port–Maxwell 在九格中的三格快于 Woodbury 体场臂。直接按同轮次看，Port–Maxwell 胜逐码臂 72/72（墙钟与 CPU），胜 Woodbury 体场 36/72（墙钟）和 31/72（CPU）。这些重复衡量同一工况的运行波动。共享分解把优势收窄至同一量级，端口收缩同构臂的时间也没有一致方向。量级优势来自拿掉逐码体分解。 <a href="evidence/timing_woodbury_comparison.csv">九工况全中位与原始范围</a> · <a href="evidence/timing_runs.csv">逐轮结果</a></p>
+<p>共同模型常驻数组为封闭腔／单 PEC 三维各 6.975 MB、二维 TE 1.412 MB。主轮的共同空腔构造分别为 4.626、0.803、0.124 秒。两套稠密 VGF 的码缓存占 68.02–408.10 MB，离线预编译 0.053–0.335 秒。TE 的 CSC 码常数占 0.198–0.213 MB，预编译 0.0015–0.0055 秒。单独计费的 Woodbury 体场常数为 0.024–0.246 MB，Port–Maxwell 为 0.010–0.138 MB。输出、在线工作缓冲和分解暂存另属在线内存。</p>
+<p>Apple M4（Mac16,10），Python 3.13、NumPy 2.5.5、SciPy 1.18.1。父函数确认 Accelerate 为单线程。本研究的宽带进程已完成，另一个研究聊天的六个 worker 仍在同机。主轮的一分钟系统负载从 28.39 到 23.15，单格的墙钟／进程 CPU 中位之比为 1.51–2.43。紧邻 1× 的排序按有并发时的实测记录解释。 <a href="evidence/timing_receipt.json">系统与方法回执</a></p>
+<p>同一窗口另外完成 144 次旧版在线组装与预编译基准的对照，九格均按原逐码方法保留完整输出。旧在线组装的墙钟中位是对应预编译基准的 1.18–1.34 倍。主表继续以预编译臂为逐码分母。两套并发计时的表、回执和独立核对保存在 <code>evidence/timing_contended/</code>。 <a href="evidence/timing_uncompiled_comparison.csv">旧在线组装对照</a> · <a href="evidence/timing_verification.json">独立复核汇总</a></p>
+<pre><code class="language-bash">RUN=research/port_maxwell_fair_controls_20261210/timing_run.py
+python -B &quot;$RUN&quot; --audit-only
+python -B &quot;$RUN&quot; --repeats 8
+python -B research/port_maxwell_fair_controls_20261210/timing_verify.py
+python -B research/port_maxwell_fair_controls_20261210/timing_uncompiled.py --repeats 8
+</code></pre>
+<p>使用含 NumPy、SciPy 和 <code>threadpoolctl</code> 的研究环境及父归档，保持父文件只读。预检写到 <code>.artifacts/port_maxwell_fair_controls_20261210/timing/staging/</code>，正式原始数组写入其上一级目录。正式证据包括 <a href="evidence/timing_woodbury_comparison.csv">汇总时间及倍率</a>、<a href="evidence/timing_runs.csv">全重复次序与时间</a> 和 <a href="evidence/timing_parity.csv">完整每码误差</a>。</p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_fair_controls_20261210/timing_METHODS_ZH.md">查看 Markdown 源文件</a></footer>
+</body>
+</html>

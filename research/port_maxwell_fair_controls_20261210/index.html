@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>审计报告 · Port–Maxwell 公平对照</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#153547;--dim:#536975;--line:#d6e1e6;--paper:#fff;--wash:#f2f6f7;--link:#12678b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1160px,100%);margin:auto;padding:19px clamp(16px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+nav [aria-current]{font-weight:700}
+main{background:var(--paper);padding-block:32px 44px}
+h1,h2,h3{line-height:1.34}
+h1{margin-top:0;font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{border-top:1px solid var(--line);padding-top:17px;margin-top:34px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #aa5827;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:18px auto 8px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:15px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}
+th,td{padding:.44rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html" aria-current="page">审计报告</a><a href="handoff.html">交接与复现</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="timing.html">计时实现</a><a href="equal-time.html">等时实现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">原始数组与脚本</a></nav><main><h1>Port–Maxwell V6.2 审稿公平对照</h1>
+<p><strong>同机计时。</strong> Port–Maxwell 相对预编译逐码 VGF 的材料步加速为 <strong>5.00–58.25×</strong>。相对共享 LU 的体场 Woodbury，九个工况为 <strong>0.77–1.30×</strong>。若 Woodbury 同样预收缩开路材料切线，两条端口实现为 <strong>0.71–1.53×</strong>。这轮计时有其他工作进程占用 CPU，快速臂之间的差异随夹具与计量指标改变。最大逐码波和完整切线相对差分别为 <strong>1.62×10⁻¹⁵</strong> 和 <strong>2.86×10⁻¹⁴</strong>。</p>
+<p><strong>固定总采集时间。</strong> 在 5 ms 切换开销、包含五锚的整套 1× 预算，宽带 GLS 的 2p／4p 最坏裸 <span class="arithmatex">\(q\)</span> 差分误差从双臂 <strong>4.775%／8.265%</strong> 降为 0.5 pF 三臂 <strong>0.932%／1.471%</strong>。电容臂在两种计费和三个开销下均于 1× 预算通过 5% 线。4p 的电阻臂与双臂分别到 2×、4× 才通过。六件都是既有电路孪生件，电容臂仍有逐频独立残差全拒。</p>
+<h2>A．共享 LU 与 Port–Maxwell 同机计时</h2>
+<h3>可裁决的计算主张</h3>
+<p>固定材料和空腔，以 <span class="arithmatex">\(x\)</span> 表示实材料体素，<span class="arithmatex">\(A(x)\)</span> 表示开路体系统，<span class="arithmatex">\(B\)</span> 表示全端口激励，<span class="arithmatex">\(C(x)\)</span> 表示体场在端口上的读出。采用原夹具的符号，消去已加载端口前的系统为</p>
+<div class="arithmatex">\[
+A(x)E=B I,\qquad (Z_b+Z_{L,k})I+C(x)E=2 P_A a.
+\]</div>
+<p><span class="arithmatex">\(I\)</span> 为端口电流，<span class="arithmatex">\(a\)</span> 为有源入射波，<span class="arithmatex">\(P_A\)</span> 把 4 个活动口列写入全端口空间。有源端归一到 1，其他终端来自同一开关码。3D 用 <span class="arithmatex">\(A=I-G_{\rm oc}X\)</span>，TE 用原稀疏磁场体矩阵。电流符号和端口阻抗均沿用父实现。共享因子给出 <span class="arithmatex">\(H=A^{-1}B\)</span>，从而</p>
+<div class="arithmatex">\[
+L_k=2(Z_b+C(x)H+Z_{L,k})^{-1}P_A,\qquad W_k=I_A-P_A^\top L_k .
+\]</div>
+<p>这个式子既是从加载波端体算子做 Woodbury 更新的小系统，也是 Port–Maxwell 消去寄生口之前的全端口电流方程。对同一个体素 <span class="arithmatex">\(m\)</span>，父实现给出开路材料切线 <span class="arithmatex">\(\partial_m Z\)</span>，由互易场乘积在该体素中收缩得到。以 <span class="arithmatex">\(L_k\)</span> 为电流映射，波切线可写成</p>
+<div class="arithmatex">\[
+\partial_m W_k=\tfrac12 L_k^\top(\partial_m Z)L_k.
+\]</div>
+<p>用 <span class="arithmatex">\(E_k=H L_k\)</span> 后逐码收缩体场，或者先对 <span class="arithmatex">\(H\)</span> 收缩出 <span class="arithmatex">\(\partial_m Z\)</span> 再在端口上逐码变换，来自同一双线性型。复互易使用转置。后者允许提前收缩材料切线，前者能按码交付加载场。端口 Schur 还可把全端口更新拆为寄生口块和有源口块。二者的净成本由现场实测决定。</p>
+<p>逐码 VGF 需 <span class="arithmatex">\(K\)</span> 次体分解和 <span class="arithmatex">\(K N_A\)</span> 个右端。两条共享路径都需一次体分解和 <span class="arithmatex">\(N\)</span> 个右端。场域 Woodbury 把 <span class="arithmatex">\(K N_A\)</span> 个场列回填至体网格，每个体素做 <span class="arithmatex">\(K N_A^2\)</span> 组局部互易积。先收缩切线的两条路径只在体网格做 <span class="arithmatex">\(N^2\)</span> 组互易积，然后对每码和每个体素做小矩阵合同变换。输出完整切线本身随 <span class="arithmatex">\(K\)</span> 增长。全口更新与 Schur 分块之间的速度差受端口数、数组搬运和实现影响。</p>
+<h3>同机口径</h3>
+<p>封闭模态夹具用归档 <code>closed_modal/contract.json</code> 与 <code>legal.npz</code> 中的名义码和空场修正，4 活动口、8 寄生口、6³ 材料，码数 10／15／20，2 Ω 导通、1 dB 单程。物理几何沿用封闭双频研究的选型，计时为原脚本的单频材料更新。单 PEC 矢量夹具与二维 TE 沿用父 benchmark 的公开开发材料和 p4 站位，码数 10／30／60。TE 使用 18² 材料和 37² 磁场节点，4 活动口、12 寄生口。两种 3D 夹具各有 648 场自由度和 216 材料体素。全部代码在同一台机器以父单线程策略运行。</p>
+<p>材料步始于同一个实材料数组，终止于全部 <span class="arithmatex">\(K\times4\times4\)</span> 复波和 <span class="arithmatex">\(K\times4\times4\times p_x\)</span> 的完整复 Jacobian。共同空腔构造及固定终端预编译单列。3D 逐码参照用预编译波端矩阵再逐码体因子。TE 保留父稀疏加载增广，每码重做增广 LU，同一材料的稀疏体矩阵先组装一次。每码每对的复波和整切线分别取相对 Frobenius 误差，整表验收门为严格小于 <span class="arithmatex">\(10^{-13}\)</span>。</p>
+<p>历史 16.36× 来自闭腔 20 码的预编译逐码 VGF 对共享全端口波域变换。59.70× 来自单 PEC 60 码的独立增广体解对共享全端口波域变换。历史同表也有阻抗 Schur 数据。两组历史倍率均为逐码体解耗时除以共享波域耗时。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_highq_parasitic_20261209/">高 Q 历史计时</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_parasitic_ceiling_break_20261209/">单 PEC 与 TE 历史计时</a></p>
+<h3>含原波与完整切线的材料步</h3>
+<p>Apple M4（Mac16,10），Accelerate 单线程实查，通过父 <code>_single_thread_policy</code>。各臂先完成一次全调用预热，再用循环和反序做八次同工况计时。九格四臂共 288 次有效计时。表中为壁钟中位数，倍率均按该参照臂耗时除以 Port–Maxwell 耗时计算。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">预编译逐码 ms</th>
+<th style="text-align: right;">场域 Woodbury ms</th>
+<th style="text-align: right;">Port–Maxwell ms</th>
+<th style="text-align: right;">融合 Woodbury ms</th>
+<th style="text-align: right;">相对逐码</th>
+<th style="text-align: right;">相对场域</th>
+<th style="text-align: right;">相对融合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">463.05</td>
+<td style="text-align: right;">51.24</td>
+<td style="text-align: right;">48.75</td>
+<td style="text-align: right;">43.68</td>
+<td style="text-align: right;">9.498×</td>
+<td style="text-align: right;">1.051×</td>
+<td style="text-align: right;">0.896×</td>
+</tr>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">722.02</td>
+<td style="text-align: right;">42.16</td>
+<td style="text-align: right;">41.02</td>
+<td style="text-align: right;">62.72</td>
+<td style="text-align: right;">17.600×</td>
+<td style="text-align: right;">1.028×</td>
+<td style="text-align: right;">1.529×</td>
+</tr>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">958.33</td>
+<td style="text-align: right;">60.55</td>
+<td style="text-align: right;">52.47</td>
+<td style="text-align: right;">45.86</td>
+<td style="text-align: right;">18.263×</td>
+<td style="text-align: right;">1.154×</td>
+<td style="text-align: right;">0.874×</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">502.62</td>
+<td style="text-align: right;">52.51</td>
+<td style="text-align: right;">67.87</td>
+<td style="text-align: right;">48.23</td>
+<td style="text-align: right;">7.405×</td>
+<td style="text-align: right;">0.774×</td>
+<td style="text-align: right;">0.711×</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1476.41</td>
+<td style="text-align: right;">46.32</td>
+<td style="text-align: right;">57.41</td>
+<td style="text-align: right;">51.03</td>
+<td style="text-align: right;">25.716×</td>
+<td style="text-align: right;">0.807×</td>
+<td style="text-align: right;">0.889×</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">3014.19</td>
+<td style="text-align: right;">63.09</td>
+<td style="text-align: right;">51.74</td>
+<td style="text-align: right;">71.53</td>
+<td style="text-align: right;">58.251×</td>
+<td style="text-align: right;">1.219×</td>
+<td style="text-align: right;">1.382×</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">111.41</td>
+<td style="text-align: right;">22.12</td>
+<td style="text-align: right;">22.28</td>
+<td style="text-align: right;">19.35</td>
+<td style="text-align: right;">5.001×</td>
+<td style="text-align: right;">0.993×</td>
+<td style="text-align: right;">0.869×</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">293.40</td>
+<td style="text-align: right;">22.36</td>
+<td style="text-align: right;">17.14</td>
+<td style="text-align: right;">21.70</td>
+<td style="text-align: right;">17.119×</td>
+<td style="text-align: right;">1.305×</td>
+<td style="text-align: right;">1.266×</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">611.77</td>
+<td style="text-align: right;">28.15</td>
+<td style="text-align: right;">33.69</td>
+<td style="text-align: right;">25.50</td>
+<td style="text-align: right;">18.161×</td>
+<td style="text-align: right;">0.836×</td>
+<td style="text-align: right;">0.757×</td>
+</tr>
+</tbody>
+</table></div>
+<p>同机有六个其他研究工作进程，36 个方法与工况组合的壁钟／进程 CPU 中位数之比为 1.51–2.43。Port–Maxwell 相对逐码臂的 CPU 加速为 5.21–51.99×，相对场域 Woodbury 为 0.81–1.21×，相对融合 Woodbury 为 0.68–1.34×。72 次逐轮壁钟比较中，Port–Maxwell 胜逐码 72 次、场域 Woodbury 36 次、融合 Woodbury 37 次。两个共享对照在每个工况的配对范围都跨过 1。以单 PEC 为例，10 码时场域 Woodbury 更省时间，60 码时 Port–Maxwell 更省时间，壁钟和 CPU 的方向一致。实际优势主要出现在共享体分解相对逐码重解。同为一次体分解时，实测时间随具体实现变化，当前数据支持同阶相当。 <a href="evidence/timing_woodbury_comparison.csv">九格同机表</a> · <a href="evidence/timing_runs.csv">逐轮原始样本</a> · <a href="evidence/timing_receipt.json">硬件与负载</a></p>
+<p>同样九格另跑父脚本的逐码在线组装与预编译版本，分别八次。在线组装臂的中位壁钟是其配对预编译臂的 1.177–1.340×，最大逐码完整切线差为 <span class="arithmatex">\(4.350\times10^{-15}\)</span>。主表用更省在线时间的预编译参照，在线编译的实际代价由该配对直接量得。 <a href="evidence/timing_uncompiled_comparison.csv">在线组装补充表</a> · <a href="evidence/timing_uncompiled_runs.csv">在线组装每轮</a></p>
+<p>严格误差门覆盖 <span class="arithmatex">\(245\times3=735\)</span> 个编码位置与主方法对，另将融合臂纳入，共 1,470 对。每对独立检验复波和整切线，分母取该对较小的 Frobenius 范数。最大复波差来自单 PEC 10 码，<span class="arithmatex">\(1.61815\times10^{-15}\)</span>。最大 Jacobian 差来自 TE 60 码第 58 码，<span class="arithmatex">\(2.85567\times10^{-14}\)</span>。全数通过 <span class="arithmatex">\(10^{-13}\)</span> 严格门。 <a href="evidence/timing_parity.csv">逐码误差</a> · <a href="figures/timing_woodbury_comparison.pdf">计时对比 PDF</a></p>
+<p><img alt="逐码体解与两种共享 LU 实现的壁钟对比" src="figures/timing_woodbury_comparison.png" /></p>
+<h3>共同空腔和离线码编译</h3>
+<p>共同空腔构造耗时与常驻操作数，闭腔 4.626 s／6.975 MB，单 PEC 0.803 s／6.975 MB，TE 0.124 s／1.412 MB。共同构造包括本轮物理夹具初始化。表中的附加内存按 NumPy／CSC 缓冲计数，1 MB 为 <span class="arithmatex">\(10^6\)</span> 字节。进程 RSS 另存，在线求解时的工作区和输出张量另有大小，表内仅列离线常驻量。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">逐码预编译 s</th>
+<th style="text-align: right;">逐码额外 MB</th>
+<th style="text-align: right;">全部共享端口表构造 s</th>
+<th style="text-align: right;">Woodbury 额外 MB</th>
+<th style="text-align: right;">Port–Maxwell 额外 MB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.05279</td>
+<td style="text-align: right;">68.017</td>
+<td style="text-align: right;">0.000063</td>
+<td style="text-align: right;">0.0236</td>
+<td style="text-align: right;">0.0104</td>
+</tr>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0.07924</td>
+<td style="text-align: right;">102.025</td>
+<td style="text-align: right;">0.000090</td>
+<td style="text-align: right;">0.0351</td>
+<td style="text-align: right;">0.0155</td>
+</tr>
+<tr>
+<td>闭腔</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.10724</td>
+<td style="text-align: right;">136.033</td>
+<td style="text-align: right;">0.000159</td>
+<td style="text-align: right;">0.0466</td>
+<td style="text-align: right;">0.0206</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.07633</td>
+<td style="text-align: right;">68.017</td>
+<td style="text-align: right;">0.000035</td>
+<td style="text-align: right;">0.0236</td>
+<td style="text-align: right;">0.0104</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.15258</td>
+<td style="text-align: right;">204.050</td>
+<td style="text-align: right;">0.000082</td>
+<td style="text-align: right;">0.0696</td>
+<td style="text-align: right;">0.0308</td>
+</tr>
+<tr>
+<td>单 PEC 3D</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.33464</td>
+<td style="text-align: right;">408.100</td>
+<td style="text-align: right;">0.000086</td>
+<td style="text-align: right;">0.1388</td>
+<td style="text-align: right;">0.0616</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.00152</td>
+<td style="text-align: right;">0.198</td>
+<td style="text-align: right;">0.000041</td>
+<td style="text-align: right;">0.0416</td>
+<td style="text-align: right;">0.0232</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.00356</td>
+<td style="text-align: right;">0.204</td>
+<td style="text-align: right;">0.000070</td>
+<td style="text-align: right;">0.1235</td>
+<td style="text-align: right;">0.0692</td>
+</tr>
+<tr>
+<td>2D TE</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.00546</td>
+<td style="text-align: right;">0.213</td>
+<td style="text-align: right;">0.000094</td>
+<td style="text-align: right;">0.2464</td>
+<td style="text-align: right;">0.1384</td>
+</tr>
+</tbody>
+</table></div>
+<p>共享端口构造时间包含两种小块布局的联合生成，场域和融合 Woodbury 使用同一份全口对角表。预编译三维波端矩阵会常驻每个编码的稠密加载 Green 矩阵。TE 只预装固定端口 CSC 块，内存随编码数增长缓慢。TE 60 码的场域 Woodbury 小表甚至略大于 TE 逐码固定端口块。 <a href="timing.html">算子与计量说明</a></p>
+<h2>B．Regime III 第三臂固定总采集时间</h2>
+<h3>墙钟预算与噪声</h3>
+<p>同一只原耦合 RLC 的 A/B、68.1 Ω 三臂、0.5 pF 三臂成对比较。三个 2p 和三个 4p DUT 各扫 0.5–4.0 GHz 的 141 个频点。五锚的目标期板结点、名义表征、馈路 setup 2、cap 跳变和每件接收噪声方向承继父实验。0.5 pF 使用原支路模型的 3.3 Ω ESR。按 DUT 计样本，各频点只用于误差和诊断计数。</p>
+<p>每扫描态收齐 <span class="arithmatex">\(Q=141N_{\rm ports}\)</span> 次激发。对计费态数 <span class="arithmatex">\(s_2,s_3\)</span>，三臂基准驻留 <span class="arithmatex">\(d_3=m\,d_0\)</span> 给出共同预算和双臂驻留</p>
+<div class="arithmatex">\[
+T=s_3(t_{\rm sw}+Q d_3),\qquad d_2=\frac{s_3}{s_2}d_3+\left(\frac{s_3}{s_2}-1\right)\frac{t_{\rm sw}}{Q}.
+\]</div>
+<p>公开的模拟标度为 <span class="arithmatex">\(d_0=1\,\mathrm{ms}\)</span>/激发，<code>SIGMA=1e-4</code> 为该驻留下的复接收噪声 RMS。双臂串联态噪声以 <span class="arithmatex">\(\sqrt{d_3/d_2}\)</span> 相对三臂缩放。每态开关和弛豫开销取 0、5、20 ms。只计串联仪器时间采用 2／3 态，配对五锚维持相同 <span class="arithmatex">\(d_3\)</span> 和噪声，另列这笔开销。整套采用 7／8 态，所有扫描态一起重分配给双臂 <span class="arithmatex">\(d_2\)</span>。五锚 OFF 和另采的串联 A 均计入扫描次数。沿用父在线求解，五锚参与图表拟合，串联 A 是单独保存的一次采集，B、C 原波与图表进入分支目标函数。</p>
+<p>例如，三臂 1×、5 ms 切换时，2p／4p 的串联预算为 0.861／1.707 s，双臂串联驻留为 1.5089／1.5044 ms。整套则为 2.296／4.552 s，双臂所有状态驻留为 1.1454／1.1441 ms。零切换时，双臂驻留恰为三臂的 3/2 或 8/7 倍。固定的源频切换开销若随每次激发另计，可以并入每状态的固定支出重新分配。本表的绝对秒数依赖 1 ms 基准和一次状态切换的模型。</p>
+<p>双臂逐频和跨频追踪使用父枚举和原先验。宽带 GLS 使用同一二阶差尺度 0.0006，三臂局部联合 GLS 从 A/B 候选出发，各候选在同一固定白化下比对。锚态测量误差经图表传播，在 B、C 间产生协方差。其锚态噪声用 <span class="arithmatex">\(d_{\rm anchor}\)</span>，B、C 接收项用 <span class="arithmatex">\(d_{\rm series}\)</span>。整套扫描时两者同驻留。三臂保留父章的独立 C 判断。</p>
+<p>逐件、逐频的裸 <span class="arithmatex">\(q\)</span> 差分误差为 <span class="arithmatex">\(100\,\|\widehat U-U\|_F/\|U-U_{\rm bg}\|_F\)</span>。比较值取每个端口数三件、141 点的最大值。竞争根数记录 A/B 候选及 C 或联合拟合之后剩余的竞争，错支数沿用真值最近已枚举候选的离线判分。C 的逐点 99% 残差门拒绝所有候选时单独计全拒。竞争和全拒均在同一组 423 个 DUT×频点计数。 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_regime3_dispersive_closure_20261209/branch.html">父 Regime III 研究</a></p>
+<h3>可替换 Table 3 的等时数字</h3>
+<p>表中每项为 2p／4p 三件最坏裸 <span class="arithmatex">\(q\)</span> 差分误差，单位 %。切换和弛豫开销固定 5 ms。每列采用各自的宽带 GLS。双臂在所有 48 个端口数与预算配对中，宽带 GLS 都取得该组最低的最坏误差。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>计费口径</th>
+<th style="text-align: right;">三臂基准</th>
+<th style="text-align: right;">A/B 宽带 GLS</th>
+<th style="text-align: right;">+68.1 Ω 宽带 GLS</th>
+<th style="text-align: right;">+0.5 pF 宽带 GLS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>串联 2／3 态</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">4.278／7.862</td>
+<td style="text-align: right;">2.740／5.907</td>
+<td style="text-align: right;">0.932／1.471</td>
+</tr>
+<tr>
+<td>串联 2／3 态</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3.783／5.285</td>
+<td style="text-align: right;">2.191／4.294</td>
+<td style="text-align: right;">0.728／1.125</td>
+</tr>
+<tr>
+<td>串联 2／3 态</td>
+<td style="text-align: right;">4×</td>
+<td style="text-align: right;">3.108／3.667</td>
+<td style="text-align: right;">1.757／3.056</td>
+<td style="text-align: right;">0.569／0.855</td>
+</tr>
+<tr>
+<td>串联 2／3 态</td>
+<td style="text-align: right;">16×</td>
+<td style="text-align: right;">1.817／2.134</td>
+<td style="text-align: right;">1.111／1.907</td>
+<td style="text-align: right;">0.341／0.480</td>
+</tr>
+<tr>
+<td>整套 7／8 态</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">4.775／8.265</td>
+<td style="text-align: right;">2.740／5.907</td>
+<td style="text-align: right;">0.932／1.471</td>
+</tr>
+<tr>
+<td>整套 7／8 态</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">4.149／5.611</td>
+<td style="text-align: right;">2.191／4.294</td>
+<td style="text-align: right;">0.728／1.125</td>
+</tr>
+<tr>
+<td>整套 7／8 态</td>
+<td style="text-align: right;">4×</td>
+<td style="text-align: right;">3.365／3.923</td>
+<td style="text-align: right;">1.757／3.056</td>
+<td style="text-align: right;">0.569／0.855</td>
+</tr>
+<tr>
+<td>整套 7／8 态</td>
+<td style="text-align: right;">16×</td>
+<td style="text-align: right;">1.934／2.282</td>
+<td style="text-align: right;">1.111／1.907</td>
+<td style="text-align: right;">0.341／0.480</td>
+</tr>
+</tbody>
+</table></div>
+<p>1×、5 ms 时，A/B 逐频和仅追踪在两个口径下分别为 18.465%／21.422% 和 19.325%／22.077%，优化宽带平滑才将误差降到表中水平。同一预算下电阻第三臂局部 GLS 为 12.255%／15.809%，电容臂局部 GLS 为 1.993%／2.808%。0–20 ms 的切换开销改变双臂驻留，整轮最高改变逐频最坏误差 0.106 个百分点以内。两种时间口径及三个开销下，三种宽带策略在 4p 首次通过 5% 线的预算分别是 A/B 4×、68.1 Ω 2×、0.5 pF 1×。2p 的三条宽带路径在 1× 都已通过。</p>
+<p>按 4p、5 ms 且含五锚的预算，电容、电阻、双臂在离散试验点最早过线的模拟采时分别为 4.552、9.064、18.088 s。这个次序来自给定的 1／2／4／16× 预算网格。</p>
+<p>1× 电容方案在等时间下把误差降到最强双臂的 1/4.57 至 1/5.13（2p）和 1/5.33 至 1/5.62（4p）。六种时间配对均在优先低采时的条件下支持该臂。精度门与零已枚举错支，双臂宽带合计通过 36/48 个配对格，电阻宽带 42/48，电容宽带 48/48。48 格为同一批六件的时间及预算配对。 <a href="evidence/r3_equal_total_time.csv">完整 336 行方法表</a> · <a href="evidence/r3_equal_total_time_dut.csv">1,008 行逐件表</a></p>
+<p><img alt="只计串联臂的等采时曲线" src="figures/r3_equal_time_series.png" /></p>
+<p><img alt="包括五锚的整套等采时曲线" src="figures/r3_equal_time_full.png" /></p>
+<p>2p／4p 每格的 A/B 无源候选竞争为 22／27–28，按声明的连续性先验强制换支时，具有足够路径代价差的已枚举候选可在所有配对中分开。三臂局部和全带的剩余竞争格均为 0，各拓扑也都未见已枚举错支。电阻三臂独立 C 有 1／3 个绝对全拒格，电容为 6／6，计数覆盖各自 423 个 DUT×频点。电容 2p 有一个原来存在两根的格（DUT 3，3.900 GHz）两根均被拒绝。第三读数提供测量级排斥证据与更低误差，完整逐频绝对签收仍受这一告警约束。 <a href="figures/r3_equal_time_series.pdf">串联采时图 PDF</a> · <a href="figures/r3_equal_time_full.pdf">整套采时图 PDF</a></p>
+<h3>同一块三臂板，只改是否扫描 C</h3>
+<p>原三臂硬件以第三支路替换部分停放件，故同名 A/B 和锚态的清洁原波随板变化。主对照保留各自原夹具。另在同一块三臂板上做 24 项配对，固定表征与停放状态，只取消 C 读数，再把省下的时间给 A/B。1× 零切换、全 7／8 态计时，电容三臂板上双臂带宽 GLS 的 2p／4p 最坏误差为 4.764%／8.204%，使用 C 后为 0.932%／1.471%。只计串联时，电容板双臂为 4.276%／7.807%。同板电阻对照在整套计时下由 4.766%／8.210% 降为 2.740%／5.907%。两种板的结果都支持第三读数本身带来信息。1× 原档的 18 套复波和噪声方向重新生成后逐元素一致。 <a href="evidence/r3_matched_park_control.csv">同板逐件控制</a> · <a href="evidence/r3_shared_state_audit.csv">共同态差异</a> · <a href="evidence/r3_parent_raw_parity.json">父原波重放</a></p>
+<h2>复现</h2>
+<p><a href="freeze.html">冻结合同</a> · <a href="handoff.html">交接与复算</a> · <a href="review.html">独立复核</a></p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_fair_controls_20261210/REPORT_ZH.md">查看 Markdown 源文件</a></footer>
+</body>
+</html>

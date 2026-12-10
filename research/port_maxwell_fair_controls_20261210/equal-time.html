@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等时实现 · Port–Maxwell 公平对照</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#153547;--dim:#536975;--line:#d6e1e6;--paper:#fff;--wash:#f2f6f7;--link:#12678b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1160px,100%);margin:auto;padding:19px clamp(16px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+nav [aria-current]{font-weight:700}
+main{background:var(--paper);padding-block:32px 44px}
+h1,h2,h3{line-height:1.34}
+h1{margin-top:0;font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{border-top:1px solid var(--line);padding-top:17px;margin-top:34px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #aa5827;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:18px auto 8px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:15px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}
+th,td{padding:.44rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">审计报告</a><a href="handoff.html">交接与复现</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="timing.html">计时实现</a><a href="equal-time.html" aria-current="page">等时实现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">原始数组与脚本</a></nav><main><h1>Regime III 等总采集时间对照技术说明</h1>
+<h2>配对条件与计时单位</h2>
+<p>固定六件已曝光耦合 RLC、0.5–4.0 GHz 的 141 点、目标期 cap 跳变、setup 2、零附加漂移和原接收种子 5009／5010／5011。双臂、68.1 Ω 和 0.5 pF 均调用原分布式电路孪生。电容沿用原设计的 3.3 Ω ESR。接收对角及非对角噪声仍按父实验的互易上三角约定计算。所有频率、驻留及板旁条件保持按 DUT 配对。</p>
+<p>VNA 的绝对采集时间采用模型假设。取 1× 等于 1 ms／频点／发射端，对应复接收波 RMS <span class="arithmatex">\(10^{-4}\)</span>。每个扫描态付一次切换／稳定开销，每个频点依次发射全部 <span class="arithmatex">\(p\)</span> 端并同读接收端。令 <span class="arithmatex">\(g=141p\)</span>、切换时间为 <span class="arithmatex">\(s\)</span> ms、三臂预算倍数为 <span class="arithmatex">\(m\)</span>，则收费时间及双臂驻留为</p>
+<div class="arithmatex">\[
+T=n_3(s+gm),\qquad t_2=\frac{T/n_2-s}{g}
+       =\frac{n_3}{n_2}m+\frac{n_3-n_2}{n_2}\frac{s}{g}.
+\]</div>
+<ul>
+<li>串联口径 <span class="arithmatex">\(n_2/n_3=2/3\)</span>，五锚各自固定在 <span class="arithmatex">\(m\)</span> ms，双方共同支付该笔同样开销。</li>
+<li>整套口径 <span class="arithmatex">\(n_2/n_3=7/8\)</span>，双臂把全部锚态和串联态统一调至 <span class="arithmatex">\(t_2\)</span> ms。锚态 OFF 读数与串联 A 读数作为两个分开的扫描。串联 A 按父解法仍留在独立原波档，解算沿用五锚图表中的 A 参考。</li>
+<li>X1–X3 是留出评分，双／三臂的校准收费均未包含这些验证记录。采集时长模型中的状态切换和计算实际耗时独立记账。</li>
+</ul>
+<p>排程用有理数精确核对每个预算的 <span class="arithmatex">\(T\)</span>。两种时间口径均展开 0／5／20 ms、1／2／4／16×、2p／4p 及三种夹具的 144 个条件。三臂热噪只依赖 <span class="arithmatex">\(m\)</span>，因此不同开关账目复用同一个三臂结果。正式运行包括 144 个双臂重放和 48 个三臂重放，四个工作进程的计算墙钟为 362.78 s。原表按法展开至 336 行，三件逐 DUT 结果共 1008 行。</p>
+<h2>合法在线输入、权重与根定义</h2>
+<p>给定表征板、带噪五锚和串联原波，沿父实验相同图表、选根初值、相邻路径代价和 0.0006 复导纳二阶差尺度执行。五锚误差按 <span class="arithmatex">\(10^{-4}/\sqrt{t_{\rm anchor}}\)</span>，串联误差按 <span class="arithmatex">\(10^{-4}/\sqrt{t_{\rm series}}\)</span>。原代码的材料波权重用实际串联噪声，锚引起的图表估计协方差用实际锚噪声。具体若 <span class="arithmatex">\(P\)</span> 为五态图表切线的伪逆、<span class="arithmatex">\(L(U)\)</span> 为串联波对图表的切线，则使用</p>
+<div class="arithmatex">\[
+\Sigma(U)=D_{\rm series}(\sigma_{\rm series})+
+ L(U)P D_{\rm anchor}(\sigma_{\rm anchor}) P^T L(U)^T.
+\]</div>
+<p>双臂宽带法按各点选中的 A/B 根冻结协方差。三臂用 C 从 A/B 候选中选择协方差参考，所有候选比较使用同一协方差。C 对尚未经 C 拟合的 A/B 候选给独立诊断。三臂联合拟合后的 C 残余属于内样本。</p>
+<p>逐点历史报警来自父求解器的四组历史初值，枚举竞争计数额外含高带混合符号初值。强制走替代根时按固定连续先验计算最小路径代价，条件竞争在单独一列。错支由离线真 <span class="arithmatex">\(U\)</span> 与有限候选的最邻近关系判定，单枚举根时无法评价未找到的分支。全拒是所有 A/B 预测都超独立 C 的 99% 点门，含双根格全拒和全部全拒两列。双臂无 C 验证，CSV 的全拒零值不代表做过 C 检验。</p>
+<p>洁净生成只在采集器内，在线函数只接收表征板与带噪原波。裸真导纳、背景真导纳及留出波由父评分器读入。每案保留原始波、标准化噪声、校准图表、完整枚举候选、候选 C 分数、历史报警、选择路径和逐频/逐 DUT 评分。</p>
+<h2>检验共享读数</h2>
+<p>同一件的共享接收读数采用完全相同的随机方向。父孪生增加 C 时用第三臂取代一部分断开停放支路，也改变了部分元件伪容差数值的映射顺序。冻结的 18 个名义 1× 原波与父档案逐元素一致。相对原双臂夹具，三臂共有读数的最大洁净波差在 2p 的 OFF／B 分别为 3.65%／0.70%，在 4p 为 0.78%／1.11%。另在 1×／0 ms 同一电阻或电容夹具上只关闭 C 的读数，固定板结构，对应两种计时都检查一次。</p>
+<h2>等时裁决与原始数值</h2>
+<p>48 个共同的时间和端口数组合中，双臂连续选支加全带 GLS 的误差都低于历史逐频和仅选支，以下以它作为双臂基准。表内为三件共 423 个频格中的最大裸 q 差分误差，2p／4p，单位 %。开关开销为 0 ms。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>三臂预算</th>
+<th style="text-align: right;">只计串联的双臂 GLS</th>
+<th style="text-align: right;">整套扫描的双臂 GLS</th>
+<th style="text-align: right;">68.1 Ω 三臂 GLS</th>
+<th style="text-align: right;">0.5 pF 三臂 GLS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1×</td>
+<td style="text-align: right;">4.286／7.868</td>
+<td style="text-align: right;">4.777／8.271</td>
+<td style="text-align: right;">2.740／5.907</td>
+<td style="text-align: right;">0.932／1.471</td>
+</tr>
+<tr>
+<td>2×</td>
+<td style="text-align: right;">3.787／5.288</td>
+<td style="text-align: right;">4.150／5.612</td>
+<td style="text-align: right;">2.191／4.294</td>
+<td style="text-align: right;">0.728／1.125</td>
+</tr>
+<tr>
+<td>4×</td>
+<td style="text-align: right;">3.109／3.668</td>
+<td style="text-align: right;">3.366／3.923</td>
+<td style="text-align: right;">1.757／3.056</td>
+<td style="text-align: right;">0.569／0.855</td>
+</tr>
+<tr>
+<td>16×</td>
+<td style="text-align: right;">1.817／2.134</td>
+<td style="text-align: right;">1.934／2.282</td>
+<td style="text-align: right;">1.112／1.907</td>
+<td style="text-align: right;">0.341／0.480</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种账目、三个开关开销下，双臂最早在 4× 让 2p 与 4p 六件一起满足 5% 裸 q 门，电阻三臂为 2×，电容三臂为 1×。所有方法均为零已选错支。在全部预算下，0.5 pF 的等时误差降幅为 2p 4.57–5.92 倍、4p 4.29–5.62 倍，68.1 Ω 为 2p 1.55–1.92 倍、4p 1.12–1.40 倍。双臂在各条件下最多保留 2p／4p 的 22／28 个逐频竞争格。三臂全带法的公共权重联合竞争为零。电容臂独立 C 在 2p、4p 各全拒 6 个频格，其中只有 2p DUT 3 的 3.900 GHz 属双根格。电阻臂全拒 1／3 格，都属于单根格。全拒为频格计数，两种端口数分别按三件共 423 格计。</p>
+<p>同一 0.5 pF 板上关闭 C 读数的 1×／0 ms 配对，A/B 全带误差在只计串联为 4.276%／7.807%，整套为 4.764%／8.204%。都明显高于同板加读 C 的 0.932%／1.471%。因此 1× 的主差值在这套模拟里由额外读数维持，在保持板上同名元件、断开支路和随机容差时仍成立。 <a href="evidence/r3_acceptance.json">计时与门限摘要</a></p>
+<h2>重复和恢复</h2>
+<p>在父任务的隔离 Python 环境安装原依赖后，从本目录运行：</p>
+<pre><code class="language-bash">python -B r3_equal_total_time.py --mode plan
+python -B r3_equal_total_time.py --mode audit
+python -B r3_equal_total_time.py --mode formal --workers 4
+python -B r3_equal_total_time.py --mode controls --workers 4
+python -B r3_verify.py
+</code></pre>
+<p>正式作业目录为项目 .artifacts 下本研究的 r3_equal_total_time 子目录。写入 PAUSE 文件后停止分派新案，已分派案继续到完成并原子落盘。下次移除 PAUSE 后从已有案恢复。续跑检查案键、冻结采集参数、方法及预期原波数组。案级完成需要 CSV、NPZ 和最后写入的 JSON 签收同时存在。可以单独运行 summary 从完成的案重建报告 CSV。所有大数组留在外置项目缓存，正式计时和宽带多核重放错开执行。</p>
+<p><a href="evidence/r3_equal_total_time.csv">联合条件原表</a> · <a href="evidence/r3_equal_total_time_dut.csv">逐 DUT 原表</a> · <a href="evidence/r3_shared_state_audit.csv">物理共享状态差</a> · <a href="evidence/r3_parent_raw_parity.json">父原始波等价性</a> · <a href="evidence/r3_matched_park_control.csv">同夹具控制</a></p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_fair_controls_20261210/r3_METHODS_ZH.md">查看 Markdown 源文件</a></footer>
+</body>
+</html>

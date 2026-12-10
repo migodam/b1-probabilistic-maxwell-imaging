@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交接与复现 · Port–Maxwell 公平对照</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#153547;--dim:#536975;--line:#d6e1e6;--paper:#fff;--wash:#f2f6f7;--link:#12678b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1160px,100%);margin:auto;padding:19px clamp(16px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+nav [aria-current]{font-weight:700}
+main{background:var(--paper);padding-block:32px 44px}
+h1,h2,h3{line-height:1.34}
+h1{margin-top:0;font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{border-top:1px solid var(--line);padding-top:17px;margin-top:34px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #aa5827;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:18px auto 8px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:15px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}
+th,td{padding:.44rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">审计报告</a><a href="handoff.html" aria-current="page">交接与复现</a><a href="freeze.html">冻结合同</a><a href="review.html">独立复核</a><a href="timing.html">计时实现</a><a href="equal-time.html">等时实现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">原始数组与脚本</a></nav><main><h1>公平对照交接与复算</h1>
+<h2>找结果</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>交付</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="index.html">审计报告</a></td>
+<td>V6.2 可引用数字、同机口径、等时边界与反例。</td>
+</tr>
+<tr>
+<td><a href="evidence/timing_woodbury_comparison.csv">计时比较</a></td>
+<td>九格的预计算、各臂壁钟、CPU 和净倍率。</td>
+</tr>
+<tr>
+<td><a href="evidence/timing_runs.csv">计时每轮</a> · <a href="evidence/timing_parity.csv">逐码等价</a> · <a href="evidence/timing_receipt.json">软件与硬件</a></td>
+<td>执行顺序、每码每方法对的误差及线程证据。</td>
+</tr>
+<tr>
+<td><a href="evidence/timing_uncompiled_comparison.csv">原逐码在线组装</a></td>
+<td>旧在线组装与预编译逐码的配对重放。</td>
+</tr>
+<tr>
+<td><a href="evidence/r3_equal_total_time.csv">等时总表</a> · <a href="evidence/r3_equal_total_time_dut.csv">逐件</a></td>
+<td>每格两种计费、三个切换开销、四个积分预算，2p 和 4p 分开。</td>
+</tr>
+<tr>
+<td><a href="evidence/r3_matched_park_control.csv">同板机制控制</a> · <a href="evidence/r3_shared_state_audit.csv">共同态审计</a></td>
+<td>在仍装第三臂的夹具中只读 A/B，排查停放支路对比较的影响。</td>
+</tr>
+<tr>
+<td><a href="freeze.html">冻结合同</a> · <a href="ORIGINAL_REQUEST.md">原任务</a> · <a href="review.html">独立复核</a></td>
+<td>可证伪主张、数据约束与复算范围。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>输入来源和归档键</h2>
+<ul>
+<li>封闭腔读高 Q 父轮的 <code>.artifacts/port_maxwell_highq_parasitic_20261209/closed_modal/{contract.json,legal.npz}</code>。使用 <code>p4_code</code>、<code>z_empty_fine</code>、<code>z_empty_coarse</code> 和合同中的 <code>geometry_config</code>。<span class="arithmatex">\(K=20\)</span> 对应夹具在项目前表的完整观测示例 <code>pmpc09_3d_01/closed_modal/p4_k20_s70_r2_l1</code>。本轮生成公开开发材料的波和切线，合同中的带噪目标波未参与计时。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/880e98aad01e2698d3a485cbb17ecff04d4f82b7/research/port_maxwell_highq_parasitic_20261209">高 Q 父归档</a></li>
+<li>TE 和单 PEC 模型来自固定父 benchmark 的 <code>build</code>、<code>development_material</code>、<code>load_codes</code>。加载码由父脚本确定性生成，两个较短预算都取较长码序列的前缀。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/28440e43ad6e524142e55010d47d7e24336c0419/research/port_maxwell_parasitic_ceiling_break_20261209">全波夹具父归档</a></li>
+<li>电路配对 18 套 1× 父原波和噪声方向完整观测 ID 列于 <a href="evidence/input_registry.csv">来源登记</a>。原六件来自实验 4 的分布式电路孪生，对象 ID 是 <code>pmhw09_n2_dut1–3</code> 和 <code>pmhw09_n4_dut1–3</code>。本轮按固定公式更新噪声标准差，用父在线求解与离线评分。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/56b9f6fb304981d0544ba9d7f0e2a2c478141e60/research/port_maxwell_regime3_dispersive_closure_20261209">Regime III 父归档</a></li>
+</ul>
+<p>本轮派生波的登记键为逐件表 <code>case_id</code>，值对应原数组文件名。算子入口为 <code>timing_operators.py</code> 中的 <code>naive_dense</code>、<code>naive_sparse</code>、<code>woodbury_fields</code> 和 <code>port_derivatives</code>，以及 <code>r3_equal_total_time.py</code> 的 <code>estimate</code>。同机基准与 Table 3 的适用口径在本轮报告登记，原研究可继续按原合同复算。</p>
+<h2>重新运行</h2>
+<p>项目根目录或 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">Release 复现包</a> 解压后的根目录均可运行。使用 Python 3.13 与 <a href="requirements.txt">依赖版本</a>。计时应在同一机器中顺序采样 A 的路径，待并行电路工作完成后另开 A 的新输出目录。</p>
+<pre><code class="language-bash">pm_study=research/port_maxwell_fair_controls_20261210
+pm_replay=.artifacts/port_maxwell_fair_controls_20261210/replay
+mkdir -p &quot;$pm_replay/evidence&quot; &quot;$pm_replay/figures&quot; &quot;$pm_replay/matplotlib&quot;
+python3.13 -m venv &quot;$pm_replay/venv&quot;
+pm_python=&quot;$pm_replay/venv/bin/python&quot;
+&quot;$pm_python&quot; -m pip install -r &quot;$pm_study/requirements.txt&quot;
+export PYTHONDONTWRITEBYTECODE=1
+export MPLCONFIGDIR=&quot;$pm_replay/matplotlib&quot;
+
+&quot;$pm_python&quot; -B &quot;$pm_study/timing_run.py&quot; --repeats 8 \
+  --evidence &quot;$pm_replay/evidence&quot; --work &quot;$pm_replay/timing&quot;
+&quot;$pm_python&quot; -B &quot;$pm_study/timing_uncompiled.py&quot; --repeats 8 \
+  --evidence &quot;$pm_replay/evidence&quot; --work &quot;$pm_replay/timing&quot;
+&quot;$pm_python&quot; -B &quot;$pm_study/r3_equal_total_time.py&quot; --mode audit \
+  --output &quot;$pm_replay/evidence&quot; --artifacts &quot;$pm_replay/r3&quot;
+&quot;$pm_python&quot; -B &quot;$pm_study/r3_equal_total_time.py&quot; --mode formal --workers 4 \
+  --output &quot;$pm_replay/evidence&quot; --artifacts &quot;$pm_replay/r3&quot;
+&quot;$pm_python&quot; -B &quot;$pm_study/r3_equal_total_time.py&quot; --mode controls --workers 4 \
+  --output &quot;$pm_replay/evidence&quot; --artifacts &quot;$pm_replay/r3&quot;
+&quot;$pm_python&quot; -B &quot;$pm_study/figures.py&quot; \
+  --evidence &quot;$pm_replay/evidence&quot; --output &quot;$pm_replay/figures&quot;
+</code></pre>
+<p>A 的 <code>timing_outputs_&lt;fixture&gt;_k&lt;K&gt;.npz</code> 保存同码材料、活动口、负载、全部波与 Jacobian。重算误差以每码一项为单位，波矩阵和完整切线各自归一化。这一口径将每码局部偏差纳入验收。</p>
+<p>B 的 <code>r3_equal_total_time/cases/</code> 每案保存一组 NPZ、逐频 CSV 与 JSON。案键编码端口数、DUT、物理拓扑及两类精确分数驻留。同一案可以对应多条计费记录，例如三臂同样的驻留跨两种计费。<code>--mode summary</code> 从已有逐件端点重做主表。暂停并行案时创建输出根下的 <code>PAUSE</code> 文件，等待已提交案退出。移走该文件后用同命令继续。原波、候选根和预测与离线真值的角色见主报告。 <a href="index.html">主报告</a></p>
+<h2>与旧稿的衔接</h2>
+<p>历史加速表保留原比较对象。V6.2 引用本轮同列四条路径及各自因子/RHS，章节可直接使用同机表。原 Table 3 的相同每态驻留数字可作为噪声消融，采时收益应引用本轮 2／3 态或 7／8 态的等时表并标注所用口径。公共站点使用本轮独立目录。数值数组与模拟驻留没有新增实物或 VNA 观测。</p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_fair_controls_20261210/HANDOFF_ZH.md">查看 Markdown 源文件</a></footer>
+</body>
+</html>

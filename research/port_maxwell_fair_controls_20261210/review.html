@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立复核 · Port–Maxwell 公平对照</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#153547;--dim:#536975;--line:#d6e1e6;--paper:#fff;--wash:#f2f6f7;--link:#12678b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1160px,100%);margin:auto;padding:19px clamp(16px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+nav [aria-current]{font-weight:700}
+main{background:var(--paper);padding-block:32px 44px}
+h1,h2,h3{line-height:1.34}
+h1{margin-top:0;font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{border-top:1px solid var(--line);padding-top:17px;margin-top:34px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #aa5827;outline-offset:2px}
+img{display:block;height:auto;max-width:100%;margin:18px auto 8px}
+pre,.wide,.arithmatex{overflow:auto}
+pre{background:var(--wash);padding:15px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}
+th,td{padding:.44rem .52rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--wash)}
+footer{color:var(--dim);font-size:.88em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究报告"><a href="index.html">审计报告</a><a href="handoff.html">交接与复现</a><a href="freeze.html">冻结合同</a><a href="review.html" aria-current="page">独立复核</a><a href="timing.html">计时实现</a><a href="equal-time.html">等时实现</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fair-controls-20261210">原始数组与脚本</a></nav><main><h1>公平对照独立审查</h1>
+<h2>A．体解复用、端口切线与逐码验收</h2>
+<p>审查直接从九个归档 NPZ 读取每一种方法的波及全材料 Jacobian。每个编码单独展平，以复内积求差的范数，除以两方法范数的较小者。三种规定方法共 735 个方法对与编码组合，加入融合 Woodbury 后共 1,470 个。每个组合独立检查波和 Jacobian 两项。三个 K 档是同一码本的前缀，共 245 个编码位置。其中包含跨 K 档的重复。最大复波误差为单 PEC 第 10 码的 <span class="arithmatex">\(1.61814938\times10^{-15}\)</span>，最大 Jacobian 误差为 TE 的 K=60 第 58 码的 <span class="arithmatex">\(2.85567422\times10^{-14}\)</span>。两项峰值均来自逐码法与加载场 Woodbury。每项均满足严格小于 <span class="arithmatex">\(10^{-13}\)</span> 的门槛。这里检验固定网格和相同材料的离散代数一致性。<a href="audit_cases.py">独立数组检查</a> · <a href="timing_operators.py">方法实现</a></p>
+<p>对给定材料 <span class="arithmatex">\(x\)</span>，设 <span class="arithmatex">\(H=A(x)^{-1}B\)</span> 是全部开路激励的基场，<span class="arithmatex">\(Z\)</span> 是其端口阻抗，<span class="arithmatex">\(P\)</span> 是选择主动口的嵌入。令 <span class="arithmatex">\(Q_k=(Z+Z_{L,k})^{-1}P\)</span>，有源终端归一为 1。每码的输出满足</p>
+<div class="arithmatex">\[
+W_k=I-2P^TQ_k,\qquad \partial_j W_k=2Q_k^T(\partial_j Z)Q_k .
+\]</div>
+<p>第二式用互易网络的转置，材料的完整复导数对每个实材料参数 <span class="arithmatex">\(x_j\)</span> 取值。场域 Woodbury 对同一材料仅分解一次，拼齐所有右端，按 <span class="arithmatex">\(H Q_k\)</span> 回填每码场，再做局部材料内积。阻抗 Schur 先计算全部 <span class="arithmatex">\(\partial_j Z\)</span>，用终端被动口消元和主动口小解给出 <span class="arithmatex">\(Q_k\)</span>。第四臂保留 Woodbury 的全端口小解，也先计算 <span class="arithmatex">\(\partial_j Z\)</span>。第四臂由前三臂同一物理任务合法导出，是检验任何算法固有速度收益的直接反例。其与端口 Schur 共享场因子和切线收缩，仅端口消元顺序不同。代码中的 TE 基准对每码分别直接分解带隐藏端口的稀疏增广矩阵，另外三臂都从原稀疏体算子做开路多右端求解。3D 逐码臂把固定码环境预编译到离线侧，每个材料步仍重新做 K 次体分解。<a href="timing_run.py">在线与预编译边界</a></p>
+<p>正式采样共 9 格、4 臂、每臂 8 个预热后的 wall／CPU 读数。复算全部 288 条，位置轮换平衡，逐格中位数与正式表一致。以各臂壁钟中位数相除，PM 相对预编译逐码体解为 5.001–58.251 倍，相对场域 Woodbury 为 0.774–1.305 倍，相对融合 Woodbury 为 0.711–1.529 倍。九格中，两种快速对照的八轮配对比值都曾落在 1 的两侧。例如闭腔 K=10 的场域 Woodbury/PM 两个中位数之比为 1.051，但只有 3/8 轮 PM 更快。正式采样期间机器有外部并行负载，本轮壁钟支持相对逐码分解的收益，两种单分解实现的胜负随夹具和重复变化。历史逐码在线构造也实测了每格 8 轮。对它与预编译逐码基准另逐码复算 245 对，波和 Jacobian 峰值分别为 <span class="arithmatex">\(2.12\times10^{-16}\)</span> 和 <span class="arithmatex">\(4.35\times10^{-15}\)</span>。<a href="evidence/timing_woodbury_comparison.csv">正式计时</a> · <a href="evidence/timing_runs.csv">288 个读数</a> · <a href="evidence/timing_uncompiled_comparison.csv">逐码在线构造复查</a></p>
+<h2>B．固定采时与分支证据</h2>
+<p>复查排程和原始输入表明，在只计串联的口径，五锚各保持三臂驻留，A/B 接收记录按双臂实际驻留降噪。整套 7／8 态的口径对双臂全部七态降噪。原求解器对五锚拟合共同图表，对 B、C 的原始波求残差，协方差保留共同图表误差引入的 B/C 交叉项。另采的串联 A 记录进计时和归档，解法使用五锚图表内的 A 参考。再增加一个共用测得 A 的差分协方差会重复计量。1 ms 和白热噪声的平方根律是冻结模型的标度，尚无实体仪表的切换、重复积分或校准漂移测量。<a href="r3_schedule.py">排程</a> · <a href="r3_equal_total_time.py">采集与解算</a> · <a href="equal-time.html">方法说明</a></p>
+<p>真错支按估计与已发现 A/B 被动根的最近关系评分，真值只进入离线评分。历史逐频报警、候选集中两个或更多根、独立 C 检验接受多个或全部拒绝、拟合后多个候选相对似然接近分别回答不同问题。单枚举根的频点仍有漏根可能。独立 C 门为每频点的 99% 截断，跨全带出现绝对全拒应单列。对三臂的三件最差误差应与同预算内预设的完整双臂方法比较。同一件各频率、驻留和拓扑配置均为配对条件，全实验仅有六件已曝光的 RLC 孪生件。<a href="freeze.html">冻结合同</a></p>
+<p>以端口数、预算、开关时间、计时口径构成 48 个配对条件，对每种双臂方法先取三件最差，再选择其中表现最好的一整套方法。48 格均由双臂全带 GLS 取得最好结果。按三件均低于 5% 且零已发现候选错支，双臂通过 36/48，68.1 Ω 通过 42/48，0.5 pF 通过 48/48。各方法各条件的实际错支数均为 0。双臂按冻结连续性先验计算的条件竞争数也一直为 0。第三臂的证据是改善裸导纳精度并提供一次独立 C 波检验。三臂公共预算的结果在两种计时合同、三档切换时间下重复出现。<a href="evidence/r3_equal_total_time.csv">固定总时间汇总</a></p>
+<p>1×、零切换时，只计串联扫描的双臂带法在 2p／4p 三件的最大误差分别为 4.286%／7.868%，计入全套七／八态后为 4.777%／8.271%。电阻三臂为 2.740%／5.907%，电容三臂为 0.932%／1.471%。电容的 2p、4p 分别有 6 个频点全部候选超独立 C 的绝对门。其中 2p 的 DUT 3 在 3.900 GHz 已有多个 A/B 候选。电阻对应全拒为 1、3 个频点。将物理三臂夹具保持原样、仅删去 C 记录及重新分配付费驻留时，电容板双臂在两种时间口径的误差分别为 4.276%／7.807% 和 4.764%／8.204%，均重现精度差距。这个同夹具对照覆盖六件的 1×、零切换工作点。未比较新板制造误差分布、完整族以外的负载或实测 VNA。<a href="evidence/r3_matched_park_control.csv">同夹具对照</a> · <a href="evidence/r3_shared_state_audit.csv">共享波差</a></p>
+<h2>复核覆盖与边界</h2>
+<p><code>python -B audit_cases.py A</code> 直接读取正式计时目录的九个四臂 NPZ 和九个逐码在线复算 NPZ。<code>python -B audit_cases.py B</code> 逐个打开 192 个正式观测及 24 个同夹具对照的完整数组。独立重建原始带噪波，从裸导纳数组复算 600 个案／方法组合的最大归一误差、已发现候选真错支、A/B 多根和独立 C 全拒。336 个正式分组与 1,008 行配对工件表均经重聚合核对，误差和计数与主表一致。误差以逐频真目标减真背景的 Frobenius 范数为分母。联合拟合后候选竞争标志沿用原似然求解器，审查未作新的独立全局被动根穷举。窗口内的仪器模拟、离散网格及已曝光开发样本限定两项结果的适用范围。<a href="audit_cases.py">独立检查入口</a> · <a href="evidence/r3_equal_total_time_dut.csv">逐件表</a></p></main>
+<footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_fair_controls_20261210/INDEPENDENT_REVIEW_ZH.md">查看 Markdown 源文件</a></footer>
+</body>
+</html>
