@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V7 数据与复算</title><style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,'PingFang SC',sans-serif;color:#1c293c;
+background:#f6f8fb;line-height:1.68}
+body{margin:0;padding:1rem}
+main{max-width:1050px;margin:1.5rem auto 4rem;background:white;
+padding:clamp(1rem,4vw,3rem);border:1px solid #dce6ed;border-radius:.5rem}
+a{color:#174b86;text-underline-offset:.14em}
+nav{display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;font-size:.95rem;padding-bottom:.9rem;border-bottom:1px solid #dce6ed}
+h1,h2,h3{letter-spacing:-.018em;line-height:1.3}
+h1{font-size:clamp(1.65rem,3vw,2.2rem)}
+h2{padding-bottom:.24rem;border-bottom:1px solid #e3e9ee;margin-top:2rem}
+p,ul,ol{margin:.8rem 0}
+img{display:block;max-width:100%;height:auto;margin:1.2rem auto;border:1px solid #e5ebf0}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.9rem;margin:1.1rem 0}
+th,td{padding:.45rem .6rem;text-align:left;border-bottom:1px solid #e0e7ed}
+th{background:#eff4f9}
+tr:nth-child(even) td{background:#fafbfd}
+pre{background:#eef3f8;padding:.8rem;overflow-x:auto}
+code{overflow-wrap:anywhere}
+blockquote{margin:1.1rem 0;padding:.3rem 1rem;border-left:3px solid #70a7c7;background:#eff5fa}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},
+options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head><body><main><nav aria-label="研究导航"><a href="index.html">V7 腔体–负载信息协同设计</a><a href="handoff.html">V7 数据与复算</a><a href="protocol.html">V7 冻结实验合同</a><a href="review.html">V7 独立评审</a><a href="../experiment_handbook/">实验手册</a></nav><h1 id="v7">V7 数据、复算和中断恢复</h1>
+<p><a href="index.html">研究裁决</a> · <a href="protocol.html">冻结合同</a> · <a href="review.html">独立评审</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-info-cavity-codesign-20261210">复现包</a></p>
+<p>研究目录以项目根为参照。既有 V6.1 正向、码本、母体和随机方向按原路径读取。V7 产物写到 <code>research/port_maxwell_info_cavity_codesign_20261210</code>；可恢复的原波、拟合检查点、空场分块缓存和终端记录写到 <code>.artifacts/port_maxwell_info_cavity_codesign_20261210</code>。独立试件按 <code>pmpc09_3d_01</code> 至 <code>pmpc09_3d_06</code> 计；完整观测 ID 由 <code>对象/装置/采集条件</code> 组成，H1/H2 增加 <code>/h1</code>、<code>/h2</code> 后缀。旧真值和旧结果的曝光记录见实验合同。</p>
+<h2 id="_1">可复现入口</h2>
+<p>使用 Python 3.13 的可用解释器，安装本目录依赖。现成项目工作树含父轮原文件。公开环境可从 V7 复现包起步，包内含冻结代码和所需父轮只读输入，保持解压后的原始层级。从头生成区分训练原波与评分数组的运行合同需要 <code>research/port_maxwell_parasitic_ceiling_break_20261209/evidence/{legal,sealed}_3d.npz</code>。从 V6.1 直接复用 12³ 对照的正向矩阵是可选加速，缺少该缓存时脚本使用相同算子重算。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highq-parasitic-20261209">V6.1 完整继承包</a></p>
+<pre><code class="language-sh">study=research/port_maxwell_info_cavity_codesign_20261210
+run=.artifacts/port_maxwell_info_cavity_codesign_20261210
+python -m pip install -r &quot;$study/requirements.txt&quot;
+python -B &quot;$study/v7_scan.py&quot; --workers 3
+python -B &quot;$study/pole_diagnostics.py&quot; --baseline --q-sweep --out &quot;$study/evidence/matched_poles_baseline_and_sweep.json&quot;
+python -B &quot;$study/pole_diagnostics.py&quot; --selection &quot;$study/evidence/selected_candidates.json&quot; --out &quot;$study/evidence/matched_poles_candidates.json&quot;
+python -B &quot;$study/run_inverse.py&quot; acquire
+python -B &quot;$study/run_inverse.py&quot; fit --workers 4
+python -B &quot;$study/run_inverse.py&quot; score
+python -B &quot;$study/verify_scan.py&quot;
+python -B &quot;$study/postfreeze_floor.py&quot;
+python -B &quot;$study/phase_control.py&quot; all --workers 3
+python -B &quot;$study/summarize_evidence.py&quot;
+python -B &quot;$study/figures.py&quot;
+python -B &quot;$study/render_site.py&quot;
+python -B &quot;$study/pack_reproduction.py&quot;
+</code></pre>
+<p>扫描从已有逐几何空场缓存接续。全新扫描可在复现包的空缓存项目副本中运行。成像支持 <code>--work &lt;独占目录&gt;</code>，变更选型或数据应写入新运行目录。采集阶段在名义选型冻结后才从物理模型生成目标波。拟合阶段读取各装置的 <code>legal.npz</code> 和 <code>contract.json</code>。在所有拟合齐备后，评分阶段加载 <code>sealed.npz</code> 的真值和双留出波，写出与原数组对应的索引。已完成的数值证据可直接使用 <code>figures.py</code> 渲染。</p>
+<h2 id="_2">证据索引</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/scan_freeze.json">scan_freeze.json</a> 与 <a href="evidence/selected_candidates.json">selected_candidates.json</a></td>
+<td>空场选型、编号、几何、20 个档位码、三态复反射及候选冻结规则</td>
+</tr>
+<tr>
+<td><a href="evidence/pareto_echo_vs_logdet.csv">pareto_echo_vs_logdet.csv</a> 与 <a href="evidence/pareto_spectra.npz">pareto_spectra.npz</a></td>
+<td>首返、全部返程和跨码去均值波幅，两档 SNR 完整谱、Pareto、无源性</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_load_scan.csv">phase_load_scan.csv</a>、<a href="evidence/mode_overlap.json">mode_overlap.json</a></td>
+<td>被动三态电抗枚举、空腔裸模谱、局部重叠指标</td>
+</tr>
+<tr>
+<td><a href="evidence/matched_poles_baseline_and_sweep.json">matched_poles_baseline_and_sweep.json</a>、<a href="evidence/matched_poles_candidates.json">matched_poles_candidates.json</a></td>
+<td>同馈电模型的匹配端口复极点延拓、残差和验证</td>
+</tr>
+<tr>
+<td><a href="evidence/optimal_cavity_3d_scores.csv">optimal_cavity_3d_scores.csv</a></td>
+<td>70/80 dB 六件材料分别评分，含初始预算、停因、H1/H2 和体积</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_robustness_comparison.csv">phase_robustness_comparison.csv</a></td>
+<td>75 dB 五档相位应力，含对本装置同目标 0° 的逐件差值</td>
+</tr>
+<tr>
+<td><a href="evidence/mid_q_phase_control.json">mid_q_phase_control.json</a>、<a href="evidence/mid_q_phase_control.csv">mid_q_phase_control.csv</a></td>
+<td>单独冻结的 Q=80 密集裸模应力对照，使用独立的 phase_control 缓存</td>
+</tr>
+<tr>
+<td><a href="evidence/reconstruction_maps.npz">reconstruction_maps.npz</a>、<a href="evidence/inverse_execution.json">inverse_execution.json</a></td>
+<td>完整三维材料端点、留出预测与基准数据、采集和求解收据</td>
+</tr>
+<tr>
+<td><a href="evidence/observations.csv">observations.csv</a>、<a href="evidence/paired_main_advantage.csv">paired_main_advantage.csv</a></td>
+<td>逐观测完整路径及六件材料的配对胜负与逐件删除敏感度</td>
+</tr>
+<tr>
+<td><a href="evidence/postfreeze_grid_floor.csv">postfreeze_grid_floor.csv</a>、<a href="evidence/equal_trace_spectra.csv">equal_trace_spectra.csv</a></td>
+<td>在选型后复核网格误差与谱形状，使用独立开发件及空腔数组</td>
+</tr>
+</tbody>
+</table>
+<p>三维数组 <code>x[design,condition,object,x,y,z]</code> 对应 <code>design_ids</code>、<code>(snr_db,phase_deg)</code>、<code>objects</code> 和 <code>axes</code>。同一顺序保存 H1/H2 的预测、干净参考、带噪波和空场。原始场及完整拟合状态见复现包或本地新轮缓存。绘图按六件材料保持配对关系。</p></main></body></html>
