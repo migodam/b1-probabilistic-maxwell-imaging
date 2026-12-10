@@ -11,6 +11,7 @@ from scipy.linalg import cholesky, solve_triangular, svdvals
 from threadpoolctl import threadpool_limits
 
 import v7_scan as scan
+from link_budget import differential, loaded_response, white, whitener
 from network import load, real_rows, upper, z_to_s
 
 
@@ -31,8 +32,11 @@ def verify_design(design, stored):
     if tuple(options) == scan.ORIGINAL_LOAD:
         v61 = scan.v61_design.loads(codes, ron=scan.RON, loss=2 * scan.FEED_LOSS)
         np.testing.assert_array_equal(gamma, v61)
-    _, j = scan.loaded_jacobian(s, js, gamma, active)
+    wave, j = scan.loaded_jacobian(s, js, gamma, active)
     w = scan.switch_uncertainty_columns(s, codes, gamma, active=active)
+    archived_wave = loaded_response(s[None], active, gamma)[0]
+    archived_j = differential(load(s, active, gamma, js)[1])
+    archived_left, archived_values = whitener(w)
 
     selected_port, selected_state = 2, 1
     indices = codes[:, selected_port] == selected_state
@@ -61,7 +65,10 @@ def verify_design(design, stored):
     physical_fd = real_rows(upper((space_d[1] - space_d[0]) / (2 * width))[..., None])[:, 0]
     material_error = relative(physical_fd, j @ direction)
 
-    gap = {}
+    gap = {
+        "v61_link_wave_relative_error": relative(wave, archived_wave),
+        "v61_link_material_tangent_relative_error": relative(j, archived_j),
+    }
     for snr in scan.SNRS:
         sigma = scan.thermal_sigma(snr)
         c = w @ w.T + sigma**2 * np.eye(len(w))
@@ -70,6 +77,9 @@ def verify_design(design, stored):
         key = design["id"] + f"__switch_{snr}"
         gap[f"spectrum_{snr}_relative_error"] = relative(spectrum, stored[key])
         gap[f"phi_{snr}_absolute_error"] = abs(np.log1p(spectrum**2).sum() - design[f"phi_{snr}"])
+        archived_white = white(archived_j, archived_left, archived_values, sigma) * scan.MATERIAL_AMPLITUDE
+        gap[f"v61_link_spectrum_{snr}_relative_error"] = relative(
+            svdvals(archived_white, check_finite=False), spectrum)
     if max(*components, material_error, *gap.values()) > 2e-5:
         raise ArithmeticError(f'Tangent or covariance replay failed for {design["id"]}')
     return {"id": design["id"], "phase_fd_relative_error": components[1],
