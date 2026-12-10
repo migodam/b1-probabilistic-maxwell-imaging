@@ -181,3 +181,10 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 闭腔高 Q 与近场寄生端口算子
 
 复用三维矩阵的场切线与原波评分。附闭腔模态一致性、逐码体解及阻抗 Schur、等时间链路预算。 [算子](../port_maxwell_highq_parasitic_20261209/geometry.html)
+
+
+<!-- PORT_MAXWELL_SENSITIVITY_AND_NULLSPACE_20261210 -->
+
+## 开关相位扰动和实材料 Jacobian
+
+用冻结仪表复波重放相位误差，用已保存的材料重算单频切线。 [公式、相位红线和 216 维核分解](../port_maxwell_sensitivity_and_nullspace_20261210/index.html)

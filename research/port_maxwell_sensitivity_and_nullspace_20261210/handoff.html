@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐件数据与复现 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">开关相位公差与 216 体素的单频可辨识性</a>
+<a href="protocol.html">实验合同</a>
+<a href="handoff.html" aria-current="page">逐件数据与复现</a>
+<a href="review.html">独立科研复核</a></nav>
+<main><h1 id="_1">逐件数据与复现</h1>
+<p>六个独立合成母体的完整复现包包含原窗口复波、原开关状态、归档 70 dB 重建、相位重放终点、两个物理留出、切线矩阵和右奇异向量。可把压缩包解到一个新目录，保留里面的 <code>research/</code> 和 <code>.artifacts/</code> 层级。原根目录上复现时，输出只落在本轮目录。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-sensitivity-nullspace-20261210">源码和数组下载</a></p>
+<h2 id="_2">谁是六件母体</h2>
+<p>父轮为 Inv_SLAM 的 <code>pmpc09_3d</code> 公开合成集，连续物体的 6³ 真材数组在两夹具间逐元素一致。这批母体在开工前已参加父轮开发、反演比较和 V6.1 报告。频率、几何、噪声及相位变化沿同一个物体配对。 <a href="../port_maxwell_highq_parasitic_20261209/index.html">父轮报告</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>母体完整 ID</th>
+<th>目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pmpc09_3d_01</td>
+<td>斜置椭球</td>
+</tr>
+<tr>
+<td>pmpc09_3d_02</td>
+<td>偏心不等双球</td>
+</tr>
+<tr>
+<td>pmpc09_3d_03</td>
+<td>偏心壳</td>
+</tr>
+<tr>
+<td>pmpc09_3d_04</td>
+<td>交叉条</td>
+</tr>
+<tr>
+<td>pmpc09_3d_05</td>
+<td>渐变胶囊</td>
+</tr>
+<tr>
+<td>pmpc09_3d_06</td>
+<td>三叶体</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 的原始仪表波 ID 含基板、原 SNR、负载和种子，记录在相位逐件表和 <code>phase_sweep/freeze.json</code>。每个相位端点是在同一个原波 ID 上改变表征后的反演。B 的 <code>fit_id</code>、<code>fit_path</code> 记录老重建归属，<code>raw_array_path</code> 指向新计算的锚点切线。背景和真值两次分析读取同一终点。用于画图的前向先验与拟合阶段没有新增训练。</p>
+<h2 id="_3">从包内数组再现图表</h2>
+<p>从解压根执行。正式运行环境为 Apple M4、Python 3.13.13。A 用六个进程，各进程 BLAS 一线程。B 用单进程 BLAS 一线程。复跑拟合的墙钟取决于机器，恢复结果时读取包内实跑的时间和停止回执。</p>
+<pre><code class="language-sh">study=research/port_maxwell_sensitivity_and_nullspace_20261210
+python3 -m pip install -r &quot;$study/requirements.txt&quot;
+python3 -B &quot;$study/phase_sweep.py&quot; score --workers 6
+python3 -B &quot;$study/wave_sensitivity.py&quot;
+python3 -B &quot;$study/refine_phase_boundaries.py&quot; --workers 6
+python3 -B &quot;$study/jacobian_nullspace.py&quot;
+python3 -B &quot;$study/astra_rank_certificate.py&quot;
+python3 -B &quot;$study/astra_phase_replay.py&quot;
+python3 -B &quot;$study/verify_delivery.py&quot;
+python3 -B &quot;$study/figures.py&quot;
+python3 -B &quot;$study/render_site.py&quot;
+</code></pre>
+<p><code>phase_sweep.py score</code> 由已存的六件端点重算两组留出，<code>refine_phase_boundaries.py</code> 若发现已存端点，直接验证并评分。复跑 A 的拟合时，将新目录传给 <code>--out</code>、新表目录传给 <code>--evidence</code>，依次执行 <code>prepare</code>、<code>fit</code>、<code>score</code>，并把相同目录传给 <code>refine_phase_boundaries.py</code>。B 的输入是已经归档的父窗口重建，从新前向重算切线，无需另做反演。开发件离散地板、5+1 的空场锚、25/50 Ω 等标定标准都沿用原波级联。</p>
+<h2 id="_4">对照表与数组</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/phase_q_sensitivity.csv">相位主表</a></td>
+<td>84 格的六件中位和四分位，含 Rel-L2／IoU、内部／背景、原波、H1/H2、时间和停止统计</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_q_sensitivity_objects.csv">相位逐端点</a></td>
+<td>504 行，绝对复 RMS、按各自参考噪声换算的值、端点路径与观测完整 ID</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_redlines_measured.csv">红线实测表</a> · <a href="evidence/phase_boundaries_measured.csv">穿越实测表</a></td>
+<td>门槛从零起的合格前缀、最大合格测点、交叉或门槛的细化实测括区</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_refined_endpoints.csv">细化端点</a> · <a href="evidence/phase_q_sensitivity_pairs.csv">配对敏感度</a></td>
+<td>括区的实际追加拟合和双留出，以及同物体对比</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_q_sensitivity_references.csv">归档对照</a> · <a href="evidence/phase_q_sensitivity_archive_replay.csv">±2° 重放差</a></td>
+<td>旧馈路、原理想校准、准确开关和原配置的逐件重放</td>
+</tr>
+<tr>
+<td><a href="evidence/phase_wave_sensitivity.csv">相位的波导数</a> · <a href="evidence/phase_wave_sensitivity_summary.csv">放大倍率</a></td>
+<td>同一真材料处的原波导数、增量和设备总错配</td>
+</tr>
+<tr>
+<td><a href="evidence/jacobian_nullspace_decomp.csv">Jacobian 逐件分解</a> · <a href="evidence/jacobian_nullspace_summary.csv">总表</a></td>
+<td>72 行，包括两种数值秩、热噪有效秩、结构核、能量分解和原文件名</td>
+</tr>
+<tr>
+<td><a href="evidence/astra_dyadic_minors.json">独立证书</a> · <a href="evidence/astra_factor_projection.csv">投影复查</a></td>
+<td>实际矩阵的满秩子式、右向量正交性和投影闭合</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 的每个 <code>fits/&lt;window&gt;/*.npz</code> 包含 <code>x</code>、<code>S</code>（端口全阵预测）、<code>prediction</code>（活动仪器原波）和 <code>receipt</code>。同名 <code>holdout_predictions/&lt;window&gt;/*.npz</code> 包含 <code>H1</code>、<code>H2</code>、细网真值仪表波和旧馈路对照。相位和幅值上限由端点回执标识。原波输入由 <code>packets/&lt;window&gt;/fit.npz</code> 保存，独立评分真值随父 <code>sealed.npz</code>。物理数字采集可访问真实器件负载以合成和缩放表征。反演只使用生成的表征端接，Oracle 同时知道真实上游馈路。</p>
+<p>B 的每个 <code>jacobian_nullspace/*.npz</code> 包含 <code>J_real</code>、<code>S12</code>、<code>singular_values_raw</code>、<code>right_singular_vectors</code>、<code>dimension_cutoffs</code> 和各分量实空间数组。右奇异向量的列索引依次是可检、弱、核，<code>dimension_cutoffs</code> 给出两个分界和总长 216。20 码还含实加载因子，精确核按组合的物理因子确定。单频切线的 \(0.10\sqrt{216}\) 噪声尺度与相位扫描的原波残差口径各自独立。</p>
+<h2 id="_5">面向实测的续接点</h2>
+<p>先复测 3.00 GHz 同参考面的空场标准和独立复波，分开记录上游标定漂移及逐物理开关档的幅相误差和相关性。实物用相同驻留时间定义复噪声 RMS，另记闭腔的负载与测得线宽。待取得实际设备原波和已知材料的留出后，再验证这里的相位公差能否迁移。 <a href="index.html">结果与适用条件</a></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

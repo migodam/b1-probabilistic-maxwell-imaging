@@ -285,3 +285,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 同一原始波重放松／紧 Jacobi 与 Woodbury，保留已付 12/20 秒端点。另附三种原厂开关、同六件单 PEC 母体的寄生墙重放和二口校准券。
 
 [报告](../port_maxwell_unified_solver_mvp_20261209/index.html) · [复现](../port_maxwell_unified_solver_mvp_20261209/handoff.html) · [跨实验总账](../port_maxwell_unified_solver_mvp_20261209/ledger.html)
+
+
+<!-- PORT_MAXWELL_SENSITIVITY_AND_NULLSPACE_20261210 -->
+
+## 三态寄生开关相位公差与单频材料零空间
+
+查询 pmsens10_closed75、pmsens10_near75、pmsens10_near80、pmjac10_216。 [报告](../port_maxwell_sensitivity_and_nullspace_20261210/index.html) · [逐件数据和复现](../port_maxwell_sensitivity_and_nullspace_20261210/handoff.html)

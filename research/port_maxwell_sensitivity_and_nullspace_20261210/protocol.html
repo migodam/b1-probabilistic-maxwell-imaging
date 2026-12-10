@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验合同 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">开关相位公差与 216 体素的单频可辨识性</a>
+<a href="protocol.html" aria-current="page">实验合同</a>
+<a href="handoff.html">逐件数据与复现</a>
+<a href="review.html">独立科研复核</a></nav>
+<main><h1 id="_1">冻结实验合同</h1>
+<h2 id="_2">主张</h2>
+<p><strong>A．</strong> 在 3.00 GHz，同一块材料、同一份仪表复波下，只改变反演所用的开关反射表征。以两条链各自的零相位点为参照，检验相差增量、上游标定偏差与两者共同作用。若 Native 5+1 在零相差的材料门已失败，从零起的相位公差便无已验证范围。开腔与闭腔在 75 dB 配对，两套夹具连同匹配、孔径、耦合和损耗的差异一起进入结果。闭腔可引用三项匹配加载极点和双频匹配支路设计值。近场开放半空间单列。</p>
+<p><strong>B．</strong> 一组 3.00 GHz 的 12 端口互易功率波最多给出 156 个独立实坐标。固定已知端接后的码波只由这组功率波决定，因此 216 个实材料坐标至少有 60 个结构性一阶零方向。检测门会进一步把一部分非零方向归入弱空间。用同一批六件的 70 dB 归档重建，计算真值和重建误差在三个正交空间的投影。</p>
+<h2 id="a">A．端到端扰动与计分</h2>
+<ul>
+<li>输入来自 <code>.artifacts/port_maxwell_highq_parasitic_20261209/{closed_modal,near}</code>。完整窗口 ID 为 <code>pmpc09_3d_01…06/&lt;closed_modal|near&gt;/p4_k20_s&lt;75|80&gt;_r2_l1</code>。固定四活动口（0 起算 1、4、7、8）、八寄生、20 码、2 Ω、1 dB <strong>单程</strong>匹配线路损耗。闭腔 75、开腔 75、开腔 80 dB。仿真仪器采时为 12 秒，另有同机 12 秒墙钟计算上限。3.36 GHz 和未参加求解的八个码作为 H2，3.00 GHz 的新接收站作为 H1。</li>
+<li>重放桥接原始仪表波与五态空场标准。闭腔 75 和开腔 80 有归档级联，开腔 75 用同一 <code>bridge.prepare_window</code> 生成。物理 RLC、目标热噪、标准热噪、板网络、馈路和空场绝对锚固定。上游 Oracle 使用真实弯后馈路，Native 5+1 用合法标准、已知离线空场锚与板表征拟合。两臂均按五态收费。0 fF 旁路合同。</li>
+<li>令每物体、每隐藏口和每物理状态原抽样 \(a\in[-0.005,0.005]\)、\(p\in[-2^\circ,2^\circ]\)，采用</li>
+</ul>
+<p>\[
+  \Gamma_{\alpha,\theta}=\Gamma_{\rm true}(1+a\alpha/0.005)
+       \exp(i\pi p\theta/(180\cdot 2)).
+  \]</p>
+<p>同一状态被多个码用到时共用误差。源种子为 2027002103。幅差上限 \(\alpha=0\) 或 \(0.005\)，相差上限 \(\theta=0,0.25,0.5,1,1.5,2,3\) 度。双零点使用准确开关，0.005、2 点对应历史有界抽样。表征变化只进入对已收到复波的预测。每件每档从同一个常数初值 0.12 起跑。
+- 原拟合盒 \([0,4]\)、幅度正则 .75、空间正则 .55、45 次材料评估、12 s 墙钟上限和合法的开发件离散噪声模型。每进程 BLAS 一线程，使用同机。保存终点、原波预测、墙钟、CPU 秒、实际评估数和停止原因。报告四分位为六个独立母体的样本分位，重复噪声和相位条件按配对。
+- H1/H2 同时保留清洁和带噪复 RMS，归一到固定留出复噪声 RMS \(2\times10^{-4}\)。仪器等效残差用细网真材料经假定开关表征、假定上游图表得到的原波与真实清洁仪表波相减，在波的互易上三角求复 RMS 后除以仪器 \(\sqrt{2}\sigma_{\rm th,real}\)。它估计设备合约错配。终点的训练噪波残差另存。
+- 相位红线分别取六件 Rel-L2 中位 \(\le 0.45\) 和 \(\le 0.50\)。报告从零起的连续合格样点前缀、全扫描最大合格角和实测变号括区。中位在相邻测点之间改变合格状态时，用同一批材料和开关表征按二分复跑，将局部括区宽缩至 0.03125° 或以内。零点失败时连续工程红线为空，孤立合格区另列。两个测点之间仍可能有未解析非单调区间。
+- 夹具反超以两条中位曲线的差定义，优先比同 75 dB，并列同物体配对差及开腔 80 dB 对照。相位带来的仪表原波增量以同一个零相位条件为参考，先作复波差再取 RMS。另算零相位导数，区分材料终点变化和已知真材料处的仪器波变化。</p>
+<h2 id="b">B．单频互易切线和能量</h2>
+<ul>
+<li>从父合同直接重建原 6³ 端口全波模型。粗网 \(Z(x)\) 加相同的固定空场阻抗差，保持原反演参考面。背景 \(x=0\) 与六个真值 \(x=x_{\rm true}\) 的解析切线使用全体 216 材料坐标。全 12 口、实际 20 码负载、匹配的固定四口分别评分。复互易上三角实化，行数依次为 156、400、20。固定四口的八个隐藏口匹配于 50 Ω。</li>
+<li>若 \(A=I+Z\)，则 \(dS=2A^{-1}dZA^{-1}\)。已知反射负载对应的正向传输 \(T_k\) 给出 \(dF_k=T_k^T(dS)T_k\)。上三角实化将全口切线线性映射到各码，堆叠后至多保留 156 列网络信息。固定四口上限 20。用中心差和最小独立奇异值检查解析切线、加载映射和结构维数。</li>
+<li>数值秩 \(r_{10},r_6\) 比较 \(s_j/s_1\) 与 \(10^{-10},10^{-6}\)，并与结构上界并列。热噪有效秩按父实验的 \(0.10\sqrt{216}\,s_j\ge\sigma_{70,\rm real}\)，对应 RMS 0.10 的材料扰动在噪声白化后达到 1。三模式用父 12 秒合同中各自真实每轴噪声。检测门用于指定材料幅度的一阶诊断。</li>
+<li>右奇异向量构成正交投影。可检、非零弱、精确核的边界各自说明。加载网络如有满列秩证据，可使用完整 12 口共享的零空间确定加载核。真值 \(x\)、历史 70 dB 终点 \(\hat x\) 和误差 \(e=\hat x-x\) 都分解，保存用 \(\|x\|^2\) 归一的分量以及用 \(\|e\|^2\) 归一的误差构成。背景使用同一参考面，实际逐件开关端接另存。局部投影量直接描述一个已知解的方向和误差。数据和先验各自的因果贡献需要额外对照。</li>
+<li>读取父窗口 <code>full_s70__full</code>、<code>p4_k20_s70_r2_l1__native</code>、<code>static_p4_s70__static</code> 的已交付端点。相同六件已曝光的连续合成母体，两个几何、锚点和方法都是配对条件。端点来自窗口主合同。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>
