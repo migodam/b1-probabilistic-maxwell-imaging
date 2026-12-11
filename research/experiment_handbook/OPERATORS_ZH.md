@@ -195,3 +195,9 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 无源互易网络与局部 Fisher 白化
 
 两阶段加入带解析切线的被动 Cayley、符号锚定、截断和阻尼协方差，使用原 Maxwell 材料盒与双留出。 [推导](../port_maxwell_vvna_strong_controls_20261210/methods.html) · [复算](../port_maxwell_vvna_strong_controls_20261210/handoff.html)
+
+<!-- PM_HIGHRES_3D_20261211 -->
+
+## 开路共享三维矢量态和网络 Fisher
+
+新算子保存 24³→12³ 与 32³→16³ 独立参考和反演、原 VIE 残差、带载网络及两个未拟合复波。逐频网络拟合、材料迭代及留出复验分账。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)

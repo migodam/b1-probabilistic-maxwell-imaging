@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据与复算 · Inv_SLAM</title>
+<style>
+:root{color-scheme:light;--ink:#1a2934;--line:#d4dde1;--link:#026966;--wash:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.74 system-ui,-apple-system,"PingFang SC",sans-serif}
+nav,main,footer{width:min(1180px,100%);margin:auto;padding:clamp(16px,4vw,42px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 19px;padding-top:16px;padding-bottom:16px}
+nav [aria-current]{font-weight:700}main{background:#fff}a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.32}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:26ch;margin:0 0 24px}
+h2{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:16px auto}
+table{width:100%;min-width:590px;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.48rem .63rem;text-align:left;vertical-align:top;border:1px solid var(--line)}
+table th,pre{background:var(--wash)}pre{padding:12px 15px}.scroll,pre{max-width:100%;overflow:auto}
+footer{font-size:.88rem}a:focus-visible{outline:2px solid #a14d32;outline-offset:3px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<nav aria-label="报告目录"><a href="index.html">三维多频反演</a>
+<a href="protocol.html">实验合同</a>
+<a href="handoff.html" aria-current="page">数据与复算</a></nav>
+<main><h1 id="_1">数据、运行与计分</h1>
+<p><a href="index.html">中文报告</a> · <a href="protocol.html">冻结实验合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highres-3d-20261211">复算资产和结果</a></p>
+<p>本轮生成六件具有连续解析几何的合成介质。端口、码本、四频带噪训练复波、设备测速、原始迭代材料、Virtual VNA 的逐码留一、所有端点复波、评分真值及失败回执随 Release 保存。下载后可直接复算评分，也可重跑到封存。体模几何由 <a href="acquire.py">acquire.py</a> 定义，场和功率波由 <a href="physics.py">physics.py</a> 生成。所有报告引用按物体配对，三个 SNR 共享其标准化噪声方向。</p>
+<h2 id="_2">从保存预测复算</h2>
+<p>在已有项目根目录运行。需要 NumPy、SciPy、Matplotlib。实验记录的 SciPy 支持带 <code>LinearOperator</code> 和迭代回调的 TRF。外置盘目录可以换成其他保存位置。以下命令使用同一个任务目录。</p>
+<pre><code class="language-sh">STUDY=research/port_maxwell_highres_3d_benchmark_20261211
+RUN=.artifacts/port_maxwell_highres_3d_benchmark_20261211
+mkdir -p &quot;$RUN&quot;
+unzip port-maxwell-highres-3d-20261211-replay.zip -d &quot;$RUN&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python &quot;\(STUDY/score.py" --artifacts "\)RUN&quot;
+python &quot;\(STUDY/audit_results.py" --artifacts "\)RUN&quot;
+python &quot;$STUDY/summarize.py&quot;
+
+</code></pre>
+<p><code>score.py</code> 先检查完整封存收据，再读取 <code>vault/</code> 的十六口细网波、实材料、实际开关偏差及两个留出测试。重建输出存于 <code>predictions/</code>，每份数组内预算轴依次为紧凑、充裕。H1 形状为 4 频率 × 24 码 × 2 接收 × 4 源。H2 为 24 码 × 4 接收 × 4 源，计分只取互易上三角。所有波均为 (e^{-i\omega t}) 相位约定下的复数。连续对比度为 (x=\Re(\varepsilon_r)-1)。</p>
+<h2 id="_3">从头重跑</h2>
+<pre><code class="language-sh">STUDY=research/port_maxwell_highres_3d_benchmark_20261211
+RUN=.artifacts/port_maxwell_highres_3d_benchmark_20261211_replay
+mkdir -p &quot;$RUN&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python &quot;\(STUDY/microbenchmark.py" --seconds 120 --out "\)RUN/microbenchmark_cpu.json&quot;
+python &quot;\(STUDY/qualify_physics.py" --out "\)RUN/physical_sphere_mie.json&quot;
+python &quot;\(STUDY/acquire.py" --n 12 --workers 3 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/network_stage.py" --workers 3 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/reconstruct.py" --workers 6 --hybrid --snrs 70 65 80 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/extend.py" --workers 2 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/extend.py" --workers 4 --round 2 --artifacts "\)RUN&quot;
+
+
+python &quot;\(STUDY/seal.py" --artifacts "\)RUN&quot;
+python &quot;\(STUDY/score.py" --artifacts "\)RUN&quot;
+python &quot;\(STUDY/audit_results.py" --artifacts "\)RUN&quot;
+python &quot;$STUDY/summarize.py&quot;
+
+</code></pre>
+<p>两阶段网络在每个频率以真实码留一重拟合，不同材料作为独立的聚合单元。 <code>network_cv/</code> 为逐码预测和停止记录， <code>network_selection.json</code> 为 72 个独立材料外折对应的逐频选择。 <code>stage1/</code> 保存两种网络的端点、Fisher 因子和代价。 <code>trajectories/</code> 保留四频阶段每次接受后的材料。<code>legal/</code> 可单独传给重建工作机，保留原始测量和名义负载。预测封存与 <code>vault/</code> 打开由不同入口执行。</p>
+<h2 id="_4">费用字段</h2>
+<ul>
+<li><code>seconds</code> 为本例反演计算墙钟，含适用的逐频网络拟合。<code>prediction_seconds</code> 为额外两个留出波的正演。可从 <code>charged_seconds</code> 取得两者之和。多进程同机实测墙钟保留调度负载。 <code>cpu_seconds</code> 给出不含其他工作进程的本例用户与系统 CPU 时间。</li>
+<li><code>stage1_wall_s_allocated_cv</code> 记录按同一 SNR 六件分摊的先验调参费用。<code>fixture_shared_setup_seconds</code> 为可复用的拟合算子装配。采时每臂每频 12 秒，总计 48 秒。端到端解释应标出采用在线费用还是含这些摊销的总费用。</li>
+<li><code>mvp</code> 按每个原体积算子右端计数。<code>batch_mvp</code> 是实际批量卷积调用。两者包含计算过的拒绝试步及复验。<code>prediction_mvp</code> 为留出额外正演。<code>total_mvp</code> 合计反演和留出。每个体积卷积由三分量前向和逆向 FFT 组成。</li>
+</ul>
+<p>报告以交付时的固定工作树与在线观测为准。CPU 并发数、芯片及环境版本可能改变计时，原物理残差和材料验证的口径保持一致。</p>
+<h2 id="163323-apple-gpu">16³/32³ Apple GPU 复算</h2>
+<p>GPU 配对使用同样六件几何、同样四个成像频点和独立的 32³ 参考。保存和重建均用独立任务目录，公开包文件名不同。GPU 复算需要支持 complex64 FFT 与 Metal shader 的 PyTorch MPS。记录设备软件为 NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1、PyTorch 2.14.0。</p>
+<pre><code class="language-sh">STUDY=research/port_maxwell_highres_3d_benchmark_20261211
+RUN=.artifacts/port_maxwell_highres_3d_benchmark_20261211_mps_replay
+mkdir -p &quot;$RUN&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTORCH_ENABLE_MPS_FALLBACK=0
+python &quot;\(STUDY/acquire.py" --n 16 --workers 1 --device mps --artifacts "\)RUN&quot;
+python &quot;\(STUDY/network_stage.py" --workers 2 --snrs 70 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/reconstruct.py" --workers 1 --hybrid --device mps --snrs 70 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/extend.py" --workers 1 --device mps --snrs 70 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/extend.py" --workers 1 --device mps --snrs 70 --round 2 --artifacts "\)RUN&quot;
+
+python &quot;\(STUDY/seal.py" --snrs 70 --artifacts "\)RUN&quot;
+python &quot;\(STUDY/score.py" --snrs 70 --artifacts "\)RUN&quot; --output &quot;$STUDY/mps_16x32&quot;
+python &quot;\(STUDY/audit_results.py" --snrs 70 --artifacts "\)RUN&quot; --output &quot;$STUDY/mps_16x32/evidence&quot;
+python &quot;\(STUDY/summarize.py" --snrs 70 --evidence "\)STUDY/mps_16x32/evidence&quot;
+</code></pre>
+<p>也可把 GPU 复算包解压到空的任务目录，从 scoring 开始，评分和图形可用 CPU 读取已保存的预测。GPU 的复验时间、原方程右端数和实际调用 CPU 回退次数均另记。硬件计时比较用生产日志和相同输入的配对前向测速。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a></footer>
+</body>
+</html>

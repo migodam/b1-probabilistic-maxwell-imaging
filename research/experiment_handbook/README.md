@@ -299,3 +299,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 无源 Virtual VNA 的强两阶段对照
 
 复用 pm_highq_parasitic_20261209_closed_modal 和 pm_highq_parasitic_20261209_near 的 4 主动口、20 码观测。 [报告](../port_maxwell_vvna_strong_controls_20261210/index.html) · [复算](../port_maxwell_vvna_strong_controls_20261210/handoff.html)
+
+<!-- PM_HIGHRES_3D_20261211 -->
+
+## 多频 16 端口三维高分辨率比较
+
+`pm_highres3d_20261211` 用六件独立材料比较固定四口、两条 Virtual VNA、原波直接法和理想全阵。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)

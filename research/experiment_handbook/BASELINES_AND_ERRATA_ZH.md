@@ -323,3 +323,9 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 归档自由 S 的第二阶段已传递局部信息
 
 父轮 Virtual VNA 的自由性位于第一阶段。第二阶段传入原波 Jacobian 的 Fisher 白化和残差的一阶投影。比较新增协方差前须分别配对该实现、居中的 Fisher 目标和标量无权目标。 [配对证据](../port_maxwell_vvna_strong_controls_20261210/index.html)
+
+<!-- PM_HIGHRES_3D_20261211 -->
+
+## 原 Figure 10、11 的单频网格范围
+
+原单频 6³ 对照来自不同阵列、材料和数据。新四频结果另外登记，给出精确的体积表示上限和逐体素 IoU 敏感度。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)
