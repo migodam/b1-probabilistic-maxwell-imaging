@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<title>逐项审计 · Port–Maxwell 实验复核</title><style>
+:root{color-scheme:light;--ink:#162637;--muted:#4e6476;--rule:#dce6ee;--accent:#075b92;--panel:#f4f8fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.73 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+header{background:#f6f9fc;border-bottom:1px solid var(--rule)}nav{max-width:1120px;padding:.7rem 1.15rem;margin:auto;display:flex;flex-wrap:wrap;gap:.24rem .65rem}
+nav a{display:inline-block;padding:.24rem .48rem;text-decoration:none;border-radius:.25rem;color:#29475f;font-size:.91rem}nav a[aria-current]{background:#daeaf5;color:#06446a;font-weight:650}
+main{max-width:1070px;margin:auto;padding:2.3rem 1.3rem 4.5rem}h1,h2,h3{line-height:1.29;letter-spacing:.01em}h1{font-size:clamp(1.7rem,4.5vw,2.5rem);margin:.3rem 0 .9rem}h2{font-size:1.42rem;margin:2.1rem 0 .75rem;border-top:1px solid var(--rule);padding:1.1rem 0 0}h3{font-size:1.14rem;margin:1.45rem 0 .5rem}p{margin:.7rem 0 1rem}a{color:var(--accent);text-underline-offset:.15em}a:focus-visible{outline:2px solid #b45309;outline-offset:3px}strong{color:#142b41}li{margin:.35rem 0}
+.scroll-table{max-width:100%;overflow-x:auto;margin:1rem 0 1.6rem;border:1px solid var(--rule);border-radius:.3rem}table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.5}td,th{text-align:left;padding:.62rem .68rem;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#eaf2f8;font-weight:650}tr:last-of-type td{border-bottom:0}tbody tr:nth-child(even){background:#f6f9fc}
+code{font: .86em/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef4f8;padding:.1em .24em;border-radius:.2rem;overflow-wrap:anywhere}pre{overflow:auto;padding:1rem;border-radius:.3rem;background:#f2f6fa}pre code{padding:0;overflow-wrap:normal}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}figure{margin:0;border:1px solid var(--rule);background:#fff;border-radius:.42rem;overflow:hidden}figure a{display:block;padding:.8rem;text-decoration:none}figure img{display:block;width:100%;max-height:490px;object-fit:contain}figcaption{border-top:1px solid var(--rule);padding:.55rem .85rem;font-weight:600;line-height:1.4}.assets{display:flex;flex-wrap:wrap;gap:1rem;padding:0 .85rem .65rem;font-size:.87rem}.assets a{padding:0;text-decoration:underline}
+@media(max-width:690px){main{padding-top:1.4rem}.gallery{grid-template-columns:1fr}table{min-width:35rem;font-size:.88rem}nav{gap:.15rem .2rem}}
+@media print{header{display:none}main{max-width:none;padding:.4cm}table{font-size:8pt}tr,figure{break-inside:avoid}a{color:inherit}.scroll-table{overflow:visible}}
+</style></head><body><header><nav><a href="index.html">报告</a><a href="audit.html" aria-current="page">逐项审计</a><a href="pcb.html">PCB 旁路</a><a href="regime3.html">Regime III</a><a href="fresnel.html">Fresnel 实测</a><a href="figures.html">配图</a><a href="review.html">独立审读</a><a href="handoff.html">交接与复现</a></nav></header><main><h1 id="portmaxwell">Port–Maxwell 综合报告实验审计</h1>
+<p>审计对象为 <code>port_maxwell_report.tex</code> 与 <code>RESEARCH_REPORT_ZH.md</code> 所对应的最新英文 PDF。下列图号按 PDF 中的顺序。独立统计单位是电路或物体，同一物体的频点、码、噪声重复及端口条件保留配对。原始代码和结果用于只读复算。查验后的适用范围和主报告可替换表述见 <a href="handoff.html">交接</a>。</p>
+<h2 id="blocker">Blocker</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>缺陷证据与影响</th>
+<th>重做与前后对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A1 · §5.2、图 7–8</strong></td>
+<td>20 fF 下的 0.541 对 1.650 来自 2 主动口、复波 RMS $10^{-5}$、6³ 反演/9³ 真值。工作点臂给定无噪空腔标准，而 coupon 臂使用匹配终端。差异可说明机制，仍缺读数噪声、工作点迁移、端口数和网格压力</td>
+<td>原波独立重放 36 个端点。新用 4 口、10³/20³、$10^{-4}$ 与 $3\times 10^{-4}$、0.10/0.25 mm 几何应力。再用独立带噪 q 面测量获得工作点标准，检验该读数的噪声和坐标变化。低噪冷态 20 fF 从旧情况 1.650/0.541 改读为新合同 0.823/0.819；0/576 达绝对线。 <a href="pcb.html">A 证据</a></td>
+</tr>
+<tr>
+<td><strong>B1 · §3.2、图 2–4、表 4</strong></td>
+<td>0.5 pF 结论来自六件已使用的耦合 RLC 和准确的板模型。低条件数、未检出竞争根和裸端误差通过是三项不同结论</td>
+<td>对原六件模拟电容偏差和触点漂移，再用匹配与标称模型分别估计。294 次估计中匹配最坏为 0.978%/1.508%，沿用标称为 76.87%/129.31%。新六件局部 GLS 5/6，原全带 GLS 2/6。 <a href="regime3.html">B 证据</a></td>
+</tr>
+<tr>
+<td><strong>D1 · §5.1、§7</strong></td>
+<td>主报告从头至尾未纳入 Fresnel 3D 实测。原公开仪器数据可检验物理可解释性及算法复现，物理接线与主报告板级校准链不同。任何合并叙事都须区分这两个系统</td>
+<td>从 <code>.exp</code> 和封存预测重新评分所有可取的薄片、原波和材料指标。48³ 是冻结 24³ 材料的前向复核。Cylinder 的摆位诊断单列。 <a href="fresnel.html">D 证据</a></td>
+</tr>
+<tr>
+<td><strong>E0 · §1.2、§6.5、图 15</strong></td>
+<td>闭腔桥接代码将 负时间指数 的 Maxwell 和隐藏载荷波送入另一时谐约定的开关板及馈路。两侧各自通过无源检验，仍会因混用相位而改变级联波</td>
+<td>对板导纳及上游 S 全矩阵共轭，统一约定重建波形后，1× 6³ 中位数由原档 0.540 变为 0.470。重做 1×/4×/16×、幅相误差及已知前端对照。4 GHz 旁路代码已有 q 面转换。 <a href="E_FROZEN_DESIGN_ZH.md">E 规则</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="major">Major</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>缺陷证据与影响</th>
+<th>重做与前后对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B2 · §3.2、表 4</strong></td>
+<td><code>6/423</code> 指每端口组、每个积分下的逐频全拒。混为一个跨组比例会遮蔽频率重复和单根告警。被筛的 C 残差和 A/B 分支选择也并非同一事件</td>
+<td>对历史逐频重算候选与绝对门，按校准噪声、C/B 接收噪声、线性近似区分来源。用独立名义随机扫及故障对照检验新的扫描级告警统计。历史 47/48 不再全拒，指定非线性名义复扫与新负载各仍有 1/6 告警。 <a href="regime3.html">B 证据</a></td>
+</tr>
+<tr>
+<td><strong>B3 · 摘要、§3.2、表 4</strong></td>
+<td>摘要把 1× 下 4.57–5.62 倍的范围扩写到全部 48 格。每个格同一端口组仍只有三件物体</td>
+<td>1× 的重新计数为 4.567–5.621，全 48 格为 4.286–5.917。三种方法通过的格数为电容 48、电阻 42、双臂 36。 <a href="evidence/f_table4_replay.csv">原表复算</a></td>
+</tr>
+<tr>
+<td><strong>C1 · §2.2、§2.5</strong></td>
+<td>C2 的 1.1829% 绝对 S、19.3351% 差分 S 与 0.1614% 留出原波是三个分母。在档案中求解器为 <code>6-State_EIV_Refined</code>，实际由一般代数图表初始化，无辛初始化调用。独立上三角等方差噪声却按全矩阵 Frobenius 权重拟合</td>
+<td>三件×11 频点配对重放原目标、修正权重、共享空腔映射、已知误差网络，分别报告差分信号占比和误差相消。加入有限开关支路、接触变化以及同波的错误板模型。统一相位后，独立估背景/目标的差分中位为 19.59%，共用背景映射为 6.36%。 <a href="C_FROZEN_DESIGN_ZH.md">C 设计</a></td>
+</tr>
+<tr>
+<td><strong>C2 · §2.5</strong></td>
+<td>2.94% 是 425 MHz 一个频点，15 个配对合成例，已有标称串联接触 R/L、桥线和固定 OFF 电容。5+1 与 6+1 的旧 <code>ring/target</code> 噪声按数组位置抽签。没有验证到高频或成品 64 口板</td>
+<td>逐项复放旧数。宽阻值一致，按同一物理状态配对波噪声，再加有限开关、接触和端口间容差切片。64 口 425 MHz 为 12.20%/3.07%，6 GHz 差分落到噪声以下，两方案失效。 <a href="C_FROZEN_DESIGN_ZH.md">C 设计</a></td>
+</tr>
+<tr>
+<td><strong>E1 · §6.5、图 15</strong></td>
+<td>75 dB 是参考驻留的幅度标尺，0.540 仅来自一组每件独立的背景噪声、精确端接、45 次材料评估。增加积分的工程费用不能假设为零</td>
+<td>同一目标波的五锚 1×/4×/16×、无噪与已知馈路。主动缩短目标驻留的严格 12 s 对照、六目标共用背景和端接幅相误差另列。16× 下统一相位 6³ 为 0.470→0.407，12³ 为 0.609→0.573。 <a href="E_FROZEN_DESIGN_ZH.md">E 设计</a></td>
+</tr>
+<tr>
+<td><strong>E2 · §6.3、表 6、图 10–11</strong></td>
+<td>表实际使用相对<strong>无噪</strong>留出的 RMS/σ，正文的「留出误差」可被读成带噪端口与测量比较。主曲线 45 次材料限在固定例子里使多数端点截停。阶段一和阶段二在原延长实验中分开延长。6³ 反演用 12³ 合成波，属于跨网格、同类模拟器。表内腔体按双频设计，实际只用 3.00 GHz 拟合</td>
+<td>同一 12 s 时限并报带噪及无噪 H1/H2。两阶段同时放宽上限后的材料误差对机器负载敏感。在较空闲时段，75 dB 三种方法的 6³ 材料中位误差都约为 0.309。 <a href="evidence/f_table6_replay.csv">逐项复算</a> · <a href="evidence/e_vvna_both_stages_repeat.csv">等时复跑</a></td>
+</tr>
+<tr>
+<td><strong>F1 · §6.2、图 9</strong></td>
+<td>0.12 属两频设计闭腔的 360 格，图注错接在全 1,800 格上。1,800 含三个 K 与多个物理算例。曲线白点是 64 项近似值，实际协方差还加了开发件的各向同性网格差。独立差分覆盖部分组合</td>
+<td>从封存奇异值独立计数。全格平均绝对秩差 0.03889，闭腔 0.11944。1,560/1,800 严格上下界重合，K=15 子集为 520/600。有限差分覆盖 60 组物理切线及由其派生的 300 个 SNR 行。新图选择区间重合的工作点。高反射反例分别报告。 <a href="evidence/f_rank_scope.csv">复算</a></td>
+</tr>
+<tr>
+<td><strong>F2 · §5.1、图 5–6</strong></td>
+<td>0.50/0.56σ 是给定材料与无噪参考比较的独立负载误差。它与反演后 H1/H2 带噪波分母、参考仪器与资格不同。全 3D 的完整模型未达到双留出噪声门。矩阵步计时 14³–32³ 也不能为旧 20 s 反演的实现或端到端速度背书</td>
+<td>复核旧 RF 逐件与 H1/H2。旧物理消融保留，报告同网格消融和两级预测资格。线性步计时独立署名。 <a href="index.html">总体口径</a></td>
+</tr>
+<tr>
+<td><strong>F3 · §6.4、图 12–13</strong></td>
+<td>156 列满秩对应指定数值算子和零背景/真材的离线导数，有限域子式检验针对保存矩阵表示。有效秩主曲线用真实加载和热噪声定义。82.3% 的能量百分比若不写分母易读成从误差中“剔除了”某些分量</td>
+<td>从矩阵重算满秩估计、余核、正交性及投影闭合。分列热噪、加模型误差与使用名义端接的有效秩。 <a href="evidence/f_nullspace_replay.csv">复算</a></td>
+</tr>
+<tr>
+<td><strong>F4 · §6.5、表 7、图 14</strong></td>
+<td>计时收益受逐码因子复用方式和输出合同支配，内存列为逐码额外常驻操作数。原图中相对于共享-LU 的极端墙钟倍率对系统并发有敏感性</td>
+<td>逐次同步复算墙钟和 CPU、配对倍率与是否包含装配。保留公平优化的两个共享-LU 基线。 <a href="evidence/f_table7_replay.csv">复算</a></td>
+</tr>
+<tr>
+<td><strong>F5 · §4、表 5，§7</strong></td>
+<td>符号 $U_b$ 同时用于裸背景导纳与负载折算，会将两处定理误串。只有同参考面、定义清楚的裸背景才可作为差分零点。常量 q 面寄生与材料在裸端口导纳层混淆。材料先验可缩小可达导纳集合</td>
+<td>给出符号拆分、不同参考面的标定合成，以及对应的原波不可辨识范围。恢复观测信息与恢复材料分别表述。 <a href="handoff.html">交接</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="minor">Minor</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>缺陷证据与影响</th>
+<th>修订</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F6 · §6.1</strong></td>
+<td>间接耦合的 1+2 三态示例将求得的全网络误差 $2.9018\times 10^{-13}$ 误写为 $2.90\times 10^{-19}$</td>
+<td>更正指数并同报独立非训练加载预测误差 $4.3368\times 10^{-18}$。 <a href="evidence/f_formula_source_checks.csv">数值链</a></td>
+</tr>
+<tr>
+<td><strong>F7 · §1.2、§2.4、§3.2</strong></td>
+<td>统一时谐约定未说 RF 电路存档使用 $e^{+j\omega t}$。图谱间隙衰减、尺度偏差量级是不同量。4 口单图标题内的 <code>22/32</code> 容易读成 22 个/32 个频点</td>
+<td>RF 数组与 EM 复波拼接时显式共轭。把 2 口、4 口的计数及分母分列。 <a href="handoff.html">交接</a></td>
+</tr>
+<tr>
+<td><strong>F8 · §6.2</strong></td>
+<td>H2 频率参与腔体设计，未进材料拟合。图 9 把 (+16.4) dB 配上两个频率但单 PEC 原对照只有 3.00 GHz 数字</td>
+<td>3.00 GHz 下说增益，高频列单独列实得回波。依据已见设计频点分别说明留出级别。 <a href="evidence/f_rank_scope.csv">复算</a></td>
+</tr>
+</tbody>
+</table></div></main></body></html>

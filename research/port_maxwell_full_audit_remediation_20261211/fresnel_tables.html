@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<title>Fresnel Tables · Port–Maxwell 实验复核</title><style>
+:root{color-scheme:light;--ink:#162637;--muted:#4e6476;--rule:#dce6ee;--accent:#075b92;--panel:#f4f8fb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.73 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+header{background:#f6f9fc;border-bottom:1px solid var(--rule)}nav{max-width:1120px;padding:.7rem 1.15rem;margin:auto;display:flex;flex-wrap:wrap;gap:.24rem .65rem}
+nav a{display:inline-block;padding:.24rem .48rem;text-decoration:none;border-radius:.25rem;color:#29475f;font-size:.91rem}nav a[aria-current]{background:#daeaf5;color:#06446a;font-weight:650}
+main{max-width:1070px;margin:auto;padding:2.3rem 1.3rem 4.5rem}h1,h2,h3{line-height:1.29;letter-spacing:.01em}h1{font-size:clamp(1.7rem,4.5vw,2.5rem);margin:.3rem 0 .9rem}h2{font-size:1.42rem;margin:2.1rem 0 .75rem;border-top:1px solid var(--rule);padding:1.1rem 0 0}h3{font-size:1.14rem;margin:1.45rem 0 .5rem}p{margin:.7rem 0 1rem}a{color:var(--accent);text-underline-offset:.15em}a:focus-visible{outline:2px solid #b45309;outline-offset:3px}strong{color:#142b41}li{margin:.35rem 0}
+.scroll-table{max-width:100%;overflow-x:auto;margin:1rem 0 1.6rem;border:1px solid var(--rule);border-radius:.3rem}table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.5}td,th{text-align:left;padding:.62rem .68rem;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#eaf2f8;font-weight:650}tr:last-of-type td{border-bottom:0}tbody tr:nth-child(even){background:#f6f9fc}
+code{font: .86em/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef4f8;padding:.1em .24em;border-radius:.2rem;overflow-wrap:anywhere}pre{overflow:auto;padding:1rem;border-radius:.3rem;background:#f2f6fa}pre code{padding:0;overflow-wrap:normal}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}figure{margin:0;border:1px solid var(--rule);background:#fff;border-radius:.42rem;overflow:hidden}figure a{display:block;padding:.8rem;text-decoration:none}figure img{display:block;width:100%;max-height:490px;object-fit:contain}figcaption{border-top:1px solid var(--rule);padding:.55rem .85rem;font-weight:600;line-height:1.4}.assets{display:flex;flex-wrap:wrap;gap:1rem;padding:0 .85rem .65rem;font-size:.87rem}.assets a{padding:0;text-decoration:underline}
+@media(max-width:690px){main{padding-top:1.4rem}.gallery{grid-template-columns:1fr}table{min-width:35rem;font-size:.88rem}nav{gap:.15rem .2rem}}
+@media print{header{display:none}main{max-width:none;padding:.4cm}table{font-size:8pt}tr,figure{break-inside:avoid}a{color:inherit}.scroll-table{overflow:visible}}
+</style></head><body><header><nav><a href="index.html">报告</a><a href="audit.html">逐项审计</a><a href="pcb.html">PCB 旁路</a><a href="regime3.html">Regime III</a><a href="fresnel.html">Fresnel 实测</a><a href="figures.html">配图</a><a href="review.html">独立审读</a><a href="handoff.html">交接与复现</a></nav></header><main><h1 id="fresnel-3d-measured-data-comparison-tables">Fresnel 3D measured-data comparison tables</h1>
+<p>PP denotes co-polarized acquisition and TP denotes cross-polarized acquisition. Complex-wave and material scores below use acquisition masks and published nominal geometry, respectively. Every material estimate uses a 24³ grid. The 48³ forward readout uses the same material subdivided into smaller cells. The fit deadline is 210 seconds on a Tesla T4. Elapsed fit time includes work that crossed the deadline. Total elapsed time includes held-out readout.</p>
+<h2 id="publisher-processed-measurements">Publisher-processed measurements</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Method</th>
+<th>Fit PP†</th>
+<th>Same-band TP</th>
+<th>5.25 GHz PP</th>
+<th>5.25 GHz TP</th>
+<th>Out-of-band PP</th>
+<th>Out-of-band TP</th>
+<th>48³ out-of-band TP</th>
+<th>Contrast relative error</th>
+<th>Nominal volume IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>39.18%</td>
+<td>80.34%</td>
+<td>30.64%</td>
+<td>79.48%</td>
+<td>52.84%</td>
+<td>79.61%</td>
+<td>78.99%</td>
+<td>57.61%</td>
+<td>0.592</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>3D FFT-CIE-I</td>
+<td>89.95%</td>
+<td>99.80%</td>
+<td>88.95%</td>
+<td>99.49%</td>
+<td>92.53%</td>
+<td>99.85%</td>
+<td>99.84%</td>
+<td>95.47%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Chaumet–Belkebir CG</td>
+<td>51.71%</td>
+<td>90.30%</td>
+<td>44.11%</td>
+<td>88.18%</td>
+<td>63.83%</td>
+<td>90.71%</td>
+<td>90.53%</td>
+<td>72.06%</td>
+<td>0.057</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM with continuation</td>
+<td>22.61%</td>
+<td>58.86%</td>
+<td>17.90%</td>
+<td>64.26%</td>
+<td>34.21%</td>
+<td>54.55%</td>
+<td>55.70%</td>
+<td>39.54%</td>
+<td>0.715</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>DBIM–LM</td>
+<td>93.01%</td>
+<td>99.69%</td>
+<td>91.66%</td>
+<td>98.75%</td>
+<td>98.34%</td>
+<td>102.93%</td>
+<td>102.85%</td>
+<td>96.95%</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>3D FFT-CIE-I</td>
+<td>99.95%</td>
+<td>100.03%</td>
+<td>99.34%</td>
+<td>100.02%</td>
+<td>100.51%</td>
+<td>100.20%</td>
+<td>100.20%</td>
+<td>99.67%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>Chaumet–Belkebir CG</td>
+<td>94.81%</td>
+<td>99.98%</td>
+<td>91.19%</td>
+<td>99.45%</td>
+<td>101.66%</td>
+<td>102.13%</td>
+<td>102.10%</td>
+<td>97.51%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>DBIM–LM with continuation</td>
+<td>89.85%</td>
+<td>99.91%</td>
+<td>93.56%</td>
+<td>99.17%</td>
+<td>91.07%</td>
+<td>104.08%</td>
+<td>104.34%</td>
+<td>97.90%</td>
+<td>0.080</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>DBIM–LM, direct</td>
+<td>89.86%</td>
+<td>99.87%</td>
+<td>94.02%</td>
+<td>99.03%</td>
+<td>90.71%</td>
+<td>104.21%</td>
+<td>—</td>
+<td>98.28%</td>
+<td>0.086</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>36.09%</td>
+<td>71.13%</td>
+<td>32.16%</td>
+<td>70.62%</td>
+<td>48.08%</td>
+<td>81.58%</td>
+<td>81.00%</td>
+<td>69.64%</td>
+<td>0.243</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>3D FFT-CIE-I</td>
+<td>89.62%</td>
+<td>99.48%</td>
+<td>88.77%</td>
+<td>100.01%</td>
+<td>93.75%</td>
+<td>100.11%</td>
+<td>100.11%</td>
+<td>93.89%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Chaumet–Belkebir CG</td>
+<td>38.73%</td>
+<td>74.78%</td>
+<td>34.98%</td>
+<td>74.00%</td>
+<td>50.30%</td>
+<td>84.65%</td>
+<td>84.01%</td>
+<td>70.63%</td>
+<td>0.208</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM with continuation</td>
+<td>11.59%</td>
+<td>48.91%</td>
+<td>10.41%</td>
+<td>52.35%</td>
+<td>17.74%</td>
+<td>54.15%</td>
+<td>52.97%</td>
+<td>62.00%</td>
+<td>0.414</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="raw-total-field-minus-empty-field">Raw total field minus empty field</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Method</th>
+<th>Fit PP†</th>
+<th>Same-band TP</th>
+<th>5.25 GHz PP</th>
+<th>5.25 GHz TP</th>
+<th>Out-of-band PP</th>
+<th>Out-of-band TP</th>
+<th>48³ out-of-band TP</th>
+<th>Contrast relative error</th>
+<th>Nominal volume IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>35.75%</td>
+<td>80.26%</td>
+<td>29.44%</td>
+<td>80.07%</td>
+<td>46.45%</td>
+<td>78.92%</td>
+<td>—</td>
+<td>55.86%</td>
+<td>0.614</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>3D FFT-CIE-I</td>
+<td>88.39%</td>
+<td>99.82%</td>
+<td>88.40%</td>
+<td>99.41%</td>
+<td>89.63%</td>
+<td>99.94%</td>
+<td>—</td>
+<td>94.97%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Chaumet–Belkebir CG</td>
+<td>47.27%</td>
+<td>89.55%</td>
+<td>41.68%</td>
+<td>87.86%</td>
+<td>56.96%</td>
+<td>89.93%</td>
+<td>—</td>
+<td>70.21%</td>
+<td>0.123</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>DBIM–LM</td>
+<td>95.35%</td>
+<td>99.63%</td>
+<td>88.71%</td>
+<td>98.20%</td>
+<td>96.95%</td>
+<td>105.15%</td>
+<td>—</td>
+<td>96.92%</td>
+<td>0.057</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>3D FFT-CIE-I</td>
+<td>99.97%</td>
+<td>100.03%</td>
+<td>99.34%</td>
+<td>100.03%</td>
+<td>100.44%</td>
+<td>100.19%</td>
+<td>—</td>
+<td>99.64%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>Chaumet–Belkebir CG</td>
+<td>96.21%</td>
+<td>100.04%</td>
+<td>90.53%</td>
+<td>99.67%</td>
+<td>101.70%</td>
+<td>101.76%</td>
+<td>—</td>
+<td>98.03%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>17.76%</td>
+<td>51.12%</td>
+<td>14.58%</td>
+<td>53.51%</td>
+<td>33.61%</td>
+<td>59.44%</td>
+<td>—</td>
+<td>61.28%</td>
+<td>0.388</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>3D FFT-CIE-I</td>
+<td>88.07%</td>
+<td>99.34%</td>
+<td>88.47%</td>
+<td>99.96%</td>
+<td>92.30%</td>
+<td>99.76%</td>
+<td>—</td>
+<td>93.58%</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Chaumet–Belkebir CG</td>
+<td>30.73%</td>
+<td>69.56%</td>
+<td>30.52%</td>
+<td>70.43%</td>
+<td>43.73%</td>
+<td>79.55%</td>
+<td>—</td>
+<td>68.16%</td>
+<td>0.290</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cylinder-post-exposure-pose-replays">Cylinder post-exposure pose replays</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Method</th>
+<th>Fit PP†</th>
+<th>Same-band TP</th>
+<th>5.25 GHz PP</th>
+<th>5.25 GHz TP</th>
+<th>Out-of-band PP</th>
+<th>Out-of-band TP</th>
+<th>48³ out-of-band TP</th>
+<th>Contrast relative error</th>
+<th>Nominal volume IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cylinder</td>
+<td>Shifted, air init.</td>
+<td>90.29%</td>
+<td>99.84%</td>
+<td>97.48%</td>
+<td>99.21%</td>
+<td>91.46%</td>
+<td>103.80%</td>
+<td>—</td>
+<td>94.45%</td>
+<td>0.138</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>Shifted, radial init.</td>
+<td>93.07%</td>
+<td>99.92%</td>
+<td>93.21%</td>
+<td>99.01%</td>
+<td>98.17%</td>
+<td>102.99%</td>
+<td>—</td>
+<td>94.02%</td>
+<td>0.041</td>
+</tr>
+<tr>
+<td>Cylinder</td>
+<td>Shifted, 4 GHz bootstrap and defect repair</td>
+<td>63.50%</td>
+<td>86.89%</td>
+<td>69.64%</td>
+<td>75.10%</td>
+<td>101.90%</td>
+<td>161.17%</td>
+<td>—</td>
+<td>38.80%</td>
+<td>0.819</td>
+</tr>
+</tbody>
+</table></div>
+<p>† Fit PP is independently re-solved from the sealed material. The CSV retains both the historical receipt and the independent fit, their difference, and any incomplete tone counts.</p>
+<h2 id="gpu-stopping-and-timing">GPU stopping and timing</h2>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>Target</th>
+<th>Method</th>
+<th>Fit s</th>
+<th>Total s</th>
+<th>Active MVP</th>
+<th>Max readout residual</th>
+<th>Stop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iop_processed</td>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>213.40</td>
+<td>245.43</td>
+<td>228,299</td>
+<td>8.51e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>TwoCubes</td>
+<td>3D FFT-CIE-I</td>
+<td>219.59</td>
+<td>272.89</td>
+<td>296,132</td>
+<td>1.22e-06</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>TwoCubes</td>
+<td>Chaumet–Belkebir CG</td>
+<td>217.77</td>
+<td>267.65</td>
+<td>232,864</td>
+<td>1.39e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>TwoCubes</td>
+<td>DBIM–LM with continuation</td>
+<td>210.52</td>
+<td>220.67</td>
+<td>698,562</td>
+<td>2.70e-07</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>DBIM–LM</td>
+<td>210.58</td>
+<td>241.13</td>
+<td>237,326</td>
+<td>3.79e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>3D FFT-CIE-I</td>
+<td>218.41</td>
+<td>271.67</td>
+<td>289,618</td>
+<td>3.39e-06</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>Chaumet–Belkebir CG</td>
+<td>210.75</td>
+<td>264.84</td>
+<td>260,508</td>
+<td>2.23e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>DBIM–LM with continuation</td>
+<td>210.57</td>
+<td>225.73</td>
+<td>520,179</td>
+<td>2.98e-07</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>DBIM–LM, direct</td>
+<td>210.27</td>
+<td>267.38</td>
+<td>473,076</td>
+<td>5.17e-07</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>210.62</td>
+<td>251.79</td>
+<td>240,547</td>
+<td>3.73e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>CubeSpheres</td>
+<td>3D FFT-CIE-I</td>
+<td>218.36</td>
+<td>273.88</td>
+<td>290,154</td>
+<td>4.92e-07</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>CubeSpheres</td>
+<td>Chaumet–Belkebir CG</td>
+<td>212.91</td>
+<td>269.29</td>
+<td>226,078</td>
+<td>2.25e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>CubeSpheres</td>
+<td>DBIM–LM with continuation</td>
+<td>210.36</td>
+<td>220.67</td>
+<td>713,187</td>
+<td>3.58e-07</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>210.57</td>
+<td>313.68</td>
+<td>276,654</td>
+<td>2.21e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>TwoCubes</td>
+<td>3D FFT-CIE-I</td>
+<td>219.56</td>
+<td>273.19</td>
+<td>295,688</td>
+<td>4.75e-07</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>TwoCubes</td>
+<td>Chaumet–Belkebir CG</td>
+<td>214.96</td>
+<td>272.86</td>
+<td>237,690</td>
+<td>3.57e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>Cylinder</td>
+<td>DBIM–LM</td>
+<td>216.05</td>
+<td>226.73</td>
+<td>216,574</td>
+<td>4.43e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>Cylinder</td>
+<td>3D FFT-CIE-I</td>
+<td>218.14</td>
+<td>270.48</td>
+<td>291,486</td>
+<td>2.45e-06</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>Cylinder</td>
+<td>Chaumet–Belkebir CG</td>
+<td>212.44</td>
+<td>228.13</td>
+<td>229,186</td>
+<td>3.73e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>214.13</td>
+<td>224.79</td>
+<td>207,137</td>
+<td>3.39e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>CubeSpheres</td>
+<td>3D FFT-CIE-I</td>
+<td>218.19</td>
+<td>271.80</td>
+<td>289,198</td>
+<td>2.50e-06</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>raw_difference</td>
+<td>CubeSpheres</td>
+<td>Chaumet–Belkebir CG</td>
+<td>210.29</td>
+<td>266.57</td>
+<td>205,896</td>
+<td>3.62e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>Shifted, air init.</td>
+<td>210.44</td>
+<td>230.69</td>
+<td>524,286</td>
+<td>3.79e-07</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>Shifted, radial init.</td>
+<td>210.69</td>
+<td>221.16</td>
+<td>656,346</td>
+<td>3.99e-06</td>
+<td>time_budget</td>
+</tr>
+<tr>
+<td>iop_processed</td>
+<td>Cylinder</td>
+<td>Shifted, 4 GHz bootstrap and defect repair</td>
+<td>223.42</td>
+<td>299.14</td>
+<td>503,331</td>
+<td>9.81e-06</td>
+<td>time_budget</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="known-cylinder-forward-check">Known-cylinder forward check</h2>
+<p>These are post-exposure runs using the published geometry and lossless relative permittivity 3.05. The independent CPU solve uses the same cell spacing as the equivalent grid and the original finite-distance receive geometry.</p>
+<div class="scroll-table"><table>
+<thead>
+<tr>
+<th>Equivalent grid</th>
+<th>Body axis</th>
+<th>Pose</th>
+<th>GHz</th>
+<th>PP relative error</th>
+<th>Absolute complex RMS</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>centered</td>
+<td>4.00</td>
+<td>136.76%</td>
+<td>0.024926</td>
+<td>1.03e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>centered</td>
+<td>5.00</td>
+<td>165.07%</td>
+<td>0.022341</td>
+<td>2.98e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>centered</td>
+<td>6.00</td>
+<td>141.07%</td>
+<td>0.020904</td>
+<td>3.78e-09</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>centered</td>
+<td>7.25</td>
+<td>143.32%</td>
+<td>0.022586</td>
+<td>1.90e-07</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>shifted</td>
+<td>4.00</td>
+<td>29.83%</td>
+<td>0.005437</td>
+<td>1.05e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>shifted</td>
+<td>5.00</td>
+<td>55.82%</td>
+<td>0.007555</td>
+<td>2.91e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>shifted</td>
+<td>6.00</td>
+<td>80.55%</td>
+<td>0.011936</td>
+<td>3.92e-08</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>x</td>
+<td>shifted</td>
+<td>7.25</td>
+<td>105.30%</td>
+<td>0.016594</td>
+<td>6.22e-08</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>centered</td>
+<td>4.00</td>
+<td>135.25%</td>
+<td>0.024651</td>
+<td>1.01e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>centered</td>
+<td>5.00</td>
+<td>162.34%</td>
+<td>0.021972</td>
+<td>1.76e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>centered</td>
+<td>6.00</td>
+<td>140.28%</td>
+<td>0.020788</td>
+<td>8.52e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>centered</td>
+<td>7.25</td>
+<td>144.08%</td>
+<td>0.022705</td>
+<td>1.91e-07</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>shifted</td>
+<td>4.00</td>
+<td>50.92%</td>
+<td>0.009281</td>
+<td>9.89e-07</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>shifted</td>
+<td>5.00</td>
+<td>76.27%</td>
+<td>0.010322</td>
+<td>2.74e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>shifted</td>
+<td>6.00</td>
+<td>91.94%</td>
+<td>0.013624</td>
+<td>9.83e-06</td>
+</tr>
+<tr>
+<td>24³</td>
+<td>y</td>
+<td>shifted</td>
+<td>7.25</td>
+<td>109.39%</td>
+<td>0.017238</td>
+<td>6.29e-08</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>centered</td>
+<td>4.00</td>
+<td>133.25%</td>
+<td>0.024287</td>
+<td>1.08e-06</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>centered</td>
+<td>5.00</td>
+<td>158.17%</td>
+<td>0.021407</td>
+<td>2.79e-06</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>centered</td>
+<td>6.00</td>
+<td>141.83%</td>
+<td>0.021017</td>
+<td>7.51e-08</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>centered</td>
+<td>7.25</td>
+<td>140.93%</td>
+<td>0.022209</td>
+<td>1.33e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>shifted</td>
+<td>4.00</td>
+<td>20.04%</td>
+<td>0.003653</td>
+<td>1.02e-06</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>shifted</td>
+<td>5.00</td>
+<td>30.15%</td>
+<td>0.004080</td>
+<td>2.06e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>shifted</td>
+<td>6.00</td>
+<td>40.82%</td>
+<td>0.006049</td>
+<td>8.46e-08</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>x</td>
+<td>shifted</td>
+<td>7.25</td>
+<td>42.94%</td>
+<td>0.006767</td>
+<td>1.97e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>centered</td>
+<td>4.00</td>
+<td>131.55%</td>
+<td>0.023978</td>
+<td>1.06e-06</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>centered</td>
+<td>5.00</td>
+<td>154.57%</td>
+<td>0.020920</td>
+<td>2.92e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>centered</td>
+<td>6.00</td>
+<td>134.80%</td>
+<td>0.019976</td>
+<td>7.40e-08</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>centered</td>
+<td>7.25</td>
+<td>136.00%</td>
+<td>0.021432</td>
+<td>1.33e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>shifted</td>
+<td>4.00</td>
+<td>47.15%</td>
+<td>0.008595</td>
+<td>1.01e-06</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>shifted</td>
+<td>5.00</td>
+<td>64.51%</td>
+<td>0.008730</td>
+<td>1.92e-07</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>shifted</td>
+<td>6.00</td>
+<td>82.76%</td>
+<td>0.012264</td>
+<td>8.46e-08</td>
+</tr>
+<tr>
+<td>48³</td>
+<td>y</td>
+<td>shifted</td>
+<td>7.25</td>
+<td>74.25%</td>
+<td>0.011701</td>
+<td>1.97e-07</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/d_fresnel_waves.csv">Wave and per-frequency scores</a> · <a href="evidence/d_fresnel_material.csv">Material accuracy and sensitivity</a> · <a href="evidence/d_fresnel_summary.csv">All numerical and cost fields</a></p></main></body></html>
