@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>先验约定 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../native/index.html">全域细网</a><a href="../native/gallery.html">逐码复波</a><a href="../native/frontier.html">三轴比较</a><a href="../native/tables.html">逐件结果</a><a href="../native/theory.html">细网物理</a><a href="../native/calibration.html">5+1 的必要条件</a><a href="../native/information.html">信息上限</a><a href="../native/radiation/index.html">可解性证明</a><a href="index.html">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="../cavity_response/index.html">闭腔比较</a><a href="../native/fresnel_margin/index.html">实物误差边界</a><a href="../native/handoff.html">细网复算</a><a href="protocol.html" aria-current="page">先验约定</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">八种网格起点是否给出有用的材料方向</h1>
+<p>2026 年 12 月 12 日 21:59，新加坡时间，在线接口已交付冻结。所有分析只涉及材料，禁止读取六件基准、确认组、压力组、实测、散射测量或留出预测。复用既有 200 件训练的 cell 权重。25 件既有开发材料参与过选模，固定顺序只取前十件，每族两件，另造三件只作材料诊断的解析几何。没有重新训练、选超参或对物理求解器作选择。输出不构成反演、复波、标定或同预算比较。</p>
+<p>在线映射读取 <a href="guide.py">guide.py</a> 和已训练的 cell/model.npz。learned 为八起点学习引导，linear 保留八起点和单纯形、门控、固定斜率但关掉学习读出，single 只用 000 起点的有学习映射。对边缘不完整块，该相位原样保留输入。三者只提供候选，不把它们当作必然下降的优化步。</p>
+<h2 id="_2">固定诊断</h2>
+<p>同一真实材料 v 按下列五种条件构造输入 u。随机扰动使用固定种子，不在不同方法间重采样。</p>
+<ol>
+<li>原值。检查对已正确材料的损伤。</li>
+<li>重复原始 2³ 粗均值。检查在仅有均值时重建细节。</li>
+<li>在材料前景及一格邻域内加入标准差为峰值 8% 的独立实高斯扰动并裁剪至 [0,5.5]。检查局部细网噪声。</li>
+<li>精确粗均值经 single 延拓。检查已在原学习表示上的材料能否继续改善。</li>
+<li>对含材料的粗格加入标准差为细网峰值 5% 的独立实高斯扰动，裁剪至 [0,5.5]，再经 single 延拓。检查有误的粗均值能否通过错位表征修正。</li>
+</ol>
+<p>对每一种组合只取完整的单次更新，不利用真值选择引导强度。记录 \(d=D(u)-u\) 与 \(v-u\) 的实内积、方向余弦、完整一步误差和 χ≥0.30 的 IoU。区分原始 2³ 子块均值与剩余细节误差。三件解析几何为曲管、触边斜楔和交替格纹，格纹用于显式暴露块均值丢失高频信息的反例。检查所有 48 种轴反射和置换、远离边界的一格平移、无环绕、边界保真、质量和盒，以及与原 cell 逐相位的独立复算。诊断单线程、低优先级，以累计 CPU/墙钟低于 0.25 运行。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="PROTOCOL_ZH.md">Markdown 原文</a></footer></body></html>

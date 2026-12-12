@@ -1,10 +1,18 @@
-# 三维端口学习的两轮检验
+# 三维端口学习的三轮检验
 
-**最新结果见[子体素学习与独立确认](refinement/REPORT_ZH.md)。** 80 dB 原组六件中，约 25 秒的材料 Rel-L2、重复格 IoU、隐藏接收和 4.60 GHz 误差中位为 .115、.768、5.03σ、8.30σ。原组两档各 3/6 件同时过四项，新组六件各 2/6。弯缆与 −20 dB 串扰校准后 12 对结果逐位一致。新组出现了两项复波过线、空气通道仍误填 93% 的反例。同机物理对照更快。
+**第三轮在原六件 80 dB 上，路线 A 中位用时 23.17 秒，材料 Rel-L2 为 .109，IoU 为 .768，隐藏接收和 4.60 GHz 复波误差分别为 5.03σ、8.64σ。** 按原合同逐件检验，70、80 dB 各 3/6 件同时过四项。再加时间和核腔不劣条件，分别剩 2/6 和 3/6。弯缆和 −20 dB 串扰经 5+1 校准后，12 对独立重建逐位一致。三组的 36 个配对条件下，同机纯物理对照都更快。
+
+在另外六件首次确认材料上，与同起点无引导的两步全波校正相比，末段神经引导让 12 个条件的细格材料误差和分割全部改善，隐藏接收却有 11 次退步。一件薄板的 46 个空气格全部误填，70 dB 的双波仍通过。实物 B 在严格 210 秒时钟内胜过两件物理对照，共同步数时两件落后。闭腔仍有一个新站失效例。
+
+[第三轮报告](native/REPORT_ZH.md) · [三维切面和逐码复波](native/gallery.html) · [时间、精度与复波](native/frontier.html) · [逐件表](native/TABLES_ZH.md) · [五标准校准证明](native/CALIBRATION_ZH.md) · [可辨识性界](native/INFORMATION_ZH.md) · [交接与复算](native/HANDOFF_ZH.md)
+
+## 第二轮　守恒子格学习与独立材料确认
+
+**第二轮结果见[子体素学习与独立确认](refinement/REPORT_ZH.md)。** 80 dB 原组六件中，约 25 秒的材料 Rel-L2、重复格 IoU、隐藏接收和 4.60 GHz 误差中位为 .115、.768、5.03σ、8.30σ。原组两档各 3/6 件同时过四项，新组六件各 2/6。弯缆与 −20 dB 串扰校准后 12 对结果逐位一致。新组出现了两项复波过线、空气通道仍误填 93% 的反例。同机物理对照更快。
 
 实物复演把带外预测和落盘也计入 210 秒。神经场在 TwoCubes、CubeSpheres 上的交叉极化误差为 54.43%、47.67%，共同步数时两件都输给物理法。高 Q 闭腔从强物理起点出发，双波同降 5/6 件。
 
-[最新逐件表](refinement/TABLES_ZH.md) · [三维切面与盲波](refinement/atlas.html) · [三轴比较](refinement/frontier.html) · [公式与证明](refinement/THEORY_ZH.md) · [复现与数值包](refinement/HANDOFF_ZH.md)
+[第二轮逐件表](refinement/TABLES_ZH.md) · [三维切面与盲波](refinement/atlas.html) · [三轴比较](refinement/frontier.html) · [公式与证明](refinement/THEORY_ZH.md) · [复现与数值包](refinement/HANDOFF_ZH.md)
 
 ---
 

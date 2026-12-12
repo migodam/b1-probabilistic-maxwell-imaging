@@ -1,6 +1,6 @@
 # P5-v2 复现入口
 
-后续追加了[子体素与独立确认复现入口](refinement/HANDOFF_ZH.md)。下文保留首次冻结结果、原始训练与输入准备流程，重新评分后续工作时需要两份归档。
+最新的[全域 24³ 复算入口](native/HANDOFF_ZH.md)列出三份数值包、411 个封存端点、复波和交互图生成命令。只复演[守恒子格与前次确认](refinement/HANDOFF_ZH.md)时使用前两份数值包。下文保留首次冻结结果、原始训练与输入准备流程。
 
 [主报告](REPORT_ZH.md) · [独立开发](LOOPS_ZH.md) · [冻结合同](FREEZE_ZH.md) · [原始观测 ID](evidence/inputs.csv) · [三维数据与复波](atlas.html) · [速度与盲波](frontier.html)
 

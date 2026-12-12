@@ -1,0 +1,2360 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔逐件 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../native/index.html">全域细网</a><a href="../native/gallery.html">逐码复波</a><a href="../native/frontier.html">三轴比较</a><a href="../native/tables.html">逐件结果</a><a href="../native/theory.html">细网物理</a><a href="../native/calibration.html">5+1 的必要条件</a><a href="../native/information.html">信息上限</a><a href="../native/radiation/index.html">可解性证明</a><a href="../phase_prior/index.html">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="index.html">闭腔比较</a><a href="../native/fresnel_margin/index.html">实物误差边界</a><a href="../native/handoff.html">细网复算</a><a href="theory.html">闭腔推导</a><a href="tables.html" aria-current="page">闭腔逐件</a><a href="handoff.html">闭腔复算</a><a href="protocol.html">冻结记录</a><a href="plan.html">先验假设</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="q">高 Q 闭腔逐件记录</h1>
+<p><a href="index.html">结论</a> · <a href="theory.html">推导</a> · <a href="handoff.html">复算</a> · <a href="scores.csv">36 行原表</a> · <a href="inputs.csv">18 条观测</a></p>
+<p>编号为 pmpc09_3d_01 至 06 的后两位。C0 为均值直接法，F 为历史同结构神经细化，Z 取零引导，D 为三线性，B 为过滤后的神经引导，W 允许均值移动。每个端点用自身的 12³ 材料读出两组复波。</p>
+<h2 id="_1">实际细格、体积和复波</h2>
+<p>内误差以真目标内部的材料二范数归一。背景为真目标之外的材料 RMS。体积比为重建与真值的 χ≥0.35 体素数之比，交、误、漏分别为命中、误报和漏报的体素数。H1 与 H2 是每个复数的均方根误差除以 0.0002。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>件</th>
+<th style="text-align: right;">臂</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内误差</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">交</th>
+<th style="text-align: right;">误</th>
+<th style="text-align: right;">漏</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.53022</td>
+<td style="text-align: right;">0.64078</td>
+<td style="text-align: right;">0.47923</td>
+<td style="text-align: right;">0.16190</td>
+<td style="text-align: right;">0.98824</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">1.28696</td>
+<td style="text-align: right;">5.10524</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.49451</td>
+<td style="text-align: right;">0.66176</td>
+<td style="text-align: right;">0.45176</td>
+<td style="text-align: right;">0.14469</td>
+<td style="text-align: right;">0.99412</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">1.32033</td>
+<td style="text-align: right;">4.64296</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.51138</td>
+<td style="text-align: right;">0.66986</td>
+<td style="text-align: right;">0.46270</td>
+<td style="text-align: right;">0.15635</td>
+<td style="text-align: right;">1.05294</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1.22839</td>
+<td style="text-align: right;">4.31667</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.50212</td>
+<td style="text-align: right;">0.68293</td>
+<td style="text-align: right;">0.45543</td>
+<td style="text-align: right;">0.15207</td>
+<td style="text-align: right;">1.02941</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1.24568</td>
+<td style="text-align: right;">4.15591</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.49811</td>
+<td style="text-align: right;">0.68137</td>
+<td style="text-align: right;">0.45221</td>
+<td style="text-align: right;">0.15026</td>
+<td style="text-align: right;">1.01765</td>
+<td style="text-align: right;">139</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">1.28205</td>
+<td style="text-align: right;">4.15711</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.49061</td>
+<td style="text-align: right;">0.70443</td>
+<td style="text-align: right;">0.44890</td>
+<td style="text-align: right;">0.14290</td>
+<td style="text-align: right;">1.03529</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1.19657</td>
+<td style="text-align: right;">4.01173</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.65386</td>
+<td style="text-align: right;">0.46392</td>
+<td style="text-align: right;">0.57526</td>
+<td style="text-align: right;">0.15997</td>
+<td style="text-align: right;">1.44828</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.13356</td>
+<td style="text-align: right;">1.83730</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.60811</td>
+<td style="text-align: right;">0.46154</td>
+<td style="text-align: right;">0.53922</td>
+<td style="text-align: right;">0.14595</td>
+<td style="text-align: right;">1.45690</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.03415</td>
+<td style="text-align: right;">1.64725</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.61943</td>
+<td style="text-align: right;">0.45226</td>
+<td style="text-align: right;">0.54758</td>
+<td style="text-align: right;">0.15041</td>
+<td style="text-align: right;">1.49138</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.02136</td>
+<td style="text-align: right;">1.63173</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.61228</td>
+<td style="text-align: right;">0.46632</td>
+<td style="text-align: right;">0.54215</td>
+<td style="text-align: right;">0.14807</td>
+<td style="text-align: right;">1.43966</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.02429</td>
+<td style="text-align: right;">1.60932</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.60884</td>
+<td style="text-align: right;">0.46632</td>
+<td style="text-align: right;">0.53941</td>
+<td style="text-align: right;">0.14695</td>
+<td style="text-align: right;">1.43966</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.02209</td>
+<td style="text-align: right;">1.60029</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.57214</td>
+<td style="text-align: right;">0.52459</td>
+<td style="text-align: right;">0.51111</td>
+<td style="text-align: right;">0.13502</td>
+<td style="text-align: right;">1.40517</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.93460</td>
+<td style="text-align: right;">1.51742</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.46655</td>
+<td style="text-align: right;">0.67327</td>
+<td style="text-align: right;">0.43101</td>
+<td style="text-align: right;">0.14783</td>
+<td style="text-align: right;">1.08642</td>
+<td style="text-align: right;">204</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">1.03084</td>
+<td style="text-align: right;">1.65101</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.42582</td>
+<td style="text-align: right;">0.67774</td>
+<td style="text-align: right;">0.39658</td>
+<td style="text-align: right;">0.13035</td>
+<td style="text-align: right;">1.07819</td>
+<td style="text-align: right;">204</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0.93219</td>
+<td style="text-align: right;">1.50144</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.44744</td>
+<td style="text-align: right;">0.68333</td>
+<td style="text-align: right;">0.41629</td>
+<td style="text-align: right;">0.13791</td>
+<td style="text-align: right;">1.07819</td>
+<td style="text-align: right;">205</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">0.98306</td>
+<td style="text-align: right;">1.52446</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.43038</td>
+<td style="text-align: right;">0.68792</td>
+<td style="text-align: right;">0.40137</td>
+<td style="text-align: right;">0.13182</td>
+<td style="text-align: right;">1.06996</td>
+<td style="text-align: right;">205</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">0.95311</td>
+<td style="text-align: right;">1.46640</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.43660</td>
+<td style="text-align: right;">0.67987</td>
+<td style="text-align: right;">0.40657</td>
+<td style="text-align: right;">0.13388</td>
+<td style="text-align: right;">1.09465</td>
+<td style="text-align: right;">206</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">0.95124</td>
+<td style="text-align: right;">1.51676</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.42773</td>
+<td style="text-align: right;">0.69333</td>
+<td style="text-align: right;">0.39853</td>
+<td style="text-align: right;">0.13082</td>
+<td style="text-align: right;">1.09053</td>
+<td style="text-align: right;">208</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">0.95441</td>
+<td style="text-align: right;">1.45224</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.67054</td>
+<td style="text-align: right;">0.49682</td>
+<td style="text-align: right;">0.61077</td>
+<td style="text-align: right;">0.13822</td>
+<td style="text-align: right;">0.79389</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">2.27799</td>
+<td style="text-align: right;">2.53312</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.64938</td>
+<td style="text-align: right;">0.53704</td>
+<td style="text-align: right;">0.59852</td>
+<td style="text-align: right;">0.12641</td>
+<td style="text-align: right;">0.90076</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">2.23333</td>
+<td style="text-align: right;">2.49506</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.63738</td>
+<td style="text-align: right;">0.60256</td>
+<td style="text-align: right;">0.58119</td>
+<td style="text-align: right;">0.13026</td>
+<td style="text-align: right;">0.90840</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">2.15214</td>
+<td style="text-align: right;">2.34204</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.63047</td>
+<td style="text-align: right;">0.58974</td>
+<td style="text-align: right;">0.57701</td>
+<td style="text-align: right;">0.12688</td>
+<td style="text-align: right;">0.89313</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">2.14730</td>
+<td style="text-align: right;">2.36216</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.63040</td>
+<td style="text-align: right;">0.58974</td>
+<td style="text-align: right;">0.57912</td>
+<td style="text-align: right;">0.12444</td>
+<td style="text-align: right;">0.89313</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">2.15591</td>
+<td style="text-align: right;">2.37708</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.62622</td>
+<td style="text-align: right;">0.61146</td>
+<td style="text-align: right;">0.58130</td>
+<td style="text-align: right;">0.11705</td>
+<td style="text-align: right;">0.93130</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">1.94411</td>
+<td style="text-align: right;">2.41971</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.46027</td>
+<td style="text-align: right;">0.60123</td>
+<td style="text-align: right;">0.37596</td>
+<td style="text-align: right;">0.12281</td>
+<td style="text-align: right;">1.08800</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1.48687</td>
+<td style="text-align: right;">2.58537</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.38513</td>
+<td style="text-align: right;">0.65605</td>
+<td style="text-align: right;">0.30966</td>
+<td style="text-align: right;">0.10758</td>
+<td style="text-align: right;">1.08000</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">1.43439</td>
+<td style="text-align: right;">2.32475</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.42973</td>
+<td style="text-align: right;">0.61728</td>
+<td style="text-align: right;">0.34984</td>
+<td style="text-align: right;">0.11677</td>
+<td style="text-align: right;">1.09600</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.21127</td>
+<td style="text-align: right;">2.52227</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.40956</td>
+<td style="text-align: right;">0.63750</td>
+<td style="text-align: right;">0.33133</td>
+<td style="text-align: right;">0.11288</td>
+<td style="text-align: right;">1.09600</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">2.01952</td>
+<td style="text-align: right;">2.41904</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.41389</td>
+<td style="text-align: right;">0.64375</td>
+<td style="text-align: right;">0.33607</td>
+<td style="text-align: right;">0.11318</td>
+<td style="text-align: right;">1.10400</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">1.80528</td>
+<td style="text-align: right;">2.44806</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.34326</td>
+<td style="text-align: right;">0.68182</td>
+<td style="text-align: right;">0.27560</td>
+<td style="text-align: right;">0.09736</td>
+<td style="text-align: right;">1.07200</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1.66018</td>
+<td style="text-align: right;">2.10938</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.66468</td>
+<td style="text-align: right;">0.52018</td>
+<td style="text-align: right;">0.55381</td>
+<td style="text-align: right;">0.20121</td>
+<td style="text-align: right;">1.18710</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">2.55245</td>
+<td style="text-align: right;">2.27039</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">0.63832</td>
+<td style="text-align: right;">0.56279</td>
+<td style="text-align: right;">0.53723</td>
+<td style="text-align: right;">0.18904</td>
+<td style="text-align: right;">1.16774</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">2.46199</td>
+<td style="text-align: right;">2.21759</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">0.65518</td>
+<td style="text-align: right;">0.54091</td>
+<td style="text-align: right;">0.54774</td>
+<td style="text-align: right;">0.19721</td>
+<td style="text-align: right;">1.18710</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">2.55743</td>
+<td style="text-align: right;">2.18210</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">0.64841</td>
+<td style="text-align: right;">0.54338</td>
+<td style="text-align: right;">0.54369</td>
+<td style="text-align: right;">0.19404</td>
+<td style="text-align: right;">1.18065</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">2.53777</td>
+<td style="text-align: right;">2.16507</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">0.64351</td>
+<td style="text-align: right;">0.55251</td>
+<td style="text-align: right;">0.54062</td>
+<td style="text-align: right;">0.19174</td>
+<td style="text-align: right;">1.19355</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">2.51795</td>
+<td style="text-align: right;">2.16852</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.62635</td>
+<td style="text-align: right;">0.56054</td>
+<td style="text-align: right;">0.52169</td>
+<td style="text-align: right;">0.19011</td>
+<td style="text-align: right;">1.24516</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">2.72987</td>
+<td style="text-align: right;">2.13137</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">粗格读出</h2>
+<p>F、Z、D、B 均值数组与 C0 一致。W 在同一阈值分割内允许均值移动。粗格评分用母数据独立给出的 6³ 标签，细格真值的块均值另计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>件</th>
+<th style="text-align: right;">臂</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内误差</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">体积比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.35092</td>
+<td style="text-align: right;">0.71429</td>
+<td style="text-align: right;">0.34165</td>
+<td style="text-align: right;">0.04192</td>
+<td style="text-align: right;">0.77778</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.34788</td>
+<td style="text-align: right;">0.71429</td>
+<td style="text-align: right;">0.33977</td>
+<td style="text-align: right;">0.03962</td>
+<td style="text-align: right;">0.77778</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.47566</td>
+<td style="text-align: right;">0.68000</td>
+<td style="text-align: right;">0.41827</td>
+<td style="text-align: right;">0.09372</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.45626</td>
+<td style="text-align: right;">0.68000</td>
+<td style="text-align: right;">0.40224</td>
+<td style="text-align: right;">0.08842</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.27975</td>
+<td style="text-align: right;">0.78049</td>
+<td style="text-align: right;">0.27148</td>
+<td style="text-align: right;">0.03732</td>
+<td style="text-align: right;">0.82500</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.27145</td>
+<td style="text-align: right;">0.78049</td>
+<td style="text-align: right;">0.26344</td>
+<td style="text-align: right;">0.03515</td>
+<td style="text-align: right;">0.82500</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.49471</td>
+<td style="text-align: right;">0.61905</td>
+<td style="text-align: right;">0.48930</td>
+<td style="text-align: right;">0.02314</td>
+<td style="text-align: right;">0.61905</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.50657</td>
+<td style="text-align: right;">0.61905</td>
+<td style="text-align: right;">0.50087</td>
+<td style="text-align: right;">0.02606</td>
+<td style="text-align: right;">0.61905</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.19656</td>
+<td style="text-align: right;">0.76190</td>
+<td style="text-align: right;">0.17629</td>
+<td style="text-align: right;">0.03078</td>
+<td style="text-align: right;">0.85000</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.19357</td>
+<td style="text-align: right;">0.76190</td>
+<td style="text-align: right;">0.17463</td>
+<td style="text-align: right;">0.02959</td>
+<td style="text-align: right;">0.85000</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">0.48853</td>
+<td style="text-align: right;">0.65517</td>
+<td style="text-align: right;">0.40528</td>
+<td style="text-align: right;">0.13904</td>
+<td style="text-align: right;">0.92000</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">0.48487</td>
+<td style="text-align: right;">0.65517</td>
+<td style="text-align: right;">0.40779</td>
+<td style="text-align: right;">0.13345</td>
+<td style="text-align: right;">0.92000</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">双波与形态联合判定</h2>
+<p>左臂减右臂。双波须各自严格下降，两格 Rel-L2 须各自不增，IoU 须各自不降。分数在显示前按全精度判定。仅当不同的材料端点均在预算内时有效。完整差值见 <a href="deltas.csv">66 组配对</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>件</th>
+<th style="text-align: right;">比较</th>
+<th style="text-align: right;">ΔH1</th>
+<th style="text-align: right;">ΔH2</th>
+<th style="text-align: right;">细格ΔL2</th>
+<th style="text-align: right;">细格ΔIoU</th>
+<th style="text-align: right;">粗格ΔL2</th>
+<th style="text-align: right;">粗格ΔIoU</th>
+<th style="text-align: right;">联合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">+0.03336</td>
+<td style="text-align: right;">-0.46227</td>
+<td style="text-align: right;">-0.03572</td>
+<td style="text-align: right;">+0.02099</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">-0.09941</td>
+<td style="text-align: right;">-0.19004</td>
+<td style="text-align: right;">-0.04575</td>
+<td style="text-align: right;">-0.00238</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">-0.09865</td>
+<td style="text-align: right;">-0.14957</td>
+<td style="text-align: right;">-0.04072</td>
+<td style="text-align: right;">+0.00447</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">-0.04466</td>
+<td style="text-align: right;">-0.03806</td>
+<td style="text-align: right;">-0.02116</td>
+<td style="text-align: right;">+0.04022</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">-0.05248</td>
+<td style="text-align: right;">-0.26062</td>
+<td style="text-align: right;">-0.07514</td>
+<td style="text-align: right;">+0.05482</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">F-C0</td>
+<td style="text-align: right;">-0.09045</td>
+<td style="text-align: right;">-0.05280</td>
+<td style="text-align: right;">-0.02636</td>
+<td style="text-align: right;">+0.04261</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">-0.05858</td>
+<td style="text-align: right;">-0.78857</td>
+<td style="text-align: right;">-0.01884</td>
+<td style="text-align: right;">+0.02908</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">-0.11220</td>
+<td style="text-align: right;">-0.20557</td>
+<td style="text-align: right;">-0.03443</td>
+<td style="text-align: right;">-0.01166</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">-0.04777</td>
+<td style="text-align: right;">-0.12655</td>
+<td style="text-align: right;">-0.01911</td>
+<td style="text-align: right;">+0.01007</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">-0.12585</td>
+<td style="text-align: right;">-0.19108</td>
+<td style="text-align: right;">-0.03316</td>
+<td style="text-align: right;">+0.10575</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">+0.72440</td>
+<td style="text-align: right;">-0.06311</td>
+<td style="text-align: right;">-0.03054</td>
+<td style="text-align: right;">+0.01606</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">Z-C0</td>
+<td style="text-align: right;">+0.00498</td>
+<td style="text-align: right;">-0.08829</td>
+<td style="text-align: right;">-0.00950</td>
+<td style="text-align: right;">+0.02073</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">-0.04129</td>
+<td style="text-align: right;">-0.94933</td>
+<td style="text-align: right;">-0.02810</td>
+<td style="text-align: right;">+0.04215</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">-0.10927</td>
+<td style="text-align: right;">-0.22798</td>
+<td style="text-align: right;">-0.04158</td>
+<td style="text-align: right;">+0.00240</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">-0.07773</td>
+<td style="text-align: right;">-0.18462</td>
+<td style="text-align: right;">-0.03617</td>
+<td style="text-align: right;">+0.01465</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">-0.13069</td>
+<td style="text-align: right;">-0.17097</td>
+<td style="text-align: right;">-0.04007</td>
+<td style="text-align: right;">+0.09293</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">+0.53264</td>
+<td style="text-align: right;">-0.16634</td>
+<td style="text-align: right;">-0.05071</td>
+<td style="text-align: right;">+0.03627</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">D-C0</td>
+<td style="text-align: right;">-0.01468</td>
+<td style="text-align: right;">-0.10532</td>
+<td style="text-align: right;">-0.01627</td>
+<td style="text-align: right;">+0.02320</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">-0.00492</td>
+<td style="text-align: right;">-0.94813</td>
+<td style="text-align: right;">-0.03212</td>
+<td style="text-align: right;">+0.04060</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">-0.11147</td>
+<td style="text-align: right;">-0.23700</td>
+<td style="text-align: right;">-0.04502</td>
+<td style="text-align: right;">+0.00240</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">-0.07960</td>
+<td style="text-align: right;">-0.13426</td>
+<td style="text-align: right;">-0.02995</td>
+<td style="text-align: right;">+0.00660</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">-0.12208</td>
+<td style="text-align: right;">-0.15604</td>
+<td style="text-align: right;">-0.04014</td>
+<td style="text-align: right;">+0.09293</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">+0.31840</td>
+<td style="text-align: right;">-0.13731</td>
+<td style="text-align: right;">-0.04638</td>
+<td style="text-align: right;">+0.04252</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B-C0</td>
+<td style="text-align: right;">-0.03449</td>
+<td style="text-align: right;">-0.10187</td>
+<td style="text-align: right;">-0.02116</td>
+<td style="text-align: right;">+0.03233</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">-0.09040</td>
+<td style="text-align: right;">-1.09351</td>
+<td style="text-align: right;">-0.03961</td>
+<td style="text-align: right;">+0.06366</td>
+<td style="text-align: right;">-0.00304</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">-0.19896</td>
+<td style="text-align: right;">-0.31988</td>
+<td style="text-align: right;">-0.08172</td>
+<td style="text-align: right;">+0.06067</td>
+<td style="text-align: right;">-0.01941</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">-0.07642</td>
+<td style="text-align: right;">-0.19878</td>
+<td style="text-align: right;">-0.03881</td>
+<td style="text-align: right;">+0.02007</td>
+<td style="text-align: right;">-0.00830</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">-0.33388</td>
+<td style="text-align: right;">-0.11341</td>
+<td style="text-align: right;">-0.04431</td>
+<td style="text-align: right;">+0.11465</td>
+<td style="text-align: right;">+0.01186</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">+0.17331</td>
+<td style="text-align: right;">-0.47599</td>
+<td style="text-align: right;">-0.11701</td>
+<td style="text-align: right;">+0.08059</td>
+<td style="text-align: right;">-0.00299</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W-C0</td>
+<td style="text-align: right;">+0.17742</td>
+<td style="text-align: right;">-0.13902</td>
+<td style="text-align: right;">-0.03832</td>
+<td style="text-align: right;">+0.04036</td>
+<td style="text-align: right;">-0.00366</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">-0.03828</td>
+<td style="text-align: right;">-0.48586</td>
+<td style="text-align: right;">+0.00360</td>
+<td style="text-align: right;">+0.01961</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">-0.01206</td>
+<td style="text-align: right;">-0.04696</td>
+<td style="text-align: right;">+0.00073</td>
+<td style="text-align: right;">+0.00478</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">+0.01905</td>
+<td style="text-align: right;">+0.01531</td>
+<td style="text-align: right;">+0.01078</td>
+<td style="text-align: right;">+0.00213</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">-0.07742</td>
+<td style="text-align: right;">-0.11798</td>
+<td style="text-align: right;">-0.01898</td>
+<td style="text-align: right;">+0.05271</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">+0.37088</td>
+<td style="text-align: right;">+0.12331</td>
+<td style="text-align: right;">+0.02876</td>
+<td style="text-align: right;">-0.01230</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B-F</td>
+<td style="text-align: right;">+0.05596</td>
+<td style="text-align: right;">-0.04907</td>
+<td style="text-align: right;">+0.00519</td>
+<td style="text-align: right;">-0.01028</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">+0.05366</td>
+<td style="text-align: right;">-0.15956</td>
+<td style="text-align: right;">-0.01328</td>
+<td style="text-align: right;">+0.01152</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">+0.00073</td>
+<td style="text-align: right;">-0.03143</td>
+<td style="text-align: right;">-0.01059</td>
+<td style="text-align: right;">+0.01406</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">-0.03182</td>
+<td style="text-align: right;">-0.00771</td>
+<td style="text-align: right;">-0.01084</td>
+<td style="text-align: right;">-0.00347</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">+0.00377</td>
+<td style="text-align: right;">+0.03504</td>
+<td style="text-align: right;">-0.00699</td>
+<td style="text-align: right;">-0.01282</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">-0.40599</td>
+<td style="text-align: right;">-0.07420</td>
+<td style="text-align: right;">-0.01584</td>
+<td style="text-align: right;">+0.02647</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B-Z</td>
+<td style="text-align: right;">-0.03948</td>
+<td style="text-align: right;">-0.01358</td>
+<td style="text-align: right;">-0.01167</td>
+<td style="text-align: right;">+0.01160</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">+0.03637</td>
+<td style="text-align: right;">+0.00120</td>
+<td style="text-align: right;">-0.00402</td>
+<td style="text-align: right;">-0.00155</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">-0.00220</td>
+<td style="text-align: right;">-0.00902</td>
+<td style="text-align: right;">-0.00344</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">-0.00187</td>
+<td style="text-align: right;">+0.05036</td>
+<td style="text-align: right;">+0.00622</td>
+<td style="text-align: right;">-0.00805</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">+0.00861</td>
+<td style="text-align: right;">+0.01493</td>
+<td style="text-align: right;">-0.00007</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">-0.21424</td>
+<td style="text-align: right;">+0.02902</td>
+<td style="text-align: right;">+0.00433</td>
+<td style="text-align: right;">+0.00625</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B-D</td>
+<td style="text-align: right;">-0.01981</td>
+<td style="text-align: right;">+0.00345</td>
+<td style="text-align: right;">-0.00489</td>
+<td style="text-align: right;">+0.00913</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">+0.08548</td>
+<td style="text-align: right;">+0.14537</td>
+<td style="text-align: right;">+0.00749</td>
+<td style="text-align: right;">-0.02306</td>
+<td style="text-align: right;">+0.00304</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">+0.08749</td>
+<td style="text-align: right;">+0.08287</td>
+<td style="text-align: right;">+0.03670</td>
+<td style="text-align: right;">-0.05827</td>
+<td style="text-align: right;">+0.01941</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">-0.00317</td>
+<td style="text-align: right;">+0.06452</td>
+<td style="text-align: right;">+0.00887</td>
+<td style="text-align: right;">-0.01347</td>
+<td style="text-align: right;">+0.00830</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">+0.21180</td>
+<td style="text-align: right;">-0.04263</td>
+<td style="text-align: right;">+0.00417</td>
+<td style="text-align: right;">-0.02172</td>
+<td style="text-align: right;">-0.01186</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">+0.14509</td>
+<td style="text-align: right;">+0.33868</td>
+<td style="text-align: right;">+0.07063</td>
+<td style="text-align: right;">-0.03807</td>
+<td style="text-align: right;">+0.00299</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B-W</td>
+<td style="text-align: right;">-0.21191</td>
+<td style="text-align: right;">+0.03715</td>
+<td style="text-align: right;">+0.01716</td>
+<td style="text-align: right;">-0.00803</td>
+<td style="text-align: right;">+0.00366</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">+0.01729</td>
+<td style="text-align: right;">-0.16076</td>
+<td style="text-align: right;">-0.00926</td>
+<td style="text-align: right;">+0.01307</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">+0.00293</td>
+<td style="text-align: right;">-0.02241</td>
+<td style="text-align: right;">-0.00715</td>
+<td style="text-align: right;">+0.01406</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">-0.02995</td>
+<td style="text-align: right;">-0.05807</td>
+<td style="text-align: right;">-0.01706</td>
+<td style="text-align: right;">+0.00459</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">-0.00484</td>
+<td style="text-align: right;">+0.02012</td>
+<td style="text-align: right;">-0.00692</td>
+<td style="text-align: right;">-0.01282</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">-0.19176</td>
+<td style="text-align: right;">-0.10323</td>
+<td style="text-align: right;">-0.02017</td>
+<td style="text-align: right;">+0.02022</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">D-Z</td>
+<td style="text-align: right;">-0.01966</td>
+<td style="text-align: right;">-0.01704</td>
+<td style="text-align: right;">-0.00678</td>
+<td style="text-align: right;">+0.00247</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">-0.12376</td>
+<td style="text-align: right;">-0.63123</td>
+<td style="text-align: right;">-0.00389</td>
+<td style="text-align: right;">+0.04267</td>
+<td style="text-align: right;">-0.00304</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">-0.09955</td>
+<td style="text-align: right;">-0.12983</td>
+<td style="text-align: right;">-0.03597</td>
+<td style="text-align: right;">+0.06305</td>
+<td style="text-align: right;">-0.01941</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">通过</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">+0.02223</td>
+<td style="text-align: right;">-0.04920</td>
+<td style="text-align: right;">+0.00191</td>
+<td style="text-align: right;">+0.01559</td>
+<td style="text-align: right;">-0.00830</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">-0.28922</td>
+<td style="text-align: right;">-0.07535</td>
+<td style="text-align: right;">-0.02315</td>
+<td style="text-align: right;">+0.07443</td>
+<td style="text-align: right;">+0.01186</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">+0.22579</td>
+<td style="text-align: right;">-0.21537</td>
+<td style="text-align: right;">-0.04187</td>
+<td style="text-align: right;">+0.02577</td>
+<td style="text-align: right;">-0.00299</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W-F</td>
+<td style="text-align: right;">+0.26787</td>
+<td style="text-align: right;">-0.08622</td>
+<td style="text-align: right;">-0.01197</td>
+<td style="text-align: right;">-0.00225</td>
+<td style="text-align: right;">-0.00366</td>
+<td style="text-align: right;">+0.00000</td>
+<td style="text-align: right;">未过</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">受理和停止记录</h2>
+<p>6³、12³ 均值段和细化段均给受理次数除以实际试探次数。均值试探不包括每格的初始读出。原波 SSE 用拟合复波实、虚部各自噪声尺度归一后求平方和。止因“均值”或“细化”表示达到该段预定步数，“非降”表示下一次线性化不再给原波下降方向。完整记录见 <a href="stages.csv">阶段</a>、<a href="trajectory.csv">每次物理读出</a> 和 <a href="quadratics.csv">子问题</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>件</th>
+<th style="text-align: right;">臂</th>
+<th style="text-align: right;">6³均值</th>
+<th style="text-align: right;">12³均值</th>
+<th style="text-align: right;">细化</th>
+<th style="text-align: right;">回溯</th>
+<th style="text-align: right;">终态SSE</th>
+<th style="text-align: right;">最大VIE</th>
+<th style="text-align: right;">均值KKT</th>
+<th style="text-align: right;">细化KKT</th>
+<th style="text-align: right;">止因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1003.58</td>
+<td style="text-align: right;">1.03e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">918.77</td>
+<td style="text-align: right;">1.06e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">1.48e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">876.87</td>
+<td style="text-align: right;">1.12e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">4.90e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">879.15</td>
+<td style="text-align: right;">1.30e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">6.32e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">898.48</td>
+<td style="text-align: right;">1.11e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">1.25e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">850.89</td>
+<td style="text-align: right;">1.08e-13</td>
+<td style="text-align: right;">2.18e-16</td>
+<td style="text-align: right;">3.04e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">634.65</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">564.13</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">5.64e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">550.80</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">2.61e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">547.64</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">7.92e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">549.11</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">5.13e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">481.27</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">2.27e-16</td>
+<td style="text-align: right;">1.11e-12</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">840.72</td>
+<td style="text-align: right;">1.17e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">806.79</td>
+<td style="text-align: right;">1.23e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">7.33e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2/2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">784.11</td>
+<td style="text-align: right;">1.17e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">8.22e-14</td>
+<td style="text-align: right;">非降</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">781.30</td>
+<td style="text-align: right;">1.23e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">7.43e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">789.61</td>
+<td style="text-align: right;">1.24e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">7.34e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">783.32</td>
+<td style="text-align: right;">1.30e-13</td>
+<td style="text-align: right;">2.85e-16</td>
+<td style="text-align: right;">9.79e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1024.90</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">914.58</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">2.45e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">856.44</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">1.80e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">857.34</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">2.20e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">861.21</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">1.14e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">787.69</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">3.97e-16</td>
+<td style="text-align: right;">5.00e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">817.62</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">799.62</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">9.34e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">2/2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">782.30</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">1.33e-12</td>
+<td style="text-align: right;">非降</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">780.93</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">4.81e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">787.96</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">1.57e-12</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">6/7</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">755.19</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">8.04e-16</td>
+<td style="text-align: right;">1.08e-12</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">693.06</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">0.00e+00</td>
+<td style="text-align: right;">均值</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">662.33</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">8.82e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">2/2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">643.19</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">7.93e-14</td>
+<td style="text-align: right;">非降</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">642.34</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">9.82e-14</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">644.76</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">1.31e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">608.75</td>
+<td style="text-align: right;">1.01e-13</td>
+<td style="text-align: right;">1.96e-16</td>
+<td style="text-align: right;">9.10e-13</td>
+<td style="text-align: right;">细化</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">各端点实测秒数</h2>
+<p>均值、网络、过滤与细化均为在线净耗时。拟合包含冷装配、均值和相应细化，读出包含 H1、H2 装配与计算。全额还含总装配计时器在两个分段之外测得的间隔。分摊仅将固定装配和名义码计算按 36 个端点分摊。全额≤210 秒为预算门槛。所有端点的跨件训练与读出后精修均为 0 秒。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>件</th>
+<th style="text-align: right;">臂</th>
+<th style="text-align: right;">均值</th>
+<th style="text-align: right;">网络</th>
+<th style="text-align: right;">过滤</th>
+<th style="text-align: right;">细化</th>
+<th style="text-align: right;">拟合</th>
+<th style="text-align: right;">读出</th>
+<th style="text-align: right;">全额</th>
+<th style="text-align: right;">分摊</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">2.3738</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">19.8132</td>
+<td style="text-align: right;">27.5472</td>
+<td style="text-align: right;">47.3604</td>
+<td style="text-align: right;">4.0176</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">2.3542</td>
+<td style="text-align: right;">0.0524</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.5422</td>
+<td style="text-align: right;">21.3881</td>
+<td style="text-align: right;">27.5484</td>
+<td style="text-align: right;">48.9365</td>
+<td style="text-align: right;">5.5937</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">2.5625</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.1603</td>
+<td style="text-align: right;">21.1624</td>
+<td style="text-align: right;">27.5164</td>
+<td style="text-align: right;">48.6788</td>
+<td style="text-align: right;">5.3360</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">2.5864</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0052</td>
+<td style="text-align: right;">0.9941</td>
+<td style="text-align: right;">21.0270</td>
+<td style="text-align: right;">27.4920</td>
+<td style="text-align: right;">48.5190</td>
+<td style="text-align: right;">5.1762</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">2.3814</td>
+<td style="text-align: right;">0.0505</td>
+<td style="text-align: right;">0.0051</td>
+<td style="text-align: right;">0.9942</td>
+<td style="text-align: right;">20.8708</td>
+<td style="text-align: right;">27.5018</td>
+<td style="text-align: right;">48.3726</td>
+<td style="text-align: right;">5.0298</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">2.4053</td>
+<td style="text-align: right;">0.0494</td>
+<td style="text-align: right;">0.0050</td>
+<td style="text-align: right;">1.6750</td>
+<td style="text-align: right;">21.5743</td>
+<td style="text-align: right;">27.5514</td>
+<td style="text-align: right;">49.1258</td>
+<td style="text-align: right;">5.7830</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">2.3125</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">19.7519</td>
+<td style="text-align: right;">27.6160</td>
+<td style="text-align: right;">47.3679</td>
+<td style="text-align: right;">4.0251</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">2.6651</td>
+<td style="text-align: right;">0.0513</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.6197</td>
+<td style="text-align: right;">21.7755</td>
+<td style="text-align: right;">27.6166</td>
+<td style="text-align: right;">49.3921</td>
+<td style="text-align: right;">6.0494</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">2.2899</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.8154</td>
+<td style="text-align: right;">20.5450</td>
+<td style="text-align: right;">27.5173</td>
+<td style="text-align: right;">48.0623</td>
+<td style="text-align: right;">4.7196</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">2.3059</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0054</td>
+<td style="text-align: right;">0.8020</td>
+<td style="text-align: right;">20.5545</td>
+<td style="text-align: right;">27.5199</td>
+<td style="text-align: right;">48.0744</td>
+<td style="text-align: right;">4.7317</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">2.4860</td>
+<td style="text-align: right;">0.0752</td>
+<td style="text-align: right;">0.0082</td>
+<td style="text-align: right;">0.9311</td>
+<td style="text-align: right;">20.9403</td>
+<td style="text-align: right;">27.5288</td>
+<td style="text-align: right;">48.4691</td>
+<td style="text-align: right;">5.1263</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">2.5670</td>
+<td style="text-align: right;">0.0514</td>
+<td style="text-align: right;">0.0056</td>
+<td style="text-align: right;">0.8387</td>
+<td style="text-align: right;">20.9024</td>
+<td style="text-align: right;">27.5144</td>
+<td style="text-align: right;">48.4168</td>
+<td style="text-align: right;">5.0740</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">3.0772</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">20.5166</td>
+<td style="text-align: right;">27.6722</td>
+<td style="text-align: right;">48.1888</td>
+<td style="text-align: right;">4.8461</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">2.9828</td>
+<td style="text-align: right;">0.0553</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.9622</td>
+<td style="text-align: right;">22.4396</td>
+<td style="text-align: right;">27.6726</td>
+<td style="text-align: right;">50.1123</td>
+<td style="text-align: right;">6.7695</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">2.7619</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.6883</td>
+<td style="text-align: right;">20.8898</td>
+<td style="text-align: right;">27.7115</td>
+<td style="text-align: right;">48.6012</td>
+<td style="text-align: right;">5.2585</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">2.9230</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0097</td>
+<td style="text-align: right;">1.1565</td>
+<td style="text-align: right;">21.5314</td>
+<td style="text-align: right;">27.7045</td>
+<td style="text-align: right;">49.2360</td>
+<td style="text-align: right;">5.8932</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">2.9564</td>
+<td style="text-align: right;">0.0510</td>
+<td style="text-align: right;">0.0057</td>
+<td style="text-align: right;">1.9165</td>
+<td style="text-align: right;">22.3693</td>
+<td style="text-align: right;">27.7263</td>
+<td style="text-align: right;">50.0957</td>
+<td style="text-align: right;">6.7529</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">2.6354</td>
+<td style="text-align: right;">0.0500</td>
+<td style="text-align: right;">0.0055</td>
+<td style="text-align: right;">1.9338</td>
+<td style="text-align: right;">22.0644</td>
+<td style="text-align: right;">27.7681</td>
+<td style="text-align: right;">49.8325</td>
+<td style="text-align: right;">6.4897</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">2.2993</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">19.7386</td>
+<td style="text-align: right;">27.4273</td>
+<td style="text-align: right;">47.1660</td>
+<td style="text-align: right;">3.8232</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">2.3463</td>
+<td style="text-align: right;">0.0527</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.4139</td>
+<td style="text-align: right;">21.2523</td>
+<td style="text-align: right;">27.4757</td>
+<td style="text-align: right;">48.7281</td>
+<td style="text-align: right;">5.3853</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">2.3646</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.9283</td>
+<td style="text-align: right;">20.7325</td>
+<td style="text-align: right;">27.4198</td>
+<td style="text-align: right;">48.1523</td>
+<td style="text-align: right;">4.8096</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">2.4008</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0046</td>
+<td style="text-align: right;">0.8949</td>
+<td style="text-align: right;">20.7416</td>
+<td style="text-align: right;">27.3818</td>
+<td style="text-align: right;">48.1233</td>
+<td style="text-align: right;">4.7806</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">2.3994</td>
+<td style="text-align: right;">0.0512</td>
+<td style="text-align: right;">0.0048</td>
+<td style="text-align: right;">0.9883</td>
+<td style="text-align: right;">20.8834</td>
+<td style="text-align: right;">27.3635</td>
+<td style="text-align: right;">48.2468</td>
+<td style="text-align: right;">4.9041</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">2.7934</td>
+<td style="text-align: right;">0.0514</td>
+<td style="text-align: right;">0.0067</td>
+<td style="text-align: right;">0.6842</td>
+<td style="text-align: right;">20.9754</td>
+<td style="text-align: right;">27.3758</td>
+<td style="text-align: right;">48.3512</td>
+<td style="text-align: right;">5.0084</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">2.4145</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">19.8539</td>
+<td style="text-align: right;">27.4946</td>
+<td style="text-align: right;">47.3485</td>
+<td style="text-align: right;">4.0058</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">2.4008</td>
+<td style="text-align: right;">0.0502</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.5706</td>
+<td style="text-align: right;">21.4610</td>
+<td style="text-align: right;">27.4925</td>
+<td style="text-align: right;">48.9535</td>
+<td style="text-align: right;">5.6108</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">2.7292</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.4898</td>
+<td style="text-align: right;">20.6586</td>
+<td style="text-align: right;">27.4781</td>
+<td style="text-align: right;">48.1368</td>
+<td style="text-align: right;">4.7940</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">2.4588</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0047</td>
+<td style="text-align: right;">0.8985</td>
+<td style="text-align: right;">20.8034</td>
+<td style="text-align: right;">27.4689</td>
+<td style="text-align: right;">48.2722</td>
+<td style="text-align: right;">4.9295</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">2.8661</td>
+<td style="text-align: right;">0.0508</td>
+<td style="text-align: right;">0.0049</td>
+<td style="text-align: right;">1.3779</td>
+<td style="text-align: right;">21.7395</td>
+<td style="text-align: right;">27.4960</td>
+<td style="text-align: right;">49.2355</td>
+<td style="text-align: right;">5.8927</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">2.4575</td>
+<td style="text-align: right;">0.0523</td>
+<td style="text-align: right;">0.0049</td>
+<td style="text-align: right;">0.6913</td>
+<td style="text-align: right;">20.6457</td>
+<td style="text-align: right;">27.4232</td>
+<td style="text-align: right;">48.0689</td>
+<td style="text-align: right;">4.7262</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">C0</td>
+<td style="text-align: right;">3.4988</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">20.9382</td>
+<td style="text-align: right;">27.6601</td>
+<td style="text-align: right;">48.5983</td>
+<td style="text-align: right;">5.2556</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">F</td>
+<td style="text-align: right;">3.2022</td>
+<td style="text-align: right;">0.0501</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.8830</td>
+<td style="text-align: right;">22.5747</td>
+<td style="text-align: right;">27.6569</td>
+<td style="text-align: right;">50.2316</td>
+<td style="text-align: right;">6.8888</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">Z</td>
+<td style="text-align: right;">3.1462</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.6612</td>
+<td style="text-align: right;">21.2470</td>
+<td style="text-align: right;">27.5987</td>
+<td style="text-align: right;">48.8457</td>
+<td style="text-align: right;">5.5029</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">D</td>
+<td style="text-align: right;">3.4247</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0078</td>
+<td style="text-align: right;">1.0961</td>
+<td style="text-align: right;">21.9709</td>
+<td style="text-align: right;">27.5993</td>
+<td style="text-align: right;">49.5702</td>
+<td style="text-align: right;">6.2274</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">3.0799</td>
+<td style="text-align: right;">0.0514</td>
+<td style="text-align: right;">0.0056</td>
+<td style="text-align: right;">0.9252</td>
+<td style="text-align: right;">21.5018</td>
+<td style="text-align: right;">27.5958</td>
+<td style="text-align: right;">49.0976</td>
+<td style="text-align: right;">5.7548</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">W</td>
+<td style="text-align: right;">3.1016</td>
+<td style="text-align: right;">0.0510</td>
+<td style="text-align: right;">0.0057</td>
+<td style="text-align: right;">0.9394</td>
+<td style="text-align: right;">21.5373</td>
+<td style="text-align: right;">27.5793</td>
+<td style="text-align: right;">49.1166</td>
+<td style="text-align: right;">5.7739</td>
+</tr>
+</tbody>
+</table></div>
+<p>装配总时钟与分段之和相差 6.371 微秒，已计入全额。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="TABLES_ZH.md">Markdown 原文</a></footer></body></html>

@@ -1,0 +1,269 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>重叠先验 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../native/index.html">全域细网</a><a href="../native/gallery.html">逐码复波</a><a href="../native/frontier.html">三轴比较</a><a href="../native/tables.html">逐件结果</a><a href="../native/theory.html">细网物理</a><a href="../native/calibration.html">5+1 的必要条件</a><a href="../native/information.html">信息上限</a><a href="../native/radiation/index.html">可解性证明</a><a href="index.html" aria-current="page">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="../cavity_response/index.html">闭腔比较</a><a href="../native/fresnel_margin/index.html">实物误差边界</a><a href="../native/handoff.html">细网复算</a><a href="protocol.html">先验约定</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">八种起点的重叠引导能否修正原粗格均值</h1>
+<p><strong>可以动原始粗格均值，能否改善取决于输入误差。</strong> 在既有开发集前十件上，每次都用完整一步。局部细网噪声下，八起点学习引导把平均材料相对误差从 0.1703 降至 0.1197。含噪粗均值经原网络延拓后再用同一引导，误差从 0.1767 降至 0.1485。这两种条件各有 10/10 件改善。</p>
+<p><strong>直接覆盖材料可能有害。</strong> 从准确粗均值的原网络延拓出发，学习引导在十件上都指向局部下降方向，直接整步却有九件恶化。三件另造的解析材料在相同细网噪声条件下全部恶化。把八个起点合并仍会丢失一类格点交替模式，不能据此保证细结构保真。</p>
+<p>本节只检查材料方向和实现。使用<a href="../cell/index.html">原 200 件训练的子格网络</a>，25 件开发材料曾用于选模，本次固定取编号 0000–0009，每族两件。另造独立的曲管、触边斜楔和交替格纹。未接触散射波、基准六件、确认组、压力组或实测数据。未重新训练、选择强度或改变任何在线参数。没有验证反演、隐藏复波或校准结论。</p>
+<p><a href="protocol.html">事前诊断条件</a> · <a href="guide.py">在线算子</a> · <a href="directions.csv">逐件方向</a> · <a href="summary.csv">汇总</a> · <a href="checks.csv">等变检查</a> · <a href="clock.json">计时</a></p>
+<h2 id="_2">同一批输入下的结果</h2>
+<p>表中每格为 24³ 对比度相对二范数误差 / 按 \(\chi\ge0.30\) 计算的 24³ 体积 IoU。各列均对十件独立开发材料等权平均。五行是同一材料上的配对条件。最后一列的两项分别是八起点学习引导优于输入的误差、IoU 件数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">输入条件</th>
+<th style="text-align: right;">输入</th>
+<th style="text-align: right;">原单起点学习</th>
+<th style="text-align: right;">八起点关学习</th>
+<th style="text-align: right;">八起点学习</th>
+<th style="text-align: right;">改善件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">准确细材料</td>
+<td style="text-align: right;">0 / 1</td>
+<td style="text-align: right;">0.1107 / 0.9315</td>
+<td style="text-align: right;">0.1437 / 0.8828</td>
+<td style="text-align: right;">0.0831 / 0.9464</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">重复准确粗均值</td>
+<td style="text-align: right;">0.3438 / 0.7509</td>
+<td style="text-align: right;">0.1107 / 0.9315</td>
+<td style="text-align: right;">0.2349 / 0.7849</td>
+<td style="text-align: right;">0.1925 / 0.8230</td>
+<td style="text-align: right;">10 / 10</td>
+</tr>
+<tr>
+<td style="text-align: left;">细网局部噪声</td>
+<td style="text-align: right;">0.1703 / 0.7973</td>
+<td style="text-align: right;">0.1506 / 0.8452</td>
+<td style="text-align: right;">0.1731 / 0.8253</td>
+<td style="text-align: right;">0.1197 / 0.8759</td>
+<td style="text-align: right;">10 / 10</td>
+</tr>
+<tr>
+<td style="text-align: left;">准确粗均值的原延拓</td>
+<td style="text-align: right;">0.1107 / 0.9315</td>
+<td style="text-align: right;">0.1107 / 0.9315</td>
+<td style="text-align: right;">0.1597 / 0.8756</td>
+<td style="text-align: right;">0.1150 / 0.9271</td>
+<td style="text-align: right;">1 / 3</td>
+</tr>
+<tr>
+<td style="text-align: left;">含噪粗均值的原延拓</td>
+<td style="text-align: right;">0.1767 / 0.8677</td>
+<td style="text-align: right;">0.1767 / 0.8677</td>
+<td style="text-align: right;">0.1841 / 0.8511</td>
+<td style="text-align: right;">0.1485 / 0.8932</td>
+<td style="text-align: right;">10 / 9</td>
+</tr>
+</tbody>
+</table></div>
+<p>细网噪声为前景及周围一格内独立的实高斯扰动，标准差为材料峰值的 8%。粗均值噪声仅施加在非零粗格，标准差为细网材料峰值的 5%。扰动后裁剪到 \([0,5.5]\)。这些是用材料标签合成的条件误差，不能当作真实求解器的误差分布。三列分别对应 single、linear 和 learned。linear 只把学习读出归零，保留固定 0.19 斜率、门函数与投影，完整算子依然具有非线性。</p>
+<p><img alt="开发对象的条件材料误差与每件的一步改善情况" src="conditional.png" /></p>
+<p>A 比较平均误差。B 逐件显示八起点学习引导相对输入的误差变化，色标为反双曲正弦，正号代表改善。右侧三列 T、W、P 分别为曲管、斜楔和格纹。C 区分小幅下降方向和完整一步实际效果。<a href="conditional.pdf">矢量图</a></p>
+<h3 id="_3">方向正确仍可能走过头</h3>
+<p>记真值为 \(v\)，条件输入为 \(u\)，引导位移为 \(d=D(u)-u\)，定义</p>
+<p>\[
+ w=\frac{\langle v-u,d\rangle}{\|v\|^2},\qquad
+ m=\frac{\|d\|}{\|v\|}.
+\]</p>
+<p>将平方展开可得</p>
+<p>\[
+ \frac{\|u+\alpha d-v\|^2-\|u-v\|^2}{\|v\|^2}
+ =-2\alpha w+\alpha^2 m^2.
+\]</p>
+<p>\(w&gt;0\) 只说明足够小的正步长能降低材料误差。完整一步还要求 \(2w&gt;m^2\)。准确粗均值的原延拓上，十个方向的平均余弦为 0.280，只有 0007 完整一步仍改善。条件输入为含噪粗均值的原延拓时，平均余弦为 0.545，十件完整一步均改善。内积由离线真值计算，不可用于在线挑选步长。三种方法都未把真值作为步长依据。</p>
+<p>令 \(A_0\) 对原起点的 \(2^3\) 块取均值，\(R_0\) 做常值复制，\(P=R_0A_0\)。因 \(A_0=R_0^T/8\)、\(A_0R_0=I\)，\(P\) 是正交投影。残差分解为原粗均值成分 \(P(u-v)\) 和块内细节 \((I-P)(u-v)\)，逐件两部分平方之和为总误差平方。以下每个数都是各自范数除以 \(\|v\|\) 再对十件取平均。</p>
+<ul>
+<li>含噪粗均值的原延拓上，八起点学习引导把粗均值误差从 0.1002 降至 0.0811，细节误差从 0.1438 降至 0.1235。</li>
+<li>准确粗均值的原延拓上，细节误差从 0.1107 降至 0.1044，同时把原来几乎为零的粗均值误差抬到 0.0477。若只知道准确均值且能确信它不会错，用原单起点延拓更合适。</li>
+<li>细网局部噪声下，粗均值误差只从 0.0737 降到 0.0731，细节误差从 0.1534 降到 0.0942。这里的主要贡献来自细节。</li>
+</ul>
+<h3 id="_4">独立解析几何的失败</h3>
+<p>三件都按独立网格公式生成，没有使用任何已有测试模板。曲管的中心随高度旋转，横截面半径只有 1.35 格。斜楔由四个不平行的半空间及盒边界截定。格纹在内部 12³ 小盒中以格点奇偶交替。如下均为细网局部噪声条件的八起点学习结果。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">几何</th>
+<th style="text-align: right;">输入相对误差</th>
+<th style="text-align: right;">输出相对误差</th>
+<th style="text-align: right;">输入 IoU</th>
+<th style="text-align: right;">输出 IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">曲管</td>
+<td style="text-align: right;">0.2151</td>
+<td style="text-align: right;">0.6834</td>
+<td style="text-align: right;">0.5073</td>
+<td style="text-align: right;">0.2518</td>
+</tr>
+<tr>
+<td style="text-align: left;">触边斜楔</td>
+<td style="text-align: right;">0.0985</td>
+<td style="text-align: right;">0.1570</td>
+<td style="text-align: right;">0.9103</td>
+<td style="text-align: right;">0.8083</td>
+</tr>
+<tr>
+<td style="text-align: left;">交替格纹</td>
+<td style="text-align: right;">0.1143</td>
+<td style="text-align: right;">0.7162</td>
+<td style="text-align: right;">0.7158</td>
+<td style="text-align: right;">0.4188</td>
+</tr>
+</tbody>
+</table></div>
+<p>三维局部平均会改变薄结构和高频交替模式。曲管和斜楔的 \(w\) 仍为正，格纹则为负。若换成含噪粗均值的原延拓，斜楔和格纹的连续误差略降，曲管仍从 0.7499 升至 0.7824。完整的一步引导不能脱离原物理数据一致性单独使用。</p>
+<h2 id="_5">重叠与边界如何定义</h2>
+<p>取细网 \(\Omega=\{0,\ldots,23\}^3\)，输入实材料 \(0\le u_i\le U=5.5\)。起点奇偶 \(s\in\{0,1\}^3\)。这一相位的完整块起点集合为</p>
+<p>\[
+ T_s=\{t\in\{0,\ldots,22\}^3:\ t\bmod 2=s\}.
+\]</p>
+<p>每个块 \(B_t=t+\{0,1\}^3\)。同一相位的完整块两两不交，覆盖 \(\Omega_s=\prod_j\{s_j,\ldots,23-s_j\}\)。奇数起点所在轴在两端各留一格。块均值 \(x_t=\frac18\sum_{i\in B_t}u_i\)。中心 \(t\) 的 27 项邻域取 \(x_{t+2r}\)，其中 \(r\in\{-1,0,1\}^3\)。若下标越界，在各轴夹到本相位最近的完整块起点，即偶轴夹到 \([0,22]\)，奇轴夹到 \([1,21]\)。没有周期连接，也不使用对侧面。</p>
+<p>对该邻域用<a href="../cell/theory.html">已冻结的子格公式</a>。简记尺度 \(\rho=\sqrt{0.06^2+\|p\|^2/8}\)，\(a=x_t(1-x_t/U)\)，门 \(g=a^2/(a^2+0.044^2\rho^2)\)。对归一化邻域 \(p/\rho\) 按子格方向翻转、在六种轴排列上平均，八项结果减去自身均值，记为 \(q\)。局部提案为 \(z=x_t\mathbf 1+\rho g q\)。求</p>
+<p>\[
+ y_t=\arg\min_{0\le y_i\le U,\ \mathbf1^Ty=8x_t}
+ \tfrac12\|y-z\|^2.
+\]</p>
+<p>可行集包含常值向量 \(x_t\mathbf 1\)，目标严格凸，故解唯一。引入总和乘子 \(\lambda\)，最小化各坐标得到 \(y_i=\operatorname{clip}(z_i-\lambda,0,U)\)。其和关于 \(\lambda\) 连续、分段线性且非增，从 \(8U\) 到 0，故可按 16 个断点 \(z_i-U,z_i\) 排序求解。空气和饱和块只有一个可行常值。浮点实现将末端舍入余量平均分给自由格。</p>
+<p>定义 \(F_s(u)\) 在每个 \(B_t\) 内写入 \(y_t\)，剩余不完整部分 \(\Omega\setminus\Omega_s\) 直接写入 \(u_i\)。最后</p>
+<p>\[
+ D(u)=\frac18\sum_s F_s(u).
+\]</p>
+<p>实现把 \(23^3=12167\) 个完整块交错排列，按各自奇偶读取邻居，仅对均值位于盒内部的块运行局部网络。令 \(n_i\) 为覆盖 i 的完整块数，则</p>
+<p>\[
+ D_i(u)=\frac{1}{8}\left[\sum_{t:\ i\in B_t}(y_t)_{i-t}+(8-n_i)u_i\right].
+\]</p>
+<p>\(n_i=\prod_j(1+\mathbf1_{0&lt;i_j&lt;23})\)。内部、面内、棱上、顶角依次为 8、4、2、1。分母固定为 8。若只按覆盖次数除，边界各点权重不同，每块内部相消的质量差会被重新加权，无法从局部守恒推出全局守恒。</p>
+<h3 id="_6">盒、质量与原粗格均值</h3>
+<p>每个 \(F_s\) 都在盒内，等权平均仍在盒内。每个完整块的输出总和为 \(8x_t\)，其余点不变，同一相位的块互不重叠，故每个 \(F_s\) 保持全域总量。再对 s 求平均，\(\sum_i D_i(u)=\sum_i u_i\)。这同时说明，输入的整体总量若有偏差，单靠这个方向不能纠正。</p>
+<p>single 为 \(F_0=L A_0\)。局部质量约束给出 \(A_0 L=I\)，故 \(F_0^2=F_0\)。因此已在原映射像集上的材料不会被 single 再次改变。其余 \(F_s\) 保持各自块和，却可跨原 \(000\) 的块边界移动材料。数值例中，learned 对旧块均值的最大绝对改变量为 1.4954，single 只有 \(8.33\times10^{-16}\)。</p>
+<h3 id="_7">立方体群等变及平移边界</h3>
+<p>每个轴反射 \(i_j\mapsto23-i_j\) 把一段 \(\{t_j,t_j+1\}\) 变成 \(\{22-t_j,23-t_j\}\)。因为 22 是偶数，起点奇偶不变，块内正负方向互换。轴置换只置换相位坐标。两者均把完整块、边缘未覆盖点和同奇偶最近邻夹取映至相应集合。对带符号轴置换 \(G=D_g\Pi\)，方向 c 的对齐矩阵为 \(D_c\)。有 \(G^{-1}D_{Gc}\pi=D_c\Pi^T\pi\)。当 \(\pi\) 遍历六种轴排列时，右端仍是同一组输入。归一化、减均值和唯一盒投影与方向重排交换。于是 \(F_{\Pi s}(Gu)=G F_s(u)\)。对全部相位等权求和即得 \(D(Gu)=G D(u)\)，包括边界。</p>
+<p>对任意一格平移，内部完整邻域的块起点同步平移，仅置换八个相位。每个输出最远读取相距三格的细材料，故只要平移前后该邻域均未碰到域外，结果也同步平移。有限盒的边缘缺块与复制规则可能改变，不能声称全域的一格平移等变。single 在内部也不具备这一性质。</p>
+<h2 id="_8">八种起点合并仍有确定的频率盲区</h2>
+<p>一维相邻双点均值矩阵 \(H\in\mathbb R^{23\times24}\) 的第 i 行在列 i、i+1 各为 \(1/2\)。去掉末列便是对角元 \(1/2\) 的上三角方阵，故 \(\operatorname{rank}H=23\)。全部完整块均值算子为 \(A=H\otimes H\otimes H\)。其输出有 \(23^3\) 行，取每个因子的前 23 列构成可逆方阵，故</p>
+<p>\[
+ \operatorname{rank}A=23^3,\qquad \dim\ker A=24^3-23^3=1657.
+\]</p>
+<p>若 \(z\in\ker A\) 且 \(u,u+z\) 都在盒内，所有完整块均值与它们的邻域完全不变。每个生成的 \(y_t\) 相同，只有未覆盖点保留原输入的分支会传递差值。因此</p>
+<p>\[
+ D_i(u+z)-D_i(u)=(1-n_i/8)z_i .
+\]</p>
+<p>内部 \(n_i=8\)，这一类变化无法在这些格点直接体现。边界仍会保留部分原差值。特别地，取 \(u^\pm_{ijk}=2.25\pm1.5(-1)^{i+j+k}\)，每块均值均为 2.25。常值邻域在八个方向得到相同响应，减均值后偏移为零。两场在内部输出完全相同。即使改进局部生成器的训练，任何只看到这些均值的完整块分支也无法区分这对输入。此结论描述引导所用的信息，未假设实际 Maxwell 观测对此也不可辨。</p>
+<p>另一个限制出现在低对比度。令 \(u=t h\)，固定 \(h\ge0\)，令 \(t\downarrow0\)。邻域为 \(O(t)\)，\(\rho=0.06+O(t^2)\)，门 \(g=O(t^2)\)。网络在输入零处各方向响应相同，中心化后为零。光滑性给出 \(q=O(t)\)。提案与常值块之差为 \(O(t^3)\)。投影的可行集包含这一常值块，所以投影后到常值块的距离也至多是 \(O(t^3)\)。记 \(B_s\) 为该相位完整块内取平均再复制、未覆盖点照抄的算子，则</p>
+<p>\[
+ D(t h)=t\left(\tfrac18\sum_s B_s\right)h+O(t^3).
+\]</p>
+<p>在内部每轴各有两个相邻块包含同一点，平均后邻点、中心、邻点权重为 \((1,2,1)/4\)，三维结果为三个轴的张量积。learned 与 linear 具有同一空气侧一阶极限。此处与投影到固定准确粗均值的单起点公式不同。<a href="limits.csv">解析极限数值核验</a></p>
+<h2 id="_9">数值核验和成本</h2>
+<p>对独立含角点、非对称内部、空气与饱和格的材料，在八个相位分别调用原 <a href="../cell/neural.py">cell/neural.py</a> 作为参考。奇起点方向只有 11 个完整粗格，右边补一格重复末值供原 12³ 代码使用，读出时裁去补格。另逐一测试全部 48 种带符号置换、三个单轴平移和顶角脉冲。下表为最大绝对差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">映射</th>
+<th style="text-align: right;">对原代码</th>
+<th style="text-align: right;">48 种轴置换与反射</th>
+<th style="text-align: right;">单格平移内部</th>
+<th style="text-align: right;">单格平移含边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">single</td>
+<td style="text-align: right;">2.44×10⁻¹⁵</td>
+<td style="text-align: right;">3.55×10⁻¹⁵</td>
+<td style="text-align: right;">3.086</td>
+<td style="text-align: right;">3.244</td>
+</tr>
+<tr>
+<td style="text-align: left;">linear</td>
+<td style="text-align: right;">8.88×10⁻¹⁶</td>
+<td style="text-align: right;">1.33×10⁻¹⁵</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.146</td>
+</tr>
+<tr>
+<td style="text-align: left;">learned</td>
+<td style="text-align: right;">8.88×10⁻¹⁶</td>
+<td style="text-align: right;">1.78×10⁻¹⁵</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.235</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者的顶角脉冲在对侧面均为零。195 个条件输出均未越盒，最大相对总量偏差 \(3.41\times10^{-16}\)。全交替对立输入的内部差为零。\(t=10^{-7}\) 时，learned 的 \(D(t h)/t\) 与分相均值极限相差至多 \(5.57\times10^{-10}\)。<a href="symmetry.csv">逐变换记录</a> · <a href="checks.csv">边界与参考核查</a></p>
+<p>Apple M4 单线程，50 个开发条件和 3 个稠密随机数组分别计时。单位为毫秒，单次调用不含工厂加载与外部限速休眠。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">算子</th>
+<th style="text-align: right;">开发中位数</th>
+<th style="text-align: right;">开发 P95</th>
+<th style="text-align: right;">稠密均值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">single</td>
+<td style="text-align: right;">9.1</td>
+<td style="text-align: right;">21.4</td>
+<td style="text-align: right;">53.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">linear</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">21.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">learned</td>
+<td style="text-align: right;">51.8</td>
+<td style="text-align: right;">92.0</td>
+<td style="text-align: right;">211.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>三个工厂合计加载 4.56 ms。主材料与等变诊断累计 CPU 7.99 秒，限速后墙钟 42.05 秒，平均 0.190 核。解析极限检查和制图另用 CPU 0.52 和 0.49 秒，墙钟 2.76 和 2.60 秒。以上均不含全波或训练。<a href="timing.csv">逐次时钟</a> · <a href="clock.json">主时钟</a> · <a href="limits_clock.json">极限检查时钟</a> · <a href="figure_clock.json">制图时钟</a></p>
+<h2 id="_10">调用与复算</h2>
+<p>在线只需 Python 标准库、NumPy 1.20 以上、<a href="__init__.py">包入口</a>、<a href="guide.py">guide.py</a> 与先前的 model.npz。将本研究的 U 目录放到 Python 搜索路径中即可导入。工厂调用时一次加载权重，之后调用不读文件、不改全局环境、不保留上一例的输入。任意形状的 13,824 项实对比度按 C 序解释，返回同形 float64。要求输入在 [0,5.5]，仅将两侧不超过 10⁻¹² 的舍入误差裁到端点。</p>
+<pre><code class="language-python">from phase_prior.guide import make
+
+op = make(path_to_cell_model_npz, &quot;learned&quot;)
+proposal = op(u)
+direction = proposal - u
+</code></pre>
+<p>独立复算沿用<a href="../data/design.html">训练与开发观测说明</a>及<a href="../cell/index.html">原模型</a>。在项目根目录执行以下命令。J 下须有 cell/model.npz 和 data/val/0000.npz 至 0009.npz。独立对照加载原 cell 代码，因此离线诊断另需 SciPy，画图另需含 AsinhNorm 的 Matplotlib。R 为新的复算输出目录。</p>
+<pre><code class="language-bash">U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+J=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+P=&quot;$U/phase_prior&quot;
+R=&quot;$J/phase_prior/replay&quot;
+PY=Gaussian/.venv_nn/bin/python
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+nice -n 19 &quot;$PY&quot; -B &quot;$P/diagnose.py&quot; --root &quot;$J&quot; --out &quot;$R&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$P/limits.py&quot; --root &quot;$J&quot; --out &quot;$R&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$P/figure.py&quot; --out &quot;$R&quot;
+</code></pre>
+<p><a href="diagnose.py">diagnose.py</a> 只在上述十个开发包读取 seed、family、x24 三项，另三件材料完全由公式生成。随机扰动种子按 13012000 加执行序号指定，先曲管、斜楔、格纹，再按开发编号。每件各条件三臂共用相同输入。<a href="limits.py">limits.py</a> 只构造解析扰动与交替模式。<a href="figure.py">figure.py</a> 仅读取已保存的逐件表。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

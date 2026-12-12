@@ -6,6 +6,25 @@ HERE=Path(__file__).resolve().parent
 PAGES={
  'REPORT_ZH.md':('index.html','结论与实测'),
  'THEORY_ZH.md':('theory.html','公式与证明'),
+ 'native/CALIBRATION_ZH.md':('native/calibration.html','5+1 的必要条件'),
+ 'native/REPORT_ZH.md':('native/index.html','全域细网'),
+ 'native/THEORY_ZH.md':('native/theory.html','细网物理'),
+ 'native/INFORMATION_ZH.md':('native/information.html','信息上限'),
+ 'native/HANDOFF_ZH.md':('native/handoff.html','细网复算'),
+ 'native/TABLES_ZH.md':('native/tables.html','逐件结果'),
+ 'native/STUDY_ZH.md':('native/protocol.html','试验约定'),
+ 'native/radiation/REPORT_ZH.md':('native/radiation/index.html','可解性证明'),
+ 'native/fresnel_margin/REPORT_ZH.md':('native/fresnel_margin/index.html','实物误差边界'),
+ 'phase_prior/REPORT_ZH.md':('phase_prior/index.html','重叠先验'),
+ 'phase_prior/PROTOCOL_ZH.md':('phase_prior/protocol.html','先验约定'),
+ 'offset_panel/DESIGN_ZH.md':('offset_panel/index.html','跨块确认组'),
+ 'offset_panel/PROTOCOL_ZH.md':('offset_panel/protocol.html','造波约定'),
+ 'cavity_response/REPORT_ZH.md':('cavity_response/index.html','闭腔比较'),
+ 'cavity_response/THEORY_ZH.md':('cavity_response/theory.html','闭腔推导'),
+ 'cavity_response/TABLES_ZH.md':('cavity_response/tables.html','闭腔逐件'),
+ 'cavity_response/HANDOFF_ZH.md':('cavity_response/handoff.html','闭腔复算'),
+ 'cavity_response/FREEZE_ZH.md':('cavity_response/protocol.html','冻结记录'),
+ 'cavity_response/PLAN_ZH.md':('cavity_response/plan.html','先验假设'),
  'refinement/REPORT_ZH.md':('refinement/index.html','子格盲测'),
  'refinement/THEORY_ZH.md':('refinement/theory.html','细化推导'),
  'refinement/HANDOFF_ZH.md':('refinement/handoff.html','细化复算'),
@@ -81,7 +100,14 @@ def render():
             return m[0]
         body=re.sub(r'href="([^"]+)"',link,body)
         body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
-        if parent in ('refinement','cell','confirmation','cavity_refine','cavity_refine/direct','fresnel_strict'):
+        if parent in ('native','native/radiation','native/fresnel_margin','phase_prior','offset_panel','cavity_response'):
+            menus=['native/REPORT_ZH.md','native/TABLES_ZH.md','native/THEORY_ZH.md','native/CALIBRATION_ZH.md','native/INFORMATION_ZH.md','native/radiation/REPORT_ZH.md','phase_prior/REPORT_ZH.md','offset_panel/DESIGN_ZH.md','cavity_response/REPORT_ZH.md','native/fresnel_margin/REPORT_ZH.md','native/HANDOFF_ZH.md']
+            menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
+            links=[available[k] for k in menus if k in available]
+            links.insert(1,('native/gallery.html','逐码复波'))
+            links.insert(2,('native/frontier.html','三轴比较'))
+            links+=[('refinement/index.html','守恒细化'),('index.html','研究总览')]
+        elif parent in ('refinement','cell','confirmation','cavity_refine','cavity_refine/direct','fresnel_strict'):
             menus=['refinement/REPORT_ZH.md','refinement/TABLES_ZH.md','refinement/THEORY_ZH.md',
                    'cell/REPORT_ZH.md','confirmation/DESIGN_ZH.md','cavity_refine/REPORT_ZH.md','cavity_refine/direct/REPORT_ZH.md',
                    'fresnel_strict/REPORT_ZH.md','refinement/HANDOFF_ZH.md']
@@ -94,6 +120,8 @@ def render():
             links=[v for k,v in available.items() if '/' not in k or k in ('refinement/REPORT_ZH.md','cavity/REPORT_ZH.md','fresnel/REPORT_ZH.md') or posixpath.dirname(k)==parent]
             links.insert(1,('atlas.html','三维切面'))
             links.insert(2,('frontier.html','三轴比较'))
+        if not any(p=='native/index.html' for p,t in links) and 'native/REPORT_ZH.md' in available:
+            links.insert(1,available['native/REPORT_ZH.md'])
         nav=''.join('<a href="'+rel(p)+'"'+(' aria-current="page"' if page==p else '')+'>'+t+'</a>' for p,t in links)
         eq='<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>' if maths else ''
         txt=f"""<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">

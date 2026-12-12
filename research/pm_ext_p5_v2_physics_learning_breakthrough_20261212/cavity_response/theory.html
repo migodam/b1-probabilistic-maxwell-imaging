@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔推导 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../native/index.html">全域细网</a><a href="../native/gallery.html">逐码复波</a><a href="../native/frontier.html">三轴比较</a><a href="../native/tables.html">逐件结果</a><a href="../native/theory.html">细网物理</a><a href="../native/calibration.html">5+1 的必要条件</a><a href="../native/information.html">信息上限</a><a href="../native/radiation/index.html">可解性证明</a><a href="../phase_prior/index.html">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="index.html">闭腔比较</a><a href="../native/fresnel_margin/index.html">实物误差边界</a><a href="../native/handoff.html">细网复算</a><a href="theory.html" aria-current="page">闭腔推导</a><a href="tables.html">闭腔逐件</a><a href="handoff.html">闭腔复算</a><a href="protocol.html">冻结记录</a><a href="plan.html">先验假设</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">闭腔均值与块内细节怎样共同影响端口</h1>
+<p><a href="index.html">结果与反例</a> · <a href="plan.html">先行主张</a> · <a href="protocol.html">实际冻结</a> · <a href="handoff.html">复算</a></p>
+<h2 id="1">1　从带载复波到材料导数</h2>
+<p>六面理想导体腔使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highq_parasitic_20261209/geometry.py">3D 模态 Galerkin 电场体积分算子</a>。拟合激励 3 GHz，12 个端口模式中 4 口主动、8 口被动，20 码，每码取 4×4 矩阵互易上三角 10 项。原波是开关硬件带公差和热噪声时的复数功率波，在线只知标称器件。这里使用合成闭腔，没有加入电缆形变。以 exp(−iωt) 约定，f 为相对主频，κ=−2πif。X 将每个实数对比度在三个分量上重复，B₀ 是端口源场，Gᵀ=G，a 为变压器功率比例，ΔV 为体素体积。归一化至 50 Ω 后，</p>
+<pre><code>E = B₀ + GκXE
+Z = Z₀ − a ΔV B₀ᵀκXE
+</code></pre>
+<p>令 j=κXE。由 j=κX(B₀+Gj) 得 (I−κXG)dj=κ dX E。又由 E=(I−GκX)⁻¹B₀ 和 G 的对称性，Eᵀ=B₀ᵀ(I−κXG)⁻¹。微分 Z 得 dZ=−a ΔV κ EᵀdX E。令 P=(I+Z)⁻¹，则 S=I−2P，dS=2P dZ P。主动口集合记 A，被动口 p，每码的标称对角反射为 Γ。</p>
+<pre><code>L_A = I
+L_p = (I−ΓS_pp)⁻¹ΓS_pA
+F = S_AA+S_Ap L_p
+</code></pre>
+<p>微分 (I−ΓS_pp)L_p=ΓS_pA 得 dL_p=(I−ΓS_pp)⁻¹Γ(dS_pA+dS_pp L_p)。利用 (I−ΓS_pp)⁻¹Γ=Γ(I−S_ppΓ)⁻¹ 和互易，有 S_Ap(I−ΓS_pp)⁻¹Γ=L_pᵀ。代入 dF=dS_AA+dS_Ap L_p+S_Ap dL_p，四项合成 LᵀdSL。这个普通转置来自端口互易。最小二乘使用实部和虚部分别堆叠的 400 维实残差 r 及其实雅可比 J，损失为 ‖r‖²/2 时的梯度是 Jᵀr，对应复数表示的 Re(Jᴴr)。全码共享开路端口场，一次分解有 12 个驱动列，材料导数不增加逐码伴随体解。</p>
+<p>共用 <a href="../cavity_refine/reconstruct.py">P5-v2 直接物理对照</a> 的 β=0 分支。从常量 .12 起，6³ 先用单实分量热噪声和原开发离散误差平方和开根作尺度，再以 216 个块均值进入 12³ 原方程，使用热噪声尺度。各网格各至多 6 轮，原波与正则化目标必须双下降。最终直接法端点为 u₀=Um₀。每条独立反演都从头计算它。</p>
+<h2 id="2">2　用原波切线辨别引导方向</h2>
+<p>U 将 216 个值分别复制到 8 个子体素，M=Uᵀ/8 取块均值。UᵀU=8I 给出 MU=I，UM 对称且幂等，于是 Π=I−UM 是块内零均值的正交投影。每块 m₀=0 或 4 时，盒与固定均值一起迫使子体素全为同一常量。令 T 在这些块取零，在其余块取 Π。T 对称幂等。</p>
+<p>网络 B、W、F 均用同一个<a href="../implicit.py">连续坐标场</a>。粗格中心归一至 [−.5,.5]³，编码为 2r 及四组逐坐标余弦与正弦，频率 .5、1、1.98、2.52 周，幅值 1/√max(1,频率)。两层宽 48 的 SiLU、残差连接和标量读出共 3745 个参数。每次重置至种子 5121264。令 s=max(.05,max m₀)，z=m₀/s，a=diag[(J₀U)ᵀ(J₀U)]。归一化权重正比于 clip(√(a/mean(a)),.25,4)·(1+2z)，最小化坐标预测与 z 的加权均方差。Adam 64 步，步长前 40 步 .009，其余 .003，动量 .9 与 .99。只用本件合法物理候选及其曲率，完全没有散射到标签的配对训练。使用未混合的网络场在 12³ 中心采样，乘 s 并截到 [0,4]。D 换成三线性插值，边界最近值延拓。对采样结果做与 F 相同的盒内逐块等均值正交投影，减去 Um₀ 得到 h，故 h=Th。Z 直接取 h=0。</p>
+<p>设 K=J₀T，J₀ 是共同起点处的拟合雅可比。只在该点构造一次</p>
+<pre><code>P = Kᵀ(KKᵀ+λI)⁻¹K
+hθ = θh+(1−θ)Ph ,     λ=8
+</code></pre>
+<p>给定 h，解半平方目标 ‖K(z−h)‖²+λ‖z‖² 的一阶条件得到 (KᵀK+λI)z=KᵀKh。因为 (KᵀK+λI)Kᵀ=Kᵀ(KKᵀ+λI)，两端矩阵在 λ&gt;0 时均可逆，故 z=Ph。实际只在 400 维实观测空间求解。若 K 的一个右奇异方向奇异值为 s，P 在该方向的特征值为 s²/(s²+λ)，引导保留系数为 θ+(1−θ)s²/(s²+λ)。P 通常不幂等。精确零空间保留 θ，强可见方向接近全保留。因 P 的像包含于 T 的像，hθ 保持块内零均值。引导本身无须满足物理盒，实际候选必须满足。</p>
+<p><strong>切线改动上界。</strong> 由 T(h−hθ)=h−hθ，J₀(h−hθ)=K(h−hθ)。在奇异基中，K(I−P) 的奇异方向增益为 sλ/(s²+λ)。由 (s−√λ)²≥0 得 s²+λ≥2s√λ，于是</p>
+<pre><code>‖J₀(h−hθ)‖ ≤ (1−θ)√λ ‖h‖ / 2
+</code></pre>
+<p>这是一次线性化下原波的上界。新站和新频使用不同场，不能把 J₀ 换成它们的雅可比。这里的 θ 控制先验目标的不可见部分，物理解的不可见分量仍会通过盒约束、阻尼和后续非线性步骤变化。</p>
+<h2 id="3">3　可释放的平均值及其反作用</h2>
+<p>设 u 为当前 12³ 候选。下一步 v 的二次模型为</p>
+<pre><code>Q(v) = ½‖r+J(v−u)‖² + λ/2 ‖Πv−hθ‖²
+                     + τ/2 ‖U(Mv−m₀)‖² + μ/2 ‖v−u‖²
+</code></pre>
+<p>τ=∞ 表示 Mv=m₀。有限 τ 的反应臂还要求逐块 |Mv−m₀|≤b，b=.5 min(m₀,4−m₀,|m₀−.35|)。所有臂要求 0≤v≤4。若 m₀≥.35，最小允许值至少为 (m₀+.35)/2≥.35。若 m₀&lt;.35，最大允许值小于 .35。故粗格 IoU 做到逐件保持。b 同时使原来饱和的块仍然饱和。这个保证不涉及未知真实材料的连续误差或 12³ 的分割。</p>
+<p>把 v 分解为 Um₀+Uδ+q，其中 Mq=0，当前 u=Um₀+Uδₖ+qₖ。令 A=JU，bₖ=r+J(q−qₖ)−Aδₖ。对于固定 q，目标中与 δ 有关的部分为 ‖bₖ+Aδ‖²/2 + 4τ‖δ‖² + 4μ‖δ−δₖ‖²。内点的一阶条件给出</p>
+<pre><code>δ = [AᵀA+8(τ+μ)I]⁻¹ [8μδₖ−Aᵀbₖ]
+</code></pre>
+<p>其中含 −AᵀJ(q−qₖ)。若均值与块内细节激发相似的原波，均值能对细节作反向补偿。该补偿也可能加重留出方向的误差。实际遇到饱和面时联合解原凸子问题，不能简单套用内点公式后截断。</p>
+<h2 id="4">4　严格处理盒与均值边界</h2>
+<p>固定 g=Um₀+hθ。因为 Π 和 UM 互相正交，‖v−g‖²=‖Πv−hθ‖²+‖U(Mv−m₀)‖²。令 ρ=τ−λ≥0，c=λ+μ，a=(λg+μu)/c，b₀=r−Ju。与 v 无关的常量略去后</p>
+<pre><code>Q(v) = ½‖b₀+Jv‖² + c/2 ‖v−a‖² + ρ/2 ‖U(Mv−m₀)‖²
+</code></pre>
+<p>把盒与均值区间的交集记作 C，η=ρ/c。定义</p>
+<pre><code>Ψ(z) = max_{v∈C} [zᵀv−½‖v‖²−η/2 ‖U(Mv−m₀)‖²]
+</code></pre>
+<p>最大点 V(z) 唯一，因为二次目标严格凹。对 z 和 z+e 的两个最大点分别代入，可得 V(z)ᵀe ≤ Ψ(z+e)−Ψ(z) ≤ V(z+e)ᵀe。由两点的最优性变分不等式相加，‖V(z+e)−V(z)‖² ≤ eᵀ[V(z+e)−V(z)]。故 V 为 1-Lipschitz，余项不超过 ‖e‖²，∇Ψ=V。</p>
+<p>利用 ‖b₀+Jv‖²/2=maxₚ[pᵀ(b₀+Jv)−‖p‖²/2]，消去 v 后可最小化</p>
+<pre><code>φ(p) = ½‖p‖² − pᵀb₀ + c Ψ(a−Jᵀp/c)
+∇φ(p) = p−b₀−J V(a−Jᵀp/c)
+</code></pre>
+<p>若梯度为零，则 p=b₀+Jv，且 v=V(a−Jᵀp/c) 正好满足原问题 KKT。原问题严格凸，故该条件足够。去掉固定变量时 b₀ 用活动列的 −J_active u_active 更新，固定分量的位移为零。</p>
+<h3 id="_2">八个子体素的一维根</h3>
+<p>每块给定 z、基准均值 m₀ 和允许区间 [l,h]。一阶最优条件引入共同移位 d，使 vⱼ=clip(zⱼ−d,0,4)。内部 d=η(mean(v)−m₀)，达到均值下界时法向乘子减小 d，达到上界时增大 d。因此当 η&gt;0 可统一成</p>
+<pre><code>mean(clip(z−d,0,4)) = clip(m₀+d/η,l,h)
+</code></pre>
+<p>左边连续非增，右边连续非减，端点 min(z)−4 和 max(z) 夹住根。二分后按当前自由集作一次线性修正。η=0 时先直接取盒投影。若其均值在区间外，则以最近边界作为严格平均值再投影。锁定均值时直接使用等式投影。移位在完全饱和块可能不唯一，但 v 唯一。</p>
+<p>令 f 为自由分量的 0/1 指示列，k=fᵀf。自由集稳定时，对均值等式求导给出</p>
+<pre><code>DV = diag(f) − ffᵀ/d₀
+</code></pre>
+<p>均值界有效时 d₀=k，均值内点且 η&gt;0 时 d₀=k+8/η。η=0 的均值内点只保留 diag(f)。没有自由量时取零。DV 对称半正定，特征值介于 0 和 1。其平方根在自由面切向为单位，在自由面常量方向的增益为 √(1−k/d₀)。这解释了<a href="metric.py">实现</a>如何直接计算 J(DV)¹ᐟ²，无须形成 1728 阶矩阵。分片 Hessian 为 I+J(DV)Jᵀ/c，下界是 I。使用回溯的半光滑 Newton，最终用原问题欧氏投影检查 ‖v−proj_C(v−∇Q/c)‖∞。该核验约束每个凸子问题，不等价于对非线性全局收敛的证明。</p>
+<h3 id="_3">固定起点下先验影响的界</h3>
+<p>同一起点、同一 μ 与可行集，在两引导下得 v₁、v₂，令 d=v₁−v₂。最优性给出 dᵀ∇Q₁(v₁)≤0 和 dᵀ∇Q₂(v₂)≥0。两式相减，利用共同 Hessian，</p>
+<pre><code>‖Jd‖² + c‖d‖² + ρ‖UMd‖² ≤ λ dᵀ(g₁−g₂)
+</code></pre>
+<p>强制固定均值时最后一项取零。再用 Cauchy–Schwarz 得 ‖d‖≤λ‖g₁−g₂‖/c。此式只对首次同切线的凸解有效。原波缩步、拒绝及后续更新都可能不同，最终分数必须逐件检验。</p>
+<h2 id="5">5　哪些变化在新站上变大</h2>
+<h3 id="_4">局部可辨识的必要条件</h3>
+<p>把输入限制到合法块内细节空间，K 为拟合导数，H 为相同材料点的新站导数，均已按各自噪声归一。希望存在有限常数 c 使任意 d 都有 ‖Hd‖≤c‖Kd‖。必要条件是 ker K⊆ker H。否则存在 Kd=0 且 Hd≠0 的方向，代入即矛盾。在有限维线性空间中此条件也充分。记 K⁺ 为 Moore–Penrose 逆。由 K(I−K⁺K)=0 及核包含得 H(I−K⁺K)=0，因此 Hd=HK⁺Kd，取 c=‖HK⁺‖₂ 即可。最小奇异值很小时即使存在这样的界也可能很松。对允许的块，u₀ 每个分量都严格位于 (0,4)，任意 d 均可按足够小的正负步长进入可行域。</p>
+<p>原波下降还要看残差和变化的夹角。即便有上界，H 的残差方向未由 K 决定，无法推出新站单调下降。这里从实际端点检验弱敏感方向。数值阈值给出的弱方向包含近零响应，未据此断言存在精确零向量。核包含推导也不替代局部外的真实 Maxwell 复算。</p>
+<h3 id="_5">对实际端点的分解</h3>
+<p>封存后在共同 u₀ 重新组装导数，使用拟合切线 KKᵀ 的特征向量 vᵢ 与特征值 sᵢ²。对 sᵢ²≥8 的方向，令 Q 的第 i 列为 Kᵀvᵢ/sᵢ。由 vᵢᵀKKᵀvⱼ=sⱼ²δᵢⱼ，Q 的列正交归一。对锁住均值的实际端点差 d 分解</p>
+<pre><code>d₊ = QQᵀd
+d₋ = d−d₊
+‖Kd₋‖² ≤ 8‖d₋‖²
+</code></pre>
+<p>最后一步逐个奇异方向比较得到。8 沿用引导强度，恰好是 P 保留一半的分界点。每件的强方向数为 13、15、13、20、13、16，详细见 <a href="visibility.csv">visibility.csv</a>。引导使用连续衰减，分界仅作事后诊断。这里重算实际材料差，与只分析网络引导 h 有区别。</p>
+<p>对任一波组，把预测 p₁、p₀ 和观测 y 先除以该组复噪声 RMS，定义 ⟨a,b⟩=Re(aᴴb)/N，eⱼ=√⟨pⱼ−y,pⱼ−y⟩。当 e₁+e₀&gt;0，平方差恒等式给出</p>
+<pre><code>e₁−e₀ = ⟨p₁−p₀,p₁+p₀−2y⟩ / (e₁+e₀)
+p₁−p₀ = H d₊ + H d₋ + [p₁−p₀−H d]
+</code></pre>
+<p>最后一项包括两端在共同 u₀ 切线上的非线性余量。分别代入上式内积，三项的有符号贡献严格相加到实测 RMS 差。各项自身范数占总范数的比值通常不相加，尤其可能因抵消超过 1。对改变均值的比较用 UMd、Πd 替换 d₊、d₋，同理得到均值、细节及非线性余量。见 <a href="weak_components.csv">切线强弱</a>、<a href="weak_norms.csv">范数比</a> 和 <a href="components.csv">均值分解</a>。</p>
+<p>若另有干净参考 y＊，令 Δ=p₁−p₀，则</p>
+<pre><code>e₁²−e₀² = ⟨Δ,Δ⟩ + 2⟨Δ,p₀−y＊⟩ + 2⟨Δ,y＊−y⟩
+</code></pre>
+<p>第三项只量化当前留出观测加噪对两种既有预测相对误差的影响。求解时用的 3 GHz 带噪输入未变。不能从这里推论去掉拟合噪声后重新成像的结果。数值见 <a href="signed.csv">signed.csv</a>。</p>
+<h3 id="_6">材料与读出舍入核验</h3>
+<p>设细格真值为 t。正交分解给出 ‖u−t‖²=8‖Mu−Mt‖²+‖Πu−Πt‖²。粗格独立标签记 t₆，可与 Mt 有差。粗格得分始终用 t₆，细格均值误差使用 Mt。锁定 M 后，细格误差平方差完全由第二项决定。释放后两项能相互抵消，<a href="material_split.csv">逐件分解</a>未把它们混作粗格改善。</p>
+<p>将预测改为独立双精度求解的 p̃ⱼ。由两次反三角不等式，配对误差差的变动至多为 RMS(p̃₁−p₁)+RMS(p̃₀−p₀)。这是两套实现之间的数值差异界，不能覆盖共同离散偏差、仪器偏差和样本不确定性。全部留出配对在两套求解中同号。两个线性化分解均包含精确非线性余项，因此闭合精度只核验记账，物理解释还要看各项的量级和方向。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

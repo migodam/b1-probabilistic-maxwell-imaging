@@ -313,3 +313,9 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 材料界面与本构可行电流
 
 用两次带约束的最小代价之差估计单格和相邻跳变的分辨率。原 Maxwell 场重算后才可进入候选池。查 pfsom_v2_cavity_20261212、pfsom_v2_ternary_20261212、pfsom_v2_multifreq_20261212 和 pfsom_v2_fresnel_20261212。[报告](../pm_ext_p1_v2_pfsom_breakthrough_20261212/index.html) · [推导与界限](../pm_ext_p1_v2_pfsom_breakthrough_20261212/theory.html) · [复现](../pm_ext_p1_v2_pfsom_breakthrough_20261212/handoff.html)
+
+<!-- PM_P5V2_NATIVE_20261212 -->
+
+## 全域细网材料与端口可辨识性
+
+相同的四频 16 口装置，无论开关码数多少，互易开路量至多有 1,088 个独立实坐标。薄 QR 去掉的是当前切线正交分量。受理与计分必须保留所有原始复读数。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/handoff.html)

@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>细网复算 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html">全域细网</a><a href="gallery.html">逐码复波</a><a href="frontier.html">三轴比较</a><a href="tables.html">逐件结果</a><a href="theory.html">细网物理</a><a href="calibration.html">5+1 的必要条件</a><a href="information.html">信息上限</a><a href="radiation/index.html">可解性证明</a><a href="../phase_prior/index.html">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="../cavity_response/index.html">闭腔比较</a><a href="fresnel_margin/index.html">实物误差边界</a><a href="handoff.html" aria-current="page">细网复算</a><a href="protocol.html">试验约定</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="243">24³ 全域反演的复算与交接</h1>
+<p><strong>复算已经封存的 411 个端点无需重新训练，也无需重新求解 Maxwell 方程。</strong> 若要从头复演，先单独打出合法输入包，再在隔离的 CUDA 工作目录执行。开域三组各六件，另有五件材料越界压力测试。已公开的材料与实物此后均属已曝光样本。</p>
+<p><a href="index.html">结论</a> · <a href="protocol.html">试验约定</a> · <a href="evidence/lock.json">冻结方案</a> · <a href="evidence/seal.json">封存记录</a> · <a href="tables.html">逐件表</a> · <a href="evidence/package.csv">文件清单</a> · <a href="evidence/account.json">分项成本</a></p>
+<h2 id="1">1　代码、数值包、观测</h2>
+<p>使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging">Inv_SLAM 研究仓库</a> 当前源代码。三份数值包都按仓库根的相对路径布局。在独立复算目录依次展开。</p>
+<ol>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-physics-learning-20261212">P5-v2 原数值包</a> 含原带噪测量、标称设计、历史对照、200 件训练、25 件验证、5 件越界及粗网学习权重。原始训练、物理反投影及开发流程见<a href="../handoff.html">首次交接</a>。</li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-subcells-20261212">守恒子格数值包</a> 含学习延拓权重、开发时已锁定的五次试探起点、前次确认组和实物数值结果。入口见<a href="../refinement/handoff.html">守恒交接</a>。</li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-overlapping-20261212">全域细网补充包</a> 仅增加本轮六件跨块界面材料、35 个开发及 101 个正式进程的数组和计时、生成与执行日志、闭腔 36 个端点及相关记录。实测原始波遵守原数据许可，另按<a href="../fresnel/reproduce.html">数据指引</a>准备。对打平边界复算只须公开的内积表。</li>
+</ol>
+<p>数据 ID 分别见<a href="../evidence/inputs.csv">原组和实物</a>、<a href="../confirmation/observations.csv">前次确认</a>、<a href="../offset_panel/observations.csv">跨块确认</a>、<a href="../cavity_response/inputs.csv">高 Q 闭腔</a>与<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/OBSERVATIONS.csv">手册</a>。三维设计来源为 Zheng Huijie 的 Port–Maxwell 研究和母基准。Astra 负责物理主张、冻结与裁决，Sol 负责独立几何与观测、相位引导、可解性证书、闭腔和实物分析等实现。原组和前次确认组的标签与历史报告已经公开，只有跨块组六件在本次首次评分前未曝光。五件压力和两件实物均未用于训练或调参，均曾报告。</p>
+<h2 id="2">2　封存复算路径</h2>
+<p>从项目根目录运行。依赖 <a href="../requirements.txt">requirements.txt</a>。正式硬件、PyTorch、NumPy、后端及单进程时钟逐条见<a href="evidence/jobs.csv">进程表</a>。不依赖特定操作系统的登录状态。使用独立副本避免覆盖自己的结果。</p>
+<pre><code class="language-bash">U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+J=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+X=&quot;$U/native&quot;
+Y=&quot;$J/native&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+python &quot;$X/validate.py&quot;
+python &quot;$X/curved_selection.py&quot;
+python &quot;$X/freeze.py&quot;
+python &quot;$X/close_panel.py&quot;
+python &quot;$X/score_panel.py&quot;
+python &quot;$X/budget.py&quot;
+python &quot;$X/effects.py&quot;
+python &quot;$X/residuals.py&quot;
+python &quot;$X/tables_native.py&quot;
+python &quot;$X/gallery.py&quot;
+python &quot;$X/figures_native.py&quot;
+python &quot;$X/identifiability.py&quot;
+python &quot;$X/frames.py&quot;
+python &quot;$X/bounds_figure.py&quot;
+python &quot;$X/fresnel_margin/recheck.py&quot;
+python &quot;$U/build_site.py&quot;
+</code></pre>
+<p>执行次序有意义。开发脚本读取七件独立开发的原受限端点和开发真值。close_panel 只看合法输入、锁定条件、预测、计时和原式审计，保存每次试探、端点和完整文件名，拒绝缺失的组。score_panel 在核对全体封存后才读离线标签与留出观测。原始封存记录是清单和顺序检查，不能证明文件未被人为替换。复算路径不需要带出控制凭据。</p>
+<p>主输出按组、对象序号、dB、算法命名。例如 <code>old01_80_A.npz</code> 是原组偏心核的理想前端。<code>coarse</code> 是 12³ 七个粗步，<code>base</code> 是五次 24³ 守恒试探，<code>U</code> 是两次全域试探后固定主终点。I、L、S 只出现在非压力 A 上，按各自完整路径复算。每个端点有 12³ 均值 x、实际 material、拟合 fit、H1 和 H2 复数，以及分阶段的材料历史。父轮的方案元数据仍保留其第三次中间读出字段，本轮调用只导出第五次守恒端点。母合同的 <code>fine_rel_l2</code> 是将粗格均值重复后的误差。真实预测体用 <code>native_l2</code> 与 <code>native_iou</code>。四项字段的口径为</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>连续项</th>
+<th>分割项</th>
+<th>复波项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>joint4</td>
+<td>12³ 均值</td>
+<td>粗格判定重复</td>
+<td>H1、H2 同时通过</td>
+</tr>
+<tr>
+<td>native4</td>
+<td>12³ 均值</td>
+<td>预测体</td>
+<td>同上，保留前轮兼容口径</td>
+</tr>
+<tr>
+<td>fine4</td>
+<td>预测体</td>
+<td>预测体</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>joint</td>
+<td>母合同</td>
+<td>母合同</td>
+<td>再要求时间、至少三倍历史时间比和适用结构不退</td>
+</tr>
+<tr>
+<td>strict</td>
+<td>同 joint</td>
+<td>同 joint</td>
+<td>再要求母合同四项逐一不劣于历史长程</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3　从合法输入重算</h2>
+<p>推荐使用独立 GPU 工作区。正式实验用单台 L4 完成原组四臂和全部压力材料，单台 T4 完成跨块组及前次确认组两臂，具体分配以进程表为准。主端点总是先求，其他条件分支不参与主求解。每个物体、每档和每臂启新进程，无跨臂及跨物体的场缓存。每组的压缩包包括公共物理文件、学习权重和分开的每件每档测量文件。求解器只从当前文件读取 y 与 sigma。冻结模型的 C 臂不加载学习权重。代码中仅使用档位来选择对应观测，实际计算用实分量的标准差。</p>
+<pre><code class="language-bash">python &quot;$X/packet.py&quot; make old old-input.zip
+python &quot;$X/packet.py&quot; make new new-input.zip
+python &quot;$X/packet.py&quot; make offset offset-input.zip
+python &quot;$X/packet.py&quot; make stress stress-input.zip
+</code></pre>
+<p>将各包分别解压到空目录。以根目录为工作目录，重新设定上一节的 X 相对路径。每个工作区只运行对应一行，避免把任何离线真值、上次预测、私有环境或评分程序传入求解器。</p>
+<pre><code class="language-bash">python -B -u &quot;$X/execute.py&quot; old cuda 0,1,2,3,4,5 old.zip
+python -B -u &quot;$X/execute.py&quot; new cuda 0,1,2,3,4,5 new.zip
+python -B -u &quot;$X/execute.py&quot; offset cuda 0,1,2,3,4,5 offset.zip
+python -B -u &quot;$X/execute.py&quot; stress cuda 0,1,2,3,4 stress.zip
+</code></pre>
+<p>开发复演另打 <code>python "$X/packet.py" make dev dev-input.zip</code>。在该包的两个洁净工作区分别运行下面两行。第一次用三个强度各四次，第二次以第一轮已选强度 10 做二次校正。最初的 21 份开发日志没有 curvature 字段，按未校正记 0。开发重新装配原场，正式组保留最近受理的开路场，这两种数值初值允许不同。</p>
+<pre><code class="language-bash">python -B -u &quot;$X/execute.py&quot; dev cuda 1,3,5,7,9,0,2 devone.zip
+python -B -u &quot;$X/execute.py&quot; dev cuda 1,3,5,7,9,0,2 devtwo.zip --repair --options 1,10 --steps 3
+</code></pre>
+<p>工作区内每完成一条进程便更新一次本组结果包。返回离线副本时使用一个<strong>空的结果目录</strong>，将原目录和封存记录留在原副本。请在独立复算副本中使用下列命令，保留父目录的开发输入及权重。若复演时仍读原 35 份开发记录，只需分离 results 与 seal。接收程序只补齐没有的文件，不能把复算混进已有结果。</p>
+<pre><code class="language-bash">mv &quot;$Y/results&quot; &quot;$Y/results_archived&quot;
+mv &quot;$X/evidence/seal.json&quot; &quot;$Y/original-seal.json&quot;
+python &quot;$X/packet.py&quot; receive old old.zip
+python &quot;$X/packet.py&quot; receive new new.zip
+python &quot;$X/packet.py&quot; receive offset offset.zip
+python &quot;$X/packet.py&quot; receive stress stress.zip
+python &quot;$X/close_panel.py&quot;
+python &quot;$X/score_panel.py&quot;
+</code></pre>
+<p>上述两次移动仅作用在独立复算副本。若要用新的开发结果，先在该副本把 <code>$Y/dev</code> 移到独立的存档名，再执行两次 <code>packet.py receive dev</code>。重新计算开发选型会核对既定答案。若选型不同，应保留其差异和新的试验身份，不能以新答案重写本次冻结时间。换显卡、BLAS 或求解精度可改变临界受理和计时，跨机器不保证字节相同。打包脚本 <a href="package_current.py">package_current.py</a> 仅收录列明的数值文件，运行日志在 <code>$Y/logs</code>，不读取授权缓存。</p>
+<h2 id="4">4　专项复算</h2>
+<ul>
+<li><a href="radiation/index.html">全盒连续性</a>使用标准库核对有理数上下界，另有静态系数扫描。信息上限的计数只读取维数。有限精度场迭代的判停逻辑不在连续性证明内。</li>
+<li><a href="../phase_prior/index.html">相位先验检查</a>独立核对体素范围、等变、边界和守恒。<a href="../offset_panel/index.html">跨块材料</a>另给出完整的造波命令、坐标、种子、留出字段及噪声流。</li>
+<li><a href="../cavity_response/handoff.html">闭腔专用交接</a>列出独立的 210 秒合同、36 个端点、裸阵留出复算与双精度检查。<a href="fresnel_margin/index.html">实测排序稳定性</a>只在既有已封存的实物预测上进行。实物原始 210 秒流程见<a href="../fresnel_strict/handoff.html">实测复演</a>。</li>
+<li>三维交互图支持浏览器内置 DecompressionStream。材料显示按 \(1/4096\) 精度压缩，主阈值标签单独存储。复数预测的差值在压缩前计算，显示用复单精度残差，纸面和表格分数从原封存数组独立计算。波图包含所有 42 行通道与 24 码。旧浏览器可直接使用<a href="tables.html">逐件表</a>和原始数组。</li>
+</ul></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

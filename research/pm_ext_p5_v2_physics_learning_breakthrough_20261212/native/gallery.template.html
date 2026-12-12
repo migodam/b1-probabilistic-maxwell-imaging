@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23025f59'/%3E%3Cpath d='M3 12q4-13 9 0t9 0' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<title>细格结构与未见复波 · Port–Maxwell</title>
+<style>
+:root{--ink:#142e43;--muted:#486272;--pale:#edf3f4;--rule:#d4e1e3;--a:#006d61;--b:#a94316;--glow:#e2f4ee;--sky:#315c98;--wash:#f1f5f5;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:#005d58;text-underline-offset:4px;text-decoration-thickness:1px}
+p{margin:.4rem 0;color:var(--muted);overflow-wrap:anywhere}
+main,header,footer{width:min(1220px,100%);margin:0 auto;padding:0 clamp(12px,3.5vw,48px)}
+header{padding-top:16px}footer{padding-top:10px;padding-bottom:30px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:13px}
+.top,.brand,nav,.line,.heading,.tags,.load,.key,.seg,.range,.axis,.nudges,.actions{display:flex;align-items:center}
+.top,.heading,.line{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{gap:9px;font:650 12px/1.5 var(--mono);letter-spacing:.09em;color:#295263}
+.brand svg{width:28px;height:28px}
+nav{gap:6px 18px;flex-wrap:wrap;font-size:14px}
+nav a{text-decoration:none;border-bottom:1px solid #8aafad}
+h1,h2,h3{line-height:1.25;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(25px,3.2vw,38px);margin:24px 0 5px}
+h1 span{display:inline-block}
+h2{font-size:clamp(19px,2vw,23px)}
+h3{font-size:16px}
+.lead{margin:0 0 18px;max-width:100ch;font-size:15px;text-wrap:pretty}
+small,.note{font-size:13px;color:var(--muted)}
+.panel{background:white;border:1px solid var(--rule);border-radius:13px;padding:clamp(12px,1.6vw,22px);min-width:0}
+button,select,input{font:inherit;color:inherit;accent-color:var(--a)}
+button,select{min-height:37px;background:white;border:1px solid #bbced3;border-radius:7px;padding:.36rem .55rem;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#f0f7f6;border-color:#649692}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible,.pane:focus-visible{outline:3px solid #e69247;outline-offset:2px}
+select{display:block;width:100%;min-width:0;text-overflow:ellipsis;padding-right:18px}
+label.selector,.field{display:block;font-size:12px;font-weight:650;color:var(--muted);min-width:0}
+.selector select,.field select,.field button{font-size:14px;color:var(--ink);font-weight:550}
+.selector select,.field>.line,.field>.seg,.field>.obj{margin-top:4px}
+#filters{padding:13px 16px}
+.filter-grid{display:grid;grid-template-columns:1fr 1.47fr .79fr 1.24fr auto 1.24fr;align-items:end;gap:10px}
+.obj{display:grid;grid-template-columns:35px minmax(0,1fr) 35px;gap:4px}
+.obj button{padding:0;font-size:18px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--pale)}
+.seg button{border:1px solid transparent;background:transparent;font-size:13px;min-height:31px;line-height:1.3;padding:4px 9px;font-weight:550;color:#365568;white-space:nowrap}
+.seg button[aria-pressed=true]{border-color:#c2d5d5;color:#074f49;background:white;box-shadow:0 1px 2px #12384812}
+#snr{display:flex}#snr button{flex:1;padding-inline:4px}
+#swap{font-size:18px;line-height:1;padding:.3rem .58rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:currentColor}
+.a{color:var(--a)!important}.b{color:var(--b)!important}
+#boundary{border-top:1px solid var(--rule);margin:11px 0 0;padding-top:9px;display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--muted)}
+#permalink{margin-left:auto}
+#specimen{font-family:var(--mono);color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+#trace-status{margin:16px 0}
+#trace-status.error{color:#9f3414;background:#fff5ee;border:1px solid #e9c1b1;border-radius:9px;padding:18px}
+.heading{margin:24px 0 12px}
+.serial{font:600 14px/1.2 var(--mono);color:var(--a);letter-spacing:.07em;vertical-align:middle;margin-right:9px}
+.stage{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(354px,1fr);gap:15px;align-items:start}
+.side{display:grid;gap:14px;min-width:0}
+.actions{gap:7px 14px;flex-wrap:wrap;font-size:13px}
+.actions>label{display:inline-flex;align-items:center;gap:4px}
+.actions input{margin:0}
+.flat{min-height:30px;padding:3px 9px;font-size:13px}
+.controls{gap:8px;margin-bottom:12px}
+.controls,.controls .seg{flex-wrap:wrap}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#labels{text-align:center;font-size:14px;font-weight:650}
+#labels>div{border-bottom:3px solid currentColor;padding-bottom:4px;line-height:1.45}
+#labels output{display:block;font:600 13px/1.6 var(--mono);color:var(--ink)}
+.sheet{margin-top:8px}
+.axis{gap:10px;min-height:30px;margin:0 0 5px;font-size:13px}
+.axis b{font-family:var(--mono);font-size:14px;min-width:25px}
+.axis output{font:600 13px var(--mono);min-width:50px}
+.range{flex:1;min-width:0;gap:8px}
+input[type=range]{flex:1;min-width:0;width:100%;cursor:pointer;margin:0}
+.nudges{gap:4px}
+.nudges button{min-height:26px;min-width:27px;font-size:16px;font-weight:500;line-height:1;padding:2px}
+.pane{position:relative;cursor:crosshair;touch-action:none;background:#0c2038;border-radius:3px;aspect-ratio:1;overflow:hidden}
+.pane canvas{display:block;image-rendering:pixelated;width:100%;height:100%}
+.grid .pane:before,.cross .pane:after{content:"";position:absolute;inset:0;pointer-events:none}
+.grid .pane:before{background:linear-gradient(to right,#eafbff5c 1px,transparent 1px),linear-gradient(to bottom,#eafbff5c 1px,transparent 1px);background-size:calc(100% / 12) calc(100% / 12)}
+.cross .pane:after{background:linear-gradient(to right,transparent calc(var(--cx) - .65px),#fff8dc calc(var(--cx) - .65px),#fff8dc calc(var(--cx) + .65px),transparent calc(var(--cx) + .65px)),linear-gradient(to bottom,transparent calc(var(--cy) - .65px),#fff8dc calc(var(--cy) - .65px),#fff8dc calc(var(--cy) + .65px),transparent calc(var(--cy) + .65px));filter:drop-shadow(0 0 1.1px #0b1c37)}
+.scale{display:grid;grid-template-columns:auto minmax(70px,1fr);align-items:center;gap:15px;font-size:13px;color:var(--muted);margin-top:12px}
+.ramp{height:10px;border-radius:3px;background:linear-gradient(to right,#0c2038,#15415c 12%,#116d77 25%,#32a494 44%,#a9da9f 60%,#f9d277 76%,#f8814b 90%,#fff3d8)}
+.ticks{display:flex;justify-content:space-between;margin-top:4px;font:12px var(--mono)}
+.key{flex-wrap:wrap;gap:7px 15px;font-size:13px;color:var(--muted)}
+.swatch{display:inline-block;width:13px;height:13px;border-radius:2px;vertical-align:-2px;margin-right:5px;background:var(--c)}
+#mask-key{margin-top:13px}
+#axes-note{font-size:12px;margin-top:9px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:.6rem 0;line-height:1.45}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #e2eaec;font-weight:500}
+.tab-wrap{max-width:100%;overflow-x:auto}
+th{text-align:left}
+td{font-family:var(--mono)}
+thead th{font-size:12px;color:var(--muted);font-weight:650;text-align:right;white-space:nowrap}
+thead th:first-child{text-align:left}
+tbody th{color:var(--ink);white-space:nowrap}
+td.ok{background:#edf8f2;color:#075c4e}
+td.miss{background:#fff2ea;color:#963c14}
+tr.result th,tr.result td{font-weight:700;border-top:1px solid #b7cfd3}
+#metrics .goal{font-size:12px;color:#567080}
+#metrics .soft{color:var(--muted)}
+#metrics tr.break th,#metrics tr.break td{border-top:2px solid #d5e3e4}
+#metric-note{font-size:13px}
+.method{border-left:3px solid currentColor;padding-left:12px;margin:13px 0}
+.method p{font-size:13px;margin:.25em 0}
+.current{padding:10px 12px;color:#244952;background:#eff6f6;border-radius:7px;font-size:13px}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:#245566}
+details p{font-size:13px}
+details{margin-top:11px}
+#traces{margin-top:10px}
+.wave-fields{display:grid;grid-template-columns:1fr 1.15fr 1.28fr;gap:12px}
+#curve-key{padding:14px 0 5px}
+.sample{width:24px;height:0;display:inline-block;vertical-align:4px;border-top:2px solid var(--c);margin-right:7px}
+.sample.dashed{border-top-style:dashed}
+.sample.point{width:8px;height:8px;vertical-align:0;border-radius:50%;border:1.6px solid var(--c)}
+#plots,#maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#plots>div,#maps>div{min-width:0}
+#plots svg,#maps svg{display:block;width:100%;height:auto;cursor:crosshair;overflow:visible}
+svg text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:12px;fill:#3e5a6e}
+svg .strong{font-weight:650;fill:#1a364d;font-size:13px}
+svg .mono{font-family:var(--mono);font-size:11px}
+.code-bar{display:flex;align-items:center;gap:10px;font-size:14px;margin:8px 0 12px}
+.code-bar output{font:600 14px var(--mono);min-width:2em}
+#readout{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+#complex{margin:0}
+#complex tbody td{font-size:13px}
+#complex th{white-space:normal}
+#channel-caption{font-weight:650;margin-bottom:4px;color:var(--ink)}
+.subline{border-top:1px solid var(--rule);padding-top:17px;margin:19px 0 9px}
+#maps h4{margin:9px 0 2px;font-size:14px}
+#band-key{margin:8px 0}
+.maphead{font-size:13px;color:var(--muted)}
+noscript{display:block;background:white;padding:20px}
+@media(max-width:1050px){
+.filter-grid{grid-template-columns:1fr 1.45fr .82fr}
+.filter-grid .pair-left{grid-column:1/2}.filter-grid .pair-right{grid-column:3/4}
+#swap{justify-self:center;width:min(125px,100%)}
+.stage{grid-template-columns:minmax(0,1.2fr) minmax(324px,1fr)}
+.panel{padding:13px}th,td{padding:7px 4px}.columns{gap:6px}
+}
+@media(max-width:870px){
+.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(325px,1.15fr) minmax(0,1fr)}
+#readout{grid-template-columns:1fr;gap:12px}
+#plots,#maps{gap:10px}
+#labels>div{font-size:14px}
+}
+@media(max-width:710px){
+.top{gap:10px}h1{margin-top:17px}nav{gap:12px;font-size:13px}
+.filter-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+.filter-grid .group{grid-column:1/2}.filter-grid .db{grid-column:2/4;grid-row:1}
+.filter-grid .subject{grid-row:2;grid-column:1/4}
+.filter-grid .pair-left{grid-row:3;grid-column:1/2}.filter-grid .pair-right{grid-row:3;grid-column:2/3}
+#swap{grid-row:3;grid-column:3/4;padding:0}
+.side,#plots,#maps{grid-template-columns:minmax(0,1fr)}
+.wave-fields{grid-template-columns:1fr 1fr;gap:9px}
+.wave-fields .style{grid-column:1/3}
+#plots,#maps{gap:7px}.columns{gap:5px}
+.stage{gap:10px}.heading{margin:19px 0 10px}
+}
+@media(max-width:470px){
+main,header,footer{padding-inline:10px}.panel,#filters{padding:11px 10px;border-radius:9px}
+.filter-grid{gap:7px}.selector select,.field select{font-size:13px;padding-inline:5px 13px}
+#labels>div{font-size:12px}#labels output{font-size:12px}
+.axis{gap:6px;margin-bottom:4px}.nudges button{min-width:26px}
+.lead{font-size:14px}.note,small,#boundary{font-size:12px}.brand{font-size:11px}
+h2{font-size:18px}h3{font-size:15px}
+th,td{font-size:12px;padding:7px 3px}thead th{font-size:11px}
+.seg button{font-size:12px;padding-inline:7px}
+#complex tbody td{font-size:11px}#complex thead th{white-space:normal}
+#snap{display:none}.key{font-size:12px}
+#traces{padding-inline:9px}
+svg text{font-size:16px}svg .strong{font-size:16px}svg .mono{font-size:13px}
+}
+@media print{body{background:white}button,nav,.actions{display:none}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="brand">
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#09665f"/><path d="M3 16 Q9 -1 16 16 T29 16" stroke="white" stroke-width="2.3" fill="none"/></svg>
+PORT–MAXWELL　 /　24³
+</div><nav aria-label="研究导航"><a href="index.html">中文报告</a><a href="theory.html">公式推导</a><a href="handoff.html">复现与数据</a></nav></div>
+<h1><span>细格结构和未见复波</span><span>能否同时改善？</span></h1>
+<p class="lead">三组共 18 件，每件有两档配对观测。选择两种结果与真值逐层对照，切换方法时保持同一切面和复波通道。</p>
+</header>
+<main>
+<section id="filters" class="panel" aria-label="成像条件">
+<div class="filter-grid">
+<label class="selector group">材料组<select id="group"><option value="offset">跨块盲确认</option><option value="new">上轮确认组</option><option value="old">原六件</option></select></label>
+<div class="field subject"><label for="target">材料</label><div class="obj"><button id="prev" type="button" aria-label="上一件">‹</button><select id="target"></select><button id="next" type="button" aria-label="下一件">›</button></div></div>
+<div class="field db">观测档位<div class="seg" id="snr" role="group" aria-label="信噪比">
+<button data-v="70" aria-pressed="false">70 dB</button><button data-v="80" aria-pressed="true">80 dB</button></div></div>
+<label class="selector pair-left"><span class="a"><i class="dot"></i>方法一</span><select id="left"></select></label>
+<button id="swap" type="button" title="交换两种方法" aria-label="交换两种方法">⇄</button>
+<label class="selector pair-right"><span class="b"><i class="dot"></i>方法二</span><select id="right"></select></label>
+</div>
+<div id="boundary"><span id="specimen"></span><span id="exposure"></span><a id="permalink" href="#materials">当前切面与通道链接</a></div>
+</section>
+<div id="trace-status" role="status" aria-live="polite">正在解压当前材料…</div>
+<noscript>切面、复波和方法切换需要浏览器开启 JavaScript。</noscript>
+<div id="viewer" hidden>
+<section id="materials" aria-labelledby="material-title">
+<div class="heading"><h2 id="material-title"><span class="serial">01</span>三个正交切面</h2><a href="#waves">查看复波 ↓</a></div>
+<div class="stage">
+<div class="panel">
+<div class="line controls">
+<div class="seg" id="resolution" role="group" aria-label="材料表示">
+<button data-v="fine" aria-pressed="true">原生 24³</button><button data-v="coarse" aria-pressed="false">12³ 块重复</button></div>
+<div class="seg" id="view" role="group" aria-label="切面着色">
+<button data-v="value" aria-pressed="true">对比度</button><button data-v="binary" aria-pressed="false">分割</button><button data-v="mistake" aria-pressed="false">错分</button></div>
+</div>
+<div class="line controls"><div class="actions">
+<label><input type="checkbox" id="cross" checked>定位线</label>
+<label><input type="checkbox" id="grid">2³ 块边界</label>
+<button id="reset" class="flat">复位切面</button>
+</div><small id="snap">点选任一截面同步定位</small></div>
+<div id="labels" class="columns"></div>
+<div id="planes" class="cross"></div>
+<div class="scale" id="value-key"><span>实对比度 χ′</span><div><div class="ramp"></div><div class="ticks"><span>0</span><span>1.1</span><span>2.2</span><span>3.3</span><span>4.4</span><span>5.5</span></div></div></div>
+<div class="key" id="mask-key" hidden></div>
+<p id="axes-note">横轴向右、纵轴向上递增。切面以 24³ 体元从 0 至 23 编号。点选截面或拖动滑块，三处读数对应同一位置。</p>
+</div>
+<aside class="side" aria-label="同档评分与方法说明">
+<div class="panel">
+<div class="line"><h3>同一件的全域评分</h3><a class="note" href="evidence/scores.csv">逐项原表</a></div>
+<div class="tab-wrap"><table id="metrics"><thead></thead><tbody></tbody></table></div>
+<p class="note" id="metric-note">原四项是粗格 Rel-L2、块重复 IoU、H1 和 H2，按未舍入数值判定。时间含预测读出，单独计分。复波分数覆盖全部对应通道。</p>
+<div class="key" style="margin-top:9px"><span class="a">✓ 达到门槛</span><span class="b">× 未达到</span></div>
+</div>
+<div class="panel">
+<h3>两条计算路径</h3>
+<div id="explain"></div>
+<div id="display-note" class="current"></div>
+<details><summary>如何读切面与分数</summary>
+<p>颜色表示 χ′ = Re(εᵣ) − 1。空气为 0，所有材料的色标均为 0 至 5.5。分割按 χ′ ≥ 0.30。错分图以细格真值为参考，分别标出误填和漏检。</p>
+<p>原生材料为求解器保存的 24³ 状态。粗格图将导出的 12³ 估计每格重复为 2 × 2 × 2。粗格 Rel-L2 以真值的盒平均为参照，块重复 IoU 则和 24³ 真值分割比较。波形始终来自封存预测。</p>
+<p>切面起点取真值支撑质心，偏心核取真值核质心。原组多分量物体选距质心最近的前景格。定位只用于离线读图。</p>
+<p>材料读数以 1/4096 为步距保存，分割位从原值单独生成。完整评分取自原始评分表，颜色和四舍五入不参与计算。</p>
+</details>
+</div>
+</aside>
+</div>
+</section>
+<section id="waves" aria-labelledby="wave-title">
+<div class="heading"><h2 id="wave-title"><span class="serial">02</span>未见接收端口与带外复波</h2><a href="#filters">返回方法选择 ↑</a></div>
+<div class="panel" id="traces">
+<div class="wave-fields">
+<label class="selector">留出频率<select id="band"><option value="4">H2 · 4.60 GHz</option><option value="0">H1 · 2.40 GHz</option><option value="1">H1 · 3.00 GHz</option><option value="2">H1 · 3.60 GHz</option><option value="3">H1 · 4.20 GHz</option></select></label>
+<label class="selector">接收 ← 发射<select id="channel"></select></label>
+<label class="selector style">复波显示<select id="units"><option value="error">相对留出观测的残差 / σ</option><option value="scat">减空场后的复波 / σ</option><option value="raw">原始复波</option></select></label>
+</div>
+<div id="curve-key" class="key"></div>
+<div id="plots"><div></div><div></div></div>
+<div class="code-bar"><label for="code">开关码</label><div class="range"><input id="code" type="range" min="1" max="24" step="1" value="1"></div><output for="code" id="code-out">01</output><div class="nudges"><button id="prev-code" aria-label="上一个开关码">−</button><button id="next-code" aria-label="下一个开关码">+</button></div></div>
+<div id="readout">
+<div><p id="channel-caption"></p><div class="tab-wrap"><table id="complex"><thead><tr><th>原始复波</th><th>实部</th><th>虚部</th><th>距观测 / σ</th></tr></thead><tbody></tbody></table></div></div>
+<div><p id="wave-note" class="note"></p><p class="note">实部与虚部共用纵轴。横轴是开关码编号，连线只用于追踪同一序列。点选任一图或拖动开关码，查看该点的原始复数。</p></div>
+</div>
+<div class="line subline"><h3>全部 1,008 个留出读数的单点误差</h3><span class="maphead">行是通道，列是开关码</span></div>
+<p class="note">点选任一色块联动上方波形。两图均显示 |预测 − 带噪观测| / σ，色标固定。整组达标判据取全部对应通道的复 RMS。</p>
+<div id="band-key" class="key"></div>
+<div id="maps"><div></div><div></div></div>
+<details><summary>通道和噪声的定义</summary>
+<p>H1 在 2.40、3.00、3.60、4.20 GHz 各保留两只接收探头，每只探头对应四个发射口，合计 32 × 24 个复读数。H2 在 4.60 GHz 使用四主动口矩阵的上三角，合计 10 × 24 个复读数。口号按物理端口从 1 编号，四个主动口为 1、5、9、13。</p>
+<p>σ 是每组留出数据的复热噪声 RMS，等于实分量标准差乘 √2。复波评分是全部独立读数的复 RMS 误差除以 σ。图中可同时查看无噪真值与实际用于评分的带噪合成观测。两档共用同一标准噪声实现，反演逐档独立。</p>
+<p>原始观测、无噪波和空场以双精度保存。预测先减观测再按 σ 归一化，各分量仅为绘图转为单精度。全部图表从本文件读取，可在支持 DecompressionStream 的现代浏览器中离线查看。</p>
+</details>
+</div>
+</section>
+</div>
+</main>
+<footer><span>Port–Maxwell　·　18 件材料，36 组配对条件</span><nav><a href="index.html">中文报告</a><a href="theory.html">公式推导</a><a href="handoff.html">复现与数据</a></nav></footer>
+<script id="archive" type="application/json">__GALLERY_DATA__</script>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const methods = {
+ A:['A','全域细化','以共同起点进入 24³ 全域更新，冻结网络对八种块相位提供材料引导。'],
+ base:['base','共同起点','七次粗格更新，再作五次细格试探。这里保留释放全域材料变量前的已接受状态。'],
+ I:['I','恒等引导','从共同起点更新全域材料，以当前材料本身为引导，保留原波方程及约束。'],
+ L:['L','确定性斜率','从共同起点进行全域更新，末段保留确定性斜率，关闭学习残差。'],
+ S:['S','单一相位','从共同起点进行全域更新，只在一种固定块相位上调用冻结网络。'],
+ D:['D','无曲率校正','从共同起点执行两次原方案试探，不使用追加的候选场曲率校正。'],
+ C:['C','全程纯物理','从成像观测独立求解，全程不使用学习权重，末段使用确定性斜率。'],
+ CAL:['CAL','弯缆去嵌','原组含弯折电缆和串扰的模拟前端，经过 5+1 校准去嵌后执行学习路线。'],
+ RAW:['RAW','弯缆裸接','原组同一模拟前端，直接把前端读数送入求解器，省去校准去嵌。']
+};
+const exposures = {
+ old:'原组已经曝光，本轮用于复演。仅此组含弯缆去嵌和裸接。',
+ new:'上轮确认组已经曝光，本轮用于复演。',
+ offset:'本轮独立确认组。每件只生成一个姿态，不单独估计平移效应。'
+};
+const title = m => methods[m][0]+' · '+methods[m][1];
+const smallScreen=matchMedia('(max-width:470px)');
+const brief={A:'全域',base:'起点',I:'恒等',L:'斜率',S:'单相',D:'无校正',C:'物理',CAL:'去嵌',RAW:'裸接'};
+const fmt = (v,n) => Math.abs(v)<.5*10**(-n) ? (0).toFixed(n) : v.toFixed(n);
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const codeText = i => String(i+1).padStart(2,'0');
+const axisName = 'xyz';
+const triplets = [[0,1,2],[0,2,1],[1,2,0]];
+const swatches = ['#0c2038','#77d8bf','#ff8a52','#97b6ff'];
+const bands = ['2.40','3.00','3.60','4.20','4.60'];
+const ports = [1,5,9,13];
+const pairs = [];
+for(let i=0;i<4;i++) for(let j=i;j<4;j++) pairs.push([ports[i],ports[j]]);
+const shades = ['#10273d','#185570','#137a81','#5bb395','#bcd888','#f7be66','#ed743e','#b64119'];
+const levels = [1,2,4,8,16,32,64];
+const palette = (() => {
+ const stops=[[0,'0c2038'],[.12,'15415c'],[.25,'116d77'],[.44,'32a494'],[.60,'a9da9f'],[.76,'f9d277'],[.90,'f8814b'],[1,'fff3d8']];
+ const knots=stops.map(([f,c])=>[f,...c.match(/../g).map(t=>parseInt(t,16))]);
+ return Array.from({length:256},(_,i)=>{
+   let t=i/255,k=1;
+   while(t>knots[k][0]) k++;
+   const low=knots[k-1],high=knots[k],s=(t-low[0])/(high[0]-low[0]);
+   return [1,2,3].map(j=>Math.round(low[j]+s*(high[j]-low[j])));
+ });
+})();
+const rgb = swatches.map(c=>c.slice(1).match(/../g).map(t=>parseInt(t,16)));
+const keyChip = (color,text) => '<span><i class="swatch" style="--c:'+color+'"></i>'+text+'</span>';
+const state = {snr:'80',resolution:'fine',view:'value',pos:[12,12,12],row:33,code:0};
+const requested = new URLSearchParams(location.search);
+const slices=[];
+let archive, packet, data, session=0, codes=[], preds=[], record=null;
+const diag = by('trace-status');
+function fail(err){
+ by('viewer').hidden=true;
+ diag.hidden=false;
+ diag.classList.add('error');
+ diag.textContent='无法展开当前材料。'+err.message;
+ console.error(err);
+}
+function optionList(select,rows,prefer,fallback){
+ select.replaceChildren(...rows.map(([value,label])=>new Option(label,String(value))));
+ const exists=rows.some(([v])=>String(v)===String(prefer));
+ select.value=String(exists?prefer:fallback);
+}
+function useSegment(id,update){
+ const buttons=Array.from(by(id).querySelectorAll('button'));
+ if(buttons.some(b=>b.dataset.v===requested.get(id)))state[id]=requested.get(id);
+ for(const b of buttons){
+  b.setAttribute('aria-pressed',String(b.dataset.v===state[id]));
+  b.onclick=()=>{
+   if(state[id]===b.dataset.v) return;
+   state[id]=b.dataset.v;
+   for(const el of buttons)el.setAttribute('aria-pressed',String(b===el));
+   update();
+  };
+ }
+}
+function targetList(){
+ const targets=archive[by('group').value];
+ optionList(by('target'),targets.map((s,i)=>[i,codeText(i)+' · '+s.name]),0,0);
+}
+function available(){
+ const m=packet[state.snr].methods;
+ const options=Object.keys(methods).filter(k=>Object.hasOwn(m,k)).map(k=>[k,smallScreen.matches?k+' '+brief[k]:title(k)]);
+ optionList(by('left'),options,by('left').value,'A');
+ optionList(by('right'),options,by('right').value,by('left').value==='base'?'C':'base');
+ if(by('left').value===by('right').value)by('right').value=by('left').value==='C'?'base':'C';
+}
+function tryOption(id,value){
+ const select=by(id);
+ if(Array.from(select.options).some(o=>o.value===value))select.value=value;
+}
+function updateLink(){
+ if(!record)return;
+ const loc=new URLSearchParams({group:by('group').value,target:packet.target,snr:state.snr,
+  left:codes[0],right:codes[1],pos:state.pos.join(','),resolution:state.resolution,view:state.view,
+  grid:+by('grid').checked,cross:+by('cross').checked,row:state.row+1,code:state.code+1,units:by('units').value});
+ by('permalink').href='?'+loc.toString()+'#materials';
+}
+async function openTarget(first=false){
+ const ticket=++session;
+ const group=by('group').value;
+ const source=archive[group][Number(by('target').value)];
+ diag.classList.remove('error');
+ diag.textContent='正在解压当前材料…';
+ diag.hidden=false;
+ by('viewer').hidden=true;
+ record=null;data=null;packet=source;
+ by('specimen').textContent=source.target;
+ by('exposure').textContent=exposures[group];
+ available();
+ if(first){
+  tryOption('left',requested.get('left'));
+  tryOption('right',requested.get('right'));
+  if(by('left').value===by('right').value)by('right').value=by('left').value==='base'?'A':'base';
+ }
+ try {
+  if(typeof DecompressionStream!=='function')throw new Error('请使用支持 DecompressionStream 的新版浏览器。');
+  const text=atob(source.data),bin=new Uint8Array(text.length);
+  for(let k=0;k<text.length;k++)bin[k]=text.charCodeAt(k);
+  const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const buf=await new Response(stream).arrayBuffer();
+  if(ticket!==session)return;
+  if(buf.byteLength!==source.size)throw new Error('数据长度与封存记录不符。');
+  data=new DataView(buf);
+  state.pos=source.center.slice();
+  if(first){
+   const pos=(requested.get('pos')||'').split(',').map(Number);
+   if(pos.length===3&&pos.every(x=>Number.isInteger(x)&&x>=0&&x<=23))state.pos=pos;
+  }
+  by('viewer').hidden=false;
+  diag.hidden=true;
+  updateComparison();
+  if(first&&['#materials','#waves'].includes(location.hash)){
+   by(location.hash.slice(1)).scrollIntoView({block:'start'});
+  }
+ } catch(err){if(ticket===session)fail(err);}
+}
+function shiftCase(d){
+ const s=by('target');
+ s.selectedIndex=(s.selectedIndex+d+s.options.length)%s.options.length;
+ openTarget();
+}
+function selectMethod(id){
+ const other=id==='left'?'right':'left';
+ if(by(id).value===by(other).value){
+  const replacing=codes[id==='left'?0:1];
+  by(other).value=Array.from(by(other).options).some(o=>o.value===replacing)&&replacing!==by(id).value
+   ?replacing:(by(id).value==='A'?'base':'A');
+ }
+ updateComparison();
+}
+function updateComparison(){
+ if(!data)return;
+ record=packet[state.snr];
+ codes=[by('left').value,by('right').value];
+ preds=codes.map(k=>record.methods[k]);
+ by('labels').innerHTML=['细格真值',...codes.map(k=>methods[k][0])].map((txt,i)=>
+  '<div class="'+['','a','b'][i]+'">'+txt+'<output id="probe'+i+'"></output></div>').join('');
+ by('explain').innerHTML=codes.map((k,j)=>
+  '<div class="method '+(j?'b':'a')+'"><strong>'+title(k)+'</strong><p>'+methods[k][2]+'</p></div>').join('');
+ renderMetrics();
+ look();
+ drawMaps();
+ wave();
+}
+function renderMetrics(){
+ const defs=[
+  ['粗格 Rel-L2',.3,false,3],['块重复 IoU',.7,true,3],
+  ['原生 Rel-L2',null,false,3],['原生 IoU',null,false,3],
+  ['H1 / σ',9,false,2],['H2 / σ',12,false,2],['计时 / s',80,false,2]
+ ];
+ const row=by('metrics');
+ row.tHead.innerHTML='<tr><th>指标</th><th>门槛</th><th class="a">'+codes[0]+'</th><th class="b">'+codes[1]+'</th></tr>';
+ const met=[0,0];
+ let html=defs.map(([label,limit,higher,dec],i)=>{
+  const cut=limit===null?'—':(higher?'≥ ':'≤ ')+(limit<1?limit.toFixed(2):limit);
+  const cells=preds.map((p,j)=>{
+   const v=p.scores[i];
+   const pass=limit!==null&&(higher?v>=limit:v<=limit);
+   if(i!==6&&pass)met[j]++;
+   const fg=limit===null?'soft':pass?'ok':'miss';
+   const mark=limit===null?'':pass?'✓ ':'× ';
+   return '<td class="'+fg+'" title="'+v+'">'+mark+fmt(v,dec)+'</td>';
+  }).join('');
+  return '<tr class="'+([2,4,6].includes(i)?'break':'')+'"><th>'+label+'</th><td class="goal">'+cut+'</td>'+cells+'</tr>';
+ }).join('');
+ html+='<tr class="result"><th colspan="2">原四项达标数</th>'+met.map(n=>'<td>'+n+' / 4</td>').join('')+'</tr>';
+ row.tBodies[0].innerHTML=html;
+}
+function setPos(axis,i){
+ if(!record)return;
+ state.pos[axis]=clamp(i,0,23);
+ slicesAtPoint();
+}
+function makePlanes(){
+ triplets.forEach(([h,v,w])=>{
+  const name=axisName[h].toUpperCase()+axisName[v].toUpperCase();
+  const s=document.createElement('div');s.className='sheet';
+  s.innerHTML='<div class="axis"><b>'+name+'</b><label class="range"><output id="sliceRead'+w+'"></output>'+
+      '<input id="slice'+w+'" type="range" min="0" max="23" step="1" aria-label="'+axisName[w]+' 方向的切面"></label>'+
+      '<div class="nudges"><button aria-label="'+name+' 上一层">−</button><button aria-label="'+name+' 下一层">+</button></div></div>'+
+      '<div class="columns"></div>';
+  by('planes').append(s);
+  by('slice'+w).oninput=e=>setPos(w,+e.target.value);
+  s.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>setPos(w,state.pos[w]+(j?1:-1)));
+  for(let slot=0;slot<3;slot++){
+   const el=document.createElement('div');
+   el.className='pane';el.tabIndex=0;
+   el.setAttribute('role','img');
+   el.setAttribute('aria-label',['真值','方法一','方法二'][slot]+' '+name+' 截面。使用方向键移动定位线。');
+   const canvas=document.createElement('canvas');
+   canvas.width=24;canvas.height=24;
+   el.append(canvas);
+   s.querySelector('.columns').append(el);
+   const ctx=canvas.getContext('2d',{alpha:false});
+   const image=ctx.createImageData(24,24);
+   slices.push({el,ctx,image,h,v,w,slot});
+   const locate=e=>{
+    if(!record)return;
+    const r=el.getBoundingClientRect();
+    state.pos[h]=clamp(Math.floor(24*(e.clientX-r.left)/r.width),0,23);
+    state.pos[v]=23-clamp(Math.floor(24*(e.clientY-r.top)/r.height),0,23);
+    slicesAtPoint();
+   };
+   el.onpointerdown=e=>{if(e.button===0){el.setPointerCapture(e.pointerId);locate(e);}};
+   el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))locate(e);};
+   el.onkeydown=e=>{
+    const choices={ArrowLeft:[h,-1],ArrowRight:[h,1],ArrowUp:[v,1],ArrowDown:[v,-1]};
+    if(choices[e.key]){e.preventDefault();const [i,d]=choices[e.key];setPos(i,state.pos[i]+d);}
+   };
+  }
+ });
+}
+function look(){
+ if(!record)return;
+ const style=state.view;
+ const continuous=style==='value';
+ by('value-key').hidden=!continuous;
+ by('mask-key').hidden=continuous;
+ const legend=style==='mistake'?['背景','正确前景','误填','漏检']:['背景','前景'];
+ by('mask-key').innerHTML=legend.map((x,i)=>keyChip(swatches[i],x)).join('')+'<span>前景 χ′ ≥ 0.30</span>';
+ by('display-note').textContent=state.resolution==='fine'
+  ?'真值与两幅估计均为 24³。可叠加 2³ 块边界，检查结构是否在粗格交界处中断。'
+  :'真值仍是 24³。两种方法仅显示粗格估计的 2³ 块重复，便于核对原四项中的 IoU。';
+ slicesAtPoint();
+}
+function packed(slot,x,y,z){
+ let n=24,offset=packet.truth;
+ if(slot!==0){
+  offset=preds[slot-1][state.resolution];
+  if(state.resolution==='coarse'){n=12;x>>=1;y>>=1;z>>=1;}
+ }
+ return data.getUint16(offset+2*((x*n+y)*n+z),true);
+}
+function slicesAtPoint(){
+ updateLink();
+ const q=state.pos;
+ q.forEach((x,i)=>{
+  by('slice'+i).value=x;
+  by('sliceRead'+i).textContent=axisName[i]+' = '+String(x).padStart(2,'0');
+  by('probe'+i).textContent='χ′ '+((packed(i,...q)&32767)/4096).toFixed(3);
+ });
+ for(const {el,ctx,image,h,v,w,slot} of slices){
+  const p=q.slice(),pixels=image.data;
+  let index=0;
+  for(let j=0;j<24;j++){
+   p[v]=23-j;
+   for(let i=0;i<24;i++){
+    p[h]=i;
+    const val=packed(slot,p[0],p[1],p[2]);
+    let color;
+    if(state.view==='value'){
+     color=palette[Math.round((val&32767)*255/(4096*5.5))];
+    } else {
+     const covered=val>>>15;
+     const trueLabel=state.view==='binary'?covered:packed(0,p[0],p[1],p[2])>>>15;
+     color=rgb[covered===trueLabel?covered:covered?2:3];
+    }
+    pixels[index++]=color[0];pixels[index++]=color[1];pixels[index++]=color[2];pixels[index++]=255;
+   }
+  }
+  ctx.putImageData(image,0,0);
+  el.style.setProperty('--cx',100*(q[h]+.5)/24+'%');
+  el.style.setProperty('--cy',100*(23.5-q[v])/24+'%');
+  el.title=axisName[h]+' →  '+axisName[v]+' ↑   '+axisName[w]+' = '+q[w];
+ }
+}
+const colors=['#17344d','#576983','#006d61','#a94316'];
+const bandOf = r => Math.min(4,Math.floor(r/8));
+const bandLabel = b => (b===4?'H2':'H1')+' · '+bands[b]+' GHz';
+function channelLabel(row){
+ const i=row%8;
+ if(row<32) return '探头 '+(1+Math.floor(i/4))+' ← 口 '+ports[i%4];
+ const [rx,tx]=pairs[row-32];
+ return '口 '+rx+' ← 口 '+tx;
+}
+function selectChannel(row){
+ state.row=row;
+ const b=bandOf(row);
+ by('band').value=b;
+ const options=Array.from({length:b===4?10:8},(_,i)=>[8*b+i,channelLabel(8*b+i)]);
+ optionList(by('channel'),options,row,8*b);
+}
+function complexDouble(start,n){
+ const p=start+16*n;
+ return [data.getFloat64(p,true),data.getFloat64(p+8,true)];
+}
+function residual(j,n){
+ const p=preds[j].error+8*n;
+ return [data.getFloat32(p,true),data.getFloat32(p+4,true)];
+}
+function point(i){
+ const n=24*state.row+i;
+ const obs=complexDouble(record.obs,n), clean=complexDouble(packet.clean,n), blank=complexDouble(packet.blank,n);
+ const sigma=record.sigma[state.row<32?0:1];
+ const deltas=[clean.map((v,k)=>(v-obs[k])/sigma),[0,0],residual(0,n),residual(1,n)];
+ const raw=[clean,obs,...deltas.slice(2).map(d=>d.map((x,k)=>obs[k]+sigma*x))];
+ const scat=raw.map(z=>z.map((v,k)=>(v-blank[k])/sigma));
+ return {raw,error:deltas,scat,sigma};
+}
+const cx=i=>72+419*i/23;
+function niceAxis(a,b){
+ const pad=Math.max((b-a)*.07,Math.abs(a)*1.e-7,1.e-10);
+ const unit=(b-a+2*pad)/4;
+ const scale=10**Math.floor(Math.log10(unit));
+ const step=scale*[1,1.5,2,2.5,3,4,5,6,8,10].find(t=>t*scale>=unit);
+ const lo=Math.floor((a-pad)/step),hi=Math.ceil((b+pad)/step);
+ const tick=Array.from({length:hi-lo+1},(_,i)=>(lo+i)*step);
+ return {low:lo*step,high:hi*step,tick};
+}
+function tickLabel(v){
+ if(v===0)return '0';
+ return (Math.abs(v)<.001||Math.abs(v)>=10000)?v.toExponential(2):String(+v.toPrecision(4));
+}
+function mouseXY(svg,e){
+ const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+let waveCache=[];
+function wave(){
+ if(!record)return;
+ const units=by('units').value;
+ waveCache=Array.from({length:24},(_,i)=>point(i));
+ const traces=waveCache.map(t=>t[units]);
+ const all=traces.flat(2);
+ const {low,high,tick}=niceAxis(Math.min(...all),Math.max(...all));
+ const cy=y=>24+172*(high-y)/(high-low);
+ const note={
+  error:'每条曲线先减去同一码的带噪留出观测，再除以复噪声 σ。空心点落在零线上，无噪真值与零线之差来自本次噪声。',
+  scat:'每条曲线减去同一码的参考空场，再除以复热噪声 σ。两种方法和两条参考曲线使用同一个空场。',
+  raw:'显示原始复端口读数。没有减去空场、缩放幅度或校正相位。相近曲线可切换到残差显示。'
+ };
+ by('wave-note').textContent=note[units];
+ const tag=['无噪真值','留出观测',...codes.map(title)];
+ by('curve-key').innerHTML=tag.map((t,j)=>'<span style="color:'+colors[j]+'"><i class="sample '+
+   (j===1?'point':(j===0||j===3)?'dashed':'')+'" style="--c:'+colors[j]+'"></i>'+t+'</span>').join('');
+ Array.from(by('plots').children).forEach((holder,k)=>{
+  const label=(k===0?'实部':'虚部')+(units==='raw'?'':' / σ');
+  let svg='<svg role="img" aria-label="'+label+'，从开关码 1 到 24" viewBox="0 0 506 235">'+
+    '<text class="strong" x="72" y="14">'+label+'</text>';
+  for(const t of tick){
+   const y=cy(t);
+   svg+='<line x1="72" x2="491" y1="'+y+'" y2="'+y+'" stroke="'+(t===0?'#adc3cc':'#dce6e9')+'"/>'+
+   '<text class="mono" x="64" y="'+(y+4)+'" text-anchor="end">'+tickLabel(t)+'</text>';
+  }
+  for(const i of [0,3,7,11,15,19,23]){
+   svg+='<text x="'+cx(i)+'" y="213" text-anchor="middle">'+(1+i)+'</text>';
+  }
+  svg+='<text x="281" y="232" text-anchor="middle">开关码</text>';
+  for(const j of [2,3,0]){
+   const points=traces.map((t,i)=>cx(i).toFixed(2)+','+cy(t[j][k]).toFixed(3)).join(' ');
+   const dash=j===0?'2.5 3':j===3?'7 4':'none';
+   svg+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="'+(j===0?1.65:2.1)+
+    '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+points+'"/>';
+  }
+  traces.forEach((t,i)=>{
+   svg+='<circle cx="'+cx(i)+'" cy="'+cy(t[1][k])+'" r="2.95" stroke="'+colors[1]+'" stroke-width="1.4" fill="white"/>';
+  });
+  svg+='<line class="marker" y1="20" y2="199" stroke="#6d8994" stroke-width="1.1" stroke-dasharray="3 2"/>';
+  colors.forEach((color,j)=>{
+   svg+='<circle class="active-value" r="'+(j===1?4.6:3.6)+'" stroke-width="1.5" stroke="'+color+'" fill="'+(j===1?'white':color)+'"/>';
+  });
+  holder.innerHTML=svg+'</svg>';
+  const root=holder.firstElementChild;
+  const marks=root.querySelectorAll('.active-value'),rule=root.querySelector('.marker');
+  holder.sync=i=>{
+   rule.setAttribute('x1',cx(i));rule.setAttribute('x2',cx(i));
+   marks.forEach((mark,j)=>{mark.setAttribute('cx',cx(i));mark.setAttribute('cy',cy(traces[i][j][k]));});
+  };
+  root.onclick=e=>selectCode(Math.round(23*(mouseXY(root,e).x-72)/419));
+ });
+ selectCode(state.code);
+}
+function rawLabel(v){
+ return Math.abs(v)>=1.e-7&&Math.abs(v)<.0001?v.toExponential(4):fmt(v,7);
+}
+function selectCode(i){
+ if(!record||!waveCache.length)return;
+ const n=state.code=clamp(i,0,23);
+ updateLink();
+ const r=state.row;
+ by('code').value=n+1;
+ by('code-out').textContent=codeText(n);
+ by('channel-caption').textContent=bandLabel(bandOf(r))+'　'+channelLabel(r)+'　码 '+codeText(n);
+ const current=waveCache[n];
+ const names=['无噪真值','带噪观测',...codes];
+ by('complex').tBodies[0].innerHTML=current.raw.map(([a,b],j)=>{
+  const norm=Math.hypot(...current.error[j]);
+  return '<tr><th style="color:'+colors[j]+'">'+names[j]+'</th><td>'+rawLabel(a)+'</td><td>'+
+   rawLabel(b)+'</td><td>'+fmt(norm,3)+'</td></tr>';
+ }).join('');
+ for(const id of ['plots','maps'])for(const panel of by(id).children)if(panel.sync)panel.sync(n);
+}
+const mapX=i=>77+17*i, mapY=r=>9+8*r+8*bandOf(r);
+function drawMaps(){
+ by('band-key').innerHTML=shades.map((c,i)=>keyChip(c,i===0?'< 1σ':i===7?'≥ 64σ':levels[i-1]+'–'+levels[i]+'σ')).join('');
+ Array.from(by('maps').children).forEach((panel,j)=>{
+  let svg='<svg viewBox="0 0 502 416" role="img" aria-label="'+title(codes[j])+' 的全部通道复波误差">';
+  const tiles=shades.map(()=>'');
+  for(let r=0;r<42;r++){
+   const y=mapY(r);
+   for(let i=0;i<24;i++){
+    const v=Math.hypot(...residual(j,24*r+i));
+    const t=levels.findIndex(c=>v<c);
+    tiles[t<0?7:t]+='M'+mapX(i)+' '+y+'h16.5v7.5h-16.5Z';
+   }
+  }
+  tiles.forEach((d,i)=>{svg+='<path d="'+d+'" fill="'+shades[i]+'"/>';});
+  bands.forEach((f,i)=>{
+    const y=mapY(i*8)+(i===4?40:32);
+    svg+='<text class="strong" x="63" y="'+(y-3)+'" text-anchor="end">'+(i===4?'H2':'H1')+'</text>'+
+     '<text x="63" y="'+(y+13)+'" text-anchor="end">'+f+' GHz</text>';
+    if(i!==4)svg+='<line x1="77" x2="485" stroke="#fff" y1="'+y+'" y2="'+y+'"/>';
+  });
+  for(const i of [0,3,7,11,15,19,23]){
+   svg+='<text x="'+(mapX(i)+8)+'" y="395" text-anchor="middle">'+(i+1)+'</text>';
+  }
+  svg+='<text x="281" y="413" text-anchor="middle">开关码</text>'+
+    '<g fill="none"><rect class="row" width="410" height="10" x="76" stroke="#061c31" stroke-width="1.4"/>'+
+    '<rect class="cell" width="16" height="8" stroke="#fff" stroke-width="2.5"/>'+
+    '<rect class="edge" width="20" height="12" stroke="#08172f" stroke-width="1.6"/></g></svg>';
+  panel.innerHTML='<h4 class="'+(j?'b':'a')+'">'+title(codes[j])+'</h4>'+svg+'<p class="maphead"></p>';
+  const root=panel.querySelector('svg'), desc=panel.querySelector('p');
+  const line=root.querySelector('.row'),inner=root.querySelector('.cell'),edge=root.querySelector('.edge');
+  const describe=(r,i)=>{
+   desc.textContent=bandLabel(bandOf(r))+'　'+channelLabel(r)+'　码 '+codeText(i)+'　'+
+    fmt(Math.hypot(...residual(j,24*r+i)),3)+'σ';
+  };
+  panel.sync=i=>{
+   const y=mapY(state.row),x=mapX(i);
+   line.setAttribute('y',y-1);
+   inner.setAttribute('x',x+.25);inner.setAttribute('y',y-.25);
+   edge.setAttribute('x',x-1.75);edge.setAttribute('y',y-2.25);
+   describe(state.row,i);
+  };
+  function pick(e){
+   const {x,y}=mouseXY(root,e);
+   if(x<77||x>=485||y<9||y>=377)return null;
+   let r=0;
+   for(;r<42;r++)if(y>=mapY(r)&&y<mapY(r)+8)break;
+   if(r===42)return null;
+   return [r,Math.floor((x-77)/17)];
+  }
+  root.onpointermove=e=>{const cell=pick(e);if(cell)describe(...cell);};
+  root.onpointerleave=()=>describe(state.row,state.code);
+  root.onclick=e=>{
+   const cell=pick(e);if(!cell)return;
+   selectChannel(cell[0]);state.code=cell[1];wave();
+   if(by('traces').getBoundingClientRect().top<0)by('traces').scrollIntoView({block:'start'});
+  };
+ });
+}
+function init(){
+ const source=by('archive');
+ archive=JSON.parse(source.textContent);
+ source.remove();
+ for(const [key,max] of [['row',42],['code',24]]){
+  const v=Number(requested.get(key));
+  if(Number.isInteger(v)&&v>0&&v<=max)state[key]=v-1;
+ }
+ tryOption('group',requested.get('group'));
+ tryOption('units',requested.get('units'));
+ makePlanes();selectChannel(state.row);
+ by('group').onchange=()=>{targetList();openTarget();};
+ smallScreen.addEventListener('change',()=>{if(packet)available();});
+ by('target').onchange=()=>openTarget();
+ by('prev').onclick=()=>shiftCase(-1);
+ by('next').onclick=()=>shiftCase(1);
+ by('swap').onclick=()=>{
+  const old=by('left').value;by('left').value=by('right').value;by('right').value=old;
+  updateComparison();
+ };
+ for(const id of ['left','right'])by(id).onchange=()=>selectMethod(id);
+ useSegment('snr',()=>{available();updateComparison();});
+ useSegment('resolution',look);useSegment('view',look);
+ for(const id of ['cross','grid']){
+  if(['0','1'].includes(requested.get(id)))by(id).checked=requested.get(id)==='1';
+  by(id).onchange=()=>{by('planes').classList.toggle(id,by(id).checked);updateLink();};
+  by(id).onchange();
+ }
+ by('reset').onclick=()=>{state.pos=packet.center.slice();slicesAtPoint();};
+ by('band').onchange=e=>{
+  const dest=Number(e.target.value), current=bandOf(state.row);
+  selectChannel(8*dest+(dest===4?1:current===4?0:state.row%8));
+  wave();
+ };
+ by('channel').onchange=e=>{state.row=Number(e.target.value);wave();};
+ by('units').onchange=wave;
+ by('code').oninput=e=>selectCode(e.target.value-1);
+ by('prev-code').onclick=()=>selectCode((state.code+23)%24);
+ by('next-code').onclick=()=>selectCode((state.code+1)%24);
+ targetList();
+ const index=archive[by('group').value].findIndex(m=>m.target===requested.get('target'));
+ if(index>=0)by('target').selectedIndex=index;
+ openTarget(true);
+}
+try{init();}catch(err){fail(err);}
+</script>
+</body>
+</html>

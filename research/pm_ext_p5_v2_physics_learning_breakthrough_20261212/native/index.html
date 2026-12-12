@@ -1,0 +1,410 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>全域细网 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html" aria-current="page">全域细网</a><a href="gallery.html">逐码复波</a><a href="frontier.html">三轴比较</a><a href="tables.html">逐件结果</a><a href="theory.html">细网物理</a><a href="calibration.html">5+1 的必要条件</a><a href="information.html">信息上限</a><a href="radiation/index.html">可解性证明</a><a href="../phase_prior/index.html">重叠先验</a><a href="../offset_panel/index.html">跨块确认组</a><a href="../cavity_response/index.html">闭腔比较</a><a href="fresnel_margin/index.html">实物误差边界</a><a href="handoff.html">细网复算</a><a href="protocol.html">试验约定</a><a href="../refinement/index.html">守恒细化</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">细格结构更准，隐藏端口却可能更差</h1>
+<p><strong>在首次确认的六件材料上，加入八相位神经引导后，两个噪声档的 12 次比较都降低了 24³ 材料误差、提高了 IoU。与同起点、同样两次全波试探的无引导对照相比，隐藏接收 H1 却有 11 次变差。</strong> 对照换成仅关闭学习残差的同结构引导时，神经部分对 H1、H2 的平均作用均有利。能支持的结论取决于去掉了哪个模块。</p>
+<p>原高分辨率六件上，完整 A 在 80 dB 的中位时间为 <strong>23.17 秒</strong>，母合同 Rel-L2 为 <strong>.109</strong>，IoU 为 <strong>.768</strong>，H1 和 4.60 GHz 的 H2 为 <strong>5.03σ、8.64σ</strong>。十二个配对条件逐项优于历史长程 DBIM–LM，绝对门槛仍然只通过 <strong>70、80 dB 各 3/6 件</strong>。换回同机纯物理 C，A 的 12 次成像都更慢。当前结果不能证明网络带来了三倍加速。</p>
+<p><strong>校准通过，结构和外推没有全部通过。</strong> 理想馈路与弯缆、−20 dB 串扰经 5+1 校准后，12 对独立重建的三处端点和轨迹逐位相同。窄缝反例中，双波都过线却填满 46 个真实空气格。免配对神经场 B 在两件 Fresnel 实物的严格 210 秒时钟内都胜出，按共同步数比较时都输给物理法。闭腔新站仍有反例。</p>
+<p><a href="gallery.html">交互切面与逐码复波</a> · <a href="frontier.html">三轴帕累托图</a> · <a href="tables.html">逐件表</a> · <a href="theory.html">完整公式</a> · <a href="calibration.html">五标准与极点</a> · <a href="information.html">材料可辨识性</a> · <a href="handoff.html">复算入口和数据</a></p>
+<h2 id="_2">哪些材料真正过关</h2>
+<p>第一对材料量按母合同用 12³ 体平均，相对误差门为 .30，IoU 对块均值在 χ≥.30 分割再重复到细网，门为 .70。第二对材料量直接在发出复波的实际 24³ 材料上用相同门槛。每一列先取组内六件中位数。后三列逐件计数。双波必须同时满足 H1≤9σ 和 H2≤12σ，母四项与细四项都要求同一件的成像和两道波全部合格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>六件一组</th>
+<th style="text-align: right;">dB</th>
+<th style="text-align: right;">12³ L2</th>
+<th style="text-align: right;">12³ IoU</th>
+<th style="text-align: right;">24³ L2</th>
+<th style="text-align: right;">24³ IoU</th>
+<th style="text-align: right;">H1 / σ</th>
+<th style="text-align: right;">H2 / σ</th>
+<th style="text-align: right;">含读出 s</th>
+<th style="text-align: right;">双波</th>
+<th style="text-align: right;">母四项</th>
+<th style="text-align: right;">细四项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>母组复演</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">.131</td>
+<td style="text-align: right;">.750</td>
+<td style="text-align: right;">.229</td>
+<td style="text-align: right;">.852</td>
+<td style="text-align: right;">2.78</td>
+<td style="text-align: right;">4.48</td>
+<td style="text-align: right;">22.80</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>母组复演</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">.109</td>
+<td style="text-align: right;">.768</td>
+<td style="text-align: right;">.206</td>
+<td style="text-align: right;">.888</td>
+<td style="text-align: right;">5.03</td>
+<td style="text-align: right;">8.64</td>
+<td style="text-align: right;">23.17</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>前次确认组复演</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">.272</td>
+<td style="text-align: right;">.586</td>
+<td style="text-align: right;">.372</td>
+<td style="text-align: right;">.780</td>
+<td style="text-align: right;">3.40</td>
+<td style="text-align: right;">1.94</td>
+<td style="text-align: right;">20.33</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>前次确认组复演</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">.213</td>
+<td style="text-align: right;">.614</td>
+<td style="text-align: right;">.300</td>
+<td style="text-align: right;">.823</td>
+<td style="text-align: right;">8.29</td>
+<td style="text-align: right;">4.04</td>
+<td style="text-align: right;">20.07</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>本轮首次确认</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">.298</td>
+<td style="text-align: right;">.664</td>
+<td style="text-align: right;">.410</td>
+<td style="text-align: right;">.743</td>
+<td style="text-align: right;">3.15</td>
+<td style="text-align: right;">1.94</td>
+<td style="text-align: right;">20.64</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>本轮首次确认</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">.210</td>
+<td style="text-align: right;">.680</td>
+<td style="text-align: right;">.311</td>
+<td style="text-align: right;">.790</td>
+<td style="text-align: right;">5.11</td>
+<td style="text-align: right;">2.68</td>
+<td style="text-align: right;">20.28</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>严格按未舍入值计，前次确认 80 dB 的 24³ Rel-L2 中位为 .3003。前轮还保留了“粗格连续误差加细格 IoU”这个混合指标。本页的细四项把两项都放在真实预测体上，不混用。原组把 80 秒、逐物体至少三倍历史时间比及适用核腔指标不劣也算入，结果为 <strong>2/6 与 3/6</strong>。全部 H1、H2 还按复热噪声的 99.5% 参考分位检验，三组常规 A 没有一个条件两波同时通过这个更严的检验。</p>
+<p><img alt="十八件三维介质的逐件成像与留出复波，左为 70 dB，右为 80 dB" src="figures/joint.png" /></p>
+<p>原组四立方体与交叉棒在固定 12³ 分割表示上的最佳 IoU 为 .689 与 .682，前次确认另有四件、本轮另有两件的几何上限低于 .70。这八件<strong>依旧计入失败</strong>。原组空心立方体的上限达 .773，主要障碍在带外预测。重叠修正在本轮新组只增加一个母合同通过条件，四峰渐变体 80 dB 的粗格 IoU 从 .6997 到 .7101。两次细化前后，新组的 24³ 四项通过数没有变化。</p>
+<p><a href="evidence/scores.csv">完整评分</a> · <a href="evidence/summary.csv">各组中位数和均值</a> · <a href="evidence/ceilings.csv">逐件可达上限</a> · <a href="../refinement/theory.html">分割上限推导</a></p>
+<h2 id="_3">高核、空腔与狭缝</h2>
+<p><strong>偏心核的改善主要发生在终段之前。</strong> 原组标称核对比度 4.4，按真值 χ&gt;3.9 的细格取均值为 4.3658。用 χ≥2.95 判定预测高核。A 在 70、80 dB 的核均值为 4.129、4.197，核 IoU 为 .782、.790。同机 C 只有 3.063、3.513，核 IoU 为 .224、.261。原始第 1 轮只估到约 .61、核 IoU 为 0。全域两步之前，80 dB 的 A 已经达到 4.201、.790。后两步改善了全体误差和两波，未提高核均值精度。70 dB 时 A 的核均值偏差 .237，落后于历史长程的 .145，故加严判失败。</p>
+<p><img alt="80 dB 偏心核，真值、同机物理、细化前、无引导更新和完整方法" src="figures/eccentric_core_shell_80.png" /></p>
+<p><a href="figures/eccentric_core_shell_70.png">偏心核 70 dB</a> · <a href="gallery.html?group=old&amp;target=eccentric_core_shell&amp;snr=80&amp;left=A&amp;right=C#waves">盲波对照</a> · <a href="figures/offset00_80.png">新组偏心透镜</a></p>
+<p><strong>空心立方体的内腔有改善，带外外推仍失败。</strong> 原诊断区域有 880 个细格，其中真实材料在 .30 以上占 5.68%。A 的区域前景比例从历史长程的 30.45%、21.70% 降至 11.93%、10.34%。单列严格空气的 800 格，误填为 <strong>59/800（7.38%）、53/800（6.63%）</strong>，历史长程为 207/800、151/800。这是解封后对误填口径的补充，不改变原结构判分。H2 为 14.79σ、21.79σ，80 dB 的 H1 也达到 10.73σ。原始相对复波误差与噪声单位不可混同，H2 的相对误差由 5.40% 下降到 2.52%，但噪声尺度下降得更多。</p>
+<p><img alt="空心立方体 80 dB 同色标三切面和等值面" src="figures/hollow_cube_80.png" /></p>
+<p><a href="evidence/cavity_region.csv">空腔两种分母</a> · <a href="figures/hollow_cube_70.png">空心立方体 70 dB</a> · <a href="figures/offset01_80.png">新组隔膜双腔</a></p>
+<p><strong>窄缝提供了最清楚的反例。</strong> 本轮起伏薄板按事先定义有 46 个无材料的缝内格。70 dB 的拟合残差 1.011σ，H1 6.090σ，H2 2.127σ。46 格全部估成材料，平均 χ 为 1.830，24³ Rel-L2 为 .587。换成 C 或三个末段对照仍全部误填。80 dB 仍是 46/46，但 H1 升至 16.364σ，开始揭示失真。此前确认组的螺旋曲面也在两档都误填 251/270，70 dB 的双波却都过线。</p>
+<p><img alt="70 dB 起伏窄缝在真值中清晰，预测把两层连在一起" src="figures/offset03_70.png" /></p>
+<p><a href="gallery.html?group=offset&amp;target=offset03&amp;snr=70&amp;left=A&amp;right=I#waves">窄缝的 1,008 个留出读数</a> · <a href="figures/offset03_80.png">窄缝 80 dB</a> · <a href="figures/conf05_70.png">前次螺旋薄片</a></p>
+<p><strong>告警能看到的范围。</strong> 入带拟合大于 2.5σ 或粗格峰值达到 5.49 时告警。五件 εᵣ=9 的越界材料全部报警。多面体和壳的入带误差达到 32.14σ 和 8.82σ。偏心夹杂、渐变材料只到 1.18σ 和 1.31σ，靠触顶检出。常规 A 的 36 个配对条件无一报警，包括上面的窄缝和细管失败。不能把静默当作结构可信。告警只记录，不能据此换解。</p>
+<p><a href="evidence/pressure.csv">压力全记录</a> · <a href="tables.html">逐物体、背景及内部误差</a></p>
+<h2 id="_4">这次如何检验“学习有独立贡献”</h2>
+<p>母基准高分辨率组六件和上一轮六件确认材料都已经公开。本轮额外一次生成六件不同材料，分别是透镜偏心核、隔膜双腔、三根弯柱、起伏窄缝、四峰渐变和分层通孔。材料、朝向、介质参数和相对网格的位置都变，无法单独识别平移效应。未按粗格分割上限筛件。几何在新加坡时间 21:59:33 冻结，22:00:15 开始生成，540 列激励的最大原方程相对误差 2.69×10⁻⁷。两档共享同一标准噪声，求解进程一次只能得到一档。三组各六件，不把 36 个噪声条件当作 36 件材料。越界五件和实物另列。</p>
+<p><strong>物理假设。</strong> 令 χ 为材料、E 为局部三向电场。粗格内的极化均值满足
+\[
+ \overline{\chi E}=\bar\chi\,\bar E+
+ \overline{(\chi-\bar\chi)(E-\bar E)}.
+\]
+第二项涉及子格内共同变化。只保留 1,728 个均值并按固定方式展开时，每次重建会选定一种子格结构。全域方案允许 13,824 个实材料量独立变化。能否找回细节，要由同一份材料的波与结构共同回答。</p>
+<p><strong>冻结 A 的前段。</strong> 沿用理想馈线训练的 29,235 参数多尺度 BPS 网络和 2,944 参数守恒子格网络。200 件独立训练和 25 件验证均由 24³ 三分量 Maxwell 造波，介电常数峰值覆盖 1.2 至 6.5。训练没有使用三组被评材料、任何留出波或实物。先做 5+1 去嵌与空场物理反投影。12³ 上六次展开、一次无网络物理更新，细网守恒延拓下五次试探，形成共同起点。每次只按原波验收。两种网格的残差不能接成一条单调曲线。</p>
+<p><strong>后段的唯一选择。</strong> 对 24³ 材料的完整相邻 2³ 块求 23³ 个均值，按八种起点复用同一守恒网络。每个建议都保持本相位的块质量，边界缺块处保留原值。平均后只保证全局质量与盒，不再锁死原始均值。把建议作为局部二次模型的中心，在实际 24³ 体上逐格优化。每次把候选送回四频 24 码全波求解。若入带读数残差平方没有至少达到预设的严格下降，就保留上一状态。拒绝计费，固定试两次，不用隐藏读数选终点。</p>
+<p><strong>五个可判别对照。</strong> 守恒起点衡量多付两步的收益。I 用原材料作中心，隔离多做物理试探的效果。L 保留八相位与确定性斜率，去掉末段学习残差。S 保留网络，只用单一起点。C 从头至尾不加载任何网络，独立做全套物理求解。I、L、S 与 A 共用完全相同的前段材料和开路场，末段各自计算，付全额前段和各自读出的时间。全程 C 与 A 同机同档，但也改变了初值和沿途轨迹，不能单靠 A 对 C 的差值给最后的网络归功。</p>
+<p>四频 2.40、3.00、3.60、4.20 GHz 只拟合四口上三角，计 960 个复读数。每个频率的一次开路求解含 16 列激励，切换 24 码不再解体积场。互易切线用普通转置，实损失用共轭转置。利用开路行空间的正交分解，每一步只需求解 1,088 阶波空间对偶系统，同时保留原始 1,920 实分量做非线性验收。两只未拟合的探头 H1 有 768 个复数，4.60 GHz 的 H2 有 240 个上三角复数。两者同一材料读出。按复差的均方根除以复噪声均方根评分，不校正预测幅相。</p>
+<p><a href="../offset_panel/index.html">新增观测和种子</a> · <a href="../data/design.html">训练样本</a> · <a href="../cell/index.html">守恒权重</a> · <a href="protocol.html">对照约定</a> · <a href="theory.html">全波与对偶逐行推导</a> · <a href="evidence/lock.json">冻结方案</a></p>
+<h3 id="_5">在七件开发材料上作选择</h3>
+<p>开发材料取既有验证集 1、3、5、7、9 号的 80 dB 和 0、2 号的 70 dB。重用事先固定的材料起点，在 L4 上重算开路场。四次试探、三个系数，按每件较差的归一化盲波 max(H1/9σ, H2/12σ) 等权平均排序，同时限制细格成像退步。接近最好值时优先少步。选择系数 10、两次试探。七件的<strong>平均</strong>细格相对误差 .1705 → .1567，IoU .8775 → .8942，H1 3.215σ → 3.152σ，H2 4.844σ → 4.560σ。</p>
+<p>开发壳体第一次提案沿线性最优步长试探，预测下降而原波反升。为此又在开发阶段用候选材料的场重做一次带界修正。14 条开发轨迹中，最好的较差波分数从 .41676 降到 .40770，改善 2.17%，没有达到事先规定的 2.5%，保留原选择。35 条开发轨迹用时 294.21 秒，其中后 14 条 131.92 秒。最终方案在 22:09:34 固定。</p>
+<p>直接把建议整步写入材料也有明确风险。在准确粗均值经原网络延拓的十件开发材料上，重叠建议的局部方向全部有利，走满一步却有九件变差。这个方向试验说明了原波验收的必要性，也不能保证原波下降就能改善隐藏接收。</p>
+<p><a href="evidence/selection.csv">第一轮选择</a> · <a href="evidence/curve_selection.csv">全部曲率候选</a> · <a href="../phase_prior/index.html">十件材料与解析反例</a></p>
+<h2 id="_6">解开细格自由度之后，什么变好了</h2>
+<p>相对守恒起点，A 在新组 12 个配对条件的细格连续误差和分割上全部改善。两道波同时改善只有 7 次。原组 80 dB 的 H2 中位从 8.30σ <strong>上升</strong>到 8.64σ。对同一起点额外做两次物理校正，I 在新组隐藏接收上比 A 更稳。对照改变了判断。</p>
+<p>下表只用<strong>本轮首次确认</strong>的六件。每件先取两档差的平均，再对六件等权。表内为 A 减对照，只有 IoU 越大越好。末列是 12 个配对条件中的双波同降数，不作 12 个独立样本。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>对照</th>
+<th style="text-align: right;">24³ L2 差</th>
+<th style="text-align: right;">24³ IoU 差</th>
+<th style="text-align: right;">H1 差 / σ</th>
+<th style="text-align: right;">H2 差 / σ</th>
+<th style="text-align: right;">双波同降</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全程无学习 C</td>
+<td style="text-align: right;">−.0564</td>
+<td style="text-align: right;">+.0559</td>
+<td style="text-align: right;">−1.847</td>
+<td style="text-align: right;">−.820</td>
+<td style="text-align: right;">10/12</td>
+</tr>
+<tr>
+<td>五次守恒试探后</td>
+<td style="text-align: right;">−.0208</td>
+<td style="text-align: right;">+.0183</td>
+<td style="text-align: right;">−.265</td>
+<td style="text-align: right;">−.193</td>
+<td style="text-align: right;">7/12</td>
+</tr>
+<tr>
+<td>I 同起点无引导</td>
+<td style="text-align: right;">−.0149</td>
+<td style="text-align: right;">+.0157</td>
+<td style="text-align: right;"><strong>+.164</strong></td>
+<td style="text-align: right;">−.104</td>
+<td style="text-align: right;">1/12</td>
+</tr>
+<tr>
+<td>L 八相位无学习残差</td>
+<td style="text-align: right;">−.0118</td>
+<td style="text-align: right;">+.0092</td>
+<td style="text-align: right;">−.132</td>
+<td style="text-align: right;">−.053</td>
+<td style="text-align: right;">7/12</td>
+</tr>
+<tr>
+<td>S 单起点网络</td>
+<td style="text-align: right;">−.0161</td>
+<td style="text-align: right;">+.0163</td>
+<td style="text-align: right;"><strong>+.134</strong></td>
+<td style="text-align: right;">−.117</td>
+<td style="text-align: right;">1/12</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>逐件剔除六次后，最关键的方向没有变。</strong> 对 I，细格相对误差差值范围为 −.0174 至 −.0130，IoU 差值为 +.0125 至 +.0181，H1 差值为 +.141σ 至 +.192σ。H2 差值范围为 −.140σ 至 +.008σ，跨过零。对 L，H1、H2 差值范围分别为 −.197σ 至 −.048σ、−.097σ 至 −.015σ。两种对照的结论可以同时成立。重叠相位有助于结构，学习残差补偿了部分由重叠引导引入的波偏差，但对隐藏接收而言，单纯物理校正仍具有竞争力。以上为删除一件材料后的敏感性分析，未用留出折训练、选参或选择终点。</p>
+<p><img alt="五种配对比较，点为每件材料两档平均，正值表示完整 A 更好" src="figures/effects.png" /></p>
+<p><a href="evidence/paired.csv">原差值</a> · <a href="evidence/paired_material.csv">按材料合并</a> · <a href="evidence/omit_one.csv">逐一剔除</a> · <a href="evidence/effects.csv">差值范围</a></p>
+<h3 id="h1">H1 的反向变化能否归因于噪声</h3>
+<p>作解封后归因。以 I 的理想留出误差为 e，令 d 为 A 与 I 的预测差，n 为原噪声实现。三者都除以相同的复热噪声尺度与读数个数平方根。则</p>
+<p>\[
+ \|e+d-n\|^2-\|e-n\|^2=\|d\|^2+
+ 2\operatorname{Re}\langle d,e\rangle-2\operatorname{Re}\langle d,n\rangle .
+\]</p>
+<p>对新组 H1，右侧三项平均为 <strong>+.922、+1.178、+.012</strong>，总变化 +2.112，单位为归一化误差平方。移除留出噪声仍为 +2.100。在 12 个配对条件中，带噪和无噪判定均为 11 次变差。H2 的三项为 +.947、−2.775、+.012，总变化 −1.816。H2 有一个大改善就能拉动平均值，逐项改善只有 5 次。H1、H2 的残差方向不同，不能从材料误差或入带下降推断双波必然同降。</p>
+<p><a href="evidence/complex_residual.csv">360 项复数能量分解</a> · <a href="evidence/complex_summary.csv">汇总</a> · <a href="residuals.py">离线复算</a></p>
+<h3 id="_7">改善发生在哪些材料方向</h3>
+<p>将细格平方误差正交分成三项。固定块均值有 1,728 个方向，全部重叠均值额外提供 10,439 个方向，剩下 1,657 个方向至少一轴含交替分量，完整邻块平均对它们不敏感。相对守恒起点，新组 70、80 dB 的细格误差平方分别下降真值能量的 .892% 和 2.604%。其中新增重叠均值方向贡献 .590% 和 1.660%，两档合计占总减少量的 <strong>64.4%</strong>。这个数标出误差所在的子空间，I、L、S 的物理更新也能进入同一个空间。</p>
+<p><img alt="固定均值、新增均值与交替方向的细格误差能量变化" src="figures/energy.png" /></p>
+<p><a href="evidence/modes.csv">每个端点的正交分解</a> · <a href="evidence/energy.csv">组别汇总</a> · <a href="theory.html">投影公式</a></p>
+<h2 id="_8">换电缆后，放大误差的内层分支是否消失</h2>
+<p>在同一 L4 上从相同参考面带噪输入分别运行理想、加弯缆及 −20 dB 串扰后裸接、5+1 去嵌后三个版本。未重新训练、微调或共用轨迹。裸接波相对参考面的偏差中位为 107.14%，材料相对误差中位为 2.223 和 2.145，双波全部失败。</p>
+<p>校准后的最坏相对波差为 9.27×10⁻¹⁵，最大单个复数绝对误差为 1.88×10⁻¹⁵，所有分量到统一舍入分界的最小距离为 5.87×10⁻¹⁴。理想和校准输入使用相同的 2⁻²⁸ 数字间隔，均未跨界。<strong>12 对输入、材料历史，及 36 对粗格、守恒、全域端点的材料、拟合波、H1 与 H2 全部逐位一致。</strong> 末端校准版中位用时 22.95、23.38 秒，5+1 联立计算约 .151 秒，未包括真实标准采集。原第 1 轮的 3.45%–8.59% 路径漂移没有再现。</p>
+<p>过去的截断子问题并未把驻点误差压到校准误差的尺度，浮点末位可以改变触界或接纳的分支。本次统一物理接口使初始数字相同，再以确定性求解、同轨迹核对封住这条放大路径。这个数值结论不能直接外推至独立噪声、标准与目标之间又发生漂移、实际天线变化或未知码本。</p>
+<p><img alt="前端定标的舍入裕量与材料轨迹及复波差" src="figures/front.png" /></p>
+<p><a href="evidence/front.csv">逐位核查</a> · <a href="gallery.html?group=old&amp;target=hollow_cube&amp;snr=80&amp;left=CAL&amp;right=RAW#waves">弯缆与裸接逐码复波</a> · <a href="../theory.html">截断内层与输入扰动的界</a></p>
+<h2 id="_9">速度归因和实际成本</h2>
+<p>历史 DBIM–LM 和 Fisher 为母基准 CPU 存档。A 在原组 12 个条件的母合同两项材料、H1、H2 均逐一优于二者。DBIM–LM 耗时除以 A 耗时，逐件比值的中位为 11.73 和 21.26 倍。12 次均超过 3 倍，其中 11 次超过 5 倍。70 dB 交叉棒为 4.80 倍。这是整套执行方案相对历史机器的差异。<strong>同机纯物理 C 在三组的 36 个配对条件都更快</strong>，不能把时间比解释成学习加速。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>原组与噪声</th>
+<th style="text-align: right;">粗段含物理 s</th>
+<th style="text-align: right;">五次守恒试探 s</th>
+<th style="text-align: right;">两次全域试探 s</th>
+<th style="text-align: right;">最终读出 s</th>
+<th style="text-align: right;">主路径 s</th>
+<th style="text-align: right;">含沿途读出 s</th>
+<th style="text-align: right;">含启动、分支及落盘 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 A</td>
+<td style="text-align: right;">4.74</td>
+<td style="text-align: right;">14.89</td>
+<td style="text-align: right;">1.90</td>
+<td style="text-align: right;">.42</td>
+<td style="text-align: right;">22.80</td>
+<td style="text-align: right;">25.06</td>
+<td style="text-align: right;">33.88</td>
+</tr>
+<tr>
+<td>70 C</td>
+<td style="text-align: right;">4.01</td>
+<td style="text-align: right;">12.78</td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">.40</td>
+<td style="text-align: right;">19.27</td>
+<td style="text-align: right;">21.41</td>
+<td style="text-align: right;">24.24</td>
+</tr>
+<tr>
+<td>80 A</td>
+<td style="text-align: right;">4.69</td>
+<td style="text-align: right;">14.94</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">.42</td>
+<td style="text-align: right;">23.17</td>
+<td style="text-align: right;">25.45</td>
+<td style="text-align: right;">35.95</td>
+</tr>
+<tr>
+<td>80 C</td>
+<td style="text-align: right;">4.02</td>
+<td style="text-align: right;">12.87</td>
+<td style="text-align: right;">2.45</td>
+<td style="text-align: right;">.43</td>
+<td style="text-align: right;">19.87</td>
+<td style="text-align: right;">22.07</td>
+<td style="text-align: right;">24.88</td>
+</tr>
+</tbody>
+</table></div>
+<p>各列为单独中位数，不应直接相加。主路径含权重与测量读入、一次实际成像及两组终端正演，不含非部署的中间读出。共享模型与前面诊断可使缓存变暖，因此也列完整进程。A 另有 I、L、S 三条条件分支，C 无这些分支。36 条常规 A 中，最慢主路径 29.26 秒，含沿途诊断最慢 31.40 秒，完整冷进程最慢 48.00 秒。以完整进程比较原组全部 12 个条件，最小历史时间比仍为 3.14。真实标准采集、设备排队、数据传输、离线评分不在计时内。</p>
+<ul>
+<li><strong>推理和物理。</strong> 原组 A 的反投影与神经初值约 .534 秒，粗网近端网络约 .022 秒，末段先验约 .344 / .308 秒。六步展开含其物理审核为 4.12 / 4.07 秒。粗段后续无网络物理更新约 .54 / .53 秒，细格两阶段含各自的先验、线性化、求解和验收，不能再把这些子计时加到总额里。</li>
+<li><strong>训练及摊销。</strong> 造训练与验证波 2,720.37 秒、最终粗网拟合 85.60 秒、守恒子格训练全程 13.70 秒，共 2,819.67 秒，跨批复用。本轮新训练时间为 0。按 100 次部署摊销，每次增加 28.20 秒，原组 A 中位变为 50.99 / 51.37 秒。按每个对象的历史时间单独计算，达到三倍时间比需要 8 至 282 次调用。旧版各训练试验共 168.18 秒，守恒轮开发 2,324.11 秒，本轮另作开发 294.21 秒，均保留历史账，不重复加到部署固定项里。</li>
+<li><strong>本轮开域计算。</strong> L4 执行 53 个正式进程，T4 执行 48 个。按进程求和为 2,938.05 秒，含所有对照、诊断、启动与落盘。两台并行，不等于自然经过时间。四组远端反投影缓存预建另为 2.60、3.73、2.77、2.61 秒。跨块组造波用限载 M4/MPS，墙钟 34.39 秒，CPU 8.26 秒。高 Q 闭腔在专用 Colab CPU，实物复核复用已封存的 210 秒结果。</li>
+<li><strong>算法失败必须保留。</strong> 101 个独立进程共 411 个预测端点，2026-12-12 新加坡时间 22:47:00 全组封存后评分。前段 1,304 次试探受理 1,117 次。末段含条件分支共 418 次试探，303 次受理、115 次保留原状态。达到内层 11 步上限且未满足对偶停止的 24 次<strong>全部在裸接 RAW</strong>，其中 15 次通过原波下降。最坏归一对偶间隙 .01079。其余臂最坏为 8.29×10⁻¹⁴。全程原方程相对残差最大 2.13×10⁻⁶，主散射最大奇异值 .46536，重乘切线方向的最大相对差 3.25×10⁻¹⁴。审计检验物理求解与代数压缩，不能保证三维细节正确。</li>
+</ul>
+<p><a href="frontier.html">三轴交互比较</a> · <a href="evidence/jobs.csv">真实进程计时</a> · <a href="evidence/budget.csv">分段计时</a> · <a href="evidence/amortized.csv">逐件摊销</a> · <a href="evidence/acceptance.csv">精度与拒绝原因</a> · <a href="evidence/native_steps.csv">全部原生试探</a></p>
+<h2 id="b">零样本 B 在实物与闭腔的边界</h2>
+<h3 id="_10">两件实物的排名离翻转有多远</h3>
+<p>复核上一轮严格 210 秒的同机封存端点，不重新选步。Institut Fresnel 官方处理版每件只用 4.00–7.25 GHz 的 13 个同极化频率拟合，排除 5.25 GHz，以独立标准件固定仪器项。7.50、7.75、8.00 GHz 三个带外交叉极化频率每件共 6,561 个复数。成像和三频主预测落盘同计 210 秒。C 是纯物理续推，D 是同结构局部平滑引导，B 每次仅拟合当前物理候选的 3,745 参数坐标神经场，没有成对实物训练。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th style="text-align: right;">C 物理</th>
+<th style="text-align: right;">D 平滑</th>
+<th style="text-align: right;">B 神经场</th>
+<th style="text-align: right;">历史 24³ 续推</th>
+<th style="text-align: right;">B 的实际时钟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td style="text-align: right;">69.557%</td>
+<td style="text-align: right;">56.018%</td>
+<td style="text-align: right;"><strong>54.429%</strong></td>
+<td style="text-align: right;">54.552%</td>
+<td style="text-align: right;">203.91 s</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td style="text-align: right;">47.865%</td>
+<td style="text-align: right;">50.513%</td>
+<td style="text-align: right;"><strong>47.668%</strong></td>
+<td style="text-align: right;">54.155%</td>
+<td style="text-align: right;">200.11 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>在同一主时钟，B 的合并误差同时低于 C、D 以及历史标杆。<strong>共同完成步数</strong>时，B 在两件上却分别输 C 0.236 和 0.211 个百分点。TwoCubes 的 C 在更晚三步拟合继续改善，交叉极化明显恶化。单个 CubeSpheres 8.00 GHz 的 B 也输给 C。</p>
+<p>这轮增加固定预测的误差分析。设 B 的复数预测为 a，对照为 b，测量为 y。平方误差之差
+\[
+ \Delta(y)=\|b\|^2-\|a\|^2-2\operatorname{Re}\langle b-a,y\rangle
+\]
+对 y 是实仿射函数。沿法向移动到打平面的最短相对距离为
+\(|\Delta|/(2\|b-a\|\|y\|)\)。因此 B 对同机 C 的胜负，最不利共同测量扰动半径分别为 20.176% 和 1.380%。<strong>TwoCubes 对历史 24³ 的领先最脆弱</strong>，只需 0.460% 的最不利扰动或共同相移 +1.054° 即可打平。全部有限打平解回代的最大归一化差 7.22×10⁻¹⁶。各方法原误差都未校正。这一计算并未测量仪器漂移，也不提供翻转概率。</p>
+<p><img alt="两实物十组对照的最小扰动和相位打平角" src="fresnel_margin/margins.png" /></p>
+<p><a href="../fresnel_strict/index.html">实测每频数据和原图</a> · <a href="../fresnel_strict/TwoCubes.png">TwoCubes 三切面和体积</a> · <a href="../fresnel_strict/CubeSpheres.png">CubeSpheres 三切面和体积</a> · <a href="fresnel_margin/index.html">扰动证明与复算</a></p>
+<h3 id="q">高 Q 闭腔的盲测失败是怎么发生的</h3>
+<p>在独立闭腔的八件开发材料上冻结过滤规则。六件既有高 Q 闭腔材料全部从头复演。3 GHz 拟合用 20 个码，H1 为两个新站，H2 为 3.36 GHz 八个新码。这里的 σ 和收发数量按闭腔自己的合同计算，不套用开域 9σ、12σ 门。主基线 C0 是 6³ 均值的直接物理法。B 以拟合端口的灵敏度过滤连续神经场的细节，D 用三线性替换神经场。每件另跑原神经引导 F、零细节 Z 与允许均值移动的 W。36 个端点中最慢 50.23 秒，计入装配与双读出。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">细格 Rel-L2 中位</th>
+<th style="text-align: right;">细格 IoU 中位</th>
+<th style="text-align: right;">H1 中位</th>
+<th style="text-align: right;">H2 中位</th>
+<th style="text-align: right;">相对 C0 联合通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C0 物理</td>
+<td style="text-align: right;">.5920</td>
+<td style="text-align: right;">.5607</td>
+<td style="text-align: right;">1.387σ</td>
+<td style="text-align: right;">2.402σ</td>
+<td style="text-align: right;">参照</td>
+</tr>
+<tr>
+<td>D 三线性</td>
+<td style="text-align: right;">.5572</td>
+<td style="text-align: right;">.6136</td>
+<td style="text-align: right;">1.633σ</td>
+<td style="text-align: right;">2.264σ</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>B 神经场</td>
+<td style="text-align: right;">.5535</td>
+<td style="text-align: right;">.6167</td>
+<td style="text-align: right;">1.544σ</td>
+<td style="text-align: right;">2.273σ</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>W 同时移动均值</td>
+<td style="text-align: right;">.5314</td>
+<td style="text-align: right;">.6466</td>
+<td style="text-align: right;">1.428σ</td>
+<td style="text-align: right;">2.120σ</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐件配对和边际中位数的排序可能相反。B 对 C0 的六件细格连续误差、分割和 H2 均改善，H1 有五件改善。<strong>05 号的 H1 从 1.487σ 升到 1.805σ</strong>，拿掉留出噪声后也由 1.258σ 升到 1.612σ。按原波差归因，B 相对 C0 的 +0.3184σ 主要来自强敏感分量 +0.3205σ。若改比较 B 和 F，+0.3709σ 主要来自弱方向 +0.2677σ。这两项回答了不同的问题。W 的 04 号粗格误差增加，05、06 号新站预测退步。独立双精度重算保留全部 132 个差值的方向。没有方法通过新频的绝对噪声参考。</p>
+<p>因此，B 在严格实物主时钟确有胜例，但当前闭腔证据只支持块内物理细化有用。B 对 D 仅 1/6 件满足双波同降、两格材料均不退。两件已曝光实物和六件闭腔材料不足以证明未测硬件的普适优势。</p>
+<p><img alt="高 Q 闭腔逐件对照" src="../cavity_response/paired.png" /></p>
+<p><a href="../cavity_response/index.html">高 Q 闭腔结果</a> · <a href="../cavity_response/sections.png">结构原图</a> · <a href="../cavity_response/theory.html">差值分解</a> · <a href="../cavity_response/tables.html">全表和时间</a></p>
+<h2 id="_11">数学上能保证什么</h2>
+<p><strong>校准。</strong> 每个频码块的五个标准共同固定一条前端链的射影作用，目标逆变换消除整体比例。前端可未知，标准和目标须处在同一条链上，空场已知且矩阵可完整测量。对任意可逆前端，完整波对子空间允许在常规分母奇异时继续解码。只有有限散射矩阵的仪器仍需要排除这些极点。四标准歧义包含一对无源互易端口目标，读数完全相同但参考面 S 的谱范数差达 .10556。第五个连通标准破除它。</p>
+<p><strong>信息。</strong> 四频 16 口装置无论编排多少码，所有码都由四个互易开路矩阵生成，至多需要 1,088 个实坐标。在既定精确求积模型中，材料盒内五个频率的场方程最小奇异值均大于 3.35×10⁻⁶，阻抗厄米部分下界为 0.128057。连续性由带损耗方程直接证明。再用对径点定理可知，对全体 12³ 盒内材料，有一个最坏相对误差至少 .5198。即便把两组盲波和整张真实 12³ 均值额外给出，也存在至少 10,480 个细格取相反极值却给出相同数据的 24³ 材料对。至少一件细格相对误差不低于 .6566，至少一件细格 IoU 不高于 .6210。</p>
+<p><strong>这个最坏情况构造可以是破碎材料。</strong> 它不表示任何指定的六件体模具有上述误差，也不能证明某个孤立失败只能归因于仪器。对具体物体的重复格分割有另外的直接上限，对具体算法还须查看实测留出和同表示对照。混合精度程序记录数字残差，精确方程的连续性定理不适用于离散判停或量化后的整个数值程序。</p>
+<p><a href="calibration.html">五标准最小性、极点与噪声</a> · <a href="radiation/index.html">完整可解性证书</a> · <a href="information.html">材料误差及分割不可能性证明</a></p>
+<h2 id="_12">复算与适用范围</h2>
+<p>六件首次确认的材料已在本次开库，三组今后都只可作复演。下一次独立检验须另取材料。当前证据支持固定前端网络下的精确去嵌，以及细格学习对部分结构的改进。已有两种不足可以直接定位。对四立方体和交叉棒，重复格的 IoU 上限已经低于门槛。对空腔和窄缝，必须分别检查带外散射和内部材料。增加同一装置的开关码不会增加独立开路量的上限。增加独立照明、接收方向或频率能否揭示窄缝，需要另测。</p>
+<p><a href="handoff.html">运行与数据交接</a> · <a href="evidence/scores.csv">396 个常规端点</a> · <a href="evidence/pressure.csv">15 个压力端点</a> · <a href="../index.html">总报告与前两次冻结记录</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-overlapping-20261212">增量数值包</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>
