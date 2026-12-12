@@ -324,3 +324,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 三维物理展开、校准不变性与零样本去噪
 
 查询 pm_p5_random3d_20261212 与 pm_p5_feed_20261212。六件开域合成、另一组闭腔及两件实物逐件配对，训练与测试隔离。 [主报告](../pm_ext_p5_physics_learning_20261212/index.html) · [复现](../pm_ext_p5_physics_learning_20261212/handoff.html)
+
+
+<!-- PM_P4_TOTAL_COVARIANCE_20261212 -->
+## 级联误差、网格近似与稳健保真项
+
+查询 p4prior12、p4a_70、p4b_75、p4c_codes、p4c_freq。12 件独立先验用于训练，三组母对象各六件，码域沿用 A。[研究报告](../pm_ext_p4_noise_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_noise_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_noise_norm_bae_20261212/handoff.html)

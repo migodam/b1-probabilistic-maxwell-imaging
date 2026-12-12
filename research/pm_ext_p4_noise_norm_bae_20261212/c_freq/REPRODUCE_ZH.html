@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六件 Regime III 配对频扫的复现 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="../b/index.html">闭腔</a><a href="../c_codes/index.html">故障码</a><a href="index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">输入与入口</a></li>
+<li><a href="#_2">后补稳定性复算</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-noise-norm-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/pm_ext_p4_noise_norm_bae_20261212/c_freq/REPRODUCE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="regime-iii">六件 Regime III 配对频扫的复现</h1>
+<p>本轮使用 Python 3.13、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2、scikit-rf 2.3.0。依赖按照 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/port_maxwell_regime3_dispersive_closure_20261209/requirements.txt">父版环境</a> 安装。串行计算，BLAS 单线程。脚本目录相对项目根固定，工作目录任意。以下例子从项目根开始。</p>
+<pre><code class="language-sh">D=research/pm_ext_p4_noise_norm_bae_20261212/c_freq
+export PYTHON=python3
+export PM_FREQ_RUN=&quot;$PWD/.artifacts/pm_ext_p4_noise_norm_bae_20261212/c_freq_replay&quot;
+export PM_FREQ_SUMMARY=&quot;$PM_FREQ_RUN/results&quot;
+sh &quot;$D/run_all.sh&quot; full
+</code></pre>
+<p>若已解包本轮数组至 <code>.artifacts/pm_ext_p4_noise_norm_bae_20261212/c_freq/</code>，可用下列命令直接复算分数和图形。</p>
+<pre><code class="language-sh">D=research/pm_ext_p4_noise_norm_bae_20261212/c_freq
+unset PM_FREQ_RUN PM_FREQ_SUMMARY
+sh &quot;$D/run_all.sh&quot; score
+</code></pre>
+<h2 id="_1">输入与入口</h2>
+<ul>
+<li><a href="FREEZE_ZH.html">协议</a>给出全部原始 ID、干预和损失。父脚本依赖同一项目的 <code>research/port_maxwell_full_audit_remediation_20261211/</code> 下 <code>b_regime3_run.py</code>、<code>b_regime3_freeze.json</code>、<code>evidence/b_independent_objects.csv</code>，<code>research/port_maxwell_regime3_dispersive_closure_20261209/</code> 下 <code>branch_history.py</code>、<code>branch_model.py</code>、<code>branch_study.py</code>，及 <code>research/port_maxwell_hardware_bench_20261209/</code> 下 <code>bench.py</code>、<code>calibration.py</code>、<code>circuit_twin.py</code>、<code>simulate.py</code>、<code>touchstone_io.py</code>。</li>
+<li><code>generate.py</code> 在 <code>.artifacts/port_maxwell_full_audit_remediation_20261211/b_regime3/cases/&lt;父 ID&gt;/raw.npz</code> 存在时优先使用归档原波。没有归档时调用父脚本按原 RLC 网表、板、馈线和噪声种子再生。按频率配对的原始 X 真值和裸导纳只写入 <code>vault/</code>。求解器读 <code>in/{i}.npz</code> 的 <code>waves</code>，轴为七组条件、八个状态、141 频格、接收、发射。背景、真值、故障位置和噪声向量不在这个文件里。</li>
+<li><code>front.py</code> 复算五锚标定、B 枚举根和每个根的 C 见证协方差。仅同锚同 B 的条件共用前端。每件的原无故障波另执行母轮逐根 GLS 和跨频拟合。只供推理的 <code>front/</code> 可由该脚本重建。<code>check_model.py</code> 执行两个端口数的导数与 IRLS 权重检查。</li>
+<li><code>solve.py</code> 和 <code>inverse.py</code> 批量求解。每个文件 <code>pred/{i}_{j}.npz</code> 的 <code>{mode}_{method}_q</code> 和 <code>{mode}_{method}_held</code> 为复数裸导纳与 X1、X2、X3 未见波预测。时间字段的两个分量分别为墙钟秒与进程 CPU 秒。母程序原样保留记录到的停因。新程序状态 0 为到步数上限，1 为步长达限，2 为八次回溯未获可行下降。原子写每个文件，全部预测通过维度检查后写 <code>closed.json</code>。中断时用原输入和不变脚本重新执行尚未完成的阶段，已封存目录受保护，重新生成请选择另一空目录。</li>
+<li><code>score.py</code> 在封存后按每件每格读 <code>vault/</code>，附加比对母版 CSV。若有 <code>matched.npz</code> 还会逐元素比对原母算法的导纳和 X 波预测。这些数组不进入反演。复算所需为 <code>pred/</code>、<code>vault/</code>、<code>closed.json</code>、<code>model_check.json</code> 和父 CSV。主试验逐件结果见 <a href="results/paired.csv">paired.csv</a>，每件无故障、两种干预与额外噪声重复的派生 ID 由该表给出，干预位置见 <a href="results/sources.csv">sources.csv</a>。</li>
+<li><code>plot.py</code> 仅读汇总表及逐格曲线，生成两张 SVG 和可丢弃的 PNG 预览。设定 <code>PM_FREQ_SUMMARY</code> 时 SVG 存于结果表的上一级。仅用于本轮的临时图形缓存、预览与可再生的 <code>front/</code> 可回收。</li>
+</ul>
+<h2 id="_2">后补稳定性复算</h2>
+<p><a href="STABILITY_FREEZE_ZH.html">第二份合同</a>限定后补诊断的因素与预算。<code>run_all.sh full</code> 先完成主试验的生成、封存与评分，再由 <code>stability.py full</code> 读取合法原波、原五锚缓存和已经付费的逐频 GLS 初值，执行 192 个新拟合、独立封存和评分。稳定性表的 <code>wall_increment</code>、<code>cpu_increment</code> 只计宽带阶段和留出预测，若需端到端开销还要加相应母逐频 GLS 的预处理与拟合时间。<code>run_all.sh score</code> 额外读取 <code>stability/</code> 的 24 份预测和独立 <code>closed.json</code>。两个入口均生成 <a href="results/stability.csv">逐件稳定性</a> 和 <a href="results/stability_summary.csv">按预算汇总</a>。</p>
+<p><code>diagnose.py</code> 对主试验已封存结果另作按频格的核算与配对门检验。逐格表使用相位故障下的离线位置，检查相位估计、导纳误差绝对量、权重及未污染频格是否改变。配对表列出变化方向和未做多重校正的精确双侧概率。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

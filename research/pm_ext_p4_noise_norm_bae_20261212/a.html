@@ -1,0 +1,788 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么理想 16 口的留出波更准，材料却更差 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 04</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">理论</a><a href="a.html" aria-current="page">双网格</a><a href="b/index.html">闭腔</a><a href="c_codes/index.html">故障码</a><a href="c_freq/index.html">谐振</a><a href="viewer.html">切片</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 先对齐单位、网格和统计量</a></li>
+<li><a href="#2">2 独立先验与求解预算</a></li>
+<li><a href="#3">3 材料和两项留出能否同时改善</a></li>
+<li><a href="#4">4 能在评分前预报多少</a></li>
+<li><a href="#5">5 真值揭示后的反事实</a></li>
+<li><a href="#6">6 预算、停止及数值精度</a></li>
+<li><a href="#7">7 三维原图</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-noise-norm-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/pm_ext_p4_noise_norm_bae_20261212/A_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="16">为什么理想 16 口的留出波更准，材料却更差</h1>
+<p><a href="index.html">总报告</a> · <a href="viewer.html">交互切片与逐码误差</a> · <a href="theory.html">理论</a> · <a href="A_PRIOR_ZH.html">先验</a> · <a href="A_FREEZE_ZH.html">推理合同</a> · <a href="A_AUDIT_ZH.html">离线诊断</a></p>
+<h2 id="1">1　先对齐单位、网格和统计量</h2>
+<p>复用母报告 v8 表 7 的六件三维材料。双立方体和四立方体、偏心芯壳、空心立方体、交叉条与渐变壳各算一件。对应的噪声、留出探头与装置沿用<a href="results/a_observations.csv">完整观测编号</a>。两套网格的材料形状来源相同。每频 12 秒，四频共 48 秒。其中理想阵列每频 16 次激励，开关阵列每频 24×4 次。互易上三角每频分别有 136 和 240 条复波。多码由于共用同一个网络而相关，不能按条数判断有效信息。</p>
+<p>下表的投影失配使用两套母 <code>grid_floor.csv</code> 的 <code>projected_truth_noise_units</code>，包括开关阵列的实际元件公差。先保留每件每频数值，再取这 24 个数的中位数。复波单位为同一归一化功率波约定下，乘回该阵列每实轴标准差的 \(\sqrt{2}\) 倍。两个阵列的测量映射也不同。这个换算用于检查噪声标尺，无法直接推定哪一阵列材料信息更多。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>网格</th>
+<th>观测</th>
+<th style="text-align: right;">单激励积分 s</th>
+<th style="text-align: right;">热噪复 RMS</th>
+<th style="text-align: right;">投影失配 / σ</th>
+<th style="text-align: right;">投影失配复 RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³ / 24³</td>
+<td>理想 16 口</td>
+<td style="text-align: right;">0.70800</td>
+<td style="text-align: right;">0.00011885</td>
+<td style="text-align: right;">26.668</td>
+<td style="text-align: right;">0.003169</td>
+</tr>
+<tr>
+<td>12³ / 24³</td>
+<td>开关 4 口</td>
+<td style="text-align: right;">0.11125</td>
+<td style="text-align: right;">0.00029981</td>
+<td style="text-align: right;">12.602</td>
+<td style="text-align: right;">0.003778</td>
+</tr>
+<tr>
+<td>16³ / 32³</td>
+<td>理想 16 口</td>
+<td style="text-align: right;">0.70800</td>
+<td style="text-align: right;">0.00011885</td>
+<td style="text-align: right;">18.336</td>
+<td style="text-align: right;">0.002179</td>
+</tr>
+<tr>
+<td>16³ / 32³</td>
+<td>开关 4 口</td>
+<td style="text-align: right;">0.11125</td>
+<td style="text-align: right;">0.00029981</td>
+<td style="text-align: right;">8.839</td>
+<td style="text-align: right;">0.002650</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>26.7σ 属于 12³ / 24³。</strong> 16³ / 32³ 的理想组应使用 18.34σ。虽然按热噪计理想阵列的失配约大一倍，换回复波单位之后它反而较小。原因之一是单位热噪小了约 2.52 倍。同一归一化残差的平方在两阵列背后对应不同的实际复波误差。<a href="results/a_scales.csv">标尺和局部预报</a> · <a href="results/a_frequencies.csv">逐频分解</a></p>
+<p>两组的 H1 是四个训练频率上两支额外开路电压探头对四个源在 24 个码下的 768 条复波，H2 是 4.6 GHz 的 24×10 条独立互易复波。两种阵列都在相同开关与相同留出带噪波上计算 H1/H2。每个码内先按原测量几何预测，最后以该组的复热噪 RMS 为单位。H1、H2 从未参与权重更新或选点。</p>
+<h2 id="2">2　独立先验与求解预算</h2>
+<p>原实验已有带噪测量，缺少与六件评估材料分离的粗细网波差样本。新建 12 件随机超椭球组合，同一件贯穿 4 个训练频率和两套网格。共求解 96 对粗、细网，粗网用配点，细网用体积积分配对的 Galerkin 核。训练端只取网格物理与开关设计，不载入任一测试材料、波或初值。先验波差以独立空场作基准，从归一化散射波学习条件均值，保留同一件四频跨实虚通道的联合低秩余项。每个网格独立进行 12 折留一，整件留出，逐折重估全部训练矩。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/pm_ext_p4_noise_norm_bae_20261212/a_prior.py">生成器</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/pm_ext_p4_noise_norm_bae_20261212/a_metric.py">误差模型</a> · <a href="results/a_prior_loo.csv">24 折明细</a></p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>每实坐标平均负对数似然，越低越好</th>
+<th style="text-align: right;">ρ=0.10</th>
+<th style="text-align: right;">0.30</th>
+<th style="text-align: right;">0.50</th>
+<th style="text-align: right;">0.70</th>
+<th style="text-align: right;">0.90</th>
+<th style="text-align: right;">0.98</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ / 32³</td>
+<td style="text-align: right;">−2.2334</td>
+<td style="text-align: right;">−5.1369</td>
+<td style="text-align: right;">−5.5744</td>
+<td style="text-align: right;">−5.7046</td>
+<td style="text-align: right;"><strong>−5.7451</strong></td>
+<td style="text-align: right;">−5.7426</td>
+</tr>
+<tr>
+<td>12³ / 24³</td>
+<td style="text-align: right;">−1.9362</td>
+<td style="text-align: right;">−4.8691</td>
+<td style="text-align: right;">−5.3125</td>
+<td style="text-align: right;">−5.4453</td>
+<td style="text-align: right;"><strong>−5.4879</strong></td>
+<td style="text-align: right;">−5.4874</td>
+</tr>
+</tbody>
+</table></div>
+<p>两组最小值都在 ρ=0.90，0.98 与之很接近。每频等方差收缩占 90%，其余样本协方差的秩至多 11。先验留一时，扣除条件均值后的网格差范数与原差之比中位为 0.866 和 0.834。有限先验说明了为什么不能把 11 个独立方向当作 1088 维波误差的完整统计。传到开关阵列时，即使是上游等方差部分，经实际带载导数后也有跨码相关。</p>
+<ul>
+<li>先导取本阵列、本材料原 70 dB 热噪 L2 的 full 端点，只取材料。正问题仍为三维全矢量 Maxwell VIE，\(x=\operatorname{Re}\epsilon_r-1\)，各格在 \([0,5.5]\)，虚部随母实验固定。保留材料罚 \(0.15\|x\|^2+3\|Dx\|^2\)。所有目标共同除以 1920，\(D\) 为邻差。母快、长端点的原始费用也列出。</li>
+<li>新三臂均从同一先导续算，最多 6 次原目标评估，含起点。L2 延续热噪，等迹标量用总方差的每坐标平均且不扣均值，PM-BAE 同时改均值与协方差。后者根据先导粗波设定尺度，推过负载导数，并对 12 个隐藏端口、3 档、每档 RLC 三个元件的 108 个跨频共享 ±0.5% 容差传递。该步只用一次先导，不随迭代更新。A 的几何空场确知。B 的 ±2° 幅相分布只用于闭腔。</li>
+<li>终点按真实前向目标的 Armijo 下降和母停止条件决定，包含内层最多 150 次盒约束迭代。每次原方程相对残差须小于等于 \(10^{-5}\)。训练波误差仍报告没有扣去 BAE 均值的原始预测。H1 和 H2 都根据终点材料重新预测，不将训练统计量直接迁到留出频率。</li>
+<li>新方法共享历史初始化的费用，比较的是已拟合后能否纠偏。改变统计量也改变先验的相对强度，故保留等迹标量，以及同上限继续热噪的两个控制。收缩、条件均值和跨波相关性未做所有组合的完整因子设计，不把联合效果单独归给某一项。</li>
+</ul>
+<h2 id="3">3　材料和两项留出能否同时改善</h2>
+<p><strong>四组均未通过。</strong> 下面是六件中位数。投影列比较连续对比度与细网的 2×2×2 体积平均。细网列将同一估计逐格常值延拓到细网。内部是八个子格全有材料的粗格，背景是八个子格全空的粗格。前者用相对 L2，后者用绝对 RMS。交并比 IoU、体积比均以细网 \(x\geq0.30\) 定义。1 对应总体积正确。另存 0.20 至 0.50 的全阈值扫描。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">估计</th>
+<th style="text-align: right;">投影</th>
+<th style="text-align: right;">细网</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">母快</td>
+<td style="text-align: right;">0.4138</td>
+<td style="text-align: right;">0.4806</td>
+<td style="text-align: right;">0.3850</td>
+<td style="text-align: right;">0.0321</td>
+<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">3.75</td>
+<td style="text-align: right;">10.12</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">0.4656</td>
+<td style="text-align: right;">0.5568</td>
+<td style="text-align: right;">0.4174</td>
+<td style="text-align: right;">0.0605</td>
+<td style="text-align: right;">0.739</td>
+<td style="text-align: right;">1.002</td>
+<td style="text-align: right;">3.70</td>
+<td style="text-align: right;">9.57</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">0.4657</td>
+<td style="text-align: right;">0.5568</td>
+<td style="text-align: right;">0.4175</td>
+<td style="text-align: right;">0.0605</td>
+<td style="text-align: right;">0.739</td>
+<td style="text-align: right;">1.004</td>
+<td style="text-align: right;">3.70</td>
+<td style="text-align: right;">9.56</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">PM-BAE</td>
+<td style="text-align: right;">0.2063</td>
+<td style="text-align: right;">0.3588</td>
+<td style="text-align: right;">0.1557</td>
+<td style="text-align: right;">0.0410</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">1.257</td>
+<td style="text-align: right;">6.46</td>
+<td style="text-align: right;">14.93</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">0.2179</td>
+<td style="text-align: right;">0.3729</td>
+<td style="text-align: right;">0.1578</td>
+<td style="text-align: right;">0.0460</td>
+<td style="text-align: right;">0.701</td>
+<td style="text-align: right;">1.360</td>
+<td style="text-align: right;">6.96</td>
+<td style="text-align: right;">14.37</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">母快</td>
+<td style="text-align: right;">0.8973</td>
+<td style="text-align: right;">0.9126</td>
+<td style="text-align: right;">0.5878</td>
+<td style="text-align: right;">0.5156</td>
+<td style="text-align: right;">0.399</td>
+<td style="text-align: right;">1.825</td>
+<td style="text-align: right;">43.85</td>
+<td style="text-align: right;">35.04</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">0.2721</td>
+<td style="text-align: right;">0.3993</td>
+<td style="text-align: right;">0.1935</td>
+<td style="text-align: right;">0.0876</td>
+<td style="text-align: right;">0.698</td>
+<td style="text-align: right;">1.275</td>
+<td style="text-align: right;">8.49</td>
+<td style="text-align: right;">12.19</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">0.2721</td>
+<td style="text-align: right;">0.3993</td>
+<td style="text-align: right;">0.1935</td>
+<td style="text-align: right;">0.0876</td>
+<td style="text-align: right;">0.698</td>
+<td style="text-align: right;">1.274</td>
+<td style="text-align: right;">8.48</td>
+<td style="text-align: right;">12.19</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">PM-BAE</td>
+<td style="text-align: right;">0.3680</td>
+<td style="text-align: right;">0.4814</td>
+<td style="text-align: right;">0.2951</td>
+<td style="text-align: right;">0.1085</td>
+<td style="text-align: right;">0.602</td>
+<td style="text-align: right;">1.573</td>
+<td style="text-align: right;">12.37</td>
+<td style="text-align: right;">22.04</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">0.3544</td>
+<td style="text-align: right;">0.4804</td>
+<td style="text-align: right;">0.2608</td>
+<td style="text-align: right;">0.1410</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">1.661</td>
+<td style="text-align: right;">15.71</td>
+<td style="text-align: right;">16.02</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">母快</td>
+<td style="text-align: right;">0.5546</td>
+<td style="text-align: right;">0.6127</td>
+<td style="text-align: right;">0.5231</td>
+<td style="text-align: right;">0.0665</td>
+<td style="text-align: right;">0.677</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">6.72</td>
+<td style="text-align: right;">11.94</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">0.7232</td>
+<td style="text-align: right;">0.7659</td>
+<td style="text-align: right;">0.6931</td>
+<td style="text-align: right;">0.0903</td>
+<td style="text-align: right;">0.645</td>
+<td style="text-align: right;">1.005</td>
+<td style="text-align: right;">6.97</td>
+<td style="text-align: right;">11.38</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">0.7235</td>
+<td style="text-align: right;">0.7661</td>
+<td style="text-align: right;">0.6933</td>
+<td style="text-align: right;">0.0902</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">1.005</td>
+<td style="text-align: right;">6.97</td>
+<td style="text-align: right;">11.38</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">PM-BAE</td>
+<td style="text-align: right;">0.2060</td>
+<td style="text-align: right;">0.3623</td>
+<td style="text-align: right;">0.1584</td>
+<td style="text-align: right;">0.0462</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">1.266</td>
+<td style="text-align: right;">7.52</td>
+<td style="text-align: right;">14.16</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">0.2126</td>
+<td style="text-align: right;">0.3666</td>
+<td style="text-align: right;">0.1480</td>
+<td style="text-align: right;">0.0489</td>
+<td style="text-align: right;">0.708</td>
+<td style="text-align: right;">1.342</td>
+<td style="text-align: right;">7.89</td>
+<td style="text-align: right;">14.37</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">母快</td>
+<td style="text-align: right;">0.9207</td>
+<td style="text-align: right;">0.9235</td>
+<td style="text-align: right;">0.5901</td>
+<td style="text-align: right;">0.4635</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">1.612</td>
+<td style="text-align: right;">39.86</td>
+<td style="text-align: right;">34.58</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">0.3210</td>
+<td style="text-align: right;">0.4316</td>
+<td style="text-align: right;">0.2463</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">1.226</td>
+<td style="text-align: right;">8.89</td>
+<td style="text-align: right;">11.95</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">0.3208</td>
+<td style="text-align: right;">0.4316</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">1.226</td>
+<td style="text-align: right;">8.90</td>
+<td style="text-align: right;">11.96</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">PM-BAE</td>
+<td style="text-align: right;">0.3183</td>
+<td style="text-align: right;">0.4708</td>
+<td style="text-align: right;">0.2608</td>
+<td style="text-align: right;">0.0978</td>
+<td style="text-align: right;">0.612</td>
+<td style="text-align: right;">1.553</td>
+<td style="text-align: right;">12.11</td>
+<td style="text-align: right;">20.77</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">0.3442</td>
+<td style="text-align: right;">0.5171</td>
+<td style="text-align: right;">0.2430</td>
+<td style="text-align: right;">0.1428</td>
+<td style="text-align: right;">0.554</td>
+<td style="text-align: right;">1.642</td>
+<td style="text-align: right;">16.06</td>
+<td style="text-align: right;">13.82</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/a_scores.svg"><img loading="lazy" alt="两套网格的材料误差、开路探头与带外测量，点为单件，粗标为中位数" src="figures/a_scores.svg"></a><figcaption>两套网格的材料误差、开路探头与带外测量，点为单件，粗标为中位数</figcaption></figure>
+<p>理想 16 口的两个材料指标都明显下降，内部对比度更接近真值。但 16³ 的体积比从 1.002 升至 1.257，物体边界外溢，H1、H2 同时变差。等迹标量已经把理想阵列材料中位数降到 0.2179 和 0.2126。它没有学方向或均值，只降低数据相对先验的强度。以 16³ 为例，标量标准差约为热噪的 12.72 倍，等效先验权重约放大 162 倍。由此不能把 0.4656 到 0.2063 的全部改善归给跨频协方差。两种阵列在同样上限内延续热噪目标，也未产生相近变化。</p>
+<p>更严厉的反例是 12³ 开关组。粗投影误差从 0.3210 微降至 0.3183，细网误差却从 0.4316 升到 0.4708，内部、背景与体积也恶化。每件的细网误差平方等于无法由粗格表示的细节能量占比，加上该件可表示的能量占比乘投影误差平方。该比例随物体改变，跨件排序和中位数因而可能变化。<a href="results/a_endpoints.csv">逐件指标</a> · <a href="results/a_summary.csv">分组数表</a></p>
+<h3 id="_1">配对差与反例</h3>
+<p>下表全为 PM-BAE 减去相应对照，先按件作差，再取中位数。负数有利。胜数按严格下降统计，三项同时过门允许留出持平。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">对照</th>
+<th style="text-align: right;">材料胜</th>
+<th style="text-align: right;">H1胜</th>
+<th style="text-align: right;">H2胜</th>
+<th style="text-align: right;">三项同时过门</th>
+<th style="text-align: right;">Δ材料</th>
+<th style="text-align: right;">ΔH1/σ</th>
+<th style="text-align: right;">ΔH2/σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">-0.2512</td>
+<td style="text-align: right;">2.704</td>
+<td style="text-align: right;">2.886</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">-0.2513</td>
+<td style="text-align: right;">2.707</td>
+<td style="text-align: right;">2.886</td>
+</tr>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">-0.0074</td>
+<td style="text-align: right;">-0.643</td>
+<td style="text-align: right;">-0.773</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0.0833</td>
+<td style="text-align: right;">4.705</td>
+<td style="text-align: right;">8.534</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0.0833</td>
+<td style="text-align: right;">4.708</td>
+<td style="text-align: right;">8.536</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">-0.0617</td>
+<td style="text-align: right;">-3.909</td>
+<td style="text-align: right;">3.679</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">-0.4772</td>
+<td style="text-align: right;">1.781</td>
+<td style="text-align: right;">3.835</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">-0.4774</td>
+<td style="text-align: right;">1.784</td>
+<td style="text-align: right;">3.836</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">0.0087</td>
+<td style="text-align: right;">-0.435</td>
+<td style="text-align: right;">-1.354</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">母长</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">-0.0508</td>
+<td style="text-align: right;">4.701</td>
+<td style="text-align: right;">5.183</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">续算 L2</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">-0.0508</td>
+<td style="text-align: right;">4.696</td>
+<td style="text-align: right;">5.187</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">等迹标量</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">2/6</td>
+<td style="text-align: right;">-0.0762</td>
+<td style="text-align: right;">-4.267</td>
+<td style="text-align: right;">2.731</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>理想阵列相对母长端点，两套网格各有 6/6 材料胜，描述性双侧符号检验各为 \(p=0.03125\)。两表共享同六件。相对等迹标量只赢 5/6、2/6，无法确认跨波方向额外获益。</li>
+<li>12³ 偏心芯壳是唯一在两种阵列各自通过三项的材料。理想阵列的三项变化为 −0.541、−1.49σ、−0.66σ。16³ 空心立方体在理想阵列材料改善 0.184，带外却恶化 19.94σ。16³ 双立方体的 H2 改善 0.16σ，H1 恶化 3.64σ。</li>
+<li>16³ 开关组相对等迹标量，材料配对胜 5/6，但两组分别取中位数为 0.3680 与 0.3544。两个统计量回答不同问题，主判据保留原来指定的组中位数。<a href="results/a_pairs.csv">全配对表</a></li>
+</ul>
+<h2 id="4">4　能在评分前预报多少</h2>
+<p>以下预报仅使用本视图的 L2 材料先导、名义仪器和独立先验。预报对象是<strong>母长端点的材料风险</strong>，不能用来直接预测 PM-BAE 增益。四频先在每件内部取 RMS，再取六件中位。纯网格实值扣除开关偏差，与第 1 节逐频合并的统计口径不同。材料各列以先导范数归一，实际误差以真实投影范数归一。</p>
+<p>令 \(J\) 为按热噪标准化的先导切线，只保留非贴边体素。令 \(P\) 为材料罚矩阵，\(H=J^TJ+P_{ff}\)，\(K=H^{-1}J^T\)，\(b=-H^{-1}(Px)_f\)。各误差源以相同热噪坐标输入。网格项含条件均值 \(m\)，热噪和开关居中，\(U\) 代表网格随机因子，\(G\) 代表开关因子。评估的合成风险为</p>
+<p>\[
+\widehat e^2=\frac{\|K\|_F^2+\|KU\|_F^2+\|KG\|_F^2+\|Km+b\|^2}{\|x\|^2}.
+\]</p>
+<p>离散传递列保留 \(\|Km\|^2\)，总预报另含正则偏差与其交叉项。逐件 MAE 是六个绝对误差的算术平均。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">网格预报/σ</th>
+<th style="text-align: right;">纯网格实值/σ</th>
+<th style="text-align: right;">热噪传递</th>
+<th style="text-align: right;">开关传递</th>
+<th style="text-align: right;">离散传递</th>
+<th style="text-align: right;">总预报</th>
+<th style="text-align: right;">材料实值</th>
+<th style="text-align: right;">逐件MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">15.26</td>
+<td style="text-align: right;">17.57</td>
+<td style="text-align: right;">0.0298</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.4798</td>
+<td style="text-align: right;">0.4762</td>
+<td style="text-align: right;">0.4656</td>
+<td style="text-align: right;">0.1404</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">7.10</td>
+<td style="text-align: right;">8.14</td>
+<td style="text-align: right;">0.0308</td>
+<td style="text-align: right;">0.0016</td>
+<td style="text-align: right;">0.3261</td>
+<td style="text-align: right;">0.3346</td>
+<td style="text-align: right;">0.2721</td>
+<td style="text-align: right;">0.0589</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">20.48</td>
+<td style="text-align: right;">26.37</td>
+<td style="text-align: right;">0.0250</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.5150</td>
+<td style="text-align: right;">0.5035</td>
+<td style="text-align: right;">0.7232</td>
+<td style="text-align: right;">0.2364</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">9.35</td>
+<td style="text-align: right;">12.73</td>
+<td style="text-align: right;">0.0377</td>
+<td style="text-align: right;">0.0019</td>
+<td style="text-align: right;">0.4880</td>
+<td style="text-align: right;">0.4922</td>
+<td style="text-align: right;">0.3210</td>
+<td style="text-align: right;">0.1383</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/a_transfer.svg"><img loading="lazy" alt="先导估计的波差和局部材料风险与实际值，虚线表示完全一致" src="figures/a_transfer.svg"></a><figcaption>先导估计的波差和局部材料风险与实际值，虚线表示完全一致</figcaption></figure>
+<p>16³ 下理想与开关的误差差距预报为 0.1416，实际为 0.1935。12³ 只预报出 0.0113，实际相差 0.4022。独立近似误差统计判断对了两次组间次序，未给出可靠的个体量值。特别是 16³ 理想组的中位预报误差只有 0.0106，但逐件 MAE 达 0.1404。A 的元件误差传递很小，16³ 开关单项约 0.0287σ，不能把它外推为 B 的共享相噪。<a href="results/a_transfer.csv">24 个先导</a> · <a href="results/a_frequencies.csv">96 个频率条件</a></p>
+<h2 id="5">5　真值揭示后的反事实</h2>
+<h3 id="_2">材料吸收了什么</h3>
+<p>将估计材料的粗网名义预测与真实细网名义预测比较，去掉热噪和开关误差。对每件计算</p>
+<p>\[
+a=1-\frac{\|F_h(\hat x)-F_f(x_*)\|^2}{\|F_h(P_{\rm grid}x_*)-F_f(x_*)\|^2}.
+\]</p>
+<p>这里 \(P_{\rm grid}\) 仅指体积投影。\(a\) 表示相对真实粗投影消除的波残差平方比例，可为负。16³ 理想阵列从母快至母长，\(a\) 的中位数从 94.90% 增至 96.41%，误差场邻差平方和从 2285 增至 2467，材料相对误差从 0.4138 增至 0.4656。改用 PM-BAE 后，三者为 49.79%、298 和 0.2063。12³ 对应的母快至母长，误差场邻差能量从 1601 升至 3074。继续吸收网格差，伴随更大的空间伪影。</p>
+<p>但吸收比例本身不能判定材料好坏。16³ 开关母长吸收 99.13%，材料仍优于理想母长。换成 PM-BAE 后吸收比例为 −36.21%，连真实投影的原始波差也未达到。降低对误差方向的惩罚可能放弃原本有用的波信息。<a href="results/a_absorption.csv">逐件波残差</a> · <a href="results/a_absorption_summary.csv">组中位数</a></p>
+<h3 id="_3">保持同一局部逆，逐项投入误差</h3>
+<p>在真材料粗投影重算热噪 L2 切线。只开放 \(0.001&lt;x&lt;5.499\) 的体素。这一步用到了真实支撑，属于事后局部诊断。先投热噪和先验偏差，再加入真实开关偏差，最后投入确定性网格差，保留各向量的交叉项。表中“单独网格”只算该项的响应。“白化”和“标量”是同一真实投影处观测残差的每坐标 RMS，权重来自冻结先导。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">热噪与先验</th>
+<th style="text-align: right;">加入开关</th>
+<th style="text-align: right;">单独网格</th>
+<th style="text-align: right;">全项合成</th>
+<th style="text-align: right;">网格加剧件数</th>
+<th style="text-align: right;">白化RMS</th>
+<th style="text-align: right;">标量RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">0.0578</td>
+<td style="text-align: right;">0.0578</td>
+<td style="text-align: right;">0.4747</td>
+<td style="text-align: right;">0.4726</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.432</td>
+<td style="text-align: right;">1.356</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">0.1668</td>
+<td style="text-align: right;">0.1669</td>
+<td style="text-align: right;">0.2097</td>
+<td style="text-align: right;">0.2593</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.036</td>
+<td style="text-align: right;">1.637</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">0.0511</td>
+<td style="text-align: right;">0.0511</td>
+<td style="text-align: right;">0.8073</td>
+<td style="text-align: right;">0.8022</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.624</td>
+<td style="text-align: right;">1.545</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">0.1307</td>
+<td style="text-align: right;">0.1307</td>
+<td style="text-align: right;">0.3403</td>
+<td style="text-align: right;">0.3595</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.043</td>
+<td style="text-align: right;">1.715</td>
+</tr>
+</tbody>
+</table></div>
+<p>四组每件加入网格差都增大了局部材料误差。16³ 理想阵列单独网格传递为 0.4747，开关为 0.2097。开关的匹配网格误差本来较大，加入真实网格差后两者次序翻转。12³ 也有同样翻转。这提供了一条可计算的解释。绝对复波差较小的理想组，沿材料敏感方向的反投影反而更大。留出波涉及另一组灵敏度，材料伪影可以部分抵消同一粗网在留出映射中的误差。该机制与原始留出和材料出现相反排序相容，无法据此排除非线性路径、先验和停止点的共同作用。</p>
+<p>估计均值仅将两套理想组的网格残差范数压至原值的 91.0%、89.0%，开关组分别为 98.9%、97.8%。开关组白化 RMS 接近 1，仍有带外恶化。只校验二阶尺度不足以校验参数风险或覆盖率。逐项重组与一次投入的最大相对差为 \(3.33\times10^{-13}\)。重求网格差相对母表最大偏差为 \(1.51\times10^{-6}\)。<a href="results/a_local_oracle.csv">逐项结果</a> · <a href="results/a_local_oracle_summary.csv">汇总</a></p>
+<h3 id="_4">纯高斯负对照</h3>
+<p>若粗网精确、开关和标定准确，真实误差仅为白热噪，在同一真支撑上取热噪标准化切线的奇异值大于 1 的方向。去掉正则，仅检验误用总协方差的代价。设 \(A\) 为可见矩阵，\(K_0\) 为其伪逆，\(K_W\) 为白化左逆。两者对该子空间无偏。由 \((K_W-K_0)A=0\) 可得方差迹之差为 \(\|K_W-K_0\|_F^2\)。表内独立计算精确迹与每件 512 次同噪声模拟。可见维数和效率分别取中位，故有半整数，效率也未必正好等于中位方差比的倒数。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">可见维数</th>
+<th style="text-align: right;">方差比</th>
+<th style="text-align: right;">512次配对</th>
+<th style="text-align: right;">方差效率</th>
+<th style="text-align: right;">误扣均值的相对位移</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">366.5</td>
+<td style="text-align: right;">1.406</td>
+<td style="text-align: right;">1.412</td>
+<td style="text-align: right;">0.711</td>
+<td style="text-align: right;">1.1720</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">143.5</td>
+<td style="text-align: right;">2.951</td>
+<td style="text-align: right;">2.989</td>
+<td style="text-align: right;">0.343</td>
+<td style="text-align: right;">0.1664</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">354.5</td>
+<td style="text-align: right;">1.407</td>
+<td style="text-align: right;">1.396</td>
+<td style="text-align: right;">0.711</td>
+<td style="text-align: right;">1.7841</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">168.5</td>
+<td style="text-align: right;">3.438</td>
+<td style="text-align: right;">3.465</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.3347</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一列为额外扣除不该存在的均值所引入的 \(\|K_W m\|/\|x_0\|\)，未加到前面的方差比。理想组在无正则的弱奇异方向错误扣均值，偏移甚至可能超过材料范数。两左逆的最大归一化恒等缺陷低于 \(1.8\times10^{-14}\)。本项固定先导和可见空间，只刻画误用权重的局部代价，不能当作非线性带盒估计在新高斯样本中的实测风险。</p>
+<h2 id="6">6　预算、停止及数值精度</h2>
+<p>母长列为原归档的计费秒数。其后三臂列为新增墙钟秒 / 进程 CPU 秒的六件中位，含各自承担的起点、权重构造、求解与留出预测。先导风险诊断另在<a href="results/a_transfer.csv">逐件预报</a>中计时。触限列为达到六次目标评估上限的件数。逐件表的新方法总时间为历史起点材料求解费加新增费。母长解在当时生成留出预测的费用只计入母长列，续算只需其材料。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>粗网与阵列</th>
+<th style="text-align: right;">母长墙钟</th>
+<th style="text-align: right;">续算L2</th>
+<th style="text-align: right;">触限</th>
+<th style="text-align: right;">标量</th>
+<th style="text-align: right;">触限</th>
+<th style="text-align: right;">PM-BAE</th>
+<th style="text-align: right;">触限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16³ · 理想</td>
+<td style="text-align: right;">170.6</td>
+<td style="text-align: right;">29.6 / 8.4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">49.4 / 12.2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">43.8 / 13.2</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>16³ · 开关</td>
+<td style="text-align: right;">142.3</td>
+<td style="text-align: right;">21.2 / 5.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">43.2 / 10.1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">35.6 / 8.8</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>12³ · 理想</td>
+<td style="text-align: right;">539.8</td>
+<td style="text-align: right;">109.9 / 107.7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">112.9 / 111.0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">117.7 / 114.4</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>12³ · 开关</td>
+<td style="text-align: right;">273.4</td>
+<td style="text-align: right;">43.0 / 42.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">94.9 / 93.3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">98.8 / 95.1</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>M4 的 MPS 生成先验和 16³ 新估计。96 对先验的八批装配及正演合计 303.47 墙钟秒、80.44 CPU 秒，含材料采样的总墙钟约 305.91 秒。无 CPU 回退，先验原方程最坏缺陷 \(1.31\times10^{-6}\)。白化与显式稠密解的最大相对差 \(3.37\times10^{-13}\)，开关 RLC 方向差分误差至多 \(1.13\times10^{-6}\)。<a href="results/a_prior_costs.csv">先验费用</a> · <a href="results/a_checks.csv">数值检查</a></li>
+<li>12³ 在项目远端 i9-14900HX 上以三个独立进程、每进程一个 BLAS 线程完成，合计墙钟 1153.47 秒。事后两网格诊断在同一远端另用 91.82 墙钟秒、221.42 进程 CPU 秒。新三臂在每套网格内同机，历史起点和两套网格之间不据此比速度。新增 72 项的原方程最坏相对残差 \(2.12\times10^{-6}\)。L2、标量、PM-BAE 各有 5、24、19 项触限，其余以相对目标变化停止。比较限于现有预算。</li>
+<li><strong>Colab T4 双精度复核。</strong> 主解的场迭代使用复单精度。独立将 72 份新增材料放入复双精度格林核和全域卷积，每份重解五频、每频 16 驱动。360 次多右端正演的原方程残差均低于 \(10^{-10}\)。与主解相比，训练网络最大相对差 \(1.33\times10^{-6}\)，H1 与 H2 分数最大绝对变化分别为 0.000062σ、0.000201σ。四组结论不变。16³、12³ 核验会话各 104.82 秒、43.46 秒，GPU 同步计时各 80.24 秒、33.50 秒，另有中断的 27 项按日志约 124.69 秒。它检验固定材料的预测精度，未在双精度下重新优化材料。<a href="results/a_cuda.csv">各端点</a> · <a href="results/a_cuda_summary.csv">判据</a> · <a href="results/a_cuda_cost.csv">耗时与峰值显存</a></li>
+</ul>
+<h2 id="7">7　三维原图</h2>
+<p>每行取真实粗投影能量最高的 YZ、XZ、XY 平面，所有方法共享层号和 0–5.5 色标。细网参照只沿切面厚度平均。体图按 0.30 画出占用体素的可见面，数字为相对细网体积。<a href="viewer.html">切换任意层、残差图、两种控制与 24 码留出误差</a></p>
+<figure><a href="figures/a_slices_16.svg"><img loading="lazy" alt="16³ 反演与 32³ 细网参照，六件的三个正交切面" src="figures/a_slices_16.svg"></a><figcaption>16³ 反演与 32³ 细网参照，六件的三个正交切面</figcaption></figure>
+<figure><a href="figures/a_volumes_16.svg"><img loading="lazy" alt="16³ 反演与 32³ 细网体积比较" src="figures/a_volumes_16.svg"></a><figcaption>16³ 反演与 32³ 细网体积比较</figcaption></figure>
+<figure><a href="figures/a_slices_12.svg"><img loading="lazy" alt="12³ 反演与 24³ 细网参照，六件的三个正交切面" src="figures/a_slices_12.svg"></a><figcaption>12³ 反演与 24³ 细网参照，六件的三个正交切面</figcaption></figure>
+<figure><a href="figures/a_volumes_12.svg"><img loading="lazy" alt="12³ 反演与 24³ 细网体积比较" src="figures/a_volumes_12.svg"></a><figcaption>12³ 反演与 24³ 细网体积比较</figcaption></figure><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

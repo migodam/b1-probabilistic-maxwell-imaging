@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码域的逐件复算 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="../b/index.html">闭腔</a><a href="index.html">故障码</a><a href="../c_freq/index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-noise-norm-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-noise-norm-20261212/research/pm_ext_p4_noise_norm_bae_20261212/c_codes/REPRODUCE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">码域的逐件复算</h1>
+<p>场景、种子、匿名化和阈值见 <a href="FREEZE_ZH.html">冻结合同</a>。<a href="DIAGNOSTIC_ZH.html">一阶诊断</a>另列。母本为 Zheng Huijie 的 v8 高分辨率合成数据，通过<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highres-3d-20261211">原实验包</a>的 CPU 重放文件取得。工作区已保留母本时直接使用。以下命令从 Inv_SLAM 根执行。</p>
+<pre><code class="language-sh">C=research/pm_ext_p4_noise_norm_bae_20261212/c_codes
+export PYTHON=Gaussian/.venv_nn/bin/python
+export PM_CODE_PARENT=.artifacts/port_maxwell_highres_3d_benchmark_20261211
+export PM_CODE_RUN=.artifacts/pm_ext_p4_noise_norm_bae_20261212/c_codes_replay
+bash &quot;$C/run.sh&quot; full
+</code></pre>
+<ul>
+<li>用 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。将 <code>PYTHON</code> 改为系统解释器也可以运行。母源码需要 <code>research/port_maxwell_highres_3d_benchmark_20261211/{contract,stages}.py</code> 与 <code>research/port_maxwell_parasitic_ceiling_break_20261209/{network,design}.py</code>。所有结果写入本节源码目录，逐件输入、状态与复波写入 <code>PM_CODE_RUN</code>。BLAS 和 OpenMP 限一线程。</li>
+<li><code>full</code> 在新运行目录下用 <code>inject.py</code> 从母 <code>legal/</code> 的训练波和母 <code>vault/</code> 的离线生成网络构造故障副本，<code>check.py</code> 验复切线与 IRLS 梯度。在线 <code>invert.py</code> 只取该轮 <code>legal/</code>，不导入生成器和离线评分，标签与训练仅按匿名编号关联。预测以原子改名保存，所有匿名结果完成后写 <code>sealed.json</code>。进程中断后保持相同脚本与运行目录，使用 <code>bash "$C/run.sh" resume</code> 接续。</li>
+<li>若已经取得完整重放包，则把 <code>PM_CODE_RUN</code> 指向包内 <code>c_codes</code> 所在目录，即包含 <code>legal</code>、<code>offline</code>、<code>predictions</code>、<code>checks.json</code> 和 <code>sealed.json</code> 的目录。运行 <code>bash "$C/run.sh" score</code>。此路径不读取母观测或母已拟合材料，仍要有母源码。未完成封存将拒绝评分。输出 CSV 是确定的数值，重跑求解时耗时和硬件舍入可变。</li>
+<li><code>observations.csv</code> 给出匿名编号、母 ID、故障名和件名。同编号的 <code>legal/NNN.npz</code> 保存 <code>y</code> 与每实维 <code>sigma</code>。设计文件给定名义终止、空场、训练和独立新码。 <code>predictions/NNN.npz</code> 各字段的前两轴依次是频率和损失，顺序由 <code>common.py</code> 固定，后续轴中 <code>s</code> 为 16×16，<code>held</code> 为 24×4×4，<code>w</code> 为 24×10。 <code>offline/NNN.npz</code> 的 <code>delta</code>、<code>gamma_delta</code> 是受污染与正常条件之差，<code>held</code> 为正常未见码清洁波，<code>measured</code> 另带独立热噪声。</li>
+<li><code>score_codes.py</code> 整批检查预测后从保存复波复算逐件成绩，<code>influence.py</code> 在离线真网络处做一阶传播。 <code>efficiency.py</code> 仅依赖冻结损失函数。 <code>plot_codes.py</code> 从摘要与理论效率生成矢量图，不重新拟合。按源码目录保存 CSV 与图是为了让相对链接直接可用。</li>
+</ul><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

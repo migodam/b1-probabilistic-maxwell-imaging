@@ -220,3 +220,9 @@ pm_p2_cie_dr_20261212 与 pm_p2_fresnel_20261212 将参考加载、有限步内�
 ## 三维物理展开、校准不变性与零样本去噪
 
 开路多右端切线接六步物理展开，实测按动态支撑解原 VIE。一般耦合链路的去嵌需要完整矩阵。 [主报告](../pm_ext_p5_physics_learning_20261212/index.html) · [复现](../pm_ext_p5_physics_learning_20261212/handoff.html)
+
+
+<!-- PM_P4_TOTAL_COVARIANCE_20261212 -->
+## 级联误差、网格近似与稳健保真项
+
+p4_bae、p4_switch、p4_code_irls、p4_frequency 分别处理网格误差、级联协方差、偶发错码和频移。p4_cuda 从终点材料以复双精度独立核验三维原方程和两组留出预测。[研究报告](../pm_ext_p4_noise_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_noise_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_noise_norm_bae_20261212/handoff.html)
