@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闭腔实验预注册 · P7</title><link rel="stylesheet" href="../paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7</span></div><nav><a href="../index.html">结论</a><a href="../viewer.html">三维查看器</a><a href="../tables.html">配对数据</a><a href="../focus.html">场与方差</a><a href="../theory.html">理论</a><a href="../protocol.html">冻结合同</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现</a></nav></header>
+<main><h1 id="_1">闭腔实验预注册</h1>
+<p>2026-12-12，P7 闭腔分项。检验在扣除选码开销后，估计材料处的切线设计能否在同码数同时长改善三维材料与双留出复波，以及能否以更少码和更短总时间追平 24 码静态。原数据族 <code>pm_highq_parasitic_20261209_closed_modal</code> 只有固定码本、目标扫描最长 20 码，既无法支持反馈干预，也缺 24 码。只补缺少的加载方式和调度，不生成新物体。</p>
+<h2 id="_2">物理与观测</h2>
+<ul>
+<li>独立对象沿用 Inv_SLAM 父轮 2026-12-09 已曝光的 <code>pmpc09_3d_01</code> 至 <code>pmpc09_3d_06</code>。输入父观测 ID 为每件 <code>/closed_modal/p4_k20_s70_r2_l1</code> 和 <code>/closed_modal/p4_k20_s80_r2_l1</code>。完整 PEC 腔、空场匹配下既有三个极点 Q 约 132/166/214，频率 3 GHz，e^(-iωt)，4 主动 8 寄生，三态 PIN 支路 2 Ω、单程 1 dB，原会话元件误差固定。合成测量，不使用 PCB 级联。</li>
+<li>父档案 12³ 真网络与开关容差仅在采集模拟器及离线验收使用。标准化热噪方向取原 60 码寄生档，与闭腔存档前 20 码核验，同对象按采集序号、源、接收配对。使用旧 H1 新站和 H2 新频完整带噪/清洁留出，H2 八码排除于候选之外。预测只用名义端接、空场和既定留出几何。闭腔 6³ 原格拟合，独立校正空场阻抗，固定所有臂使用父开发件 20 码的单实分量模型误差地板，不按真目标调参。</li>
+<li>固定 N=544 个互异码，种子 26121207 对全部 3^8 排列无放回取样。随机静态取乱序池前 K，空腔静态用 x=0 精确材料切线贪心；先知用 6³ 真实材料在名义逆模型的切线贪心，仅诊断，不能作经验性能上界。闭环从本臂热噪下的空腔 D-opt 前八个起步，每批取四个，4 次原波 TRF-LSMR 试评估更新，初态 .12，随后沿用同会话的已审计估计。每轮固定 216 维切线，以上三角实虚部、热噪与固定模型误差方差和、与终局相同的高斯先验精度构成全协方差，逐码贪心，重算批内后验。每次试点评估原场残差及互易误差需低于 1e-9。</li>
+<li>总采时 12 s，K=24、16、12。另对 16 码 8 s、12 码 6 s 执行相同四臂。每图案 8 ms，每源 1 ms，6 次空场预留共 1.032 s，每码 4 源并行接收。开发件 12 次完整决策实测 98–112 ms，冻结每轮窗口 300 ms，计入材料更新、切线、全部候选及贪心时间。未花完空等，超时标记整例无效并保留记录。静态将全部可用余时用于积分。另设单列 empty_pad，同等决策窗口空等且与 CL 前八码严格相同，分离反馈和驻留代价。热噪按原 100 ms 参考换算为单轴标准差。硬件时序为合成排程，CPU 实测。离线静态计算、装配、终局反演与 H1/H2 预测另计。</li>
+<li>所有终局统一重启 .12，使用原闭腔一步原波 native，盒 [0,4]，先验尺度 .75，六邻差分尺度 .55，最多 45 次或 12 s，过钟保留已完成原方程审计的最佳前缀。原波、码本、物理审计、逐轮时间、材料和双留出预测封存后计分。每对象每 SNR 报连续材料误差、阈值 .30 及父阈值 .35 IoU、内部、背景、体积，12³ 同格评分对照，双留出按 H1 全 2×4、H2 八码 4×4 互易上三角报清洁和带噪 RMS、热噪单位、全波与减空场相对误差。主比较同主报告，六件独立，其余条件配对。无监督训练或交叉调参。</li>
+</ul>
+<h2 id="_3">评分前按时钟修订</h2>
+<p>首轮执行在 M4 10 核的并发负载发生变化后，首件 K=24、70 dB 的四次决策壁钟变为 0.360、0.387、0.430、0.414 s，四轮超出预设 0.300 s。原采集计 12.390 s，判作失败，已完成的五例和中断日志完整保留在 <code>timeout_030/</code>，不进入计划内时限达标的样本。此时未开材料和留出评分。为检验等总时，另行冻结一次全部对象、所有臂的配对重放，唯一改动是把 CL 和 empty_pad 的每轮决策窗口增至 0.900 s，扣除后从头计算驻留、选码、噪声、解和预测。超时依旧标明，禁止事后替换。300 ms 和 900 ms 是不同采集合同。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_adaptive_codebook_20261212/cavity/FREEZE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">代码、数据和运行说明</a></footer></html>

@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P7 复现与交接 · P7</title><link rel="stylesheet" href="paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7</span></div><nav><a href="index.html">结论</a><a href="viewer.html">三维查看器</a><a href="tables.html">配对数据</a><a href="focus.html">场与方差</a><a href="theory.html">理论</a><a href="protocol.html">冻结合同</a><a href="cavity/index.html">闭腔</a><a href="handoff.html" aria-current="page">复现</a></nav></header>
+<main><h1 id="p7">P7 复现与交接</h1>
+<p><a href="index.html">中文报告</a> · <a href="viewer.html">三维查看器</a> · <a href="tables.html">配对表</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/pm_ext_p7_adaptive_codebook_20261212">GitHub 源码</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p7-closed-loop-20261212">带原始数组的 Release</a></p>
+<p>本轮检验了按已采复波更新材料、重算切线并选择下一批三态码的 CL-APM。按冻结合同，24 码没有同时显著胜过随机和空场 D，短时 12、16 码未达到逐件双留出的预定要求。论文引用时请同时交代固定时钟、已曝光合成对象与试步上限。两组对象、频段、逆网格、模型误差和参考时间不同，分开报告。</p>
+<h2 id="_1">读数和运行</h2>
+<p>下载 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/pm-p7-closed-loop-20261212/pm-p7-closed-loop-20261212-replay.zip">pm-p7-closed-loop-20261212-replay.zip</a>。在新目录解压，保留隐藏目录 <code>.artifacts</code> 与 <code>research</code> 的同级关系。仓库自动生成的 Source code 不带实验归档。静态三维查看器也可从解压目录直接打开，无须启动服务。图表和 Markdown 可离线读。HTML 公式使用 MathJax。</p>
+<p>在解压目录或具备相同数据的项目根目录执行下列命令。运行环境为 Apple M4、macOS arm64、Python 3.13.13，依赖见 <a href="requirements.txt">requirements.txt</a>。安装到独立环境。</p>
+<pre><code class="language-sh">P=research/pm_ext_p7_adaptive_codebook_20261212
+python3.13 -m venv .p7-env
+export PYTHON=&quot;$PWD/.p7-env/bin/python&quot;
+&quot;$PYTHON&quot; -m pip install -r &quot;$P/requirements.txt&quot;
+P7_OUT=&quot;$PWD/replay-score&quot; sh &quot;$P/reproduce.sh&quot; score
+</code></pre>
+<p><code>score</code> 只读原始采集与预测，在新目录重算材料、全部原波和留出、真值切线、时间罚损、配对统计与图表。它也会独立重解闭腔预测和决策。结果位于 <code>replay-score/research/pm_ext_p7_adaptive_codebook_20261212/</code>。开域默认以原始 SciPy 卷积进行离线信息复算，名义真值切线末位可略有差异，材料和留出评分取同一份封存预测。以下模式各用一个新目录。</p>
+<pre><code class="language-sh">P7_OUT=&quot;$PWD/replay-figures&quot; sh &quot;$P/reproduce.sh&quot; render
+P7_OUT=&quot;$PWD/replay-physics&quot; sh &quot;$P/reproduce.sh&quot; audit
+P7_OUT=&quot;$PWD/replay-acquisition&quot; WORKERS=5 EXT_WORKERS=2 sh &quot;$P/reproduce.sh&quot; run
+</code></pre>
+<ul>
+<li><code>render</code> 用归档分数和材料重画开域切面、主比较图、总表及交互查看器。开域场图可单独在副本中用 <code>python3 focus.py --render-only</code> 及归档 <code>evidence/focus_*</code> 重绘。</li>
+<li><code>audit</code> 从隔离的已购前缀重新执行策略，重建开域场图并用原始 SciPy 卷积重新计算每个终点的留出预测。闭腔部分另写到副本 <code>.artifacts/pm_ext_p7_adaptive_codebook_20261212/cavity_replay/evidence/</code>。Mac arm64 有 clang++ 时也编译快速核，做差分、候选池和小规模穷举测试。</li>
+<li><code>run</code> 只取上游档案和分离的模拟器输入，重做全部采集与求解。开域在四个频率间并行更新，终局用五个单线程工作进程。闭腔主实验单进程，额外诊断默认两个进程。BLAS 始终限一线程。每次求解单独记录 CPU 和经过时间。不同硬件、并发负载或数值库可改变决策时间、末位、近似并列的码序和非线性反演路径。没有快速核的设备退回原 SciPy 卷积，可能超时或无法按位复现旧前缀。忠实复算已发表数据请使用 <code>score</code>。</li>
+<li>入口会检查新目录，避免覆盖原档。中途退出后，在原副本中设置 <code>P7_CLONE=1</code> 并从副本的脚本继续相应阶段。开域求解以完整单端点为恢复粒度，已封存的闭腔作业用其<a href="cavity/handoff.html">独立恢复入口</a>。重跑的图表以新 CSV 为准，说明性报告正文保留原实验的文字。生成本地 HTML 可用 <code>"$PYTHON" "$P/render_site.py"</code>。</li>
+</ul>
+<h2 id="_2">观测与访问范围</h2>
+<p><a href="evidence/source_ids.csv">父档完整 ID</a> · <a href="evidence/codebooks.csv">本轮逐码序列和完整 ID</a> · <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/experiment_handbook/">实验手册</a></p>
+<ol>
+<li>研究材料由 Inv_SLAM 的高分辨率三维研究和高 Q 寄生研究生成，旧研究已见真值与分数。开域用 <code>pm_highres3d_20261211</code> 中六件物体的两档带噪测量、空场、名义码、24³ 细网裸网络、器件扰动及配对 H1/H2。闭腔来自 <code>pm_highq_parasitic_20261209_closed_modal</code> 的 12³ 训练网络和旧 20 码读数，热噪方向来自 <code>pmpc09_3d</code> 的四主动端 60 码记录。有关联的旧 ID 合计 54 个。</li>
+<li>旧固定码序无法直接评价新开关。开域 <code>instrument.py</code> 在模拟器端对指定码做负载消元，叠加按采集序号、通道和本臂驻留缩放的历史噪声。<code>archive</code> 保留原带噪数组。闭腔 <code>cavity/prepare.py</code> 从旧数组构建分离的训练模拟器和预测几何。父档保留不变。</li>
+<li>开域查询族 <code>pm_p7_open_20261212</code> 有 276 个 ID，逐条对应 <code>.artifacts/pm_ext_p7_adaptive_codebook_20261212/legal/&lt;key&gt;.npz</code>。文件内 <code>codes</code>、<code>y</code>、<code>sigma</code> 分别为三态码、四频 K 组 4×4 带噪复波和单实分量噪声。控制器仅接收当前前缀。<code>x_history</code>、<code>post_before</code>、<code>post_after</code> 与 <code>gains</code> 可重放暂态。<code>pred/</code> 和 <code>long/</code> 保存终局、各段试步、物理残差、训练预测与 H1、H2。</li>
+<li>闭腔查询族 <code>pm_p7_cavity_20261212</code> 有 300 个 ID。<code>cavity/public.npz</code> 为名义输入，<code>instrument.npz</code> 为训练仪器，<code>oracle_only.npz</code> 只限先知，<code>prediction_geometry.npz</code> 给合法预测几何，<code>scoring.npz</code> 只供离线评分。<code>cavity/predictions/</code> 和 <code>cavity/extended/</code> 保存各次终局。封存是代码路径和文件清单的逻辑隔离。复现包同时包含评分所需真值，不能据此宣称保密挑战赛。</li>
+<li>逐码 CSV 共 9,504 行。<code>acquisition</code> 从 1 开始，<code>pool_index0</code> 从 0 开始，<code>states</code> 按母程序寄生端顺序列出。<code>decision_round=0</code> 包括各静态码与前八码，正数为闭环轮次。母本原码可能不在随机池内。先知没有线上使用资格。延长反演复用同一测量，故不重复登记新的观测 ID。</li>
+</ol>
+<h2 id="_3">证据与代码</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>要复核的量</th>
+<th>主要文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预先指定的比较与超时</td>
+<td><a href="protocol.html">开域</a>、<a href="cavity/protocol.html">闭腔</a>、<a href="extension.html">开域补充</a>、<a href="cavity/extension.html">闭腔补充</a></td>
+</tr>
+<tr>
+<td>闭环实现和先知边界</td>
+<td><a href="oed.py">策略</a>、<a href="acquisition.py">采集循环</a>、<a href="instrument.py">仪器</a>、<a href="cavity/core.py">闭腔策略</a></td>
+</tr>
+<tr>
+<td>每轮的物理审计与费用</td>
+<td><a href="evidence/decisions.csv">开域 168 轮</a>、<a href="cavity/rounds.csv">闭腔 120 轮</a>、<a href="evidence/causal_check.json">开域前缀复验</a>、<a href="cavity/audit.json">闭腔复验</a></td>
+</tr>
+<tr>
+<td>每个开放场材料和留出</td>
+<td><a href="evidence/objects.csv">主 276</a>、<a href="evidence/long.csv">预设 36</a>、<a href="evidence/additional.csv">追加 60</a>、<a href="evidence/endpoint_checks.csv">终点检查</a>、<a href="evidence/additional_endpoints.csv">追加终点检查</a></td>
+</tr>
+<tr>
+<td>每个闭腔材料和留出</td>
+<td><a href="cavity/objects.csv">四臂 240</a>、<a href="cavity/empty_pad.csv">等驻留 60</a>、<a href="cavity/extended.csv">延长 60</a>、<a href="cavity/extended_audit.json">追加终点检查</a></td>
+</tr>
+<tr>
+<td>连续材料、门限体积、错误区域</td>
+<td><a href="final_fit.py">统一终局</a>、<a href="evaluate_open.py">开域评分</a>、<a href="cavity/score.py">闭腔评分</a>、<a href="check_endpoints.py">独立开域复算</a></td>
+</tr>
+<tr>
+<td>聚焦和决策价值</td>
+<td><a href="evidence/focus_maps.npz">场量</a>、<a href="evidence/focus_rounds.csv">逐轮区域</a>、<a href="cavity/field_metrics.csv">闭腔场量表</a>、<a href="evidence/information_budget.csv">信息预算</a>、<a href="latency.py">延迟求根</a>、<a href="evidence/crossed_books.csv">码本互换</a></td>
+</tr>
+<tr>
+<td>统计复现</td>
+<td><a href="compare.py">比较代码</a>、<a href="evidence/paired_individual.csv">逐件两档</a>、<a href="evidence/paired.csv">汇总</a>、<a href="evidence/leave_one_out.csv">删一敏感性</a>、<a href="cavity/extended_contrasts.csv">闭腔延长</a></td>
+</tr>
+<tr>
+<td>数值资格与失败</td>
+<td><a href="green12.cpp">快速算子</a>、<a href="evidence/operator_checks.csv">差分与直接式</a>、<a href="evidence/math_checks.json">小集合穷举</a>、<a href="evidence/batch_check.csv">候选池计时</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>每组 <code>h1_</code>、<code>h2_</code> 同时保留 <code>clean</code> 和 <code>noisy</code>。<code>rms</code> 是复均方根误差，<code>relative</code> 的分母为相应原波范数，<code>contrast_relative</code> 的分母为相应波减空场的范数，<code>over_sigma</code> 按复热噪标准差归一。<code>iou_30</code> 和 <code>volume_ratio_30</code> 的阈值均为 .30，开域在细格，闭腔在反演格。<code>fit_s</code> 与 <code>predict_s</code> 分开，<code>end_to_end_s</code> 加入该次排程及超时，排除离线装配、仿真器和评分。延长试步重新付反演和预测成本，无需再次采样。</p>
+<p>Mac 与 i9 的过时限试排在包内 <code>overload_mac/</code> 和 <code>overload_i9/</code>，闭腔 300 ms 的超时试验在 <code>cavity/timeout_030/</code>。这些失败没有进入正式比较。正式原始时间、封存清单和逐臂记录按原相对路径保存。下一轮最有区分力的检查是用新材料验证跨网格模型校准，并在<strong>预先给定</strong>的实时控制器时延下重新采集。将原轨迹的空等事后分给积分只说明延迟敏感性。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_adaptive_codebook_20261212/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">代码、数据和运行说明</a></footer></html>

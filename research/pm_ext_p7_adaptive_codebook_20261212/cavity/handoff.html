@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高 Q 闭腔复算 · P7</title><link rel="stylesheet" href="../paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7</span></div><nav><a href="../index.html">结论</a><a href="../viewer.html">三维查看器</a><a href="../tables.html">配对数据</a><a href="../focus.html">场与方差</a><a href="../theory.html">理论</a><a href="../protocol.html">冻结合同</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现</a></nav></header>
+<main><h1 id="q">高 Q 闭腔复算</h1>
+<p><a href="index.html">报告</a> · <a href="protocol.html">事前合同与时钟修订</a> · <a href="../index.html">主实验</a></p>
+<h2 id="_1">同一工作树或复现包</h2>
+<p>运行环境为 Mac mini M4、Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1、threadpoolctl 3.7.0，单进程，BLAS 限一线程。复算入口内部设线程变量。代码以 <code>research/</code> 和 <code>.artifacts/</code> 所在目录为项目根，按相同相对路径恢复。以下命令从根目录运行。</p>
+<pre><code class="language-sh">Q=research/pm_ext_p7_adaptive_codebook_20261212/cavity
+export PYTHON=python3
+sh &quot;$Q/reproduce.sh&quot; score
+</code></pre>
+<p><code>score</code> 从封存的三百份预测复算表格、逐次重放控制器、独立复验材料与双留出，再画图。默认写到 <code>.artifacts/pm_ext_p7_adaptive_codebook_20261212/cavity_replay/evidence/</code>。原预测目录不改动。速度只描述当时机器与负载，重放的费时会不同。</p>
+<pre><code class="language-sh">export WORK=&quot;$PWD/.artifacts/pm_ext_p7_adaptive_codebook_20261212/cavity_run2&quot;
+sh &quot;$Q/reproduce.sh&quot; dev
+sh &quot;$Q/reproduce.sh&quot; run
+</code></pre>
+<p><code>dev</code> 仅用独立开发件，复算决策耗时、切线与差分、全维与 20 维边际 logdet。 <code>run</code> 复制已分离的输入，执行全部采集、反演、预测、封存、评分及独立核验。用新目录重跑，原目录中断可用 <code>resume</code>，其检查点粒度为完成一条臂。离线装配与尚未写出的分项耗时无法从意外中断恢复。<code>prepare</code> 可代替 <code>run</code> 从父轮完整数据重新拆分，下面列出两项额外输入及共享的父算子。</p>
+<ul>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highq-parasitic-20261209">高 Q 原始数据</a> 的 <code>.artifacts/port_maxwell_highq_parasitic_20261209/closed_modal/</code> 下 <code>contract.json</code>、<code>legal.npz</code> 和 <code>sealed.npz</code>。</li>
+<li><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_parasitic_ceiling_break_20261209/handoff.html">60 码热噪方向</a> 在 <code>research/port_maxwell_parasitic_ceiling_break_20261209/evidence/</code> 的 <code>legal_3d.npz</code> 和 <code>sealed_3d.npz</code>。原闭腔扫描只到 20 码，这份档案提供同一组 60 码热噪的后续方向。</li>
+<li><code>research/port_maxwell_highq_parasitic_20261209/</code> 的 <code>window.py</code>、<code>geometry.py</code>、<code>score_window.py</code>、<code>config_closed_modal_dual.json</code>。</li>
+<li><code>research/port_maxwell_parasitic_ceiling_break_20261209/</code> 的 <code>acquire.py</code>、<code>design.py</code>、<code>evaluate.py</code>、<code>fit.py</code>、<code>forward.py</code>、<code>inverse.py</code>、<code>network.py</code>。</li>
+</ul>
+<p>最后两项是所有模式共享的父算子。输入完整 ID 为 <code>pmpc09_3d_01</code> 至 <code>pmpc09_3d_06</code> 后接 <code>/closed_modal/p4_k20_s70_r2_l1</code> 或 <code>/closed_modal/p4_k20_s80_r2_l1</code>。所有独立物体均在上轮曝光。P7 没有新增真值或调整材料生成器。</p>
+<h2 id="_2">数据分工</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>访问范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config.json</code>、<code>public.npz</code></td>
+<td>原空场、配置、名义端接、544 码、开发件模型地板与顺序。控制器不接收标本 ID</td>
+</tr>
+<tr>
+<td><code>instrument.npz</code></td>
+<td>采集模拟器的 12³ 目标 S、原会话元件偏差和原噪声方向。逐次请求只返回此次已付读数</td>
+</tr>
+<tr>
+<td><code>oracle_only.npz</code></td>
+<td>主三臂及等驻留诊断全部完成后才生成先知码，仅读取 6³ 材料</td>
+</tr>
+<tr>
+<td><code>prediction_geometry.npz</code></td>
+<td>独立新站、3.36 GHz 八个保留码、空场阻抗，不含目标波</td>
+</tr>
+<tr>
+<td><code>scoring.npz</code></td>
+<td>真材料和 H1/H2 清洁、带噪、空场复波，离线生成时原样拆分。在线拟合和选码不读</td>
+</tr>
+<tr>
+<td><code>predictions/*.npz</code></td>
+<td>每件、每 SNR、每时限和臂一份。实对比度 <code>x</code>、无负载 S、码编号与向量、训练复波与预测、双留出预测、四次或更少的逐轮状态与计时和 TRF 轨迹</td>
+</tr>
+<tr>
+<td><code>empty_cost.json</code>、<code>oracle_cost.json</code></td>
+<td>一次设计、切线、装配和全量运行费用。空腔表中同一已知 SNR、K、时限可跨目标复用。先知含离线真值费用</td>
+</tr>
+<tr>
+<td><code>pilot.log</code>、<code>timeout_030/</code></td>
+<td>独立开发件测速与 300 ms 首次失败的五个完整端点、旧时钟源文件和中断说明 interruption.json</td>
+</tr>
+<tr>
+<td><code>seal.json</code>、<code>replay_check.json</code></td>
+<td>完整预测与结构清单、原 20 码重放偏差</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>prepare.py</code> 仅在生成阶段接触原归档并拆分公开、仪器与评分数据，<code>capture.py</code> 模拟加载。反馈函数 <code>core.step</code> 的输入限于已采码及复波、当前估计、名义模型、先验、噪声和公共候选。各臂终局不继承中间估计。 <code>experiment.py</code> 对全部文件做有限值、形状、顺序与物理残差检查后写清单。 <code>score.py</code> 再打开评分包。 <code>audit.py</code> 用清单内每一条前缀复演决策，直接解包含零材料格的完整 648 维场方程，交叉检查三维场、互易切线和双留出。</p>
+<p><a href="objects.csv">四臂 240 行</a> · <a href="empty_pad.csv">同驻留空等 60 行</a> · <a href="rounds.csv">逐轮决策</a> · <a href="summary.csv">中位数</a> · <a href="field_metrics.csv">场和局部方差</a> · <a href="score_checks.json">评分检查</a> · <a href="audit.json">重放检查</a></p>
+<p>单轴噪声字段为 <code>thermal_sigma</code> 和 <code>model_sigma</code>，拟合使用两方差之和。 <code>*_noisy_contrast_relative</code> 的分母为带噪减空场，<code>*_clean_contrast_relative</code> 的分母为清洁减空场。旧评分器的 <code>*_noisy_norm</code> 使用清洁分母，保留用于历史比较。 <code>over_sigma</code> 使用复 RMS 热噪声。 <code>iou</code>、<code>inside_rel_l2</code> 与 <code>volume_ratio</code> 为原 0.35 阈值，后缀 <code>_30</code> 为本轮阈值 0.30。<code>fine_</code> 前缀把 6³ 估计按体素细分后与 12³ 独立采样材料比较。</p>
+<p><code>rounds.csv</code> 中 <code>fixed_next_gain_given_cl_past</code> 直接使用等驻留静态码本的同位置四个码，<code>fixed_next_overlaps_past</code> 标识是否与闭环历史重叠。图和 <code>field_metrics.csv</code> 改用空腔贪心顺序中尚未被闭环使用的前四个码，避免重复下发。两者只用于已封存轨迹的机制诊断。场图数组包含在复现包的 <code>field_maps.npz</code>。</p>
+<h2 id="_3">解封后计算预算诊断</h2>
+<p><a href="extension.html"><code>EXTENSION_ZH.md</code></a> 在主评分后固定延长规则。 <code>reproduce.sh score</code> 读取独立的 <code>extended/extended_seal.json</code> 与 60 个预测文件，运行 <code>score_extended.py</code>。 <code>run</code> 和 <code>prepare</code> 在主结果生成后额外调用 <code>extended.py</code>，默认两个进程并行，每进程 BLAS 单线程，环境变量 <code>EXT_WORKERS</code> 控制进程数。此项完全重启反演，复算原 45 步轨迹并付全部费用，不修改原 300 份端点。原采集只付一次。主、补充合同分列。</p>
+<p><a href="cavity_contrasts.csv">主配对表</a> · <a href="cavity_pairs.csv">逐对</a> · <a href="extended.csv">90 步逐例</a> · <a href="extended_contrasts.csv">45 与 90 步排名</a> · <a href="extended_audit.json">费用与前缀复验</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_adaptive_codebook_20261212/cavity/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">代码、数据和运行说明</a></footer></html>

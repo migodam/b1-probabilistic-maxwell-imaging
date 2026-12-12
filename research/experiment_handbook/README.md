@@ -349,3 +349,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## P6　加载特征模与近场材料可辨性
 
 查 pm_p6_rwg_20261212 的 96 个视图。六件已曝光材料、五套装置及加密参考。偏心球复用 pdni_mie3_20261206 的十二件。[中文报告](../pm_ext_p6_mom_tcm_vsie_20261212/index.html) · [交互谱](../pm_ext_p6_mom_tcm_vsie_20261212/explore.html) · [复现](../pm_ext_p6_mom_tcm_vsie_20261212/handoff.html)
+
+
+<!-- PM_P7_CLOSED_LOOP_20261212 -->
+## 闭环开关码、积分时间与三维材料误差
+
+查询 pm_p7_open_20261212 和 pm_p7_cavity_20261212。两组各六件独立材料，比较静态码与依反馈选择的 12、16、24 码。 [报告](../pm_ext_p7_adaptive_codebook_20261212/index.html) · [三维查看器](../pm_ext_p7_adaptive_codebook_20261212/viewer.html) · [复算](../pm_ext_p7_adaptive_codebook_20261212/handoff.html)

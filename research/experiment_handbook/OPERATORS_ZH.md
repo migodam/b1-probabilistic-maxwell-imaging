@@ -245,3 +245,9 @@ pm_p3_symplectic_20261212 校准，pm_p3_siegel_20261212 拟合，pm_p3_sign_202
 ## P6　RWG–VIE、端口特征模和介质球表面双流
 
 三个主入口为 pm_p6_rwg_20261212、pm_p6_vsie_20261212 和 pm_p6_tcm_20261212。金属带用正时谐，旧腔与双流球沿用负时谐。模态正交按总实功率度量，材料谱按成像区同码收发场的非共轭乘积计算。[中文报告](../pm_ext_p6_mom_tcm_vsie_20261212/index.html) · [交互谱](../pm_ext_p6_mom_tcm_vsie_20261212/explore.html) · [复现](../pm_ext_p6_mom_tcm_vsie_20261212/handoff.html)
+
+
+<!-- PM_P7_CLOSED_LOOP_20261212 -->
+## 闭环开关码、积分时间与三维材料误差
+
+pm_p7_dopt 和 pm_p7_cavity 按已采前缀更新设计。pm_p7_fft 复用母 12³ 开路场及同一离散核。 [报告](../pm_ext_p7_adaptive_codebook_20261212/index.html) · [三维查看器](../pm_ext_p7_adaptive_codebook_20261212/viewer.html) · [复算](../pm_ext_p7_adaptive_codebook_20261212/handoff.html)

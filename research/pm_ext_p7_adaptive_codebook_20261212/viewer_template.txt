@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐件看切面和体积 · P7</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;color:#1a303b;background:#f5f6f7;margin:0}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,32px);margin:16px 0 4px}a{color:#106760}p{max-width:960px}section{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0}label{font-size:13px;font-weight:600;display:flex;gap:4px;flex-direction:column}select,input{font:inherit;accent-color:#246562;max-width:220px}select{padding:9px;border:1px solid #bbcacc;background:white;border-radius:4px;color:#152c36}
+#r{display:grid;grid-template-columns:minmax(212px,1.5fr) repeat(4,1fr);background:white;min-width:780px;gap:1px;align-items:center;border:1px solid #e0e5e9}#r>div{padding:8px;font-size:14px}#r .header{background:#223c4c;color:white;text-align:center}#r small{color:#4d5d68;font-variant-numeric:tabular-nums;font-size:13px}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#cbar{width:250px;height:11px;display:inline-block;vertical-align:middle;margin:0 9px}#r b{font-size:16px;color:#0f6366}.scroll{overflow:auto}footer{color:#556672;font-size:14px}input{width:135px}#range{margin:8px 0;font-size:14px}#range span{padding-left:16px}</style>
+<main><nav><a href="index.html">研究报告</a>　·　<a href="theory.html">理论</a>　·　<a href="handoff.html">复现</a></nav>
+<h1>逐件比较三维材料、切面与端口误差</h1>
+<p>所有重建与独立细网真值共用色标。移动切面或改变观察角度，可跟踪空腔、核心和连通性。短时档可同时展示同一物体的 24 码空场静态参照。开域 40 次中，24 码随机、空场 D 和闭环 D 预先指定，其余条件为解封后诊断。</p>
+<section><label>实验组<select id="panel"><option value="open">开域 · 四频 16 试步</option><option value="long">开域 · 四频 40 试步</option><option value="cavity">高 Q 闭腔 · 45 次</option><option value="extended">高 Q 闭腔 · 解封后 90 次</option></select></label>
+<label>物体<select id="obj"></select></label><label>参考 SNR<select id="snr"><option value="70">70 dB</option><option value="80">80 dB</option></select></label><label>预算<select id="kt"></select></label>
+<label>叠加 24 码静态参照<select id="add"><option value="yes">是</option><option value="no">否</option></select></label></section>
+<section><label>轴向 z <output id="zt"></output><input type="range" id="z" value="12" min="0" max="23"></label><label>冠状 y <output id="yt"></output><input type="range" id="y" value="12" min="0" max="23"></label><label>矢状 x <output id="xt"></output><input type="range" id="x" value="12" min="0" max="23"></label>
+<label>体视方位角 <output id="at"></output><input id="az" type="range" min="0" max="359" value="40"></label><label>体绘制最低对比度 <output id="tt"></output><input id="thr" type="range" min="0" max="450" step="5" value="30"></label></section>
+<div id="range">Re χ　0<canvas width="256" height="1" id="cbar"></canvas>5.5<span id="info"></span></div>
+<div class="scroll"><div id="r"></div></div>
+<footer><p>H1 和 H2 为预测减带噪复波的范数，除以带噪复波减空场的范数。所有误差以比例给出。材料误差基于投影真值，开域 IoU 对应细网，闭腔 IoU 对应 6³，均用 0.30 阈值。体积比与 IoU 使用同一网格，为估计支撑体积除以参考体积。闭腔参考画面为 12³ 细格。原网格按体素常量显示，切面坐标用各视场宽度归一化。体绘制使用固定仰角与沿射线的透明度合成，滑块只影响体绘制。所有显示数据按 16 位量化，计分使用归档浮点数据。</p></footer>
+<script>
+const data=__INPUT__,colors=__COLORS__, $=id=>document.getElementById(id);
+const names={random:"随机静态",empty:"空场 D-opt",cl:"闭环 D-opt",oracle:"先知 · 离线",archive:"母本 24 码",empty_pad:"同驻留静态",roi:"边缘 A-opt"};
+const known={pmpc09_3d_01:"01 · 斜椭球",pmpc09_3d_02:"02 · 偏置双球",pmpc09_3d_03:"03 · 偏心核壳",pmpc09_3d_04:"04 · 交棒",pmpc09_3d_05:"05 · 渐变胶囊",pmpc09_3d_06:"06 · 三叶体",four_cubes:"Four Cubes",eccentric_core_shell:"Eccentric Core–Shell",hollow_cube:"Hollow Cube",two_cubes:"Two Cubes",crossed_bars:"Crossed Bars",graded_shell:"Graded Shell"};
+const val=id=>Number($(id).value);
+const unpack=z=>new Uint16Array(Uint8Array.from(atob(z),s=>s.charCodeAt(0)).buffer);
+const word=x=>x.toFixed(3);
+function choices(el,rows,prefer){
+ el.replaceChildren(...rows.map(([v,t])=>new Option(t,v)));if(rows.some(([v,t])=>v===prefer))el.value=prefer;
+}
+function panel(){
+ const d=data[$('panel').value],n=d.n;
+ choices($("obj"),Object.keys(d.truth).map(t=>[t,known[t]||t]),$('obj').value||'hollow_cube');
+ const opts=[...new Set(d.items.map(r=>r.k+" / "+r.t))];
+ choices($('kt'),opts.map(x=>[x,x.replace(' / ',' 码 · ')+' s']),opts.find(v=>v.startsWith('24')));
+ for(const a of ['x','y','z']){$(a).max=n-1;$(a).value=n/2}
+ $("info").textContent="真值 "+n+"³　反演 "+n/2+"³";
+ render();
+}
+function fill(ctx,size,pixel){
+ const img=ctx.createImageData(size,size),w=img.data;
+ for(let j=0,i=0,p=0;j<size;j++)for(i=0;i<size;i++){
+  let c=pixel(i,j);w[p++]=c[0];w[p++]=c[1];w[p++]=c[2];w[p++]=255
+ }
+ ctx.putImageData(img,0,0)
+}
+function volume(a,n,c){
+ const angle=val('az')*Math.PI/180,sa=Math.sin(angle),ca=Math.cos(angle),sp=.47,cp=Math.sqrt(1-sp*sp),cut=val('thr')/550;
+ const size=114;c.width=c.height=size;
+ fill(c.getContext('2d'),size,(i,j)=>{
+  let R=0,G=0,B=0,rem=1,h=(i+.5-size/2)*1.63/size,v=(size/2-j-.5)*1.63/size;
+  for(let k=0;k<80&&rem>.01;k++){
+   let d=.875-(k+.5)*1.75/80,q=cp*d-sp*v;
+   let x=Math.floor(n*(.5+ca*q-sa*h)),y=Math.floor(n*(.5+sa*q+ca*h)),z=Math.floor(n*(.5+sp*d+cp*v));
+   if(x<0||x>=n||y<0||y>=n||z<0||z>=n)continue;
+   let u=a[(x*n+y)*n+z]/65535;if(u<cut)continue;
+   let rgb=colors[Math.round(255*u)],alpha=.14+.33*u,light=(1.06-.36*k/80)*alpha*rem;
+   R+=rgb[0]*light;G+=rgb[1]*light;B+=rgb[2]*light;rem*=1-alpha;
+  }
+  return [R,G,B+4*rem]
+ })
+}
+function render(){
+ const d=data[$('panel').value],obj=$('obj').value,[k,t]=$('kt').value.split(' / ').map(Number);
+ const v=d.items.filter(m=>m.target==obj&&m.snr==val('snr'));
+ const list=v.filter(m=>m.k==k&&m.t==t).sort((a,b)=>Object.keys(names).indexOf(a.arm)-Object.keys(names).indexOf(b.arm));
+ if(k<24&&$('add').value=='yes')list.push(v.find(m=>m.k==24&&m.arm=='empty'));
+ let h=$("r");h.replaceChildren();
+ for(let a of ['z','y','x'])$(a+'t').textContent=((val(a)+.5)/d.n-.5).toFixed(3);
+ $('at').textContent=val('az')+'°';$('tt').textContent=(val('thr')/100).toFixed(2);
+ for(let title of ['材料和盲波','x–y','x–z','y–z','体绘制']){
+  const l=document.createElement('div');l.className='header';l.textContent=title;h.append(l)}
+ for(const m of [{values:d.truth[obj]},...list]){
+  const l=document.createElement("div"),n=m.arm?d.n/2:d.n,a=unpack(m.values);
+  if(m.arm){const [e,i,b,f,r]=m.metrics.map(word);
+  l.innerHTML='<b>'+names[m.arm]+'</b><br><small>'+m.k+' 码 · '+m.t+' s '+(m.ok?'':'超时')+'<br>L₂ '+e+'　IoU '+i+'<br>H1 '+b+'　H2 '+f+'<br>体积比 '+r+'</small>'}
+  else l.innerHTML='<b>独立真值</b><br><small>'+n+'³ 网格</small>';h.append(l);
+  for(const p of ['z','y','x','v']){
+    let canvas=document.createElement('canvas');h.append(canvas);
+    if(p=='v'){volume(a,n,canvas);continue}
+    const q=Math.floor(val(p)*n/d.n);canvas.width=canvas.height=n;
+    fill(canvas.getContext('2d'),n,(i,j)=>{
+     const b=n-1-j,r=p=='z'?[i,b,q]:p=='y'?[i,q,b]:[q,i,b];
+     return colors[Math.round(a[(r[0]*n+r[1])*n+r[2]]/257)]
+    })
+  }
+ }
+}
+for(const [i,c] of colors.entries()){let x=$('cbar').getContext('2d');x.fillStyle='rgb('+c.join(',')+')';x.fillRect(i,0,1,1)}
+for(const el of document.querySelectorAll('input,select'))el.addEventListener('input',el.id=='panel'?panel:render);
+panel()
+</script></main></html>
