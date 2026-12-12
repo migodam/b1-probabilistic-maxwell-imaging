@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开域细网反演交接 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../resonance/index.html">114 模复验</a><a href="index.html">开放体细网</a><a href="../fresnel2/index.html">实测续验</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a><a href="../resonance/viewer.html">114 模切片</a></nav></header>
+<main><h1 id="_1">开域细网反演交接</h1>
+<p><a href="index.html">分报告</a> · <a href="tables.html">逐件数表与体积图</a> · <a href="reproduce.html">计算命令</a> · <a href="../handoff.html">项目交接</a></p>
+<h2 id="_2">恢复入口</h2>
+<p>本分支所有实验材料都已曝光。数据来源、原始 ID 和三个几何族见<a href="../acquisition/freeze.html">采集说明</a>。此前的 12³、16³ 结果保留在<a href="../synthetic/index.html">原研究</a>。本分支只装载原 24³ 观测的训练上三角与标称设计。匿名映射由离线组包程序生成，不进入计算端。上一次开发的两件为本轮初算条件，其余七件也已有前一轮公开分数。不可计作新的七件独立未知物体。</p>
+<p>项目下的 <code>.artifacts/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic2/</code> 存放原始证据。请用<a href="check_release.py">脚本</a>核验<a href="release_whitelist.json">白名单</a>。源码、表格和图在本目录。正式源码取训练归档内同名文件，读取新旧合成结果时需同时具备 acquisition 和 synthetic 的依赖。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>目录或文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bench.tgz 和 bench.log</td>
+<td>L4 球形支撑、网格、时间和残差测量</td>
+</tr>
+<tr>
+<td>start_error.tgz 和 dev_first.tgz</td>
+<td>开发启动错误与首次预测中断时的源码记录</td>
+</tr>
+<tr>
+<td>dev.tgz 和 dev/</td>
+<td>两件两臂的完整开发训练、复波和封存</td>
+</tr>
+<tr>
+<td>formal.tgz 和 train/formal/</td>
+<td>只含支持求解的源码、匿名数据、空系统与记录的冻结文档</td>
+</tr>
+<tr>
+<td>formal/runs/</td>
+<td>原波筛选、四臂训练、每步几何、复网络、场残差及阶段计时</td>
+</tr>
+<tr>
+<td>formal/predictions/full/</td>
+<td>完整轨迹选点的 22³ 材料、几何参数和两个留出复波</td>
+</tr>
+<tr>
+<td>formal/predictions/wall180/</td>
+<td>仅对超过 180 s 的轨迹另存截止候选，较短者直接复用全程预测</td>
+</tr>
+<tr>
+<td>formal/readout/</td>
+<td>不改变拟合几何，只切换数值读出网格的诊断</td>
+</tr>
+<tr>
+<td>formal/assurance.json 与 formal/replay.json</td>
+<td>训练锚点步向消融、有限差分、独立双精度电流解</td>
+</tr>
+<tr>
+<td>formal_mapping.json</td>
+<td>评分端的匿名输入映射、原始哈希与合法包各文件哈希</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">判读规则</h2>
+<p><a href="freeze.html">正式合同</a>把 180 s、独立 22³ 正演、24³ 主参考、共同 12³ 材料表示定为主比较。另报原生积分误差、原生体积 IoU、32³ 独立参考和全程。切换读出网格与合并四路径都不影响单臂结果。完整运行计价包含到达时限后继续做的工作。单臂独立计入共用初筛。实际顺序复跑花费只支付一次共用初筛。另有<a href="pool_freeze.html">合并诊断的预先登记</a>，只在四臂训练完成后按原波选择，不给它附加单臂等时结论。</p>
+<p>正式在线脚本从 <a href="runner.py">runner.py</a> 进入。最高分辨率的有源支撑通过局部矩阵求解、空气域卷积恢复和逐列全域复核。四频原波最小的候选决定最终结果。开发第一件更正预测初始化错误后复用原训练回执。正式九件均从头运行。版本时序见<a href="development.html">开发记录</a>。</p>
+<p>离线结果见<a href="formal/scores24.csv">主评分</a>、<a href="formal/scores32.csv">换参考评分</a>、<a href="costs.csv">步骤与费用</a>、<a href="wins.csv">配对统计</a>和<a href="portfolio_ranks.csv">四臂原波排名</a>。任何新的调参、合并、网格选择，均属于对已评分样本的进一步分析。</p>
+<h2 id="_4">终点核验</h2>
+<p>2026 年 12 月 12 日，九件四臂和 72 份附加读出全部取回。正式反演的 127 项原始文件、两件开发的 16 项原始文件、8 组独立读出均已核验。白名单定义的 254 个私有归档项合计 66,900,360 字节。训练包的 SHA256 为 <code>8a07687d7c991ad6b54840a4a70311e168345239b0ec7905fc3955a87866ad57</code>。正式封存 SHA256 为 <code>7c91bb9cd2b2238347930515fc7a8af15714cd257d6710a1bdc6d900fa0651c4</code>。四臂训练合并选择的封存 SHA256 为 <code>e34685a2b6ed3dbc256f93813d99352cad2ff528d8525f259209f86ce0fe1e58</code>。</p>
+<ul>
+<li>按<a href="reproduce.html">复算步骤</a>先复核合法包、封存和 1,285 个原波候选。36 条路径均到达 180 s 内的合格点。对应 37 份独立留出预测，唯一另有时限前缀的是空心体 12 的 Geom-LM。两套参考每份主表均有 72 行，其中半数为相同路径的全程结果。</li>
+<li><a href="formal/summary.json">费用核算与数值界</a>记录训练总墙钟 1,857.49 s，含设置、预热、全体预测与写出。训练以外的独立前向与方向核查另用 103.27 s。五种读出分辨率中，除原 22³ 外其余四格的全部九件两类留出另需 210.98 s。该 L4 分配给本分支的时段为 20:18:14 至 21:06:36，约 48 分 22 秒，含标定、开发、收发和等待。账户存在并行作业，无法用总用量准确分摊该分支的计算单位。交接时本分支全部远程进程已结束。</li>
+<li><a href="common_floor.csv">双参考下界</a>的独立 36 项核对与<a href="../resonance/evidence/common_prediction.csv">项目证书</a>最大差为 1.11 × 10⁻¹⁶。<a href="matched.csv">匹配读出表</a>与<a href="readout_grids.csv">五种前向网格</a>均只读已封存参数。两者不能改变<a href="formal/scores24.csv">原 22³ 预测的评分</a>。合并法也没有单臂等时结论。</li>
+<li>原 24³ 参考下，全部四条新臂都能在九条件四项严格超过既有 DBIM-LM、Fisher-VNA 和 FFT-CIE-I。多个网格的胜负交集见<a href="win_intersections.csv">逐项记录</a>。同先验的匹配对开路并无稳定优势，复核时尤其要保留核壳 12 和空心体 12 的相反例子。当前没有独立未曝光检验对象。</li>
+</ul></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic2/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

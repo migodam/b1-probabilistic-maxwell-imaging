@@ -11,7 +11,10 @@ PAGES={
     'acquisition/README.md':('acquisition/index.html','独立真值'),
     'synthetic/REPORT_ZH.md':('synthetic/index.html','开放体'),
     'fresnel/REPORT_ZH.md':('fresnel/index.html','实测'),
-    'HANDOFF_ZH.md':('handoff.html','复算与交接')
+    'HANDOFF_ZH.md':('handoff.html','复算与交接'),
+    'resonance/REPORT_ZH.md':('resonance/index.html','114 模复验'),
+    'synthetic2/REPORT_ZH.md':('synthetic2/index.html','开放体细网'),
+    'fresnel2/REPORT_ZH.md':('fresnel2/index.html','实测续验')
 }
 for src in sorted(ROOT.rglob('*.md')):
     key=src.relative_to(ROOT).as_posix()
@@ -79,12 +82,13 @@ def render(src,target,title):
     body=re.sub('href="([^"]+)"',remap,body)
     body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
     nav=[]
-    for p,label in list(PAGES.values())[:8]:
+    for p,label in list(PAGES.values())[:11]:
         attr=' aria-current="page"' if target==ROOT/p else ''
         nav.append(f'<a href="{os.path.relpath(ROOT/p,target.parent)}"{attr}>{label}</a>')
     base=os.path.relpath(ROOT,target.parent)
     nav.append(f'<a href="{base}/explorer.html">交互相图</a>')
     nav.append(f'<a href="{base}/atlas.html">三维图册</a>')
+    nav.append(f'<a href="{base}/resonance/viewer.html">114 模切片</a>')
     raw='https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/'+ROOT.name+'/'+str(src.relative_to(ROOT))
     tex='<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>' if lookup else ''
     target.write_text(f'''<!doctype html>

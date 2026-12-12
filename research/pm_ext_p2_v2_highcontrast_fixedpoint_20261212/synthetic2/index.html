@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开放体细网 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../resonance/index.html">114 模复验</a><a href="index.html" aria-current="page">开放体细网</a><a href="../fresnel2/index.html">实测续验</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a><a href="../resonance/viewer.html">114 模切片</a></nav></header>
+<main><h1 id="_1">结构约束下的三维高对比反演与跨网格检验</h1>
+<p><a href="../index.html">项目报告</a> · <a href="theory.html">公式与证明</a> · <a href="tables.html">九件图表</a> · <a href="reproduce.html">复现</a> · <a href="handoff.html">交接</a></p>
+<h2 id="_2">主要结论</h2>
+<p><strong>在这三个已知形态族上，形态建模、连续参数和多网格全波校正带来了大幅改善。</strong> 从同一批 24³ 原始带噪观测出发，用独立 22³ 预测，Mesh-Port 的共同尺度材料误差、体积 IoU、H1 与 H2 中位数为 <strong>0.083、0.664、0.119、0.137</strong>。与已封存的 DBIM-LM、Fisher-VNA、FFT-CIE-I 比较，九个条件的每一项都严格优于这三条基线。剔除本轮两件开发条件后仍为 7/7。换成相同先验与网格的普通 Geom-LM，同样达到 9/9。四臂共享的改变已足以达到这一结果。</p>
+<p><strong>匹配端口改变了材料更新，但没有独立、稳定的优势。</strong> Mesh-Port 对同先验 Geom-LM 仅有 1/9 四项同时改善，对开路 Mesh-Soft 为 0/9。峰值 12 的偏心核壳是明确反例，开路软波保留了可见的内核，匹配解却把两层拟合成近乎同一介质。该反例不能由前向求解未收敛解释。</p>
+<p><strong>参考网格决定如何解释留出结果。</strong> 同一份 22³ 预测改对 32³ 评分，Mesh-Port 的共同连续误差和 IoU 分别为 0.077 和 0.640，H1 与 H2 却升至 0.452 和 0.850。对任意单一预测，同时在两套参考上达到 H2 小于 0.30 的目标在 7/9 条件下数学上不可行。若按各自参考网格重绘同一几何并另算两份预测，H2 在 24³ 上从 0.137 升至 0.271，在 32³ 上从 0.850 降至 0.349。后者独立列示。</p>
+<p>下文的 9/9 指已曝光的九个配对条件，只有三个几何族。四条新路径在同一台 L4 上轮转运行。三条历史基线由上轮另一台 L4 按相同 180 s 截止记录。新旧差异包括先验、实现、筛选和计算费用。</p>
+<h2 id="_3">观测、曝光与判据</h2>
+<p>沿用<a href="../acquisition/observations.csv">本项目的观测索引</a>和<a href="../synthetic/index.html">上轮 12³ 反演</a>。偏心核壳、带孔空心立方体、近间隙双球各有峰值相对介电常数 6、9、12 三档。三个档位共享几何和器件扰动。九个条件都曾被评分，核壳 9、空心体 9 还用于本轮开发。重复本轮流程只检验同条件可重复性。独立几何数为三，不按频率、端口或网格扩充样本量。</p>
+<p>训练来自 24³ 独立参考的 70 dB 原带噪码波。每频 4 个主动和 12 个寄生端口、24 个切换状态，2.4、3、3.6、4.2 GHz 合计 960 个互易上三角复读数。训练包只提供匿名序号、合法码波、噪声标度、名义码和空系统。物体 ID、实际尺寸、真实器件误差、旧预测和留出波均不输入反演。H1 为额外两只开路探头的四频 768 个读数。H2 为训练频带外 4.6 GHz 的 240 个互易读数。散射误差以 \(\|\hat y-y\|_2/\|y-y_0\|_2\) 计，\(y_0\) 是真实空场。数值 1 对应直接预测真实空场。</p>
+<p>主评分把实对比度 \(x=\operatorname{Re}\epsilon_r-1\) 用精确体积交叠守恒投到共同 12³。连续误差是对投影真值的相对二范数。内部只看完全处于材料中的格子，背景 RMS 只看纯空气格子。体积 IoU 一律取实对比度 0.30 阈值，按阈值分割后的预测与原始参考材料之间的真实体积交叠计算。另把各自原生材料与 24³ 分片常数真值直接作体积分，计算积分相对误差与原生 IoU。两种表示分开比较，可以看出投影减小误差或扩大预测支撑的影响。</p>
+<h2 id="223">从两低频筛选到独立 22³ 预测</h2>
+<p><a href="dev_freeze.html">初始方案</a> · <a href="development.html">开发试验与纠错</a> · <a href="freeze.html">正式合同</a> · <a href="theory.html">公式、证明与反例</a></p>
+<ol>
+<li><strong>缩减几何自由度。</strong> 用双层偏心椭球、可绕纵轴旋转的带孔立方壳和任意朝向双球表示三个已知形态族。各用 14、10、9 个连续参数。偏移、半轴、材料、内外层、孔径、双球间距等从训练波估计。三族共同竞争，所有条件使用同一套 150 个起点。这个先验比原来的双超椭球更强，不能自由表示多孔、分级介质、非轴向倾斜方壳等未知结构。</li>
+<li><strong>分层调整网格。</strong> 由 12³ 两低频保留 12 个分支，各做至多 12 步，取 5 个共同起点。16³ 两低频再做至多 12 步，四频筛到 3 项，各给 7 步。22³ 四频复核后取 2 项各给 12 步，较优者以统一原波再精化至多 18 步。同一组几何在每个网格独立采样，格内取 2×2×2 子格中心并平滑边缘。所有网格使用相同的 Galerkin 积分规则。主预测与 24³ 和 32³ 观测网格均不同。</li>
+<li><strong>只消去零材料区域。</strong> 直接分解非零体素的三分量矩阵，恢复全域场，再用原卷积方程逐列检查。每列相对残差不超过 \(10^{-5}\)。必要时回退到复数双精度。物理切线由互易式计算，只有几何到材料求导使用中心差分。试探支撑超过总格数 46% 时增加阻尼，不把小的非零材料直接删掉。</li>
+<li><strong>分开切换三项机制。</strong> Geom-LM 使用物理原波。Mesh-LM 另估计相同参数在相邻尺度预测的差向量 \(d\)，允许每频一个实偏差量。Mesh-Soft 再引入开路可见电流偏差，Mesh-Port 改用匹配反馈。两臂的波移位均为 1，松弛强度依次为 6、3、2、0。收尾全部关闭辅助变量。</li>
+</ol>
+<p>消去复波源后设 \(L^{-1}\) 是软波白化变换，\(u\) 是 \(L^{-1}d\) 叠放实虚部得到的实向量，\(e=u/\|u\|\)。消去实偏差相当于将已白化的残差和切线均左乘</p>
+<p>\[
+P=I-\big[1-(1+\lambda)^{-1/2}\big]ee^T,
+\qquad 0\le\lambda\le15 .
+\]</p>
+<p>偏差为零时取 \(P=I\)。沿 \(e\) 的二次权重最低为 1/16，其余方向不变。该方向由当前两格原波给出，不假定它等于真实模型误差。若敏感参数的切线恰好与之平行，有效信息也会被削弱。<a href="verify_weight.json">显式实增广交叉核验</a>的步向最大相对差为 \(9.09\times10^{-14}\)。</p>
+<p>每条路径只按时限内已完成的全部 22³ 四频原波残差最小值选点。上轮 12³ 基线也按同一时间上限，但采用原来的材料正则与原波目标，相同型号的另一台 L4。跨轮对比包含先验、求积、初始化、筛选和离散变化，只有本轮相邻方法的配对能直接识别对应的步骤。</p>
+<h2 id="223_1">独立 22³ 预测的主结果</h2>
+<p>下表按九个条件分别取中位数。前八行是已封存的 12³ 结果。秒数是完整路径的独立训练时间，包括共用初筛，不包括设备初始化和另外的留出预测。每条路径都按 180 s 截止择点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th style="text-align: right;">共同连续</th>
+<th style="text-align: right;">共同 IoU</th>
+<th style="text-align: right;">完整积分</th>
+<th style="text-align: right;">原生 IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">训练秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM-LM</td>
+<td style="text-align: right;">0.834</td>
+<td style="text-align: right;">0.363</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.363</td>
+<td style="text-align: right;">1.411</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">27.05</td>
+</tr>
+<tr>
+<td>Fisher-VNA</td>
+<td style="text-align: right;">0.996</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.996</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">1.283</td>
+<td style="text-align: right;">1.354</td>
+<td style="text-align: right;">20.96</td>
+</tr>
+<tr>
+<td>FFT-CIE-I</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.780</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">1.218</td>
+<td style="text-align: right;">1.019</td>
+<td style="text-align: right;">64.62</td>
+</tr>
+<tr>
+<td>Soft-Wave</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">1.303</td>
+<td style="text-align: right;">1.360</td>
+<td style="text-align: right;">33.50</td>
+</tr>
+<tr>
+<td>Port-Wave</td>
+<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.960</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">1.241</td>
+<td style="text-align: right;">1.237</td>
+<td style="text-align: right;">34.67</td>
+</tr>
+<tr>
+<td>Shape-LM</td>
+<td style="text-align: right;">0.534</td>
+<td style="text-align: right;">0.643</td>
+<td style="text-align: right;">0.621</td>
+<td style="text-align: right;">0.643</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">14.29</td>
+</tr>
+<tr>
+<td>Shape-Soft</td>
+<td style="text-align: right;">0.657</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.712</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.526</td>
+<td style="text-align: right;">0.833</td>
+<td style="text-align: right;">17.90</td>
+</tr>
+<tr>
+<td>Shape-Port</td>
+<td style="text-align: right;">0.579</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.510</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">18.04</td>
+</tr>
+<tr>
+<td>Geom-LM</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">31.68</td>
+</tr>
+<tr>
+<td>Mesh-LM</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">42.40</td>
+</tr>
+<tr>
+<td>Mesh-Soft</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.666</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.115</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">46.91</td>
+</tr>
+<tr>
+<td>Mesh-Port</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">46.81</td>
+</tr>
+</tbody>
+</table></div>
+<p>与三条历史强基线比较，四条新方法在共同材料和完整积分两种口径都各有 9/9 严格同胜。若要求同时优于上表前八行，包括较强的历史形态先验，Mesh-Port 的共同格同胜降到 3/9，原生积分为 8/9。Geom-LM 分别达到 4/9 和 9/9。主比较和原生积分口径不宜混用。尤其是 12³ 中的双球，阈值分割可能将表面的一层低占比体素也划为材料。</p>
+<p><img alt="共同 12³ 表示下逐件比较" src="figures/overview.png" /></p>
+<p>表中 Mesh-Port 的连续误差为 0.083。同一材料改和守恒投到 22³ 的参考比较为 0.181，直接积分到 24³ 为 0.364。共同格的内部相对误差和背景 RMS 为 0.067 和 0.045，原生 22³ 为 0.145 和 0.000。原生网格的纯空气单元均未出现正材料，但边界混合体素仍有显著偏差。原生预测体积与参考体积比的中位数为 1.023。</p>
+<p>训练误差与成像质量也会脱钩。历史 DBIM-LM 的四频训练散射相对误差中位数 0.038 低于 Mesh-Port 的 0.067，留出却大幅恶化。Mesh-Port 的 H1、H2 用波的总幅值归一化时分别只有 0.035、0.031，按散射幅值归一化时为 0.119、0.137，仍约为每个复样本热噪声 RMS 的 5.52、8.65 倍。</p>
+<h3 id="_4">开发条件以外的七个条件</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">共同连续</th>
+<th style="text-align: right;">共同 IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">32³ 同波 H1</th>
+<th style="text-align: right;">32³ 同波 H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geom-LM</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.418</td>
+<td style="text-align: right;">0.848</td>
+</tr>
+<tr>
+<td>Mesh-LM</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.418</td>
+<td style="text-align: right;">0.849</td>
+</tr>
+<tr>
+<td>Mesh-Soft</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.666</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.452</td>
+<td style="text-align: right;">0.853</td>
+</tr>
+<tr>
+<td>Mesh-Port</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.417</td>
+<td style="text-align: right;">0.850</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="formal/scores24.csv">24³ 原始评分</a> · <a href="formal/scores32.csv">32³ 同波重评</a> · <a href="medians.csv">各子集统计</a> · <a href="paired_conditions.csv">配对明细</a> · <a href="wins.csv">单项与同胜</a> · <a href="win_summary.csv">同时超过多条基线</a> · <a href="win_intersections.csv">逐件交集</a></p>
+<h2 id="_5">哪一步改变了材料</h2>
+<p>将每件共同初筛的第一名固定在 16³，四频、相同边界和同一阻尼 0.12 下只换一个步骤。以换前提案产生的材料增量为分母，比较换后增量的相对差。跨网格定价、开路软波、端口匹配的中位变化分别为 <strong>45.55%、28.73%、5.68%</strong>。匹配一项的逐件范围为 2.16% 到 12.87%。波源进入材料提案的效应可测。该诊断固定于同一锚点，不等价于完整拟合后仍然有利。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>当前路径与对照</th>
+<th style="text-align: right;">连续更低</th>
+<th style="text-align: right;">IoU 更高</th>
+<th style="text-align: right;">H1 更低</th>
+<th style="text-align: right;">H2 更低</th>
+<th style="text-align: right;">四项同胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mesh-LM 对 Geom-LM</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Mesh-Soft 对 Mesh-LM</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Mesh-Port 对 Mesh-Soft</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Mesh-Port 对 Geom-LM</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>计数按未舍入的分数逐件比较。若两臂收敛到几乎同一解，严格不等号会放大极小差异。匹配相对开路的 H1 虽有 7/9 更低，逐件差的中位数仅 \(-3.95\times 10^{-6}\)，峰值 12 核壳却恶化了 0.395。因此还需同时比较差值大小和失败样本。</p>
+<p><img alt="三步消融的逐件差值" src="figures/ablation.png" /></p>
+<h3 id="_6">正反例和形态解释</h3>
+<p><strong>空心立方体 12</strong> 的双留出误差从 Mesh-LM 的 0.641、0.415 降至 Mesh-Soft 的 0.310、0.368。材料误差从 0.353 降至 0.257，IoU 从 0.598 升到 0.636。切换为端口匹配后，材料误差、IoU 接近开路软波，H2 略升至 0.369。该条件支持软波帮助搜索更好的局部解，不能归因于附加端口匹配。</p>
+<p><strong>偏心核壳 12</strong> 则出现较明显的解分歧。Mesh-Soft 的壳层、内核实对比度分别为 6.82 和 12.00，内核对比度达到搜索上界。Mesh-Port 估为 9.887 和 10.094。两者训练散射相对误差分别为 0.070 和 0.456，积分误差为 0.266 和 0.439。匹配解虽然共同格 IoU 多了 0.019，H1 与 H2 却从 0.115、0.315 恶化到 0.510、0.508。这是支持范围看似合理但内部结构和外推都变差的情形。</p>
+<p><img alt="偏心核壳 12 的三切面和体积" src="figures/material_shell_e12.png" /></p>
+<p><strong>近间隙双球</strong> 在三个档位上都表现出相反的现象。四条细网路径很快进入相近的解。以峰值 9 为例，四者积分误差约为 0.351，原生 IoU 约 0.801，H1 约 0.074，H2 约 0.071。这里新增的波和端口步骤没有表现出实用增益。</p>
+<p><img alt="近间隙双球 9 的三切面和体积" src="figures/material_gap_e09.png" /></p>
+<p><a href="figures/material_shell_e09.pdf">核壳 9</a> · <a href="figures/material_hollow_e09.pdf">空心体 9</a> · <a href="figures/material_gap_e09.pdf">双球 9</a> · <a href="tables.html">全部九件含原始三切面</a></p>
+<h2 id="_7">选择与收敛</h2>
+<p>每条曲线从第一项合格 22³ 四频原波开始，横坐标含全部粗格初筛和中间层。阶梯对应截至当时按四频训练误差选择的候选。第二幅图将同一候选换成事后材料积分误差。每步原波下降不保证材料误差也下降。</p>
+<p><img alt="训练散射残差" src="figures/training.png" /></p>
+<p><img alt="按原波择点的材料误差" src="figures/material_progress.png" /></p>
+<p>36 条路径均在 180 s 内进入合格的 22³ 四频阶段，首次到达中位 9.17 s，最迟 35.72 s。全部 1,285 个细网原波候选均用独立端口消元式复验，训练残差最大相对偏差 \(4.48\times10^{-8}\)。经查核后，以入选参数独立重绘的材料误差最大 \(1.89\times10^{-7}\)。各条路径的最终原物理收尾中，22 条因归一化步长小于 \(10^{-4}\) 停止，4 条因连续三个接受步代价改善量小于 \(10^{-5}\max(1,\mathrm{cost})\) 停止，10 条达到 18 步上限。核壳 12 的 Mesh-Soft 在最后五个接受步的原波误差仍降了 31.1%，该条件未充分收敛。</p>
+<p>唯一越过 180 s 的是空心体 12 的 Geom-LM。截止时入选点在 173.05 s 完成，完整流程为 195.91 s。继续付费后的共同材料误差、IoU、H1、H2 从 0.369、0.597、0.358、0.386 变成 0.368、0.592、0.358、0.386。原结果与超时补足结果均已保留。</p>
+<p><a href="formal/history.csv">完整回执</a> · <a href="formal/stages.csv">阶段与停止</a> · <a href="formal/material_trace.csv">材料轨迹</a> · <a href="costs.csv">逐点费用</a> · <a href="formal/audit.csv">原波选择核验</a></p>
+<h3 id="_8">如果合并四条路径</h3>
+<p><a href="pool_freeze.html">追加设计</a>在正式评分前登记。九件完整运行可用后，先只按四频训练原波挑出全体路径的最小值，再打开留出。四臂按训练残差的完整次序、在各项上的事后名次和相对单项最优的差都保留在<a href="portfolio_ranks.csv">逐件排名表</a>。该合并没有单臂时间限制。每件训练费中位为 154.56 s，四臂共用初筛只计一次。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>主参考下的诊断</th>
+<th style="text-align: right;">连续误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合并选择中位数</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">0.115</td>
+<td style="text-align: right;">0.137</td>
+</tr>
+<tr>
+<td>入选解同时达到本项第一的次数</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>九件中距事后单项最优的最大差</td>
+<td style="text-align: right;">0.00194</td>
+<td style="text-align: right;">0.01925</td>
+<td style="text-align: right;">0.000015</td>
+<td style="text-align: right;">0.000187</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 24³ 下虽有三件存在另一臂的两种留出同时更低，但差异很小，无一件有另一臂四项均优。这里的主要困难在于没有找到更合适的候选。相同合并估计改对 32³ 评分，H1、H2 距事后单项最优的最大差增至 0.101、0.076，均出现在核壳 12。前一套离散上的原波择点未必适用于另一套离散。</p>
+<p><a href="formal/portfolio.json">选择封存</a> · <a href="portfolio.csv">逐件合并</a> · <a href="portfolio_summary.csv">合并摘要</a></p>
+<h2 id="_9">一份预测与两套离散</h2>
+<p>始终保留 22³ 预测并改对 32³ 评分时，Mesh-Port 的共同尺度连续误差、IoU、H1、H2 中位数分别为 0.077、0.640、0.452、0.850。相对 DBIM-LM、Fisher-VNA、FFT-CIE-I 的严格同胜数降到 8、9、7，三者交集为 6。核壳 9、核壳 12 的 H2 高于 FFT-CIE-I，双球 12 的 H2 高于 DBIM-LM。核壳 9、核壳 12、空心体 12 的 H2 相对误差甚至大于 1。</p>
+<p>记两套参考波为 \(y_1,y_2\)，相应的散射范数为 \(a,b\)。对任何一份固定预测，两个相对误差的较大者至少为 \(\|y_1-y_2\|/(a+b)\)。取 \((by_1+ay_2)/(a+b)\) 在不约束复预测的情况下达到该界。对应的物理约束只能进一步提高下界。下表采用原始带噪参考，按 H2 的 240 个互易上三角读数独立核算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>形态与峰值</th>
+<th style="text-align: right;">H1 下界</th>
+<th style="text-align: right;">H2 下界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核壳 6</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.204</td>
+</tr>
+<tr>
+<td>核壳 9</td>
+<td style="text-align: right;">0.345</td>
+<td style="text-align: right;">0.498</td>
+</tr>
+<tr>
+<td>核壳 12</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">0.603</td>
+</tr>
+<tr>
+<td>空心体 6</td>
+<td style="text-align: right;">0.162</td>
+<td style="text-align: right;">0.421</td>
+</tr>
+<tr>
+<td>空心体 9</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.254</td>
+</tr>
+<tr>
+<td>空心体 12</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.476</td>
+</tr>
+<tr>
+<td>双球 6</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">0.327</td>
+</tr>
+<tr>
+<td>双球 9</td>
+<td style="text-align: right;">0.230</td>
+<td style="text-align: right;">0.332</td>
+</tr>
+<tr>
+<td>双球 12</td>
+<td style="text-align: right;">0.336</td>
+<td style="text-align: right;">0.420</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于 0.30 的水平，H1 有 3/9、H2 有 7/9 在两套参考下不可能同时满足。独立程序核对两类波、清洁和带噪数据共 36 个下界，并同时给出每个实测结果超出下界的余量。这个限制对任何反演方法都适用。它只解释了预测不能任意逼近两种读数，不能证明已有算法达到了这个下界。</p>
+<p><a href="common_floor.csv">下界核验</a> · <a href="common_excess.csv">实际余量</a> · <a href="../resonance/evidence/common_prediction.csv">独立核算</a> · <a href="theory.html">数学推导</a></p>
+<h2 id="_10">保持几何不变，只切换前向网格</h2>
+<p>本节是<a href="readout.html">另行登记的读出试验</a>。采用完整 Mesh-Port 的入选参数，几何和介电参数保持不变。每换一个网格，都重新采样形态、构建 Galerkin 体积积分方程并求解真实码波。每个单元仍使用相同的子格积分和平滑规则。12³ 和 16³ 两列使用本轮求积，不能与历史基线直接等同。两个参考分别读出时会产生两份预测，因而不能拿它们替换独立 22³ 主比较，也不受上一节单一预测的下界限制。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参考和读数</th>
+<th style="text-align: right;">12³</th>
+<th style="text-align: right;">16³</th>
+<th style="text-align: right;">22³ 原预测</th>
+<th style="text-align: right;">24³</th>
+<th style="text-align: right;">32³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³ H1</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.581</td>
+</tr>
+<tr>
+<td>24³ H2</td>
+<td style="text-align: right;">1.379</td>
+<td style="text-align: right;">1.090</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.972</td>
+</tr>
+<tr>
+<td>32³ H1</td>
+<td style="text-align: right;">0.821</td>
+<td style="text-align: right;">0.707</td>
+<td style="text-align: right;">0.452</td>
+<td style="text-align: right;">0.395</td>
+<td style="text-align: right;">0.258</td>
+</tr>
+<tr>
+<td>32³ H2</td>
+<td style="text-align: right;">1.393</td>
+<td style="text-align: right;">1.268</td>
+<td style="text-align: right;">0.850</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">0.349</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一几何下，12³ 和 16³ 的 H2 相对误差中位数在两套参考上均大于 1。改用 22³ 后明显降低。可见粗网高频的前向偏差足以破坏带外预测，无需先假定材料发生变化。</p>
+<p>在 24³ 参考上，把已按 22³ 四频训练选出的几何切换为 24³ 读出，H1 的 9 件全部退化，H2 仅空心体 9 有改善。积分材料误差却从 0.364 降至 0.092，原生 IoU 从 0.800 升到 0.965。匹配格消除了两套体素界面错位的一部分积分误差。受限形态参数在拟合中可能已经补偿了 22³ 与 24³ 的离散差，切换读出会失去这种补偿。这一机制与观察相容，仍缺少独立几何和离散阶次的鉴别。</p>
+<p>在 32³ 参考上，匹配读出使 H1 改善 8/9，H2 改善 9/9，积分误差和原生 IoU 分别为 0.097 和 0.965。即使按各自参考格改用两份读出，同时满足两套参考 H1 和 H2 均小于 0.30 的也仅有核壳 6、双球 6 和双球 9。核壳 12 的两次 H2 分别仍达 0.728 和 0.796。</p>
+<p><img alt="同一几何的五种网格读出" src="figures/readout_grids.png" /></p>
+<p><img alt="分条件固定几何后切换观测网格" src="figures/matched.png" /></p>
+<p>全部 72 份额外读出共用 210.98 s，包括各网格装配和九件求解。计算采用分块消元和复数双精度剩余修正。匹配 24³ 与 32³ 的 H1、H2 均在全域方程复核后保留，最终逐列相对残差最大为 \(9.86\times10^{-11}\)。</p>
+<p><a href="readout_grids.csv">各格评分</a> · <a href="readout_grid_summary.csv">读出摘要</a> · <a href="matched.csv">匹配格逐项差</a> · <a href="readout_cost.csv">读出费用</a> · <a href="matched_cost.csv">逐频修正</a></p>
+<h2 id="_11">数值精度、费用与限制</h2>
+<p><a href="formal/summary.json">完整预算和核验摘要</a> · <a href="formal/anchors.csv">步向锚点</a> · <a href="formal/derivative.csv">方向导数</a> · <a href="formal/replay.csv">独立复数双精度复核</a> · <a href="formal/sealed.json">预测封存</a></p>
+<ul>
+<li>三族各取固定参数方向，将全波有限差分与互易切线比较，最大相对差为 \(2.94\times10^{-4}\)。16³ 软波基的 \(\|HV-I\|_F\) 最大为 \(8.47\times10^{-5}\)。这部分有限精度影响提案，最终原波不依赖软波基。</li>
+<li>主训练、辅助跨格校正、独立预测的全域方程最大逐列相对残差分别为 \(9.87\times10^{-6}\)、\(9.42\times10^{-6}\)、\(9.59\times10^{-6}\)。按照冻结序号，对空心体 12、空心体 6、核壳 9 的 Mesh-Port 全程预测，用不同自由度排列与双精度电流方程重新求解。独立解状态残差最大 \(1.23\times10^{-14}\)。网络、H1 及 H2 复数组相对差最大分别为 \(1.57\times10^{-6}\)、\(2.14\times10^{-6}\)、\(1.10\times10^{-6}\)。这些是数值求解一致性检验，不能排除离散模型和器件误差。</li>
+<li>正式整批 L4 从模型装配到完整封存记录生成前共 <strong>1,857.49 s</strong>。其中装配与预热 11.05 s，实际训练 1,785.63 s，37 份预测 55.73 s，写出和其他开销约 5.08 s。实际训练中 39.40 s 是九件共用初筛。独立全额计价的 Geom-LM、Mesh-LM、Mesh-Soft、Mesh-Port 单臂九件总时长分别为 493.36、487.06、440.89、482.52 s。额外的锚点、方向导数与独立电流复核另计 103.27 s。部署、下载和离线评分不计入拟合截止。开发与故障另见<a href="development.html">开发记录</a>。</li>
+<li>全部结论限于已见三种形态和一种 70 dB 观测机制。已选几何族全部与标签相符，但每族只有一个几何实例，且本轮设计知道允许的族。物性为固定频率损耗律的标量介质。更复杂目标、错误形态先验、不同损耗和真实仪器误差没有在此分支得到独立验证。</li>
+</ul>
+<p><strong>研究判断。</strong> 在给定几何家族的强非线性全波反演中，缩减材料自由度并在多层网格反复核验原波，足以显著改善三条历史强基线的结果。有一例软波消去了明显的劣解，也有一例端口匹配丢失内外层对比。当前证据支持保留廉价的同先验 Geom-LM 和软波分支作为相互补充的搜索方式。还需要新的未曝光形态、独立测量和充分的末段收敛，才能讨论端口反馈相对这些对照的稳定收益。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic2/REPORT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

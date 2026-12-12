@@ -416,3 +416,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 实时选码与加载方向的证据
 
 首轮 27.7 ms 只对即使决策免费也有增益的九个条件求临界时间的中位数。S03 的合格终点仍可在相同训练目标下被额外扫描提供的初值改进。局部幅度 Fisher 增强仍可损伤位置、材料和双留出。控制器方差、真值全码上限和成像指标分列。Windows 首版移植错用旋转符号，随机卷积测试已在正式运行前拦截，修正后两频相对误差低于 1.48×10⁻⁷。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_RESONANCE_20261212 -->
+## 114 模闭腔的盲测与端口可见性
+
+硬电流 CIE 在闭腔和开域应用不同内核。固定预测跨两个真值同时低于相对误差 t，要求真值波差严格小于 t 乘两个扣空场范数之和。实测 TwoCubes 原生 LM 后续降低 PP 仍可损害带外 TP，不能用已见 TP 反选较早一步。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)

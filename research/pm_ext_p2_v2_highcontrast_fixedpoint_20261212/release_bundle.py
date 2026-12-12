@@ -20,13 +20,20 @@ def sources():
     for f in sorted(HERE.rglob('*')):
         if not f.is_file() or f.name.startswith('.'):continue
         p=f.relative_to(HERE)
+        if p.parts[0]=='fresnel2':
+            q=p.parts[2:] if p.parts[1]=='edge' else p.parts[1:]
+            ok=((len(q)==1 and f.suffix in ('.py','.md','.html')) or
+                (len(q)==2 and q[0]=='evidence' and (f.suffix in ('.csv','.json','.md','.html') or
+                     q[1] in ('materials.npz','eigenvalues.npz'))) or
+                (len(q)==2 and q[0]=='figures' and f.suffix in ('.png','.pdf')))
+            if not ok:continue
         if p.parts[0]=='fresnel':
             ok=((len(p.parts)==2 and f.suffix in ('.md','.py','.html')) or
                 (len(p.parts)==3 and p.parts[1]=='evidence' and
                     (f.suffix in ('.csv','.json','.md','.html') or f.name in ('materials.npz','eigenvalues.npz'))) or
                 (len(p.parts)==3 and p.parts[1]=='figures' and f.suffix in ('.png','.pdf')))
             if not ok:continue
-        if f.suffix in ('.py','.csv','.md','.json','.html','.npz','.png','.pdf','.sh','.txt','.in','.ipynb','.toml'):
+        if f.suffix in ('.py','.csv','.md','.json','.html','.npz','.png','.pdf','.sh','.txt','.in','.ipynb','.toml','.sha256'):
             yield f
 def evidence():
     for name in ['eccentric_core_shell_high','hollow_cube_high']:
@@ -50,12 +57,30 @@ def evidence():
                 if p.is_file() and p.suffix in ('.json','.npz','.csv'):yield p
         elif f.is_file():yield f
         else:assert path.endswith('.log'),path
+    spec=json.loads((HERE/'synthetic2/release_whitelist.json').read_text())
+    assert ROOT/spec['base']==DATA/'synthetic2'
+    for path in spec['include']:
+        assert '..' not in Path(path).parts and not Path(path).is_absolute()
+        f=DATA/'synthetic2'/path
+        if path.endswith('/'):
+            assert f.is_dir(),f
+            for p in sorted(f.rglob('*')):
+                if p.is_file() and p.suffix in ('.json','.npz','.csv'):yield p
+        else:
+            assert f.is_file(),f
+            yield f
+    for key in ('fixed','fresh','challenge','dev1','dev2','dev3','blind','known','post','swaps','confirm','allfreq','tail','cross','stagger'):
+        src=DATA/'resonance'/key
+        assert src.is_dir(),src
+        for p in sorted(src.rglob('*')):
+            if p.is_file() and p.suffix in ('.npz','.json','.csv'):yield p
+    yield from sorted((DATA/'resonance').glob('*_check.csv'))
 def build():
-    target=DATA/'pm-p2-v2-highcontrast-20261212-replay.zip'
+    target=DATA/'pm-p2-v2-resonant-20261212-replay.zip'
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=1) as z:
         for p in [*sources(),*evidence()]:
             assert not p.is_symlink() and p.is_file(),p
-            assert not p.is_relative_to(DATA/'fresnel')
+            assert not p.is_relative_to(DATA/'fresnel') and not p.is_relative_to(DATA/'fresnel2')
             mode=zipfile.ZIP_STORED if p.suffix in (".gz",".npz",".png",".pdf") else zipfile.ZIP_DEFLATED
             z.write(p,p.relative_to(ROOT),compress_type=mode)
     print(target,target.stat().st_size)

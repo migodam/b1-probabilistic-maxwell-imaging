@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保边探索的逐项读出 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../../../index.html">研究结论</a><a href="../../../theory.html">定理与反例</a><a href="../../../wave/index.html">前向收敛</a><a href="../../../cavity/index.html">高 Q 闭腔</a><a href="../../../acquisition/index.html">独立真值</a><a href="../../../synthetic/index.html">开放体</a><a href="../../../fresnel/index.html">实测</a><a href="../../../handoff.html">复算与交接</a><a href="../../../resonance/index.html">114 模复验</a><a href="../../../synthetic2/index.html">开放体细网</a><a href="../../index.html">实测续验</a><a href="../../../explorer.html">交互相图</a><a href="../../../atlas.html">三维图册</a><a href="../../../resonance/viewer.html">114 模切片</a></nav></header>
+<main><h1 id="_1">保边探索的逐项读出</h1>
+<p><a href="../report.html">返回报告</a> · <a href="summary.csv">终点总表</a> · <a href="trace.csv">实际检查点</a> · <a href="spectrum.csv">逐频</a></p>
+<h2 id="twocubes">TwoCubes</h2>
+<h3 id="_2">训练与实测留出</h3>
+<p>同频 TP 按拟合用的 13 频计。5.25 GHz 整频排除，带外 PP 和 TP 分别合并 7.50、7.75、8.00 GHz。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">同频 TP</th>
+<th style="text-align: right;">5.25 PP</th>
+<th style="text-align: right;">5.25 TP</th>
+<th style="text-align: right;">带外 PP</th>
+<th style="text-align: right;">带外 TP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">23.871%</td>
+<td style="text-align: right;">59.282%</td>
+<td style="text-align: right;">18.617%</td>
+<td style="text-align: right;">64.662%</td>
+<td style="text-align: right;">36.461%</td>
+<td style="text-align: right;">55.236%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">23.888%</td>
+<td style="text-align: right;">59.211%</td>
+<td style="text-align: right;">18.635%</td>
+<td style="text-align: right;">64.618%</td>
+<td style="text-align: right;">36.499%</td>
+<td style="text-align: right;">55.095%</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">23.211%</td>
+<td style="text-align: right;">59.042%</td>
+<td style="text-align: right;">18.057%</td>
+<td style="text-align: right;">64.288%</td>
+<td style="text-align: right;">35.661%</td>
+<td style="text-align: right;">54.931%</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">22.382%</td>
+<td style="text-align: right;">59.575%</td>
+<td style="text-align: right;">17.926%</td>
+<td style="text-align: right;">64.382%</td>
+<td style="text-align: right;">34.302%</td>
+<td style="text-align: right;">55.564%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tp">TP 标定与带外三频</h3>
+<p>仅共轭列只统一相量方向。增益列乘外部 TP 标定。完整列另含 PP 串漏预测。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">仅共轭</th>
+<th style="text-align: right;">增益</th>
+<th style="text-align: right;">完整</th>
+<th style="text-align: right;">7.50 GHz</th>
+<th style="text-align: right;">7.75 GHz</th>
+<th style="text-align: right;">8.00 GHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">67.560%</td>
+<td style="text-align: right;">64.611%</td>
+<td style="text-align: right;">55.236%</td>
+<td style="text-align: right;">54.575%</td>
+<td style="text-align: right;">56.810%</td>
+<td style="text-align: right;">54.146%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">67.420%</td>
+<td style="text-align: right;">64.497%</td>
+<td style="text-align: right;">55.095%</td>
+<td style="text-align: right;">54.441%</td>
+<td style="text-align: right;">56.686%</td>
+<td style="text-align: right;">53.980%</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">67.767%</td>
+<td style="text-align: right;">64.407%</td>
+<td style="text-align: right;">54.931%</td>
+<td style="text-align: right;">54.370%</td>
+<td style="text-align: right;">56.482%</td>
+<td style="text-align: right;">53.775%</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">70.275%</td>
+<td style="text-align: right;">65.178%</td>
+<td style="text-align: right;">55.564%</td>
+<td style="text-align: right;">55.322%</td>
+<td style="text-align: right;">56.772%</td>
+<td style="text-align: right;">54.490%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_3">体积分数、内外误差与材料峰值</h3>
+<p>内外分列相对介电常数 RMSE，体积由对比度达到 0.5 的体素计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">χ 误差</th>
+<th style="text-align: right;">内 RMSE</th>
+<th style="text-align: right;">外 RMSE</th>
+<th style="text-align: right;">峰值 χ</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">体积 cm³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">31.338%</td>
+<td style="text-align: right;">0.2157</td>
+<td style="text-align: right;">0.0101</td>
+<td style="text-align: right;">1.6551</td>
+<td style="text-align: right;">0.7183</td>
+<td style="text-align: right;">29.926</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">31.337%</td>
+<td style="text-align: right;">0.2115</td>
+<td style="text-align: right;">0.0104</td>
+<td style="text-align: right;">1.6447</td>
+<td style="text-align: right;">0.7183</td>
+<td style="text-align: right;">29.926</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">33.930%</td>
+<td style="text-align: right;">0.2060</td>
+<td style="text-align: right;">0.0103</td>
+<td style="text-align: right;">1.6530</td>
+<td style="text-align: right;">0.7172</td>
+<td style="text-align: right;">29.630</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">42.183%</td>
+<td style="text-align: right;">0.3432</td>
+<td style="text-align: right;">0.0157</td>
+<td style="text-align: right;">1.8862</td>
+<td style="text-align: right;">0.7136</td>
+<td style="text-align: right;">29.630</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_4">求解时间</h3>
+<p>各列均计到相应 GPU 同步后。终点时间包含粗格准备与三步校准。复核时间包括所有已完成的原方程复核。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">受理更新</th>
+<th style="text-align: right;">终点 s</th>
+<th style="text-align: right;">结束 s</th>
+<th style="text-align: right;">复核 s</th>
+<th style="text-align: right;">停止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">31.82</td>
+<td style="text-align: right;">33.91</td>
+<td style="text-align: right;">16.99</td>
+<td style="text-align: right;">no_decrease</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">17.26</td>
+<td style="text-align: right;">19.12</td>
+<td style="text-align: right;">12.43</td>
+<td style="text-align: right;">no_decrease</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">26.46</td>
+<td style="text-align: right;">26.47</td>
+<td style="text-align: right;">19.51</td>
+<td style="text-align: right;">steps</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">21.17</td>
+<td style="text-align: right;">23.49</td>
+<td style="text-align: right;">15.54</td>
+<td style="text-align: right;">no_decrease</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cubespheres">CubeSpheres</h2>
+<h3 id="_5">训练与实测留出</h3>
+<p>同频 TP 按拟合用的 13 频计。5.25 GHz 整频排除，带外 PP 和 TP 分别合并 7.50、7.75、8.00 GHz。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">同频 TP</th>
+<th style="text-align: right;">5.25 PP</th>
+<th style="text-align: right;">5.25 TP</th>
+<th style="text-align: right;">带外 PP</th>
+<th style="text-align: right;">带外 TP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">11.074%</td>
+<td style="text-align: right;">48.648%</td>
+<td style="text-align: right;">9.745%</td>
+<td style="text-align: right;">52.673%</td>
+<td style="text-align: right;">18.155%</td>
+<td style="text-align: right;">54.270%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">11.059%</td>
+<td style="text-align: right;">48.629%</td>
+<td style="text-align: right;">9.749%</td>
+<td style="text-align: right;">52.634%</td>
+<td style="text-align: right;">18.186%</td>
+<td style="text-align: right;">54.289%</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">10.732%</td>
+<td style="text-align: right;">48.634%</td>
+<td style="text-align: right;">9.562%</td>
+<td style="text-align: right;">52.552%</td>
+<td style="text-align: right;">17.685%</td>
+<td style="text-align: right;">54.237%</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">10.784%</td>
+<td style="text-align: right;">48.611%</td>
+<td style="text-align: right;">9.631%</td>
+<td style="text-align: right;">52.687%</td>
+<td style="text-align: right;">17.170%</td>
+<td style="text-align: right;">53.732%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tp_1">TP 标定与带外三频</h3>
+<p>仅共轭列只统一相量方向。增益列乘外部 TP 标定。完整列另含 PP 串漏预测。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">仅共轭</th>
+<th style="text-align: right;">增益</th>
+<th style="text-align: right;">完整</th>
+<th style="text-align: right;">7.50 GHz</th>
+<th style="text-align: right;">7.75 GHz</th>
+<th style="text-align: right;">8.00 GHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">59.369%</td>
+<td style="text-align: right;">61.580%</td>
+<td style="text-align: right;">54.270%</td>
+<td style="text-align: right;">50.511%</td>
+<td style="text-align: right;">52.747%</td>
+<td style="text-align: right;">58.775%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">59.333%</td>
+<td style="text-align: right;">61.592%</td>
+<td style="text-align: right;">54.289%</td>
+<td style="text-align: right;">50.503%</td>
+<td style="text-align: right;">52.765%</td>
+<td style="text-align: right;">58.815%</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">58.855%</td>
+<td style="text-align: right;">61.534%</td>
+<td style="text-align: right;">54.237%</td>
+<td style="text-align: right;">50.450%</td>
+<td style="text-align: right;">52.801%</td>
+<td style="text-align: right;">58.686%</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">59.050%</td>
+<td style="text-align: right;">61.211%</td>
+<td style="text-align: right;">53.732%</td>
+<td style="text-align: right;">50.226%</td>
+<td style="text-align: right;">52.326%</td>
+<td style="text-align: right;">57.938%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_6">体积分数、内外误差与材料峰值</h3>
+<p>内外分列相对介电常数 RMSE，体积由对比度达到 0.5 的体素计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">χ 误差</th>
+<th style="text-align: right;">内 RMSE</th>
+<th style="text-align: right;">外 RMSE</th>
+<th style="text-align: right;">峰值 χ</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">体积 cm³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">61.203%</td>
+<td style="text-align: right;">0.5715</td>
+<td style="text-align: right;">0.0158</td>
+<td style="text-align: right;">1.4219</td>
+<td style="text-align: right;">0.4143</td>
+<td style="text-align: right;">76.148</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">61.188%</td>
+<td style="text-align: right;">0.5685</td>
+<td style="text-align: right;">0.0160</td>
+<td style="text-align: right;">1.4188</td>
+<td style="text-align: right;">0.4150</td>
+<td style="text-align: right;">75.556</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">62.044%</td>
+<td style="text-align: right;">0.5352</td>
+<td style="text-align: right;">0.0173</td>
+<td style="text-align: right;">1.4359</td>
+<td style="text-align: right;">0.4142</td>
+<td style="text-align: right;">73.185</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">62.135%</td>
+<td style="text-align: right;">0.5964</td>
+<td style="text-align: right;">0.0176</td>
+<td style="text-align: right;">1.5299</td>
+<td style="text-align: right;">0.4152</td>
+<td style="text-align: right;">73.185</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_7">求解时间</h3>
+<p>各列均计到相应 GPU 同步后。终点时间包含粗格准备与三步校准。复核时间包括所有已完成的原方程复核。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">受理更新</th>
+<th style="text-align: right;">终点 s</th>
+<th style="text-align: right;">结束 s</th>
+<th style="text-align: right;">复核 s</th>
+<th style="text-align: right;">停止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">20.94</td>
+<td style="text-align: right;">20.94</td>
+<td style="text-align: right;">13.15</td>
+<td style="text-align: right;">steps</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">20.78</td>
+<td style="text-align: right;">20.78</td>
+<td style="text-align: right;">13.68</td>
+<td style="text-align: right;">steps</td>
+</tr>
+<tr>
+<td style="text-align: left;">LM</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">24.97</td>
+<td style="text-align: right;">24.97</td>
+<td style="text-align: right;">17.58</td>
+<td style="text-align: right;">steps</td>
+</tr>
+<tr>
+<td style="text-align: left;">NoUniform</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">18.39</td>
+<td style="text-align: right;">20.07</td>
+<td style="text-align: right;">12.57</td>
+<td style="text-align: right;">no_decrease</td>
+</tr>
+</tbody>
+</table></div></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel2/edge/evidence/tables_zh.md">Markdown 原文</a>　·　<a href="../../../handoff.html">复算与交接</a>　·　<a href="../../../../experiment_handbook/">实验手册</a></footer></body></html>

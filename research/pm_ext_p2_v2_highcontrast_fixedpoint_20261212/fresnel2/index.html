@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测续验 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../resonance/index.html">114 模复验</a><a href="../synthetic2/index.html">开放体细网</a><a href="index.html" aria-current="page">实测续验</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a><a href="../resonance/viewer.html">114 模切片</a></nav></header>
+<main><h1 id="fresnel-3d">实测 Fresnel 3D 第二次开发　幅度约束、源间一致性与端口反馈</h1>
+<p><a href="handoff.html">交接与复算</a> · <a href="edge/report.html">曝光后独立保边探索</a> · <a href="evidence/tables.html">逐件完整附表</a> · <a href="theory.html">理论和反例</a> · <a href="freeze.html">正式冻结</a> · <a href="spectrum.html">端点谱登记</a> · <a href="../fresnel/index.html">前一轮实测</a></p>
+<h2 id="_1">裁决</h2>
+<p><strong>主假设只获部分支持。</strong> TwoCubes 的峰值失控和晚期外推损失可以减轻，但此处的端口反馈没有超越同先验关反馈。预先指定的 Port-Cayley 在 TwoCubes 与 CubeSpheres 上的带外 TP 分别为 <strong>58.94% 与 50.41%</strong>。相对同机原生延续 LM 一件改善 11.56 个百分点，另一件变差 2.16 个百分点。相对母版 V8 的方向恰好相反。两件同时超过两个控制的目标未达成。带反馈的 Cayley 与 CIE 在两个实物的终点都比对应关反馈略差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">TwoCubes TP</th>
+<th style="text-align: right;">CubeSpheres TP</th>
+<th style="text-align: right;">TwoCubes χ 误差</th>
+<th style="text-align: right;">CubeSpheres χ 误差</th>
+<th style="text-align: right;">TwoCubes IoU</th>
+<th style="text-align: right;">CubeSpheres IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">V8 延续 LM，历史</td>
+<td style="text-align: right;">54.55%</td>
+<td style="text-align: right;">54.15%</td>
+<td style="text-align: right;">39.54%</td>
+<td style="text-align: right;">62.00%</td>
+<td style="text-align: right;">0.715</td>
+<td style="text-align: right;">0.414</td>
+</tr>
+<tr>
+<td style="text-align: left;">同机 Native</td>
+<td style="text-align: right;">70.50%</td>
+<td style="text-align: right;">48.25%</td>
+<td style="text-align: right;">108.91%</td>
+<td style="text-align: right;">74.56%</td>
+<td style="text-align: right;">0.627</td>
+<td style="text-align: right;">0.377</td>
+</tr>
+<tr>
+<td style="text-align: left;">同先验 LM</td>
+<td style="text-align: right;">57.98%</td>
+<td style="text-align: right;">51.16%</td>
+<td style="text-align: right;">60.32%</td>
+<td style="text-align: right;">67.58%</td>
+<td style="text-align: right;">0.675</td>
+<td style="text-align: right;">0.395</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cayley</td>
+<td style="text-align: right;">58.26%</td>
+<td style="text-align: right;">50.10%</td>
+<td style="text-align: right;">60.83%</td>
+<td style="text-align: right;">67.95%</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">0.402</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Port-Cayley</strong></td>
+<td style="text-align: right;"><strong>58.94%</strong></td>
+<td style="text-align: right;"><strong>50.41%</strong></td>
+<td style="text-align: right;"><strong>61.38%</strong></td>
+<td style="text-align: right;"><strong>67.35%</strong></td>
+<td style="text-align: right;"><strong>0.663</strong></td>
+<td style="text-align: right;"><strong>0.400</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Soft-CIE</td>
+<td style="text-align: right;">58.26%</td>
+<td style="text-align: right;">50.16%</td>
+<td style="text-align: right;">60.78%</td>
+<td style="text-align: right;">67.97%</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">0.400</td>
+</tr>
+<tr>
+<td style="text-align: left;">Port-CIE</td>
+<td style="text-align: right;">58.91%</td>
+<td style="text-align: right;">50.30%</td>
+<td style="text-align: right;">61.36%</td>
+<td style="text-align: right;">67.14%</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0.402</td>
+</tr>
+</tbody>
+</table></div>
+<p>最重要的反例来自相同的原生算法。TwoCubes 在细格更新第 4、6、10 步分别复现了 V8、前轮和本轮的 54.55%、61.82%、70.50% 带外 TP，三次的训练误差持续下降。仅改变单位时间内可达的阶段，就会改变对强基线的判断。<a href="evidence/native_path.csv">历史对应</a> · <a href="evidence/summary.csv">全体正式终点</a></p>
+<h2 id="_2">实物与观测隔离</h2>
+<p>沿用 Geffrin 与 Sabouroux 在 Institut Fresnel 获得的官方 IOP processed 补充测量。数据族为 fresnel3d_iop2009_pp13_tp5_20261208。两件独立实物的观测 ID 为 fresnel3d_TwoCubes_iop_processed 和 fresnel3d_CubeSpheres_iop_processed。以往的重建、结构和盲测结果都已公开，因此这里是<strong>有历史曝光的探索性复用</strong>。盲测仅指此次求解、停止与候选选择未接触实测留出值。各算法、时间点、源、频率和极化均属同一实物的配对条件。</p>
+<ul>
+<li>正式输入只有 4.00–7.25 GHz 间隔 0.25 GHz、跳过 5.25 GHz 的 13 频 PP。每频 81 个发射方向、36 个接收方位。原掩码逐源筛选，实际训练复波分别为 28,107 与 28,081 条。独立 TwoSpheres 标定、两份已核验处理视图和两组空键是计算端唯一数据输入。求解时不读预测键。全部正式终点、过程和细格预测先封存，才在本地按角度、极化和频率逐键评分。<a href="evidence/provenance.json">输入哈希</a> · <a href="evidence/seals.json">训练及预测收据</a></li>
+<li>每件请求 45,927 个预测。主指标为 7.50、7.75、8.00 GHz 共 6,561 条 TP 的合并相对复波误差 \(\|\hat y-y\|_2/\|y\|_2\)。13 个训练频率另有 28,431 个未用发射极化的 TP，5.25 GHz 有 2,187 个 TP。PP 按母掩码逐行计分，5.25 GHz 两件均 2,151 条，带外分别 6,534 和 6,519 条。故实际纳入上述五组的键分别为 45,864 和 45,849。正式合同隐藏的是频率和极化，接收方位可以与训练重合。另作的 18 整源留角仅供 PP 开发。</li>
+<li>两件标称介电常数为 2.35、2.60。材料比较采用母评分器原位置与体积分数 \(\phi\)，以 \(\chi^\dagger=(\epsilon_r^{\rm nom}-1)\phi\) 作连续对比度参考。纯内部、纯空气分别记相对介电常数的 RMSE。按 \(\chi\ge0.5\) 分割，交集和并集按标称体积分数计算。公开标称几何不能消除实物摆位、尺寸和材料制造误差。两件远低于高对比合成体模的介电常数。</li>
+</ul>
+<h2 id="_3">从训练资料确定假设与参数</h2>
+<p><a href="design.html">先验主张</a> 是 TwoCubes 的半收敛可能来自稀疏材料把未解释信号集中到少量过高峰值。先做六步合法 PP 探针。TwoCubes 的总对比度从 169.45 增至 215.90，按材料质量加权的第 90 分位从 1.581 增至 3.247。CubeSpheres 总量从 291.09 降至 276.95，该分位由 0.967 增至 1.838。两者的总量变化方向不同，统一固定上界缺少依据。为此取共同三步校准所得分位，乘以暖材料与当前质量之比跟 1 中的较小者，得到 \(A_0\)。</p>
+<p><img alt="训练 PP 探针及留角验证" src="figures/calibration.png" /></p>
+<p><a href="evidence/probe.csv">探针明细</a> · <a href="pilot.html">发射角开发合同</a> · <a href="evidence/pilot.csv">开发六次计分</a> · <a href="evidence/choice.json">倍率选择</a> · <a href="figures/calibration.pdf">矢量图</a></p>
+<p>将方位序号和极角序号之和对九取余为组，整组留出第 1、5 组，拟合 63 个源、用剩余 18 源评分。保留每个方位和极角组合的原接收掩码。粗格、暖起点、材料更新与训练误差都剔除这些验证行。两个实物分别留 6,246、6,240 条 PP，曾被先前探针使用。每件各取 \(c=0.8,1,1.25\) 做内验，预算 130 秒。验证误差依次为 TwoCubes 的 27.10%、25.52%、24.41% 和 CubeSpheres 的 12.65%、11.22%、10.71%。按两件距各自最优的误差比不超过 1.03 时取最小倍率这一规则，只有 1.25 通过。它处在搜索边界，这一观察不能说明必须限幅。正式使用所有合法 PP 后，由新校准得到两件各自的 \(\chi\) 上界 2.1391、1.7529。NoCap 负责检验启用这一上界的净贡献。没有用带外 TP 挑倍率。六个内验终点另以完整 PP 重算，两件含进程启动共 18.89 秒，留角误差与原记录的绝对差至多 \(3.31\times10^{-9}\)。</p>
+<h2 id="_4">正式方法和时间</h2>
+<p><a href="native.html">原生对照</a> 和新增材料法均从空气起步，先在边长 160 mm 的 \(12^3\) 网格以 4.00–5.00 GHz 作五频延续，最多 14 步或 45 秒，再线性延拓到 \(24^3\) 使用全部 13 频。原生 Native 保留全体积二次先验、\(0\le\chi\le7\) 及 28 步上限。其余九臂共同使用平滑计数、非负稀疏近端和三步相同的稀疏 LM 校准。在投影材料上重新审计，正式最多再受理 16 步。校准候选不能直接参选。所有体素可进入或退出支撑，正值体素数超过 2,400 时由动态压缩 LU 切换到全域 FFT-GMRES，算法从不按体素排名删减支撑。</p>
+<p>正式约束有三项。第一项是 \(A=\min(7,1.25A_0)\)。第二项为三轴平滑 TV，其校准点的惩罚额取最后受理粗格数据半平方误差的 5%。第三项根据九个角度组各自的原物理梯度 \(g_k\)，在法方程加 \(3\sqrt{\sum_k(g_k-\bar g)^2}/A_0\) 的非负对角元，逐体素抑制源间一阶下降预测不一致的方向。第三项仅影响材料建议，前两项改变可行域和受理准则。<a href="theory.html">上界及其局限</a> · <a href="evidence/math.json">实算检验</a></p>
+<p>在共同先验下，LM 以物理雅可比提出更新。Cayley 与 Port-Cayley 对 \(q=1-i\chi\)，Soft-CIE 与 Port-CIE 对 \(q=1+0.6\chi\)，分别线性化波缺陷并消去电流。反馈为 \(G_v=G-i dH^TH\) 和 \(e_v=e_0+i dH^Ty\)，仅在合法源行计算。冻结的 \(d\) 使 \(\|i d H A^{-1}X H^T\|_2\le0.55\)，关反馈臂仅置 \(d=0\)。软波切线和残差度量都进入材料更新，当前实测没有可切换的物理端口，也没有在每次材料步运行前向 DR 至收敛。NoCap、NoTV、NoGroup 分别对主臂 Port-Cayley 关闭附加上界、TV、源分歧项，Plain 同时关闭三项，保留相同的三步校准、重启和稀疏偏好。</p>
+<p>同一 Tesla T4 逐件逐臂独占运行。各有 210 秒，包含建模、粗格、校准、材料更新及全部必需原物理复核。每个频点以 36 个接收偶极和 81 个发射场复核，原双精度 VIE 每列相对残差须不超过 \(10^{-5}\)。在墙钟内，只能从已完成复核的候选中取原 PP 半平方误差加显式先验最低者。连续三次试探未降低、步数上限、驻点或时间上限可提前停止。解释器启动、程序完整性验证、落盘及统一离线读出另计。不同先验间比较原波和材料，不横比正则目标的绝对值。</p>
+<p>全 20 次正式求解共耗时 1,002.29 秒，其中完成的原方程复核累计 779.08 秒。16 次因三次试探未降低而停，3 次到 16 步上限，只有原生 TwoCubes 触及时限。其末个受理点在 204.677 秒，程序结束于 210.268 秒，超出部分 0.268 秒无候选入选。前置开发另花两件探针 51.59 秒、六次留角开发 269.03 秒。正式 17 频全部终点的统一离线读出含启动和落盘 46.66 秒。其余诊断费用分列。<a href="evidence/clock.csv">在线时钟</a> · <a href="evidence/processes.csv">全进程时间</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">材料法</th>
+<th style="text-align: right;">首个可选点 s</th>
+<th style="text-align: right;">所选点 s</th>
+<th style="text-align: right;">结束 s</th>
+<th style="text-align: right;">正式更新</th>
+<th style="text-align: right;">细格 LU / FFT 复核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Native</td>
+<td style="text-align: right;">28.84</td>
+<td style="text-align: right;">204.68</td>
+<td style="text-align: right;">210.27</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6 / 8</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">同先验 LM</td>
+<td style="text-align: right;">19.76</td>
+<td style="text-align: right;">32.74</td>
+<td style="text-align: right;">53.45</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">15 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">19.64</td>
+<td style="text-align: right;">31.17</td>
+<td style="text-align: right;">38.05</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">16 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Native</td>
+<td style="text-align: right;">25.82</td>
+<td style="text-align: right;">115.13</td>
+<td style="text-align: right;">132.31</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8 / 5</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">同先验 LM</td>
+<td style="text-align: right;">19.54</td>
+<td style="text-align: right;">26.71</td>
+<td style="text-align: right;">30.04</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">14 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Port-Cayley</td>
+<td style="text-align: right;">20.21</td>
+<td style="text-align: right;">28.85</td>
+<td style="text-align: right;">31.33</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">16 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>表内细格复核含暖启动校准和拒绝点。相对 Native 的时间差同时含稀疏化、LU 调度与早停影响。相对同先验 LM，主方法在 TwoCubes 较快，在 CubeSpheres 较慢。所有完成审计的最坏方程相对残差 \(4.04\times10^{-6}\)，最大互易相对差 \(2.65\times10^{-6}\)，逐步分组梯度回加相对差至多 \(2.29\times10^{-7}\)。每件 9 臂的暖起点和三步校准材料逐元素一致。20 个终点的物理 PP 与预测 TP 经仪器模型重新组合，最大逐频相对差 \(4.90\times10^{-8}\)。它只检验实现和键匹配。</p>
+<h2 id="_5">迁移和半收敛</h2>
+<p><img alt="已受理 PP、同状态 TP 和带外逐频" src="figures/transfer.png" /></p>
+<p>左栏为已受理材料在原训练物理上的 PP 误差。中栏为同一批材料在冻结检查点的离线带外 TP，横轴沿用该点在线复核完成的时刻。原生臂与其余臂起点分别是细格暖材料与正式校准投影后材料。末端虚段标识到停止为止的空档，水平长虚线为 V8 复算的带外 TP。右栏给出终点三频各自误差。过程 TP 的最低值不可用于换点。<a href="evidence/trace.csv">过程 TP</a> · <a href="evidence/training.csv">审计轨迹</a> · <a href="evidence/spectrum.csv">逐频</a> · <a href="figures/transfer.pdf">矢量图</a></p>
+<p>两件各读出 59 与 56 个检查点，三频复核用时共 34.48 秒，含进程启动和落盘 38.44 秒。20 个终点的过程复算与完整 17 频读出中的对应 TP 逐值一致。两次读出均使用同一模型，仅用于复核预测路径。<a href="evidence/trace_time.csv">检查点计时</a></p>
+<p><img alt="相同细格更新次数的 PP、TP 与材料半收敛" src="figures/semiconvergence.png" /></p>
+<p>横轴改为累计受理的细格更新次数。浅色区为新方法共用的三步校准，Native 从同一粗格的直接延拓独立更新。点为预定复核抽样，连接线只便于读图。V8 旧材料和上轮 Native 的逐步距离由封存的两份旧体素数组重新计算。<a href="evidence/native_path.csv">历史材料对照</a> · <a href="figures/semiconvergence.pdf">矢量图</a></p>
+<p><strong>TwoCubes</strong> 的原生 LM 过程提供了可核验的半收敛证据。原生第 4 步在 93.62 秒，PP 22.61%、TP 54.5521%，其材料与母版延续 LM 的相对差仅 \(6.56\times10^{-7}\)。第 6 步在 121.81 秒，PP 20.47%、TP 61.8248%，材料与前轮同名 Native 完全相同。第 10 步在 204.68 秒，PP 19.65%、TP 70.4979%，峰值 \(\chi\) 已从第 4 步的 2.068 增至 5.224。旧材料数组只在本轮封存后作离线比对。三个时刻都没有用 TP 决定受理。</p>
+<p>主方法在共同校准结束时已经达到 PP 23.95%、TP 55.13%。后面第 3、6、8 步 PP 逐渐降至 23.00%、21.57%、21.29%，TP 却分别升到 55.80%、57.59%、58.94%。因此限制振幅缓解了长期漂移，未消除半收敛。三步校准点也没有超过 54.55% 的母版。</p>
+<p><strong>CubeSpheres</strong> 则相反。原生第 9 步复现前轮终点材料，PP 与 TP 分别为 9.80%、48.25%。主臂从正式第 0 步至终点，TP 由 54.31% 降至 50.41%，仍不及原生。同为 13 频、相同初始化和时间上限，提前结束对这件的意义与 TwoCubes 不同。</p>
+<p>对照<a href="evidence/history.csv">前轮历史表</a>，上一批经典暖起点 FFT-CIE-I 的 TP 为 62.60% / 69.29%，母版原始 CIE 为 99.85% / 100.11%。本批主臂在两件都降低了误差，也实际完成了正式材料更新。但表示、受理机制和先验随之改变，这些旧结果仅是历史参照。首轮 Port-Cayley 的 TP 为 80.85% / 50.58%，后加 H¹ 后为 65.95% / 49.38%。本次继续改善了前一件，未同时改善后一件。</p>
+<h2 id="_6">端口边际与先验消融</h2>
+<p><img alt="相同受理步和各自停止点的比较" src="figures/mechanism.png" /></p>
+<p>左栏比较删除各项约束后的 TP 过程。中栏取相同正式受理序号，Cayley 和 CIE 分别为有反馈减无反馈，Matched LM 为 Port-Cayley 减同先验 LM，负值表示端口法在该步误差更小。右栏为去除约束的变体减完整 Port-Cayley，正值表示该约束有益。空圈取两臂共有的最后一个预定检查点，方块取各自正式终点。<a href="evidence/matched.csv">同序号明细</a> · <a href="evidence/differences.csv">各自终点差</a> · <a href="evidence/proposal_effects.csv">材料建议与梯度</a> · <a href="figures/mechanism.pdf">矢量图</a></p>
+<p>端口确实改变了方向。主臂与关反馈 Cayley 首个受理材料增量的夹角在两件为 18.91°、9.66°，各自终点的材料相对差为 8.21%、5.06%。相较之下，主臂和 NoCap 从同一起点出发，直到第 4 步和第 2 步才分别出现差别。NoCap 给出的峰值 \(\chi\) 在各自终点为 5.052、2.557，主臂相应限在 2.139、1.753。NoTV 和 NoGroup 早在首次受理就改变了两个实物的更新。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">单项操作</th>
+<th style="text-align: right;">TwoCubes 终点 TP</th>
+<th style="text-align: right;">相对主臂变化</th>
+<th style="text-align: right;">CubeSpheres 终点 TP</th>
+<th style="text-align: right;">相对主臂变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">去掉自适应上界</td>
+<td style="text-align: right;">69.15%</td>
+<td style="text-align: right;">+10.21 点</td>
+<td style="text-align: right;">48.87%</td>
+<td style="text-align: right;">−1.54 点</td>
+</tr>
+<tr>
+<td style="text-align: left;">去掉弱 TV</td>
+<td style="text-align: right;">60.92%</td>
+<td style="text-align: right;">+1.98 点</td>
+<td style="text-align: right;">49.97%</td>
+<td style="text-align: right;">−0.44 点</td>
+</tr>
+<tr>
+<td style="text-align: left;">去掉源组分歧</td>
+<td style="text-align: right;">59.10%</td>
+<td style="text-align: right;">+0.15 点</td>
+<td style="text-align: right;">50.05%</td>
+<td style="text-align: right;">−0.35 点</td>
+</tr>
+<tr>
+<td style="text-align: left;">三项全去</td>
+<td style="text-align: right;">81.82%</td>
+<td style="text-align: right;">+22.87 点</td>
+<td style="text-align: right;">49.64%</td>
+<td style="text-align: right;">−0.77 点</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 TwoCubes，限幅带来的终点差既含方向变化，也含提前停止。主臂只受理 8 步，NoCap 达到 16 步。共同第 6 步二者的差仅 1.12 个百分点，不能把终点的 10.21 点全部归于固定迭代次数下的限幅。与 Plain 比较，第 6 步主臂已好 8.72 点。对 CubeSpheres，同一步去掉三项的 Plain 反而好 2.71 点。以上单项差不是可叠加的效应。</p>
+<p>只开反馈时，TwoCubes 上 Cayley 与 CIE 的第 6 步分别变差 0.533、0.445 个百分点，终点分别变差 0.679、0.649 点。CubeSpheres 的第 6 步分别略好 0.047、0.025 点，终点则分别变差 0.303、0.138 点。这件的关反馈臂都受理 10 步，有反馈臂都只受理 8 步。即使切线明确受端口影响，受理步不等仍会改变微小收益的符号。</p>
+<h2 id="_7">校正、角向与网格敏感性</h2>
+<p><img alt="各方向描述分布与 48³ 读出敏感性" src="figures/sensitivity.png" /></p>
+<p>前两列为同一实物三频 TP 分别按发射方向和接收方位计算的相对误差经验分布。右栏只将每个材料体素重复成八个细体素，用 \(48^3\) 重新预测 7.50、7.75、8.00 GHz 的 6,561 个 TP 键，未重新反演。空圈是主指标，实心菱形是额外读出。<a href="evidence/instrument.csv">标定代数复核</a> · <a href="evidence/directions.csv">角向分解</a> · <a href="evidence/direction_pairs.csv">方向配对</a> · <a href="evidence/fine48.csv">细化读出</a> · <a href="figures/sensitivity.pdf">矢量图</a></p>
+<p>12 个细格读出的增量计算为 324.65 秒，含进程启动和写盘为 331.64 秒。三频最坏原方程相对残差 \(4.06\times10^{-6}\)。波变化量按 \(\|\hat y_{48}-\hat y_{24}\|/\|\hat y_{24}\|\) 计算，与两种相对实测误差的差额应当区分。</p>
+<p>主臂从仅作相量转换、再乘外部 TP 增益、最后补入 PP 串漏，TwoCubes 三频误差依次为 75.64%、67.96%、58.94%，CubeSpheres 为 57.88%、58.34%、50.41%。三频逐点误差依次为 59.09%、59.46%、58.25% 和 48.14%、49.51%、53.17%。这两件同频 TP 分别为 61.91%、47.43%，5.25 GHz 独立 PP 为 18.14%、9.42%，该频 TP 为 64.72%、52.13%，带外 PP 为 32.89%、14.74%。</p>
+<p>主臂相对关反馈在 TwoCubes 只有 24/81 个发射方向和 1/36 个接收方位改善，在 CubeSpheres 只有 29/81 与 4/36。细网格下主臂与关反馈的 TP 分别为 TwoCubes 的 60.94% 对 60.53%，CubeSpheres 的 48.61% 对 48.37%，排序未反转。主臂的同材料复波变化量分别达 18.52%、11.07%，远大于端口开关的分数差。该读出不能确定真实材料或连续模型的误差界。</p>
+<h2 id="_8">同材料切面与体积</h2>
+<p>三向切面坐标完全按母评分器预设，白虚线为标称几何轮廓，原始体素以相同平方根色标显示 \(\epsilon_r=1\) 至 8，未经配准、插值、美化或对比度自适应。右列显示 \(\chi\ge0.5\) 的体素表面，同一实物在主图与消融图保持同视角和比例。标称列的切片按平面子格占比求值，三维占据按体积分数求值。<a href="evidence/summary.csv">连续材料、体积和误差</a> · <a href="evidence/slices.csv">切面误差</a> · <a href="evidence/materials.npz">材料数组</a></p>
+<p>TwoCubes 的纯内部与背景 RMSE 从同机 Native 的 1.539、0.02065 降至主臂的 0.651、0.01384。主臂分割体积 26.37 cm³，小于标称 31.25 cm³，图中两立方体可分辨但方角和表面欠完整。CubeSpheres 相应误差从 0.548、0.01832 降至 0.509、0.01743，分割体积 67.56 cm³，高于标称 56.61 cm³。相邻球体有错误连接，不能据轮廓大致重合认定内部结构已恢复。24³ 网格在这两件上的分割 IoU 理论上界分别为 0.741、0.586。</p>
+<p><img alt="TwoCubes 三向切面与体积" src="figures/TwoCubes_core.png" /></p>
+<p><a href="figures/TwoCubes_core.pdf">主图 PDF</a> · <a href="figures/TwoCubes_omissions.png">TwoCubes 先验消融切面与体积</a> · <a href="figures/TwoCubes_omissions.pdf">消融 PDF</a></p>
+<p><img alt="CubeSpheres 三向切面与体积" src="figures/CubeSpheres_core.png" /></p>
+<p><a href="figures/CubeSpheres_core.pdf">主图 PDF</a> · <a href="figures/CubeSpheres_omissions.png">CubeSpheres 先验消融切面与体积</a> · <a href="figures/CubeSpheres_omissions.pdf">消融 PDF</a></p>
+<h2 id="_9">单源冻结端点谱</h2>
+<p>按<a href="spectrum.html">追加登记</a>独立复核本轮两个 Port-Cayley 终点的 7.25 GHz、发射方位 0°、极角 30°、该源 27 个合法 PP 行。保持同一材料，分别形成开路和虚拟反馈下的稠密复矩阵。TwoCubes、CubeSpheres 的全部非零支撑为 720、396 体素，故矩阵维数为 2,160、1,188。双精度直接求出十二组全部特征值。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: right;">Born 开路 → 加载</th>
+<th style="text-align: right;">CIE 开路 → 加载</th>
+<th style="text-align: right;">支撑 DR 开路 → 加载</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: right;">1.72696 → 2.03387</td>
+<td style="text-align: right;">1.13114 → 1.13225</td>
+<td style="text-align: right;">0.93249 → 0.93237</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: right;">1.65213 → 1.85584</td>
+<td style="text-align: right;">1.01291 → 1.07759</td>
+<td style="text-align: right;">0.90900 → 0.93219</td>
+</tr>
+</tbody>
+</table></div>
+<p>本次加载使两个端点的 Born、CIE 谱半径都上升。支撑 DR 仍在单位圆内，TwoCubes 仅小幅改善，CubeSpheres 明显恶化。不能从有反馈推出更小的谱半径。原因之一是 \(H\) 为归一化复偶极矩阵，\(i d H^T H\) 没有仅由 \(d&gt;0\) 决定的虚部符号。TwoCubes 上支撑算子 \((G_v-G_v^H)/(2i)\) 的最小特征值由 \(-0.02574\) 降至 \(-0.50131\)。因而适用于耗散算子的充分收缩条件在这里没有得到验证。</p>
+<p>额外端点全谱和独立核验共 119.94 秒。独立核抽取与 GPU 压缩核逐值相同，双精度直接求出的该源原物理 PP 与训练实现的相对差不超过 \(6.14\times10^{-7}\)。全源软度量显式重建相对差小于 \(3.20\times10^{-7}\)，首源切线与伴随各自相对差小于 \(8.84\times10^{-7}\)，实内积检验误差小于 \(3.14\times10^{-8}\)，波缺陷方向导数中心差分相对差小于 \(3.70\times10^{-10}\)。</p>
+<p><img alt="同一材料切换参考后的点谱" src="figures/radii.png" /></p>
+<p>横纵轴为特征值的实部与虚部，下方数字为开路、反馈谱半径，虚线为单位圆。这里用电流形式 \(XG_v\)，与场形式 \(G_vX\) 的非零谱一致。对 Born 及 CIE，非支撑输出行恒为零，因此此时的非零谱与整格相同。DR 使用受限支撑上的 Cayley 反演，舍去域外耦合后其谱不代表整格。上述半径只描述单频单源冻结前向迭代，不能推出软波材料估计的收敛率或留出预测改善。<a href="evidence/radii.csv">半径、支撑和主结果对应</a> · <a href="evidence/eigenvalues.npz">原始复特征值</a> · <a href="figures/radii.pdf">矢量图</a></p>
+<h2 id="_10">冻结材料的有限步收敛</h2>
+<p><a href="forward.html">追加前向登记</a> 固定第 1、41、81 个发射方向，保留每源实际 PP 行，不能挑掉收敛较慢的源。用相同材料的双精度物理解 \(J_*\) 生成自洽参考 \(y_*=HJ_*\)。取 \(e_v=e_0+i dH^T y_*\) 后，\((I-XG_v)J_*=Xe_v\)。加载和开路的精确目标电流完全一致。这个诊断已知材料和自洽右端，只为比较迭代，不作为反演输入或另一种实测盲测。</p>
+<p>全部从零电流出发。Born 更新 \(J^+=X(e_v+G_vJ)\)。CIE 更新 \(J^+=X(I+0.6X)^{-1}[e_v+(G_v+0.6I)J]\)。支撑 DR 取 \(S=(I+iX)(I-iX)^{-1}\)，\(\psi=(G_v+iI)J\)，\(\psi^+=[\psi+(S-I)e_v+S(\psi-2iJ)]/2\)，再求回电流。用原 VIE 残差 \(\|(I-XG)J-Xe_0\|/\|Xe_0\|\) 审计，升至 \(10^8\) 即保留失败点后停，其他保留到第 512 步。电流和 PP 误差分别除以 \(\|J_*\|\) 与 \(\|HJ_*\|\)。附表的 fit 另与真实训练 PP 比较。</p>
+<p><img alt="第一个预定源的前向原方程、电流与 PP 误差" src="figures/forward.png" /></p>
+<p>图中为同端点谱的第一源。开路用虚线与空心点，反馈用实线与实心终点，重合处以表为准。横轴起始段线性，随后按二倍数展开。纵轴是对数，最低显示至 \(10^{-17}\)。<a href="evidence/forward_summary.csv">36 条轨迹终值与过线步</a> · <a href="evidence/forward.csv">完整逐步表</a> · <a href="figures/forward.pdf">矢量图</a></p>
+<p>第一源上，TwoCubes 的 Born 在第 37 → 28 步、CIE 在第 169 → 167 步达到失败阈值，箭头表示开路切至反馈。CubeSpheres 的 Born 在第 40 → 36 步失败。该件开路 CIE 至第 512 步残差为 14.26，加载后第 267 步即失败。若算上三源两件，所有 Born 都在第 26 至 40 步失败，12 条 CIE 中 9 条触顶，余下 3 条至第 512 步的残差仍为 14.26、271.91、186.94。</p>
+<p>支撑 DR 的 12 条轨迹均通过 \(10^{-5}\) 的原 VIE 门槛。按三源顺序，TwoCubes 需要 122、123、128 步，加反馈后为 122、127、128 步。CubeSpheres 需要 87、97、80 步，加反馈后为 118、130、107 步。第一源的电流误差过线分别需 128 → 129 和 98 → 133 步，自洽 PP 误差需 106 → 110 和 109 → 149 步。虽然第 512 步全部 DR 残差已低于 \(3\times10^{-15}\)，首源预测对真实 PP 仍有 27.02% 与 32.05% 的误差。该项对照两件共耗 42.10 秒，说明前向线性系统可以高度收敛，同时材料与实测仍有显著不符。</p>
+<h2 id="_11">限制与复算</h2>
+<p>两件已曝光实物足以否证这套冻结方法在这两个条件下的统一优势。不能据此证明所有端口参考都无效。若后续研究继续围绕 TwoCubes 的早期阶段，应在读取新结果前指定 PP 内部的几何无关保真约束和停止方式，而不能用这里的最低 TP 点回写本轮结论。跨频、极化和发射方向的反复检验不增加独立材料数量。</p>
+<p><a href="handoff.html">复算入口</a> · <a href="evidence/tables.html">逐件附录</a> · <a href="evidence/processes.csv">阶段时长</a> · <a href="public_checks2.py">公开数据算术复核</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel2/REPORT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从粗网拟合到紧支撑细网复核 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../resonance/index.html">114 模复验</a><a href="index.html">开放体细网</a><a href="../fresnel2/index.html">实测续验</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a><a href="../resonance/viewer.html">114 模切片</a></nav></header>
+<main><h1 id="_1">从粗网拟合到紧支撑细网复核</h1>
+<p><a href="index.html">续研报告</a> · <a href="dev_freeze.html">开发预案</a> · <a href="freeze.html">正式冻结</a> · <a href="../synthetic/index.html">上一轮开放域结果</a></p>
+<h2 id="_2">要排除的解释</h2>
+<p>上轮偏心核壳 9 和带孔空心体 9 的匹配软波在 12³ 上分别得到 0.493 和 0.704 的扣空场带外误差。16³ 追加十步后分别为 0.709 和 0.545。对前者有害的重拟合却对后者有利。可能原因包括粗格边界求积不能稳定估计内外界面、起点进入错误相位分支、体素空间能以边缘伪像拟合训练波。开发只看这两件已公开条件。新增机制的判定保留三维物理验收，同尺度纯 LM 是必要对照。</p>
+<h2 id="_3">分解规模与选网依据</h2>
+<p>直接构造完整 22³ 三分量矩阵，每频有 31,944 个自由度。把无材料区域代数消去，仅对实际非零体素做精确 LU，恢复空气域后再计算原方程逐列残差。在 L4 的预先标定中，均匀球只用于检查计算代价。表中每次均包括四频 16 列的求解、恢复和残差检查。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>网格</th>
+<th style="text-align: right;">归一化半径</th>
+<th style="text-align: right;">非零体素</th>
+<th style="text-align: right;">最大相对残差</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">3.13 × 10⁻⁶</td>
+<td style="text-align: right;">0.016</td>
+</tr>
+<tr>
+<td>16³</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">672</td>
+<td style="text-align: right;">5.56 × 10⁻⁶</td>
+<td style="text-align: right;">0.048</td>
+</tr>
+<tr>
+<td>18³</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">968</td>
+<td style="text-align: right;">4.34 × 10⁻⁶</td>
+<td style="text-align: right;">0.096</td>
+</tr>
+<tr>
+<td>20³</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">1,328</td>
+<td style="text-align: right;">4.51 × 10⁻⁶</td>
+<td style="text-align: right;">0.189</td>
+</tr>
+<tr>
+<td>22³</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">1,736</td>
+<td style="text-align: right;">2.29 × 10⁻⁶</td>
+<td style="text-align: right;">0.351</td>
+</tr>
+<tr>
+<td>22³</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">2,440</td>
+<td style="text-align: right;">3.19 × 10⁻⁶</td>
+<td style="text-align: right;">0.762</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 12³ 相同 Galerkin 模板下，紧支撑装配与原完整矩阵切片得到的网络相对差在本次浮点运算中为 0。由标定可知，多次 22³ 复核可行，最终采用独立于两套观测参考的 22³。实际空心体与单层球的支撑体素数、谐振程度不同，单步费用仍可能明显超过表中值。<a href="grid.py">标定脚本</a></p>
+<h2 id="_4">成像开发</h2>
+<p>两件各用一份仍在原合同中的 70 dB 观测。先从同一幅值、尺度和几何字典拟合，再对 Geom-LM 与 Mesh-Port 走完整的 16³ 和 22³ 续推。所有新增提案均重新解无辅助变量的物理场。开发封存清单 SHA256 为 <code>c82e4b4d933bdbee898aa9465ec41b4e14528ff86a1a7ddc9fc715a9d63953e1</code>。</p>
+<p>表中的共同列是 22³ 以体积交叠守恒方式投影到 12³ 后的连续误差和 IoU。积分误差直接比较 22³ 与 24³ 分片常数场。原生 IoU 按真实体积交叠计算。H1 与 H2 是 24³ 的扣空场相对误差，另列相同 H2 预测对 32³ 参考的误差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>方法</th>
+<th style="text-align: right;">共同连续</th>
+<th style="text-align: right;">共同 IoU</th>
+<th style="text-align: right;">积分误差</th>
+<th style="text-align: right;">原生 IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">32³ H2</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核壳 9</td>
+<td>Geom-LM</td>
+<td style="text-align: right;">0.064</td>
+<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">0.259</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">1.071</td>
+<td style="text-align: right;">31.39</td>
+</tr>
+<tr>
+<td>核壳 9</td>
+<td>Mesh-Port</td>
+<td style="text-align: right;">0.064</td>
+<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">0.259</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">1.072</td>
+<td style="text-align: right;">50.42</td>
+</tr>
+<tr>
+<td>空心体 9</td>
+<td>Geom-LM</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">0.439</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.246</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">79.30</td>
+</tr>
+<tr>
+<td>空心体 9</td>
+<td>Mesh-Port</td>
+<td style="text-align: right;">0.253</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">0.494</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">0.260</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">0.736</td>
+<td style="text-align: right;">92.53</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="核壳 9 的三向切面与等值面" src="figures/dev_shell_e09.png" /></p>
+<p><img alt="空心体 9 的三向切面与等值面" src="figures/dev_hollow_e09.png" /></p>
+<p>核壳两条路径到达近似相同的物理解。带孔空心体的旧形态参数没有独立圆孔和偏转角，新的 Geom-LM 已能恢复这两个特征。这里的改变同时包括了结构先验、网格、求积、筛选和细格微调。匹配臂没有单独取得优势。正式轮增加跨网定价和开路软波两条中间臂，以区分各部分的影响。</p>
+<p>正式冻结中空心体 9 的 Geom-LM 共同 IoU 由四位显示值 0.7285 再次舍入为 0.729。原始数值为 0.728486646884273，此处直接保留三位为 0.728。冻结原文和训练包保留不变。</p>
+<h2 id="_5">回执与故障</h2>
+<p>首个打包版本由旧模块导入路径覆盖了本轮源码位置，程序在读取反演数据前因找不到本轮源码退出。路径修正后，第一件的两条训练均已完成。独立预测初始化时，另一个网格对象没有子格求积坐标，首次预测中断。保留旧源包、日志和原有训练结果，只给预测网格补上相同的求积坐标。训练算子、候选与选择均未更改。两套包的相同成员中只有 runner.py 发生变化。第二次运行读取第一件的原有训练回执，完成预测后才开始第二件。必须把第一次运行的 167 秒左右训练时间加入重启后总耗时，不能仅引用第二次的日志。</p>
+<p><a href="dev/scores24.csv">24³ 原表</a> · <a href="dev/scores32.csv">32³ 原表</a> · <a href="dev/history.csv">逐步回执</a> · <a href="dev/sealed.json">封存</a> · <a href="dev/audit.csv">选择重放</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic2/DEVELOPMENT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么材料步会卡在零点</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:#162d40;font:16px/1.66 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:0 auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:14px;color:#516880}
+a{color:#006b60}button{background:white;color:#155960;border:1px solid #92b5b4;border-radius:7px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+button:hover{background:#e5f5ef}h1{font-size:clamp(1.4rem,4vw,2.2rem);line-height:1.25;margin:24px 0 10px}h2{font-size:1.07rem;margin:0 0 10px}
+.controls,.chart,.table{padding:20px 22px;background:white;border:1px solid #dae4ea;border-radius:13px}label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:16px}input{width:100%;accent-color:#007565;margin:10px 0 18px}
+p{margin:6px 0 16px}.note{font-size:.9rem;color:#456071}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+svg{width:100%;display:block}output{color:#056452;font-weight:650}#key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.86rem}
+.table{margin:16px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.94rem;min-width:580px}td,th{text-align:right;padding:8px 6px;border-bottom:1px solid #dfe8ed}
+th:first-child,td:first-child{text-align:left}.ok{color:#00705c}.no{color:#aa4112}#insight{padding:11px 14px;background:#ebf5f3;border-left:3px solid #007565;margin:9px 0 0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:14px}
+main{padding:12px}.btns{grid-column:span 2}.controls,.chart,.table{padding:14px}#insight{font-size:.88rem}}
+</style></head>
+<body><main><header><span>PORT–MAXWELL　/　全可见亮块</span><span><a href="theory.html">公式与证明</a>　<a href="index.html">114 模试验</a></span></header>
+<h1>端口耗散何时能让第一步离开零点</h1>
+<p>设标量材料真值为盒上限 r，初值为零。拖动失谐、加载和软化强度，观察材料拟合损失的初始斜率。曲线由解析式实时计算，与三维实测数据分开。</p>
+<section class="layout">
+<div class="controls" id="settings"></div>
+<div class="chart"><h2>拟合损失相对于零初值的变化</h2><div id="key"></div>
+<svg viewBox="0 0 670 355" role="img" aria-label="四条路径的归一化损失"></svg>
+<p class="note">纵轴使用对数刻度。右端真值处损失为零，图内下限为千分之一。虚线表示初始损失。</p>
+<p id="insight" aria-live="polite"></p></div></section>
+<section class="table"><h2>四种路径，三个不同的问题</h2>
+<div class="scroll"><table><thead><tr><th>参考与约束</th><th>零点斜率</th><th>第一步</th><th>统一下界 m</th><th>前向 ρ(CIE-6)</th></tr></thead><tbody></tbody></table></div>
+<p class="note">下界 m 为正时，在所有自伴失谐和同一材料盒内，全可见无噪材料矩有统一的下降证书。m 非正时，仍需看对应材料和初值。最后一列问的是固定真材的实移位电流迭代是否收敛。它不含软化参数。</p>
+<p>记 α = 1 + 0.002i，d = 1/Q + h，γ = 1/r，A(x) = H − id − αx。消去软电流后，b(x) = |A(x)|² + τ |1 − iγαx|²，归一化目标为 (1 − x/r)² b(0)/b(x)。虚拟加载同时作用于观测和预测。物理参考 h₀ = 0.01/1.003。此例全可见，可以直接求逆。隐藏模式、噪声及几何先验对三维反演另有影响。</p></section></main>
+<script>
+const $=q=>document.querySelector(q), by=id=>document.getElementById(id);
+const inputs=[['r','上界 r',5,11,.1,11],['offset','失谐 H / r',-.25,1.25,.01,.5],['h','虚拟阻尼 h',.01,3.25,.01,2],['tau','软化 τ',0,125,.0025,27.75],['q','空腔 Q',100,1000,10,500]];
+const actions=['推论的参数','扩大软化','端口近共振','恢复初值'];
+by('settings').innerHTML=inputs.map(([id,name,l,u,v,x])=>'<div><label for="'+id+'">'+name+'<output id="o'+id+'"></output></label><input type="range" id="'+id+'" min="'+l+'" max="'+u+'" step="'+v+'" value="'+x+'"></div>').join('')+'<div class="btns">'+actions.map((v,i)=>'<button id="preset'+i+'">'+v+'</button>').join('')+'</div>';
+const fmt=x=>Math.abs(x)<.0005?x.toExponential(2):x.toFixed(4), h0=.01/1.003;
+function draw(){
+ const [r,fraction,h,t,q]=inputs.map(([id])=>{let t=+by(id).value;by('o'+id).textContent=t;return t});
+ const H=r*fraction,g=1/r,l=.002,aa=1+l*l,legend=[],rows=[],paths=[];
+ const a=x=>55+595*x/r;const b=y=>18+(5.5-Math.min(5.5,Math.log10(Math.max(.001,y))))/8.5*288;
+ let graph='';
+ for(let k=-3;k<=5;k++){const y=b(10**k);graph+='<path d="M55 '+y+'H650" stroke="'+(k?'#dce7ee':'#718b95')+'" '+(k?'':'stroke-dasharray="3 5"')+'/><text x="46" y="'+(y+5)+'" text-anchor="end">'+(k>2?'10^'+k:10**k)+'</text>'}
+ for(let i=0;i<=5;i++){const x=a(r*i/5);graph+='<text x="'+x+'" y="328" text-anchor="middle">'+Number((r*i/5).toFixed(2))+'</text>'}
+ graph+='<text x="350" y="350" text-anchor="middle">估计对比度 x</text>';
+ for(let [name,hv,tau,color,dash] of [['物理参考',h0,0,'#af4b20',''],['只加耗散',h,0,'#255d9c','6 4'],['只用软电流',h0,t,'#946316','2 4'],['联合方法',h,t,'#007261','']]){
+   const d=1/q+hv,B=x=>(H-x)**2+(d+l*x)**2+tau*((1+g*l*x)**2+(g*x)**2);
+   const F=x=>(1-x/r)**2*B(0)/B(x),K=(H-r)*H+d*(d+l*r)+tau*(1+g*l*r),slope=-2*K/(r*B(0));
+   const c=aa*(1+tau*g*g),s=Math.max(0,Math.min(r,(c*r-2*l*(d+tau*g))/(2*(l*l+tau*g*g*aa+c))));
+   const m=(d+l*s)**2+tau*((1+g*l*s)**2+(g*s)**2)-c*s*(r-s);
+   const rho=r/(1+6*r)*Math.hypot(6+(H-l*d)/(H*H+d*d),(d+l*H)/(H*H+d*d));
+   rows.push('<tr><td style="color:'+color+'">'+name+'</td><td>'+fmt(slope)+'</td><td class="'+(slope<0?'ok':'no')+'">'+(slope<0?'下降':'受阻')+'</td><td class="'+(m>0?'ok':'no')+'">'+fmt(m)+'</td><td class="'+(rho<1?'ok':'no')+'">'+fmt(rho)+'</td></tr>');
+   paths.push({m,slope,rho});legend.push('<strong style="color:'+color+'">'+name+'</strong>');
+   let line='';for(let i=0;i<=1200;i++){let x=r*i/1200;line+=(i?'L':'M')+a(x).toFixed(2)+' '+b(F(x)).toFixed(2)}
+   graph+='<path d="'+line+'" stroke="'+color+'" stroke-width="2.3" fill="none" stroke-dasharray="'+dash+'"/>';
+ }
+ $('svg').innerHTML='<g fill="#344f63" font-size="14">'+graph+'</g>';by('key').innerHTML=legend.join('');$('tbody').innerHTML=rows.join('');
+ by('insight').textContent=(paths.slice(0,3).every(p=>p.slope>=0)&&paths[3].slope<0?'只有联合路径能从零点下降。':'有 '+paths.filter(p=>p.slope<0).length+' 条路径能从零点下降。')+(paths[3].m>0?'联合路径对整个亮块材料盒都有下降证书。':'联合路径目前没有全盒下降证书。')
+}
+inputs.forEach(([id])=>by(id).oninput=draw);actions.forEach((v,i)=>by('preset'+i).onclick=()=>{
+ if(i===3)inputs.forEach(([id,n,l,u,v,x])=>by(id).value=x);
+ if(i===0||i===1){by('h').value=2;by('offset').value=.5;by('tau').value=(+by('r').value)**2/(i?1:4)-(i?0:2.5)}
+ if(i===2)by('offset').value=0;draw()
+});draw()
+</script></body></html>

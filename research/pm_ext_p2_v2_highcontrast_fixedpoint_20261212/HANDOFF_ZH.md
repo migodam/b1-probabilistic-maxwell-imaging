@@ -1,5 +1,17 @@
 # P2-v2 交接与复现
 
+## 续验与本次完整复算包
+
+[续验版本](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p2-v2-resonant-20261212) 中的 pm-p2-v2-resonant-20261212-replay.zip 包含本页后续所述早期包的复算输入，以及新结果。请保留解包后的隐藏目录。脚本从解包根目录运行，实测只公开派生数值、材料、图和代码。实测原波须另备同版授权数据。三条线的输入、冻结文件、设备、时间口径、逐条命令与失败记录在以下交接页。
+
+|子问题|主要证据|复算入口|
+|---|---|---|
+|114 模闭腔与全可见亮块定理|[独立几何、阶段互换和尖锐反例](resonance/REPORT_ZH.md) · [观测登记](resonance/observations.csv) · [自由切片](resonance/viewer.html)|[CPU 复算与图表](resonance/HANDOFF_ZH.md)|
+|三维开放域|[独立 22³ 与两套测量网](synthetic2/REPORT_ZH.md)|[L4 交接](synthetic2/HANDOFF_ZH.md) · [重算命令](synthetic2/REPRODUCE_ZH.md)|
+|Institut Fresnel 3D|[真实两件与阶段误差](fresnel2/REPORT_ZH.md)|[正式求解、读出与独立检查](fresnel2/HANDOFF_ZH.md) · [保边探索](fresnel2/edge/HANDOFF_ZH.md)|
+
+## 初版复现索引
+
 [中文报告](REPORT_ZH.md) · [定理、推导与反例](THEORY_ZH.md) · [交互相图](explorer.html) · [三维图册](atlas.html) · [版本和复算包](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p2-v2-highcontrast-20261212)
 
 ## 怎样使用归档

@@ -398,3 +398,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 实时闭环选码、局域信息与三维成像
 
 按 pm_p7v2_open_20261212、pm_p7v2_sparse_open_20261212、pm_p7v2_sparse_pec_20261212 和 pm_p7v2_walsh_20261212 查询。六件经典体、六件新偏心体、十件新高 Q 闭腔材料及一个解析正例分开统计。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_RESONANCE_20261212 -->
+## 114 模闭腔的盲测与端口可见性
+
+用 pm_p2_v2_resonance_20261212 复算 114 模强散射的联合门。三批不要混池，固定几何有曝光史。开域和 Fresnel 沿用旧观测，同一物体跨轮不增加独立样本。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)

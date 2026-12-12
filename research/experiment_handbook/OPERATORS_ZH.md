@@ -294,3 +294,9 @@ p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能
 ## 实时闭环选码、局域信息与三维成像
 
 pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并另行验证留出预测。pm_p7v2_ternary 只做物理上界。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_RESONANCE_20261212 -->
+## 114 模闭腔的盲测与端口可见性
+
+114 模材料矩经过有限余弦积分。更换虚拟阻尼能改变非线性轨迹，无法打破模态矩完全相同的材料对。实测以同一物理场复核，开域的独立网与匹配网读出分列。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)
