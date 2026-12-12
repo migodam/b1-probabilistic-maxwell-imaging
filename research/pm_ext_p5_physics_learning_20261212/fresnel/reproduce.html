@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实测复算 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../methods.html">公式与学习</a><a href="../rf.html">5+1 证明</a><a href="../protocol.html">冻结方案</a><a href="../cloud.html">云端复算</a><a href="../tables.html">逐件结果</a><a href="index.html">实测细节</a><a href="protocol.html">实测合同</a><a href="reproduce.html" aria-current="page">实测复算</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="fresnel">Fresnel 三维实测的计算与复现</h1>
+<p><a href="protocol.html">冻结方案</a> · <a href="summary.csv">合计</a> · <a href="waves.csv">原波与分频</a> · <a href="material.csv">体积与切面</a> · <a href="costs.csv">同机时钟</a> · <a href="accepted.csv">逐步验收</a> · <a href="verification.csv">物理复验</a></p>
+<h2 id="_1">先验与场方程的边界</h2>
+<p>取时谐约定 \(e^{-i\omega t}\)，共用一个频率不变的实对比度 \(x=\varepsilon_r-1\)。母离散量以三分量体电流表示，\(C=\operatorname{diag}(x)\otimes I_3\)，\(G=G^T\) 为含立方自项和近单元积分的复对称并矢核。每个激励列满足</p>
+<p>\[
+ J=C(E^{\rm inc}+GJ),\qquad E=E^{\rm inc}+GJ .
+\]</p>
+<p>记 \(S=\{i:x_i&gt;0\}\)。对 \(i\notin S\)，\(C_i=0\) 立即给出 \(J_i=0\)，对于 \(i\in S\) 则有</p>
+<p>\[
+ (I-C_S G_{SS})J_S=C_S E^{\rm inc}_S,\qquad
+ E_W=E^{\rm inc}_W+G_{WS}J_S.
+\]</p>
+<p>第一式采用每频一次复双精度 LU，解 36 个虚拟接收源。在需要求导的已接纳点复用同一分解，求出 81 个发射源的响应。第二式只须计算待更新坐标集 \(W\) 的畸变场，包括拟新增的空气格。离散模型中这两式对给定材料精确成立。<strong>压缩假设发生在材料更新时</strong>，最多保留 512 个非零格，约占全盒 3.70%。限制支撑有助于控制计算量，也可能误删弱结构。代码没有预置物体位置或体积。</p>
+<p>设 \(U,V\) 分别为发射与虚拟接收的入射模态矩阵，\(a\) 包含接收尺度与单元体积。原波 \(Z=a V^T J_U\)。因为</p>
+<p>\[
+ (I-CG)^{-1}C=C(I-GC)^{-1}
+ =\big[(I-CG)^{-1}C\big]^T,
+\]</p>
+<p>同一原波可写成 \(a J_V^T U\)。对 \((I-CG)J_U=CU\) 微分得 \((I-CG)dJ_U=dC(U+GJ_U)=dC E_U\)。又 \(E_V=(I-GC)^{-1}V\)，所以</p>
+<p>\[
+ dZ=a V^T(I-CG)^{-1}dC E_U = a E_V^T dC E_U .
+\]</p>
+<p>以上 \(T\) 指转置，不共轭。只取真实测量键。若 \(p=g\overline{Z}\) 为冻结 PP 仪器映射，\(r\) 为测量空间复向量，则 \(\operatorname{Re}\langle r,g\overline{dZ}\rangle=\operatorname{Re}\langle g\overline r,dZ\rangle\)，这里内积为 \(u^H v\)。因此实材料梯度用物理 Jacobian 的 Hermitian 转置作用到 \(g\overline r\) 后取实部。TP 读出由同键的物理 PP 乘冻结泄漏系数，加到定标 TP。未测的角度没有补零约束。</p>
+<p>每个受测候选在全部 13 个拟合频率检查未移位方程逐模态相对残差，超时不能接纳。公式在空气格的残差严格为零，因此支撑内范数等于全域范数。<a href="verify.py">verify.py</a> 另将 7.50 GHz 的电流放回全域，用旧版 FFT 算子重算原方程，对照全部 PP、TP 预测，并在独立随机稀疏材料上核对进入空气格的中心差分、共轭实伴随和双边扩散的守恒。后三项只检验算子，未读实物真值。</p>
+<h2 id="_2">重跑和独立评分</h2>
+<p>在项目根目录执行。数值包的默认位置为 <code>.artifacts/pm_ext_p5_physics_learning_20261212/fresnel/</code>。标准件增益取已冻结的 <a href="../../port_maxwell_gpu_fresnel_20261207/refine/evidence/twospheres_iop_processed.json">TwoSpheres 官方处理标定</a>。可由<a href="../../port_maxwell_gpu_fresnel_20261207/refine/twospheres_calibrate.py">原标定代码</a>使用独立标准件重建。测量和来源见 <a href="https://iopscience.iop.org/article/10.1088/0266-5611/25/2/024001/data">IOP 2009 数据页</a> 和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/D_FRESNEL_ZH.md">母审计</a>。原始文件由发布者提供，结果包仅保存预测与其几何键。</p>
+<pre><code class="language-bash">P=research/pm_ext_p5_physics_learning_20261212/fresnel
+OLD=research/port_maxwell_gpu_fresnel_20261207
+CASE=.artifacts/pm_ext_p5_physics_learning_20261212/fresnel_from_iop
+PY=Gaussian/.venv_nn/bin/python
+mkdir -p &quot;$CASE&quot;
+&quot;$PY&quot; -B &quot;$OLD/fresnel_split.py&quot; --fetch --raw &quot;$CASE/raw&quot; --audit &quot;$CASE/split.json&quot; \
+  --online &quot;$CASE/online&quot; --vault &quot;$CASE/scorer&quot; --observation iop_processed
+cp &quot;$OLD/refine/evidence/twospheres_iop_processed.json&quot; &quot;$CASE/online/calibration.json&quot;
+&quot;$PY&quot; -B &quot;$P/run.py&quot; --online &quot;$CASE/online&quot; --work &quot;$CASE/sealed&quot;
+&quot;$PY&quot; -B &quot;$P/score.py&quot; --work &quot;$CASE/sealed&quot; --vault &quot;$CASE&quot; --out &quot;$CASE/report&quot;
+&quot;$PY&quot; -B &quot;$P/verify.py&quot; --work &quot;$CASE/sealed&quot; --online &quot;$CASE/online&quot; --out &quot;$CASE/report&quot;
+&quot;$PY&quot; -B &quot;$P/diagnostics.py&quot; --report &quot;$CASE/report&quot;
+</code></pre>
+<p>若出版方页面不能自动取件，先将八个原始 <code>.exp</code> 放入 <code>$CASE/raw</code> 后省略 <code>--fetch</code>。普通 Python 环境装 NumPy、SciPy 即可在前三个脚本中使用。已存母观测可直接以以下命令操作，新的反演请指定一个空的 <code>--work</code>，已有封存会自动跳过。仅复评分本轮材料时省略第一条。以下沿用上面的 P 和 PY 变量。</p>
+<pre><code class="language-bash">&quot;$PY&quot; -B &quot;$P/run.py&quot;
+&quot;$PY&quot; -B &quot;$P/score.py&quot;
+&quot;$PY&quot; -B &quot;$P/verify.py&quot;
+&quot;$PY&quot; -B &quot;$P/diagnostics.py&quot;
+</code></pre>
+<p><a href="run.py">run.py</a> 在线只打开目标拟合波、预测几何和冻结定标。保存每一步的材料和拟合预测 <code>stepNN.npz</code>、最终 <code>fit.npz</code>、逐步时钟与解算计数 <code>fit.json</code>，然后重解所有 45,927 个指定读出键，保存各终点的 <code>heldNN.npz</code>、<code>sealed.json</code> 及总清单 <code>all_sealed.json</code>。<a href="score.py">score.py</a> 检查四个终点后，按 MHz、发射方位、发射极角、接收方位和极化五列物理键与实测合并。PP 饱和行只在评分时按原标记剔除。相对误差按复数能量合并，额外列出复 RMS，均无增益再拟合。</p>
+<p><code>primary</code> 为每臂 210 秒内独立接纳的最后一点。<code>common</code> 为该物两臂共同达到的最大接纳步数，步数相同时与主表相同。两种读法以及分频均是配对条件。CPU 时间与墙钟可能明显不同，实际接纳步数会随系统负载变化。训练耗时为零，去噪是固定算术操作，物理方向与全波审计单列。拟合墙钟包含建模、物理求解、推断、记录和超时操作。总批次墙钟另含启动、并行调度、最终写盘、公开设计读出及其封存。历史标准件仪器校准成本由原研究共享，不计入单目标时钟。</p>
+<p><code>maps.npz</code> 中两个实物各有 <code>_gt</code>、<code>_B</code>、<code>_DBIM</code> 和公共步数的 <code>_B_common</code>、<code>_DBIM_common</code>。这些都是按 x、y、z 排列的实对比度。这里的 gt 表示发表资料推算出的名义体积分数乘名义材料对比度，仪器未测逐格介电常数。<code>_idx</code> 和 <code>_mm</code> 给对应三个切面的位置。体积的单位为 mm³，切面面积为 mm²。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPRODUCE_ZH.md">Markdown 原文</a></footer></body></html>

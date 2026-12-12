@@ -1,0 +1,2503 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>逐件结果 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="index.html">结论与实测</a><a href="atlas.html">三维切面</a><a href="methods.html">公式与学习</a><a href="rf.html">5+1 证明</a><a href="protocol.html">冻结方案</a><a href="cloud.html">云端复算</a><a href="tables.html" aria-current="page">逐件结果</a><a href="fresnel/index.html">实测细节</a><a href="cavity/index.html">闭腔</a><a href="handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">六件开域材料的逐件核对</h1>
+<p><a href="index.html">报告</a> · <a href="atlas.html">三维交互切面</a> · <a href="evidence/scores.csv">120 条完整评分</a> · <a href="evidence/historical.csv">历史 48 条</a> · <a href="evidence/pairs.csv">逐件配对差</a> · <a href="evidence/frontend_trajectory.csv">失配轨迹</a></p>
+<h2 id="_2">三种近端与两种历史解法</h2>
+<p>每行是同档六件的中位数。C 仅共同物理步，A 学习材料残差，B 无训练去噪。六步后可另接三次全波试探。PM 是历史直接法，Fisher 是历史无源 Virtual VNA。SNR 行不能合并当作十二件独立物体。拟合列表示用于成像的复波误差，单位和两种留出一样。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>方法</th>
+<th>端点</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部误差</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">拟合/σ</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">含留出 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>六步</td>
+<td style="text-align: right;">0.8473</td>
+<td style="text-align: right;">0.8734</td>
+<td style="text-align: right;">0.4780</td>
+<td style="text-align: right;">0.5358</td>
+<td style="text-align: right;">0.6036</td>
+<td style="text-align: right;">1.4088</td>
+<td style="text-align: right;">7.18</td>
+<td style="text-align: right;">45.36</td>
+<td style="text-align: right;">26.56</td>
+<td style="text-align: right;">40.81</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>精修</td>
+<td style="text-align: right;">0.7099</td>
+<td style="text-align: right;">0.7518</td>
+<td style="text-align: right;">0.5313</td>
+<td style="text-align: right;">0.4980</td>
+<td style="text-align: right;">0.4567</td>
+<td style="text-align: right;">1.3102</td>
+<td style="text-align: right;">5.89</td>
+<td style="text-align: right;">38.00</td>
+<td style="text-align: right;">26.77</td>
+<td style="text-align: right;">74.80</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>六步</td>
+<td style="text-align: right;">0.8395</td>
+<td style="text-align: right;">0.8667</td>
+<td style="text-align: right;">0.4775</td>
+<td style="text-align: right;">0.5306</td>
+<td style="text-align: right;">0.5989</td>
+<td style="text-align: right;">1.3752</td>
+<td style="text-align: right;">7.28</td>
+<td style="text-align: right;">45.28</td>
+<td style="text-align: right;">25.98</td>
+<td style="text-align: right;">41.27</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>精修</td>
+<td style="text-align: right;">0.7020</td>
+<td style="text-align: right;">0.7705</td>
+<td style="text-align: right;">0.5259</td>
+<td style="text-align: right;">0.4588</td>
+<td style="text-align: right;">0.4599</td>
+<td style="text-align: right;">1.3668</td>
+<td style="text-align: right;">4.81</td>
+<td style="text-align: right;">35.40</td>
+<td style="text-align: right;">28.34</td>
+<td style="text-align: right;">74.03</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>六步</td>
+<td style="text-align: right;">0.6776</td>
+<td style="text-align: right;">0.7242</td>
+<td style="text-align: right;">0.5098</td>
+<td style="text-align: right;">0.4467</td>
+<td style="text-align: right;">0.4282</td>
+<td style="text-align: right;">1.3604</td>
+<td style="text-align: right;">11.15</td>
+<td style="text-align: right;">40.05</td>
+<td style="text-align: right;">31.76</td>
+<td style="text-align: right;">40.58</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>精修</td>
+<td style="text-align: right;">0.4557</td>
+<td style="text-align: right;">0.5933</td>
+<td style="text-align: right;">0.5820</td>
+<td style="text-align: right;">0.3288</td>
+<td style="text-align: right;">0.2663</td>
+<td style="text-align: right;">1.2550</td>
+<td style="text-align: right;">2.97</td>
+<td style="text-align: right;">27.38</td>
+<td style="text-align: right;">26.16</td>
+<td style="text-align: right;">76.74</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>PM</td>
+<td>历史短</td>
+<td style="text-align: right;">0.9207</td>
+<td style="text-align: right;">0.9235</td>
+<td style="text-align: right;">0.4114</td>
+<td style="text-align: right;">0.5901</td>
+<td style="text-align: right;">0.4635</td>
+<td style="text-align: right;">1.6117</td>
+<td style="text-align: right;">4.71</td>
+<td style="text-align: right;">39.86</td>
+<td style="text-align: right;">34.58</td>
+<td style="text-align: right;">125.32</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>PM</td>
+<td>历史长</td>
+<td style="text-align: right;">0.3210</td>
+<td style="text-align: right;">0.4316</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">0.2463</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">1.2259</td>
+<td style="text-align: right;">1.23</td>
+<td style="text-align: right;">8.89</td>
+<td style="text-align: right;">11.95</td>
+<td style="text-align: right;">273.44</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>Fisher</td>
+<td>历史短</td>
+<td style="text-align: right;">0.9079</td>
+<td style="text-align: right;">0.9143</td>
+<td style="text-align: right;">0.4111</td>
+<td style="text-align: right;">0.5969</td>
+<td style="text-align: right;">0.4542</td>
+<td style="text-align: right;">1.6554</td>
+<td style="text-align: right;">4.72</td>
+<td style="text-align: right;">36.87</td>
+<td style="text-align: right;">37.43</td>
+<td style="text-align: right;">130.94</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>Fisher</td>
+<td>历史长</td>
+<td style="text-align: right;">0.3220</td>
+<td style="text-align: right;">0.4318</td>
+<td style="text-align: right;">0.6780</td>
+<td style="text-align: right;">0.2474</td>
+<td style="text-align: right;">0.0920</td>
+<td style="text-align: right;">1.2275</td>
+<td style="text-align: right;">1.23</td>
+<td style="text-align: right;">8.71</td>
+<td style="text-align: right;">12.03</td>
+<td style="text-align: right;">313.16</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>六步</td>
+<td style="text-align: right;">0.9046</td>
+<td style="text-align: right;">0.9217</td>
+<td style="text-align: right;">0.4574</td>
+<td style="text-align: right;">0.5667</td>
+<td style="text-align: right;">0.6485</td>
+<td style="text-align: right;">1.3630</td>
+<td style="text-align: right;">22.50</td>
+<td style="text-align: right;">143.56</td>
+<td style="text-align: right;">83.55</td>
+<td style="text-align: right;">45.05</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>精修</td>
+<td style="text-align: right;">0.8469</td>
+<td style="text-align: right;">0.8726</td>
+<td style="text-align: right;">0.5364</td>
+<td style="text-align: right;">0.5786</td>
+<td style="text-align: right;">0.5428</td>
+<td style="text-align: right;">1.2528</td>
+<td style="text-align: right;">17.54</td>
+<td style="text-align: right;">113.68</td>
+<td style="text-align: right;">88.37</td>
+<td style="text-align: right;">77.28</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>六步</td>
+<td style="text-align: right;">0.8925</td>
+<td style="text-align: right;">0.9111</td>
+<td style="text-align: right;">0.4596</td>
+<td style="text-align: right;">0.5578</td>
+<td style="text-align: right;">0.6427</td>
+<td style="text-align: right;">1.3555</td>
+<td style="text-align: right;">22.92</td>
+<td style="text-align: right;">143.45</td>
+<td style="text-align: right;">84.52</td>
+<td style="text-align: right;">47.06</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>精修</td>
+<td style="text-align: right;">0.8318</td>
+<td style="text-align: right;">0.8594</td>
+<td style="text-align: right;">0.5354</td>
+<td style="text-align: right;">0.5669</td>
+<td style="text-align: right;">0.5326</td>
+<td style="text-align: right;">1.2685</td>
+<td style="text-align: right;">17.13</td>
+<td style="text-align: right;">114.46</td>
+<td style="text-align: right;">88.32</td>
+<td style="text-align: right;">78.75</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>六步</td>
+<td style="text-align: right;">0.6840</td>
+<td style="text-align: right;">0.7293</td>
+<td style="text-align: right;">0.4969</td>
+<td style="text-align: right;">0.4493</td>
+<td style="text-align: right;">0.4349</td>
+<td style="text-align: right;">1.3461</td>
+<td style="text-align: right;">35.25</td>
+<td style="text-align: right;">124.47</td>
+<td style="text-align: right;">104.37</td>
+<td style="text-align: right;">51.82</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>精修</td>
+<td style="text-align: right;">0.5968</td>
+<td style="text-align: right;">0.6682</td>
+<td style="text-align: right;">0.5851</td>
+<td style="text-align: right;">0.4491</td>
+<td style="text-align: right;">0.3341</td>
+<td style="text-align: right;">1.1730</td>
+<td style="text-align: right;">7.16</td>
+<td style="text-align: right;">79.98</td>
+<td style="text-align: right;">90.51</td>
+<td style="text-align: right;">84.35</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>PM</td>
+<td>历史短</td>
+<td style="text-align: right;">0.9888</td>
+<td style="text-align: right;">0.9796</td>
+<td style="text-align: right;">0.3898</td>
+<td style="text-align: right;">0.5940</td>
+<td style="text-align: right;">0.5013</td>
+<td style="text-align: right;">1.7198</td>
+<td style="text-align: right;">18.37</td>
+<td style="text-align: right;">133.78</td>
+<td style="text-align: right;">111.65</td>
+<td style="text-align: right;">118.02</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>PM</td>
+<td>历史长</td>
+<td style="text-align: right;">0.4086</td>
+<td style="text-align: right;">0.4975</td>
+<td style="text-align: right;">0.6477</td>
+<td style="text-align: right;">0.3476</td>
+<td style="text-align: right;">0.0894</td>
+<td style="text-align: right;">1.0921</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">24.36</td>
+<td style="text-align: right;">44.65</td>
+<td style="text-align: right;">540.83</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>Fisher</td>
+<td>历史短</td>
+<td style="text-align: right;">0.9914</td>
+<td style="text-align: right;">0.9822</td>
+<td style="text-align: right;">0.3889</td>
+<td style="text-align: right;">0.6119</td>
+<td style="text-align: right;">0.4874</td>
+<td style="text-align: right;">1.6356</td>
+<td style="text-align: right;">20.25</td>
+<td style="text-align: right;">125.18</td>
+<td style="text-align: right;">114.79</td>
+<td style="text-align: right;">117.49</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>Fisher</td>
+<td>历史长</td>
+<td style="text-align: right;">0.4602</td>
+<td style="text-align: right;">0.5364</td>
+<td style="text-align: right;">0.6122</td>
+<td style="text-align: right;">0.3972</td>
+<td style="text-align: right;">0.0881</td>
+<td style="text-align: right;">1.0791</td>
+<td style="text-align: right;">1.64</td>
+<td style="text-align: right;">24.04</td>
+<td style="text-align: right;">44.23</td>
+<td style="text-align: right;">591.13</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">逐件对照</h2>
+<p>H1 与 H2 均用带噪测量，单位为复热噪声 RMS。空场比为误差范数除以测量减空场的范数，小于 1 才比直接预测空场好。热噪声参考分别为 1.04661 与 1.08355。C、A、B 后加 + 表示同样的精修。末列按热噪声双检验判定。重点体积列为空腔或气泡阈上填充率、偏心高核 IoU，其余显示大于等于一个粗格体积的连通块数。</p>
+<h3 id="_4">四立方体</h3>
+<p><a href="figures/four_cubes_70.png">70 dB 三切面与体积</a> · <a href="figures/four_cubes_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">0.471</td>
+<td style="text-align: right;">0.524</td>
+<td style="text-align: right;">0.498</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">15.241</td>
+<td style="text-align: right;">11.453</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.404</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">0.515</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">11.902</td>
+<td style="text-align: right;">9.691</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">12 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">0.467</td>
+<td style="text-align: right;">0.521</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">0.320</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">15.270</td>
+<td style="text-align: right;">11.601</td>
+<td style="text-align: right;">0.412</td>
+<td style="text-align: right;">0.209</td>
+<td style="text-align: right;">16 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.386</td>
+<td style="text-align: right;">0.573</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">7.046</td>
+<td style="text-align: right;">9.093</td>
+<td style="text-align: right;">0.190</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.293</td>
+<td style="text-align: right;">0.385</td>
+<td style="text-align: right;">0.573</td>
+<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">7.021</td>
+<td style="text-align: right;">8.997</td>
+<td style="text-align: right;">0.189</td>
+<td style="text-align: right;">0.162</td>
+<td style="text-align: right;">12 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">0.569</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">7.106</td>
+<td style="text-align: right;">9.103</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">13 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">0.559</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">0.461</td>
+<td style="text-align: right;">0.371</td>
+<td style="text-align: right;">0.200</td>
+<td style="text-align: right;">53.335</td>
+<td style="text-align: right;">40.932</td>
+<td style="text-align: right;">0.456</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">21 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.427</td>
+<td style="text-align: right;">0.488</td>
+<td style="text-align: right;">0.490</td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">39.705</td>
+<td style="text-align: right;">29.508</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">15 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">0.591</td>
+<td style="text-align: right;">0.460</td>
+<td style="text-align: right;">0.363</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">53.137</td>
+<td style="text-align: right;">40.064</td>
+<td style="text-align: right;">0.454</td>
+<td style="text-align: right;">0.228</td>
+<td style="text-align: right;">19 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">0.384</td>
+<td style="text-align: right;">0.453</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.294</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">15.749</td>
+<td style="text-align: right;">18.374</td>
+<td style="text-align: right;">0.135</td>
+<td style="text-align: right;">0.105</td>
+<td style="text-align: right;">17 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">0.359</td>
+<td style="text-align: right;">0.434</td>
+<td style="text-align: right;">0.575</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">15.098</td>
+<td style="text-align: right;">18.525</td>
+<td style="text-align: right;">0.129</td>
+<td style="text-align: right;">0.106</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">0.383</td>
+<td style="text-align: right;">0.452</td>
+<td style="text-align: right;">0.543</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">16.165</td>
+<td style="text-align: right;">18.785</td>
+<td style="text-align: right;">0.138</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">16 块</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_5">偏心核壳</h3>
+<p><a href="figures/eccentric_core_shell_70.png">70 dB 三切面与体积</a> · <a href="figures/eccentric_core_shell_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">1.182</td>
+<td style="text-align: right;">1.172</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.832</td>
+<td style="text-align: right;">0.788</td>
+<td style="text-align: right;">48.418</td>
+<td style="text-align: right;">31.523</td>
+<td style="text-align: right;">1.211</td>
+<td style="text-align: right;">0.626</td>
+<td style="text-align: right;">核心 0.015</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">1.004</td>
+<td style="text-align: right;">1.004</td>
+<td style="text-align: right;">0.394</td>
+<td style="text-align: right;">0.792</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">41.340</td>
+<td style="text-align: right;">42.815</td>
+<td style="text-align: right;">1.034</td>
+<td style="text-align: right;">0.850</td>
+<td style="text-align: right;">核心 0.000</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">1.177</td>
+<td style="text-align: right;">1.167</td>
+<td style="text-align: right;">0.369</td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.781</td>
+<td style="text-align: right;">49.208</td>
+<td style="text-align: right;">30.683</td>
+<td style="text-align: right;">1.231</td>
+<td style="text-align: right;">0.609</td>
+<td style="text-align: right;">核心 0.014</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">1.253</td>
+<td style="text-align: right;">1.240</td>
+<td style="text-align: right;">0.377</td>
+<td style="text-align: right;">0.924</td>
+<td style="text-align: right;">0.759</td>
+<td style="text-align: right;">43.885</td>
+<td style="text-align: right;">32.046</td>
+<td style="text-align: right;">1.098</td>
+<td style="text-align: right;">0.636</td>
+<td style="text-align: right;">核心 0.010</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">1.113</td>
+<td style="text-align: right;">1.107</td>
+<td style="text-align: right;">0.405</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">42.534</td>
+<td style="text-align: right;">36.272</td>
+<td style="text-align: right;">1.064</td>
+<td style="text-align: right;">0.720</td>
+<td style="text-align: right;">核心 0.004</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">1.255</td>
+<td style="text-align: right;">1.241</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">0.763</td>
+<td style="text-align: right;">44.415</td>
+<td style="text-align: right;">31.329</td>
+<td style="text-align: right;">1.111</td>
+<td style="text-align: right;">0.622</td>
+<td style="text-align: right;">核心 0.010</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">1.192</td>
+<td style="text-align: right;">1.181</td>
+<td style="text-align: right;">0.363</td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.805</td>
+<td style="text-align: right;">149.923</td>
+<td style="text-align: right;">95.308</td>
+<td style="text-align: right;">1.185</td>
+<td style="text-align: right;">0.598</td>
+<td style="text-align: right;">核心 0.015</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">1.021</td>
+<td style="text-align: right;">1.020</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.795</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">126.990</td>
+<td style="text-align: right;">142.435</td>
+<td style="text-align: right;">1.004</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">核心 0.000</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">1.186</td>
+<td style="text-align: right;">1.176</td>
+<td style="text-align: right;">0.370</td>
+<td style="text-align: right;">0.832</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">149.950</td>
+<td style="text-align: right;">96.990</td>
+<td style="text-align: right;">1.186</td>
+<td style="text-align: right;">0.609</td>
+<td style="text-align: right;">核心 0.014</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">1.273</td>
+<td style="text-align: right;">1.258</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">138.151</td>
+<td style="text-align: right;">106.925</td>
+<td style="text-align: right;">1.092</td>
+<td style="text-align: right;">0.671</td>
+<td style="text-align: right;">核心 0.009</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">1.153</td>
+<td style="text-align: right;">1.144</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.651</td>
+<td style="text-align: right;">130.384</td>
+<td style="text-align: right;">115.878</td>
+<td style="text-align: right;">1.031</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">核心 0.013</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">1.270</td>
+<td style="text-align: right;">1.256</td>
+<td style="text-align: right;">0.385</td>
+<td style="text-align: right;">0.930</td>
+<td style="text-align: right;">0.782</td>
+<td style="text-align: right;">138.573</td>
+<td style="text-align: right;">103.568</td>
+<td style="text-align: right;">1.096</td>
+<td style="text-align: right;">0.650</td>
+<td style="text-align: right;">核心 0.009</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_6">空心立方体</h3>
+<p><a href="figures/hollow_cube_70.png">70 dB 三切面与体积</a> · <a href="figures/hollow_cube_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">0.648</td>
+<td style="text-align: right;">0.704</td>
+<td style="text-align: right;">0.502</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">0.499</td>
+<td style="text-align: right;">43.937</td>
+<td style="text-align: right;">52.404</td>
+<td style="text-align: right;">0.656</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">空处填充 45.5%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">0.646</td>
+<td style="text-align: right;">0.514</td>
+<td style="text-align: right;">0.392</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">43.611</td>
+<td style="text-align: right;">52.765</td>
+<td style="text-align: right;">0.651</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">空处填充 57.0%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">0.699</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;">0.495</td>
+<td style="text-align: right;">43.761</td>
+<td style="text-align: right;">52.712</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">空处填充 45.5%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">0.595</td>
+<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">0.519</td>
+<td style="text-align: right;">0.410</td>
+<td style="text-align: right;">0.444</td>
+<td style="text-align: right;">40.368</td>
+<td style="text-align: right;">48.989</td>
+<td style="text-align: right;">0.603</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">空处填充 42.7%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.488</td>
+<td style="text-align: right;">0.581</td>
+<td style="text-align: right;">0.591</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">0.330</td>
+<td style="text-align: right;">35.939</td>
+<td style="text-align: right;">38.240</td>
+<td style="text-align: right;">0.537</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">空处填充 41.4%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">0.470</td>
+<td style="text-align: right;">0.568</td>
+<td style="text-align: right;">0.581</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.318</td>
+<td style="text-align: right;">30.594</td>
+<td style="text-align: right;">41.360</td>
+<td style="text-align: right;">0.457</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">空处填充 35.9%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">0.730</td>
+<td style="text-align: right;">0.770</td>
+<td style="text-align: right;">0.495</td>
+<td style="text-align: right;">0.492</td>
+<td style="text-align: right;">0.559</td>
+<td style="text-align: right;">140.317</td>
+<td style="text-align: right;">152.484</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">空处填充 34.8%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.585</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">0.523</td>
+<td style="text-align: right;">0.396</td>
+<td style="text-align: right;">0.439</td>
+<td style="text-align: right;">143.443</td>
+<td style="text-align: right;">165.290</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">空处填充 50.0%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.508</td>
+<td style="text-align: right;">0.485</td>
+<td style="text-align: right;">0.552</td>
+<td style="text-align: right;">138.723</td>
+<td style="text-align: right;">152.128</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.320</td>
+<td style="text-align: right;">空处填充 35.5%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">0.656</td>
+<td style="text-align: right;">0.710</td>
+<td style="text-align: right;">0.545</td>
+<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">0.461</td>
+<td style="text-align: right;">114.604</td>
+<td style="text-align: right;">112.498</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">空处填充 33.8%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.625</td>
+<td style="text-align: right;">0.595</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.347</td>
+<td style="text-align: right;">114.445</td>
+<td style="text-align: right;">111.019</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.234</td>
+<td style="text-align: right;">空处填充 33.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">0.645</td>
+<td style="text-align: right;">0.701</td>
+<td style="text-align: right;">0.550</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">112.784</td>
+<td style="text-align: right;">113.575</td>
+<td style="text-align: right;">0.533</td>
+<td style="text-align: right;">0.239</td>
+<td style="text-align: right;">空处填充 34.4%</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_7">双立方体</h3>
+<p><a href="figures/two_cubes_70.png">70 dB 三切面与体积</a> · <a href="figures/two_cubes_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">1.448</td>
+<td style="text-align: right;">1.409</td>
+<td style="text-align: right;">0.159</td>
+<td style="text-align: right;">0.888</td>
+<td style="text-align: right;">0.713</td>
+<td style="text-align: right;">62.343</td>
+<td style="text-align: right;">21.600</td>
+<td style="text-align: right;">1.982</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">19 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.676</td>
+<td style="text-align: right;">0.424</td>
+<td style="text-align: right;">39.874</td>
+<td style="text-align: right;">20.698</td>
+<td style="text-align: right;">1.268</td>
+<td style="text-align: right;">0.479</td>
+<td style="text-align: right;">13 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">1.438</td>
+<td style="text-align: right;">1.400</td>
+<td style="text-align: right;">0.156</td>
+<td style="text-align: right;">0.887</td>
+<td style="text-align: right;">0.706</td>
+<td style="text-align: right;">61.964</td>
+<td style="text-align: right;">21.280</td>
+<td style="text-align: right;">1.970</td>
+<td style="text-align: right;">0.493</td>
+<td style="text-align: right;">18 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">1.502</td>
+<td style="text-align: right;">1.459</td>
+<td style="text-align: right;">0.152</td>
+<td style="text-align: right;">0.909</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">62.147</td>
+<td style="text-align: right;">21.492</td>
+<td style="text-align: right;">1.976</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.683</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">35.909</td>
+<td style="text-align: right;">20.365</td>
+<td style="text-align: right;">1.142</td>
+<td style="text-align: right;">0.471</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">1.672</td>
+<td style="text-align: right;">1.617</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">0.806</td>
+<td style="text-align: right;">61.013</td>
+<td style="text-align: right;">25.357</td>
+<td style="text-align: right;">1.940</td>
+<td style="text-align: right;">0.587</td>
+<td style="text-align: right;">19 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">1.496</td>
+<td style="text-align: right;">1.454</td>
+<td style="text-align: right;">0.158</td>
+<td style="text-align: right;">0.892</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">204.049</td>
+<td style="text-align: right;">71.790</td>
+<td style="text-align: right;">2.053</td>
+<td style="text-align: right;">0.526</td>
+<td style="text-align: right;">17 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.985</td>
+<td style="text-align: right;">0.987</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">0.431</td>
+<td style="text-align: right;">137.367</td>
+<td style="text-align: right;">66.306</td>
+<td style="text-align: right;">1.382</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">14 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">1.494</td>
+<td style="text-align: right;">1.451</td>
+<td style="text-align: right;">0.154</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.750</td>
+<td style="text-align: right;">202.011</td>
+<td style="text-align: right;">72.045</td>
+<td style="text-align: right;">2.033</td>
+<td style="text-align: right;">0.528</td>
+<td style="text-align: right;">16 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">1.833</td>
+<td style="text-align: right;">1.766</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: right;">0.921</td>
+<td style="text-align: right;">201.385</td>
+<td style="text-align: right;">69.816</td>
+<td style="text-align: right;">2.027</td>
+<td style="text-align: right;">0.512</td>
+<td style="text-align: right;">17 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">1.148</td>
+<td style="text-align: right;">1.134</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.804</td>
+<td style="text-align: right;">0.443</td>
+<td style="text-align: right;">96.665</td>
+<td style="text-align: right;">73.265</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.537</td>
+<td style="text-align: right;">23 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">1.822</td>
+<td style="text-align: right;">1.756</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">200.145</td>
+<td style="text-align: right;">73.071</td>
+<td style="text-align: right;">2.014</td>
+<td style="text-align: right;">0.536</td>
+<td style="text-align: right;">19 块</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_8">交叉棒</h3>
+<p><a href="figures/crossed_bars_70.png">70 dB 三切面与体积</a> · <a href="figures/crossed_bars_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">0.409</td>
+<td style="text-align: right;">0.611</td>
+<td style="text-align: right;">0.545</td>
+<td style="text-align: right;">0.236</td>
+<td style="text-align: right;">0.077</td>
+<td style="text-align: right;">8.712</td>
+<td style="text-align: right;">9.864</td>
+<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">8 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.430</td>
+<td style="text-align: right;">0.622</td>
+<td style="text-align: right;">0.545</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">9.723</td>
+<td style="text-align: right;">15.469</td>
+<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">0.416</td>
+<td style="text-align: right;">6 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">0.413</td>
+<td style="text-align: right;">0.613</td>
+<td style="text-align: right;">0.562</td>
+<td style="text-align: right;">0.240</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">8.712</td>
+<td style="text-align: right;">9.704</td>
+<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">6 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">0.388</td>
+<td style="text-align: right;">0.601</td>
+<td style="text-align: right;">0.618</td>
+<td style="text-align: right;">0.278</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">5.834</td>
+<td style="text-align: right;">8.789</td>
+<td style="text-align: right;">0.146</td>
+<td style="text-align: right;">0.236</td>
+<td style="text-align: right;">3 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.397</td>
+<td style="text-align: right;">0.605</td>
+<td style="text-align: right;">0.619</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.048</td>
+<td style="text-align: right;">5.819</td>
+<td style="text-align: right;">8.396</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">0.226</td>
+<td style="text-align: right;">4 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.601</td>
+<td style="text-align: right;">0.618</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">5.822</td>
+<td style="text-align: right;">8.852</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">3 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">0.516</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.530</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.103</td>
+<td style="text-align: right;">33.343</td>
+<td style="text-align: right;">30.980</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">9 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.444</td>
+<td style="text-align: right;">0.629</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.269</td>
+<td style="text-align: right;">0.069</td>
+<td style="text-align: right;">28.971</td>
+<td style="text-align: right;">51.297</td>
+<td style="text-align: right;">0.229</td>
+<td style="text-align: right;">0.436</td>
+<td style="text-align: right;">7 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">0.495</td>
+<td style="text-align: right;">0.657</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">32.165</td>
+<td style="text-align: right;">30.759</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">0.261</td>
+<td style="text-align: right;">7 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">0.519</td>
+<td style="text-align: right;">0.671</td>
+<td style="text-align: right;">0.584</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.062</td>
+<td style="text-align: right;">23.523</td>
+<td style="text-align: right;">30.353</td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.258</td>
+<td style="text-align: right;">6 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: right;">18.003</td>
+<td style="text-align: right;">19.617</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">0.167</td>
+<td style="text-align: right;">3 块</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">0.506</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.606</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">0.043</td>
+<td style="text-align: right;">20.418</td>
+<td style="text-align: right;">25.666</td>
+<td style="text-align: right;">0.161</td>
+<td style="text-align: right;">0.218</td>
+<td style="text-align: right;">5 块</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_9">渐变壳</h3>
+<p><a href="figures/graded_shell_70.png">70 dB 三切面与体积</a> · <a href="figures/graded_shell_80.png">80 dB 三切面与体积</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">12³ 误差</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">H1 空场比</th>
+<th style="text-align: right;">H2 空场比</th>
+<th style="text-align: right;">重点体积</th>
+<th>双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">1.046</td>
+<td style="text-align: right;">1.042</td>
+<td style="text-align: right;">0.458</td>
+<td style="text-align: right;">0.631</td>
+<td style="text-align: right;">0.708</td>
+<td style="text-align: right;">46.774</td>
+<td style="text-align: right;">56.980</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">0.848</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.781</td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.505</td>
+<td style="text-align: right;">0.502</td>
+<td style="text-align: right;">0.518</td>
+<td style="text-align: right;">40.228</td>
+<td style="text-align: right;">51.345</td>
+<td style="text-align: right;">0.755</td>
+<td style="text-align: right;">0.764</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">1.037</td>
+<td style="text-align: right;">1.034</td>
+<td style="text-align: right;">0.459</td>
+<td style="text-align: right;">0.624</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">46.790</td>
+<td style="text-align: right;">55.117</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">0.821</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.841</td>
+<td style="text-align: right;">0.543</td>
+<td style="text-align: right;">0.586</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">35.642</td>
+<td style="text-align: right;">43.117</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">空处填充 75.7%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.423</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">0.661</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">18.854</td>
+<td style="text-align: right;">31.955</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.476</td>
+<td style="text-align: right;">空处填充 57.7%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">0.934</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.483</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">0.602</td>
+<td style="text-align: right;">40.196</td>
+<td style="text-align: right;">51.639</td>
+<td style="text-align: right;">0.754</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">1.079</td>
+<td style="text-align: right;">1.073</td>
+<td style="text-align: right;">0.454</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">0.738</td>
+<td style="text-align: right;">146.794</td>
+<td style="text-align: right;">194.439</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.783</td>
+<td style="text-align: right;">0.804</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">0.519</td>
+<td style="text-align: right;">121.958</td>
+<td style="text-align: right;">157.824</td>
+<td style="text-align: right;">0.724</td>
+<td style="text-align: right;">0.743</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">1.067</td>
+<td style="text-align: right;">1.062</td>
+<td style="text-align: right;">0.459</td>
+<td style="text-align: right;">0.631</td>
+<td style="text-align: right;">0.734</td>
+<td style="text-align: right;">148.171</td>
+<td style="text-align: right;">193.945</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.913</td>
+<td style="text-align: right;">空处填充 88.3%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">1.038</td>
+<td style="text-align: right;">1.035</td>
+<td style="text-align: right;">0.528</td>
+<td style="text-align: right;">0.702</td>
+<td style="text-align: right;">0.625</td>
+<td style="text-align: right;">112.752</td>
+<td style="text-align: right;">147.838</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.696</td>
+<td style="text-align: right;">空处填充 68.5%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">0.647</td>
+<td style="text-align: right;">0.684</td>
+<td style="text-align: right;">0.620</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">63.289</td>
+<td style="text-align: right;">107.764</td>
+<td style="text-align: right;">0.376</td>
+<td style="text-align: right;">0.507</td>
+<td style="text-align: right;">空处填充 71.2%</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">1.019</td>
+<td style="text-align: right;">1.017</td>
+<td style="text-align: right;">0.528</td>
+<td style="text-align: right;">0.687</td>
+<td style="text-align: right;">0.610</td>
+<td style="text-align: right;">116.128</td>
+<td style="text-align: right;">143.858</td>
+<td style="text-align: right;">0.689</td>
+<td style="text-align: right;">0.677</td>
+<td style="text-align: right;">空处填充 75.7%</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_10">一次只换近端</h2>
+<p>每行各有六件。Δ 取方法减 C 的逐材料差，再取中位数。误差越低越好，IoU 越高越好。四项同胜要求两项材料和两项波均改善。联合要求按冻结规则另看绝对波门、图像与历史短预算的时间比。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th>端点</th>
+<th style="text-align: right;">Δ误差</th>
+<th style="text-align: right;">ΔIoU</th>
+<th style="text-align: right;">ΔH1/σ</th>
+<th style="text-align: right;">ΔH2/σ</th>
+<th style="text-align: right;">图像同胜</th>
+<th style="text-align: right;">波同胜</th>
+<th style="text-align: right;">四项同胜</th>
+<th style="text-align: right;">双过线</th>
+<th style="text-align: right;">联合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">-0.1260</td>
+<td style="text-align: right;">+0.0186</td>
+<td style="text-align: right;">-4.9426</td>
+<td style="text-align: right;">-0.2714</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">-0.0057</td>
+<td style="text-align: right;">-0.0005</td>
+<td style="text-align: right;">+0.0081</td>
+<td style="text-align: right;">-0.2401</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">-0.1236</td>
+<td style="text-align: right;">+0.0496</td>
+<td style="text-align: right;">-2.8899</td>
+<td style="text-align: right;">-0.7596</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">+0.0013</td>
+<td style="text-align: right;">+0.0029</td>
+<td style="text-align: right;">+0.0237</td>
+<td style="text-align: right;">+0.0369</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">-0.1579</td>
+<td style="text-align: right;">+0.0288</td>
+<td style="text-align: right;">-18.2810</td>
+<td style="text-align: right;">+3.6614</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">-0.0109</td>
+<td style="text-align: right;">+0.0062</td>
+<td style="text-align: right;">-0.6881</td>
+<td style="text-align: right;">-0.2885</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">-0.1144</td>
+<td style="text-align: right;">+0.0392</td>
+<td style="text-align: right;">-6.6434</td>
+<td style="text-align: right;">-0.6634</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">-0.0109</td>
+<td style="text-align: right;">+0.0015</td>
+<td style="text-align: right;">-0.4117</td>
+<td style="text-align: right;">-1.4730</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_11">逐频逐码的前端传播</h2>
+<p>以下分组仍各有六件。A_cal 为同次去嵌，A_raw 为裸接，A_noise 叠加标准和目标独立附加噪声，A_drift 仅在目标端引入位移档。相对材料差以原理想面 A 的相同层为分母。所有分数都按原始浮点运行，不替换为量化诊断。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>前端</th>
+<th style="text-align: right;">材料误差</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">首层相对差</th>
+<th style="text-align: right;">末层相对差</th>
+<th style="text-align: right;">双过线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.6776</td>
+<td style="text-align: right;">0.5098</td>
+<td style="text-align: right;">40.0510</td>
+<td style="text-align: right;">31.7562</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_cal</td>
+<td style="text-align: right;">0.6763</td>
+<td style="text-align: right;">0.5082</td>
+<td style="text-align: right;">39.8313</td>
+<td style="text-align: right;">31.1970</td>
+<td style="text-align: right;">1.3295e-09</td>
+<td style="text-align: right;">0.034496</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_raw</td>
+<td style="text-align: right;">1.4945</td>
+<td style="text-align: right;">0.1035</td>
+<td style="text-align: right;">65.2615</td>
+<td style="text-align: right;">110.5739</td>
+<td style="text-align: right;">0.90527</td>
+<td style="text-align: right;">1.526</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_noise</td>
+<td style="text-align: right;">0.6816</td>
+<td style="text-align: right;">0.5074</td>
+<td style="text-align: right;">40.0977</td>
+<td style="text-align: right;">30.5028</td>
+<td style="text-align: right;">0.030173</td>
+<td style="text-align: right;">0.12727</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_drift</td>
+<td style="text-align: right;">0.6710</td>
+<td style="text-align: right;">0.5078</td>
+<td style="text-align: right;">38.6586</td>
+<td style="text-align: right;">30.7253</td>
+<td style="text-align: right;">0.03556</td>
+<td style="text-align: right;">0.11709</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.6840</td>
+<td style="text-align: right;">0.4969</td>
+<td style="text-align: right;">124.4743</td>
+<td style="text-align: right;">104.3703</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_cal</td>
+<td style="text-align: right;">0.6818</td>
+<td style="text-align: right;">0.4974</td>
+<td style="text-align: right;">125.4594</td>
+<td style="text-align: right;">102.3014</td>
+<td style="text-align: right;">0.002432</td>
+<td style="text-align: right;">0.043736</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_raw</td>
+<td style="text-align: right;">1.4888</td>
+<td style="text-align: right;">0.1048</td>
+<td style="text-align: right;">205.6076</td>
+<td style="text-align: right;">345.2344</td>
+<td style="text-align: right;">0.90056</td>
+<td style="text-align: right;">1.5126</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_noise</td>
+<td style="text-align: right;">0.6834</td>
+<td style="text-align: right;">0.4989</td>
+<td style="text-align: right;">122.3309</td>
+<td style="text-align: right;">103.0287</td>
+<td style="text-align: right;">0.01379</td>
+<td style="text-align: right;">0.068438</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_drift</td>
+<td style="text-align: right;">0.6812</td>
+<td style="text-align: right;">0.5048</td>
+<td style="text-align: right;">122.3644</td>
+<td style="text-align: right;">100.7353</td>
+<td style="text-align: right;">0.045144</td>
+<td style="text-align: right;">0.12584</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_12">端到端计费</h2>
+<p>造波 41.52 s，逐层训练与诊断 398.78 s，合计 440.29 s。若按 12 份成像请求摊销，每份 36.69 s。仅按 6 件各一次，摊销 73.38 s。对任意 N 次请求，另加 440.29/N 秒。三进程总批次墙钟 2036.53 s，84 条作业进程 CPU 合计 1839.03 s。并行的各臂墙钟不能直接相加当作总历时。</p>
+<p>各列按对象独立取中位，因此分项之和可能和总列不同。推理已含近端、六层物理更新和终点评估。计费含权重读入、去嵌、推理、本端点精修和本端点留出读出。CPU 分列不含读权重与去嵌。共用装配、输入 I/O、创建重放波和写盘见作业表，采集时间另计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th>端点</th>
+<th style="text-align: right;">去嵌 s</th>
+<th style="text-align: right;">推理 s</th>
+<th style="text-align: right;">其中近端 ms</th>
+<th style="text-align: right;">精修 s</th>
+<th style="text-align: right;">留出 s</th>
+<th style="text-align: right;">计费 s</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">体域卷积右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">28.63</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">10.97</td>
+<td style="text-align: right;">40.81</td>
+<td style="text-align: right;">13.34</td>
+<td style="text-align: right;">13168</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">28.63</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">29.93</td>
+<td style="text-align: right;">14.74</td>
+<td style="text-align: right;">74.80</td>
+<td style="text-align: right;">22.42</td>
+<td style="text-align: right;">22832</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">30.20</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">11.17</td>
+<td style="text-align: right;">41.27</td>
+<td style="text-align: right;">13.51</td>
+<td style="text-align: right;">13230</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">30.20</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">27.05</td>
+<td style="text-align: right;">16.88</td>
+<td style="text-align: right;">74.03</td>
+<td style="text-align: right;">23.27</td>
+<td style="text-align: right;">23237</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">29.83</td>
+<td style="text-align: right;">9.06</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">10.92</td>
+<td style="text-align: right;">40.58</td>
+<td style="text-align: right;">12.98</td>
+<td style="text-align: right;">12887</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">29.83</td>
+<td style="text-align: right;">9.06</td>
+<td style="text-align: right;">27.32</td>
+<td style="text-align: right;">17.69</td>
+<td style="text-align: right;">76.74</td>
+<td style="text-align: right;">22.99</td>
+<td style="text-align: right;">22659</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_cal</td>
+<td>six</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">38.07</td>
+<td style="text-align: right;">8.25</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">16.18</td>
+<td style="text-align: right;">54.71</td>
+<td style="text-align: right;">12.25</td>
+<td style="text-align: right;">12873</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_raw</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">43.44</td>
+<td style="text-align: right;">27.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">13.37</td>
+<td style="text-align: right;">60.10</td>
+<td style="text-align: right;">15.34</td>
+<td style="text-align: right;">15750</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_noise</td>
+<td>six</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">35.22</td>
+<td style="text-align: right;">8.93</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">12.46</td>
+<td style="text-align: right;">48.19</td>
+<td style="text-align: right;">12.20</td>
+<td style="text-align: right;">12725</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A_drift</td>
+<td>six</td>
+<td style="text-align: right;">0.578</td>
+<td style="text-align: right;">30.59</td>
+<td style="text-align: right;">6.79</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">9.84</td>
+<td style="text-align: right;">40.79</td>
+<td style="text-align: right;">12.72</td>
+<td style="text-align: right;">12736</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">30.57</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">14.48</td>
+<td style="text-align: right;">45.05</td>
+<td style="text-align: right;">15.79</td>
+<td style="text-align: right;">13167</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">30.57</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">30.84</td>
+<td style="text-align: right;">15.87</td>
+<td style="text-align: right;">77.28</td>
+<td style="text-align: right;">28.24</td>
+<td style="text-align: right;">22901</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">32.68</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">14.38</td>
+<td style="text-align: right;">47.06</td>
+<td style="text-align: right;">17.69</td>
+<td style="text-align: right;">13153</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">32.68</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">30.84</td>
+<td style="text-align: right;">15.23</td>
+<td style="text-align: right;">78.75</td>
+<td style="text-align: right;">27.17</td>
+<td style="text-align: right;">22985</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">36.77</td>
+<td style="text-align: right;">6.83</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">15.04</td>
+<td style="text-align: right;">51.82</td>
+<td style="text-align: right;">17.47</td>
+<td style="text-align: right;">12806</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">36.77</td>
+<td style="text-align: right;">6.83</td>
+<td style="text-align: right;">30.98</td>
+<td style="text-align: right;">16.62</td>
+<td style="text-align: right;">84.35</td>
+<td style="text-align: right;">28.13</td>
+<td style="text-align: right;">22710</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_cal</td>
+<td>six</td>
+<td style="text-align: right;">0.681</td>
+<td style="text-align: right;">38.97</td>
+<td style="text-align: right;">7.10</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">17.35</td>
+<td style="text-align: right;">55.22</td>
+<td style="text-align: right;">15.21</td>
+<td style="text-align: right;">12747</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_raw</td>
+<td>six</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">50.92</td>
+<td style="text-align: right;">6.50</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">15.42</td>
+<td style="text-align: right;">68.69</td>
+<td style="text-align: right;">19.07</td>
+<td style="text-align: right;">15646</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_noise</td>
+<td>six</td>
+<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">40.56</td>
+<td style="text-align: right;">6.83</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">16.46</td>
+<td style="text-align: right;">57.72</td>
+<td style="text-align: right;">16.82</td>
+<td style="text-align: right;">12739</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A_drift</td>
+<td>six</td>
+<td style="text-align: right;">0.266</td>
+<td style="text-align: right;">39.28</td>
+<td style="text-align: right;">5.38</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">15.91</td>
+<td style="text-align: right;">56.33</td>
+<td style="text-align: right;">17.06</td>
+<td style="text-align: right;">12758</td>
+</tr>
+</tbody>
+</table></div>
+<p>原方程最大相对残差为求解 2e-06、留出 2e-06。六步内层 504 次二次子问题中有 500 次到达 60 步。共用装配合计 3.23 s。实际停因和复核计数见<a href="evidence/costs.json">成本摘要</a>、<a href="evidence/jobs.csv">逐作业计时</a>与<a href="evidence/prediction_seal.json">封存记录</a>。</p>
+<h2 id="_13">噪声与网格</h2>
+<p>第一对是细网清洁生成波与带噪读数的差。第二对是体积平均真值用 12³ 正演相对于 24³ 清洁生成波的差，含名义开关与实际开关的区别。H1 按四个等长频块平方平均后开方。此处的真材料重放用<a href="../port_maxwell_highres_3d_benchmark_20261211/evidence/grid_floor.csv">父研究离线正演结果</a>，只能用于诊断。其他粗格材料可能拟合得更好。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>对象</th>
+<th style="text-align: right;">H1 纯噪声/σ</th>
+<th style="text-align: right;">H2 纯噪声/σ</th>
+<th style="text-align: right;">H1 投影重放/σ</th>
+<th style="text-align: right;">H2 投影重放/σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>四立方体</td>
+<td style="text-align: right;">1.007</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">4.818</td>
+<td style="text-align: right;">12.572</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>偏心核壳</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">1.002</td>
+<td style="text-align: right;">14.957</td>
+<td style="text-align: right;">35.588</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>空心立方体</td>
+<td style="text-align: right;">1.016</td>
+<td style="text-align: right;">1.031</td>
+<td style="text-align: right;">8.515</td>
+<td style="text-align: right;">17.482</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>双立方体</td>
+<td style="text-align: right;">1.005</td>
+<td style="text-align: right;">1.023</td>
+<td style="text-align: right;">4.838</td>
+<td style="text-align: right;">15.825</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>交叉棒</td>
+<td style="text-align: right;">1.007</td>
+<td style="text-align: right;">1.044</td>
+<td style="text-align: right;">5.031</td>
+<td style="text-align: right;">16.752</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>渐变壳</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">1.059</td>
+<td style="text-align: right;">12.320</td>
+<td style="text-align: right;">40.652</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>四立方体</td>
+<td style="text-align: right;">1.007</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">15.235</td>
+<td style="text-align: right;">39.757</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>偏心核壳</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">1.002</td>
+<td style="text-align: right;">47.297</td>
+<td style="text-align: right;">112.540</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>空心立方体</td>
+<td style="text-align: right;">1.016</td>
+<td style="text-align: right;">1.031</td>
+<td style="text-align: right;">26.926</td>
+<td style="text-align: right;">55.282</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>双立方体</td>
+<td style="text-align: right;">1.005</td>
+<td style="text-align: right;">1.023</td>
+<td style="text-align: right;">15.298</td>
+<td style="text-align: right;">50.044</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>交叉棒</td>
+<td style="text-align: right;">1.007</td>
+<td style="text-align: right;">1.044</td>
+<td style="text-align: right;">15.910</td>
+<td style="text-align: right;">52.973</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>渐变壳</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">1.059</td>
+<td style="text-align: right;">38.959</td>
+<td style="text-align: right;">128.552</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_14">把节省计算和学习增益分开</h2>
+<p>按单件先算对照量除以本臂用量，再取六件中位数。大于 1 表示本臂更省。PM 取历史短预算。墙钟含独立读出，拟合 CPU 不含读出、标准校准和训练，卷积右端数含读出。CPU 秒取工作进程实际使用的处理器时间。C 是当轮同预算物理对照，精修臂对比精修后的 C。PM 同胜表示材料误差下降和 IoU 上升两项同时满足，波同胜要求 H1、H2 相比 PM 同降。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th>预算</th>
+<th style="text-align: right;">PM/墙钟</th>
+<th style="text-align: right;">PM/拟合 CPU</th>
+<th style="text-align: right;">PM/卷积右端</th>
+<th style="text-align: right;">C/拟合 CPU</th>
+<th style="text-align: right;">墙钟减半件数</th>
+<th style="text-align: right;">PM 图像同胜</th>
+<th style="text-align: right;">PM 波同胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>six</td>
+<td style="text-align: right;">3.61</td>
+<td style="text-align: right;">8.51</td>
+<td style="text-align: right;">6.56</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">3.36</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">6.53</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">3.07</td>
+<td style="text-align: right;">8.55</td>
+<td style="text-align: right;">6.52</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td>polish</td>
+<td style="text-align: right;">2.04</td>
+<td style="text-align: right;">4.52</td>
+<td style="text-align: right;">4.04</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">2.08</td>
+<td style="text-align: right;">4.06</td>
+<td style="text-align: right;">3.91</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">1.89</td>
+<td style="text-align: right;">4.42</td>
+<td style="text-align: right;">4.02</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>six</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">8.77</td>
+<td style="text-align: right;">6.50</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">2.13</td>
+<td style="text-align: right;">8.95</td>
+<td style="text-align: right;">6.58</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;">8.55</td>
+<td style="text-align: right;">6.54</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td>polish</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">4.47</td>
+<td style="text-align: right;">3.93</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">4.42</td>
+<td style="text-align: right;">3.85</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">3.95</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>本次与历史的系统负载不同。正式批次前 50 条作业完成后，在本机将三个工作进程轮转至约一个核的总用量，影响 80 dB 的墙钟。保留原墙钟、停顿及进程 CPU 分项。CPU 频率、缓存和共用设备仍可能影响速度。用旧研究的时钟只能作描述性比较。<a href="evidence/paired_costs.csv">全部逐件差与计费</a>同时保留对历史长预算和无源 Fisher 的比较。</p>
+<h2 id="_15">分割阈值会不会改变结论</h2>
+<p>每格为六件中 IoU 严格高于同预算 C 的件数。使用细格三维体积，主要阈值固定为 0.30。<a href="evidence/iou_sensitivity.csv">配对分数</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th>预算</th>
+<th style="text-align: right;">0.20</th>
+<th style="text-align: right;">0.25</th>
+<th style="text-align: right;">0.30</th>
+<th style="text-align: right;">0.35</th>
+<th style="text-align: right;">0.40</th>
+<th style="text-align: right;">0.45</th>
+<th style="text-align: right;">0.50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>six</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>six</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td>polish</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td>polish</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table></div></article><footer><a href="../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="TABLES_ZH.md">Markdown 原文</a></footer></body></html>

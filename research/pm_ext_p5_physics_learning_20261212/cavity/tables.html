@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔分数 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../methods.html">公式与学习</a><a href="../rf.html">5+1 证明</a><a href="../protocol.html">冻结方案</a><a href="../cloud.html">云端复算</a><a href="../tables.html">逐件结果</a><a href="../fresnel/index.html">实测细节</a><a href="index.html">闭腔</a><a href="tables.html" aria-current="page">闭腔分数</a><a href="protocol.html">闭腔合同</a><a href="methods.html">闭腔复算</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">闭腔四项结果与计时</h1>
+<p>中位数按六件独立材料计算。H1、H2 是带噪独立复波的 RMS 与额定热噪声之比。下表历史结果读自<a href="historical.csv">原始强对照计分表</a>，物理格和材料盒相同，历史两行沿用原求解流程和预算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">6³ Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部 Rel-L2</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">拟合秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C 六步</td>
+<td style="text-align: right;">0.3424</td>
+<td style="text-align: right;">0.7866</td>
+<td style="text-align: right;">0.3129</td>
+<td style="text-align: right;">0.0967</td>
+<td style="text-align: right;">1.7547</td>
+<td style="text-align: right;">3.6436</td>
+<td style="text-align: right;">1.9499</td>
+</tr>
+<tr>
+<td>B 六步</td>
+<td style="text-align: right;">0.3672</td>
+<td style="text-align: right;">0.8000</td>
+<td style="text-align: right;">0.3449</td>
+<td style="text-align: right;">0.0920</td>
+<td style="text-align: right;">2.1541</td>
+<td style="text-align: right;">4.3442</td>
+<td style="text-align: right;">1.7772</td>
+</tr>
+<tr>
+<td>历史原波直接法</td>
+<td style="text-align: right;">0.3806</td>
+<td style="text-align: right;">0.7496</td>
+<td style="text-align: right;">0.3441</td>
+<td style="text-align: right;">0.0849</td>
+<td style="text-align: right;">1.8856</td>
+<td style="text-align: right;">3.4333</td>
+<td style="text-align: right;">3.8400</td>
+</tr>
+<tr>
+<td>历史无源 Fisher</td>
+<td style="text-align: right;">0.4102</td>
+<td style="text-align: right;">0.7610</td>
+<td style="text-align: right;">0.3750</td>
+<td style="text-align: right;">0.0890</td>
+<td style="text-align: right;">1.9740</td>
+<td style="text-align: right;">3.6782</td>
+<td style="text-align: right;">6.2550</td>
+</tr>
+</tbody>
+</table></div>
+<p>每格先 C 后 B。第二列材料分数以 6³ 标签为准，第三列以参与造波的 12³ 材料为准。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th style="text-align: right;">6³ Rel-L2</th>
+<th style="text-align: right;">12³ Rel-L2</th>
+<th style="text-align: right;">IoU .35</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">0.318 / 0.341</td>
+<td style="text-align: right;">0.508 / 0.520</td>
+<td style="text-align: right;">0.929 / 0.862</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+<td style="text-align: right;">1.97 / 2.16</td>
+<td style="text-align: right;">8.03 / 9.04</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">0.568 / 0.604</td>
+<td style="text-align: right;">0.705 / 0.726</td>
+<td style="text-align: right;">0.692 / 0.750</td>
+<td style="text-align: right;">1.10 / 1.00</td>
+<td style="text-align: right;">1.10 / 1.45</td>
+<td style="text-align: right;">1.77 / 2.69</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">0.266 / 0.274</td>
+<td style="text-align: right;">0.457 / 0.462</td>
+<td style="text-align: right;">0.881 / 0.857</td>
+<td style="text-align: right;">0.97 / 0.95</td>
+<td style="text-align: right;">1.40 / 1.73</td>
+<td style="text-align: right;">3.86 / 4.46</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">0.364 / 0.369</td>
+<td style="text-align: right;">0.579 / 0.582</td>
+<td style="text-align: right;">0.640 / 0.625</td>
+<td style="text-align: right;">0.95 / 0.86</td>
+<td style="text-align: right;">3.17 / 3.16</td>
+<td style="text-align: right;">3.43 / 4.23</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">0.321 / 0.365</td>
+<td style="text-align: right;">0.513 / 0.537</td>
+<td style="text-align: right;">0.900 / 0.850</td>
+<td style="text-align: right;">0.90 / 0.85</td>
+<td style="text-align: right;">1.54 / 2.14</td>
+<td style="text-align: right;">4.14 / 4.58</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">0.497 / 0.518</td>
+<td style="text-align: right;">0.668 / 0.680</td>
+<td style="text-align: right;">0.677 / 0.677</td>
+<td style="text-align: right;">1.08 / 1.08</td>
+<td style="text-align: right;">2.06 / 2.43</td>
+<td style="text-align: right;">2.49 / 2.87</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cpu">单线程 CPU 计时</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">拟合墙钟 s</th>
+<th style="text-align: right;">拟合 CPU s</th>
+<th style="text-align: right;">去噪 ms</th>
+<th style="text-align: right;">留出重解墙钟 s</th>
+<th style="text-align: right;">留出重解 CPU s</th>
+<th style="text-align: right;">含分摊装配的总墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">1.9499</td>
+<td style="text-align: right;">0.4083</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.3399</td>
+<td style="text-align: right;">0.0765</td>
+<td style="text-align: right;">8.5760</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">1.7772</td>
+<td style="text-align: right;">0.4307</td>
+<td style="text-align: right;">4.1332</td>
+<td style="text-align: right;">0.3521</td>
+<td style="text-align: right;">0.0696</td>
+<td style="text-align: right;">8.4590</td>
+</tr>
+</tbody>
+</table></div>
+<p>母采集单次 12 s，表内不加采集。装配墙钟为拟合 28.570 s、留出 46.191 s，按 12 份预测平摊。去噪已含在拟合中，训练和后续精修时间都为零。整批拟合与留出（含装配）分别用时 51.765 和 50.826 s，CPU 分别为 9.632 和 9.818 s。主机负载影响墙钟。历史臂秒数来自既有记录。</p>
+<p>每臂各 6 步更新，含初值共 7 个真实拟合状态，另有 2 个留出重解。总计 84 个拟合状态和 24 个留出状态。70/72 个阻尼子问题触及 60 次内迭代上限。最大相对原状态残差 2.21e-15。H1、H2 单组 99.5% 白噪声参考分别为 1.4635σ 和 1.1452σ。</p>
+<p><a href="scores.csv">逐物体原分</a> · <a href="deltas.csv">B 减 C</a> · <a href="trajectory.csv">全轨迹审计</a> · <a href="summary.json">计时与封存摘要</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="TABLES_ZH.md">Markdown 原文</a></footer></body></html>

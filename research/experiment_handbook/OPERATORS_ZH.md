@@ -214,3 +214,9 @@ pm_p2_cie_dr_20261212 与 pm_p2_fresnel_20261212 将参考加载、有限步内�
 ## PF-SOM 多码电流坐标
 
 由匹配波共同电流重算加载切线，按实际码和掩码锁定局部谱，余部以本构方程消差。消除主动方向后的条件秩单独报告。查 pfsom_highres_20261212、pfsom_cavity_20261212、pfsom_fresnel_20261212。[中文报告](../pm_ext_p1_pfsom_20261212/index.html) · [理论](../pm_ext_p1_pfsom_20261212/theory.html) · [复算](../pm_ext_p1_pfsom_20261212/handoff.html)
+
+<!-- PM_P5_PHYSICS_20261212 -->
+
+## 三维物理展开、校准不变性与零样本去噪
+
+开路多右端切线接六步物理展开，实测按动态支撑解原 VIE。一般耦合链路的去嵌需要完整矩阵。 [主报告](../pm_ext_p5_physics_learning_20261212/index.html) · [复现](../pm_ext_p5_physics_learning_20261212/handoff.html)

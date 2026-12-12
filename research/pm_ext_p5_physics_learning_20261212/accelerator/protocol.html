@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>云端设计 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../methods.html">公式与学习</a><a href="../rf.html">5+1 证明</a><a href="../protocol.html">冻结方案</a><a href="../cloud.html">云端复算</a><a href="../tables.html">逐件结果</a><a href="../fresnel/index.html">实测细节</a><a href="../cavity/index.html">闭腔</a><a href="protocol.html" aria-current="page">云端设计</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="colab">Colab 复算与细网格诊断</h1>
+<p>主面板已固定计算合同。为减轻工作站负载，另提供两个彼此独立的 Colab 入口。CPU 分支只用公开几何、理想前端的 A 权重及 70/80 dB 两组 coded 拟合波，重放全部 84 条轨迹。默认两个单线程进程，全部输出后再封存。更换线性代数库可能改变截断子问题的浮点路径。新运行时间必须单独登记。</p>
+<p>在 70 dB 的 42 条轨迹写完、80 dB 尚在运行时，固定第二个问题。对于全部六件、C/A/B 各自第六步的<strong>同一个材料</strong>，每个粗体元原样复制为 2×2×2 个细体元，以 24³ Galerkin 算子重算四频新探头和 4.60 GHz 新频，名义负载不变。只比较换格后 H1、H2 噪声倍数的配对差，评价方式同主表。18 个端点、90 次多右端场解，所有右端原方程相对残差需不超过 10⁻⁵。不调整材料，不把该读出替换成主结果，不按其选择主臂。比较刻画改变正演离散的影响，不能分离几何平均、负载失配和材料估计误差。</p>
+<p>GPU 输入为 18 个材料体、名义负载和公共算子源码。CPU 和 GPU 分别打包。两包都不含真值、真实开关、留出测量或实测数据。独立离线评分同时要求主封存和 18 份新预测。生成笔记本、分包或代码通过语法检查均不代表云端作业已运行。</p>
+<h2 id="_1">授权恢复后追加的数字一致性检验</h2>
+<p>本机约一个核的队列尚未完成，主真值和复波没有解封。云端 CPU 只用公开的成像输入，两条独立路径分别取理想面、逐码弯缆 5+1 去嵌面。对六物两档一律沿用前一个诊断已固定的 2⁻²⁸ 间距，分别重算六步 A 和两组复波。对比两条路径逐层材料与预测波的数组完全相等性。若有差异，报告原差。记录实际次数、最大原方程残差、耗时和环境。不读真值，不评分，不用这套结果挑选任何参数或替换原始浮点成绩。这是有限精度复现诊断，不能用来声称所有复数矩阵都不跨量化边界。</p>
+<h2 id="80-db">补齐 80 dB</h2>
+<p>T4 首个分包成功取回，70 dB 的 90 次场解已完成，核对过原方程、维度与工作量。主面板 80 dB 尚未完成，所有开域真值、H1/H2 实测值与本轮分数仍在隔离区。由于云端负载可行，将相同细网格读出扩到 80 dB 的全六件 C/A/B，第二包仅换材料数组和档位名，主表不变。两个分包分别核验后合并 36 对，全程无增益拟合、调参或材料选择。按档位分别报告费用。正演细格试验与 CPU 数字闭合试验分开。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="FREEZE_ZH.md">Markdown 原文</a></footer></body></html>

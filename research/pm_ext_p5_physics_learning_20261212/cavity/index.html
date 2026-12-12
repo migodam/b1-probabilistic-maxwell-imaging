@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../methods.html">公式与学习</a><a href="../rf.html">5+1 证明</a><a href="../protocol.html">冻结方案</a><a href="../cloud.html">云端复算</a><a href="../tables.html">逐件结果</a><a href="../fresnel/index.html">实测细节</a><a href="index.html" aria-current="page">闭腔</a><a href="tables.html">闭腔分数</a><a href="protocol.html">闭腔合同</a><a href="methods.html">闭腔复算</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">闭腔迁移后，去噪让六件材料的新频预测全部变差</h1>
+<p>换到六面金属腔、12 模式阵列和 20 个开关码，沿用同一个三维去噪器，无需训练即可运行。<strong>本批未观察到零样本增益。</strong> 对六件独立介质的每一件，加入去噪后连续材料误差、拟合波误差和 3.36 GHz 留出波误差都增加。两臂均无一件同时通过新站和新频的热噪声检验。这里的证据来自合成闭腔，不能替代暗室实测。</p>
+<p><a href="tables.html">逐件对照与计时</a> · <a href="methods.html">物理链与复现</a> · <a href="protocol.html">冻结规则</a> · <a href="scores.csv">逐件原分</a> · <a href="deltas.csv">逐件差值</a></p>
+<h2 id="_2">改善轮廓能否改善材料</h2>
+<p>3.00 GHz、75 dB，每个材料由相同带噪读数开始。C 和 B 都做六步盒约束阻尼 Gauss–Newton，B 每步再做一次固定双边去噪。只改变这一项。原波和两个留出组都经过独立正演。以下为六件的中位数，最后一列按同一材料配对计算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>读数</th>
+<th style="text-align: right;">C 物理对照</th>
+<th style="text-align: right;">B 加去噪</th>
+<th style="text-align: right;">B 改善的件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6³ 连续材料 Rel-L2</td>
+<td style="text-align: right;">0.3424</td>
+<td style="text-align: right;">0.3672</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>12³ 生成材料 Rel-L2</td>
+<td style="text-align: right;">0.5460</td>
+<td style="text-align: right;">0.5594</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>6³ 体积 IoU，阈值 0.35</td>
+<td style="text-align: right;">0.7866</td>
+<td style="text-align: right;">0.8000</td>
+<td style="text-align: right;">1/6，另有一平</td>
+</tr>
+<tr>
+<td>12³ 体积 IoU，阈值 0.35</td>
+<td style="text-align: right;">0.5760</td>
+<td style="text-align: right;">0.5694</td>
+<td style="text-align: right;">2/6，另有一平</td>
+</tr>
+<tr>
+<td>6³ 内部材料 Rel-L2</td>
+<td style="text-align: right;">0.3129</td>
+<td style="text-align: right;">0.3449</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>6³ 背景预测 RMS</td>
+<td style="text-align: right;">0.0967</td>
+<td style="text-align: right;">0.0920</td>
+<td style="text-align: right;">4/6</td>
+</tr>
+<tr>
+<td>H1 新站误差，带噪</td>
+<td style="text-align: right;">1.755σ</td>
+<td style="text-align: right;">2.154σ</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td>H2 新频误差，带噪</td>
+<td style="text-align: right;">3.644σ</td>
+<td style="text-align: right;">4.344σ</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>分别对两列取中位数会让 6³ IoU 看起来更好。逐件相减后，IoU 差的中位数为 <strong>−0.0194</strong>。六件中唯一上升的是 02 号不等双球。它的预测体积与真体积之比从 1.10 变到 1.00，IoU 从 0.692 升到 0.750。内部误差却从 0.532 增至 0.571，H2 从 1.77σ 增至 2.69σ。背景更干净也不能保证目标更准。05 号渐变体背景 RMS 从 0.0430 降到 0.0386，内部误差从 0.308 增至 0.356。四项同时改善为 <strong>0/6</strong>。</p>
+<p><img alt="闭腔六件材料的全域误差、体积交并比、未见站和新频预测配对图" src="paired.png" /></p>
+<p><a href="paired.pdf">配对图 PDF</a> · <a href="sections.pdf">正交切面与体积 PDF</a></p>
+<h2 id="_3">留出波与硬件口径</h2>
+<p>H1 有 8 个新站复波，H2 有 8 个未见码的 80 个互易复波。每组以额定复热噪声 RMS 0.0002 归一。按单端点双组 99% 白噪声参考，H1 上限 1.463σ、H2 上限 1.145σ。C 的 H1 通过 2/6，B 的 H1 通过 1/6，H2 都为 0/6。按带噪目标波减空场的范数作分母，C 的 H1、H2 相对误差中位为 2.37%、3.66%，B 为 2.74%、4.62%。两臂都捕捉到大部分目标散射增量，剩余偏差仍能被独立新频读数分辨。</p>
+<p>跨网格、名义开关与实际开关误差、步数和材料先验均可贡献绝对偏差。本轮只识别在同一求解流程中插入固定去噪步后的净变化。H2 同时更换了频率和负载，不能归结为频率单因素。原始材料族已曝光，未对这六件调参，也不把六个配对结果外推为总体成功率。</p>
+<p><img alt="六件介质相同色标下的参考、物理对照、加入去噪的三个切面和阈值体积" src="sections.png" /></p>
+<h2 id="_4">计算代价</h2>
+<p>单线程 CPU 实际拟合墙钟中位为 C 1.950 s、B 1.777 s，对应进程 CPU 0.408 s、0.431 s。B 的去噪本身中位 4.13 ms。加上新站、新频重解和共用装配分摊，每件每臂墙钟为 8.576 s、8.459 s。主机并发负载明显，不能根据本轮墙钟小差异宣称加速。无训练和额外精修。全部端点完成六步。72 个内层子问题有 70 个触及 60 次迭代上限，结果限于该日程。84 个拟合状态及 24 个留出状态中最大相对方程残差为 2.21×10⁻¹⁵。该数值反映离散方程求解精度，与实际波预测误差分开报告。</p>
+<p>历史同格直接法、无源 Fisher 两阶段的 6³ Rel-L2 中位为 0.3806、0.4102，H2 分别为 3.433σ、3.678σ。B 的材料中位较低而 H2 较差。两条历史轨迹有不同优化日程和计时环境，见<a href="historical.csv">原始历史记录</a>。<a href="trajectory.csv">求解轨迹</a> · <a href="summary.json">装配、计时与原方程残差</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

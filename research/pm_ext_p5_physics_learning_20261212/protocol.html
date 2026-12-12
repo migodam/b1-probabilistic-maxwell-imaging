@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>冻结方案 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="index.html">结论与实测</a><a href="atlas.html">三维切面</a><a href="methods.html">公式与学习</a><a href="rf.html">5+1 证明</a><a href="protocol.html" aria-current="page">冻结方案</a><a href="cloud.html">云端复算</a><a href="tables.html">逐件结果</a><a href="fresnel/index.html">实测细节</a><a href="cavity/index.html">闭腔</a><a href="handoff.html">复现与数据</a></nav></header>
+<article><h1 id="p5">P5 预先固定的检验与选择规则</h1>
+<p>继承 V8 §2.5、§4，检验的共同变换只作用在可恢复完整矩阵的观测面。无标准、测量落在图表极点、校准与目标馈路不一致、接收噪声不随坐标变换、非同节点变化均不作精确承诺。主假设是同输入的物理近端更新，能否在更短时间内同时改善材料与未见复波。旧研究已有公开结果，本轮是冻结后重放，盲性指本轮代码的信息隔离。</p>
+<ol>
+<li>旧数据没有独立训练族，也没有每个开关码的共同上游网络读数。新增 32 件训练、8 件独立诊断，种子 51212000+i，理想馈路，随机旋转多椭球、不同中心、轴长、重叠及幅度，12³ 公共正演，加独立 70/80 dB 热噪声。无测试形状模板，不读测试观测与标签，只有空场设计。逐层在训练集的真实物理轨迹上回归残差，固定步数，诊断不参与选模，不交叉验证。前端在旧带噪波上加可控等价变换，另做噪声和跨次失配。独立材料数不增加。</li>
+<li>六件以 pm_highres3d_20261211 的 70、80 dB coded 为唯一反演输入。同一标称 24 码、实材料盒 [0,5.5]、固定虚部、.025 初值、母版 .15/3 材料罚、互易精确切线和原方程审计。六层累积频数 1,1,2,2,4,4。每层求共同有盒阻尼 GN 二次模型，内迭代上限 60，增量幅度上限 .8，步长 .9。选择 C 恒等、A 学习三维立方对称残差、B 固定三维双边去噪，B 为去噪型 PnP。B(x)_i=x_i+.35/6 Σ exp(−(x_j−x_i)²/(2·.35²))(x_j−x_i) 对有效面邻居求和。A 只学材料近端，不从端口直接画图。三臂固定取已核验的第六步终点，单列接同一原目标全波精修至多 3 次额外试探的结果，按原目标下降选步。若全波无效，保留失败和上一合法审计，不能把失效当加速。弯缆测试至少对 A 的全部观测在有、无去嵌下重跑六步。对照已封存一步法和无源 Fisher Virtual VNA 短、长预算，历史秒数分列。区分测试端墙钟、CPU、训练摊销、装配、采集、留出重解。</li>
+<li>材料与 H1、H2 逐臂封存后再调用父评分。粗格与细格 Rel-L2、细格 IoU .30、内部和背景、体积及 .20–.50 敏感性。H1 为 768 个未见探头复波，H2 为 240 个 4.6 GHz 上三角复波，逐组以带噪波复 RMS 除以 √2σ_real，另报清洁、空场与差分相对误差。用户未给绝对线，采用独立白高斯接收噪声的单端点双组 99% 参考，各组不得超过 sqrt(χ²_{2m,.995}/(2m))，不是跨样本统计推断，也不给模型失配预留容差。差分优于空场与达到热噪声分开。逐件按相同条件对照，强结论要求两组均过线、相对共同 C 同时降误差升 IoU，并以相对历史短预算直接法含留出用时至少减半描述“大幅”。不调测试阈值。绝不以留出选点。</li>
+<li>Fresnel 只迁移 B 的先验，配对相同物理后端。官方处理数据，TwoCubes、CubeSpheres 每臂各 210 s，24³ 空气初值、共同至多 512 个动态活动体素，13 频 PP 全审计，独立 TwoSpheres 仪器转移。主判据为新频 7.50/7.75/8.00 GHz TP，比较共同基线和零预测，未经重复噪声标定不设热噪声线。其余组和名义材料只离线评分。实测与仿真分别封存，无跨任务选择。</li>
+</ol>
+<h2 id="_1">参考面压力测试的延伸</h2>
+<p>独立参考面脚本完成后、A 仍在逐层训练时，追加两条诊断，不更改主比较或网络。在全部 12 个配对条件用完全相同的六步 A 分别传入 rf.py 预先定义的 drift 和 both_noise 读数。这两臂只用于核对误差在材料与隐波上的传播，带噪标定不另校正权重。连同 A_cal、A_raw、A、B、C 共 84 条轨迹和 120 个终点。手册已曝光对象上的诊断不得据此调参。</p>
+<h2 id="_2">补充数值诊断，保持所有主端点不变</h2>
+<p>在线比较首件的 A 和 A_cal 时发现，约 10⁻¹⁴ 的输入差在第一步已经可见。尚未打开主面板材料和留出波。独立用第 32 号诊断体（零起算）定位误差来源。第一步固定同一切线和同一材料，对比 1、5、10、20、40、60 次内迭代。另作固定二进制量化的诊断。两面统一取最接近的 2⁻²⁸ 单位的实、虚部，比较一般完整 GL 恢复与理想参考面，独立跑两次六层。用同一固定间距检查其余 7 件诊断材料与 12 个原条件的数字码是否一致。该单一间距比最低成像热噪声小四个数量级，不搜索间距，不用这套输入替换原主臂，不对标签或 H1/H2 比较调优。</p></article><footer><a href="../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="FREEZE_ZH.md">Markdown 原文</a></footer></body></html>

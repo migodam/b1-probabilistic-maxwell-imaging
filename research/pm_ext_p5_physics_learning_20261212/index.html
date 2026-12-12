@@ -1,0 +1,520 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>结论与实测 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="index.html" aria-current="page">结论与实测</a><a href="atlas.html">三维切面</a><a href="methods.html">公式与学习</a><a href="rf.html">5+1 证明</a><a href="protocol.html">冻结方案</a><a href="cloud.html">云端复算</a><a href="tables.html">逐件结果</a><a href="fresnel/index.html">实测细节</a><a href="cavity/index.html">闭腔</a><a href="handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">六步物理展开改善了三维材料图，未能预测到盲测噪声线</h1>
+<p><strong>对这六件开域材料，A 值得继续用作全波精修的初值。两条路线都没有通过定量成像的联合检验。</strong> 换上学习近端后，70 dB 有 5/6 件、80 dB 有 6/6 件同时降低连续材料误差、提高三维 IoU。两档各只有 3/6 件连同两组未见复波一起改善。<strong>120 个主终点无一通过隐藏口与 4.60 GHz 双检验。</strong> 在相同材料上把正演细化到 24³，另 36 个终点仍无一通过。</p>
+<ul>
+<li><strong>校准有条件地成立。</strong> 同次标定下，弯缆和 −20 dB 串扰的输入复波经 5+1 恢复到约 10⁻¹⁴。原始浮点流程的末层材料仍有最高 8.59% 的偏差。独立 Colab CPU 检验中，两面先统一数字精度后，六层材料与预测复波逐项相同。</li>
+<li><strong>时间主要省在减少物理步数。</strong> 相对历史短预算直接法，A 的单件含读出加速比中位为 3.36 倍和 2.13 倍。同一六步架构去掉网络，仍有 3.61 倍和 2.23 倍。学习本身没有显示额外节时。</li>
+<li><strong>实测只赢一件。</strong> 在相同 210 s 接纳预算下，B 使 CubeSpheres 的带外跨极化复波误差由 74.86% 降到 68.21%，TwoCubes 由 56.08% 升到 57.91%。换到独立闭腔，六件的新频预测全部变差。</li>
+</ul>
+<p><a href="atlas.html">打开三维切面与逐码复波</a> · <a href="tables.html">逐件成绩和时钟</a> · <a href="rf.html">去嵌定理</a> · <a href="methods.html">更新公式与前人工作</a> · <a href="cloud.html">云端复算</a> · <a href="handoff.html">代码、数据和交接</a></p>
+<p><img alt="六件三维体模的材料、时间和隐藏复波配对比较" src="figures/paired.png" /></p>
+<p>图中圆点与三角分别代表 70 和 80 dB，短横线为六件中位数。C 是相同六步的物理对照，A 为学习近端，B 为固定去噪，+ 表示继续全波精修。PM 是历史直接法。两幅盲测图下方的点线标记热噪声门槛。</p>
+<h2 id="_2">两条路线只在材料更新处分开</h2>
+<p>复用母文 V8 的差分校准、开路多右端场解、Schur 负载复用与互易导数。每次换材料或频率都重新求全波场。每频用 16 列开路解形成 24 个负载码的响应，材料微分用双线性普通转置 \(dZ=\kappa E^T dX E\)，实损失梯度用 \(\operatorname{Re}(J^H r)\)。在同一状态上计算 Jv 和转置作用新增 <strong>0 个体域右端</strong>。独立码波回放最大相对差 5.11×10⁻¹⁷，实内积对偶偏差 2.18×10⁻¹⁷。混合精度中心差分相对误差 4.44×10⁻⁵ 至 5.78×10⁻⁴，离散代数恒等式和数值精度应分开理解。<a href="methods.html">逐式推导与文献对标</a> · <a href="evidence/physics_checks.json">数值核验</a></p>
+<p>共同成像波为 2.4、3.0、3.6、4.2 GHz 四频带噪复波。每层先求同一个有界阻尼 Gauss–Newton 子问题。六层累计频数为 1、1、2、2、4、4。初值、材料盒、虚部比例、空间罚与步长相同。末尾分别记录六步和接至多三次额外全波试探的端点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>对物理步输出 z 的处理</th>
+<th>训练与对照含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>直接保留 z</td>
+<td>分离六步短日程本身的贡献</td>
+</tr>
+<tr>
+<td>A，Port-ICLM</td>
+<td>六邻域的立方对称特征接共享点网络，学习有界材料残差</td>
+<td>逐层监督，共 2,166 个参数。借鉴主导分量旁路，未复现原电流网络</td>
+</tr>
+<tr>
+<td>B，PnP</td>
+<td>六邻域双边去噪一步，对应有界材料盒内的显式 Gibbs 先验得分</td>
+<td>无配对数据，无预训练模型。只检验这个固定去噪器</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 只用理想馈路上独立生成的 <strong>32</strong> 件旋转椭球并集。另 <strong>8</strong> 件只作诊断，六步材料误差均值 0.182，训练件为 0.170。训练对比度上限 2.7，采用同格生成与拟合。测试有偏心高核、空腔、细边界和跨网格失配。测试六件和实物没有进入训练、选轮数或超参搜索。样本数按物体计算。旧研究已有公开结果，本次盲测的含义是新求解与选择过程看不到标签和留出波。没有做统计交叉验证。</p>
+<h3 id="_3">怎样判定两组新波都过关</h3>
+<p>六件各有 70 和 80 dB 两档。反演网格 12³，独立生成网格 24³。主 Rel-L2 对照细格体积平均后的连续材料，IoU 在 24³ 上以实部对比度 0.30 分割。H1 是四频的两个新探头，共 768 个复数。H2 是未参加求解的 4.60 GHz 四口复矩阵，24 码互易上三角共 240 个复数。主分数逐项使用带噪复数，禁止按测量重新配增益。</p>
+<p>\[
+E_g=\frac{\|\hat y_g-y_g\|_2}{\sqrt{2m_g}\,\sigma_{\rm real}},
+\qquad
+\tau_g=\sqrt{\frac{\chi^2_{2m_g,0.995}}{2m_g}} .
+\]</p>
+<p>任务没有指定数值容差。按<a href="protocol.html">事前合同</a>，若预测等于无噪声信号，独立同方差实虚高斯噪声的归一化平方和服从上述卡方分布。每组给 0.5% 尾概率，合并界保证单端点误拒概率至多 1%。H1、H2 上限分别为 <strong>1.0466σ、1.0836σ</strong>。没有给模型偏差额外容差，也没有把通过空场对照当作通过噪声线。联合成功另要求相对同预算 C 降 Rel-L2、升 IoU，含留出读出的墙钟相对历史短预算直接法至少减半。</p>
+<h2 id="_4">六件开域材料的收益和代价</h2>
+<p>下表为每档六件的中位数。每件在 70 和 80 dB 配对。C+、A+、B+ 执行相同的追加物理试探。PM 与无源 Fisher Virtual VNA 来自同一批母观测的历史端点。两种历史方法的长预算仍能获得比本次 A+ 更低的连续误差及两组复波误差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>方法</th>
+<th style="text-align: right;">粗格 Rel-L2</th>
+<th style="text-align: right;">细格 Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">含读出 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.478</td>
+<td style="text-align: right;">45.36</td>
+<td style="text-align: right;">26.56</td>
+<td style="text-align: right;">40.81</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">0.724</td>
+<td style="text-align: right;">0.510</td>
+<td style="text-align: right;">40.05</td>
+<td style="text-align: right;">31.76</td>
+<td style="text-align: right;">40.58</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">0.840</td>
+<td style="text-align: right;">0.867</td>
+<td style="text-align: right;">0.478</td>
+<td style="text-align: right;">45.28</td>
+<td style="text-align: right;">25.98</td>
+<td style="text-align: right;">41.27</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C+</td>
+<td style="text-align: right;">0.710</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">38.00</td>
+<td style="text-align: right;">26.77</td>
+<td style="text-align: right;">74.80</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A+</td>
+<td style="text-align: right;">0.456</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">27.38</td>
+<td style="text-align: right;">26.16</td>
+<td style="text-align: right;">76.74</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B+</td>
+<td style="text-align: right;">0.702</td>
+<td style="text-align: right;">0.771</td>
+<td style="text-align: right;">0.526</td>
+<td style="text-align: right;">35.40</td>
+<td style="text-align: right;">28.34</td>
+<td style="text-align: right;">74.03</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>PM 短</td>
+<td style="text-align: right;">0.921</td>
+<td style="text-align: right;">0.924</td>
+<td style="text-align: right;">0.411</td>
+<td style="text-align: right;">39.86</td>
+<td style="text-align: right;">34.58</td>
+<td style="text-align: right;">125.32</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>PM 长</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">8.89</td>
+<td style="text-align: right;">11.95</td>
+<td style="text-align: right;">273.44</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>Fisher 长</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">8.71</td>
+<td style="text-align: right;">12.03</td>
+<td style="text-align: right;">313.16</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">0.905</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">0.457</td>
+<td style="text-align: right;">143.56</td>
+<td style="text-align: right;">83.55</td>
+<td style="text-align: right;">45.05</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">0.684</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">124.47</td>
+<td style="text-align: right;">104.37</td>
+<td style="text-align: right;">51.82</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">0.893</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.460</td>
+<td style="text-align: right;">143.45</td>
+<td style="text-align: right;">84.52</td>
+<td style="text-align: right;">47.06</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C+</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.873</td>
+<td style="text-align: right;">0.536</td>
+<td style="text-align: right;">113.68</td>
+<td style="text-align: right;">88.37</td>
+<td style="text-align: right;">77.28</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A+</td>
+<td style="text-align: right;">0.597</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">0.585</td>
+<td style="text-align: right;">79.98</td>
+<td style="text-align: right;">90.51</td>
+<td style="text-align: right;">84.35</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B+</td>
+<td style="text-align: right;">0.832</td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.535</td>
+<td style="text-align: right;">114.46</td>
+<td style="text-align: right;">88.32</td>
+<td style="text-align: right;">78.75</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>PM 短</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">133.78</td>
+<td style="text-align: right;">111.65</td>
+<td style="text-align: right;">118.02</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>PM 长</td>
+<td style="text-align: right;">0.409</td>
+<td style="text-align: right;">0.498</td>
+<td style="text-align: right;">0.648</td>
+<td style="text-align: right;">24.36</td>
+<td style="text-align: right;">44.65</td>
+<td style="text-align: right;">540.83</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>Fisher 长</td>
+<td style="text-align: right;">0.460</td>
+<td style="text-align: right;">0.536</td>
+<td style="text-align: right;">0.612</td>
+<td style="text-align: right;">24.04</td>
+<td style="text-align: right;">44.23</td>
+<td style="text-align: right;">591.13</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>按同一件作差。</strong> A 相对 C 的粗格误差变化中位分别为 −0.1260、−0.1579，IoU 为 +0.0186、+0.0288。分割阈值遍历事先指定的 0.20 至 0.50，A 在各阈值上的 IoU 改善件数为 5–6 和 6。B 在主阈值的两项图像指标同胜件数为 2、4，四项同胜为 0、2。六件不支持总体显著性断言。不能把两组中位数相减当作配对差。比如 70 dB 的 H2，A、C 两列中位数分别为 31.76、26.56，逐件差的中位却为 −0.27，正好三胜三负。</p>
+<p><strong>内部与背景。</strong> 70 dB 时，C 到 A 的目标内部误差从 0.536 降到 0.447，纯背景 RMS 从 0.604 降到 0.428，体积比从 1.409 降到 1.360。80 dB 时相应从 0.567 降到 0.449，从 0.649 降到 0.435，从 1.363 降到 1.346。整体改善仍伴有明显的体积高估。<a href="tables.html">分物体、内部、背景与阈值表</a></p>
+<p><strong>盲波未通过的幅度。</strong> 所有终点里，单独最小 H1 为 5.82σ，单独最小 H2 为 8.40σ。把清洁生成波与本次噪声分开，240 组中每一组的清洁预测误差与噪声范数之差的绝对值都不低于 4.71σ。即使把同等能量的留出噪声旋转到最有利方向，固定预测仍不能通过。两档 A 六步都只有四件两组同时优于空场。偏心核壳与双立方体的 H1 都比预测空场更差。<a href="methods.html">误差恒等式</a> · <a href="evidence/error_decomposition.csv">240 组分解</a></p>
+<h3 id="_5">图像改善究竟发生在哪里</h3>
+<ul>
+<li><strong>四立方体给出相对收益。</strong> 70 dB 从 C 到 A，Rel-L2 由 0.471 降至 0.404，IoU 从 0.498 升到 0.515，H1 从 15.24 降至 11.90σ，H2 从 11.45 降至 9.69σ。两个波分数仍远高于门槛。<a href="figures/four_cubes_70.png">三切面和体积</a></li>
+<li><strong>偏心高核丢失。</strong> 80 dB 时，在细格对比度大于 3.9 的区域，真值均值 4.366，A 只给出 0.608，按 2.95 的核心阈值算 IoU 为零。H2 从 C 的 95.31σ 上升到 142.44σ。训练幅度最高 2.7，C 对该核心也仅给出 0.661，不能把欠估全部归到训练分布。<a href="figures/eccentric_core_shell_80.png">高核三维图</a></li>
+<li><strong>空腔被错误填充。</strong> 70 dB 时，空心立方体全体积 IoU 从 0.502 提升到 0.514，但腔内指定区域的阈上比例从 45.5% 升至 57.0%，细格参考含边界部分为 5.7%。A 的 H1、H2 为 43.61 和 52.77σ。全域 IoU 掩盖了局部结构损失。下图各列共用色标，末行是 0.30 等值体的可见外表面。</li>
+</ul>
+<p><img alt="空心立方体在三个切面及同一视角的体积比较" src="figures/hollow_cube_70.png" /></p>
+<h3 id="_6">换成细网格正演能否补救盲测</h3>
+<p>体积平均使六个材料在分片常数 12³ 表示下的细格误差下界介于 0.246 和 0.498。这个下界只限制材料。用体积平均真值和名义负载离线回放，70 dB 时相对清洁生成波已有 H1 6.77σ、H2 17.12σ，80 dB 时为 21.42σ、54.13σ。这些还包括开关参数差异，不能当作任何重建都无法越过的波误差下界。</p>
+<p>把六步的 C、A、B 原材料分别延拓到 24³，完全不改变材料值，重算所有 H1 与 H2。A 的 H2 中位从 <strong>31.76 降至 27.11σ</strong>，从 <strong>104.37 降至 88.30σ</strong>。H1 只从 40.05 降到 39.42σ、从 124.47 降到 122.68σ。对 A，每档只有 4/6 件两组同时改善。两档全三臂依旧 <strong>0/36</strong> 双通过。仅换正演离散和数值实现，无法使这批已恢复的材料通过盲测。70 dB 在 T4 用 87.90 s，80 dB 在 L4 用 72.85 s，均含云端 CPU 原方程复验。由于档位和材料也变了，这两次不能作为设备跑分。<a href="cloud.html">云端复算与逐项收据</a></p>
+<p><img alt="同一材料分别在两套正演网格上重算复波" src="figures/mesh.png" /></p>
+<h2 id="_7">训练、反演、追加全波与部署代价</h2>
+<p>A 的造波 <strong>41.52 s</strong>，逐层训练及独立诊断 <strong>398.78 s</strong>，共 <strong>440.29 s</strong>。其中近端权重优化 21.05 s。按 N 次使用，保守摊销另加 440.29/N 秒，12 次为 36.69 s，6 次为 73.38 s。B、C 的训练费为零。下表按六件取中位。推理含六次更新、近端和拟合频带终点审计。六步与精修是可分别部署的两个端点，各自只计一次留出读出，精修总时不再重复计入六步读出。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>方法</th>
+<th style="text-align: right;">六步推理 s</th>
+<th style="text-align: right;">其中近端 ms</th>
+<th style="text-align: right;">六步读出 s</th>
+<th style="text-align: right;">追加全波精修 s</th>
+<th style="text-align: right;">精修后读出 s</th>
+<th style="text-align: right;">含精修计费 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">28.63</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.97</td>
+<td style="text-align: right;">29.93</td>
+<td style="text-align: right;">14.74</td>
+<td style="text-align: right;">74.80</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">29.83</td>
+<td style="text-align: right;">9.1</td>
+<td style="text-align: right;">10.92</td>
+<td style="text-align: right;">27.32</td>
+<td style="text-align: right;">17.69</td>
+<td style="text-align: right;">76.74</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">30.20</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">11.17</td>
+<td style="text-align: right;">27.05</td>
+<td style="text-align: right;">16.88</td>
+<td style="text-align: right;">74.03</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">30.57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14.48</td>
+<td style="text-align: right;">30.84</td>
+<td style="text-align: right;">15.87</td>
+<td style="text-align: right;">77.28</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">36.77</td>
+<td style="text-align: right;">6.8</td>
+<td style="text-align: right;">15.04</td>
+<td style="text-align: right;">30.98</td>
+<td style="text-align: right;">16.62</td>
+<td style="text-align: right;">84.35</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">32.68</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">14.38</td>
+<td style="text-align: right;">30.84</td>
+<td style="text-align: right;">15.23</td>
+<td style="text-align: right;">78.75</td>
+</tr>
+</tbody>
+</table></div>
+<p>计费包含对应权重读入、必要的去嵌、拟合和本端点读出。各列单独求中位，不能把分项中位相加代替总时。与历史短预算相比，A 六步含读出墙钟至少减半的件数为 <strong>5/6、4/6</strong>，把训练按 12 次摊入后变为 <strong>3/6、1/6</strong>。逐件对比相同六步 C，C/A 的拟合 CPU 比仅 <strong>0.99、0.97</strong>。短日程减少的体域卷积工作量才是主要节时来源，两档各比历史短预算直接法少约 85%。本机 M4 在批次前 50 条完成后降到约一个核的总用量，实际墙钟完整保留。系统负载、预算与历史执行时段不同，绝对加速倍数只作描述。</p>
+<p>84 条轨迹的批次墙钟 2,036.53 s，作业进程 CPU 合计 1,839.03 s，装配 3.23 s 单列。所有轨迹完成六步。504 个内层二次子问题中 500 个到达 60 次上限。36 个精修端点均到达试探上限，原拟合目标均下降。原方程相对残差最大 2.00×10⁻⁶，不能据此认定反演收敛或材料正确。正式时钟不含原四频成像采集 48 s、额外标准硬件时间、训练、评分和云端压力测试。<a href="evidence/training.json">训练账本</a> · <a href="evidence/jobs.csv">逐作业</a> · <a href="evidence/paired_costs.csv">配对工时</a> · <a href="evidence/costs.json">停因</a></p>
+<h2 id="_8">电缆变化能消去哪一部分</h2>
+<p>仪器面在每个开关码、每个频率有一个未知的上游耦合网络 M。五个已知并联标准与目标 OFF 必须共用这条链路和同一节点。记目标相对背景的导纳变化为 X，仪器读数为 W。在图表可逆处，</p>
+<p>\[
+W=(AX+B)(DX+E)^{-1},\qquad
+X=(A-WD)^{-1}(WE-B).
+\]</p>
+<p>五个标准把分块矩阵确定到共同非零倍数，倍数在逆映射中约去。换任意仍在该图表内的 \(M\in GL(2N,\mathbb C)\)，恢复出的 X 不变。加回已知背景导纳才能得到绝对 S。只要每层读到同一组去嵌复波，采用相同初值、名义码、权重和确定步数，按层归纳即得材料和预测波相同。<strong>校准依赖新标准，模型权重无需重训。</strong> 任意非互易链路要测完整矩阵，互易假设才允许只采上三角。新码本改变下游照明，定理没有把它消掉。</p>
+<p>这是精确算术的结论。<a href="rf.html">完整证明、导数和不可辨识反例</a>给出为什么只靠目标、跨次漂移或某些图表极点不能作同样保证。特别地，\(W=\eta X\) 在任意非零 \(\eta\) 下都可逆，却把接收误差放大 \(1/|\eta|\)。全体可逆网络没有统一抗噪界。</p>
+<ul>
+<li>96 组非互易一般复链矩阵下，完整导纳增量的最大相对差为 <strong>4.67×10⁻¹⁴</strong>。删去连通桥后，首组齐次系统的秩从 63 降到 60，端口相对标度不再唯一。</li>
+<li>六件两档、四频 24 码共 <strong>1,152 个频码块</strong>。弯缆模型在匹配串扰块中加入 −20 dB 传输，整条馈路的跨口透射为 −21.14 至 −20.65 dB。直接把仪器波当参考面输入，相对差中位 <strong>107.14%</strong>。逐码 5+1 后最大 <strong>1.35×10⁻¹⁴</strong>。4.2 GHz 采用电路模型外推。逐码校准另需每条件 480 个标准矩阵，实际切换与采集耗时未知。</li>
+<li>如果只有目标经历 0.10 mm 档的电长度变化，误差约为材料差分波的 <strong>1.84%</strong>。标准和目标各加独立噪声，相同分母下 70/80 dB 的中位误差分别为 <strong>3.05% / 0.96%</strong>。这些测试来自电路重放，未验证真实弯缆硬件。</li>
+</ul>
+<h3 id="_9">为什么去嵌到机器精度，图像还会变化</h3>
+<p>A 的所有权重只在理想馈路学习一次。12 个条件中去嵌后的材料误差都低于裸接。下表是原始浮点结果。末列为同一对象末层材料相对理想面 A 的差，分母是 A 的材料范数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>输入</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1/σ</th>
+<th style="text-align: right;">H2/σ</th>
+<th style="text-align: right;">相对 A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>理想</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">0.510</td>
+<td style="text-align: right;">40.05</td>
+<td style="text-align: right;">31.76</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>弯缆裸接</td>
+<td style="text-align: right;">1.495</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">65.26</td>
+<td style="text-align: right;">110.57</td>
+<td style="text-align: right;">152.60%</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>弯缆 5+1</td>
+<td style="text-align: right;">0.676</td>
+<td style="text-align: right;">0.508</td>
+<td style="text-align: right;">39.83</td>
+<td style="text-align: right;">31.20</td>
+<td style="text-align: right;">3.45%</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>理想</td>
+<td style="text-align: right;">0.684</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">124.47</td>
+<td style="text-align: right;">104.37</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>弯缆裸接</td>
+<td style="text-align: right;">1.489</td>
+<td style="text-align: right;">0.105</td>
+<td style="text-align: right;">205.61</td>
+<td style="text-align: right;">345.23</td>
+<td style="text-align: right;">151.26%</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>弯缆 5+1</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">125.46</td>
+<td style="text-align: right;">102.30</td>
+<td style="text-align: right;">4.37%</td>
+</tr>
+</tbody>
+</table></div>
+<p>最明显的是 80 dB 偏心核壳，材料相对差 <strong>8.59%</strong>。在独立诊断件 032 上，固定第一步切线和初值，输入扰动只让梯度变化 7.21×10⁻¹⁵。精确二次最优解的绝对差上界为 5.03×10⁻¹¹，截断 60 次的两个实际步向量却相差 2.53×10⁻⁴。由此定位到一个放大来源，早在神经近端之前就已存在。<a href="methods.html">界的推导与截断轨迹</a></p>
+<p>另用 Colab CPU 在两面同时将实虚部分别舍入到 2⁻²⁸ 的整数倍，独立运行 24 次 A。<strong>11,520 个输入复数、124,416 个逐层材料数值、9,216 个 H1 和 4,608 个完整 H2 预测复数全部逐项一致。</strong> 这 12 对读数恰好都没有跨越量化边界，最大相对舍入扰动 2.86×10⁻⁸。它检验同输入的可重现性，不为任意噪声、漂移和量化边界作保证。这组诊断没有回写主成绩。正式成像两档 5+1 解码中位 0.375、0.681 s。云端另行验证的墙钟 266.35 s。<a href="cloud.html">双路径记录</a></p>
+<p><img alt="电缆标定误差、漂移和六步传播" src="figures/calibration.png" /></p>
+<h2 id="_10">实测的判据是未参与求解的交叉极化复波</h2>
+<p>用 Institut Fresnel 官方处理版，以独立 TwoSpheres 转移仪器响应，TwoCubes 与 CubeSpheres 只读 4.00–7.25 GHz 的 13 个同极化频点，排除 5.25 GHz。两臂从空气开始，在 160 mm 盒内用相同 24³ 三维并矢 VIE、动态活动集和最多 512 个非零体元。每次拟合按 210 s 截止，仅接纳此前完成全部 13 频原方程审计且目标下降的点。<strong>每件的主判据为 7.50、7.75、8.00 GHz 的 6,561 个未见 TP 复数的合并相对误差。</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th style="text-align: right;">名义材料 Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">带外 TP</th>
+<th style="text-align: right;">最后接纳 s</th>
+<th style="text-align: right;">实际拟合 s</th>
+<th style="text-align: right;">另计预测 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>物理</td>
+<td style="text-align: right;">0.2922</td>
+<td style="text-align: right;">0.734</td>
+<td style="text-align: right;">56.08%</td>
+<td style="text-align: right;">174.35</td>
+<td style="text-align: right;">212.54</td>
+<td style="text-align: right;">65.68</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">0.2575</td>
+<td style="text-align: right;">0.733</td>
+<td style="text-align: right;">57.91%</td>
+<td style="text-align: right;">171.73</td>
+<td style="text-align: right;">211.71</td>
+<td style="text-align: right;">66.08</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>物理</td>
+<td style="text-align: right;">1.0234</td>
+<td style="text-align: right;">0.260</td>
+<td style="text-align: right;">74.86%</td>
+<td style="text-align: right;">204.90</td>
+<td style="text-align: right;">210.70</td>
+<td style="text-align: right;">67.43</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">0.7987</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">68.21%</td>
+<td style="text-align: right;">200.65</td>
+<td style="text-align: right;">210.81</td>
+<td style="text-align: right;">67.35</td>
+</tr>
+</tbody>
+</table></div>
+<p>四次拟合都接纳了四步，第五步未赶上截止。表中实际时间保留退出延迟。没有追加训练或另行精修。两目标都优于零场预测的 100%，B 的带外增益只有一件。历史 T4 粗网续推结果为 <strong>54.55% / 54.15%</strong>，两件均优于本轮 B。支撑约束、续推日程和设备均有变化，去噪效应只能由这次的配对行判读。该实测没有 5+1 标准件记录。</p>
+<p><img alt="实物逐频交叉极化留出" src="figures/fresnel_waves.png" /></p>
+<p><strong>TwoCubes 是全域材料分数会误导的实例。</strong> 加去噪后，背景和边界误差降低，54 个纯目标格的介电常数 RMSE 却从 0.147 升到 0.186，三个带外频率的 TP 均变差。即使允许事后读取留出值，为每个频率各配一个最优复增益，B 的误差仍至少为 55.82%。对 CubeSpheres，相应下界为 66.16%。统一的幅相偏差解释不了主要失配。这两个值只用于反证。<a href="fresnel/index.html">投影公式、分箱图及全部分组</a></p>
+<p><strong>CubeSpheres 的波改善也不足以认定球被分辨。</strong> 按公开几何取中央球内的八个体素中心，名义参考全过 0.50，物理对照没有一个过线，B 只有一个过线。B 仍有 18 格高于名义实心对比度 1.6。这里按格心定位，与全域纯材料格的体积分数统计分开。<a href="evidence/central_sphere.csv">中央球复核</a> · <a href="fresnel/maps.npz">三维材料</a></p>
+<p><img alt="CubeSpheres 的三切面和体积" src="figures/fresnel_CubeSpheres.png" /></p>
+<h2 id="_11">换阵列、开关码与闭腔</h2>
+<p>另取六件已曝光的独立闭腔仿真材料。六面金属腔、12 模式、20 码，在 3.00 GHz、75 dB 反演，留出新站及 3.36 GHz 新码。用同一去噪公式，B 相对 C 的连续材料误差中位从 0.3424 升到 0.3672，新频误差从 3.64σ 升到 4.34σ。<strong>六件材料和新频逐件都变差。</strong> 粗格 IoU 中位却由 0.787 升到 0.800，逐件只有一胜一平四负。两个方法都是 0/6 双通过。72 个内层问题有 70 个触限。它验证了同一个先验能接到另一套算子，也给出了迁移失效的具体条件。多项硬件因素同时改变，不能将损失单独归因于腔壁或码本。<a href="cavity/index.html">闭腔推导与逐件数据</a></p>
+<p><img alt="闭腔配对变化" src="cavity/paired.png" /></p>
+<h2 id="_12">科研裁决与复核入口</h2>
+<p><strong>保留 A 作为初值候选，继续保留原始复波检验。</strong> 先验改善了短预算下的若干材料图像，无法从中推出高对比核心和空腔可信。B 的优点是无需任何波对训练即可挂接不同场模型，现有闭腔和实物结果不支持把这套固定参数当作稳定增益。这里没有以扩散模型或 INR 的名义外推这两个结论。</p>
+<p>对于下一轮，最能区分解释的对照是固定同一组全新材料、12³ 投影标签、频率、码本、噪声和物理工作量，只改变训练观测使用的正演网格。这样才能检验高核与空腔损失有多大比例来自同格训练。当前网格读出只能回答预测时换算子能修正多少。对于真实硬件，还需要同次五标准、目标 OFF 和独立盲测通道的实际重接记录。</p>
+<ul>
+<li><a href="evidence/prediction_seal.json">主面板原始封存</a>与<a href="evidence/scores.csv">完整评分</a>含同一六件的 84 条轨迹、36 个追加精修终点。三类测试与云端读出分开记账。所有主终点先封存材料与新波，再解封评分。独立重算 120 条误差与预测分数，最大绝对差 1.14×10⁻¹³。</li>
+<li><a href="evidence/replay_simulation.json">开域重算</a> · <a href="evidence/replay_real.json">实测重算</a> · <a href="evidence/replay_cavity.json">闭腔重算</a> · <a href="tables.html">每件三切面与体积</a> · <a href="handoff.html">数据和脚本入口</a></li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-physics-learning-20261212">复算包与云端输入</a> · <a href="https://colab.research.google.com/github/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p5_physics_learning_20261212/accelerator/P5.ipynb">Colab 笔记本</a> · <a href="../experiment_handbook/index.html">项目实验手册</a></li>
+</ul></article><footer><a href="../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

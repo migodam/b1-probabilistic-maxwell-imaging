@@ -1,0 +1,204 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实测细节 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../methods.html">公式与学习</a><a href="../rf.html">5+1 证明</a><a href="../protocol.html">冻结方案</a><a href="../cloud.html">云端复算</a><a href="../tables.html">逐件结果</a><a href="index.html" aria-current="page">实测细节</a><a href="protocol.html">实测合同</a><a href="reproduce.html">实测复算</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">实测中，去噪改善了两件名义材料，带外复波只改善一件</h1>
+<p>两件实物的 7.50、7.75、8.00 GHz 跨极化散射复波均比零场预测更准。加去噪后，CubeSpheres 的带外误差从 <strong>74.86% 降到 68.21%</strong>，TwoCubes 却从 <strong>56.08% 升到 57.91%</strong>。两件的增减方向在三个频点各自一致。按<a href="protocol.html">冻结标准</a>，只赢一件不足以支持跨实物的稳定增益。2 件实物是这里的样本数，每件 6,561 个带外复数通道用于算相对误差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>物体</th>
+<th>方法</th>
+<th style="text-align: right;">拟合 PP</th>
+<th style="text-align: right;">同频 TP</th>
+<th style="text-align: right;">带外 PP</th>
+<th style="text-align: right;">带外 TP</th>
+<th style="text-align: right;">名义材料 Rel-L2</th>
+<th style="text-align: right;">体积 IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>稀疏 DBIM-LM</td>
+<td style="text-align: right;">24.85%</td>
+<td style="text-align: right;">59.92%</td>
+<td style="text-align: right;">37.78%</td>
+<td style="text-align: right;">56.08%</td>
+<td style="text-align: right;">29.22%</td>
+<td style="text-align: right;">0.734</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>加 B 去噪</td>
+<td style="text-align: right;">25.59%</td>
+<td style="text-align: right;">61.63%</td>
+<td style="text-align: right;">38.71%</td>
+<td style="text-align: right;">57.91%</td>
+<td style="text-align: right;">25.75%</td>
+<td style="text-align: right;">0.733</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>稀疏 DBIM-LM</td>
+<td style="text-align: right;">23.77%</td>
+<td style="text-align: right;">54.79%</td>
+<td style="text-align: right;">51.29%</td>
+<td style="text-align: right;">74.86%</td>
+<td style="text-align: right;">102.34%</td>
+<td style="text-align: right;">0.260</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>加 B 去噪</td>
+<td style="text-align: right;">20.09%</td>
+<td style="text-align: right;">52.43%</td>
+<td style="text-align: right;">41.63%</td>
+<td style="text-align: right;">68.21%</td>
+<td style="text-align: right;">79.87%</td>
+<td style="text-align: right;">0.327</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="waves.csv">全部分组和逐频复波</a> · <a href="summary.csv">逐件端点</a> · <a href="material.csv">体积、背景与三个切面</a> · <a href="maps.npz">名义参考和两臂材料数组</a></p>
+<p><strong>TwoCubes 的反例来自何处。</strong> 对照和 B 都有 114 个体元达到 χ≥0.5。全域误差平方按同一名义材料能量归一化，纯背景贡献从 0.04213 降为 0.02645，边界从 0.03566 降为 0.02766。54 个纯目标格的贡献却从 0.00757 升到 0.01217，内部介电常数 RMSE 从 0.147 增至 0.186。背景与边界的改善掩盖了内部损失。名义材料分数降低没有带来更准确的跨极化预测。这里的分解是算术归因，不能由此锁定哪一个空间区域造成了波形变化。</p>
+<p><strong>CubeSpheres 仍有明显失真。</strong> B 把名义纯背景中超过分割阈值的体元从 16 个减到 2 个，峰值 χ 从 3.949 降至 2.601，仍有 18 格超过名义实心材料的 1.6。按 24³ 单元体积分数，仅 8 格属于完整球内，472 格横跨边界，B 在这些边界格上的误差平方占全图误差平方约 94%。带外改善支持部分物理信息恢复。IoU 仅 0.327，仍无证据表明能分辨每个小球。公开几何、格点离散和未知装夹均会影响该诊断。<a href="diagnostics.csv">解封后误差分解</a> 由 <a href="diagnostics.py">diagnostics.py</a> 从名义参考与封存图像计算，不参与求解。</p>
+<p><img alt="实测带外三频与合计复波" src="../figures/fresnel_waves.png" /></p>
+<h2 id="_2">同一色标下的结构误差</h2>
+<p>下排体积按 χ≥0.5 的格面显示。三切面用母审计的固定位置，χ 色标上限为 3，数值评分保留峰值原数。两套体绘图在同一视点、同一 160 mm 盒中显示。</p>
+<p><img alt="TwoCubes 的名义体积与复原" src="../figures/fresnel_TwoCubes.png" /></p>
+<p><img alt="CubeSpheres 的名义体积与复原" src="../figures/fresnel_CubeSpheres.png" /></p>
+<p>解封后按预先发表的中心球位置 (0, 0, 15.9) mm 和半径 7.95 mm，统计中心在球内的 8 个体素。名义体积分数折算的 χ 均值为 1.134，8 格都达到 .5。DBIM 把 8 格都判为空气，B 只有 1 格过线，且该格 χ 高达 2.488。这个格点集合按中心归属划分，和按体积完全位于介质内部的集合定义不同。这里用轮廓检查定位结构失真，未再次求解或选择参数。<a href="../evidence/central_sphere.csv">格点复算</a> · <a href="../central_sphere.py">代码</a></p>
+<h2 id="_3">时钟和适用范围</h2>
+<p>两臂使用相同的 160 mm 立方域、24³ 网格、空气初值、13 频合法 PP、实 χ 盒、相同稀疏约束和原 VIE。只有 B 在每次材料试探后执行一次无训练的三维双边去噪。每件两臂同时运行，均各自接纳 4 次，两件的第五次更新都未能在 210 秒内完成。实际进程 CPU 仅 45.13–46.29 秒，存在共机负载。这里的账本不支持推断独占硬件速度或收敛精度。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>物体</th>
+<th>方法</th>
+<th style="text-align: right;">末次接纳 s</th>
+<th style="text-align: right;">拟合含超时 s</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">去噪 s</th>
+<th style="text-align: right;">另计读出 s</th>
+<th>第五步停在</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">174.35</td>
+<td style="text-align: right;">212.54</td>
+<td style="text-align: right;">46.21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">65.68</td>
+<td>原波审核完成 9/13 频</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>加 B</td>
+<td style="text-align: right;">171.73</td>
+<td style="text-align: right;">211.71</td>
+<td style="text-align: right;">46.29</td>
+<td style="text-align: right;">0.056</td>
+<td style="text-align: right;">66.08</td>
+<td>原波审核完成 10/13 频</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">204.90</td>
+<td style="text-align: right;">210.70</td>
+<td style="text-align: right;">45.13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">67.43</td>
+<td>4.50 GHz 切线开始前</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>加 B</td>
+<td style="text-align: right;">200.65</td>
+<td style="text-align: right;">210.81</td>
+<td style="text-align: right;">45.42</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">67.35</td>
+<td>5.75 GHz 切线开始前</td>
+</tr>
+</tbody>
+</table></div>
+<p>四次反演和全部留出预测的批次墙钟共 559.71 秒，离线实测评分 10.16 秒，另行物理复验 42.98 秒。两物体分别使用同一固定去噪参数。去噪计时包含迟到或未接纳的试探。训练和另一次后处理精修均为零。全波更新本身已在拟合成本中。<a href="costs.csv">计时及算子数量</a> · <a href="accepted.csv">接纳轨迹</a></p>
+<p>所有终点预测的原状态最大相对残差为 4.78×10⁻¹⁵ 以下。四个 7.50 GHz 端点另用全盒 FFT 验算，最大原状态残差 3.87×10⁻¹⁵，全域重读与封存波之差不超过 1.16×10⁻¹⁵。独立合成稀疏材料的中心差分切线误差为 5.08×10⁻¹¹，实伴随对偶偏差 2.14×10⁻¹⁷。<a href="verification.csv">复验数表</a> 只说明离散计算自洽。大幅高于这些数的实测复波偏差仍包含场模型、仪器、材料估计和离散误差。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/D_FRESNEL_ZH.md">母审计</a> 的低频粗网续推 DBIM-LM 在两件上已有 54.55%、54.15% 的带外 TP 结果，优于本次 B。本次改用了单网格、动态稀疏支撑和 CPU 直接解，仅能由同次配对判断双边去噪的增量。实测对象、外形与早先结果已公开。本轮独立封存的是新候选和未参与反演的频率与极化。实物使用原公开数据处理和 TwoSpheres 仪器标定，无法检验 5+1 硬件校准。本路线采用固定图像去噪先验，未训练扩散模型，也未在实物上做微调。</p>
+<p><a href="reproduce.html">求解推导、原数据和复现命令</a></p>
+<h2 id="_4">能否只靠统一调幅和调相解决实测偏差</h2>
+<p>这是一项封存并评分后的反证。令一个频率下的预测向量为 p，真实复波向量为 y。为了给“只差统一增益”最有利的条件，离线允许读取全部留出测量来求复标量 \(g\)。这些增益<strong>只用来计算下界</strong>，不写回反演、仪器标定或主成绩。</p>
+<p>对 \(p\ne0\)，设 \(g_*=(p^H y)/(p^H p)\)。于是 \(p^H(y-g_*p)=0\)。将差写成正交两项，得</p>
+<p>\[
+\begin{aligned}
+\|y-gp\|^2
+&amp;=\|(y-g_*p)+(g_*-g)p\|^2\\
+&amp;=\|y-g_*p\|^2+|g-g_*|^2\|p\|^2,\\
+\min_g\frac{\|y-gp\|}{\|y\|}
+&amp;=\sqrt{1-\frac{|p^H y|^2}{(p^Hp)(y^Hy)}}.
+\end{aligned}
+\]</p>
+<p>第一种放宽让三频共用一个复增益。第二种按频率独立放宽，把三组最小误差平方相加再除以三组测量总能量、开方。相当于允许三对幅度和相位参数。每频 2,187 个通道，共 6,561 个。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>物体</th>
+<th>方法</th>
+<th style="text-align: right;">原预测</th>
+<th style="text-align: right;">三频共用一个增益的最小误差</th>
+<th style="text-align: right;">每频一个增益的最小误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>物理</td>
+<td style="text-align: right;">56.08%</td>
+<td style="text-align: right;">54.92%</td>
+<td style="text-align: right;">54.85%</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">57.91%</td>
+<td style="text-align: right;">55.88%</td>
+<td style="text-align: right;">55.82%</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>物理</td>
+<td style="text-align: right;">74.86%</td>
+<td style="text-align: right;">73.57%</td>
+<td style="text-align: right;">73.34%</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">68.21%</td>
+<td style="text-align: right;">66.50%</td>
+<td style="text-align: right;">66.16%</td>
+</tr>
+</tbody>
+</table></div>
+<p>这排除了对固定预测只修正每频一个复系数就能得到小误差的解释。方向、通道耦合、目标装夹、材料和场模型等引起的误差依然可能共同存在。图中同一物体用测量复 RMS 归一化，两组点分别对应每个复数的实部和虚部。每幅图统计了 13,122 个分量，红色虚线表示测量与预测完全一致。<a href="../evidence/tp_projection.csv">投影数表</a> · <a href="../audit_waves.py">独立程序</a></p>
+<p><img alt="跨极化测量与预测的实部和虚部分量散点密度" src="../figures/tp_projection.png" /></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="RESULTS_ZH.md">Markdown 原文</a></footer></body></html>

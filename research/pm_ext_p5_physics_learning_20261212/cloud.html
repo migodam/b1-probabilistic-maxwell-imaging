@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>云端复算 · 三维 Port–Maxwell P5</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5</b><nav aria-label="研究导航"><a href="index.html">结论与实测</a><a href="atlas.html">三维切面</a><a href="methods.html">公式与学习</a><a href="rf.html">5+1 证明</a><a href="protocol.html">冻结方案</a><a href="cloud.html" aria-current="page">云端复算</a><a href="tables.html">逐件结果</a><a href="fresnel/index.html">实测细节</a><a href="cavity/index.html">闭腔</a><a href="handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">换网格与换前端分别会改变什么</h1>
+<p><a href="index.html">主报告</a> · <a href="accelerator/protocol.html">预先固定的分包</a> · <a href="handoff.html">Colab 复算</a> · <a href="evidence/fine_diagnostic.csv">逐件复波</a></p>
+<h2 id="gpu-243">GPU 重算固定材料的 24³ 正演</h2>
+<p>每件材料在 12³ 上反演。锁住第六步结果，把每个体元复制到八个细格。频率、名义负载和接收定义不变，改用与生成侧同级别的 24³ Galerkin 正演。相比原读出，这里同时改变了离散与数值实现。新运算没有增加材料自由度、反推真实开关或修正材料。H1 和 H2 仍对同一份带噪留出测量，用复热噪声 RMS 作单位。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>臂</th>
+<th style="text-align: right;">H1 原</th>
+<th style="text-align: right;">H1 细</th>
+<th style="text-align: right;">ΔH1</th>
+<th style="text-align: right;">H2 原</th>
+<th style="text-align: right;">H2 细</th>
+<th style="text-align: right;">ΔH2</th>
+<th style="text-align: right;">双降</th>
+<th style="text-align: right;">新双通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>C</td>
+<td style="text-align: right;">45.36</td>
+<td style="text-align: right;">45.18</td>
+<td style="text-align: right;">-0.70</td>
+<td style="text-align: right;">26.56</td>
+<td style="text-align: right;">23.17</td>
+<td style="text-align: right;">-2.33</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>A</td>
+<td style="text-align: right;">40.05</td>
+<td style="text-align: right;">39.42</td>
+<td style="text-align: right;">-0.62</td>
+<td style="text-align: right;">31.76</td>
+<td style="text-align: right;">27.11</td>
+<td style="text-align: right;">-3.22</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">70</td>
+<td>B</td>
+<td style="text-align: right;">45.28</td>
+<td style="text-align: right;">45.13</td>
+<td style="text-align: right;">-0.73</td>
+<td style="text-align: right;">25.98</td>
+<td style="text-align: right;">22.54</td>
+<td style="text-align: right;">-2.44</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>C</td>
+<td style="text-align: right;">143.56</td>
+<td style="text-align: right;">143.51</td>
+<td style="text-align: right;">-1.61</td>
+<td style="text-align: right;">83.55</td>
+<td style="text-align: right;">73.43</td>
+<td style="text-align: right;">-4.67</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>A</td>
+<td style="text-align: right;">124.47</td>
+<td style="text-align: right;">122.68</td>
+<td style="text-align: right;">-2.04</td>
+<td style="text-align: right;">104.37</td>
+<td style="text-align: right;">88.30</td>
+<td style="text-align: right;">-10.44</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>B</td>
+<td style="text-align: right;">143.45</td>
+<td style="text-align: right;">142.85</td>
+<td style="text-align: right;">-1.48</td>
+<td style="text-align: right;">84.52</td>
+<td style="text-align: right;">74.70</td>
+<td style="text-align: right;">-4.90</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Δ 是逐件细减粗后取中位数，原列与细列为六件各自中位数。相同的六件在两个 SNR 下重复，三种方法也在同一物体上计算。图中改用相对变化，零线左侧为误差下降。一个点代表同一材料预测的两次读出。</p>
+<p><img alt="两种正演的逐件复波变化" src="figures/mesh.png" /></p>
+<h3 id="_2">云端计算费时</h3>
+<p>每包 18 份材料，包含四频 H1 和单频 H2，共 90 个多右端场解。每个场解审计 16 个发射模式和两个开路探头模式。GPU 用复单精度 FFT，云端 CPU 以复双精度在同一离散核上复查原方程。GPU 计时从开始读材料起，含建模、场解、传输到 CPU、验算和端口读出。分配机器、传入分包、最后序列化和下载另计。峰值指 PyTorch 跟踪的已分配显存。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">dB</th>
+<th>GPU</th>
+<th style="text-align: right;">计算 s</th>
+<th style="text-align: right;">其中 CPU 复验 s</th>
+<th style="text-align: right;">体域卷积右端</th>
+<th style="text-align: right;">CPU 回退右端</th>
+<th style="text-align: right;">最大相对残差</th>
+<th style="text-align: right;">显存 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">70</td>
+<td>Tesla T4</td>
+<td style="text-align: right;">87.90</td>
+<td style="text-align: right;">39.28</td>
+<td style="text-align: right;">97848</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.07e-07</td>
+<td style="text-align: right;">211.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td>NVIDIA L4</td>
+<td style="text-align: right;">72.85</td>
+<td style="text-align: right;">38.76</td>
+<td style="text-align: right;">99144</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.87e-07</td>
+<td style="text-align: right;">211.6</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/fine_readout.json">逐频求解、GPU 和云端 CPU 账本</a>内沿用父代码的 mps_cpu_c128_audit 字段名，表示公用的 CPU 双精度审计。求解设备以每包 gpu 字段为准。两个任务均为额外压力测试，不累加进原 12³ 推理计时。</p>
+<h2 id="_3">同一个量化步距下，校准能否逐层复现</h2>
+<p>同一云端 CPU 上，用两条独立计算分别执行理想参考面与弯缆去嵌路径。两面同时使用 2⁻²⁸ 单位的实部与虚部量化，间距沿用独立诊断件 032 的数值检验。网络参数和六步物理轨迹固定。只比较两条路径之间的数组，整个云端包都没有 H1/H2 测量或目标材料。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>比较量</th>
+<th style="text-align: right;">共比较的元素</th>
+<th style="text-align: right;">数值不等的元素</th>
+<th style="text-align: right;">最大相对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复输入上三角</td>
+<td style="text-align: right;">11,520</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>六层材料</td>
+<td style="text-align: right;">124,416</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>H1 复预测</td>
+<td style="text-align: right;">9,216</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>H2 完整 4×4 复预测</td>
+<td style="text-align: right;">4,608</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>两档共 12 对，实际运行 24 次六步展开与独立复波读出。两进程批次墙钟 266.35 s，作业进程 CPU 合计 482.75 s。原方程最大相对残差 1.95e-06。H2 此处检查预测矩阵的所有元素，正式评分只用互易上三角。不同主机、跨量化边界、独立加噪或标定之后再发生漂移时，不保证相等。该控制只检验数值闭合，没有对它计算盲测胜负或挑选权重。</p>
+<p><a href="evidence/cloud_closure.csv">逐物体差值</a> · <a href="evidence/cloud_cpu.json">云端 CPU 工时</a> · <a href="accelerator/canonical.py">复算脚本</a></p></article><footer><a href="../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="CLOUD_ZH.md">Markdown 原文</a></footer></body></html>

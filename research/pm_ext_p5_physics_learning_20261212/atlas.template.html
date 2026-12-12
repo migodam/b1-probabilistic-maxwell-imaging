@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>三维切面与复波 | Port–Maxwell P5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122941;background:#f3f6f8;font:16px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:1170px;margin:auto;padding:24px clamp(14px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;gap:1em;color:#087269;font-size:13px;font-weight:700;letter-spacing:.045em}
+a{color:#075f62;text-underline-offset:4px}h1{font-size:clamp(24px,3vw,37px);margin:.55em 0 .18em;letter-spacing:-.03em}
+p{margin:.45em 0 .9em;color:#445b73}.controls,.sliders,#legend,.key{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.controls,.sliders{padding:14px;background:white}
+select,button{padding:7px 10px;font:inherit;border-radius:5px;border:1px solid #c3cfd9;background:white;color:#102c44;cursor:pointer}select{max-width:100%}
+label{font-size:14px;font-weight:600}input{accent-color:#007269;vertical-align:middle;max-width:65%}.sliders{border-top:1px solid #e7edf0}
+.sliders label{flex:1 0 160px;font-variant-numeric:tabular-nums}input[type=range]{width:70%}
+#deck{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:12px}article{background:white;padding:12px;border:1px solid #e0e6eb;min-width:0}
+h2{font-size:16px;margin:0 0 6px}small,figcaption{font-size:12px;color:#52677d}
+#legend{margin:14px 0;font-variant-numeric:tabular-nums;font-size:13px}.bar{height:12px;width:min(205px,38vw);background:linear-gradient(to right,#101f36,#194763,#157777,#58baa0,#e2e399,#ffae57,#f77f45,#fff4e0)}
+figure{margin:0 0 9px;position:relative}canvas{display:block;width:100%;height:auto;cursor:crosshair;image-rendering:pixelated}
+figcaption{font-weight:600;margin-bottom:2px}dl{margin:0;font-size:13px;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto auto;gap:.2em}dd{margin:0;text-align:right;font-weight:650}
+.warn{color:#a84223}#hint{font-size:14px}.key{margin:14px 0}.key span{font-size:13px}#mask{margin-right:6px}
+@media(max-width:850px){#deck{grid-template-columns:repeat(2,1fr)}article{padding:8px}dl{font-size:12px}.controls{gap:9px}}@media(max-width:440px){main{padding:14px 10px}.sliders{padding:10px}#deck{gap:6px}h2{font-size:14px}dl{grid-template-columns:auto auto}#legend{gap:6px}article{padding:5px}.sliders label{flex-basis:95px}}
+#traces{padding:18px 10px 6px;margin:24px 0;background:#fff}#traces h2{font-size:19px}
+#traces .controls{padding:6px 0 0}#traces svg{width:100%;display:block;font-size:11px;overflow:visible}
+#plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#links{margin:7px 0;display:flex;flex-wrap:wrap;gap:6px 25px;font-size:14px;font-weight:600}
+@media(max-width:700px){#plots{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><a href="index.html">← 中文报告</a><span>PORT–MAXWELL &nbsp; / &nbsp; P5</span></header>
+<h1>同一个位置，材料和复波能否对上？</h1>
+<p>拖动滑块或点选任一截面，所有方法同步定位。坐标按 24³ 网格从 0 编号，图像保持原体素边界。</p>
+<div class="controls">
+<label>对象 <select id="target"></select></label>
+<label id="snrwrap">成像观测 <select id="snr"><option>70</option><option>80</option></select> dB</label>
+<label id="stagewrap">比较 <select id="stage"><option value="six">六步终点</option><option value="polish">共同精修</option><option value="rf">弯缆与去嵌</option><option value="stress">漂移与附加噪声</option></select></label>
+<button id="reset">重置位置</button></div>
+<div class="sliders" id="sliders"></div>
+<div id="legend"><span>χ</span><span>0</span><span class="bar"></span><span id="ceiling"></span><label><input id="mask" type="checkbox">仅看分割</label><span id="th"></span></div>
+<div id="deck"></div><p id="hint"></p>
+<section id="traces" aria-label="逐码复波"><h2>盲测复波的实部与虚部</h2>
+<div class="controls"><label>通道 <select id="chan"><option value="4">H2 · 4.60 GHz · S₁₂</option><option value="3">H1 · 4.20 GHz · 探头一</option><option value="2">H1 · 3.60 GHz · 探头一</option><option value="1">H1 · 3.00 GHz · 探头一</option><option value="0">H1 · 2.40 GHz · 探头一</option></select></label></div>
+<p>横坐标是独立开关码的序号。每个点减去同一码的空场，再除以该组复热噪声 RMS。两幅图共用纵轴，连线只便于追踪同一方法。H1 显示第一个主动口发射的响应。上表用全部通道评分。</p>
+<div id="links"></div><div id="plots"></div></section>
+<div id="measurements" hidden><h2>原始跨极化预测与实测分量密度</h2><img style="width:100%" src="figures/tp_projection.png" alt="三频合并的实虚分量预测和测量对照"></div>
+<div class="key"><a href="evidence/scores.csv">仿真逐件表</a><a href="fresnel/summary.csv">实测逐件表</a><a href="handoff.html">复算与下载</a></div>
+</main>
+<script>
+const results=__DATA__, lut=__LUT__, find=id=>document.getElementById(id)
+const names={hollow_cube:'空心立方体',eccentric_core_shell:'偏心核壳',four_cubes:'四立方体',two_cubes:'双立方体',crossed_bars:'交叉棒',graded_shell:'渐变壳',TwoCubes:'实测 TwoCubes',CubeSpheres:'实测 CubeSpheres'}
+const looks={hollow_cube:[12,12,12],eccentric_core_shell:[14,11,13],four_cubes:[6,17,7],two_cubes:[7,10,13],crossed_bars:[12,11,15],graded_shell:[13,12,12]}
+const labels={C:'C　物理',A:'A　学习近端',B:'B　去噪',A_raw:'A　未去嵌',A_cal:'A　5+1',A_drift:'A　跨次漂移',A_noise:'A　附加噪声',DBIM:'物理对照'}
+for (let [id,title] of Object.entries(names)) find('target').add(new Option(title,id))
+for(let k=0;k<3;k++){find('sliders').insertAdjacentHTML('beforeend','<label>'+ 'xyz'[k]+' <input aria-label="'+ 'xyz'[k]+'" type="range" min="0" max="23" id="slide'+k+'"> <output id="v'+k+'"></output></label>')}
+function reset(){
+ const key=find('target').value
+ const loc=results[key].xyz||looks[key]
+ for(let k=0;k<3;k++)find('slide'+k).value=loc[k]
+ render()
+}
+function decode(base){
+ const str=atob(base)
+ const vals=new Float32Array(str.length/2)
+ for(let i=0;i<vals.length;i++)vals[i]=(str.charCodeAt(i*2)+256*str.charCodeAt(i*2+1))/4096
+ return vals
+}
+function waveplot(obj,arms,stage,snr,real){
+ find('traces').hidden=real
+ find('measurements').hidden=!real
+ if(real)return
+ let ci=Number(find('chan').value),palette=['#152637','#637caa','#08786a','#c45a26']
+ let codes=[snr,...arms.map(a=>[snr,a,stage==='polish'?'polish':'six'].join('_'))]
+ let data=codes.map(k=>obj.waves[k][ci]), tags=['留出测量',...arms.map(a=>labels[a])]
+ let v=data.flat(2),min=Math.min(...v),max=Math.max(...v),pad=Math.max(.00001,.08*(max-min))
+ min-=pad;max+=pad
+ let px=k=>56+k*374/23, py=y=>26+173*(max-y)/(max-min)
+ let legend=tags.map((t,j)=>'<span style="color:'+palette[j]+'">'+(j===0?'● ':'━ ')+t+'</span>').join('')
+ find('links').innerHTML=legend
+ find('plots').innerHTML=['实部','虚部'].map((t,k)=>{
+  let parts=['<svg viewBox="0 0 449 239" role="img" aria-label="'+t+'，24 个码"><text x="55" y="13" font-weight="bold">'+t+' / σ</text>']
+  for(let i=0;i<=4;i++){
+   let y=min+(max-min)*i/4,h=py(y)
+   parts.push('<line x1="56" x2="430" y1="'+h+'" y2="'+h+'" stroke="#dae2e8"/><text x="49" y="'+(h+4)+'" text-anchor="end">'+Number(y.toPrecision(4))+'</text>')
+  }
+  for(let i of [0,3,7,11,15,19,23]) parts.push('<text x="'+px(i)+'" y="216" text-anchor="middle">'+(i+1)+'</text>')
+  parts.push('<text x="245" y="235" text-anchor="middle">开关码</text>')
+  for(let j of [1,2,3,0]){
+   const d=data[j][k]
+   parts.push('<polyline fill="none" stroke="'+palette[j]+'" opacity="'+(j ? .85 : .75)+'" stroke-width="'+(j?1.7:1.1)+'" '+(j?'':'stroke-dasharray="3 3"')+' points="'+d.map((y,i)=>px(i)+','+py(y)).join(' ')+'"/>')
+   d.forEach((y,i)=>parts.push('<circle fill="'+palette[j]+'" cx="'+px(i)+'" cy="'+py(y)+'" r="'+(j?1.9:2.9)+'"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>'+tags[j]+' · 码 '+(i+1)+' · '+y.toFixed(4)+' σ</title></circle>'))
+  }
+  return parts.join('')+'</svg>'
+ }).join('')
+}
+function render(){
+ const name=find('target').value,obj=results[name], real=!!obj.xyz,stage=find('stage').value,snr=find('snr').value
+ const arms=real?['DBIM','B']:stage==='rf'?['A','A_raw','A_cal']:stage==='stress'?['A','A_drift','A_noise']:['C','A','B']
+ waveplot(obj,arms,stage,snr,real)
+ const xyz=[0,1,2].map(k=>Number(find('slide'+k).value))
+ xyz.forEach((x,k)=>find('v'+k).value=x)
+ const deck=find('deck'),cap=real?3:5.5,th=real ? .5 : .3
+ find('snrwrap').hidden=find('stagewrap').hidden=real
+ find('ceiling').textContent=cap+(real?' 及以上':'')
+ find('th').textContent='χ ≥ '+th.toFixed(2)
+ deck.style.setProperty('--cols',arms.length+1);deck.innerHTML=''
+ for(const arm of ['truth',...arms]){
+  const truth=arm==='truth',row=truth?[obj.truth]:obj[real?arm:[snr,arm,stage==='polish'?'polish':'six'].join('_')]
+  const values=decode(row[0]),n=values.length===1728?12:24,ratio=n/24
+  const unit=document.createElement('article')
+  unit.innerHTML='<h2>'+(truth?(real?'名义几何':'细格真值'):labels[arm])+'</h2>'
+  for(const [a,b,c] of [[0,1,2],[0,2,1],[1,2,0]]){
+   const figure=document.createElement('figure')
+   figure.innerHTML='<figcaption>'+('XYZ'[a]+'XYZ'[b])+' &nbsp; · &nbsp; '+ 'xyz'[c]+' = '+xyz[c]+'</figcaption><canvas width="24" height="24"></canvas>'
+   const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d'),img=ctx.createImageData(24,24)
+   for(let j=0;j<24;j++)for(let i=0;i<24;i++){
+    let p=xyz.slice();p[a]=i;p[b]=23-j
+    let [x,y,z]=p.map(v=>Math.floor(v*ratio)), val=values[(x*n+y)*n+z]
+    const above=val>=8
+    if(above)val-=8
+    let color=lut[find('mask').checked?(above?210:0):Math.min(255,Math.round(255*val/cap))]
+    img.data.set([...color,255],(j*24+i)*4)
+   }
+   ctx.putImageData(img,0,0)
+   canvas.addEventListener('click',e=>{
+    const rect=canvas.getBoundingClientRect()
+    find('slide'+a).value=Math.floor(24*(e.clientX-rect.left)/rect.width)
+    find('slide'+b).value=23-Math.floor(24*(e.clientY-rect.top)/rect.height)
+    render()
+   })
+   unit.append(figure)
+  }
+  if(truth){unit.insertAdjacentHTML('beforeend','<small>'+(real?'发表几何的体积分数':'24³ 独立生成材料')+'</small>')}
+  else{
+   let s='<dl><dt>Rel-L2</dt><dd>'+row[1].toFixed(3)+'</dd><dt>IoU</dt><dd>'+row[2].toFixed(3)+'</dd>'
+   if(real)s+='<dt>带外 TP</dt><dd>'+(100*row[3]).toFixed(1)+'%</dd>'
+   else for(let k=0;k<2;k++)s+='<dt>H'+(k+1)+'</dt><dd class="'+(row[k+3]>[1.046609466,1.083551993][k]?'warn':'')+'">'+row[k+3].toFixed(2)+'σ</dd>'
+   unit.insertAdjacentHTML('beforeend',s+'</dl>')
+  }
+  deck.append(unit)
+ }
+ find('hint').textContent=real?'材料参照来自标称几何。TP 合并 7.50、7.75 和 8.00 GHz 的 6,561 个跨极化复数键。图像色标在 3 截断，评分使用原值。':'每个 12³ 体素原样铺到八个细格。Rel-L2 对体积平均真值，IoU 对细格。H1 与 H2 超过双组热噪声参考时用棕色标注。'
+}
+find('chan').onchange=render;find('target').onchange=reset;find('reset').onclick=reset
+for(let id of ['snr','stage','mask','slide0','slide1','slide2'])find(id).oninput=render
+reset()
+</script></body></html>
