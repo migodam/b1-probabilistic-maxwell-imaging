@@ -1,5 +1,7 @@
 # P5-v2 复现入口
 
+后续追加了[子体素与独立确认复现入口](refinement/HANDOFF_ZH.md)。下文保留首次冻结结果、原始训练与输入准备流程，重新评分后续工作时需要两份归档。
+
 [主报告](REPORT_ZH.md) · [独立开发](LOOPS_ZH.md) · [冻结合同](FREEZE_ZH.md) · [原始观测 ID](evidence/inputs.csv) · [三维数据与复波](atlas.html) · [速度与盲波](frontier.html)
 
 ## 存档和输入边界

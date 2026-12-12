@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>细化推导 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html">子格盲测</a><a href="atlas.html">细化切面与盲波</a><a href="frontier.html">细化三轴比较</a><a href="tables.html">细化逐件分数</a><a href="theory.html" aria-current="page">细化推导</a><a href="../cell/index.html">子格网络</a><a href="../confirmation/index.html">确认组造波</a><a href="../cavity_refine/index.html">闭腔细化</a><a href="../cavity_refine/direct/index.html">闭腔强起点</a><a href="../fresnel_strict/index.html">实测复演</a><a href="handoff.html">细化复算</a><a href="protocol.html">试验前约定</a><a href="../index.html">回到原实验</a></nav></header>
+<article><h1 id="_1">子体素的变化如何进入端口，如何检验学习贡献</h1>
+<p><strong>可以保证体平均不变、理想校准不变、同格每次受理后拟合残差下降。留出接收和频率不受这三个条件保证。</strong> 要把学习的贡献和换网、延长迭代分开，须分别控制三项。下文中的 A 表示完整方法。块平均记为 \(P\)，与比较臂的字母无关。</p>
+<p><a href="index.html">主文</a> · <a href="../theory.html">原校准、互易与粗网证明</a> · <a href="../cell/theory.html">子格网络的显式导数</a> · <a href="solver.py">计算程序</a> · <a href="mechanism.py">封存后归因</a></p>
+<h2 id="1">1　校准不变性继承到新网格</h2>
+<p>每个频码块令真实链路 \(M\in GL(2n,\mathbb C)\)，用空场和寄生构成 \(N_b=\begin{bmatrix}A&amp;B\\D&amp;E\end{bmatrix}\)。负载 \(Y\) 的读数为 \(W=(AY+B)(DY+E)^{-1}\)。标准及目标使用同一条链路，所有需要的图坐标均有定义。给出 \(0,I,2I\)、互异对角阵、连通图拉普拉斯的非平凡仿射函数五个标准。令任意候选为 \(N_bH\)。以第一份解左消元，五式化为</p>
+<p>\[
+H_{11}Y+H_{12}-YH_{21}Y-YH_{22}=0.
+\]</p>
+<p>零标准给 \(H_{12}=0\)。将 \(I,2I\) 两式分别除以 1 和 2 后相减，得 \(H_{21}=0\)，再回代得 \(H_{11}=H_{22}\)。与互异对角阵对易迫使这一块也对角。与图矩阵对易又要求每条边两端的对角元相同。连通性给 \(H=\alpha I\)。真值可逆，非零候选所对应的标量也非零。由</p>
+<p>\[
+X=(A-W_tD)^{-1}(W_tE-B)
+\]</p>
+<p>可见 \(\alpha\) 被消去。左系数可逆由原文定理 1 的分块三角消元得到。已知参考空场 \(U_b\) 后，目标散射矩阵 \(S_t=2(I+U_b+X)^{-1}-I\) 与链路无关。标准不全、参考导纳未知或目标时链路改变时，上式不提供这一结论。</p>
+<p>现在把迭代状态扩充为粗材料、场缓存、阻尼、已受理数、连续拒绝数、两组固定权重。输入相同，第一步反投影及全部状态相同。若第 \(k\) 次前所有状态相同，确定的子体素映射和切线、原波求解、候选及审计结果相同，因此第 \(k+1\) 次前全部状态仍相同。对固定步数归纳，材料和两组额外预测相同。换算精度与固定求解流程是数值命题的附加条件。共同舍入格宽 \(2^{-28}\)，只在去嵌后使用。误差小于最近半格边界的最小距离是充分条件。不能推出任意病态链路在带仪器噪声时稳健，也不能推出换码本后逆问题可辨识性不变。</p>
+<h2 id="2">2　一个粗格如何给出八个满足约束的值</h2>
+<p>记 \(R\) 为逐个父格常值复制，\(P=R^\top/8\)，于是 \(PR=I\)。对父格 \(x_j\) 的 \(3^3\) 邻域，在相同的角点坐标下求共享网络和六个轴置换的平均，得到八项临时预测 \(v\)。求</p>
+<p>\[
+\min_{z}\tfrac12\|z-v\|_2^2,\qquad
+0\le z_i\le 5.5,\quad {\bf1}^{\top}z=8x_j.
+\]</p>
+<p>\(x_j{\bf1}\) 可行，目标严格凸，故有唯一解。等式乘子为 \(\lambda\) 时，对各分量的受约束最小化给出 \(z_i=\operatorname{clip}(v_i-\lambda,0,5.5)\)。和随 \(\lambda\) 连续非增，并从 44 到 0，因此存在满足总量的乘子。乘子即便不唯一，材料解也唯一。在自由集 \(F\) 不变且非空处，对等式微分给</p>
+<p>\[
+d\lambda=(\sum_{i\in F}dv_i-8\,dx_j)/|F|,\qquad
+dz_i={\bf1}_{i\in F}(dv_i-d\lambda).
+\]</p>
+<p>求和得 \(P L'(x)=I\)，其中 \(L(x)\) 是整个细化层。折点采用分段切线，盒端点用可行单侧极限，详见子格推导。由链式法则和 \(PL'=I\)，映射不能局部抹掉一个非零的粗材料方向，且 \(\|L'v\|\ge\sqrt8\|v\|\)。因为 \(P\) 的谱范数是 \(1/\sqrt8\)，这最后一步只需要把 \(P\) 的范数界代入 \(\|PL'v\|=\|v\|\)。此结论不保证端口对所有方向敏感。</p>
+<h2 id="3">3　细格线性化的实材料步</h2>
+<p>令 \(z=L(x)\)，\(S(z)\) 是每个频点的 16 端口开路状态。对主动块 a 和切换块 b 消去开关入射波。若 \(I-\Gamma S_{bb}\) 可逆，置 \(Q=(I-\Gamma S_{bb})^{-1}\Gamma\)，得</p>
+<p>\[
+S_c=S_{aa}+S_{ab}Q S_{ba},\qquad
+dQ=Q\,dS_{bb}\,Q.
+\]</p>
+<p>乘积求导并收集四个分块，</p>
+<p>\[
+dS_c=[I,\ S_{ab}Q]\,dS\,[I,\ (Q S_{ba})^\top]^\top.
+\]</p>
+<p>体积分方程的互易性允许在同一开路场上计算 \(dZ_{ij}=\gamma_f\sum_v\boldsymbol E_{iv}^{\top}\boldsymbol E_{jv}\,dz_v\)，\(\gamma_f\) 含该频率的材料损耗因子、体积和端口归一。对 \(S=I-2(I+Z)^{-1}\) 微分得到 \(dS=2(I+Z)^{-1}dZ(I+Z)^{-1}\)。物理互易使用普通转置。把 136 个上三角对作稀疏拉回，再按每个开关态展开。全部 24 码共享同一频点的 16 个开路右端。每次材料改变仍需新的场解。</p>
+<p>令 \(J_\mathbb{C}\) 为细格材料到全部复码波的微分，权重 \(s_{70}\) 为固定的 70 dB 实分量噪声尺度。四频合计 \(4\cdot24\cdot10=960\) 个复数。线上对残差和 \(J_\mathbb{C}L'(x)\) 逐频堆叠实虚部并同除以 \(s_{70}\)，得到实向量 \(r\) 和矩阵 \(J\in\mathbb R^{1920\times1728}\)。实目标梯度是 \(J^\top r\)，也就是复内积的实部，涉及共轭转置。令 \(D\) 为面邻接差分，\(u\) 是候选材料，\(w_e=(1+4(Dx)_e^2)^{-1/2}\)。求盒内二次步</p>
+<p>\[
+\min_u \frac12\|r+J(u-x)\|^2+
+\frac{\lambda_k}{2}\|u-x\|^2+
+\frac{2.4a_k}{2}\sum_e w_e(Du)_e^2+
+\frac{0.13a_k}{2}\|u\|^2.
+\]</p>
+<p>噪声减少时，保持同一材料先验对应的高斯负对数似然写作 \(\|F-y\|^2/(2s^2)+\mathcal R\)。整体乘以 \(s^2/s_{70}^2\) 后，数据项取固定尺度，正则系数变为 \(\eta=s^2/s_{70}^2\)。因此比较 \(a_k=1\) 与从 1、\((1+\eta)/2\) 到 \(\eta\) 的递减方案。首两步的平滑过渡是稳定化设计，不由概率模型唯一指定。阻尼按受理数从 1.8、.85、.85、.45、.30、.24、.18 选取。连续拒绝 \(q\) 次时，乘 \(4^{\min(q,5)}\)，位移盒半径为 \(1.6/2^{\min(q,5)}\)。有拒绝时另用线性残差的一维截断系数乘 .70。不能只凭局部二次下降接受。</p>
+<p>评分前固定每件五次试探。每次用细网重新求解全部入带原波，只有 \(r_{\rm new}^\top r_{\rm new}&lt;(1-10^{-11})r^\top r\) 才改变材料。拒绝时保留上次通过者。归纳得到同一网格内受理序列的残差单调性。换网有独立起点，额外求解记账。任何固定步数、近似内解或局部切线都不构成全局收敛证明。</p>
+<h2 id="4">4　把材料误差拆成两种可核算的来源</h2>
+<p>设细格真值为 \(z_*\)，误差 \(e=L(x)-z_*\)。由 \(PR=I\) 知 \((RP)^2=RP=(RP)^\top\)，故 \(RP\) 是正交投影。又有 \(PL(x)=x,\ R^\top R=8I\)，于是</p>
+<p>\[
+\|e\|^2/\|z_*\|^2 =
+\underbrace{8\|x-Pz_*\|^2/\|z_*\|^2}_{M}
++\underbrace{\|(I-RP)e\|^2/\|z_*\|^2}_{D}.
+\]</p>
+<p>其中 \(M\) 是父格平均估计错误，\(D\) 是块内形状错误。两项之和为原生细格相对误差的平方。把固定的父格估计送入另一细化层，只能改变第二项。允许继续全波更新时，两项均可改变。</p>
+<p>为区分两种途径，把同一对象的对照和 A 记为下标 0 与 1。离线构造 \(E_{ij}=\|L_j(x_i)-z_*\|^2/\|z_*\|^2\)。实际端点为 \(E_{00},E_{11}\)。沿两个顺序分别替换映射和父格，再取平均，</p>
+<p>\[
+G_L=\tfrac12(E_{00}-E_{01}+E_{10}-E_{11}),\qquad
+G_x=\tfrac12(E_{00}-E_{10}+E_{01}-E_{11}).
+\]</p>
+<p>相加消去两项交叉值，得到 \(G_L+G_x=E_{00}-E_{11}\)。以 \(M\) 代入时 \(G_L=0\)。这是一种对称的记账方式。两项包含对交互项的均分，交叉重组的材料没有作为端口预测，也没有用于重新选解。父格分割沿用原合同的重复法，受原理论第 7 节可达上限约束。</p>
+<h2 id="5">5　怎样看出留出波为何变好或变坏</h2>
+<p>把每个复数实虚部分开。令 \(r_0=\hat y_0-y_*\)，\(d=\hat y_0-\hat y_1\)，则 \(r_1=r_0-d\)。直接展开 Hermitian 内积给</p>
+<p>\[
+\|r_0\|^2-\|r_1\|^2=2\operatorname{Re}(r_0^\mathrm H d)-\|d\|^2.
+\]</p>
+<p>对 \(r_0,d\) 非零，改善的充要条件为</p>
+<p>\[
+\frac{\operatorname{Re}(r_0^\mathrm H d)}{\|r_0\|\|d\|}
+&gt;\frac{\|d\|}{2\|r_0\|}.
+\]</p>
+<p>改正只改变很少能量也可能方向错误。方向完全正确时，移动超过两倍原误差仍会受损。若 \(d=0\) 则并列，若基线误差为零则无法严格改善。取 \(N\) 个复记录，每实分量热噪声标准差 \(s\)，两侧分子同除以 \(2Ns^2\) 后得到 σ 分数的平方差。H1 取全部 768 项，H2 只取 240 个上三角独立位置。此处的观测只在封存后可见，不能拿方向余弦作在线停止条件。</p>
+<h2 id="6">6　重复粗格分割的可达界</h2>
+<p>设真前景集合为 \(G\)，有 \(m&gt;0\) 个细格。第 \(i\) 个粗格对应八个细格，其中 \(g_i\) 个属于 \(G\)。任何重复粗格得到的预测都是选中若干完整块的并。选中 \(k\) 个块时，预测大小为 \(8k\)，交集为 \(t=\sum_{i\in S}g_i\)，并集为 \(m+8k-t\)。对相同的 \(k\)，交并比是 \(t\) 的严格增函数，因为</p>
+<p>\[
+\frac{d}{dt}\frac{t}{m+8k-t}=\frac{m+8k}{(m+8k-t)^2}&gt;0.
+\]</p>
+<p>若已选块中有 \(g_i&lt;g_j\) 且 \(j\) 未选，交换后二者使交集增加且预测大小不变。有限次交换后即可达到降序前 \(k\) 项之和 \(t_k\)。再遍历 \(k=0,\ldots,1728\)，所以</p>
+<p>\[
+\max_{\text{重复粗格}}\mathrm{IoU}=\max_{0\le k\le1728}\frac{t_k}{m+8k-t_k}.
+\]</p>
+<p>上界可由任意给定的二值前景直接实现，故是表示本身的精确上界。附加电磁拟合或材料平滑要求只可能缩小可行集。它不依赖噪声，不能限制非块常量的原生细格材料。各材料的取等块数、交集和并集见 <a href="evidence/ceilings.csv">ceilings.csv</a>。六件新材料各自的上界只在封存后计算，训练和停止点没有使用这些值。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

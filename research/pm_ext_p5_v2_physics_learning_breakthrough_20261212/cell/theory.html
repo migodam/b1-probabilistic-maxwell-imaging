@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>网络导数 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../refinement/index.html">子格盲测</a><a href="../refinement/atlas.html">细化切面与盲波</a><a href="../refinement/frontier.html">细化三轴比较</a><a href="../refinement/tables.html">细化逐件分数</a><a href="../refinement/theory.html">细化推导</a><a href="index.html">子格网络</a><a href="../confirmation/index.html">确认组造波</a><a href="../cavity_refine/index.html">闭腔细化</a><a href="../cavity_refine/direct/index.html">闭腔强起点</a><a href="../fresnel_strict/index.html">实测复演</a><a href="../refinement/handoff.html">细化复算</a><a href="theory.html" aria-current="page">网络导数</a><a href="../index.html">回到原实验</a></nav></header>
+<article><h1 id="_1">有界、守恒的三维子体素坐标及其显式导数</h1>
+<h2 id="_2">为什么重建同一粗网材料还需要子格</h2>
+<p>把 24³ 体素按每轴两个分成 12³ 的八元组，令 \(A\) 为逐组平均，\(R\) 为逐组常值复制。用全体积欧氏范数，则 \(AR=I,\ R^TR=8I,\ A=R^T/8\)。若粗材料为 \(x\)，细材料真值为 \(y_*\)，一个守恒的细化映射 \(L\) 满足 \(AL(x)=x\)。于是</p>
+<p>\[
+L(x)-y_*=R(x-Ay_*) + (I-RA)(L(x)-y_*).
+\]</p>
+<p>第一项在每块内恒定，第二项块均值为零，两项按内积正交。因此</p>
+<p>\[
+\|L(x)-y_*\|_2^2 = 8\|x-Ay_*\|_2^2
++\|(I-RA)(L(x)-y_*)\|_2^2 .
+\]</p>
+<p>这也给出一个与模型容量无关的下界。若已知粗网均值，所有误差都来自块内结构。若粗网估计偏差大，子格网络无法消除第一项。重建只能通过 LM 改变 \(x\)。本模型只根据局部粗材料选择一组可信细材料供 24³ Maxwell 正演和线性化，未声称由八元均值唯一确定细结构。</p>
+<h2 id="_3">三个坐标轴如何共享决定</h2>
+<p>把中心及其 26 邻点取为列向量 \(p\in\mathbb R^{27}\)，边界外采用边缘值复制。中心选择向量为 \(e\)，粗格值 \(x=e^Tp\) 在 \([0,U]\)，\(U=5.5\)。用</p>
+<p>\[
+s=\sqrt{0.06^2+p^Tp/8},\qquad u=p/s.
+\]</p>
+<p>对每个子格方向 \(c\in\{-1,1\}^3\)，将三个轴按子格正负重排，把角点置于统一局部方向。为消除轴编号的影响，对全部六种轴排列 \(\pi\in S_3\) 使用同一网络。设索引重排矩阵为 \(P_{c,\pi}\)，其作用为 \((P_{c,\pi}u)(r)=u(\operatorname{diag}(c)\pi r)\)，偏移 \(r\in\{-1,0,1\}^3\)。单次方向响应为</p>
+<p>\[
+f(w)=a_3^T\tanh\big(W_2\tanh(W_1w+b_1)+b_2\big)
++0.19\sum_{k=1}^3\big[w(e_k)-w(-e_k)\big].
+\]</p>
+<p>\(e_k\) 是三维单位向量。两层宽度分别 48、32，读出无偏置。可训练标量共 \((27+1)48+(48+1)32+32=2944\) 个。第一层输入有全部 27 个坐标，最后一项是固定线性斜率。原对照在截断前使用 0.219，且采用另一种限幅规则。因此比较评估的是整套新子格映射。</p>
+<p>令 \(H=I_8-\mathbf1\mathbf1^T/8\)，则局部预测偏移为</p>
+<p>\[
+q=H\left[\frac16\sum_{\pi\in S_3}f(P_{c,\pi}u)\right]_c.
+\]</p>
+<p>对任意三维的带符号置换 \(G=D_g\Pi\)，把输入网格按中心做 \(G\) 变换时，新方向为 \(Gc\)，且 \(D_{Gc}=D_g\Pi D_c\Pi^T\)。直接计算得</p>
+<p>\[
+G^{-1}D_{Gc}\pi=D_c\Pi^T\pi.
+\]</p>
+<p>\(\Pi^T\pi\) 仍遍历全部六种排列。新方向读取的六个局部网络输入只是重新排列。局部尺度不变，减均值、逐点盒约束与唯一欧氏投影也都与方向置换交换。边缘复制对中心反射和轴重排保持同样关系。故在精确算术中，若 \(T_{12},T_{24}\) 为对应两格点集的置换，</p>
+<p>\[
+ L(T_{12}x)=T_{24}L(x).
+\]</p>
+<p>在可微处直接微分得到 \(L'(T_{12}x)=T_{24}L'(x)T_{12}^T\)。此处等变群共有 48 个元素，含反射。该结论不涉及任意连续旋转或天线响应的旋转。</p>
+<h2 id="_4">精确盒约束与守恒</h2>
+<p>先用距离两个盒面的平滑因子限制偏移。定义</p>
+<p>\[
+a=x(1-x/U),\quad \beta=0.044,\quad
+g=\frac{a^2}{a^2+\beta^2s^2},\quad
+v=x\mathbf1+s g q .
+\]</p>
+<p>因 \(\mathbf1^Tq=0\)，投影前已经具有正确平均值。若存在负值或越上界部分，逐项硬截断会改变平均值。我们改为解</p>
+<p>\[
+ y=\arg\min_{0\le y_i\le U,\ \mathbf1^Ty=8x}\frac12\|y-v\|^2.
+\]</p>
+<p>集合包含常值组 \(x\mathbf1\)，因而非空。目标严格凸，解唯一。把等式约束乘子写为 \(\lambda\)，每项的拉格朗日函数为 \((y_i-v_i)^2/2+\lambda y_i\)，在盒上取最小得到</p>
+<p>\[
+y_i=\min(U,\max(0,v_i-\lambda)),\qquad \sum_i y_i=8x.
+\]</p>
+<p>左侧是连续非增的分段线性函数，断点恰为所有 \(v_i-U\) 及 \(v_i\)。对 16 个断点排序，检查段端总量，在目标所在区间中点确定自由集 \(F\) 和上限集 \(B\)。若 \(F\ne\varnothing\)，则</p>
+<p>\[
+ \lambda=\frac{\sum_{i\in F}v_i+U|B|-8x}{|F|}.
+\]</p>
+<p>若全被夹定，水位可不唯一，投影值依旧唯一。浮点实现对自由格平均分配最后的舍入余量。完整映射满足 \(0\le L_i(x)\le U\) 以及 \(AL(x)=x\)。</p>
+<h2 id="lm">局部导数与 LM 接口</h2>
+<p>记 \(h_1=\tanh(W_1w+b_1)\)，\(h_2=\tanh(W_2h_1+b_2)\)，\(b_{\text{lin}}\) 为固定线性项的向量。链式法则给出</p>
+<p>\[
+Df(w)=a_3^T\operatorname{diag}(1-h_2^2)W_2
+             \operatorname{diag}(1-h_1^2)W_1+b_{\text{lin}}^T .
+\]</p>
+<p>按原坐标逆排列后求和并减均值，令</p>
+<p>\[
+M=H\left[\frac16\sum_{\pi}Df(P_{c,\pi}u)P_{c,\pi}\right]_c.
+\]</p>
+<p>对任意局部材料扰动 \(dp\)，依次有</p>
+<p>\[
+dx=e^Tdp,\quad ds=u^Tdp/8,\quad du=(dp-u\,ds)/s,
+\quad dq=Mdu.
+\]</p>
+<p>令 \(b=a^2+\beta^2s^2\)，则
+\(g_x=2a(1-2x/U)\beta^2s^2/b^2\)，
+\(g_s=-2g(1-g)/s\)。
+把 \(d(sg)=(g+sg_s)ds+sg_xdx\) 代入原式，得到</p>
+<p>\[
+dv=\mathbf1dx+gMdp+\left[g(2g-1)q-gMu\right]ds+sqg_xdx.
+\]</p>
+<p>自由集稳定时，夹在上下界的分量导数为零。在自由集对水位表达式微分，得到</p>
+<p>\[
+dy_i=\begin{cases}
+ dv_i-\dfrac{\sum_{j\in F}dv_j}{|F|}+\dfrac{8\,dx}{|F|}, &amp; i\in F,\\
+0,&amp; i\notin F.
+\end{cases}
+\]</p>
+<p>共同项 \(\mathbf1dx\) 在减均值时恰好消去。求和得 \(\sum_i dy_i=8dx\)。因此全球微分也守恒，\(AL'(x)=I\)。每个输出只依赖 27 个粗格条目，边界复制产生的重复列用稀疏矩阵装配合并。设上游复波对细格实材料的雅可比为 \(J_f\)，粗格矩阵即 \(J_fL'(x)\)。代码以稀疏左乘 \((L'(x)^TJ_f^T)^T\) 实现。这里是复矩阵和实材料坐标的链式法则，实损失梯度还要取复伴随和实部。</p>
+<h2 id="_5">空气、饱和和内部折点</h2>
+<p>当 \(x\downarrow0\) 或 \(x\uparrow U\)，记最近盒面距离为 \(t\)。有 \(a\le t\)、\(s\ge0.06\)，归一化输入及 \(q\) 在有限域上有界，故 \(\|sgq\|=O(t^2)\)。投影到当前可行集不增加到常值组的距离，因而</p>
+<p>\[
+y=x\mathbf1+O(t^2).
+\]</p>
+<p>于是两侧盒面的可行单侧导数都是 \(\mathbf1dx\)。实现直接赋常值和复制导数，无需归一化接近零的差分。测试还覆盖距饱和仅一个双精度间隔的位置。若所有子格都落在上界浮点容差内，采用相同极限导数。</p>
+<p>内部发生自由集切换时，映射可能没有唯一雅可比。代码把距盒面 \(2\times10^{-13}\) 内的格视为夹定。若全部夹定而仍有下界格，按提高总量的方向把最早脱离下界的并列格一起当作自由集。该规则保持守恒和置换对称，用于构造局部 LM 候选。它并不保证在折点对每个方向都是精确导数。真实非线性数据一致性仍需由重解后的原波判断。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

@@ -300,3 +300,9 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 114 模闭腔的盲测与端口可见性
 
 114 模材料矩经过有限余弦积分。更换虚拟阻尼能改变非线性轨迹，无法打破模态矩完全相同的材料对。实测以同一物理场复核，开域的独立网与匹配网读出分列。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)
+
+<!-- PM_P5V2_SUBCELL_20261212 -->
+
+## 子体素学习和独立确认
+
+在 1,728 个粗格变量上使用守恒映射和 24³ 原波物理切线，单列去除学习残差的同结构对照。高 Q 闭腔用均值约束的细格对偶求解。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/handoff.html)

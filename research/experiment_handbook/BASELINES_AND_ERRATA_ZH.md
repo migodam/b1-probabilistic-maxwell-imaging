@@ -422,3 +422,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 114 模闭腔的盲测与端口可见性
 
 硬电流 CIE 在闭腔和开域应用不同内核。固定预测跨两个真值同时低于相对误差 t，要求真值波差严格小于 t 乘两个扣空场范数之和。实测 TwoCubes 原生 LM 后续降低 PP 仍可损害带外 TP，不能用已见 TP 反选较早一步。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)
+
+<!-- PM_P5V2_SUBCELL_20261212 -->
+
+## 子体素学习和独立确认
+
+高 Q 闭腔的边缘化均值更新在四件上一次也未受理。只比较该共同均值会高估细化收益。另对照直接物理均值及其上完全匹配的三臂细化。Fresnel 210 秒内完成拟合与 210 秒内包含带外读出为两份时钟，分开报告。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/handoff.html)

@@ -404,3 +404,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 114 模闭腔的盲测与端口可见性
 
 用 pm_p2_v2_resonance_20261212 复算 114 模强散射的联合门。三批不要混池，固定几何有曝光史。开域和 Fresnel 沿用旧观测，同一物体跨轮不增加独立样本。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/index.html) · [定理](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/theory.html) · [切片](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/resonance/viewer.html)
+
+<!-- PM_P5V2_SUBCELL_20261212 -->
+
+## 子体素学习和独立确认
+
+预注册确认组 pm_p5v2_confirmation_20261212 六件与已曝光六件分开。闭腔开发组 pm_p5v2_pec_detail_dev_20261212 仅用于先验和均值更新选择。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/handoff.html)

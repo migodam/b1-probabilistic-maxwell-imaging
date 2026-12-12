@@ -6,6 +6,28 @@ HERE=Path(__file__).resolve().parent
 PAGES={
  'REPORT_ZH.md':('index.html','结论与实测'),
  'THEORY_ZH.md':('theory.html','公式与证明'),
+ 'refinement/REPORT_ZH.md':('refinement/index.html','子格盲测'),
+ 'refinement/THEORY_ZH.md':('refinement/theory.html','细化推导'),
+ 'refinement/HANDOFF_ZH.md':('refinement/handoff.html','细化复算'),
+ 'refinement/STUDY_ZH.md':('refinement/protocol.html','试验前约定'),
+ 'refinement/TABLES_ZH.md':('refinement/tables.html','细化逐件分数'),
+ 'cell/REPORT_ZH.md':('cell/index.html','子格网络'),
+ 'cell/THEORY_ZH.md':('cell/theory.html','网络导数'),
+ 'confirmation/DESIGN_ZH.md':('confirmation/index.html','确认组造波'),
+ 'confirmation/PROTOCOL_ZH.md':('confirmation/protocol.html','独立几何'),
+ 'cavity_refine/REPORT_ZH.md':('cavity_refine/index.html','闭腔细化'),
+ 'cavity_refine/TABLES_ZH.md':('cavity_refine/tables.html','闭腔细化分数'),
+ 'cavity_refine/FREEZE_ZH.md':('cavity_refine/protocol.html','四臂合同'),
+ 'cavity_refine/METHODS_ZH.md':('cavity_refine/methods.html','闭腔复算'),
+ 'cavity_refine/DEV_CONTRACT_ZH.md':('cavity_refine/development.html','闭腔开发'),
+ 'cavity_refine/PLAN_ZH.md':('cavity_refine/claim.html','物理主张'),
+ 'cavity_refine/direct/REPORT_ZH.md':('cavity_refine/direct/index.html','闭腔强起点'),
+ 'cavity_refine/direct/FREEZE_ZH.md':('cavity_refine/direct/protocol.html','强起点合同'),
+ 'cavity_refine/direct/TABLES_ZH.md':('cavity_refine/direct/tables.html','强起点分数'),
+ 'fresnel_strict/REPORT_ZH.md':('fresnel_strict/index.html','实测复演'),
+ 'fresnel_strict/FREEZE_ZH.md':('fresnel_strict/protocol.html','三臂合同'),
+ 'fresnel_strict/HANDOFF_ZH.md':('fresnel_strict/handoff.html','实测复算'),
+ 'fresnel_strict/THEORY_ZH.md':('fresnel_strict/theory.html','实测公式'),
  'LOOPS_ZH.md':('development.html','开发轨迹'),
  'FREEZE_ZH.md':('protocol.html','冻结方案'),
  'data/DESIGN_ZH.md':('data/design.html','独立造波'),
@@ -59,9 +81,19 @@ def render():
             return m[0]
         body=re.sub(r'href="([^"]+)"',link,body)
         body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
-        links=[v for k,v in available.items() if '/' not in k or k.endswith(('/REPORT_ZH.md','/RESULTS_ZH.md')) or posixpath.dirname(k)==parent]
-        links.insert(1,('atlas.html','三维切面'))
-        links.insert(2,('frontier.html','三轴比较'))
+        if parent in ('refinement','cell','confirmation','cavity_refine','cavity_refine/direct','fresnel_strict'):
+            menus=['refinement/REPORT_ZH.md','refinement/TABLES_ZH.md','refinement/THEORY_ZH.md',
+                   'cell/REPORT_ZH.md','confirmation/DESIGN_ZH.md','cavity_refine/REPORT_ZH.md','cavity_refine/direct/REPORT_ZH.md',
+                   'fresnel_strict/REPORT_ZH.md','refinement/HANDOFF_ZH.md']
+            menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
+            links=[available[k] for k in menus if k in available]
+            links.insert(1,('refinement/atlas.html','细化切面与盲波'))
+            links.insert(2,('refinement/frontier.html','细化三轴比较'))
+            links.append(('index.html','回到原实验'))
+        else:
+            links=[v for k,v in available.items() if '/' not in k or k in ('refinement/REPORT_ZH.md','cavity/REPORT_ZH.md','fresnel/REPORT_ZH.md') or posixpath.dirname(k)==parent]
+            links.insert(1,('atlas.html','三维切面'))
+            links.insert(2,('frontier.html','三轴比较'))
         nav=''.join('<a href="'+rel(p)+'"'+(' aria-current="page"' if page==p else '')+'>'+t+'</a>' for p,t in links)
         eq='<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>' if maths else ''
         txt=f"""<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
