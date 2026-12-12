@@ -361,3 +361,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 什么时候能证明隐藏端的符号选对了？
 
 P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf64_20261212 的断桥，pm_p3v2_transfer_20261212 历史六件。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)
+
+
+<!-- PM_P6V2_TCM_20261212 -->
+
+## P6-v2　有限带调位与未测波预测
+
+查 pm_p6v2_tcm_20261212、pm_p6v2_star_20261212。共 930 条观测视图。旧材料六件，独立曲面六件，分支分别判读。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)

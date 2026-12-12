@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逐件核对材料与留出复波 | PL-TCM</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f7;color:#173750;margin:auto;font:16px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+header,main{width:min(1220px,100%);margin:auto;padding:16px 28px}header{display:flex;align-items:center;gap:24px;font-size:.92em}a{color:#006d67;text-underline-offset:4px}
+header strong{letter-spacing:.12em;margin-right:auto}main{border-top:4px solid #008276;background:white;padding-bottom:2.4em}h1,h2{line-height:1.3}
+h1{font-size:clamp(1.55em,4vw,2.4em);margin:.35em 0 .45em}h2{margin:1.3em 0 .25em;font-size:1.33em}
+p{margin:.5em 0 1em}.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;background:#eff5f6;padding:14px}
+label{font-size:.9rem;display:flex;flex-direction:column;gap:3px;color:#3f586b}select,input{font:inherit;color:#153c51;min-height:35px;border:1px solid #9fb0ba;border-radius:4px;background:#fff;padding:4px 8px;accent-color:#007c73}
+.controls label:last-child{flex:1;min-width:190px}.strip{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:24px 0 8px}
+#bar{height:12px;width:145px;margin:0 6px;vertical-align:middle}#view{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center}
+article canvas{display:block;image-rendering:pixelated;width:100%;margin-top:.45em}article b{font-size:1rem}article small{display:block;color:#547186;margin-top:.4em}
+.top{color:#08655f;font-weight:700}.wide{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:.92em}
+th{color:#fff;background:#173750}th,td{padding:9px 12px;border-bottom:1px solid #dde6ea}td:first-child,th:first-child{text-align:left}
+.good{background:#e1f4ef;color:#006451}.bad{background:#faeee9;color:#943918}#lead{border-left:4px solid #007b70;padding:.5em .9em;margin:.8em 0}
+#err{width:100%;display:block;min-height:144px}button{font:inherit;color:#153c51;padding:5px 12px;background:#eff5f7;border:1px solid #aac1c6;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#00685e}.hint{font-size:.88rem;color:#465d70}.dot{background:var(--c);display:inline-block;width:1em;height:.22em;vertical-align:middle;margin:0 .2em}
+@media(max-width:780px){header,main{padding:12px}#view{grid-template-columns:repeat(2,1fr)}header{gap:12px;flex-wrap:wrap}.controls label{width:100%}article:first-child{grid-column:1/-1;max-width:57%;margin:auto}}
+</style></head>
+<body><header><strong>PORT–MAXWELL　P6 / 2</strong><a href="index.html">研究报告</a><a href="theory.html">理论</a><a href="handoff.html">复现</a></header>
+<main><h1>逐件核对材料与留出复波</h1>
+<p>改变材料、网格或剖切位置，比较同一件目标的四种重建。所有端点都已封存。切片仅改变显示，误差按完整三维体计算。</p>
+<section class="controls"><label>材料<select id="obj"></select></label><label>实验条件<select id="test"></select></label><label>观察方向<select id="plane"><option>XY</option><option>XZ</option><option>YZ</option><option>沿 z 最大投影</option></select></label><label><span id="position">剖切位置</span><input type="range" id="pos" min="-119" max="119" value="0" aria-label="剖面位置"></label></section>
+<div class="strip"><strong id="grid"></strong><div>介电对比度 χ　0<canvas width="256" height="1" id="bar"></canvas>3.2</div></div>
+<section id="view"></section><p class="hint">同色标、原始分片常数显示。方盒边长 0.24 λ₀，零点取正侧相邻体元。超过 3.2 的值以色条顶端显示。</p>
+<h2>三维材料与未参与求解的复波</h2><div id="lead"></div>
+<div class="wide"><table><thead><tr><th>设计</th><th>L² ↓</th><th>IoU ↑</th><th>隐藏 3 GHz ↓</th><th>带外 3.6 GHz ↓</th><th>全频隐藏 ↓</th><th>内部 L²</th><th>背景 RMS</th><th>体积比</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="hint">有色单元与同条件固定原腔逐项比较。绿色改善，橙色未改善。阈值为 χ ≥ 0.30。主判据只计前四项，任一项打平即不通过。全频隐藏包含两个辅助姿态，实际观测算子随装置改变。</p>
+<h2>每个独立收发对上的复波残差</h2>
+<div class="strip"><div><button id="h" aria-pressed="true">3 GHz 隐藏 36 对</button><button id="out" aria-pressed="false">3.6 GHz 全口 78 对</button></div><span><i class="dot" style="--c:#1460a3"></i> 实部　<i class="dot" style="--c:#c44d18"></i> 虚部</span></div>
+<svg id="err" viewBox="0 0 1040 340" role="img" aria-label="四个设计的各端口复波残差，同一物理量程"></svg>
+<p class="hint">纵向为预测减去清洁仿真读数，各行同量程，单位为 10⁻⁶。横向按上三角含对角逐行排列，悬停可看编号与读数。隐藏口按 0、2、3、5、6、8、9、11 排序。重调只改电路，调位在两辅助频点改变主动带姿态，转角再增加装置相对目标的正交转动。</p>
+</main>
+<script>
+const data=DATA_EMBED;
+const $=id=>document.getElementById(id), names=['固定原腔','原腔重调','主动带调位','调位加转角'];
+const objects=['01　斜椭球','02　偏心异径双球','03　偏心壳','04　交叉杆','05　渐变胶囊','06　三叶体'];
+for(let [id,values] of [['obj',objects],['test',Object.keys(data.tests)]]) values.forEach(x=>$(id).add(new Option(x,x)));
+let channel='h';const bar=$('bar').getContext('2d');data.map.forEach((v,i)=>{bar.fillStyle='rgb('+v+')';bar.fillRect(i,0,1,1)});
+function paint(p,n,x,name){
+ const el=document.createElement('article'),can=document.createElement('canvas');can.width=can.height=n;
+ let idx=Math.min(n-1,Math.floor((+$('pos').value+120)/240*n)),m=$('plane').selectedIndex,c=can.getContext('2d');
+ const val=(i,j,k)=>x[(i*n+j)*n+k];for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+ let z=m===0?val(i,j,idx):m===1?val(i,idx,j):m===2?val(idx,i,j):Math.max(...Array.from({length:n},(_,k)=>val(i,j,k)));
+ c.fillStyle='rgb('+data.map[Math.max(0,Math.min(255,Math.round(z/32000*255)))]+')';c.fillRect(i,n-1-j,1,1)}
+ el.innerHTML='<b>'+name+'</b>';el.appendChild(can);can.setAttribute('aria-label',name+' 材料切面');
+ const sub=document.createElement('small');sub.textContent=n+'³  ·  '+(m===3?'最大值':'第 '+(idx+1)+' 层');el.appendChild(sub);p.appendChild(el)}
+function display(){
+ const t=data.tests[$('test').value],i=$('obj').selectedIndex,m=$('plane').selectedIndex;
+ $('pos').disabled=m===3;$('position').textContent=m===3?'显示全部高度':['z','y','x'][m]+' = '+(+$('pos').value/1000).toFixed(3)+' λ₀';
+ $('grid').textContent=objects[i]+'　/　'+$('plane').value;$('view').replaceChildren();paint($('view'),12,data.ref[i],'母材料');
+ t.arms.forEach((a,j)=>paint($('view'),t.n,a.x[i],names[j]));
+ const base=t.arms[0].metrics[i],pass=[];$('metrics').innerHTML=t.arms.map((a,j)=>{
+ const v=a.metrics[i],win=v.map((x,k)=>k===1?x>base[k]:x<base[k]);if(win.slice(0,4).every(Boolean))pass.push(names[j]);
+ return '<tr><td>'+names[j]+'</td>'+[0,1,2,3,4,6,7,8].map(k=>'<td class="'+(j&&k<5?(win[k]?'good':'bad'):'')+'">'+([2,3,4].includes(k)?(v[k]*100).toFixed(4)+'%':v[k].toFixed(4))+'</td>').join('')+'</tr>'}).join('');
+ $('lead').textContent=pass.length?pass.join('、')+'在这件材料上四项同时改善。':'这件材料上没有设计四项同时改善。';
+ const waves=t.arms.map(a=>a[channel][i]),mx=Math.ceil(Math.max(...waves.flat(2).map(Math.abs))),ax=channel==='h'?[0,2,3,5,6,8,9,11]:Array.from({length:12},(_,i)=>i);
+ const pairs=[];ax.forEach((v,k)=>ax.slice(k).forEach(w=>pairs.push([v,w])));
+ let html='',step=850/(pairs.length-1);waves.forEach((w,j)=>{
+ const y=43+83*j;
+ html+='<path d="M145 '+y+' h855" stroke="#aec4cf"/><text x="0" y="'+(y+5)+'" font-size="16" fill="#234862">'+names[j]+'</text>';
+ for(const k of [-1,1])html+='<text x="132" y="'+(y-k*30+4)+'" text-anchor="end" font-size="12" fill="#526a78">'+k*mx+'</text>';
+ w.forEach((row,k)=>{html+='<polyline points="'+row.map((v,l)=>[145+step*l,y-v/mx*32].join(',')).join(' ')+'" stroke="'+['#1460a3','#c44d18'][k]+'" stroke-width="1.6" fill="none"/>'});
+ pairs.forEach((p,k)=>html+='<rect x="'+(145+(k-.5)*step)+'" y="'+(y-38)+'" width="'+step+'" height="76" fill="transparent"><title>'+names[j]+' ('+p.join(', ')+')   Re '+w[0][k]+'   Im '+w[1][k]+'</title></rect>')});
+ $('err').innerHTML=html}
+for(const name of ['obj','test','plane','pos'])$(name).oninput=display;
+for(const id of ['h','out'])$(id).onclick=()=>{channel=id;['h','out'].forEach(x=>$(x).setAttribute('aria-pressed',x===id));display()};
+display();
+</script></body></html>

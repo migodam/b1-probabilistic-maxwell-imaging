@@ -379,3 +379,10 @@ P3 核实 V8 开关板 0.231% / 0.176% 是首件 Touchstone 跨三个外载，�
 ## 什么时候能证明隐藏端的符号选对了？
 
 P3-v2 的 B04、80 dB 第一频，九码几何解的真值割有唯一离散最优，普通 SDP 却严格不紧。旧六件的预测对偶和真值对偶不能混用。D24 只有原端口，X15 允许换线，不能把换接当成免费的等价观测。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)
+
+
+<!-- PM_P6V2_TCM_20261212 -->
+
+## P6-v2　隐口测量任务与等回波口径
+
+F 保留三态，T、M、R 可逐码调谐。M、R 对 F 的主合同均 6/6，对 T 为 2/6 和 5/6。保持隐藏带位置不足以保持读出。每频等空场首返与球差分，未知物体回波另列。模态早期 reconT 导出覆盖已用全模重放修复，旧值保留。曲面评分的复噪声断言已校正，拟合和选型不受影响。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)

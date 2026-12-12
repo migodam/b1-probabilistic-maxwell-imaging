@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首轮 P6 三套装置的留出误差归因 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../diagnosis/index.html">旧实验归因</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="p6">首轮 P6 三套装置的留出误差归因</h1>
+<p>完整重读 Zheng Huijie 母稿 RESEARCH_REPORT_V8_ZH.md、P6 首轮 REPORT_ZH.md、THEORY_ZH.md 及本轮 ORIGINAL_REQUEST.md 后冻结。对象为 pm_p6_rwg_20261212 的 pmpc09_3d_01 至 06 六件连续合成介质，20261209 生成，20261210、P6 和本轮开工前已曝光。条件为 closed、mixed、cal 三装置，在 ../kernel/data/observations.csv 查完整 ID，例如 pmpc09_3d_01/p6/closed/n6_k20_3GHz/fit 和 /held。parent/ 为对应归档。数据生成、网格、端点、频率与噪声不增加独立样本数。仅做已曝光机制研究，不用结果选择新方案。</p>
+<p><strong>待区分的解释。</strong> P6 的 1.14% 到 12.09% 是否由隐藏口分母改变、体网离散、六邻平滑与岭惩罚、噪声、主动口上的弱方向、单频严格零空间或换了测量位置所致。原六件上检验每条解释可否单独成立。</p>
+<ol>
+<li>在不改首轮 30 次评估端点的条件下，用同一 12³ 分片常值的守恒平均作 5³ 参照，在 5³ 无噪重算。对训练复波和隐藏复波，精确分解 5³ 估计减 6³ 原复波为估计项与体网项，包括能量交叉项，报告绝对复 RMS 和相对分母。固定估计与空场，再对 8³ 原复波重评。用两两交叉的 3×3 读出矩阵隔离换装置与换重建。误差比的分母用相应装置的目标差分信号，绝对误差另报。按物体配对。</li>
+<li>沿用首轮 5³ 反演、闭腔成像条件和已知空场。全因子重放两种数据网格（5³ 同网和独立 6³ 原观测）、两种训练噪声（无与原始配对噪声）、两种惩罚（无与原差分 0.55 加岭 0.75）。另以独立 6³ 带噪原波分别单用岭、单用六邻差分。P6 初值 0.12，范围 [0,4]，有界信赖域，函数／步长／梯度阈值各 1e-7，上限 120 次，每次拟合只读对应的训练复波。禁用标签、留出波、其他装置的拟合及筛选式早停。沿用同一六件 12³ 评分、材料阈值 0.30。原始 30 次和新 120 次分开。每个端点同时对原 6³ 及同网对照分母计分。</li>
+<li>原装置的 5³ 投影材料点和 6³ 真值点算加载主动、全匹配隐藏、全 12 口实化切线。以同一实轴 0.0002 和每胞 RMS 0.10 白化。严格秩由完整互易 12 口材料切线与负载投影的因子分解检查，报告数值秩与机器门；检测门为 1，并查 0.5、2。在主动可测子空间、弱子空间和完整端口严格核中分别计算隐藏切线能量、最大奇异值、实际误差投影及交叉相消。用从 5³ 投影材料到原 30 次估计的路径平均切线复核非线性效应，积分阶数加至重组差达标；其秩不受单个材料点的 156 上限约束。</li>
+<li>冻结主动调谐与物理布局，固定体网 6³ 检查粗、主、加密三档金属，校准前后分开。固定主金属，用 5³、6³、8³ 和 10³ 的体网交叉检查。10³ 精确细分 5³ 的同一分片常值，另以 12³ 参照守恒平均重算 10³，分离材料表示和场求解误差。基准非连续真解。所有隐藏口均为相应装置八个寄生口的 36 个全匹配上三角复读数。</li>
+<li>单线程 BLAS，复双精度，记录墙钟、CPU、峰值与停止原因。各组计算写本目录和任务专用外置盘暂存。提交原阵列、输入 ID、代码、结果和中文判读，无交叉验证或重新训练。</li>
+</ol>
+<p><strong>首轮相消与切线表后的追加诊断。</strong> 网格误差和估计偏差在闭腔接近相消，故在不改任何端点下，再用路径积分与截断伪逆把留出误差逐件分为跨网格不一致、主动拟合残差传播及弱主动方向三个复向量。另按主金属算 12³ 母材料，避免仅用 10³ 近似判定离散误差的方向。支持子空间内直接解的结果需通过原稠密版本交叉检查。所有追加量为事后解释，不作选型或再拟合依据。</p>
+<p><strong>因子重放后的解释检验。</strong> 同网无噪仍有明显平滑代价。为追溯原 30 次端点，把该端点的梯度恒等式与路径积分联立，条件于原端点，进一步分解数据生成网格、噪声、岭、六邻平滑及含边界的梯度残量。保留不依赖梯度条件的截断传递分解。此项事后分解不替代独立全非线性干预。</p>
+<p><strong>端点梯度检验后追加。</strong> 原端点含边界的梯度项较大。再将原 6³ 观测下的同一算法和两项惩罚、单岭惩罚配对重跑，唯一改变为三装置统一放宽下界至 −0.30，带噪；另以原双惩罚无噪重跑。仅诊断非负约束的作用，放宽后材料在原物理合同外，禁作主结果或胜负判定。另将 5³ 隐藏口及主动口切线投影到未缩放六邻图拉普拉斯谱以量化空间变化，使用全谱加权均值、λ≥4 能量及最外一层能量，同一电路与几何交叉。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>

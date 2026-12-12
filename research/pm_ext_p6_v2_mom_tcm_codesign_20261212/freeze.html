@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P6-v2 开题与反证次序 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="index.html">主报告</a><a href="theory.html">理论</a><a href="explore.html">逐件切片</a><a href="diagnosis/index.html">旧实验归因</a><a href="modal/index.html">特征模</a><a href="surface/index.html">非球反演</a><a href="handoff.html">复现</a></nav><main><h1 id="p6-v2">P6-v2 开题与反证次序</h1>
+<p>本轮考察在同一激励、采时、首返和标定目标回波下，改善主动端对隐藏端材料切线的覆盖，能否同时减少全波三维材料误差及未参与拟合的匹配隐藏口、带外端口预测误差并提高 IoU。检验三种解释在非线性状态上的相对贡献。另检验高 Q 盒对称性破缺、极化与馈口分配，以及非球形介质表面对同配置阶梯体解的适用边界。已有数据只含单频、给定阵面及球形远场，不能区分频率、几何和目标表面模型。新增条件在各分支注明物理设计。</p>
+<p>已完整阅读 Zheng Huijie 母稿 RESEARCH_REPORT_V8_ZH.md、P6 初稿报告及理论。历史给定族 pm_p6_rwg_20261212，六件独立合成材料 pmpc09_3d_01 至 06 及 96 条完整观测 ID 见 <a href="kernel/data/observations.csv">母实验索引</a>。Inv_SLAM 在 20261209 生成，20261210 与本轮之前多次曝光。旧端点及标签可用于复盘，不作新盲测。新装置选型限空场和独立标定，隐藏观测不进入求解或选型。每件只计一次，预算、代码、网格、频率、噪声和正则为配对条件。预设目标为逐件四指标严格同胜 6/6，按实际数报告。相同算法、先验、初值、噪声、正则及资源上限，保留全部失败。物体标签只用于生成和终点评分。主线与非球形分支分开计数。</p>
+<h2 id="a">主线版本 A，空场设计前</h2>
+<p>保留首轮盒、4+8、20 码、参考面、三态每口 3 Ω、互易上三角、体盒与六件材料。设计优先保持八个隐藏口在原处，改变四根主动带半径、错高、极化倾角和无源匹配。金属部分全部重新积分。单频对照在 3 GHz，三频在 2.7、3.0、3.3 GHz，发射功率与总积分时间相同，各频驻留 1/3，实轴独立噪声标准差由 0.0002 增至 0.0002√3，忽略换频死时。固定 3.6 GHz 为带外，设计和拟合均不调用带外波，评分同时考察隐藏及全口。所有装置的独立隐藏口按原 50 Ω 加等电感调谐复测，原编号 0,2,3,5,6,8,9,11。另用共同原盒读取每一份重建，衡量与装置无关的迁移，独立于拟合。5³ 与 6³ 求解，6³ 与 8³ 生成，金属主网 8/14/2，粗 6/10/1，加密 10/18/3，限于内存可改 10/18/2 并记录。相位为正时谐，所有物理尺寸按 3 GHz 波长固定。</p>
+<p>等回波须在每个训练频点以同一功率同时满足空场首返全 4×4 和已知中心标定球差分加载上三角 RMS。球沿用 χ=1.5、半径 .075λ、6³ 胞内 7³ 子采样。调整理想可切换串联电抗，求根目标各误差小于 0.001 dB。严禁事后缩放波。另列每件实际目标差分、留出分母和绝对误差。未知目标波本身无法用作等回波约束。原腔对照保留母稿 P6 匹配和三态，公共电抗按 f/3 延拓。设计组使用同端口、三态、每频可调的无源串联电抗，允许分口。另给原阵列按同一设计规则重配强对照。不得只选择有利的正则。目标拟合流程与成功判据在获取目标之前按空场诊断锁定。</p>
+<h2 id="_1">三频匹配的空场诊断和另一组频带</h2>
+<p>首轮只看空场和中心球，3.3 GHz 上多组倾斜阵列在 56 个种子中没有找到双约束交点。例如原盒球差分 −51.42 dB，cross 初值 −25.95 dB。保留三频 A 的全部可行对照。在未打开任何新目标观测前，补一组 B，用 3.15 GHz 代替第三个频点，其他约束相同，原 3.6 GHz 留出不动。若 B 能实现极化分集和对齐，优先以 B 检验主张。A 中沿竖直方向错高形成的可行解照常保留。对校准球及空场算预测，三频以同一带宽内各自原腔为匹配目标。每频有 14 个调节数，四个主动电抗、一个寄生公共偏置、一个正步长和八个寄生偏置，存在公共与分口偏置相加的冗余。原腔也允许同自由度的电路重配对照。相同装置的独立留出统一移走附加匹配，维护相同读出条件。</p>
+<h2 id="b">首次读取新几何材料波前，B 主检验</h2>
+<p>按空场和已知球的双等式筛过候选，能同时使多频标定球的本机与原腔后验风险均不高于原设定、空场主动秩增加且有斜极化的，选本机条件预测风险最小者 fin，第二对面两根主动带半径 .146/.150λ、轴向 +.032/−.031λ、倾角 +46°/+39°。八个 B 的几何、方向和独立匹配保持不变。基准 baseline，原腔电路优化 original，另查 B 中空场秩最高的对照、A 中原腔与最强错高对照。B 方案在 3.15、3、2.7 GHz 读出，不得以 A 与 B 不同带宽对报胜率。必要时由独立标定重新设计，保留首轮全部端点并标明曝光先后。面向 6/6 的联合指标为每件材料相对 L2 更低、χ≥.30 的 IoU 更高、原 3 GHz 八端口 36 个复数差分留出误差更低、3.6 GHz 全十二口上三角 78 点差分预测误差更低。另严格列跨全部训练频率的隐藏口、共同原盒读出与绝对值，不用相对比率遮掩分母变化。</p>
+<p>主反演 5³ 对 6³，另 6³ 对 8³。求解固定原上界 4、初值 .12、岭 .75 与六邻 .55 两尺度，有界最小二乘。各臂上限 60 次，未收敛等预算配对延长。正则项整体系数乘 .5、1、2（半范数，代价分别 .25、1、4），全报告。全部离线预测由求得的材料直接通过原非线性方程生成。频点 3 保留 P6 的标准噪声方向，另两点在相同种子流的随后段，预算三等分。留出按清洁仿真复波计，绝对误差另给实轴噪声标尺。金属与介质模型敏感度分开。所有正则、频率、参数在六件上共用，禁止用六件目标的留出选择拟合解。</p>
+<h2 id="b-c">B 揭盲后的 C 检验</h2>
+<p>B 的固定 fin 六件材料和 IoU 同胜，H3 和带外均六件变差。更换 3 GHz 的主动带姿态也会改变隐藏带的再辐射。保留 B。另在 C 组锁定各臂 3 GHz 及带外 3.6 GHz 全十二根带均处于原姿，八个隐藏口全程固定。2.7 和 3.15 GHz 各允许对四根主动带机械调位和转角一次，不计移动死时。原阵列的两种电路相同作为对照。在 B 的双配平几何中交叉枚举两个辅助姿态，三频中点从原阵优化电路起步。用球上 H3 先验投影风险权重 5，另两个频率各含原姿和本机各权重 1，平均后沿用原代价，取 joint 主方案。仅最小 H3 和仅最小材料方差为偏科选型对照。三者均用同一联合代价精调电抗 60 步。无新物体或隐藏观测进入选型，本轮六件属于复用开发集。全程禁止访问 3.6 GHz 计算选型。注册的四指标与阈值保持。</p>
+<h2 id="c-d">C 后的 D 组</h2>
+<p>C 的三个准则选中同一组合，计算重放只算一次。联合胜 3/6，带外 5/6。用中心标定球对原阵查 3.375、3.45、3.50 GHz，3.50 GHz 回波最强，故 D 使用 2.70、3.00、3.15、3.50 GHz，3.60 GHz 仍未进入任何拟合或选型。每频等时 1/4。锁定 3.0 与 3.5 为原姿，另两频可绕 x、y 各 90° 转动整台装置，使极化和腔长轴相对物体不同。等价转动物体，灌封无形变。hidden 八口均不接入激励与观测。D 中比较 baseline、original 原姿重调、polar 仅正交转动、mobile 仅调有源带、combined 两者并用。选型取 H3、最高训练频率、辅助频率各姿态风险项的 8、4、1 权重，沿用原平衡式，最多 75 步。主检验 combined，另三者作因果对照。全部用严格双约束。反演上限统一 150 步。不假设正则扫描中最佳的系数可在线选择。</p>
+<h2 id="e">三态电路的受限性，E 组</h2>
+<p>C 减半惩罚后可达 5/6，主值只达 3/6。为检验能否在原惩罚下减小隐藏端的预测风险，取 D 的 4 个频点、同几何和驻留，20 码由每频每口三态寄生开关及主动串抗改为每码可独立设定的 12 条无源串抗，损耗及实部不变，仍无 B 采样。调节范围为公共调谐两侧 ±600 Ω，记录实际极值，端口参考面保持。D 组尚未完成揭盲。预先规定 mobile 为 E 的主臂，因为 D 中它的 H3 预测最好，combined 与 original 均享受相同电路自由度。基准为相同输入功率、驻留和频率的固定原腔。对低秩更新预测的 H3 和最高训练频率的先验 RMS 分别按 .01、.002 归一并各占六份，另两频各一份按 .01 归一。沿每频两等式的切平面下降再投影，64 步。材料项系数 .5，对数行列式 .002。不得将可编程设置描述为三态开关的同成本实现。</p>
+<h2 id="e_1">E 主端点封存后</h2>
+<p>E mobile 在旧 6 件、5³ 对 6³ 主预算四项标准 6/6，四频全隐藏口 5/6，物体 01 带外相对差很小。固定几何、电路、正则主系数和停止条件。按原约定用 0.5、1、2、6³ 对 8³ 重放，按同一正则和预算再给 original 同硬件对照。补三个不用于设计的随机数流 6121207、6121208、6121209，配对均值只按六件计，原流与新流分列。硬件误差在原姿及移动姿各自用粗、中、细档分开检查，保留原阻抗和把空场阻抗替换为已知主网标定两种，不能把各扣空当作校准。独立留出按材料原方程计算。任何附加实验不得改写初轮的 6/6 与失败。</p>
+<p>原阵列仅重调可编程电路 E original 也达到 6/6，故不把全部提升归为几何。E combined 对原固定电路四项、全频隐藏均 6/6，对 E original 的四项为 5/6，04 号 H3 反而变差。将这一对同硬件对照也纳入上述三个未使用种子、两个正则及 8³ 复算。不给任何物体单独选姿态或系数。归因用端点间线积分，仅作离线分析，不参与估计。</p>
+<h2 id="g">细金属 G 组</h2>
+<p>主金属 1968 边与细金属 3492 边各扣空后仍有显著波差。G 组保持全部姿态和 5³ 对 6³，重新求细网单独的原腔首返及球回波。只沿两条标定等式的法向改串抗，每步最大 4 Ω，记录所有装置移植前后的残差。复用相同标准噪声，在细网重采与反演。此项检验设计能否经重标定迁移。两网器件的同频原始波不视作真值一致。</p>
+<h2 id="_2">分离几何重采样与积分误差</h2>
+<p>介质 10³ 到 12³ 的波差反而大于 8³ 到 10³。12³ 是未重采样的母分片场，6³ 与其守恒投影也有小差别。补充三种检验。用原 6³ 的每个非零体元等分成 8 小格检验完全同物体。用固定中心边长 .08λ 立方体做多级一致加密。最后用原始 12³ 材料独立生成四频波，6³ 反演，保持 E 的电路、噪声和 150 步，逐项报告。前两项查离散律，后一项查材料边界变锐的迁移风险。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首轮 P6 的隐藏端口为何从 1.14% 升到 12.09% · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a aria-current="page" href="../diagnosis/index.html">旧实验归因</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="p6-114-1209">首轮 P6 的隐藏端口为何从 1.14% 升到 12.09%</h1>
+<p><strong>判定。</strong> 内移错高后，同一块介质的细节在隐藏口产生更强的近场响应。原正则和非负约束把部分高空间变化压平，留下的主动口残差通过可检测方向传到了隐藏口。单看主动口的材料秩会漏掉这条路径。原腔的 1.14% 又受益于该腔读出下两类误差的近乎相消。六件材料换到另一套读出，结论随之改变。</p>
+<ul>
+<li><strong>换网格和去噪都不能单独消除差距。</strong> 5³ 同网、无噪，保留原惩罚时，原腔与内移仍为 0.68% 和 10.20%。原 6³ 带噪条件下只撤六邻平滑，内移从 12.09% 降至 5.36%，材料误差从 0.765 降至 0.717。六件的留出均改善，仍然全部高于对应原腔的双惩罚结果。</li>
+<li><strong>主动弱方向确实存在。</strong> 然而在内移端点原有的非线性误差中，扣除弱方向向量后仍有 12.06%。可测部分传播的主动口残差本身达 12.24%。按所有 20 码的实际加载算，6³ 单频材料空间的 60 维严格一阶核也对隐藏口不可见。</li>
+<li><strong>固定同一套内移读出后，材料和留出可以同时改善。</strong> 原腔图像、内移图像、球配平图像在内移读出上的误差依次为 22.15%、12.09%、7.83%。后两组相对第一组逐件都改善。换回原腔读出，三者为 1.14%、12.20%、3.66%。这两组跨读出的分歧，说明设计时必须另设固定观测任务。</li>
+</ul>
+<p>本节只解释<strong>既有</strong>六件合成材料。在位标签、原端点和留出波只用于复盘、分组干预和终点评分。没有从中选择新布局、调谐、正则权重或停点。新装置的独立比较见<a href="../index.html">主报告</a>。</p>
+<p><img alt="三装置交叉读出、误差相消、非线性传递与重放" src="figures/diagnosis.png" /></p>
+<p>图 1　(a) 行为隐藏读出，列为重建来源。每格为在该行装置上重新正演的六件相对误差中位数。(b) 各点为独立材料。(c) 为原端点三个向量分量及矢量和。(d) 为 120 次上限的配对重算，横轴网格是生成网格，拟合均为 5³。大符号表示中位数，竖线表示六件范围，小点表示各件。<a href="figures/diagnosis.pdf">矢量版</a></p>
+<h2 id="1">1　原观测、参考面与可复核基准</h2>
+<p><a href="freeze.html">分支冻结记录</a>列出先验问题和见到结果后追加的检查。已核对 Zheng Huijie 母稿 V8、首轮 P6 报告及理论、本轮原请求。材料来自 Inv_SLAM 于 20261209 生成的同一系列，后续 20261210 与首轮 P6 曾使用并曝光。本轮沿用 <code>pm_p6_rwg_20261212</code>，独立材料只有 <code>pmpc09_3d_01</code> 至 <code>pmpc09_3d_06</code>。旧观测完整 ID 见<a href="../kernel/data/observations.csv">原索引</a>，例如 <code>pmpc09_3d_01/p6/mixed/n6_k20_3GHz/held</code>。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212/diagnosis/parent">本地副本</a>及<a href="results/source_sha256.csv">输入指纹</a>用于重算。<a href="results/inputs.csv">新增配对输入</a>将原观测、无噪模拟和同网对照分别登记。不同频率、端口、噪声、网格和再拟合都不增加独立样本数。</p>
+<p>三组都是封闭金属盒，\(3\) GHz，长宽高 \(0.76,0.66,0.56\) 倍自由空间波长。十二根竖直带状偶极子长 \(0.30\lambda\)、宽 \(0.024\lambda\)，原腔轴向位置齐平。表中半径指阵面到中心的法向距离，编号从 0 开始。每口公共串联调谐约 \(+j180.5393\ \Omega\)，寄生码阻抗再加 \(3+j[60(c-1)+b]\ \Omega\)，\(c\) 取 0、1、2。球配平继承内移几何，另在指定四口串联 \(-j20\ \Omega\)。这个调整保留在首轮的全匹配读出中。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>代号与图中名称</th>
+<th style="text-align: right;">半径 / \(\lambda\)</th>
+<th>高度偏置 / \(\lambda\)</th>
+<th>四主动口</th>
+<th style="text-align: right;">寄生偏置 \(b\) / Ω</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C，Original，<code>closed</code></td>
+<td style="text-align: right;">0.238</td>
+<td>0</td>
+<td>1, 4, 7, 10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>M，Inward，<code>mixed</code></td>
+<td style="text-align: right;">0.175</td>
+<td>0, ±0.016</td>
+<td>2, 3, 8, 9</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>K，Calibrated，<code>cal</code></td>
+<td style="text-align: right;">0.175</td>
+<td>0, ±0.016</td>
+<td>2, 4, 6, 9</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>\(A\) 为每码主动四口上三角，20 码共 200 个复数。\(H\) 为另一次全匹配时八个寄生口的上三角，36 个复数。留出波没有进入拟合。接入的被动负载会在训练波中间接编码寄生口信息。各组的 \(H\) 涉及不同的物理位置及端口集合。主比较取真值无噪复波，差分信号和绝对误差的 RMS 都对复数取模后均方开根号。相对分母是有物体与空场之差，独立噪声标准差为每实轴 \(\sigma=2\times10^{-4}\)。表中各列均为逐件先算再取中位数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>首轮原端点</th>
+<th style="text-align: right;">材料相对误差</th>
+<th style="text-align: right;">内部误差</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">隐藏相对误差</th>
+<th style="text-align: right;">含噪留出残差 / \(\sqrt{2}\sigma\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">0.8398</td>
+<td style="text-align: right;">0.7804</td>
+<td style="text-align: right;">0.1573</td>
+<td style="text-align: right;">2.064</td>
+<td style="text-align: right;">0.2980</td>
+<td style="text-align: right;">1.139%</td>
+<td style="text-align: right;">0.997</td>
+</tr>
+<tr>
+<td>M</td>
+<td style="text-align: right;">0.7652</td>
+<td style="text-align: right;">0.7147</td>
+<td style="text-align: right;">0.1541</td>
+<td style="text-align: right;">1.670</td>
+<td style="text-align: right;">0.4328</td>
+<td style="text-align: right;">12.094%</td>
+<td style="text-align: right;">1.305</td>
+</tr>
+<tr>
+<td>K</td>
+<td style="text-align: right;">0.7186</td>
+<td style="text-align: right;">0.6481</td>
+<td style="text-align: right;">0.1621</td>
+<td style="text-align: right;">1.633</td>
+<td style="text-align: right;">0.4710</td>
+<td style="text-align: right;">7.937%</td>
+<td style="text-align: right;">1.133</td>
+</tr>
+</tbody>
+</table></div>
+<p>首轮沿用 5³ 估计和 12³ 母材料，在共同 60³ 分片上按体积积分。阈值 \(\chi\ge0.30\) 只用于掩膜和体积。M、K 各有 6/6 材料与 IoU 同胜 C，各有 0/6 无噪隐藏口误差胜 C。M 的含噪留出也 0/6 胜 C，K 为 1/6。单看含噪读数，噪声底遮住了部分差异。<a href="results/archive_scores.csv">原端点逐件表</a>和<a href="figures/six_objects.pdf">六件同色标三切面及最大投影</a>保留体内、背景与图像。</p>
+<h2 id="2">2　对原端点做非线性向量分解</h2>
+<p>取原 12³ 分片材料 \(x_{12}\)，以几何重叠体积作守恒平均 \(x_0=P_5 x_{12}\)。首轮生成用独立给出的 \(x_6\)，不强行用 \(P_6 x_{12}\) 替代。\(x_1\) 是原上限 30 次评估的 5³ 估计。对于 \(W=A,H\)，所有正演共用原 1968 自由度金属网格、调谐与空场 \(W_\emptyset\)。定义</p>
+<p>\[
+s_W=W_6(x_6)-W_\emptyset,\qquad
+g_W=W_5(x_0)-W_6(x_6),\qquad
+d_W=W_5(x_1)-W_5(x_0),\qquad
+e_W=g_W+d_W .
+\]</p>
+<p>\(g\) 包括材料表示及场求解差异，\(d\) 是偏离守恒投影引起的估计项。逐件检验
+\(\lVert e\rVert^2=\lVert g\rVert^2+\lVert d\rVert^2+2\operatorname{Re}(g^\ast d)\)。
+以 \(\lVert g\rVert^2+\lVert d\rVert^2\) 归一化的恒等式残差最大 \(4.66\times10^{-16}\)。下表相消率为 \(-2\operatorname{Re}(g^\ast d)/(\lVert g\rVert^2+\lVert d\rVert^2)\)，余弦按实部内积定义。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>隐藏口</th>
+<th style="text-align: right;">信号 RMS</th>
+<th style="text-align: right;">误差 RMS</th>
+<th style="text-align: right;">\(\lVert g\rVert /\lVert s\rVert\)</th>
+<th style="text-align: right;">\(\lVert d\rVert /\lVert s\rVert\)</th>
+<th style="text-align: right;">余弦</th>
+<th style="text-align: right;">相消率</th>
+<th style="text-align: right;">\(\lVert e\rVert /\lVert s\rVert\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">2.846e−3</td>
+<td style="text-align: right;">3.665e−5</td>
+<td style="text-align: right;">6.98%</td>
+<td style="text-align: right;">7.71%</td>
+<td style="text-align: right;">−0.9911</td>
+<td style="text-align: right;">98.90%</td>
+<td style="text-align: right;">1.14%</td>
+</tr>
+<tr>
+<td>M</td>
+<td style="text-align: right;">1.808e−3</td>
+<td style="text-align: right;">2.360e−4</td>
+<td style="text-align: right;">15.23%</td>
+<td style="text-align: right;">24.20%</td>
+<td style="text-align: right;">−0.8681</td>
+<td style="text-align: right;">80.62%</td>
+<td style="text-align: right;">12.09%</td>
+</tr>
+<tr>
+<td>K</td>
+<td style="text-align: right;">1.681e−3</td>
+<td style="text-align: right;">1.479e−4</td>
+<td style="text-align: right;">15.14%</td>
+<td style="text-align: right;">14.12%</td>
+<td style="text-align: right;">−0.8693</td>
+<td style="text-align: right;">86.68%</td>
+<td style="text-align: right;">7.94%</td>
+</tr>
+</tbody>
+</table></div>
+<p>M/C 逐件的绝对误差倍数中位数为 6.83，分母倒比中位数为 1.63，二者逐件相乘后中位数为 11.01。两个中位数的比值 12.09/1.14 约为 10.6，统计口径不同。C 的误差向量尤其接近反向，六件相消率都在 97% 以上。主动口相消率 C、M、K 分别为 99.71%、98.07%、99.44%，对无噪主动口仍分别留下 0.62%、5.89%、1.28% 的目标差分残差。中位数组不满足逐件向量恒等式，核验应使用<a href="results/components.npz">逐件复向量</a>、<a href="results/vector_split.csv">分解表</a>和<a href="results/paired_ratio.csv">配对倍数</a>。</p>
+<p><strong>再将几何和读出协议分开。</strong> 原 C 图像不动，仅在原几何改用 M 的口集合，留出为 0.87%。保持 C 的口集合只换上内移几何，升至 21.53%。两者都换为 M，则为 22.15%。这里的读出改动包括全套导体和匹配条件的重算，不能把幅度精确归因于单根天线的移动。全匹配隐藏复测不接 20 码的寄生电抗。两种物理几何、三种读出协议、三种图像来源、六件材料的 108 个交叉计算见<a href="results/crossed.csv">明细</a>和<a href="results/crossed_medians.csv">中位数</a>。</p>
+<h2 id="3">3　加载图、严格核与空间敏感度</h2>
+<p>采用 \(e^{+j\omega t}\) 和原参考面。\(E_{a,q}\) 表示含体素体积平方根、按单位入射功率波驱动、已含材料反馈与加载电流的三向电场。由互易性，实材料对比度 \(\chi_q\) 的复导数为</p>
+<p>\[
+\partial_{\chi_q} S_{ab}=-\frac{jk}{2\eta}\,E_{a,q}^{T} E_{b,q}.
+\]</p>
+<p>同码相乘，无共轭。由此直接组装主动、隐藏、全口三组实化切线。36 个材料点各选一个种子固定的随机方向，步长 \(10^{-4}\) 的中心差分与解析导数最大相对差 \(2.12\times10^{-8}\)。<a href="results/derivative_test.csv">逐点自检</a></p>
+<p>在每一个材料点，令 \(S\) 为全匹配十二口矩阵，令负载反射矩阵为 \(\Gamma_k\)。按主动、寄生排序，有</p>
+<p>\[
+D_k=
+\begin{bmatrix}
+I_4\\
+(I_8-\Gamma_k S_{BB})^{-1}\Gamma_k S_{BA}
+\end{bmatrix},\qquad
+\delta S_A^{(k)}=D_k^T\delta S D_k .
+\]</p>
+<p>全口互易上三角 78 复数，实化后 \(J_S\in\mathbb R^{156\times p}\)。将上式作用在 78 个对称基上实化叠放得到 \(L\in\mathbb R^{400\times156}\)。令 \(R_B\) 选出全匹配寄生口上三角，\(A=LJ_S\)、\(H=R_BJ_S\)。本文用 \(A,H\) 兼指该读出的实化切线。所有切线均乘以 \(s_x/\sigma\)，其中 \(s_x=0.10\sqrt p\)，材料单位向量对应每胞 RMS 0.10。</p>
+<p>18 个 6³ 在位材料点的 \(L\) 均满列，最小奇异值至少 0.01958，\(J_S\) 均满行，最小奇异值约为 \(3.68\times10^{-8}\)（舍入）。\(A=LJ_S\) 的相对重组差不超过 \(4.64\times 10^{-15}\)。因此由这些离散算子得到
+\(\ker A=\ker J_S\subseteq\ker H\)，
+6³ 时核维数为 \(216-156=60\)。由全口右零空间正交基 \(N\) 得 \(\lVert HN\rVert_F/\lVert H\rVert_F\le4.24\times10^{-16}\)。5³ 投影点的 \(A\) 均满列 125。数值秩机器门为 \(\epsilon_{\rm mach}\max(m,p)s_1\)。空腔 C 的 5³、6³ 在该门下为 88、115，说明空场对称性会额外降秩。此处只约束<strong>单点一阶核</strong>，对无噪非线性全局唯一性、其他读出、带外预测均无此保证。</p>
+<p><img alt="主动奇异谱、弱方向对齐相图与隐藏敏感度空间分布" src="figures/alignment.png" /></p>
+<p>图 2　(a) 中位主动谱和六件包络，虚线为检测门 1。(b) 横轴为弱方向隐藏能量比例，纵轴为相同子空间最大绝对增益。(c) 在 5³ 守恒投影材料点，以六邻图拉普拉斯谱量化空间变化。(d) 先逐件按总能量归一化，再沿 \(z\) 累加取六件均值，三图共用对数色标。<a href="figures/alignment.pdf">矢量版</a></p>
+<p>令 \(P_w\) 选出 \(A\) 的右奇异值 \(s_i&lt;1\) 的方向。白化下同为 6³ 的中位结果如下。最后一列为单位球先验下的线性传播指标，未经真实目标校准，不能当作实际预测误差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>在位材料</th>
+<th style="text-align: right;">\(r_1(A)\)</th>
+<th style="text-align: right;">\(\lVert HP_w\rVert_F^2/\lVert H\rVert_F^2\)</th>
+<th style="text-align: right;">\(\lVert HP_w\rVert_2\)</th>
+<th style="text-align: right;">\(\lVert HP_w\rVert_F\)</th>
+<th style="text-align: right;">\(\lVert H(I+A^TA)^{-1/2}\rVert_F\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">0.02025%</td>
+<td style="text-align: right;">0.725</td>
+<td style="text-align: right;">1.339</td>
+<td style="text-align: right;">2.988</td>
+</tr>
+<tr>
+<td>M</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">0.00242%</td>
+<td style="text-align: right;">1.345</td>
+<td style="text-align: right;">1.968</td>
+<td style="text-align: right;">5.870</td>
+</tr>
+<tr>
+<td>K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0.02186%</td>
+<td style="text-align: right;">3.170</td>
+<td style="text-align: right;">5.606</td>
+<td style="text-align: right;">9.140</td>
+</tr>
+</tbody>
+</table></div>
+<p>M 在弱方向上的相对占比最小，绝对增益却超过 1。原论文的 29、67 是 5³ 空场的可检测秩，与此处在位秩不同。<a href="results/tangent_arrays.npz">原始奇异谱与方向能量</a>、<a href="results/tangents.csv">逐点秩与核检查</a>、<a href="results/thresholds.csv">阈值 0.5、1、2</a>均可复核。</p>
+<p><strong>空间上的物理差别。</strong> 成像域边长 \(0.24\lambda\)，阵面到最近外表面的法向空隙从 \(0.118\lambda\) 变为 \(0.055\lambda\)。按 5³ 投影处的实化 \(H\) 计算列能量，最外一层 98 个胞占总体积 78.4%。C、M、K 在该层上的隐藏敏感度能量分别占 84.14%、99.32%、99.36%。设 \(D\) 为未缩放的六邻差分，\(D^TD\) 的 125 个正交特征向量作为材料空间频率基，\(\lambda_{\rm grid}\ge4\) 含 84 个方向。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>几何 / 读出协议</th>
+<th style="text-align: right;">外层能量</th>
+<th style="text-align: right;">空间常量方向能量</th>
+<th style="text-align: right;">高频能量占比</th>
+<th style="text-align: right;">高频 \(\lVert H P_{\ge4}\rVert_F\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C / C</td>
+<td style="text-align: right;">84.14%</td>
+<td style="text-align: right;">71.27%</td>
+<td style="text-align: right;">1.21%</td>
+<td style="text-align: right;">10.37</td>
+</tr>
+<tr>
+<td>C / M</td>
+<td style="text-align: right;">84.50%</td>
+<td style="text-align: right;">71.12%</td>
+<td style="text-align: right;">1.35%</td>
+<td style="text-align: right;">13.08</td>
+</tr>
+<tr>
+<td>M / C</td>
+<td style="text-align: right;">99.42%</td>
+<td style="text-align: right;">10.75%</td>
+<td style="text-align: right;">4.65%</td>
+<td style="text-align: right;">64.84</td>
+</tr>
+<tr>
+<td>M / M</td>
+<td style="text-align: right;">99.32%</td>
+<td style="text-align: right;">15.07%</td>
+<td style="text-align: right;">5.52%</td>
+<td style="text-align: right;">87.33</td>
+</tr>
+<tr>
+<td>M / K</td>
+<td style="text-align: right;">99.36%</td>
+<td style="text-align: right;">13.78%</td>
+<td style="text-align: right;">5.32%</td>
+<td style="text-align: right;">81.39</td>
+</tr>
+</tbody>
+</table></div>
+<p>这组交叉显示几何改变了对外层和空间细节的敏感度。阈值 4 仅是离散图谱上的分组，图 2(c) 给出全谱。它不区分传播波和倏逝波，也不能把某一项直接叫作一个腔体特征模。<a href="results/spatial_arrays.npz">场积列能量与图谱</a>、<a href="results/spatial_medians.csv">全部交叉数值</a></p>
+<h2 id="4">4　误差沿哪些方向传播</h2>
+<p>仅用 \(x_0\) 的局部切线预测 \(d_H\)，C、M、K 的中位相对误差分别为 164%、21%、26%。沿 \(x(t)=x_0+t(x_1-x_0)\) 对<strong>实际加载全波切线</strong>积分，得到 \(\bar A,\bar H\)。以 \(\delta=(x_1-x_0)/s_x\) 表示坐标增量，以下各波均按实虚部叠放再除以 \(\sigma\)。六点 Gauss 积分已使所有 \(d_A=\bar A\delta,\ d_H=\bar H\delta\) 的相对重组差不超过 \(1.89\times10^{-11}\)。</p>
+<p>取 \(\bar A=U\Sigma V^T\)，保留 \(s_i\ge1\) 的部分 \(U_s,\Sigma_s,V_s\)。\(\bar P_w=I-V_sV_s^T\)。令 \(T=\bar H V_s\Sigma_s^{-1}U_s^T\)，则有</p>
+<p>\[
+\boxed{
+e_H=\underbrace{g_H-Tg_A}_{\text{grid inconsistency}}
++\underbrace{T e_A}_{\text{active residual transfer}}
++\underbrace{\bar H\bar P_w\delta}_{\text{weak active directions}}
+}.
+\]</p>
+<p>这里 \(e_A\) 是对无噪生成波的偏差，包括已传播到估计中的噪声影响。它与训练优化器看到的带噪残差不同。该分解不要求求解器收敛。各项共享路径和投影，不能把各自的范数相加。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">\(\lVert T\rVert_2\)</th>
+<th style="text-align: right;">网格不一致</th>
+<th style="text-align: right;">主动残差传播</th>
+<th style="text-align: right;">弱主动方向</th>
+<th style="text-align: right;">扣除弱项后</th>
+<th style="text-align: right;">实际隐藏误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">1.17</td>
+<td style="text-align: right;">0.10%</td>
+<td style="text-align: right;">1.03%</td>
+<td style="text-align: right;">0.32%</td>
+<td style="text-align: right;">1.06%</td>
+<td style="text-align: right;">1.14%</td>
+</tr>
+<tr>
+<td>M</td>
+<td style="text-align: right;">2.74</td>
+<td style="text-align: right;">0.38%</td>
+<td style="text-align: right;">12.24%</td>
+<td style="text-align: right;">0.69%</td>
+<td style="text-align: right;">12.06%</td>
+<td style="text-align: right;">12.09%</td>
+</tr>
+<tr>
+<td>K</td>
+<td style="text-align: right;">3.76</td>
+<td style="text-align: right;">1.03%</td>
+<td style="text-align: right;">8.86%</td>
+<td style="text-align: right;">1.36%</td>
+<td style="text-align: right;">8.47%</td>
+<td style="text-align: right;">7.94%</td>
+</tr>
+</tbody>
+</table></div>
+<p>弱方向占 \(\delta\) 的能量分别为 97.25%、84.35%、88.90%。按估计项 \(\lVert d_H\rVert\) 归一化，对应弱项幅度比却仅为 4.33%、2.94%、10.15%。M 改用检测门 0.5 或 2，主动残差传播项仍分别达 12.19%、12.17%。原始 \(g_H\) 可以很大，经过 \(Tg_A\) 抵消后网格不一致项可以很小。这个结果也允许网格影响 \(e_A\)，三项不能直接解释为三个独立因果贡献。重组误差最大 \(5.76\times10^{-11}\)。<a href="results/transfer_parts.csv">逐件分解</a>、<a href="results/transfer_medians.csv">各阈值摘要</a>、<a href="results/factor_arrays.npz">复波实化分量</a></p>
+<p>为检验惩罚和边界，再用原端点的梯度恒等式。此式改用物理材料坐标，记 \(A_1\) 为终点主动导数，\(A_p,H_p\) 为路径导数，波仍白化。\(R=R_0+R_D=I/0.75^2+D^TD/0.55^2\)，\(\nu\) 为训练噪声，\(\ell=A_1^T(e_A-\nu)+R x_1\) 为原目标的无约束梯度。令 \(B=H_p(A_1^TA_p+R)^{-1}\)，则</p>
+<p>\[
+e_H=g_H-B A_1^T g_A+B A_1^T\nu-B R_0x_0-B R_Dx_0+B\ell.
+\]</p>
+<p>这是有条件的代数恒等式。非对称中间矩阵的最大条件数为 \(1.02\times10^5\)。M 的 125 个胞中，中位有 89 个小于 \(10^{-7}\)。其 \(B\ell\) 项达隐藏信号的 13.66%，包含非负边界反力和有限迭代残量。忽略它就会把平滑和噪声的作用解释错。解除某个限制后的变化应以重新求解为准。<a href="results/endpoint_parts.csv">梯度分解</a></p>
+<h2 id="5">5　独立重放噪声、网格及惩罚</h2>
+<p>按原合成数据的同一噪声样本配对。各次仅从 <code>*_train.npz</code> 读取本次主动观测。已知空场，5³ 逐胞实对比度 \(\chi\in[0,4]\)，初值全为 0.12。目标为实化残差除以 \(\sigma\) 后的平方和加 \(\lVert x/0.75\rVert^2+\lVert Dx/0.55\rVert^2\)，按条件删去相应行。解析导数、信赖域反射法、三个容差均为 \(10^{-7}\)，统一上限 120 个函数评估。重新解原波方程核验终点。原 30 次端点的归因和下面的迭代结果分开。</p>
+<p>下表为各条件相对于<strong>本次生成网格</strong>的无噪隐藏误差。5³ 同网条件用 \(P_5 x_{12}\) 同时生成主动和隐藏读出，只作控制。材料指标仍对 12³ 参考评分。逐件另保留共同 6³ 及 8³ 读出。最后一列是三装置合计 18 次中的到限数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>生成网格</th>
+<th>主动观测</th>
+<th>惩罚</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">到限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5³</td>
+<td>无噪</td>
+<td>双项</td>
+<td style="text-align: right;">0.68%</td>
+<td style="text-align: right;">10.20%</td>
+<td style="text-align: right;">5.75%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>5³</td>
+<td>无噪</td>
+<td>无</td>
+<td style="text-align: right;">0.19%</td>
+<td style="text-align: right;">0.014%</td>
+<td style="text-align: right;">0.23%</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td>5³</td>
+<td>带噪</td>
+<td>双项</td>
+<td style="text-align: right;">1.05%</td>
+<td style="text-align: right;">9.60%</td>
+<td style="text-align: right;">5.22%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>5³</td>
+<td>带噪</td>
+<td>无</td>
+<td style="text-align: right;">1.34%</td>
+<td style="text-align: right;">3.69%</td>
+<td style="text-align: right;">2.92%</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>无噪</td>
+<td>双项</td>
+<td style="text-align: right;">0.77%</td>
+<td style="text-align: right;">12.43%</td>
+<td style="text-align: right;">6.72%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>无噪</td>
+<td>无</td>
+<td style="text-align: right;">0.22%</td>
+<td style="text-align: right;">1.08%</td>
+<td style="text-align: right;">1.43%</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>带噪</td>
+<td>双项</td>
+<td style="text-align: right;">1.14%</td>
+<td style="text-align: right;">12.09%</td>
+<td style="text-align: right;">7.37%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>带噪</td>
+<td>仅六邻</td>
+<td style="text-align: right;">1.15%</td>
+<td style="text-align: right;">10.78%</td>
+<td style="text-align: right;">6.95%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>带噪</td>
+<td>仅岭</td>
+<td style="text-align: right;">1.24%</td>
+<td style="text-align: right;">5.36%</td>
+<td style="text-align: right;">4.49%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6³</td>
+<td>带噪</td>
+<td>无</td>
+<td style="text-align: right;">1.48%</td>
+<td style="text-align: right;">4.19%</td>
+<td style="text-align: right;">3.74%</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>对 M，双项无噪下从同网改到独立 6³，六件都恶化，配对中位为 +2.60 个百分点。独立 6³ 双项再加噪声，中位反而为 −0.33 个百分点，2/6 恶化。带噪只保留岭，M、K 均有 6/6 的留出改善。独立 6³ 带噪撤掉两项惩罚时，C、M、K 材料误差为 0.926、1.088、1.013，均劣于双项。这些试验用于分辨机制，不用于选出新的最优正则。所有 180 次含 140 次目标变化停止、3 次步长停止、37 次到限。到限结果保留在中位数中。<a href="results/refit_log.csv">求解日志</a>、<a href="results/refit_predictions.npz">终点与复波</a>、<a href="results/refit_scores.csv">逐件评分</a>、<a href="results/refit_medians.csv">全部中位数</a>、<a href="results/paired_effects.csv">条件效应</a></p>
+<p><strong>平滑实际压掉多少细节。</strong> 以第 3 节同一高频投影比较 \(\lVert P_{\ge4}x_1\rVert/\lVert P_{\ge4}x_0\rVert\)。原 30 次端点 C、M、K 的幅度比分别为 0.255、0.498、0.596。独立 6³ 带噪、120 次上限下，M 从双惩罚的 0.498 提高到仅岭的 0.871，撤去两项达到 2.573。相应高频分量的相对误差为 0.776、0.768、2.161。只恢复幅度不能保证方向正确，无惩罚还会放大错误细节。<a href="results/material_spectrum.csv">估计材料空间谱</a></p>
+<p><strong>事后下界反证。</strong> 再做 54 次超出原材料合同的诊断，仅将下界放宽为 \(-0.30\)。原 6³ 带噪双项下，M 留出从 12.09% 降到 7.36%，但材料误差从 0.765 升到 0.875。仅岭时同样放宽，M 留出从 5.36% 升到 8.90%。双项下 C、K 的留出也从 1.14%、7.37% 升到 1.82%、8.28%。约束和平滑会互相影响，不能将所有剩余误差归为非负边界。球配平第 2 件带噪仅岭的放宽下界试验到限，其他 53 次以目标变化停止。<a href="results/bounds_medians.csv">下界对照</a>、<a href="results/bounds_predictions.npz">终点</a>、<a href="results/bounds_log.csv">日志</a></p>
+<h2 id="6">6　金属与介质网格分开核查</h2>
+<p><img alt="金属和介质网格分别加密的敏感性" src="figures/mesh.png" /></p>
+<p>图 3　上排固定原 6³ 材料，比较相邻两档金属网格的目标差分误差，较细一档作分母。raw 使用各自空场，calibrated 将较粗一档的空场十二口阻抗换成较细一档，保持其余场算子不变。下排固定主金属和两种 5³ 图像，只改评分参考网格。点线含义同图 1。<a href="figures/mesh.pdf">矢量版</a></p>
+<p><strong>金属。</strong> 盒壁每边、带长和带宽的面板数依次取 6/10/1、8/14/2、10/18/2，分别为 876、1968、2856 个 RWG 自由度。不重新调谐。主档对细档的主动目标差分误差 C、M、K 为 23.88%、80.34%、33.54%，替换空场阻抗后为 7.73%、2.69%、6.60%。同样比较隐藏口，原为 2.04%、4.11%、3.69%，校准后反增至 7.79%、7.11%、7.22%。这说明校准会改变误差抵消，强反馈对调谐失配敏感。原 5³ 和 6³ 数据采用同一金属网格，不能用金属网格不一致来解释本轮 1.14% 与 12.09% 的差距。跨金属网格的变化量已经大于若干组内误差，故不能声称体现在连续硬件上也有相同精度。<a href="results/metal.csv">逐件表</a>、<a href="results/metal_medians.csv">中位数</a></p>
+<p><strong>体网。</strong> 固定主金属，在 10³ 上逐胞分裂 5³ 的相同材料 \(U x_0\)，再改用 \(P_{10}x_{12}\)。这样对原始体网误差有如下四段精确分解</p>
+<p>\[
+g_H=
+[H_5(x_0)-H_{10}(Ux_0)]
++[H_{10}(Ux_0)-H_{10}(P_{10}x_{12})]
++[H_{10}(P_{10}x_{12})-H_6(P_6x_{12})]
++[H_6(P_6x_{12})-H_6(x_6)] .
+\]</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>以原 6³ 隐藏信号为分母</th>
+<th style="text-align: right;">同一材料更换场网</th>
+<th style="text-align: right;">同 10³ 场网改变材料表示</th>
+<th style="text-align: right;">10³ 与 6³ 参考变化</th>
+<th style="text-align: right;">原生成与 6³ 投影差</th>
+<th style="text-align: right;">四向量合成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">0.61%</td>
+<td style="text-align: right;">7.20%</td>
+<td style="text-align: right;">2.05%</td>
+<td style="text-align: right;">0.38%</td>
+<td style="text-align: right;">6.98%</td>
+</tr>
+<tr>
+<td>M</td>
+<td style="text-align: right;">8.91%</td>
+<td style="text-align: right;">20.96%</td>
+<td style="text-align: right;">3.23%</td>
+<td style="text-align: right;">0.80%</td>
+<td style="text-align: right;">15.23%</td>
+</tr>
+<tr>
+<td>K</td>
+<td style="text-align: right;">8.83%</td>
+<td style="text-align: right;">20.89%</td>
+<td style="text-align: right;">3.01%</td>
+<td style="text-align: right;">0.73%</td>
+<td style="text-align: right;">15.14%</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一项以完全相同的分片常值材料隔离场离散变化，第二项以同场网隔离材料表示变化，第三项仍混合两者。各项可能相消。以固定原端点评分，参考次序为原 6³、8³、10³、12³，C 为 1.14%、3.70%、2.86%、5.97%，M 为 12.09%、13.88%、13.41%、14.16%，K 为 7.94%、9.23%、8.03%、13.77%。换 12³ 参考时 M、K 仍逐件劣于 C，但倍数明显改变。参考网格序列非单调，12³ 也只是离散母材料。支持子空间仅消去严格零对比度列，对原 6³ 稠密解的阻抗相对差最大 \(1.17\times10^{-16}\)。<a href="results/mesh_impedance.npz">阻抗</a>、<a href="results/volume_arrays.npz">复波</a>、<a href="results/volume.csv">逐件表</a>、<a href="results/volume_medians.csv">中位数</a></p>
+<h2 id="7">7　设计含义与复算</h2>
+<p>对同一候选的主动、隐藏和固定参考装置，应同时检查三类量。第一类为绝对弱方向增益 \(\lVert HP_w\rVert_2\) 和正则化后的隐藏传播能量。第二类为可测子空间传播强度 \(\lVert H A_s^+\rVert_2\) 与主动残差预算，尤其关注含平滑和边界的估计偏差。第三类为跨体网及金属网格校准对象在两端的相容性。上述路径依赖真材料和已知端点，只能作事后归因。前瞻设计可在独立标定物和空场算上述代理量，最后再对固定位置、未拟合的隐藏口和带外波进行独立评分。单频可检测材料方向有限，多频和极化分集可改变相关谱，能否在同预算下改进仍需主实验检验。</p>
+<p>在仓库根目录执行。第一条仅需 NumPy，无需编译。第二条重建算子并覆盖本分支派生表和图，最后做一致性核验。第三条仅从归档结果出图。完整计算使用 Python、NumPy、SciPy、threadpoolctl、Matplotlib 和支持 C++17 的编译器。</p>
+<pre><code>Gaussian/.venv_nn/bin/python -B research/pm_ext_p6_v2_mom_tcm_codesign_20261212/diagnosis/run.py check
+Gaussian/.venv_nn/bin/python -B research/pm_ext_p6_v2_mom_tcm_codesign_20261212/diagnosis/run.py all
+Gaussian/.venv_nn/bin/python -B research/pm_ext_p6_v2_mom_tcm_codesign_20261212/diagnosis/run.py plots</code></pre>
+<p>在 macOS arm64、NumPy 2.5.3、SciPy 1.18.1 上，单线程 BLAS，复双精度。各脚本从计算入口到数据写入计时，排除解释器启动、软件包导入、独立只读核验与文档。各步墙钟加总为 322.87 s，CPU 加总为 196.04 s。受并发负载影响，该加总不等于端到端运行时长。最大单进程峰值 RSS 为 641.4 MiB。180 次标准重放单独为 121.69 s 墙钟、116.24 s CPU、110.8 MiB 峰值。金属与体网审计单独为 109.85 s 墙钟、37.17 s CPU、641.4 MiB 峰值。<a href="results/refit_cost.json">重放费用</a>、<a href="results/mesh_cost.json">网格费用</a>、<a href="results/mesh_costs.csv">各次组装</a>及其余 <code>results/*_cost.json</code> 保留停止原因和计时边界对应记录。</p>
+<p>读数组时，<code>components.npz</code> 各行依次为信号、网格项、估计项、总误差。<code>factor_arrays.npz</code> 的 <code>tsvd</code> 三行依次为跨网格不一致、主动残差传播、弱项，<code>gradient_terms</code> 五行为网格、噪声、岭、六邻、梯度。两者采用先实后虚叠放及实轴白化。<code>volume_arrays.npz</code> 的九行依次为空场、5³ 投影、原 6³、8³、原估计、6³ 投影、10³、12³、10³ 分裂。其他端点以 CSV 中的 <code>key</code> 加 <code>_x</code>、<code>_active</code>、<code>_hidden</code> 定位。只读脚本<a href="audit.py">核验入口</a>逐件复查源文件指纹、原始波、材料评分、奇异谱和向量闭合，保留结果足以不重跑优化直接复核。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>

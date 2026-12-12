@@ -257,3 +257,10 @@ pm_p7_dopt 和 pm_p7_cavity 按已采前缀更新设计。pm_p7_fft 复用母 12
 ## 什么时候能证明隐藏端的符号选对了？
 
 查 pm_p3v2_disk、sync、cut、material、bm。四频先导付费，15 组换接可等时替换或另购，双边割线回到原波目标。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)
+
+
+<!-- PM_P6V2_TCM_20261212 -->
+
+## P6-v2　端口加载特征模、预测风险与非球双流
+
+材料谱采用非共轭场积和实轴白化。设计用标定球约束，transfer.py 只用于离线。表面与体素按同一几何库、金属反应和读出比较。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)

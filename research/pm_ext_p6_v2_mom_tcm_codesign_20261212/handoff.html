@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P6-v2 研究交接与复现 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="index.html">主报告</a><a href="theory.html">理论</a><a href="explore.html">逐件切片</a><a href="diagnosis/index.html">旧实验归因</a><a href="modal/index.html">特征模</a><a href="surface/index.html">非球反演</a><a aria-current="page" href="handoff.html">复现</a></nav><main><h1 id="p6-v2">P6-v2 研究交接与复现</h1>
+<p><a href="index.html">主报告</a> · <a href="theory.html">理论</a> · <a href="freeze.html">冻结及曝光顺序</a> · <a href="explore.html">逐件切片</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">固定版代码</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">完整复算包</a></p>
+<h2 id="_1">如何接续结论</h2>
+<ol>
+<li>主张限于合成全波验证。旧件 pmpc09_3d_01 至 06 上，双等回波、相同驻留、共同隐藏及带外读出下，主动带调位 M 和调位加相对转角 R 对原三态 F 均四项同胜 6/6。只重调原腔 T 亦为 6/6。M、R 对同样可编程的 T 分别为 2/6 和 5/6。原腔仅重调时上下镜像歧义仍然存在。</li>
+<li>归因优先看 <a href="data/transfer.csv">transfer.csv</a> 和<a href="diagnosis/index.html">原端点诊断</a>。主动残差的迁移增益与弱场能量都要看。绝对误差须同看。04 号交叉杆在 T→R 的 H3 上反例稳定，额外检查姿态回差、馈线和逐码串抗损耗时应保留。未看到真实硬件上的噪声地板。</li>
+<li>主线金属复波未达到收敛，重新配平后仍有设计收益。非球分支使用近场十二带阵列，没有盒壁。共同形状库下 PMCHWT 的正演精度提高，六件界面全相同。若继续，优先扩大未曝光的光滑形状集合，给表面与体素相同几何优化自由度，检验是否能突破当前库的几何误差下界。</li>
+<li>这轮无待接续的求解队列。首轮的原始请求、V8 母稿和 P6 初稿保持原样。本轮原请求按原文在本地 ORIGINAL_REQUEST.md 保管。公共归档含研究合同、结果、各阶段失败和再运行入口。</li>
+</ol>
+<h2 id="_2">环境和命令</h2>
+<p>推荐下载 Release 附件 <code>pm-ext-p6-v2-mom-tcm-codesign-20261212-replay.zip</code>。解压后进入本研究目录。复算包另含 44 组逐频大电流与导数文件（<code>modal/data/*_main_empty_????.npz</code> 和 <code>*_main_ball_????.npz</code>）。网页仓库保留合并谱、极点、电流轨迹、拟合端点、观测和图。脚本会在大数组存在时增加逐频全模验收。物理复算需要 C++17 编译器，设置 <code>CXX</code> 可指定。使用 Mac M4、Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1、Markdown 3.8.2。脚本设置单线程 BLAS。运行时要有足够的外置盘余量，单作业内存建议可用 2 GiB 以上。</p>
+<pre><code>cd research/pm_ext_p6_v2_mom_tcm_codesign_20261212
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export PYTHON=&quot;$VIRTUAL_ENV/bin/python&quot;
+bash reproduce.sh --verify
+bash reproduce.sh --primary</code></pre>
+<ul>
+<li><code>--verify</code> 重算所有材料与复波分数，复核两种负载闭合、路径分解、配对胜数和模态谱。另检查<a href="diagnosis/run.py">首轮诊断</a>、<a href="modal/reproduce.sh">特征模</a>和<a href="surface/reproduce.sh">非球分支</a>。完整包复核 54 个频率与背景组合，其中存在跨方案的共同频点。无需网络。</li>
+<li><code>--primary</code> 在新目录中只复制 E 组电路和四臂的 <code>legal.npz</code>，重新装配 5³ 算子并拟合 24 个端点。四臂全部结束后才与封存数组比较。开发机独立新目录重放的材料、主动波和隐藏波最大绝对差均为 0。</li>
+<li><code>bash reproduce.sh --full</code> 在新目录中使用已冻结的电路和观测来源，依次重新装配、生成、反演、重评分、执行误差分解、网格复核、图件、旧端点反事实、全模与表面分支。历史观测来自 <code>diagnosis/parent</code>，不访问原工程的暂存库。再运行 <code>verify.py --waves</code> 用原方程重算主动、全频隐藏及带外终值。分支分别实跑并统一复核，本轮没有再串行执行一遍整条 <code>--full</code>。</li>
+<li><code>bash reproduce.sh --redesign</code> 从空场重新扫 A、B 数据族、优化 C 和 D 的频率姿态，最后计算 E 电路，独立于使用冻结电路的复算。不同平台可能改变近简并排序、根搜索路径或有限步终点，故将重新设计和固定电路重放分开。</li>
+<li>三种计算模式的第二个参数都可指定输出父目录，默认是项目外置盘 <code>.artifacts</code> 下本任务的新目录。避免在发布目录直接运行生成程序。主线的 <code>paper.py</code>、<code>robustness.py</code>、<code>explore.py</code>、<code>render.py</code> 分别重画配对与切片、重画控制实验、生成交互页和渲染文稿。正文公式经 MathJax 显示，离线可读取 Markdown，交互图自含数据及绘图代码。</li>
+</ul>
+<h2 id="_3">文件关系和计数</h2>
+<ul>
+<li><a href="data/observations.csv">完整观测目录</a>共 930 条。主线 47 个采集包，每包六件，每件分主动、同频隐藏、带外三项，合计 846 条。首轮同网和原网反事实 72 条，另六件星形体训练及评分 12 条。它们是可定位的输入视图，不代表 930 个独立样本。主线六件早已有曝光，无统计训练或交叉验证。非球六件由本轮独立生成，完成封存后已公开。</li>
+<li>原实验输入见 <a href="kernel/data/observations.csv">96 条 P6 视图</a>。<code>kernel/data/parents.npz</code> 内的 <code>objects</code>、<code>names</code> 为编号和名称，<code>truth</code> 为旧 6³ 生成阵列，<code>fine</code> 为 12³ 母材料。8³、10³ 由后者体积重采样。12³ 生成在非零体元上做精确列裁剪。体素输入和所有真实标签限生成、离线评分与诊断。</li>
+<li><a href="data/candidates_E.json">固定电路</a>的 <code>views</code> 指向 <a href="study.py">study.py</a> 的几何表，<code>rot</code> 是两种正交置换。各频 <code>circuit</code> 取 14 参数时表示三态电路，取 240 参数时按 20 行、物理端口 0 至 11 的顺序重排，加到公共串抗上。温度、馈线、有限开关速度或互调未模拟。</li>
+<li><a href="experiment.py">采集、拟合与封存</a>仅用 <code>legal.npz:y</code> 和装置配置求解。<code>offline.npz</code> 保存清洁目标、八口匹配波及空场。<code>oob.npz</code> 保存 3.6 GHz 全口与八口波。<code>n5_r1_l150_main.npz</code> 包含材料 x、主动波 s 与隐藏波 h，<code>_reads.npz</code> 是材料的带外与共同观察器读出。每个 <code>_scores.csv</code> 保留绝对 RMS、信号分母、图像指标及停因。<code>status=0</code> 为到限，<code>2</code> 为代价容差停止。</li>
+<li>E 组的 F 复用 D_baseline，C 的原腔和重调复用 B。新种子依次是 N1 至 N3 的固定原腔和 M，P1 至 P3 复用对应的 N 基准并补 T、R。G 为 3492 边上<strong>独立重新配平</strong>后的细金属组。C 的 joint、reach、detail 三个目标选出相同姿态，数值重复重放没有扩大样本量。主线 480 个端点包含这些重复核对及初始到限版本。</li>
+<li><a href="data/primary.csv">主汇总</a>、<a href="data/samples.csv">单件表</a>、<a href="data/paired.csv">未通过对象与删一件结果</a>分别按实验、编号和对照查阅。primary、half、double 表示主值、半值和双值半范数系数。fine 表示 6³ 对 8³，sharp 为 6³ 对原 12³，metal 表示新配平细金属。unseen3 是对每个旧物体取三个新噪声流的指标均值，未将任一物体当作三件。all4 再计入原流。</li>
+<li>样本的全波重放见<a href="data/replayed.csv">逐臂核对</a>。保存 旧终点与错误字段 是为了复查。模态分支早期 <code>reconT</code> 导出时被另一实化矩阵覆盖，已从全模电流恢复，原变量留在<a href="modal/data/legacy_export.npz">旧导出</a>。非球分支复噪声门限断言加回 \(\sqrt 2\) 后重放，见<a href="surface/audit.html">更正约定</a>。两次更正都没有重新选解。</li>
+</ul>
+<h2 id="_4">发布与清理</h2>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/experiment_handbook/README.md">项目手册</a>的观测、算子、错误对照已经同步。已保存各次获准发布的代码、输入、读数、时间表、失败端点和复算入口。用于加速的稠密金属矩阵、体域缓存、候选 Gram、重新编译的动态库与独立重算的重复终点可由上述命令恢复。归档结束后只清理本轮可再生副本，不动 P6、母稿、其他研究目录或历史观测。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>

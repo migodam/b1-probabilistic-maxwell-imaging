@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P6-v2　有限金属阵列与非球形双流表面逆问题 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../diagnosis/index.html">旧实验归因</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="p6-v2">P6-v2　有限金属阵列与非球形双流表面逆问题</h1>
+<p>母稿 V8、P6 报告和理论、手册算子与勘误已读。检验真实光滑星形介质表面的 Galerkin 双流表示在相同有限金属阵列及共同几何先验下，能否降低目标差分波误差，并同时改善材料、界面和未参与拟合的匹配端口。首轮 pdni_mie3_20261206 的 mie_test_00_free 至 mie_test_11_free 只有单球远场。pm_p6_rwg_20261212 的历史端点只有体素金属耦合。两者都缺少非球面电磁迹和同一多端口原波，故另立这组合成试验。六件新独立材料由本分支生成，不并入主文的旧六件。</p>
+<h2 id="_1">预先规定的物理合同</h2>
+<ul>
+<li>3 GHz，长度按波长，正时谐。沿用 P6 的 tight 开域 12 根有限金属带，半径 .175λ，轴向错位 .016λ，片阻 .15 Ω/□。原 codes.npy 20 码，主动 2/3/8/9，3 Ω 和三态电抗 −20/40/100 Ω，串联共调谐沿用 fixtures.json。独立上三角主动训练 200 个复量。匹配原八个寄生口作隐藏发射接收，隐藏子块 36 个独立复量不进入任何选择。空场可用，实、虚部独立高斯标准差各 .0002。无开关误差。金属天线双向再辐射与互耦都进方程。</li>
+<li>光滑星形半径 r(u)=a g(u)，g 含旋转的二阶或三阶谐波扰动。共同先验有四种低阶几何、三档半径 .064/.074/.084、沿 (1,−.75,.60) 的三档位移 −.014/0/+.014，介电率实部范围 1.5–5，已知虚部 −.04。真材料在四类中抽取，尺度、三轴姿态和三维中心有离格连续扰动，实介电率在 2–4.6 内。发生器种子 6122613，只给拟合侧带噪训练复波、空场、已知天线和容许的先验库。序号 s01–s06 为独立材料。形状、介电率、隐藏波仅生成与离线评分进程读。在线端点全保存后解封。合成流程盲测，同一作者实现两端，非独立团队保密试验。</li>
+<li>本分支实现真实曲面上的 Piola 矢量球谐双流 Galerkin PMCHWT，积分采用以每个测试点为极轴的弦长坐标，组装内外介质完整自耦及非对角耦合。体法沿用旧三维并矢 FFT 的实际卷积、积分近格、立方体自项，转为正时谐；体素盒 .24λ，胞心阶梯。共同天线馈口用开路 Schur 消元。先做球形、无反差、互易、无源性、正演收敛及独立 Maxwell 透射方程核验。若发现核错误，先按物理修复，再生成正式观测。</li>
+<li>预设主要金属 14×2、粗 10×1、另加密；介质参考 PMCHWT L=6 或更细，拟合 L=3 或 4，FFT n=12 或 16。用独立预设非球体与球体核验费用、正演差和数值积分，确定最终网格后再生成独立样本。尽量加一层细表面与体网格，不因样本优劣调参。每件做真几何前向，分别改变金属与介质阶数，报告差分相对误差、总 S、体素活动数、双流复自由度及金属总数。另用独立内外矢量波边界配点解检查参考。它与表面求解器共享金属和入射场，不能冒充真机。保留不收敛或相互矛盾的反例。</li>
+<li>两法穷举相同 36 个形状与位移，按同一复波误差优化唯一材料实部，无正则。可用固定网点插值或每支撑移位 Krylov 复用，最终几何在未插值的原方程重解。离线评分含预测差分 ΔS、带噪隐藏 RMS、公共连续几何材料相对 L²、内部、背景、IoU、体积、双向界面距离及同色标三切面。计全部先验预计算及重解，BLAS 单线程。依据 6 件逐对胜负和中位数描述结果，不把跨网格、候选或不同端口当独立样本。</li>
+</ul>
+<h2 id="_2">预设球及非球核验后，正式样本生成前</h2>
+<p>独立 14×2 带的解析球及星形配点测试见 data/controls.csv。原候选 L=4 对预设三阶非球的主动差分误差 12.22%，比 n=16 的 7.10% 更大。L=6 为 1.31%，L=8 为 0.235%。故保留 L=4 / n=12 较粗对照，另将 L=6 / n=16 定为主对照。参考取 L=8，表面测试与极坐标阶数均为 16，主解取 13，粗解取 11，格林函数展开 0 至 21 项。金属主参考与反演均 14×2，另以 10×1 和 18×3 在固定材料上作交叉检查。所有阶次保留原始积分非互易差，取两种测试顺序的算术平均组装互易块。参考另以 L=14 的独立内外场配点核验。整体正演误差以相对差分波报告，未满足参考精度时标出。</p>
+<p>生成器先将四种类型各取一次，再随机抽两种，打乱顺序。每类从三半径、三位置独立抽取，半径加 ±.002，中心各轴加 ±.0018，Rodrigues 各坐标加 ±.10 rad 的独立均匀扰动。真实介电实部均匀 2–4.6。每几何允许 17 节点 Chebyshev 插值复波，先在 33 个等距介电率上扫描，再在最近点左右一格内有界一维精化。36×6 个端点逐一用未插值 Maxwell 系统重解并验原式残差不超过 1e−7，唯一选择规则为拟合噪声归一残差最小，保留选中和未选中者。金属、体、表面分进程计时，无硬截止。表面与体端点均封存后解封。</p>
+<h2 id="_3">采集完成、所有端点及真值解封前</h2>
+<p>独立金属误差以相同 PMCHWT L=6 阶、相同连续真材料，在 10×1、14×2、18×3 带上比较，分列各自扣空与替换物理空场。介质误差固定 14×2 金属，比较 S4、S6、V12、V16，另加入 n=16 的每轴 4 子胞体积分数与非球边界配点参考。额外的参考阶次与更细体网格对首件进行，避免观察误差后选例。独立球坐标下的同射线半径积分给出连续体积与 L²；对称平均表面距离采用双向最近点局部细化。留出按隐藏清洁复波差相对真实目标差分及带噪复 RMS 两种尺度。若两种形状求解在独立配点参考下出现胜负反转，一并保留。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>

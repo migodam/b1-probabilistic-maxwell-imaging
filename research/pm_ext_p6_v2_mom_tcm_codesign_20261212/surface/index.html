@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>非球形介质在有限天线近场中的双流表面反演 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6-v2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../diagnosis/index.html">旧实验归因</a><a href="../modal/index.html">特征模</a><a aria-current="page" href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">非球形介质在有限天线近场中的双流表面反演</h1>
+<p><strong>固定同一副 12 口 RWG 金属阵列时，贴体表面解的正演改善明确，反演收益取决于几何先验。</strong> 六个真材料上，六阶 Galerkin PMCHWT 的主动差分复波相对误差中位数为 0.827%，同配置 16³ FFT-VIE 为 4.547%。介质复未知量缩减 7.77 倍，计入 816 个共同金属未知量后为 2.29 倍。六件的连续形状估计完全相同。贴体法在连续材料误差上胜 3 件，在隐藏清洁复波上胜 4 件，带噪隐藏预测两法都通过 5 件。直接把体素原生阶梯作为成像输出时，材料误差中位数从 0.261 增至 0.397。</p>
+<p>本节采用独立合成的六件星形均匀介质。结果限于单连通光滑外界面、给定几何族、已知损耗、固定金属模型及单频。它不参与旧六件材料的配对计数，也不检验闭腔 Q。本节的 S 表示表面最高阶数，V 表示体网格边长上的格数。</p>
+<p><img alt="真几何正演、未知数、盲反演连续材料和隐藏波的配对结果" src="figures/surface_vs_fft.png" /></p>
+<p>图 1　上排每组从左至右为 01 至 06 的结果，横线为中位数。下排的横轴为独立材料。V16 fill 为体积分数正演诊断。图中所有波量均为扣除空场的复数。另有 <a href="figures/surface_vs_fft.pdf">PDF</a>。</p>
+<h2 id="1">1　输入和封存协议</h2>
+<p><a href="freeze.html">冻结文档</a> 记录历史观测缺口及先验选择。复用了 <a href="../kernel/engine.py">P6 金属网格、码表与端口波归一</a>，体积分核来自 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_mom_tcm_vsie_20261212/surface/volume.py">P6 的 PDNI 版本</a>。历史球散射的观测是远场，历史天线数据的介质是体素，无法直接在同一解析参数曲面上比对近场积分方程。本轮按<a href="data/observations.csv">观测登记表</a> 生成 p6v2_star_01 至 p6v2_star_06，各一件，未把码字、网格和初值计作重复样本。生成器和求解器由同一研究分支编写，采用程序分离的盲评。真值、生成代码和首次离线结果随本档案开放，后续重放属于已暴露样本。</p>
+<ul>
+<li>3 GHz，长度以自由空间波长 λ 计，采用 \(e^{+i\omega t}\)，被动材料 \(\epsilon_r=\epsilon'-0.04i\)。相反时谐的数据需同时共轭波、材料和阻抗。本轮全程沿用 P6 约定。</li>
+<li>12 根长 0.30λ、宽 0.024λ 的有限轴向带，片阻 0.15 Ω/□。四面各三根，所在平面距轴 0.175λ，横向间隔 0.118λ，轴向错位 0 或 ±0.016λ。主网格每带 14×2 个矩形分裂为 56 个三角形，共 816 个内部边 RWG。端口是中心横截面的总电流和对偶缝隙电压，金属全波模型保留各带间互耦。未模拟馈线和连接器。</li>
+<li>物理口从 0 编号，主动口为 2、3、8、9。调谐串抗 180.539273 Ω，主动源阻抗 50 Ω，八个寄生口为 \(3+iX\) Ω，\(X\) 取 −20、40、100 Ω，另叠加相同串抗。20 个 <a href="../kernel/data/codes.npy">固定负载码</a> 各测四口上三角，共 200 个复数。隐藏试验把 12 口均接 50 Ω 加串抗，原八个寄生口直接作为收发口，保留其 8×8 子矩阵的 36 个独立复数。这是未参与拟合的收发方式。相同金属带在训练时确实参与了无源再辐射。</li>
+<li><a href="generate.py">采集程序</a> 用表面八阶、金属 14×2 解生成信号，实、虚轴各加独立 \(\sigma=2\times10^{-4}\) 高斯噪声。训练只给带噪波、噪声尺度与空场 12 口阻抗。全四档 <a href="fit.py">在线程序</a> 写出每件所有候选的阻抗、参数和训练代价，完成 864 个端点后 <a href="score.py">离线程序</a> 校验选择索引，才读取真值及隐藏波。档案保留 <a href="data/S4_sealed.npz">S4</a>、<a href="data/S6_sealed.npz">S6</a>、<a href="data/V12_sealed.npz">V12</a>、<a href="data/V16_sealed.npz">V16</a> 四组端点。该流程没有第三方密钥隔离。</li>
+</ul>
+<h3 id="_2">同一材料与形状空间</h3>
+<p>在旋转后的单位方向 \((x,y,z)\) 上令</p>
+<p>\[
+  {\bf r}(u)=c+a\,g(u)u,\qquad
+  g=1+A x^2+B y^2+C z^2+D(x^3-3xy^2)+5Fxyz,\quad u\in S^2 .
+\]</p>
+<p><a href="common.py">A 至 F 的四组系数与旋转向量</a> 包括轴向偏长、横向偏长及带三叶扰动的形状。反演共同搜索四类、三个 \(a\in\{0.064,0.074,0.084\}\) 和三个 \(c=h(1,-0.75,0.60)\)，\(h\in\{-0.014,0,0.014\}\)，共 36 个几何。真件由四类各一件加随机两件打乱。尺度叠加 ±0.002、中心三轴各 ±0.0018、旋转向量三轴各 ±0.10 rad 的连续均匀扰动。实介电率真值均匀取自 2 至 4.6，拟合允许 1.5 至 5。故有离格误差。反演以离散未知形状、尺度、平移和连续介电率为变量。界面形状空间是显式强先验，未求任意拓扑或逐点自由表面。</p>
+<p>每个几何在 17 个 Chebyshev 节点正演，插值训练复波，在 33 点中选最低代价相邻区间作有界一维精化，最多 55 次函数评估。随后用真实方程重算全部候选，保留残差不超过 \(10^{-7}\) 者，按带噪训练复残差最小唯一选择，不用额外正则。总计每个解法 36×(17+6) 个材料正演调用。每件的训练噪声和已知金属阵列在四法间完全配对。位于搜索边界的劣候选也保留。864 个解的方程残差最大 \(4.51\times10^{-13}\)，复波插值与复算之差最大不到 \(8.3\times10^{-11}\sigma\)，全部进入选择。训练原表使用单实轴 σ 作分母，本报告用 \(\sqrt2\sigma\) 归一复 RMS，二者相差常数。首次评分断言漏掉该因子而中止，已按 <a href="audit.html">事后记录</a> 修正检查并复算，封存预测未变。</p>
+<p><img alt="真实 RWG 带阵与加载驱动下的表面电流、磁流" src="figures/dual_currents.png" /></p>
+<p>图 2　第一件真材料、码 0、物理口 2 单位入射波。左图给出实际带状三角网，右两图由同一组自洽加载电流组合开放端口基解，再经 Piola 映射求曲面流密度，以 \(|\eta_0J|\) 与 \(|M|\) 的共同峰值归一。<a href="figures/dual_currents.pdf">PDF</a></p>
+<h2 id="2">2　双向金属与介质耦合</h2>
+<h3 id="21">2.1　曲面方程</h3>
+<p>双流传输算子的背景见 <a href="https://doi.org/10.1016/j.jqsrt.2018.11.035">Kleanthous 等的 PMCHWT Galerkin 分析</a>。<a href="https://doi.org/10.21914/anziamj.v59i0.11534">Le Louër 的光滑介质谱方法</a> 说明了将参数曲面上的切向量经 Piola 映到单位球的做法，其原文采用第二类方程。本实现直接组装 PMCHWT 内外层和金属耦合块。<a href="pmchwt.py">pmchwt.py</a> 的非球算子包含跨阶、跨方位及两种切向基之间的耦合。解析球的 Mie 系数仅用于独立测试。</p>
+<p>设 \(Y_{\ell m}\) 为归一实球谐，\(X=u\times\nabla_S Y/\sqrt{\ell(\ell+1)}\)，\(T=u\times X\)。\(b\) 依次取 \(X,T\)，令</p>
+<p>\[
+  w_b=g b+u(\nabla_S g\cdot b),\quad
+  J_g=g\sqrt{g^2+|\nabla_Sg|^2},\quad
+  f_b=\frac{w_b}{a J_g}.
+\]</p>
+<p>由曲面面积变换，\(f_b\,dS=a w_b\,d\Omega\)，\(\operatorname{div}_\Gamma f_b\,dS=\operatorname{div}_S b\,d\Omega\)。两种基的散度分别为 0 和 \(\sqrt{\ell(\ell+1)}Y\)。用 \(f_b\) 展开 \(\xi=(\eta_0J_s,M_s)\)，每个流的系数数目为 \(2L(L+2)\)，双流共 \(4L(L+2)\)。</p>
+<p>令 \(x=g(u)u\)，\(y=g(v)v\)，\(d=|x-y|\)，\(t=k_0 a\sqrt{\epsilon_r}\)，\(G_t=\exp(-itd)/(4\pi d)\)。以下双积分均在 \(S^2\times S^2\) 上进行。令 \(D_b=\operatorname{div}_S b\)，则</p>
+<p>\[
+\begin{aligned}
+ V_{bc}(t)&amp;=\iint w_b(u)\cdot w_c(v)G_t\,d\Omega_v d\Omega_u,\\
+ D_{bc}(t)&amp;=\iint D_b(u)D_c(v)G_t\,d\Omega_v d\Omega_u,\\
+ H_{bc}(t)&amp;=\iint w_b(u)\cdot [\nabla_xG_t\times w_c(v)]\,d\Omega_v d\Omega_u,\\
+ {\cal T}(t)&amp;=it V(t)+D(t)/(it).
+\end{aligned}
+\]</p>
+<p>外、内切向电场连续给出第一行，切向磁场连续式乘以负号给出第二行。相反侧的跳跃项抵消。取 \(s=\sqrt{\epsilon_r}\)、\(t_0=k_0a\)、\(t_s=st_0\)，下标分别表示在两点取值，得到</p>
+<p>\[
+ A_s=\begin{bmatrix}
+ {\cal T}_0+{\cal T}_s/s&amp;H_0+H_s\\
+ H_0+H_s&amp;-{\cal T}_0-s{\cal T}_s
+ \end{bmatrix}.
+\]</p>
+<p>每个测试点 \(u\) 都建立以自身为极轴的源积分网，令源与测试方向夹角为 \(2\alpha\)，弦长 \(2\sin\alpha\)，面积元为 \(2\sin(2\alpha)d\alpha\,d\phi\)。同面弱奇异性由此消去一个角距离因子。测试方向和源方向各用 \(q\times 2q\) 节点，分别做 Gauss 与等距方位积分。直接积出格林函数 \(\exp(-itd)\) 的 0 至 21 阶几何矩，梯度项的每阶再乘 \((n-1)(x-y)/d^2\)。矩只依赖归一几何和旋转，每类可跨平移、尺度和材料复用。S4、S6、参考 S8 取 \(q=11,13,16\)。平滑曲面的坐标直接用于积分，仍存在基截断、角求积和幂级数截断。解前对 \(A_s\) 取两个测试次序的算术平均，原始非互易误差单列。</p>
+<h3 id="22">2.2　同一多端口开路复用</h3>
+<p>设 \(Z_m\) 为带片阻的 RWG-EFIE，\(B\) 为总馈流映射，金属系数 \(a_m\) 的端口电流为 \(i=B^T a_m\)。定义</p>
+<p>\[
+ Z_0=(B^TZ_m^{-1}B)^{-1},\quad
+ J=Z_m^{-1}BZ_0,\quad
+ P_m=Z_m^{-1}-JB^TZ_m^{-1}.
+\]</p>
+<p>\(B^TJ=I\) 且 \(B^TP_m=0\)。这里的上标 \(T\) 是无共轭转置。对每个金属 RWG 辐射的场，<a href="panel.cpp">近场积分</a> 形成 \(R=[-\langle f,E_m\rangle,\ +\langle f,\eta_0H_m\rangle]^T\) 两组测试行。由互易反应，反向块是 \(R^T/\eta_0\)。因此</p>
+<p>\[
+ \begin{bmatrix} Z_m&amp;R^T/\eta_0\\R&amp;A_s \end{bmatrix}
+ \begin{bmatrix}a_m\\\xi\end{bmatrix}
+ =\begin{bmatrix}Bv\\0\end{bmatrix},\qquad
+ a_m=Ji-P_mR^T\xi/\eta_0 .
+\]</p>
+<p>以单位端口电流矩阵作为 12 个右端，直接得到</p>
+<p>\[
+ (A_s-RP_mR^T/\eta_0)\Xi=-RJ,\qquad
+ Z=Z_0+(RJ)^T\Xi/\eta_0.
+\]</p>
+<p>式中的反应项保留开路约束下金属收到介质回散后的再次辐射。外接负载只改 \(12\times12\) 系统。若 \(E_A\) 从原端口顺序选出主动口，\(D_k\) 为原序负载矩阵，则 \(I_k=2\sqrt{50}(Z+D_k)^{-1}E_A\)，\(S_k=I_4-\sqrt{50}E_A^T I_k\)，表面双流系数为 \(\Xi I_k\)。匹配试验把 \(E_A\) 换成全端口单位阵，取隐藏口子块。这样开路与加载共享同一个介质解，金属为双向耦合的有限三角网。</p>
+<h3 id="23-fft-vie">2.3　并矢 FFT-VIE 对照</h3>
+<p><a href="fft_vie.py">体积分代码</a> 用同一 \(Z_m,J,P_m\)。边长 0.24λ 的嵌入盒在 V12、V16、V20 的格距分别为 0.020、0.015、0.012λ。电场采样矩阵 \(F\) 含 \(\sqrt{dV}\)，\(\chi=\epsilon_r-1\)，\(\gamma=ik_0/\eta_0\)。胞心阶梯有效支撑上解三分量方程</p>
+<p>\[
+ p=\chi[FJ+(G_{\rm FFT}+\gamma F P_mF^T)p],\qquad
+ Z=Z_0-\gamma(FJ)^T p.
+\]</p>
+<p>\(G_{\rm FFT}\) 为自由空间并矢的零填充卷积，六个独立分量。近两格用 4³ Gauss 源积分，立方体自项按迹 \((2k_0^2\int G\,dV-1)/3\) 做 16³ Duffy 积分。只裁空白外围，保留线性卷积的零填充。V16 fill 另以 4³ 子胞体积分数逐行缩放 \(\chi\) 诊断边界混合，此行只有正演。12 右端用整体 Arnoldi 计算移位族，每个几何生成 30 阶投影，选定介电参数后在全 FFT 方程上逐右端验证。压缩比按投影前非零三分量与表面双流之比，不用填充格数，也不用 30 代替实际空间离散未知量。</p>
+<h2 id="3">3　核验与正演</h2>
+<h3 id="_3">参考精度</h3>
+<p><a href="independent.py">独立方程</a> 对球用解析 Mie 散射系数，并在有限带上重新测试出射场与金属回散。对非球，在参数曲面上配点内区正则、外区出射的矢量球波，直接匹配切向电场和磁场，解列归一的超定系统。外场回到每块 RWG 用七点三角形积分。它共享天线、入射场、参数几何和球谐实现，但不使用 PMCHWT 的层矩阵。两种介质方程都可能带共同金属误差。</p>
+<ul>
+<li>预设偏心球 \(a=0.075\lambda\)、\(\epsilon_r=3.4-0.04i\)。相对 12 阶 Mie 耦合解，S3、S4、S5、S6、S8 的主动差分误差依次为 5.319%、0.8515%、0.1053%、0.01150%、0.0002581%。Mie 自身 8 至 12 阶的差为 0.000259%。这是端口波收敛检验。S8 无反差时全端口差与真反差全端口差的范数比为 \(1.69\times10^{-10}\)。</li>
+<li>预设三叶星形体 S4 的主动误差 12.22%，高于 V16 的 7.10%。在正式样本生成前已确定 S6 对 V16，并保留 S4 和 V12。S4 的角积分阶从 11 提至 14、幂级数项数从 22 增至 28，主动差分变化 0.0347%。直接求含金属、介质及负载的联合方程与开路消元波的相对差 \(6.20\times10^{-14}\)。去掉金属反应项改变主动差分 0.995%。小网格 FFT 的稠密解与移位解主动波差 \(2.01\times10^{-13}\)，裁空格前后差 \(1.53\times10^{-13}\)。见<a href="data/controls.json">预设量</a>和<a href="data/controls.csv">各阶记录</a>。</li>
+<li>六件 S8 与非球 14 阶配点的主动差分相对差中位 0.0169%，最大 0.189%。配点矩阵全列秩 896，方程残差最大 0.462%。首件按预定规则升至 S9 后相对 S8 主动差 0.248%，隐藏差 0.0845%。参考仍有约千分之几的不确定性，不能用界面配点差声称严格误差上界。</li>
+<li><a href="data/quality.csv">正式参考质量表</a> 中，S8 原始积分矩阵的相对转置差最大 \(4.57\times10^{-7}\)，对应原始全口 \(S\) 的转置差最大 \(3.56\times10^{-10}\)。取双向平均后全口 \(S\) 互易差最大 \(4.11\times10^{-15}\)，差分波相对改变最多 \(1.47\times10^{-8}\)。这个机器精度数字只检验对称离散代数。全口最大奇异值小于 0.980，端口阻抗 Hermitian 部最小特征值超过 0.612 Ω。S8 的非球无反差伪散射最高为正式信号 0.0479%，去掉再辐射项改变正式信号 0.328% 至 1.090%。预设三叶体 S4 无反差泄漏达到 2.84%，因此低阶贴体法也存在不可忽略的离散误差。</li>
+</ul>
+<h3 id="_4">同一金属、固定真材料</h3>
+<p>用 \(\Delta S=S(\epsilon_r)-S(1)\)，相对差为 \(\|\widehat{\Delta S}-\Delta S_{\rm ref}\|_F/\|\Delta S_{\rm ref}\|_F\)。主动、隐藏只用上述不重复上三角，另列 12 口完整矩阵及未扣空场的全矩阵。表为六件中位，参考是 S8，非整数未知数源于偶数样本中位数。所有网格交叉正演均在解封后完成。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">介质复未知量</th>
+<th style="text-align: right;">含金属</th>
+<th style="text-align: right;">主动 ΔS</th>
+<th style="text-align: right;">隐藏 ΔS</th>
+<th style="text-align: right;">全口 ΔS</th>
+<th style="text-align: right;">全口总 S</th>
+<th style="text-align: right;">单件 CPU 秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S4</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">912</td>
+<td style="text-align: right;">8.142%</td>
+<td style="text-align: right;">4.905%</td>
+<td style="text-align: right;">3.181%</td>
+<td style="text-align: right;">0.0154%</td>
+<td style="text-align: right;">0.363</td>
+</tr>
+<tr>
+<td>S6</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">1008</td>
+<td style="text-align: right;">0.827%</td>
+<td style="text-align: right;">0.406%</td>
+<td style="text-align: right;">0.259%</td>
+<td style="text-align: right;">0.00117%</td>
+<td style="text-align: right;">1.127</td>
+</tr>
+<tr>
+<td>V12</td>
+<td style="text-align: right;">630</td>
+<td style="text-align: right;">1446</td>
+<td style="text-align: right;">6.451%</td>
+<td style="text-align: right;">4.365%</td>
+<td style="text-align: right;">4.324%</td>
+<td style="text-align: right;">0.0256%</td>
+<td style="text-align: right;">0.413</td>
+</tr>
+<tr>
+<td>V16</td>
+<td style="text-align: right;">1492.5</td>
+<td style="text-align: right;">2308.5</td>
+<td style="text-align: right;">4.547%</td>
+<td style="text-align: right;">3.189%</td>
+<td style="text-align: right;">2.563%</td>
+<td style="text-align: right;">0.0164%</td>
+<td style="text-align: right;">1.082</td>
+</tr>
+<tr>
+<td>V16 fill</td>
+<td style="text-align: right;">2083.5</td>
+<td style="text-align: right;">2899.5</td>
+<td style="text-align: right;">12.008%</td>
+<td style="text-align: right;">9.863%</td>
+<td style="text-align: right;">8.822%</td>
+<td style="text-align: right;">0.0505%</td>
+<td style="text-align: right;">1.491</td>
+</tr>
+<tr>
+<td>内外场配点 14 阶</td>
+<td style="text-align: right;">896</td>
+<td style="text-align: right;">1712</td>
+<td style="text-align: right;">0.0169%</td>
+<td style="text-align: right;">0.00582%</td>
+<td style="text-align: right;">0.00576%</td>
+<td style="text-align: right;">0.0000275%</td>
+<td style="text-align: right;">1.699</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/cross.csv">交叉记录</a>和<a href="data/cross.npz">复数矩阵</a>给出逐件数值。S6 在六件上的主动和隐藏正演差都小于 V16。仅对首件加密的 V20 为 4518 个活跃介质复未知量，主动差由 V16 的 5.25% 变成 4.74%，隐藏差由 3.06% 变成 2.47%。简单按子胞体积分数混合在六件上均未改善主动差。这里只检验线性混合的标量反差，未纳入界面法向场跳跃修正。两种求解器还存在基、测试、积分和自项差异，不能把总差全部归为体素边缘几何。</p>
+<h3 id="_5">分开改变金属</h3>
+<p>保持 S6 和连续真材料不变。第一组波差各用自身的空场扣除。第二组先对比较侧定义 \(Z_{\rm cal}=Z-Z_0+Z_{0,\rm ref}\)，再按完全相同的负载读出。它隔离空场阻抗变化的影响，假设有精确参考空场。表中比较顺序决定分母，前两行属预定交叉试验，后两行是发现偏差后增加的 <a href="data/metal22.csv">22×4 检查</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>比较网格</th>
+<th style="text-align: right;">金属未知量</th>
+<th style="text-align: right;">总 S</th>
+<th style="text-align: right;">主动 ΔS</th>
+<th style="text-align: right;">隐藏 ΔS</th>
+<th style="text-align: right;">统一空场主动</th>
+<th style="text-align: right;">统一空场隐藏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10×1 相对 14×2</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">20.23%</td>
+<td style="text-align: right;">89.66%</td>
+<td style="text-align: right;">16.02%</td>
+<td style="text-align: right;">9.394%</td>
+<td style="text-align: right;">9.046%</td>
+</tr>
+<tr>
+<td>18×3 相对 14×2</td>
+<td style="text-align: right;">1692</td>
+<td style="text-align: right;">10.51%</td>
+<td style="text-align: right;">52.71%</td>
+<td style="text-align: right;">7.329%</td>
+<td style="text-align: right;">0.960%</td>
+<td style="text-align: right;">0.843%</td>
+</tr>
+<tr>
+<td>22×4 相对 14×2</td>
+<td style="text-align: right;">2856</td>
+<td style="text-align: right;">20.00%</td>
+<td style="text-align: right;">96.80%</td>
+<td style="text-align: right;">15.16%</td>
+<td style="text-align: right;">4.560%</td>
+<td style="text-align: right;">4.183%</td>
+</tr>
+<tr>
+<td>22×4 相对 18×3</td>
+<td style="text-align: right;">2856</td>
+<td style="text-align: right;">9.576%</td>
+<td style="text-align: right;">55.49%</td>
+<td style="text-align: right;">8.404%</td>
+<td style="text-align: right;">4.473%</td>
+<td style="text-align: right;">4.468%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>金属绝对解未达网格收敛。</strong> 14×2 与 18×3 校准后接近，加入 22×4 便出现更大差别。即使在同一 \(Z_0\) 下，固定端口电流的天线场和反应算子仍会变。若只在读出后扣除两组空场，\(S(Z)\) 的导数还随 \(Z_0\) 改变。由 \(S=I-100 E_A^T(Z+D_k)^{-1}E_A\)，有</p>
+<p>\[
+ \delta S=100 E_A^T(Z_0+D_k)^{-1}\delta Z\,(Z_0+D_k)^{-1}E_A+O(\|\delta Z\|^2).
+\]</p>
+<p>故两次逆矩阵都对金属网格引起的失谐敏感。这个效应与直接扣掉空场总波不同。</p>
+<p><img alt="单带的输入和近场变化以及阵列金属加密" src="figures/metal_mesh.png" /></p>
+<p>图 3　<a href="figures/metal_mesh.pdf">事后检验图 PDF</a>。左、中图以每种源各自的 38×8 离散为比较点，右图为六件中位，细线给出最小至最大。右图第一对按 14×2 作分母。</p>
+<p><a href="data/strip.csv">孤立带记录</a>表明，不放介质或其他天线，零宽中心馈口的输入电抗在 10×1、14×2、18×3、22×4、38×8 依次为 −180.539、−174.467、−171.509、−168.466、−163.021 Ω。共调谐与首档抵消。14×2 相对 38×8，在以原点为心、半径 0.075λ 的 98 点上，单位端口电流近场差 2.66%，但同串抗下反射系数绝对差 0.242。三档主网格将金属积分升阶，阻抗至多变化 0.000738 Ω，远小于网格带来的变化。</p>
+<p><a href="feed.py">有限支持源诊断</a>在整片导带中心对轴向 0.012λ 或 0.024λ 的均匀外加电场作精确 RWG 投影。对轴向支持长度 \(b\)，馈流泛函为 \(\int_{\rm band} f\cdot\hat z\,dS/b\)。取 \(b=10^{-9}\lambda\) 时与零宽中心横截面相对差小于 \(8\times10^{-8}\)。对比各自的 38×8，22×4 的归一近场差由零宽的 1.706% 降到 0.188% 和 0.223%，反射系数绝对差仍为 0.057 和 0.067。详见<a href="data/feed.csv">数值</a>。这只改变单带馈电泛函，未切开金属、未接同轴。主对照沿用原始中心馈口，有限支持的数字不回填成绩。</p>
+<h2 id="4">4　反演与八端口留出</h2>
+<p>材料比较采用共同连续空间。令 \(C=\chi\,1_\Omega\)，主指标 \(\|\widehat C-C\|_2/\|C\|_2\)。内部量只积分真实支撑，仍除以真实对比度范数。背景量为真实物体外至 0.24λ 盒边界的假阳性对比度 RMS。连续体体积和交集用以共同原点为极点的 58×116 个方向、每方向 26 步二分求交，另用各自中心的径向积分复核体积。界面距离是按面积加权的双向平均最近距离，最近点从离散邻近方向出发在切向平面细化 12 步。对 FFT 另列原生胞心阶梯输出，用每体素 6³ 子点计与真体交集。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">连续材料</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">介电实部绝对差</th>
+<th style="text-align: right;">连续 IoU</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">原生材料</th>
+<th style="text-align: right;">原生 IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S4</td>
+<td style="text-align: right;">0.2586</td>
+<td style="text-align: right;">0.2132</td>
+<td style="text-align: right;">0.1616</td>
+<td style="text-align: right;">0.1679</td>
+<td style="text-align: right;">0.9363</td>
+<td style="text-align: right;">1.0029</td>
+<td style="text-align: right;">0.2586</td>
+<td style="text-align: right;">0.9363</td>
+</tr>
+<tr>
+<td>S6</td>
+<td style="text-align: right;">0.2583</td>
+<td style="text-align: right;">0.2057</td>
+<td style="text-align: right;">0.1553</td>
+<td style="text-align: right;">0.1381</td>
+<td style="text-align: right;">0.9363</td>
+<td style="text-align: right;">0.9834</td>
+<td style="text-align: right;">0.2583</td>
+<td style="text-align: right;">0.9363</td>
+</tr>
+<tr>
+<td>V12</td>
+<td style="text-align: right;">0.2594</td>
+<td style="text-align: right;">0.2079</td>
+<td style="text-align: right;">0.1444</td>
+<td style="text-align: right;">0.1109</td>
+<td style="text-align: right;">0.9363</td>
+<td style="text-align: right;">0.9834</td>
+<td style="text-align: right;">0.4501</td>
+<td style="text-align: right;">0.8175</td>
+</tr>
+<tr>
+<td>V16</td>
+<td style="text-align: right;">0.2608</td>
+<td style="text-align: right;">0.2078</td>
+<td style="text-align: right;">0.1547</td>
+<td style="text-align: right;">0.1631</td>
+<td style="text-align: right;">0.9363</td>
+<td style="text-align: right;">0.9834</td>
+<td style="text-align: right;">0.3974</td>
+<td style="text-align: right;">0.8586</td>
+</tr>
+</tbody>
+</table></div>
+<p>表内均为六件中位数。四法的界面距离中位数均为 \(0.001531\lambda\)。S6、V16 的中心误差中位为 \(0.001907\lambda\)，尺度误差中位为 \(0.000726\lambda\)。连续材料相对误差逐件 3 比 3，绝对介电率误差 S6 只胜 2 件。V12 的介电实部中位差甚至最小。S4 对 05 号选错尺度，IoU 为 0.704，界面距离 \(0.00809\lambda\)，连续材料误差 0.560，但带噪隐藏残差仍为 1.056。这是中位数和单一波门限会漏掉的错误。</p>
+<p><img alt="六个三维介质体三切面对照" src="figures/star_slices.png" /></p>
+<p>图 4　每件沿真实中心取 XY、XZ、YZ 三切面，同色标为实介电率，白线表示真边界。V16 的两列用同一个估计参数，一列显示连续形状，另一列显示参与原方程的体素。体素原生几何信息在后处理为已知参数曲面时可部分恢复。<a href="figures/star_slices.pdf">PDF</a></p>
+<h3 id="_6">逐件隐藏端口</h3>
+<p>清洁相对误差以目标自身的隐藏 \(\Delta S\) 为分母。带噪比值 \(q=\operatorname{RMS}(\widehat S_B-S_{B,\rm noisy})/(\sqrt2\sigma)\)，独立隐藏噪声且预测完全正确时 \(72q^2\sim\chi^2_{72}\)，取 95% 单侧参考线 \(q\le1.13534\)。它检验与给定噪声的一致性，不等价于材料正确性的置信界。每格若有两个数字，依次为 S6、V16。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th style="text-align: right;">选中几何</th>
+<th style="text-align: right;">真 ε′</th>
+<th>估计 ε′</th>
+<th>连续材料</th>
+<th style="text-align: right;">IoU</th>
+<th>隐藏 ΔS 相对差</th>
+<th>带噪 q</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">3.884</td>
+<td>4.267 / 4.176</td>
+<td>0.303 / 0.288</td>
+<td style="text-align: right;">0.933</td>
+<td>6.00% / 5.37%</td>
+<td>1.292 / 1.239</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">4.133</td>
+<td>3.972 / 3.920</td>
+<td>0.270 / 0.271</td>
+<td style="text-align: right;">0.929</td>
+<td>5.54% / 7.19%</td>
+<td>0.964 / 0.967</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3.225</td>
+<td>3.210 / 3.235</td>
+<td>0.224 / 0.225</td>
+<td style="text-align: right;">0.951</td>
+<td>4.41% / 2.81%</td>
+<td>1.078 / 1.054</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2.451</td>
+<td>2.566 / 2.564</td>
+<td>0.226 / 0.226</td>
+<td style="text-align: right;">0.957</td>
+<td>3.12% / 4.30%</td>
+<td>1.035 / 1.053</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.245</td>
+<td>2.322 / 2.278</td>
+<td>0.295 / 0.290</td>
+<td style="text-align: right;">0.917</td>
+<td>7.64% / 9.07%</td>
+<td>1.075 / 1.085</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">3.574</td>
+<td>3.397 / 3.327</td>
+<td>0.247 / 0.250</td>
+<td style="text-align: right;">0.940</td>
+<td>4.17% / 5.24%</td>
+<td>1.071 / 1.052</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">主动带噪 q</th>
+<th style="text-align: right;">隐藏清洁相对差</th>
+<th style="text-align: right;">隐藏清洁绝对 RMS</th>
+<th style="text-align: right;">隐藏带噪 q</th>
+<th style="text-align: right;">过线件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S4</td>
+<td style="text-align: right;">1.030</td>
+<td style="text-align: right;">6.70%</td>
+<td style="text-align: right;">0.0000849</td>
+<td style="text-align: right;">1.091</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>S6</td>
+<td style="text-align: right;">1.024</td>
+<td style="text-align: right;">4.98%</td>
+<td style="text-align: right;">0.0000699</td>
+<td style="text-align: right;">1.073</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>V12</td>
+<td style="text-align: right;">1.034</td>
+<td style="text-align: right;">7.76%</td>
+<td style="text-align: right;">0.0001108</td>
+<td style="text-align: right;">1.125</td>
+<td style="text-align: right;">4/6</td>
+</tr>
+<tr>
+<td>V16</td>
+<td style="text-align: right;">1.027</td>
+<td style="text-align: right;">5.31%</td>
+<td style="text-align: right;">0.0000773</td>
+<td style="text-align: right;">1.054</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>详见<a href="data/scores.csv">逐件评分</a>。清洁隐藏差分信号 RMS 中位 0.001497。S6 胜 V16 的清洁波为 4/6，带噪波为 3/6，01 同时未过线。另将真信号替换成 <a href="data/independent.csv">内外配点解</a>，只重评原封存预测，隐藏清洁相对差仍为 4.98% 与 5.31%，逐件 4/6。该交叉评分未重新生成噪声及重新选择，检验范围仅是参考解变化。</p>
+<h3 id="_7">事后诊断　为什么正演改进没有等比例转成反演改进</h3>
+<p><a href="audit.html">解封后登记</a>的<a href="diagnose.py">诊断程序</a>不更换任何候选。令 \(V_t,V_e,V_\cap\) 为真、估计和交集体积。固定估计几何时，能最小化连续材料误差的实介电率是</p>
+<p>\[
+ \epsilon'_{\rm best}=\operatorname{clip}_{[1.5,5]}
+ \left[1+(\epsilon'_{\rm true}-1)\frac{V_\cap}{V_e}\right].
+\]</p>
+<p>这是把真实对比度在估计支撑的常数函数上作正交投影。它需要标签，只用于诊断。S6 与 V16 在共同选定几何上的误差下界中位达 <strong>0.2537</strong>，已接近实际的 0.2583 与 0.2608。要进一步改善这类连续材料估计，放宽尺度、姿态和位置的参数网格比单独提高正演精度更值得检验。</p>
+<p>再将主动或隐藏清洁波记为 \(F\)，参考表面记为 \(F_8\)，在线算子记为 \(F_h\)，几何记为 \(p\)。按固定顺序分解</p>
+<p>\[
+\begin{aligned}
+ g &amp;=F_8(\hat p,\epsilon_*)-F_8(p_*,\epsilon_*),\\
+ e &amp;=F_8(\hat p,\hat\epsilon)-F_8(\hat p,\epsilon_*),\\
+ d &amp;=F_h(\hat p,\hat\epsilon)-F_8(\hat p,\hat\epsilon).
+\end{aligned}
+\]</p>
+<p>总误差是 \(g+e+d\)，离散误差带来的平方变化为 \(\|d\|^2+2\Re\langle g+e,d\rangle\)。<a href="data/decomposition.csv">逐项记录</a>保留所有交叉项。按目标隐藏差分范数归一后，几何项中位都是 5.645%，介电项 S6 与 V16 分别为 4.399% 和 4.840%，数值离散项分别为 0.399% 和 2.859%。各项相关，中位数不能相加。03 号 V16 的同一材料估计在 S8 上给出 5.317% 隐藏误差，V16 的离散项本身达 3.887%，但交叉项为 −0.003550，原生预测误差降到 2.807%。该件 S6 在 S8 上为 4.747%，原生预测为 4.415%。这解释了一个明确的排序反转。它不支持从单件较低的留出误差推断更精确的界面。</p>
+<h2 id="5">5　计算代价与复算</h2>
+<p>Apple M4，单进程分阶段，BLAS 和 FFT 单线程。每个拟合进程的计时始于金属组装之前，止于候选和端点落盘之后，包含预计算、插值及全方程复核，不含解释器启动、库导入和首次编译。没有硬时限。所有一维优化都正常结束。墙钟受同机其他任务影响，CPU 秒和各进程峰值 RSS 分列。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th style="text-align: right;">墙钟秒</th>
+<th style="text-align: right;">CPU 秒</th>
+<th style="text-align: right;">峰值 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="data/controls.json">球及预设非球核验</a></td>
+<td style="text-align: right;">26.88</td>
+<td style="text-align: right;">23.30</td>
+<td style="text-align: right;">912</td>
+</tr>
+<tr>
+<td><a href="data/acquisition.json">六件 S8 采集与噪声</a></td>
+<td style="text-align: right;">99.75</td>
+<td style="text-align: right;">32.12</td>
+<td style="text-align: right;">550</td>
+</tr>
+<tr>
+<td><a href="data/S4_cost.json">S4 拟合</a></td>
+<td style="text-align: right;">14.50</td>
+<td style="text-align: right;">5.54</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr>
+<td><a href="data/S6_cost.json">S6 拟合</a></td>
+<td style="text-align: right;">31.91</td>
+<td style="text-align: right;">12.52</td>
+<td style="text-align: right;">342</td>
+</tr>
+<tr>
+<td><a href="data/V12_cost.json">V12 拟合</a></td>
+<td style="text-align: right;">43.46</td>
+<td style="text-align: right;">20.18</td>
+<td style="text-align: right;">291</td>
+</tr>
+<tr>
+<td><a href="data/V16_cost.json">V16 拟合</a></td>
+<td style="text-align: right;">82.26</td>
+<td style="text-align: right;">48.83</td>
+<td style="text-align: right;">532</td>
+</tr>
+<tr>
+<td><a href="data/score_cost.json">形状与波评分</a></td>
+<td style="text-align: right;">4.93</td>
+<td style="text-align: right;">2.84</td>
+<td style="text-align: right;">312</td>
+</tr>
+<tr>
+<td><a href="data/cross_cost.json">50 个主交叉正演</a></td>
+<td style="text-align: right;">86.32</td>
+<td style="text-align: right;">52.61</td>
+<td style="text-align: right;">1004</td>
+</tr>
+<tr>
+<td><a href="data/diagnose_cost.json">事后分解与 22×4 试验</a></td>
+<td style="text-align: right;">80.12</td>
+<td style="text-align: right;">36.71</td>
+<td style="text-align: right;">902</td>
+</tr>
+<tr>
+<td><a href="data/strip_cost.json">单带控制</a></td>
+<td style="text-align: right;">10.07</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">141</td>
+</tr>
+<tr>
+<td><a href="data/feed_cost.json">馈电支持长度</a></td>
+<td style="text-align: right;">10.95</td>
+<td style="text-align: right;">3.63</td>
+<td style="text-align: right;">103</td>
+</tr>
+</tbody>
+</table></div>
+<p>单真几何 S6 和 V16 的 CPU 中位为 1.127 和 1.082 秒，表面解在这个口径没有提速。完整候选库上 V16 的 CPU 用时为 S6 的 3.90 倍，原因包括同一形状下平移、尺度和介电率参数可共享几何矩。FFT 也已采用活跃支撑裁剪、整体 Arnoldi 和移位复用，V16 每个候选的 30 个基向量与 6 次全方程验证共 432 右端卷积。各候选的预计算与求解次数见 <a href="data/S6_account.csv">S6 账本</a> 与 <a href="data/V16_account.csv">V16 账本</a>。未知数压缩、CPU 节省和存储缩减是三件不同的量。S6 使用稠密矩与求积缓存，大尺寸或更多表面时不能据此外推。</p>
+<h3 id="_8">复现入口</h3>
+<p>在本目录执行 <a href="reproduce.sh">reproduce.sh</a>。运行环境为 Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1 和 C++17。可用 PYTHON 和 CXX 环境变量指定解释器及编译器，设 P6_KERNEL 指向含原码和 data 的同版本 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212/kernel">kernel</a>。默认临时编译库位于项目的 .artifacts 树，P6_SURFACE_CACHE 可另行指定。新的输出目录需尚未存在。</p>
+<pre><code>bash reproduce.sh --verify
+bash reproduce.sh --reuse ./replay_saved
+bash reproduce.sh ./replay_new
+bash reproduce.sh --verify ./replay_new</code></pre>
+<p>第一行只读档案，用<a href="verify.py">独立的原序负载求解</a>重放 864 个候选、24 份选中预测、50 个交叉正演和事后检查，同时重算几何评分。第二行沿用已存噪声，第三行从固定种子重新采集，最后一行复查新档案。复用模式保留原始采集计时记录。各流程从 <a href="qualify.py">qualify.py</a>、<a href="generate.py">generate.py</a>、<a href="fit.py">fit.py</a> 到 <a href="score.py">score.py</a>、<a href="cross.py">cross.py</a>、<a href="diagnose.py">diagnose.py</a>、<a href="strip.py">strip.py</a>、<a href="feed.py">feed.py</a>、<a href="figures.py">figures.py</a> 可分别检查。本目录及共用 kernel 的运行依赖在 <a href="SHA256SUMS">SHA256SUMS</a> 中登记，可在本目录执行 shasum -a 256 -c SHA256SUMS 检查。本分支无硬件测量，未对任意三角介质网格、非星形边界、未知损耗、多体拓扑或实际接头做验证。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-v2-mom-tcm-codesign-20261212/research/pm_ext_p6_v2_mom_tcm_codesign_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-v2-mom-tcm-codesign-20261212">复算包</a></footer></body></html>
