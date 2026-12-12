@@ -329,3 +329,9 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 原 Figure 10、11 的单频网格范围
 
 原单频 6³ 对照来自不同阵列、材料和数据。新四频结果另外登记，给出精确的体积表示上限和逐体素 IoU 敏感度。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)
+
+
+<!-- PM_P2_SPECTRAL_20261212 -->
+## 端口加载与固定点收敛
+
+母 T4 的两件官方 3D FFT-CIE-I 在第 10 步的原频审计已迟到，预算内最佳为第 5 步。阶段逾期不证明固定材料迭代发散。附原 24³ 材料的独立谱界和同支撑、共同步数的 PS-CIE-I 重放。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)

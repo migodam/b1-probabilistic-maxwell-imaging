@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">实验设计</a><a href="../acquisition/index.html">跨网格测量</a><a href="../synthetic/index.html">三维体模</a><a href="index.html" aria-current="page">实测</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="fresnel-cie-i">真实三维 Fresnel 测量中，端口参考能否让 CIE-I 越过第一阶段</h1>
+<p><a href="../index.html">主报告</a> ｜ <a href="protocol.html">预设设计与追加对照</a> ｜ <a href="handoff.html">数据与复算</a> ｜ <a href="evidence/summary.csv">逐臂结果</a></p>
+<p><strong>逐源虚拟反馈未使任一实物在 210 秒内通过 CIE-I 第一阶段。在相同活动体素和相同 32 次系数更新下，改写前后的材料相对差仅为 0.0079% 和 0.0115%。</strong> 本轮对两件开放域实物运行 14 条 210 秒上限的 CPU 路径。逐源改写 CIE-I 和改写 LM 中的有限步内场求解分开检验。控制后者的迭代矩阵与前者的多频交替反演有不同的停机标准。</p>
+<h2 id="_1">结论依据</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th>训练 PP</th>
+<th>同频 TP</th>
+<th>5.25 TP</th>
+<th>带外 PP</th>
+<th>带外 TP</th>
+<th>材料相对误差</th>
+<th>IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>30.32%</td>
+<td>93.51%</td>
+<td>92.60%</td>
+<td>45.68%</td>
+<td>93.57%</td>
+<td>180.37%</td>
+<td>0.539</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>FFT-CIE-I</td>
+<td>33.94%</td>
+<td>66.21%</td>
+<td>68.96%</td>
+<td>50.00%</td>
+<td>64.45%</td>
+<td>44.92%</td>
+<td>0.644</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE-I</td>
+<td>34.88%</td>
+<td>67.21%</td>
+<td>69.40%</td>
+<td>51.21%</td>
+<td>65.86%</td>
+<td>47.88%</td>
+<td>0.652</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>CIE + LM</td>
+<td>30.57%</td>
+<td>91.89%</td>
+<td>96.84%</td>
+<td>45.83%</td>
+<td>84.78%</td>
+<td>195.11%</td>
+<td>0.512</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE + LM</td>
+<td>30.72%</td>
+<td>96.30%</td>
+<td>103.04%</td>
+<td>46.06%</td>
+<td>89.11%</td>
+<td>207.51%</td>
+<td>0.516</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Cayley + LM</td>
+<td>27.02%</td>
+<td>87.49%</td>
+<td>86.17%</td>
+<td>41.50%</td>
+<td>84.15%</td>
+<td>158.62%</td>
+<td>0.559</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Port-DR + LM</td>
+<td>30.42%</td>
+<td>84.06%</td>
+<td>83.14%</td>
+<td>44.52%</td>
+<td>87.54%</td>
+<td>159.33%</td>
+<td>0.551</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>11.72%</td>
+<td>63.07%</td>
+<td>66.42%</td>
+<td>16.52%</td>
+<td>71.74%</td>
+<td>209.02%</td>
+<td>0.330</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>FFT-CIE-I</td>
+<td>20.11%</td>
+<td>62.02%</td>
+<td>62.94%</td>
+<td>38.68%</td>
+<td>75.74%</td>
+<td>70.78%</td>
+<td>0.388</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE-I</td>
+<td>20.25%</td>
+<td>62.21%</td>
+<td>63.09%</td>
+<td>38.86%</td>
+<td>75.97%</td>
+<td>70.90%</td>
+<td>0.388</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>CIE + LM</td>
+<td>16.48%</td>
+<td>89.60%</td>
+<td>92.81%</td>
+<td>25.96%</td>
+<td>93.28%</td>
+<td>208.71%</td>
+<td>0.327</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE + LM</td>
+<td>12.61%</td>
+<td>84.49%</td>
+<td>87.04%</td>
+<td>17.75%</td>
+<td>81.12%</td>
+<td>215.73%</td>
+<td>0.348</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Cayley + LM</td>
+<td>11.47%</td>
+<td>71.11%</td>
+<td>77.43%</td>
+<td>18.33%</td>
+<td>73.61%</td>
+<td>192.79%</td>
+<td>0.323</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Port-DR + LM</td>
+<td>14.08%</td>
+<td>68.79%</td>
+<td>77.98%</td>
+<td>20.02%</td>
+<td>74.28%</td>
+<td>168.17%</td>
+<td>0.321</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对误差越低越好，体积 IoU 越高越好。百分数均是复数或材料数组的相对二范数，同频 TP 指所有 13 个拟合频率的交叉极化留出。5.25 GHz 和 7.50、7.75、8.00 GHz 属于带内和带外测试，主判据是后三频的 TP 合并结果。带外 PP 和 TP 未参与训练。按物体统计，只有两个实物。频率、极化、方法和来源视图均为同件配对测量。保留更多小数用于复算，不代表测量精度。近于零的预测对应 100% 复波相对误差。</p>
+<p><img alt="逐件带外复波、连续材料及 IoU" src="figures/scores.png" /></p>
+<p><a href="figures/scores.pdf">矢量图</a> ｜ <a href="evidence/held_by_frequency.csv">各频、极化和实测行计数</a> ｜ <a href="evidence/timecourse.csv">每次审计与拒绝</a></p>
+<p><strong>直接 CIE-I 没有越过系数门。</strong> 截止时，TwoCubes 的开路与端口改写分别完成 49 与 35 次更新，逐源系数均方根变化为 0.01495 与 0.01828。CubeSpheres 完成 39 与 33 次，变化为 0.01959 与 0.02243，全部高于 0.001。在同一支撑内，端口干预的两件带外 TP 均稍差。与历史全盒 CIE-I 的大幅差别在无端口的受限臂已出现，单凭这项差别无法认定虚拟端口有效。</p>
+<p><strong>LM 的有限步场近似有局部收益和明确代价。</strong> 210 秒内，CubeSpheres 使用 PS-CIE 近似切线后，带外 TP 从 93.28% 降至 81.12%，但名义材料误差从 208.71% 增至 215.73%。在 TwoCubes 上，同一改动使两项均恶化。Port-DR 两件的带外 TP 均未优于其开路对照。几条 LM 路径的实介电常数峰值触及 8 的盒上限，小训练误差与内部过高的振幅可以同时出现。TwoCubes 的受限 FFT-CIE-I 在这批 CPU 臂中兼具最低名义材料误差和最低带外 TP，而 CubeSpheres 的两项最小值分别由 FFT-CIE-I、DBIM–LM 获得。</p>
+<h2 id="_2">一、真实仪器、可见数据与共同先验</h2>
+<p><a href="https://doi.org/10.1088/0266-5611/25/2/024001">Geffrin 与 Sabouroux 的实测</a>来自半径 1.796 m 的开放阵面。每频有 81 个发射方向、赤道 36 个接收位置，每源实测 27 个接收方向，官方 PP 零标记按原掩码剔除。采用完整观测 ID <strong>fresnel3d_TwoCubes_iop_processed</strong> 与 <strong>fresnel3d_CubeSpheres_iop_processed</strong>。官方处理后复波继承原作者的漂移与标定。用 TwoSpheres 独立标准件锁定的逐频复增益、共轭及 PP 向 TP 泄漏直接转移。训练只读 4.00–7.25 GHz 每 0.25 GHz、剔除 5.25 GHz 的 13 频 PP，共 28,107 与 28,081 行。训练不读标称材料和留出波。原实物名称、尺寸及历史结果已公开。开工检查文件结构时研究者看过 TwoCubes 的 5.25 GHz PP 留出包首行及各组计数。该行未参与选参或材料更新。算法按频率与极化保留测试波，所有新臂封存后才汇总评分。相同源角与接收方位可在训练中出现。TP 不能用作未见角度的证据。</p>
+<p>以空气为初始材料，边长 160 mm 的 24³ 盒，三分量全矢量 VIE，原立方体自项、近邻积分、平面波激励及有限距离接收。设实对比度 \(x=\varepsilon'_r-1\in[0,7]\)，无损。每个体素三分量共用同一个 x，13 频材料严格共享。对训练 PP 的空气切线做跨频相干复反投影，取模最大的 320 个体素，盒内其他体素的对比度固定为零。具体为去仪器映射后用各频 PP 复增益模方加权，按通道累加对比度切线共轭乘训练波，取总和的模。所有新臂共用此选择并计入每臂费用。该强先验可丢失目标的一部分，也可排除大片假阳性。由标称材料离线计算的限制支撑误差下界与 IoU 上界如下。在 TwoCubes、CubeSpheres 上，支撑外真值会使整盒相对误差至少为 4.26%、50.04%，可达到的最大体积 IoU 分别为 0.741、0.478。</p>
+<p>记 \(P\) 为把 960 个活动矢量自由度嵌入整个 41,472 维网格的等距映射。电流与局域对比度在其余体素为零，原方程 \(J=X(E^{inc}+GJ)\) 在补集恒成立。因此可逐项抽取 \(P^TGP\) 并在其上直接求解，保留相同物理自项与互易矩阵。<strong>固定支撑后的缩减求解是精确的，选取此支撑本身属于额外的逆问题先验。</strong> 拟合时每个候选都用原方程 FP64 重新求解，透过互易接收体源预测训练复波，以真实 PP 误差下降决定接纳。单源相对残差门为 \(10^{-5}\)。训练与留出所有合格物理解的最大残差分别为 3.40e-15、3.30e-15。端点封存后按五列物理键与原实测求交，计分使用原有效掩码。</p>
+<h2 id="ps-cie-i">二、直接 PS-CIE-I 为什么几乎看不到端口反馈</h2>
+<p>对每个训练源 \(s\)，只取该源已测的 PP 行。去掉公共接收复比例，将矩阵与同期测量记为 \(H_s,y_s\)，该频全部接收行拼成 \(H\)。设 \(d=0.5/\|H\|_2^2\)，用普通转置构造</p>
+<p>\[
+ G_{v,s}=G-i dH_s^T H_s,\qquad e'_{s}=e_s+i dH_s^T y_s.
+\]</p>
+<p>由线性恒等式</p>
+<p>\[
+ e'_s+G_{v,s}J_s=e_s+GJ_s-i dH_s^T(H_sJ_s-y_s)
+\]</p>
+<p>可知，无噪声且同时满足原状态与观测的电流仍是解，反向同理。含噪时这是将原观测残差混入状态残差的变换。噪声相关性随之改变，不能把辅助残差当作独立的新观测。这里的 \(H_s\) 为复矩阵，接收端观察到的也是传播波。该参考属于虚拟数值反馈，未在真实腔体上更换负载，单调阻尼没有保证。</p>
+<p>原 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/CIE3D_CONTRACT.md">FFT-CIE-I 合同</a> 按每源接收 Gram 截取奇异值大于最大奇异值 10% 的子空间。两臂同用原程序的 DPCS、APCS、逐源 PR、材料最小二乘与逐源变化平方均值的<strong>平方根</strong>门 \(10^{-3}\)。保留两阶段 Fourier 八角参数 \((M_F,\beta_1,\beta_2)=(6,6,6),(10,1,1)\)。计时内实际到达的阶段见下。以在支撑上限制的逆 Fourier 矩阵 \(F=LQ\) 作薄行分解，\(LL^*=FF^*\)，保留其行空间内的等距系数。零初值 PR 方向均在该空间。第一阶段的系数范数、方向和电流可由这个低维因子直接复算。仅在换阶段时把旧电流重新编码为新支撑的最小范数表示。本轮没有任何一臂进入此重编码步骤。源权重保持原入射场的范数，去仪器后仍按原逐源数据归一化。只在 PS-CIE-I 臂替换上述辅助右端、Green 及其伴随。</p>
+<p><strong>投影后的有效端口项远小于未投影的改动。</strong> 写 \(H_s=U\Sigma V^*\)，以 \(U_r,V_r\) 表示保留的左、右奇异向量。原算法在每次更新显式限制</p>
+<p>\[
+ J_s=V_r\Sigma_r^{-1}U_r^* y_s+(I-V_r V_r^*)z_s .
+\]</p>
+<p>故虚拟场相对原场的差恰等于</p>
+<p>\[
+ i dH_s^T(I-U_rU_r^*)(y_s-H_s z_s).
+\]</p>
+<p>接收行满秩且全部保留时，干预完全相消。此时所有允许的电流搜索方向也满足接收残差增量为零，投影后的伴随梯度同样不变。只要保持相同归一化与初始化，就可从首步归纳到以后各步，得到相同的系数和材料。截断时，对自由电流 \(z_s\) 的直接线性扰动范数有上界 \(d\,\sigma_1(H_s)\sigma_{r+1}(H_s)\le0.05\)。用 SVD 小矩阵直接测量实际范数，普通转置决定内部因子为 \(U^T U_{\rm tail}\)，不能改为共轭转置。下表逐一覆盖 2,106 个源频，单项均在原拟合端计算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>每源接收数</th>
+<th>保留秩</th>
+<th style="text-align: right;">扰动范数中位数</th>
+<th style="text-align: right;">最大值</th>
+<th style="text-align: right;">常数项相对原入射场的最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>24–27</td>
+<td>6–11</td>
+<td style="text-align: right;">0.002576</td>
+<td style="text-align: right;">0.004975</td>
+<td style="text-align: right;">0.000827</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>24–27</td>
+<td>6–10</td>
+<td style="text-align: right;">0.003601</td>
+<td style="text-align: right;">0.006502</td>
+<td style="text-align: right;">0.001392</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些界描述场扰动，不能直接界定非线性材料误差。26 个物频矩阵的逐源独立核对中，掩码混合、复伴随、无噪声不变性三项最大相对差分别为 \(9.89\times10^{-17}\)、\(1.27\times10^{-14}\)、\(8.12\times10^{-17}\) 以下。反证还向未测通道写入非数标记，确认有效行之外没有进入辅助场计算。</p>
+<p><a href="evidence/mask_checks.csv">掩码测试</a> ｜ <a href="evidence/dpcs_tail.csv">逐源实际秩及有效扰动</a> ｜ <a href="masked.py">公式实现</a></p>
+<p><strong>一个固定材料的谱见证。</strong> 在两件各自的受限 CIE-I 终点，取 7.25 GHz 的首个训练源（方位 0°、极角 30°、27 接收行）与 \(\beta=6\)。虚拟修正的 Frobenius 范数相对原矩阵分别为 5.14% 与 5.61%。直接求全部 960 个本征值，TwoCubes 的固定材料谱半径从 <strong>0.90147 增至 0.90808</strong>，CubeSpheres 则从 <strong>0.96778 降至 0.96249</strong>。这只是该源的固定材料迭代算子，两个开放域实例响应方向相反。谱半径小于一与辅助电流达到第二阶段是不同事件。</p>
+<p><a href="evidence/masked_spectrum.csv">首源谱数值</a> ｜ <a href="evidence/target-01_masked_spectrum.npz">TwoCubes 本征值</a> ｜ <a href="evidence/target-03_masked_spectrum.npz">CubeSpheres 本征值</a></p>
+<h2 id="lm">三、有限步内场迭代对 LM 的作用</h2>
+<p>DBIM–LM 以直接解的互易发射与接收总场构造畸变导数。其余四个 LM 臂保持相同外层，只更换<strong>用于构造切线</strong>的两个总场。初始阻尼 0.07 乘以实正规矩阵的对角，接纳后减半并设置 \(10^{-5}\) 下界，拒绝后乘 5。每轮最多试探四次，最多十轮。试步作实盒投影，严格下降才接纳。平方误差相对下降小于 \(10^{-4}\) 或整轮拒绝时早停。这里的材料先验来自冻结的活动体素和实数盒，未沿用 T4 全盒的空间平滑正则。</p>
+<p>在各频支撑上取接收体源实、虚部的前八个实主方向 \(Q\)，构造 \(B B^T=Q[Q^T\operatorname{Im}(G)Q]_+Q^T/2\)，\(G_v=G-iBB^T\)。这是第二种虚拟参考，所有源共用。这一对照不使用上一节的 \(y_s\) 反馈。以开路 \(B=0\) 配对。对 \(F=[E^{inc},B]\)，令 \(J_v=[Y,V]\)，从辅助参考恢复原电流</p>
+<p>\[
+ J=Y+V(I-iB^TV)^{-1}iB^TY .
+\]</p>
+<p>由 \(J=X(E^{inc}+G_vJ+iBB^TJ)\)，先对增加的入射系数求解即可得到此式。总场对相同系数混合。精确内场下这只改变表示。有限步的差别来自近似场误差与还原的小矩阵条件数。每个非空材料的内层从零开始执行八个更新。CIE 与 PS-CIE 用 \(R_\beta=X(I+\beta X)^{-1}\)，\(\beta=0.5\)，更新 \(J_v\leftarrow R_\beta[F+(\beta I+G_v)J_v]\)。Cayley 与 Port-DR 取 \(\gamma=0.5\)，</p>
+<p>\[
+ S=(I+i\gamma X)(I-i\gamma X)^{-1},\quad U=(G_v-i\gamma I)(G_v+i\gamma I)^{-1},\quad
+ \psi^+=\tfrac12[\psi+(S-I)F+SU\psi].
+\]</p>
+<p>用 \(J_v=(\psi-U\psi)/(2i\gamma)\) 和 \(F+(\psi+U\psi)/2\) 恢复电流及总场。内层误差按原 VIE 记录，允许不精确。所有接纳的材料和所有测试波仍由原方程重解。首步的空气切线相同，第一轮后可在<strong>同一非零材料</strong>上比较有限步内层。</p>
+<p><img alt="反演、逐源系数变化与内层残差" src="figures/dynamics.png" /></p>
+<p><a href="figures/dynamics.pdf">矢量图</a> ｜ <a href="evidence/inner.csv">逐轮逐频内层残差和还原条件数</a> ｜ <a href="evidence/paired_time.csv">同预算训练前缀</a></p>
+<p>在各件 DBIM–LM 封存终点固定材料，按全部 320 个活动体素含其中的零估计测 7.25 GHz 全谱，CIE 标注 β，PR 取 \(SU\)，DR 取 \((I+SU)/2\)。下表的虚拟参考为共同的八实模参考，与逐源 PS-CIE-I 分开理解。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>参考</th>
+<th>∥Gᵥ∥₂</th>
+<th>λmin(Im Gᵥ)</th>
+<th>Born</th>
+<th>CIE 6</th>
+<th>CIE 0.5</th>
+<th>PR</th>
+<th>DR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>开路</td>
+<td>2.7681</td>
+<td>-0.04018</td>
+<td>3.68413</td>
+<td>1.00636</td>
+<td>1.24119</td>
+<td>1.00108</td>
+<td>0.92681</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>虚拟</td>
+<td>2.7633</td>
+<td>-0.04030</td>
+<td>3.68407</td>
+<td>1.00635</td>
+<td>1.24104</td>
+<td>1.00040</td>
+<td>0.92672</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>开路</td>
+<td>2.7276</td>
+<td>-0.05730</td>
+<td>3.91468</td>
+<td>1.01122</td>
+<td>1.27543</td>
+<td>0.99935</td>
+<td>0.92880</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>虚拟</td>
+<td>2.7275</td>
+<td>-0.05740</td>
+<td>4.00246</td>
+<td>1.00910</td>
+<td>1.27554</td>
+<td>0.99934</td>
+<td>0.92997</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>平均化比这次低秩加载更明显。</strong> 两个 DBIM 终点的峰值对比度都触到 7。TwoCubes 开路 PR 的谱半径略大于 1，换成半平均 DR 后为 0.92681。虚拟加载后 DR 仅降至 0.92672。CubeSpheres 则从 0.92880 略升到 0.92997。这里的离散 \(\operatorname{Im}G_v=(G_v-G_v^*)/(2i)\) 有负特征值，四项 \(\|U\|_2\) 均大于 1。基于该算子耗散性的欧氏非扩张证明，不能直接用于这些离散数据。本节的 DR 判断来自完整谱。</p>
+<p>短轨迹也可能掩盖失效。开路 CIE 取 β=6 时，两件 DBIM 终点在 160 步后的原方程相对残差为 0.416 和 0.230，尽管都减小，全谱显示两者均有不稳定模。TwoCubes 的虚拟参考 CIE 取 β=0.5 时，第 102 步的加载残差超过 10⁸，还原时的小矩阵条件数达到 4.92×10⁶。此时还原公式仍可写下，误差已不能接受。</p>
+<p>延长同一首源的固定材料 DR 诊断，开路与虚拟参考的原方程残差首次低于 \(10^{-8}\) 的步数，TwoCubes 为 202 与 201，CubeSpheres 为 207 与 212。若同时要求加载方程的相对残差过门，计入虚拟参考的额外八个右端，虚拟步数分别为 207 和 214。两件的精确加载解还原原电流相对差均在 \(3.8\times10^{-15}\) 以下。活动卷积对全盒 FFT 的相对差小于 \(10^{-15}\)，限制 Fourier 因子的 Gram 复算相对差小于 \(3.5\times10^{-15}\)，互易切线中心差分相对差小于 \(3.4\times10^{-10}\)。<a href="evidence/target-01_dr_extended.csv">TwoCubes 延长轨迹</a> ｜ <a href="evidence/target-03_dr_extended.csv">CubeSpheres 延长轨迹</a></p>
+<p><img alt="相同固定材料与首个入射源的原方程残差" src="figures/endpoint.png" /></p>
+<p>虚线竖标表示内层使用的第八步，水平线为 \(10^{-8}\) 诊断阈值。在同一 7.25 GHz 首源下，原与加载相对残差都低于该值才记为达到，任一超过 \(10^8\) 中止，其余最多 160 步。该离线测试不回流反演。<a href="figures/endpoint.pdf">矢量图</a> ｜ <a href="evidence/spectrum.csv">谱与精确恢复验证</a> ｜ <a href="evidence/target-01_open_trajectory.csv">TwoCubes 开路</a> ｜ <a href="evidence/target-01_loaded_trajectory.csv">虚拟</a> ｜ <a href="evidence/target-03_open_trajectory.csv">CubeSpheres 开路</a> ｜ <a href="evidence/target-03_loaded_trajectory.csv">虚拟</a></p>
+<h2 id="_3">四、时间截止、配对重放与历史参照</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th>计算秒</th>
+<th>CPU 秒</th>
+<th>已付更新</th>
+<th>接纳/审计</th>
+<th>选中步</th>
+<th>选中秒</th>
+<th>读出秒</th>
+<th>结束原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>216.5</td>
+<td>44.8</td>
+<td>9</td>
+<td>9/14</td>
+<td>9</td>
+<td>204.5</td>
+<td>9.1</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>FFT-CIE-I</td>
+<td>210.6</td>
+<td>48.8</td>
+<td>49</td>
+<td>14/14</td>
+<td>48</td>
+<td>204.1</td>
+<td>10.3</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE-I</td>
+<td>210.7</td>
+<td>45.3</td>
+<td>35</td>
+<td>10/10</td>
+<td>32</td>
+<td>197.4</td>
+<td>9.6</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>CIE + LM</td>
+<td>196.2</td>
+<td>45.5</td>
+<td>10</td>
+<td>10/16</td>
+<td>10</td>
+<td>196.0</td>
+<td>7.0</td>
+<td>outer_cap</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE + LM</td>
+<td>205.9</td>
+<td>44.5</td>
+<td>10</td>
+<td>10/16</td>
+<td>10</td>
+<td>205.7</td>
+<td>9.1</td>
+<td>outer_cap</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Cayley + LM</td>
+<td>202.4</td>
+<td>53.4</td>
+<td>10</td>
+<td>10/16</td>
+<td>10</td>
+<td>202.3</td>
+<td>6.8</td>
+<td>outer_cap</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Port-DR + LM</td>
+<td>217.2</td>
+<td>48.3</td>
+<td>8</td>
+<td>7/13</td>
+<td>7</td>
+<td>181.1</td>
+<td>10.5</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>195.6</td>
+<td>47.7</td>
+<td>10</td>
+<td>10/15</td>
+<td>10</td>
+<td>195.5</td>
+<td>10.3</td>
+<td>outer_cap</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>FFT-CIE-I</td>
+<td>214.8</td>
+<td>50.2</td>
+<td>39</td>
+<td>10/11</td>
+<td>36</td>
+<td>196.6</td>
+<td>10.0</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE-I</td>
+<td>213.4</td>
+<td>46.9</td>
+<td>33</td>
+<td>9/10</td>
+<td>32</td>
+<td>206.2</td>
+<td>8.8</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>CIE + LM</td>
+<td>213.4</td>
+<td>43.1</td>
+<td>9</td>
+<td>8/14</td>
+<td>8</td>
+<td>182.4</td>
+<td>10.8</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE + LM</td>
+<td>187.1</td>
+<td>51.4</td>
+<td>10</td>
+<td>10/15</td>
+<td>10</td>
+<td>187.0</td>
+<td>7.5</td>
+<td>outer_cap</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Cayley + LM</td>
+<td>213.8</td>
+<td>53.9</td>
+<td>10</td>
+<td>9/16</td>
+<td>9</td>
+<td>196.0</td>
+<td>7.8</td>
+<td>wall_limit</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Port-DR + LM</td>
+<td>211.1</td>
+<td>47.6</td>
+<td>9</td>
+<td>8/14</td>
+<td>8</td>
+<td>188.3</td>
+<td>7.0</td>
+<td>wall_limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>计算秒含每件公用反投影、端口与 Green 装配（每臂按全部样本装配时间收费），各臂输入读入、虚拟参考构造、预计算、所有拒绝与越界试探及原方程校验。210 秒是候选接纳截止。CPU 与墙钟时间的差反映同机其他任务。两条直接 CIE-I 的已付更新为预算内的辅助系数更新数，原物理审计在第 1、2、4 步及随后每 4 步发生。选中步只取已审计点。LM 的已付更新列统计预算内完成的切线构造，接纳次数可更少。读出秒为封存后的预测重解，另有每件共享的读出端口准备 12.9 秒和 13.0 秒。未将历史 TwoSpheres 标定反复计入。每臂均为单线程，CPU 实际可用份额随外部任务变化，速度比较以此为限。</p>
+<p>在直接 CIE-I 对上，使用双方都完成原方程审计的最大共同系数步以及此前已经接纳的最佳点。LM 各对按共同接纳轮次数比较。所有补充指标都从保存轨迹复算，不回流在线选择。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th>共同步</th>
+<th>选中步</th>
+<th>训练 PP</th>
+<th>带外 TP</th>
+<th>材料相对误差</th>
+<th>IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>FFT-CIE-I</td>
+<td>32</td>
+<td>32</td>
+<td>34.88%</td>
+<td>65.86%</td>
+<td>47.89%</td>
+<td>0.6521</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE-I</td>
+<td>32</td>
+<td>32</td>
+<td>34.88%</td>
+<td>65.86%</td>
+<td>47.88%</td>
+<td>0.6521</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>FFT-CIE-I</td>
+<td>32</td>
+<td>32</td>
+<td>20.25%</td>
+<td>75.97%</td>
+<td>70.90%</td>
+<td>0.3876</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE-I</td>
+<td>32</td>
+<td>32</td>
+<td>20.25%</td>
+<td>75.97%</td>
+<td>70.90%</td>
+<td>0.3876</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>CIE + LM</td>
+<td>10</td>
+<td>10</td>
+<td>30.57%</td>
+<td>84.78%</td>
+<td>195.11%</td>
+<td>0.5124</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE + LM</td>
+<td>10</td>
+<td>10</td>
+<td>30.72%</td>
+<td>89.11%</td>
+<td>207.51%</td>
+<td>0.5160</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Cayley + LM</td>
+<td>7</td>
+<td>7</td>
+<td>32.54%</td>
+<td>93.03%</td>
+<td>172.97%</td>
+<td>0.5297</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Port-DR + LM</td>
+<td>7</td>
+<td>7</td>
+<td>30.42%</td>
+<td>87.54%</td>
+<td>159.33%</td>
+<td>0.5508</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>CIE + LM</td>
+<td>8</td>
+<td>8</td>
+<td>16.48%</td>
+<td>93.28%</td>
+<td>208.71%</td>
+<td>0.3272</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE + LM</td>
+<td>8</td>
+<td>8</td>
+<td>13.31%</td>
+<td>82.84%</td>
+<td>212.04%</td>
+<td>0.3503</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Cayley + LM</td>
+<td>8</td>
+<td>8</td>
+<td>11.52%</td>
+<td>72.73%</td>
+<td>191.45%</td>
+<td>0.3263</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Port-DR + LM</td>
+<td>8</td>
+<td>8</td>
+<td>14.08%</td>
+<td>74.28%</td>
+<td>168.17%</td>
+<td>0.3206</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>预算可以改变胜负方向。</strong> TwoCubes 在共同的七次接纳时，Port-DR 的带外 TP、连续材料误差与 IoU 均优于开路 Cayley。到 210 秒时开路已经接受十次更新，三项均反超。Port-DR 第八轮还有一个拟合误差 28.51% 的候选，原方程审计结束于 217.09 秒，已剔除。在 CubeSpheres 的第八次共同接纳时，PS-CIE + LM 的带外 TP 仍比 CIE + LM 低 10.44 个百分点，名义材料相对误差则高 3.33 个百分点。</p>
+<p>两种直接 CIE-I 在相同的第 32 次系数更新时，端口改写使带外 TP 仅下降 0.00203 与 0.00125 个百分点，两件的 IoU 各自相同。资料不含同通道重复测量，不能从这么小的差值主张可分辨的仪器收益。</p>
+<p><a href="evidence/paired_cie.csv">受限 CIE-I 同步数</a> ｜ <a href="evidence/paired_steps.csv">LM 同接纳轮数</a></p>
+<h3 id="t4">原 T4 全盒档案</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>历史 T4 方法</th>
+<th>训练 PP</th>
+<th>带外 TP</th>
+<th>材料相对误差</th>
+<th>IoU</th>
+<th>训练秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>FFT-CIE-I</td>
+<td>89.95%</td>
+<td>99.85%</td>
+<td>95.47%</td>
+<td>0.000</td>
+<td>219.6</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>39.18%</td>
+<td>79.61%</td>
+<td>57.61%</td>
+<td>0.592</td>
+<td>213.4</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM 续推</td>
+<td>22.61%</td>
+<td>54.55%</td>
+<td>39.54%</td>
+<td>0.715</td>
+<td>210.5</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>FFT-CIE-I</td>
+<td>89.62%</td>
+<td>100.11%</td>
+<td>93.89%</td>
+<td>0.000</td>
+<td>218.4</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>36.09%</td>
+<td>81.58%</td>
+<td>69.64%</td>
+<td>0.243</td>
+<td>210.6</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM 续推</td>
+<td>11.59%</td>
+<td>54.15%</td>
+<td>62.00%</td>
+<td>0.414</td>
+<td>210.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一官方数据、原始配对留出行、原封存材料及预测波重新取数计分。训练时间和训练误差沿用原始收据。两件 FFT-CIE-I 均完成第一阶段十次系数更新，预算内最后合格材料均来自第五步。第十步物理解复核已超时。原研究的 T4 GPU、全盒材料与辅助电流、正则和审计频次均有差异，不能把跨表改善归于端口或换算硬件加速倍数。原 T4 的 DBIM–LM 续推用 12³ 到 24³，其他表内行均在 24³ 上。各臂都在 24³ 读出。</p>
+<p><a href="evidence/original_t4.csv">原始 T4 重算表</a> ｜ <a href="../../port_maxwell_full_audit_remediation_20261211/fresnel.html">原 210 秒审计</a> ｜ <a href="evidence/target-01_t4_cie.json">TwoCubes 阶段记录</a> ｜ <a href="evidence/target-03_t4_cie.json">CubeSpheres 阶段记录</a></p>
+<h2 id="_4">五、材料、三切面和体积</h2>
+<p>按原名义几何评分，TwoCubes 为两块边长 25 mm 的立方体，实相对介电常数 2.35。CubeSpheres 为半径 7.95 mm 的 27 球并集，实相对介电常数 2.60。立方体采用体素精确相交，球面按每轴八个中点积分。标签来自发表几何与标准材料值，实际装夹误差和体素真值未知。材料误差为整盒估计实对比度与分数占比标称对比度之差的相对二范数。IoU 按 \(\chi\ge0.5\) 的预测体积与真实分数占比计算，纯内部和纯背景分列。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th>纯内部 RMSE</th>
+<th>纯背景 RMS</th>
+<th>预测体积 cm³</th>
+<th>峰值 εᵣ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM–LM</td>
+<td>2.510</td>
+<td>0.0297</td>
+<td>28.74</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>FFT-CIE-I</td>
+<td>0.415</td>
+<td>0.0336</td>
+<td>42.96</td>
+<td>2.30</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE-I</td>
+<td>0.455</td>
+<td>0.0356</td>
+<td>42.67</td>
+<td>2.22</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>CIE + LM</td>
+<td>2.123</td>
+<td>0.0554</td>
+<td>32.59</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>PS-CIE + LM</td>
+<td>2.408</td>
+<td>0.0642</td>
+<td>32.30</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Cayley + LM</td>
+<td>2.373</td>
+<td>0.0279</td>
+<td>27.56</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>Port-DR + LM</td>
+<td>2.044</td>
+<td>0.0397</td>
+<td>31.11</td>
+<td>7.56</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM–LM</td>
+<td>1.400</td>
+<td>0.0084</td>
+<td>47.41</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>FFT-CIE-I</td>
+<td>1.211</td>
+<td>0.0184</td>
+<td>89.19</td>
+<td>2.26</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE-I</td>
+<td>1.212</td>
+<td>0.0191</td>
+<td>89.19</td>
+<td>2.24</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>CIE + LM</td>
+<td>1.312</td>
+<td>0.0561</td>
+<td>52.44</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>PS-CIE + LM</td>
+<td>1.210</td>
+<td>0.0098</td>
+<td>48.89</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Cayley + LM</td>
+<td>1.344</td>
+<td>0.0104</td>
+<td>49.78</td>
+<td>8.00</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>Port-DR + LM</td>
+<td>1.557</td>
+<td>0.0125</td>
+<td>51.56</td>
+<td>7.19</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两列为固定 x、固定 y 切面，竖轴为 z。第三列为固定 z 切面，竖轴为 y。横轴和切面位置以 mm 标识，沿用标称面位置，边界恰在体素面时取正侧单元。白虚线为标称几何的子格边界。另存<a href="evidence/slices.csv">各切面面积与误差</a>。体图使用共同的 \(\chi\ge0.5\) 阈值和视角。为看清体积差异，三维示意统一放大到 80 mm 视窗，中心高度分别为 50 与 16 mm，覆盖所有过阈体素。标称行显示体素平均后的参考。色标统一 \(\varepsilon'_r\) 从 1 到 4，超限仅图示饱和，全部数值保留在材料数组中。</p>
+<p>三切面可见，两种直接 CIE-I 把 CubeSpheres 的球群连成单个低振幅包络，未分辨 27 个球。若干 LM 臂把平滑目标重建成断裂的高值斑块。以 TwoCubes 为例，DBIM–LM 的纯背景 RMS 为 0.0297，纯内部 RMSE 却达 2.510。用背景干净或数据拟合单独判断会漏掉内部失真。</p>
+<p><img alt="TwoCubes 三切面和体积" src="figures/TwoCubes.png" /></p>
+<p><a href="figures/TwoCubes.pdf">TwoCubes 矢量图</a></p>
+<p><img alt="CubeSpheres 三切面和体积" src="figures/CubeSpheres.png" /></p>
+<p><a href="figures/CubeSpheres.pdf">CubeSpheres 矢量图</a> ｜ <a href="evidence/materials.npz">材料与原始候选数组</a> ｜ <a href="handoff.html">复算入口</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/fresnel/REPORT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

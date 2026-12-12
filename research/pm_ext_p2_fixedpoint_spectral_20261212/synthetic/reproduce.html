@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合成复算 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">实验设计</a><a href="../acquisition/index.html">跨网格测量</a><a href="index.html">三维体模</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="_1">三维合成反演复算</h1>
+<p>从 Inv_SLAM 根目录运行，或将代码与数据恢复到相同相对位置。脚本使用 Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。CPU 为 Apple M4，运算全程设置单线程 BLAS，完整计时包含共享主机上的争用。原 12 秒墙钟的结果以保存数组为准。相同代码重跑时，机器负载会改变截止之前到达的步骤。</p>
+<p>依赖的母源码包括以下文件。母物理实现从自己的相对路径定位离散核，需保持目录层级。</p>
+<ul>
+<li>research/port_maxwell_highres_3d_benchmark_20261211 下的 physics.py、contract.py、stages.py、reconstruct.py、score.py。</li>
+<li>research/port_maxwell_parasitic_ceiling_break_20261209 下的 design.py 与 network.py。</li>
+<li>research/port_maxwell_gpu_fresnel_20261207/refine 下的 kernel3.py 与 cie3d.py。</li>
+</ul>
+<h2 id="_2">从保存预测重算</h2>
+<p>依次读取 synthetic/runs 中逐臂原墙钟轨迹、predictions 中的封存材料与复波、replay 中 5 秒 CPU 及四步轨迹、cpu5 与 step4 中的预测。各输入包含完整复数 H1、H2。封存程序先核对预算、候选、预测和原物理残差，再由离线入口打开 acquisition/vault 中的细格材料与波。计时文件已有的封存标记可原样使用。</p>
+<pre><code class="language-sh">S=research/pm_ext_p2_fixedpoint_spectral_20261212/synthetic
+R=.artifacts/pm_ext_p2_fixedpoint_spectral_20261212
+O=&quot;$R/recalculated&quot;
+P=Gaussian/.venv_nn/bin/python
+&quot;$P&quot; &quot;$S/verify_reference.py&quot;
+&quot;$P&quot; &quot;$S/restricted.py&quot; --root &quot;$R&quot;
+&quot;$P&quot; &quot;$S/invert.py&quot; --root &quot;$R&quot; --mode seal
+&quot;$P&quot; &quot;$S/cpu_replay.py&quot; --root &quot;$R&quot; --seal
+&quot;$P&quot; &quot;$S/evaluate.py&quot; --root &quot;$R&quot; --output &quot;$O&quot;
+&quot;$P&quot; &quot;$S/tables.py&quot; --output &quot;$O&quot;
+&quot;$P&quot; &quot;$S/plot.py&quot; --root &quot;$R&quot; --output &quot;$O&quot;
+</code></pre>
+<p>如使用已安装同类依赖的环境，可把 P 设置为对应的 Python 可执行文件。两项恒等式检查输出到脚本目录，逐次结果为 checks.json 和 restricted.json。其余评估与图件写入 O。材料和留出评价直接使用母 score.py，另存未扣空场原波、核对原始复数及归一化训练指标。</p>
+<h2 id="_3">用保存的训练波重做反演</h2>
+<p>先完成同级 acquisition 的细格采集，或恢复原有 acquisition 文件。为避免覆盖，复算放在新目录。训练程序仅从 legal 获取 design.npz 和八个对象各自的 coded_70 与 coded_sigma_70。需要 24³ 主数据，32³ 网格敏感性不进入材料优化。单独留出 vault 后，预测过程仍可完成。</p>
+<pre><code class="language-sh">S=research/pm_ext_p2_fixedpoint_spectral_20261212/synthetic
+R=.artifacts/pm_ext_p2_fixedpoint_spectral_20261212
+A=.artifacts/pm_ext_p2_new_replay
+P=Gaussian/.venv_nn/bin/python
+mkdir -p &quot;$A/acquisition&quot;
+cp -R &quot;$R/acquisition/legal&quot; &quot;$A/acquisition/&quot;
+&quot;$P&quot; &quot;$S/invert.py&quot; --root &quot;$A&quot; --workers 2
+&quot;$P&quot; &quot;$S/cpu_replay.py&quot; --root &quot;$A&quot; --workers 2 --main-first
+&quot;$P&quot; &quot;$S/invert.py&quot; --root &quot;$A&quot; --mode seal
+&quot;$P&quot; &quot;$S/cpu_replay.py&quot; --root &quot;$A&quot; --seal
+cp -R &quot;$R/acquisition/vault&quot; &quot;$A/acquisition/&quot;
+&quot;$P&quot; &quot;$S/evaluate.py&quot; --root &quot;$A&quot; --output &quot;$A/scored&quot;
+&quot;$P&quot; &quot;$S/tables.py&quot; --output &quot;$A/scored&quot;
+&quot;$P&quot; &quot;$S/plot.py&quot; --root &quot;$A&quot; --output &quot;$A/scored&quot;
+</code></pre>
+<p>原轮为尽早运行，先对原六体启动墙钟，再在高对比数据生成后单独对两件变体启动相同路径。最先两件 four_cubes、eccentric_core_shell 的辅助臂第 4 步预测调用 work_match.py 的旧入口，后改由 cpu_replay.py 同时覆盖全五臂的等 CPU 与第 4 步。旧入口作为费用追溯保留。它产生的 8 个已验证第 4 步预测在补充运行中逐一核对并复用。全部新预测统一调用同一个母 estimate 函数。已存在的有效文件会被跳过，需从头比较时请使用另一空目录。</p>
+<h2 id="_4">数据字段</h2>
+<ul>
+<li>scores.csv 对应主 12 秒墙钟。selected 和 selected_wall 表示训练目标选定步与完成时间，seconds 为实际整臂秒数，overrun 是越界部分，eligible_updates 为按时完成的非初值审核数。steps 是保存的最后提案编号。common_cpu_rel 表示将同一对象五臂按最小实际 CPU 时间再截断的训练最优点材料误差，仍受 12 秒墙钟期限限制。</li>
+<li>cpu5.csv 与 step4.csv 分别对应 5 秒进程 CPU 时间择优和第 4 次原样材料提案。replay/ 中的实际成本包含补齐第 4 步的费用，超出 5 秒进程 CPU 时间的操作只供等步诊断。若 CPU 或第 4 步的材料与已预测者完全相同，reuse 指出复用位置，预测增量成本记零。同一重放账本的费用在表间不可重复相加。</li>
+<li>trajectory.csv 和 cpu_trajectory.csv 保存逐次材料误差、IoU、状态代价或残差、原波审核及其实际时间。in_time 指提案完成，audit_eligible 才指原物理复核可用。CIE 轨迹继承母实现的阶段编号，0 代表第一阶段。network.csv 的各个频率是配对条件。comparisons.csv 存加载减基线的逐项差，负误差差值与正 IoU 差值表示改善。</li>
+<li>scores、cpu5、step4 的 h1_contrast_relative 与 h2_contrast_relative 使用空场扣除后的观测范数为分母。h1_relative 与 h2_relative 以全波范数为分母。纯内部误差、背景 RMS、全部七档 IoU 与对应体积比同表。逐臂轨迹原数组为 runs/{target}<em>{method}.npz 的 trajectory 及 replay/{target}</em>{method}.npz 的同名数组，形状为步数加一乘 1728，按 C 顺序还原成 12³。</li>
+</ul></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/synthetic/REPRODUCE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

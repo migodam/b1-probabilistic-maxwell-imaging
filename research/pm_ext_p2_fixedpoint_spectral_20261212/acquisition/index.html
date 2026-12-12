@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨网格测量 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">实验设计</a><a href="index.html" aria-current="page">跨网格测量</a><a href="../synthetic/index.html">三维体模</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="_1">细网采集与原方程复核</h1>
+<p>这里检验同一端口装置面对更强介质时，观测是否足够稳定。测量在三维近场开域中由解析体模生成。真实暗室实测见另一节。原六件由 Inv_SLAM 项目的<a href="../../port_maxwell_highres_3d_benchmark_20261211/">母轮多频三维研究</a>生成，既有材料及其评分历史已公开。新两件由本轮按<a href="protocol.html">冻结方案</a>生成，形状和电子误差均与对应母体配对。合计八份材料、六个几何族。两种网格、四个训练频率、端口对与噪声均不增加样本数。</p>
+<h2 id="_2">高对比下的细网差异</h2>
+<p>24³ 与 32³ 各保留全部八件的五频原波。新增 20 个频点系统的最大原方程相对残差为 1.61e-06。对比度升高后，4.6 GHz 的扣空场网格差在偏心核壳上从 31.55% 变为 97.17%，在空心立方体上从 13.53% 变为 56.28%。同一细格内可以配对比较方法，但两格间的差异限制了对连续介质成像精度的解释。</p>
+<p>每个复波单元依次给出清洁总波差与扣空场后的散射波差，两者均用 32³ 结果归一。材料列比较两套细格投到 12³ 后的连续对比度，最后一列为 H2 复波网格差的均方根除以热噪声均方根。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>材料差</th>
+<th>训练总波 / 散射波</th>
+<th>H1 总波 / 散射波</th>
+<th>H2 总波 / 散射波</th>
+<th>H2 噪声倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四立方体</td>
+<td>10.88%</td>
+<td>2.71% / 9.40%</td>
+<td>2.80% / 10.91%</td>
+<td>4.07% / 18.64%</td>
+<td>10.65</td>
+</tr>
+<tr>
+<td>偏心核壳</td>
+<td>2.34%</td>
+<td>5.23% / 12.27%</td>
+<td>4.48% / 17.74%</td>
+<td>6.62% / 31.55%</td>
+<td>16.08</td>
+</tr>
+<tr>
+<td>空心立方体</td>
+<td>6.60%</td>
+<td>5.33% / 8.29%</td>
+<td>6.25% / 11.08%</td>
+<td>7.31% / 13.53%</td>
+<td>20.34</td>
+</tr>
+<tr>
+<td>双立方体</td>
+<td>5.47%</td>
+<td>2.06% / 6.39%</td>
+<td>1.03% / 4.93%</td>
+<td>2.32% / 13.54%</td>
+<td>5.69</td>
+</tr>
+<tr>
+<td>交叉棒</td>
+<td>6.81%</td>
+<td>1.01% / 3.74%</td>
+<td>0.99% / 4.12%</td>
+<td>2.40% / 17.23%</td>
+<td>6.45</td>
+</tr>
+<tr>
+<td>渐变壳</td>
+<td>3.13%</td>
+<td>3.49% / 7.04%</td>
+<td>3.14% / 9.01%</td>
+<td>6.46% / 27.61%</td>
+<td>18.07</td>
+</tr>
+<tr>
+<td>高对比偏心核壳</td>
+<td>2.37%</td>
+<td>21.43% / 51.03%</td>
+<td>20.78% / 70.60%</td>
+<td>25.00% / 97.17%</td>
+<td>70.05</td>
+</tr>
+<tr>
+<td>高对比空心立方体</td>
+<td>6.60%</td>
+<td>33.71% / 54.28%</td>
+<td>30.10% / 52.76%</td>
+<td>18.94% / 56.28%</td>
+<td>54.00</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="两套独立细网的波形敏感性" src="grid_effect.png" /></p>
+<p><a href="grid_effect.pdf">图件 PDF</a> · <a href="grid_effect.csv">逐材料数据</a> · <a href="grid_summary.csv">支撑与总耗时</a> · <a href="grid_frequency.csv">分频复数波形差</a></p>
+<h2 id="_3">改变了什么</h2>
+<p>偏心核壳的壳、核相对介电常数实部分别从 2.5、5.4 改为 6、9。带通孔空心立方体的实部从 3.25 改为 9，空气保持 1。沿用母轮连续几何，在每个细单元的 64 个等权子胞心先赋介质再平均。实对比度为 x，复对比度为 x(1 + 0.02i·3/f)，频率 f 取 GHz。立方视场边长 1.25 个 3 GHz 真空波长。场和电流均有三个分量。每次求解采用带近邻及自项积分的立方脉冲 Galerkin 算子，细格入射和接收做体积积分。反演仍用 12³ 胞心模型。24³ 主参考沿每轴两格平均，得到 12³ 的连续材料计分参照。32³ 独立从解析几何求积和求解，单独用于检查网格变化。</p>
+<p>原始 16 端口系统含 4 个主动口及 12 个三态寄生口。保留母轮空场选出的 24 码、±0.5% 元件误差与 70 dB 热噪。高对比实例重用相应母体的生成器种子，使所有成对测量享有相同的开关误差和标准化噪声。电子误差及实际探头复波始终保存在离线评分区。对比度变化没有增加暗室测量或独立硬件。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>字段与数量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练</td>
+<td>legal 文件中的 coded_70，960 个复数</td>
+<td>2.4、3.0、3.6、4.2 GHz，每码取 4×4 互易上三角</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>vault 文件中的 h1_70，768 个复数</td>
+<td>四频 × 24 码 × 2 个开路电压探头 × 4 源</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>vault 文件中的 h2_70，240 个复数</td>
+<td>新频率 4.6 GHz，24 码，每码取 4×4 互易上三角</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="observations.csv">完整观测编号</a>把每个输入、留出和网格敏感性条件映射到原文件内的数组。母数据从当轮的 CPU 与 MPS 两个包读取，原研究登记号分别以 pm_highres3d_20261211 与 pm_highres3d_mps16_20261211 开头。新编号以 pm_p2_3d_20261212 开头。除 H1、H2 外，固定四口和理想全阵视图也沿用母协议生成，当前多码实验只使用 coded_70。24³ 新空心立方体先按四频解单独写出训练数组，最后 H2 求解完成后，审计程序逐元素复算并核对训练数组。</p>
+<h2 id="_4">方程、代价与核验</h2>
+<p>先求开路场 E − G X E = B，再以互易双线性转置形成阻抗和功率波，并按各码的真实负载得到保留观测。每个物体、网格、频率只要求解同一算子的 18 个右端。投影到对比度非零的体素 P 后，方程成为</p>
+<p>\[
+(I-P G P^T X_P) E_P=P B,\qquad E=B+G P^T X_P E_P.
+\]</p>
+<p>因为 \(X=P^T X_P P\)，上式由原方程直接左乘 P 得到。反向代入时 \(P E=E_P\)，原方程逐点成立。支撑只用在已知几何的合成正演。在线反演无权读取真实支撑，评分时再读取材料标签。原程序独立重启的 GMRES 在高对比频点遇到停滞，扩容、支撑限制及多右端联合 Arnoldi 均保持同一离散方程。</p>
+<ul>
+<li><a href="fine.py">fine.py</a> 沿用母 CPU 实现，相应失败批次可扩大 GMRES 重启长度至 150。触发扩容时保留已付出的算子调用。</li>
+<li><a href="gpu.py">gpu.py</a> 在 Apple MPS 上限制 Arnoldi 基到精确支撑内，随后恢复全域。核壳 32³ 的 2.4、3.0 GHz 由此完成，最后用 CPU complex128 对原离散模板复核。</li>
+<li><a href="block.py">block.py</a> 将 18 列共同生成的块 Krylov 子空间用于各列残差最小化。右侧自项对角预条件、两次正交化，增量 QR 更新块 Hessenberg 问题。线性解在 complex64 中产生，用原三维离散模板转 complex128 计算全域卷积，逐右端复核。模板及源的原始舍入仍在。空心立方体 32³ 的 4.6 GHz 最难求解，68 步重启的三轮完整支撑残差依次为 3.55×10⁻³、2.05×10⁻⁴、1.13×10⁻⁵。<a href="wide.py">扩至 110 步</a>的重放经过 98 步和 6 步残差改正后，原方程复核达到 6.70×10⁻⁷，采用这一解。</li>
+</ul>
+<p>每个通过的解满足最大原 VIE 相对残差低于 10⁻⁵。单个离散系统的线性残差无法界定空间离散误差。<a href="frequency_audit.csv">逐频审计</a>保留最大残差、互易性、阻抗 Hermitian 部最小特征值、散射矩阵范数、原算子右端数和批次、时间与重启。MPS 的 CPU 复核另计在 mps_audit_rhs，CPU 块解的 complex128 复验已计入 green_rhs。新观测 wall_s/CPU 计费从构造单频算子开始，到生成该频端口响应和审计结束，独立于反演预算。母轮历史每物体计时同时包含写包前的准备。本机同期多作业，墙钟受调度影响。停下的开发算例另见<a href="development.csv">撤下与失败</a>。其中 whole_process 字段涵盖同一进程较早已收下的频点和调度暂停，不能直接与有效频点之和相加。</p>
+<p>两项<a href="solver_replay.json">同网格复算</a>保持核壳高对比的材料、离散和 18 个右端完全相同，改用块 Arnoldi 检验线性求解误差。下表中差值均以原法为分母。两次比较都在同一台 Apple M4 上执行，负载和启动条件各异，只用于核对场解和费用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>细格与频率</th>
+<th>原方法</th>
+<th>原法和块法墙钟秒</th>
+<th>原法和块法 CPU 秒</th>
+<th>训练总波差</th>
+<th>H1 总波差</th>
+<th>扣空场最大相对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³，3.6 GHz</td>
+<td>扩容 GMRES</td>
+<td>188.54 / 26.07</td>
+<td>87.47 / 5.44</td>
+<td>1.73×10⁻⁶</td>
+<td>2.09×10⁻⁶</td>
+<td>6.86×10⁻⁶</td>
+</tr>
+<tr>
+<td>32³，2.4 GHz</td>
+<td>MPS</td>
+<td>77.25 / 41.18</td>
+<td>21.00 / 9.25</td>
+<td>3.94×10⁻⁷</td>
+<td>4.35×10⁻⁷</td>
+<td>1.18×10⁻⁶</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个检查点的求解器差远小于相应网格差。该核验只覆盖两个频点，无法对所有未知介质提供统一误差界。开发期在 4.6 GHz 还尝试过<a href="coarse.py">近似宏胞预条件</a>和<a href="deflate.py">精确宏胞投影</a>，在 24³ 核壳及空心立方体、32³ 空心立方体的单源探针上均触限。此处的精确指原离散算子的子空间 Galerkin 矩阵，仍需原空间迭代。探针不作为任何观测来源。</p>
+<h2 id="_5">网格敏感性如何计算</h2>
+<p>两种细格使用完全相同的端口、开关误差和标准化噪声。比较无噪波可隔离数值模型差异。设 \(y_n\) 是 \(n^3\) 模型的某一复波向量，\(b\) 是同装置空场，\(m\) 是独立复读数个数，\(\sigma\) 是热噪的单实分量标准差。三种读法依次为</p>
+<p>\[
+d_{\rm raw}=\frac{\|y_{24}-y_{32}\|_2}{\|y_{32}\|_2},\qquad
+d_{\rm sca}=\frac{\|y_{24}-y_{32}\|_2}{\|y_{32}-b\|_2},\qquad
+d_{\rm noise}=\frac{\|y_{24}-y_{32}\|_2}{\sqrt{2m}\,\sigma}.
+\]</p>
+<p>H1 与训练集按全部四频的向量一次取范数。<a href="grid_frequency.csv">分频表</a>另列单频比值，防止强波掩盖弱波。32³ 文件原生的 x_projected 按母合同是 16³。为量化两种细格的几何差，将两份分片常数材料投到同一个 12³ 网格。对 \(n=24,32\)、\(k=12\)，每轴以</p>
+<p>\[
+P_{ij}=\frac{[\min((i+1)n,(j+1)k)-\max(in,jk)]_+}{n},\quad
+i=0,\ldots,k-1,\quad j=0,\ldots,n-1
+\]</p>
+<p>作为精确相交体积分数。三轴求积保留材料总量。24³ 经此变换与母网格的八个子格平均完全一致。分片常数材料的投影差只描述共同分辨率下的几何差异。局部边界、材料离散、积分误差、波动放大仍可能共同影响端口。最高频 4.6 GHz 的 εᵣ=9 区忽略损耗时，材料波长在 12³、24³ 与 32³ 上仅覆盖约 2.09、4.17 与 5.57 个网格。</p>
+<h2 id="_6">复算</h2>
+<p>从项目根运行，需 Python、NumPy、SciPy 与 Matplotlib，重走 Apple MPS 还需对应 PyTorch。母轮高分辨率源码及其引用的 port_maxwell_gpu_fresnel_20261207/refine/kernel3.py、port_maxwell_parasitic_ceiling_break_20261209 须在同一 research 目录。默认读取 .artifacts 下与本研究同名任务目录的 acquisition 子目录。</p>
+<pre><code class="language-sh">D=research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition
+python3 &quot;$D/audit.py&quot;
+python3 &quot;$D/plot_mesh.py&quot;
+python3 &quot;$D/mesh_report.py&quot;
+</code></pre>
+<p>仅使用保存的观测即可复算以上结果。审计程序重建各频加载波和 H1、H2，核对相同几何的材料支撑、开关误差和标准化噪声，检查原方程收据。它不重新求场。要从解析几何重算新测量，先将<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highres-3d-20261211">母轮复算包</a>的 CPU legal/vault 置于下列 SRC，MPS 的 legal/vault 置于 SRC/mps_16x32。再用独立空目录执行其一。</p>
+<pre><code class="language-sh">SRC=.artifacts/port_maxwell_highres_3d_benchmark_20261211
+OUT=.artifacts/pm_ext_p2_fixedpoint_spectral_20261212
+python3 &quot;$D/replay.py&quot; --source &quot;$SRC&quot; --dest &quot;$OUT/acquisition_replay&quot; --original-solvers
+python3 &quot;$D/replay.py&quot; --source &quot;$SRC&quot; --dest &quot;$OUT/acquisition_cpu&quot;
+</code></pre>
+<p>若要再现同网格求解器复核，以新目录执行 <code>python3 "$D/paired_replay.py" --dest "$OUT/solver_replay_check"</code>。两条完整采集命令中，第一条重放原设备和求解器选择，第二条全用 CPU 块 Arnoldi。频点检查点供中断恢复。两条路线的局部舍入和迭代次数可有差异，最终均按全域原 VIE 检验。复算资料应保留每频收据、真值、留出及合法观测。停下的部分 Krylov 基与临时编译库没有保留。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/README.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测复算 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">实验设计</a><a href="../acquisition/index.html">跨网格测量</a><a href="../synthetic/index.html">三维体模</a><a href="index.html">实测</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="fresnel">Fresnel 实测复算</h1>
+<p><a href="index.html">实测结果</a> ｜ <a href="protocol.html">训练与反证设计</a> ｜ <a href="../index.html">主报告</a></p>
+<h2 id="_1">输入和版本</h2>
+<p>工作根目录为 Inv_SLAM。原始数据与标准件处理按 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/PACKETS_ZH.md">原观测合同</a> 和 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/TWOSPHERES_ZH.md">原始仪器转移</a> 恢复。数据族为 <code>fresnel3d_iop2009_pp13_tp5_20261208</code>，官方处理视图。原实测来自 <a href="https://doi.org/10.1088/0266-5611/25/2/024001">Geffrin 和 Sabouroux 的 IOP 数据</a>。目录包括以下文件。</p>
+<ul>
+<li><code>.artifacts/port_maxwell_gpu_fresnel_20261207/online_verified/iop_processed</code> 内的 <code>calibration.json</code>、<code>target-01_fit.npz</code>、<code>target-03_fit.npz</code>、同编号 <code>*_predict_keys.npz</code>，分别来自 TwoSpheres 仪器转移、TwoCubes 和 CubeSpheres。拟合脚本不读取目标留出波。带外频率的仪器参数仅来自独立标准件。</li>
+<li>离线判断需要 <code>scorer_raw/target-01_held.npz</code>、<code>scorer_raw/target-03_held.npz</code>，以及 <code>colab_t4/fresnel_verified_sealed/iop_processed/target-*/{cie,dbim,dbim_continuation}</code> 内的原始材料、预测与记录，均在同一原研究产物目录。核对基准表 <code>research/port_maxwell_full_audit_remediation_20261211/evidence/d_fresnel_summary.csv</code>。没有随本轮再发布实测波形或可反推出训练波的输入缓存。</li>
+<li>代码直接使用原研究 <code>research/port_maxwell_gpu_fresnel_20261207/refine</code> 的 <code>fresnel_dbim.py</code>、<code>kernel3.py</code>、<code>cie3d.py</code> 和 <code>fresnel_geometry_score.py</code>。实测工作在 Apple Silicon Mac、Python 3.13、NumPy 2.5.3、SciPy 1.18.1 上完成，作图使用 Matplotlib，网页使用 Python-Markdown。所有线性代数与波形均为双精度。独立进程单线程，原 T4 计时分开列示。</li>
+</ul>
+<h2 id="_2">只读图与表</h2>
+<p>仅需 <a href="evidence/materials.npz">完整材料及各次审计的候选数组</a>、<a href="evidence/timecourse.csv">计时轨迹</a>、<a href="evidence/inner.csv">内层残差</a> 和 <a href="evidence/summary.csv">逐臂分数</a> 即可运行 <code>figures.py</code>。数组键 <code>target-01_ref</code>、<code>target-03_ref</code> 为含分数占比的标称实对比度，<code>target-##_臂名</code> 为全盒 24³ 的对应估计。每件的 <code>*_idx</code> 为按 C 连续存储的活动体素索引。各臂 <code>*_proposals</code> 按轨迹的 <code>array</code> 行号取值，包含拒绝与超时试探，回填索引外为零。重绘不读任何目标留出数组。只验证派生证据时运行 <code>verify.py</code>，其独立重选 210 秒内最佳审计点，复算名义材料误差、IoU、纯内部和背景、全谱及掩码反馈界，依赖 NumPy 和已发布的 <code>evidence</code> 目录。它不验证受限实测复波，原波核验需要上一节列出的输入。</p>
+<h2 id="_3">从原训练测量重跑</h2>
+<p>在独立检出目录下执行。示例中 <code>python</code> 指装有所需依赖的解释器，可将其换成 <code>Gaussian/.venv_nn/bin/python</code>。复跑计时会受同机并发负载影响。演示命令按臂顺序执行，原轮将不同臂和物体分给独立的单线程队列。截止后回到最近的合法最佳候选。脚本按本轮路径写入图表，建议在复算副本中运行以保留首轮计时。</p>
+<pre><code class="language-sh">F=research/pm_ext_p2_fixedpoint_spectral_20261212/fresnel
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export FRESNEL_P2_OUT=.artifacts/pm_ext_p2_fixedpoint_spectral_20261212/fresnel_replay
+python &quot;$F/physics.py&quot;
+python &quot;$F/check_mask.py&quot;
+python &quot;$F/tail_dpcs.py&quot;
+python &quot;$F/campaign.py&quot; --arms CIE-I PS-CIE-I
+python &quot;$F/campaign.py&quot; --arms PS-CIE Port-DR DBIM DR CIE
+python &quot;$F/evaluate.py&quot; all
+python &quot;$F/pairs.py&quot;
+python &quot;$F/masked_spectrum.py&quot;
+python &quot;$F/diagnostics.py&quot;
+python &quot;$F/dr_audit.py&quot;
+python &quot;$F/verify.py&quot;
+python &quot;$F/tables.py&quot;
+python &quot;$F/figures.py&quot;
+python &quot;$F/render_pages.py&quot;
+</code></pre>
+<p>仅复跑一臂可用 <code>--targets target-01 --arms PS-CIE-I</code>。各目录的 <code>sealed.npz</code> 含候选、最佳材料和未加增益的训练波，<code>receipt.json</code> 含时间和原物理审计，<code>prediction.npz</code> 含预测键和仪器映射后的复波，<code>readout.json</code> 含读出时间。目录臂名分为 <code>DBIM</code>、<code>CIE-I</code>、<code>PS-CIE-I</code>、<code>CIE</code>、<code>PS-CIE</code>、<code>DR</code>、<code>Port-DR</code>。后四者均与 DBIM 共用 LM 外层。只复算评分时，将已有各臂产物放入 <code>FRESNEL_P2_OUT</code> 指定目录下的 <code>target-01/&lt;arm&gt;</code> 与 <code>target-03/&lt;arm&gt;</code>，运行 <code>evaluate.py score</code>。追加同接受步数的留出评估需要先用 <code>physics.py</code> 生成支撑和 <code>evaluate.py prepare</code> 生成读出矩阵。已生成的 <code>held_operators</code> 与 <code>input</code> 为本轮临时缓存，应只复用于同一输入。切换数据使用新路径。谱诊断以封存 DBIM 材料为准，诊断同时记录 FFT 测试、导数差分、加载还原与固定点等式的误差。</p>
+<p><a href="evidence/mask_checks.csv">加载掩码测试</a> ｜ <a href="evidence/paired_cie.csv">经典 CIE-I 与直接端口修改的配对步数</a> ｜ <a href="evidence/paired_steps.csv">LM 同接纳数</a> ｜ <a href="evidence/paired_time.csv">墙钟前缀</a> ｜ <a href="evidence/original_t4.csv">原始 T4 重算</a> ｜ <a href="evidence/held_by_frequency.csv">逐频盲测</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/fresnel/REPRODUCE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

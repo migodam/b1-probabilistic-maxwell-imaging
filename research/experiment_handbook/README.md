@@ -305,3 +305,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 多频 16 端口三维高分辨率比较
 
 `pm_highres3d_20261211` 用六件独立材料比较固定四口、两条 Virtual VNA、原波直接法和理想全阵。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)
+
+
+<!-- PM_P2_SPECTRAL_20261212 -->
+## 端口加载与固定点收敛
+
+用 pm_p2_3d_20261212 查八件三维材料，pm_p2_modal_20261212 查亮暗模。复用 fresnel3d_iop2009_pp13_tp5_20261208 的 TwoCubes 与 CubeSpheres 官方处理版。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)

@@ -201,3 +201,9 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 开路共享三维矢量态和网络 Fisher
 
 新算子保存 24³→12³ 与 32³→16³ 独立参考和反演、原 VIE 残差、带载网络及两个未拟合复波。逐频网络拟合、材料迭代及留出复验分账。[三维报告](../port_maxwell_highres_3d_benchmark_20261211/index.html) · [数据与复算](../port_maxwell_highres_3d_benchmark_20261211/handoff.html)
+
+
+<!-- PM_P2_SPECTRAL_20261212 -->
+## 端口加载与固定点收敛
+
+pm_p2_cie_dr_20261212 与 pm_p2_fresnel_20261212 将参考加载、有限步内场和原物理审计分开。pm_p2_block3d_20261212 为共享 18 个右端的细网采集。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)

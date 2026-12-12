@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>采集合同 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">实验设计</a><a href="index.html">跨网格测量</a><a href="../synthetic/index.html">三维体模</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="2026-12-12">细网观测冻结，2026-12-12</h1>
+<p>任务是辨认高对比时固定材料谱发散与材料估计失败之间的联系。母六体含相同的偏心核壳、空心立方体几何，但它们的材料峰值 εr 分别为 5.4 和 3.25，不能检验 6–9。完整沿用母轮 pm_highres3d_20261211 的六份 legal 和 vault、名义码本、母频点、单次真实开关误差、热噪声与原测量模型，取 70 dB，不重新生成这六个数据。主输入是四频 coded_70。H1 两个开路探头与 H2 4.60 GHz 是离线预测评分数据。</p>
+<p>沿用母 acquire.py 中的解析几何，增加 eccentric_core_shell_high，将壳/核 εr 改为 6/9，及 hollow_cube_high，将壳 εr 改为 9，保留原通孔。材料均先按连续几何赋值，再每轴四点算体素平均。两种新材料各用 24³、32³ 独立 Galerkin 全波求解，主参考 24³，32³ 只诊断网格变动。共八件材料，几何族为六种，两对同形对比度变化不当作独立形状复证。高对比复用同形母体对应的开关误差与标准化噪声，以便只改变介质，同高对比的两次网格使用同一误差、噪声与码本。</p>
+<p>只允许 CPU 单线程分批。沿用母原方程相对残差 10⁻⁵ 上限、输出 H1/H2 清洁和带噪复波。母默认线性迭代触限可加大 Krylov 空间或改预条件，按原 VIE 复验再接收。新增采集不读任何反演结果。网格检验以 32³ 为分母，分别比较训练及留出复波、扣除空场后散射复波。只把网格差解释为敏感性，绝不把两种网格算作两次独立盲测。主逆网格 12³ 与细格的单元积分、测量及物理离散均不同。</p>
+<h2 id="_1">算力修订，细格求解期间、未看任何反演结果</h2>
+<p>24³ 核壳 3.6 GHz 母线性求解器在若干批次的原方程残差为 1.1×10⁻⁴ 至 3.65×10⁻⁴，已触发扩充 Krylov 空间。多组研究同机运行时，单作业间歇只分得约 15–25% 核心时间。为在不改数据、物理、测量与残差门的条件下完成全频参考，允许 24³/32³ 按独立频点并行，最多三个 CPU 单线程进程，并可在其中一个进程沿用母轮 Apple MPS 设备、扩展 Arnoldi 空间，保留 CPU complex128 对原离散核的全网残差审计。许可任一逐频解使用精确支撑、粗空间预条件、直接法或线性残差改正；每个拒绝的求解及单 RHS 的方法开发探针不计入反演对照，单列记录。单片 Galerkin 几何、频点与噪声冻结不变。以 CPU/GPU 最先通过原物理复核的已完成路径保留该频点。</p>
+<h2 id="_2">以共同右端块替换停滞求解</h2>
+<p>在 24³ 核壳 4.6 GHz 尝试支撑限制和 18 右端共享 Arnoldi，原方程最大相对残差 1.587×10⁻⁶，实测 56 个块步骤、30.04 秒。单源重启在 4.2 GHz 某批次达到 6.24×10⁻⁴ 后扩容，另一体模的 2.4 GHz 至 277 秒仍未通过。为保持原 VIE 门、减少共享计算机压力，停止这两个未完成的频点，统一重放其原观测和其余尚未完成各频至块求解器。MPS 的 32³ 核壳已完成 2.4、3.0 GHz，在 3.6 GHz 完成首两个右端的活动支撑检查后同样换用 CPU 块求解器重做整频。有效频点与停下的试算分列，均不参与反演计时。最大精度门仍按完整原 VIE 复验。</p>
+<h2 id="323">32³ 空心立方体的最后一频</h2>
+<p>4.6 GHz 的 68 步重启首轮后支撑残差为 3.55×10⁻³，第二轮至 60 步的最大估计残差仍为内部目标的约 847 倍。4.2 GHz 已通过原 VIE 后，允许以相同算子及材料将最后一频重启基扩为 110。首份通过全域原 VIE 复核的解作为该频观测，晚于它的试算停止并记录。求解器未读取任何反演评分。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/FREEZE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>
