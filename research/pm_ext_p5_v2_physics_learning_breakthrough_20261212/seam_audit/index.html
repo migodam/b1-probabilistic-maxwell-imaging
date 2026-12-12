@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>真实装配补偿 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="../seam_panel/design.html">配对观测</a><a href="index.html" aria-current="page">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="../cavity_localfield/index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="theory.html">公式与证明</a><a href="handoff.html">复算与交接</a><a href="freeze.html">冻结记录</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">缝已封住，为什么带内复波仍可能过关</h1>
+<p><strong>宿主变化确实能压低缺失细节的波形差。</strong> 在六件独立材料中，强制保持气缝封闭或高介电夹杂缺失，只允许其余宿主每格改变 ±0.3。三次带内全波更新后，拟合波差的平方和下降 93.30% 至 99.86%。按 70 dB 噪声换算，5/6 件的带内均方根差低于 1σ，只有 1/6 件的带内、H1、H2 三组均低于 1σ。</p>
+<p><strong>这组实验不能证明气缝不可辨。</strong> 最接近主态的 <code>seam01</code> 仍有带内整体马氏距离 \(D=3.783\)。在装配完全已知、只比较两个固定候选、等先验及实分量独立高斯噪声的理想条件下，最优二择一错误率为 2.93%。加入两组留出后 \(D=18.126\)，同一理想计算给出 \(6.35\times10^{-20}\)。对真实盲成像不能直接套用这一错误率。</p>
+<p><a href="freeze.html">问题与事前冻结</a> · <a href="theory.html">完整推导</a> · <a href="../seam_panel/design.html">采集合同</a> · <a href="distances.csv">逐项误差</a> · <a href="steps.csv">试步记录</a> · <a href="handoff.html">复现与文件说明</a></p>
+<p><img alt="六件主态与局部替换宿主之间的切线、全波和理想二择一指标" src="comparison.svg" /></p>
+<h2 id="_2">这项审计能解释什么</h2>
+<p>对每件主态真材 \(x_\star\)，生成同一宿主 \(x_0\)，只在内部指定区域把空气缝填回原介质，或者把高介电夹杂替换成原介质。所有被该局部改动触及的体素，包括部分容积体素，在补偿时始终固定为 \(x_0\)。其余位置只有两态对比度均在 [0.4,5.1] 的格点可以改变。使用真实的开关容差、真值支撑和主件的干净原始波。本程序没有读入任何反演候选。</p>
+<p>在四频带内 960 个独立复键上，求约束阻尼 Gauss–Newton 增量。阻尼为 \(10^{-4}\) 倍的当前实切线平均列能量。每次按整步、半步、四分之一步检查全波，只接受第一个严格降低带内差范数的试步。六件的三步均在整步通过。六条轨迹锁定后才读取 768 个 H1 隐藏接收复键及 240 个 H2 带外 4.60 GHz 复键的标签。</p>
+<p>这里比较的是<strong>两份干净波形的距离</strong>。对 \(m\) 个复键、每一实分量噪声标准差 \(\sigma\)，令 \(D=\|\Delta y\|_2/\sigma\)，表中的 \(\sigma\) RMS 为 \(R_\sigma=D/\sqrt{2m}\)。整件带噪反演的残差还叠加了随机噪声和建模误差。这里的 1σ 用来描述信号量级，没有修改主实验的告警规则。</p>
+<h3 id="70-db">70 dB 下首步切线和全波差多远</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">未补偿</th>
+<th style="text-align: right;">首步切线</th>
+<th style="text-align: right;">首步全波</th>
+<th style="text-align: right;">终态总改动按初始切线估计</th>
+<th style="text-align: right;">终态全波</th>
+<th style="text-align: right;">带内平方和降幅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seam00 曲面透镜缝</td>
+<td style="text-align: right;">3.2218</td>
+<td style="text-align: right;">0.1901</td>
+<td style="text-align: right;">0.8008</td>
+<td style="text-align: right;">0.5293</td>
+<td style="text-align: right;">0.3415</td>
+<td style="text-align: right;">98.88%</td>
+</tr>
+<tr>
+<td>seam01 环状波纹缝</td>
+<td style="text-align: right;">2.3450</td>
+<td style="text-align: right;">0.0216</td>
+<td style="text-align: right;">0.6574</td>
+<td style="text-align: right;">0.5888</td>
+<td style="text-align: right;">0.0863</td>
+<td style="text-align: right;">99.86%</td>
+</tr>
+<tr>
+<td>seam02 弯曲鞍面缝</td>
+<td style="text-align: right;">2.9490</td>
+<td style="text-align: right;">0.1273</td>
+<td style="text-align: right;">0.7585</td>
+<td style="text-align: right;">0.5108</td>
+<td style="text-align: right;">0.3147</td>
+<td style="text-align: right;">98.86%</td>
+</tr>
+<tr>
+<td>seam03 偏心透镜</td>
+<td style="text-align: right;">2.4609</td>
+<td style="text-align: right;">0.0568</td>
+<td style="text-align: right;">0.8407</td>
+<td style="text-align: right;">0.5655</td>
+<td style="text-align: right;">0.3912</td>
+<td style="text-align: right;">97.47%</td>
+</tr>
+<tr>
+<td>seam04 弯折细核</td>
+<td style="text-align: right;">2.8701</td>
+<td style="text-align: right;">0.1221</td>
+<td style="text-align: right;">0.7583</td>
+<td style="text-align: right;">0.7110</td>
+<td style="text-align: right;">0.1467</td>
+<td style="text-align: right;">99.74%</td>
+</tr>
+<tr>
+<td>seam05 偏心夹层</td>
+<td style="text-align: right;">6.2853</td>
+<td style="text-align: right;">1.6204</td>
+<td style="text-align: right;">1.8060</td>
+<td style="text-align: right;">1.7997</td>
+<td style="text-align: right;">1.6268</td>
+<td style="text-align: right;">93.30%</td>
+</tr>
+</tbody>
+</table></div>
+<p>首步实际波差均比线性预测大，倍率从 1.11 到 30.46。最突出的 <code>seam01</code> 若只看首步切线，带内 \(D=0.946\)，等先验错误率约 31.8%。同一材料改动代回原方程后 \(D=28.805\)。仅这一差异已足以改变关于可辨性的判断。持续更新的全波切线能找出另一个更接近的可行终态，其带内 \(D\) 为 3.783。不能用首步线性差替代真实波差。</p>
+<h3 id="_3">带内下降后，留出波并不总是跟随</h3>
+<p>以下均为实际全波差，左右两数分别对应未补偿宿主和三步补偿终态。两档共用同一物理补偿和标准噪声样本，80 dB 的归一化距离是 70 dB 的 \(\sqrt{10}\) 倍。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">70 dB H1</th>
+<th style="text-align: right;">70 dB H2</th>
+<th style="text-align: right;">80 dB 终态带内</th>
+<th style="text-align: right;">80 dB 终态 H1</th>
+<th style="text-align: right;">80 dB 终态 H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seam00</td>
+<td style="text-align: right;">2.3358 → 1.3992</td>
+<td style="text-align: right;">4.4250 → 0.9467</td>
+<td style="text-align: right;">1.0798</td>
+<td style="text-align: right;">4.4248</td>
+<td style="text-align: right;">2.9937</td>
+</tr>
+<tr>
+<td>seam01</td>
+<td style="text-align: right;">1.4485 → 0.3951</td>
+<td style="text-align: right;">2.9292 → 0.3938</td>
+<td style="text-align: right;">0.2730</td>
+<td style="text-align: right;">1.2494</td>
+<td style="text-align: right;">1.2454</td>
+</tr>
+<tr>
+<td>seam02</td>
+<td style="text-align: right;">1.3851 → <strong>1.7552</strong></td>
+<td style="text-align: right;">4.1210 → 0.5964</td>
+<td style="text-align: right;">0.9952</td>
+<td style="text-align: right;">5.5503</td>
+<td style="text-align: right;">1.8860</td>
+</tr>
+<tr>
+<td>seam03</td>
+<td style="text-align: right;">1.7068 → 1.4508</td>
+<td style="text-align: right;">3.0320 → 1.0349</td>
+<td style="text-align: right;">1.2372</td>
+<td style="text-align: right;">4.5878</td>
+<td style="text-align: right;">3.2726</td>
+</tr>
+<tr>
+<td>seam04</td>
+<td style="text-align: right;">2.3360 → 2.0604</td>
+<td style="text-align: right;">3.8435 → 1.0659</td>
+<td style="text-align: right;">0.4640</td>
+<td style="text-align: right;">6.5156</td>
+<td style="text-align: right;">3.3705</td>
+</tr>
+<tr>
+<td>seam05</td>
+<td style="text-align: right;">5.3950 → <strong>5.8704</strong></td>
+<td style="text-align: right;">7.6827 → 3.2721</td>
+<td style="text-align: right;">5.1445</td>
+<td style="text-align: right;">18.5639</td>
+<td style="text-align: right;">10.3473</td>
+</tr>
+</tbody>
+</table></div>
+<p>H2 在六件上均下降。H1 在 <code>seam02</code>、<code>seam05</code> 反增约 26.7% 和 8.8%。在 80 dB 档，拟合均方根差低于 1σ 的有 3/6 件，三组同时低于 1σ 的为 0/6 件。不同接收方向有能力暴露一些带内掩盖的差异，不能保证每件都会告警。</p>
+<h2 id="_4">平均残差与定向判别回答不同问题</h2>
+<p>给定固定候选波差 \(r\)，观测再叠加独立噪声 \(\eta\) 时，归一化均方残差的期望是</p>
+<p>\[
+\mathbb E\frac{\|r+\eta\|_2^2}{2m\sigma^2}=1+R_\sigma^2 .
+\]</p>
+<p><code>seam01</code> 带内 \(R_\sigma=0.08632\)，所以均方统计量在 1 的基础上只增加约 0.00745。只有噪声时，该统计量的标准差是 \(\sqrt{2/1920}=0.03227\)。这样的均方增量约为噪声标准差的 0.23 倍。若只有全局能量可看，微小增量可能被淹没。若预先知道应沿哪一个复波差方向判别，所有键可以相干累积，整体 \(D\) 仍达 3.783。这为“无显著均方告警但细节已缺失”提供一种条件性的解释。真实逆解是数据依赖的，上式针对固定候选，不能把它当作已测得的实际漏警率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>终态材料</th>
+<th style="text-align: right;">70 dB 带内 D</th>
+<th style="text-align: right;">H1 D</th>
+<th style="text-align: right;">H2 D</th>
+<th style="text-align: right;">联合 D</th>
+<th style="text-align: right;">70 dB 带内错误率</th>
+<th style="text-align: right;">70 dB 联合 \(\log_{10}P_e\)</th>
+<th style="text-align: right;">80 dB 联合 D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seam00</td>
+<td style="text-align: right;">14.962</td>
+<td style="text-align: right;">54.839</td>
+<td style="text-align: right;">20.741</td>
+<td style="text-align: right;">60.509</td>
+<td style="text-align: right;">\(3.69\times10^{-14}\)</td>
+<td style="text-align: right;">−200.64</td>
+<td style="text-align: right;">191.347</td>
+</tr>
+<tr>
+<td>seam01</td>
+<td style="text-align: right;">3.783</td>
+<td style="text-align: right;">15.485</td>
+<td style="text-align: right;">8.628</td>
+<td style="text-align: right;">18.126</td>
+<td style="text-align: right;">\(2.93\times10^{-2}\)</td>
+<td style="text-align: right;">−19.20</td>
+<td style="text-align: right;">57.319</td>
+</tr>
+<tr>
+<td>seam02</td>
+<td style="text-align: right;">13.790</td>
+<td style="text-align: right;">68.788</td>
+<td style="text-align: right;">13.066</td>
+<td style="text-align: right;">71.363</td>
+<td style="text-align: right;">\(2.69\times10^{-12}\)</td>
+<td style="text-align: right;">−278.42</td>
+<td style="text-align: right;">225.669</td>
+</tr>
+<tr>
+<td>seam03</td>
+<td style="text-align: right;">17.143</td>
+<td style="text-align: right;">56.860</td>
+<td style="text-align: right;">22.673</td>
+<td style="text-align: right;">63.569</td>
+<td style="text-align: right;">\(5.11\times10^{-18}\)</td>
+<td style="text-align: right;">−221.27</td>
+<td style="text-align: right;">201.022</td>
+</tr>
+<tr>
+<td>seam04</td>
+<td style="text-align: right;">6.430</td>
+<td style="text-align: right;">80.751</td>
+<td style="text-align: right;">23.352</td>
+<td style="text-align: right;">84.306</td>
+<td style="text-align: right;">\(6.52\times10^{-4}\)</td>
+<td style="text-align: right;">−387.86</td>
+<td style="text-align: right;">266.598</td>
+</tr>
+<tr>
+<td>seam05</td>
+<td style="text-align: right;">71.284</td>
+<td style="text-align: right;">230.072</td>
+<td style="text-align: right;">71.688</td>
+<td style="text-align: right;">251.304</td>
+<td style="text-align: right;">\(1.56\times10^{-278}\)</td>
+<td style="text-align: right;">−3430.92</td>
+<td style="text-align: right;">794.694</td>
+</tr>
+</tbody>
+</table></div>
+<p>理想错误率 \(P_e=\Phi(-D/2)\) 来自两个固定高斯均值的等先验最优判决，详见<a href="theory.html">推导</a>。联合 \(D^2\) 只在同档内对带内、H1 和 H2 相加。所有 300 个条件对应的 RMS、\(D\)、错误率及对数见<a href="distances.csv">完整表</a>，表中数值下溢的零不代表严格零概率。最接近的 <code>seam01</code> 在 80 dB 下仅用带内的 \(D\) 已增至 11.961，理想错误率约 \(1.11\times10^{-9}\)。</p>
+<h2 id="_5">代价是宿主大范围触界</h2>
+<p><img alt="统一灰度的六件主态、缺失细节宿主、三步终态和局部差值" src="slices.svg" /></p>
+<p>前三列使用统一 [0,5.5] 灰度，后两列分别显示主态减宿主与终态减宿主。右侧两列色标不同。为便于看见薄层，封存后按每件主态减宿主的切片平方和最大值选一层，并对三种材料使用同一位置。<a href="slices.csv">切片及局部检查</a>列出具体坐标与改动体素数。</p>
+<p>六件的替换区分别有 46、64、39、23、33、44 个细格。其内终态相对宿主的最大改动全部严格为 0。替换区外的可调变量分别为 1013、1056、858、1096、868、923 个，达到 ±0.3 限幅者占 93.1%、61.3%、91.3%、89.5%、93.5%、97.6%。这些补偿允许大量宿主体元在上下限间改变，没有施加平滑度或真实工艺先验。不能把它解释成一个轻微、处处自然的材料扰动。当前结果给出允许这类扰动时最小波差的可行上界。更严格的宿主先验可能排除部分补偿，更多自由度或更深搜索也可能找到更小的波差。</p>
+<h2 id="_6">求解精度、未收敛项和独立复算</h2>
+<ul>
+<li><strong>开库顺序。</strong> 2026 年 12 月 13 日新加坡时间 00:25:36 冻结附加合同。00:50:35 收到开放通知后核对主组、母法及见证三份封存完成。00:53:18 锁定本审计的六条拟合轨迹，之后才打开留出标签。00:53:38 完成审计，00:54:23 完成冷启动复算。</li>
+<li><strong>约束求解。</strong> 18 个二次子问题均给出盒内可行增量。L-BFGS-B 有 13 次达到迭代上限，活动集复核后有 12/18 个子问题的归一化投影梯度不超过 \(10^{-7}\)。未满足该条件的 6 步是 <code>seam01</code>、<code>seam03</code> 的全部三步，最坏 \(2.36\times10^{-6}\)。这些候选仍通过实际全波严格下降要求。没有为获得更好评分而重跑或替换它们，不能声称二次子问题全部求到最优。</li>
+<li><strong>物理与数值。</strong> 逐列载荷切线和独立方向阻抗回代的最大相对差为 \(3.59\times10^{-15}\) 以内。主审计 114 个 24³ 频率状态、2,052 右端，复双精度原方程最大相对残差 \(5.981\times10^{-7}\)，无 CPU 求解回退。六个终态冷启动重算五频，共 30 个状态、540 右端，最大相对残差 \(5.842\times10^{-7}\)。冷启动终态与存档读出的最大复数绝对差为 \(2.09\times10^{-17}\) 以内。用完整 16 阶入射方程核对的最大复数绝对差为 \(4.17\times10^{-17}\) 以内。300 行距离与错误率经独立公式复计，按 \(\max(1,|v_{\mathrm{ref}}|)\) 归一的最坏差小于 \(1.15\times10^{-15}\)。这些是同离散模型内部的一致性检验。</li>
+<li><strong>计算账。</strong> Apple M4 单进程 MPS，CPU 和 FFT 各一线程，nice 19。主审计墙钟 182.472 s，进程 CPU 34.681 s。独立复算另付墙钟 39.195 s、CPU 7.445 s。两个进程合计墙钟 221.667 s、CPU 42.126 s，平均 0.1900 核，包含主动限速约 159.927 s。没有内存压力等待事件。两项计时不含数据生成、结果汇总与绘图，以上附加审计费用不计入在线反演。</li>
+</ul>
+<p><a href="materials.csv">逐件材料</a> · <a href="states.csv">全波状态</a> · <a href="consistency.csv">同态与线性化误差</a> · <a href="summary.json">主审计总账</a> · <a href="replication_summary.json">复算总账</a> · <a href="handoff.html">程序和包说明</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>配对观测 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="design.html" aria-current="page">配对观测</a><a href="../seam_audit/index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="../cavity_localfield/index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="protocol.html">造波方案</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">内部气缝与偏心夹杂的独立开域观测</h1>
+<p><strong>六件独立材料、12 个主观测和六个离线反事实已生成。</strong> 两态共 60 个 24³ 频率状态，1,080 个开路右端全部通过全域原方程审核，最大相对残差 \(5.9805\times10^{-7}\)。采集使用 Apple M4 单进程 MPS，墙钟 58.034 s，进程 CPU 12.779 s，平均 0.2202 核。本页只记录观测生成及合同核验。没有打开封存的材料或留出复波，也没有执行反演或评分。</p>
+<p><a href="protocol.html">事前合同和逐点公式</a> · <a href="freeze.json">冻结表</a> · <a href="observations.csv">完整观测 ID</a> · <a href="fields.csv">字段表</a> · <a href="materials.csv">逐件账</a> · <a href="states.csv">逐频逐右端账</a> · <a href="summary.json">总账</a> · <a href="manifest.txt">数值包清单</a></p>
+<p><img alt="两态和五频的原场方程最大残差" src="field_audit.svg" /></p>
+<h2 id="_2">新增观测检验什么</h2>
+<p>对同一件复合介质，只改变一个内缝或一个高介电夹杂，直接测算两态波形差。这样在所有方法完成封存后，可以把“目标整体容易成像”和“这处细节确实被保留”分开检查。实际问题中整件波误差会同时受背景、局部几何、材料值、开关容差和离散求解误差影响。该配对可提供一份固定背景下的细节信号，单凭它不能证明任意未知背景下的唯一性。</p>
+<p>原端口物理作者依据母论文 V8 的署名记为 <strong>Zheng Huijie</strong>。沿用 <code>pm_highres3d_20261211</code> 的<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/contract.py">采集约定</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/physics.py">三维场方程</a>和<a href="../data/strong_mps.py">混合精度求解器</a>。Astra 提出问题并负责全组封存、反证和裁决。Sol 设计新几何、生成观测和反事实，核验原方程。该组使用全新几何流，不从原测试体、以往的确认组、训练集或实测对象复制模板。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>内部变化</th>
+<th>反事实操作</th>
+<th style="text-align: right;">根种子</th>
+<th>70、80 dB 配对观测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seam00</td>
+<td>曲面透镜缝</td>
+<td>用原宿主介质封缝</td>
+<td style="text-align: right;">261213581</td>
+<td>p5v2_seam00_70、p5v2_seam00_80</td>
+</tr>
+<tr>
+<td>seam01</td>
+<td>环状波纹缝</td>
+<td>同上</td>
+<td style="text-align: right;">261213582</td>
+<td>p5v2_seam01_70、p5v2_seam01_80</td>
+</tr>
+<tr>
+<td>seam02</td>
+<td>弯曲鞍面缝</td>
+<td>同上</td>
+<td style="text-align: right;">261213583</td>
+<td>p5v2_seam02_70、p5v2_seam02_80</td>
+</tr>
+<tr>
+<td>seam03</td>
+<td>偏心高介电透镜</td>
+<td>用原宿主介质替换夹杂</td>
+<td style="text-align: right;">261213584</td>
+<td>p5v2_seam03_70、p5v2_seam03_80</td>
+</tr>
+<tr>
+<td>seam04</td>
+<td>弯折偏心细核</td>
+<td>同上</td>
+<td style="text-align: right;">261213585</td>
+<td>p5v2_seam04_70、p5v2_seam04_80</td>
+</tr>
+<tr>
+<td>seam05</td>
+<td>偏心曲面夹层</td>
+<td>同上</td>
+<td style="text-align: right;">261213586</td>
+<td>p5v2_seam05_70、p5v2_seam05_80</td>
+</tr>
+</tbody>
+</table></div>
+<p>六个宿主的径向起伏函数、姿态、相位、中心、半径、弯曲双介质分界及对比度各自独立规定。<code>seam00</code> 至 <code>seam02</code> 的缝沿局部厚度轴为 0.60 至 0.96 个细格。<code>seam03</code> 至 <code>seam05</code> 的夹杂实对比度来自 [4.55,5.34]，对应相对介电常数实部 [5.55,6.34]。经过体素平均后，格点峰值可能较低。六个反事实均不额外增加独立样本数，噪声两档也不翻倍计数。每类只有三件，不足以给出对任意几何族的统计保证。</p>
+<h2 id="_3">同一宿主的合同为何成立</h2>
+<h3 id="_4">几何局限于内部</h3>
+<p>半边长 0.625，宿主相对中心的外接半径至多 0.39772，中心每轴偏移至多 0.083。宿主严格包含半径 0.23088 的球。由<a href="geometry.py">局部公式</a>对每个坐标取绝对值上界可得下表。环状波纹缝的前两轴用联合半径界，其余使用各轴界的平方和开根。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>局部掩膜</th>
+<th>径向界的计算</th>
+<th style="text-align: right;">上界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>\(\|(0.152,0.129,0.068)\|_2\)</td>
+<td style="text-align: right;">0.21064</td>
+</tr>
+<tr>
+<td>01</td>
+<td>\(\|(0.15+\sqrt{0.009^2+0.011^2},0.0775)\|_2\)</td>
+<td style="text-align: right;">0.18159</td>
+</tr>
+<tr>
+<td>02</td>
+<td>\(\|(0.135,0.092,0.025+2.4\cdot0.135\cdot0.092+0.013+0.025)\|_2\)</td>
+<td style="text-align: right;">0.18789</td>
+</tr>
+<tr>
+<td>03</td>
+<td>\(\|(0.174,0.109,0.096)\|_2\)</td>
+<td style="text-align: right;">0.22666</td>
+</tr>
+<tr>
+<td>04</td>
+<td>\(\|(0.132,0.135,0.102)\|_2\)</td>
+<td style="text-align: right;">0.21460</td>
+</tr>
+<tr>
+<td>05</td>
+<td>\(\|(0.128,0.1414,0.117)\|_2\)</td>
+<td style="text-align: right;">0.22376</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有上界均小于内接半径。实际生成也在每个采样点检查替换区完全位于宿主内部。两态共享同一组子格中心和同一次宿主函数求值。令 \(m_q\in\{0,1\}\) 是局部掩膜，\(b_q\) 为宿主实对比度，\(p\) 为替换值，则同一体素的两态差为</p>
+<p>\[
+\Delta x=\frac1{64}\sum_{q=1}^{64}m_q(p-b_q),\qquad
+f=\frac1{64}\sum_{q=1}^{64}m_q .
+\]</p>
+<p>在气缝中 \(p=0\)，故 \(0.89f\le-\Delta x\le 2.88f\)。在夹杂中 \(4.55\le p\le5.34\)，故 \(1.67f\le\Delta x\le4.45f\)。这样 <code>roi_mask</code> 恰好是 <code>delta_x</code> 的非零支撑。两态在其余体元逐位相同。两种半占比掩膜 <code>void_mask</code> 和 <code>core_mask</code> 只描述占比至少一半的区域。气缝中混合体元的正确标签仍可大于零，不能把半占比掩膜默认为纯空气。</p>
+<h3 id="_5">两套求解共享的只有装置与背景</h3>
+<p>每件、每频只生成一次实际开关反射系数，两态共用同一套容差。两态各自从独立场求解开始，未传递上一态的场缓存或 Krylov 向量。响应均由完整 18 列近场反应和相同的负载消元得到。所谓 <code>fine_s</code> 与 <code>cf_fine_s</code> 的 18×18 端口读出中，前 16 个为匹配端口，后两行为开路电压的一半，末两列没有外加波。不能把两只接收探头当成普通匹配激励端口。</p>
+<p>记 \(S\) 为前 16 端口散射矩阵，\(P\) 为两只探头对前 16 端口的读出，\(A\) 选择四个有源端口，\(B\) 选择其余十二端口。对码 \(j\) 及实际反射 \(\Gamma_j\)，令</p>
+<p>\[
+L_j(S)=A+B(I-\Gamma_jB^\top S B)^{-1}\Gamma_jB^\top SA .
+\]</p>
+<p>拟合波和 H2 为 \(A^\top SL_j(S)\)，H1 为 \(PL_j(S)\)。调用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_parasitic_ceiling_break_20261209/network.py">相同端口传输</a>时，主件与宿主各自使用其 \(S\) 得到各自的 \(L_j\)。波差先完成两次非线性读出再相减。共同空场若同时扣除则精确抵消，未把导数或负载不变近似当成此差。</p>
+<p>方阵只取上三角含对角，H1 保留完整矩形。拟合、H1、H2 分别有 \(4\times24\times10=960\)、\(4\times24\times2\times4=768\)、\(24\times10=240\) 个复键。实、虚部分量独立加噪，故若以实标准差 \(\sigma\) 归一化，\(m\) 个独立复键的噪声平方范数期望为 \(2m\sigma^2\)。存档的两态差向量均为干净波之差，判读时不能额外引入两份独立噪声。两档的标准高斯抽样完全相同，仅 \(\sigma\) 相差 \(\sqrt{10}\) 倍，必须逐档独立处理。</p>
+<h2 id="_6">文件隔离与审核</h2>
+<p>数值根目录为 <code>.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212/seam_panel/</code>。只允许在线反演读取对应主件当前档的 <code>coded_70</code> 或 <code>coded_80</code> 以及配套的 <code>coded_sigma_70</code> 或 <code>coded_sigma_80</code> 和公开名义装置。主件文件虽然包含两档，严禁利用它们相消、互相选解或共享拟合的仪器量。新材料参数、可重建材料的种子、审计日志及离线文件均不进入在线输入。原有 25 个离线字段完整保留，新增 12 个离线字段如下。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>离线键</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cf_x_fine</code>、<code>cf_x_projected</code></td>
+<td>反事实宿主的 24³ 实对比度及按 \(2^3\) 细格平均的 12³ 标签</td>
+</tr>
+<tr>
+<td><code>cf_fine_s</code></td>
+<td>宿主五频的 18×18 端口读出</td>
+</tr>
+<tr>
+<td><code>cf_coded_clean</code>、<code>cf_h1_clean</code>、<code>cf_h2_clean</code></td>
+<td>宿主拟合、隐藏接收和 4.60 GHz 干净复波</td>
+</tr>
+<tr>
+<td><code>delta_x</code></td>
+<td>主件 <code>x_fine</code> 减 <code>cf_x_fine</code></td>
+</tr>
+<tr>
+<td><code>delta_coded</code>、<code>delta_h1</code>、<code>delta_h2</code></td>
+<td>主件干净波减宿主干净波，形状依次为 (4,24,4,4)、(4,24,2,4)、(24,4,4)</td>
+</tr>
+<tr>
+<td><code>roi_fraction</code>、<code>roi_mask</code></td>
+<td>替换区子格占比及严格正占比布尔支撑</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="synthesize.py">生成器</a>写入前在内存核对 41 个字段的集合、尺寸、类型和有限性，逐样本检查两态掩膜、差值支撑、符号与粗格投影，按同一容差重读两态全部频率端口并逐位比对，并检查两档标准噪声一致。先写 <code>vault</code> 和审计回执，再原子落盘 <code>legal</code>。独立<a href="verify_generation.py">回执核验器</a>只检查清单、文件元数据、法定数组的 NPY 头、原方程回执和计时。它不解码波数据，也不打开任何 <code>vault/*.npz</code>。全组预测封存之后才由主评估程序执行独立评分。</p>
+<h2 id="_7">计算账及精度边界</h2>
+<p>2026 年 12 月 13 日新加坡时间 00:17:53 完成设计冻结，00:18:56 启动采集主函数，00:19:53 结束。一次完成，无失败、无重抽、无云端作业。主态及宿主各 30 个状态，18 列逐一对原方程检查</p>
+<p>\[
+\epsilon_j=\frac{\|T_j-G(\chi T_j)-B_j\|_2}{\|B_j\|_2}.
+\]</p>
+<p>这里 \(B_j\) 表示第 \(j\) 个开路入射场。MPS 迭代后在 CPU 以复双精度重算全域残差，使用同一离散模板及入射场。最大残差主态 \(4.8112\times10^{-7}\)、反事实 \(5.9805\times10^{-7}\)，均低于门槛 \(10^{-5}\)。共执行 50,732 列 Green 作用，9 个状态调用长重启分支，CPU 求解回退 0 列。该界针对原方程残差，不能当作场误差、离散化误差、两态差相对误差或带外预测误差的严格上界。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主态频率状态计时，含共用装置首建约 1.956 s</td>
+<td style="text-align: right;">10.504 s</td>
+</tr>
+<tr>
+<td>反事实频率状态计时，共用已建立的装置</td>
+<td style="text-align: right;">7.852 s</td>
+</tr>
+<tr>
+<td>六件活动墙钟合计，含上述两项及几何、组装、写库等</td>
+<td style="text-align: right;">18.820 s</td>
+</tr>
+<tr>
+<td>限速等待</td>
+<td style="text-align: right;">37.062 s</td>
+</tr>
+<tr>
+<td>压力检查和等待，无压力事件</td>
+<td style="text-align: right;">1.535 s</td>
+</tr>
+<tr>
+<td>生成进程总墙钟，含导入等其余开销</td>
+<td style="text-align: right;"><strong>58.034 s</strong></td>
+</tr>
+<tr>
+<td>生成进程 CPU 时间</td>
+<td style="text-align: right;"><strong>12.779 s</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>使用 Apple M4、Python 3.13.13、PyTorch 2.14.0、NumPy 2.5.3、SciPy 1.18.1。单进程、CPU 与 FFT 各一线程，nice 19，平均 0.2202 核。各项是合成费用，未混入训练、推理、全波精修或独立评分费用。</p>
+<h2 id="_8">复现</h2>
+<p>从项目根目录运行。原名义装置位于 <code>.artifacts/port_maxwell_highres_3d_benchmark_20261211/legal/design.npz</code>。已有观测请复用<a href="manifest.txt">清单</a>列出的 20 个文件，合计 1,950,447 字节。核对时只读回执及合法文件头。</p>
+<pre><code class="language-sh">name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+S=research/$name/seam_panel
+G=.artifacts/$name/seam_panel
+PY=Gaussian/.venv_nn/bin/python
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/audit_figure.py&quot;
+</code></pre>
+<p>仅当需要复算采集时，在支持 Apple MPS 的机器上使用独立空目录。该命令按原合同重新造波，没有覆盖原件。</p>
+<pre><code class="language-sh">work=$(mktemp -d &quot;$G/replay.XXXXXX&quot;)
+nice -n 19 &quot;$PY&quot; -B -u &quot;$S/synthesize.py&quot; --out &quot;$work&quot; --cpu-fraction 0.22 &gt; &quot;$work/synthesis.log&quot; 2&gt;&amp;1
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot; --out &quot;$work&quot; --tables &quot;$work/tables&quot;
+</code></pre>
+<p>如遇中断，按原输出目录追加日志并从已完整写入的主件之后恢复，保留各次 <code>audit/run_*.json</code>。任何额外恢复回执都需与新计时一起保存。不同硬件与库版本上的迭代时长及舍入可能变化，复核以原方程、完整字段和冻结种子为准。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="DESIGN_ZH.md">Markdown 原文</a></footer></body></html>

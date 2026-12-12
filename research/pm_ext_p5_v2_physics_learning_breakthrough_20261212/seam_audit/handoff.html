@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>复算与交接 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="../seam_panel/design.html">配对观测</a><a href="index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="../cavity_localfield/index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="theory.html">公式与证明</a><a href="handoff.html" aria-current="page">复算与交接</a><a href="freeze.html">冻结记录</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">成对反事实的离线补偿复现</h1>
+<p><a href="index.html">结果与边界</a> · <a href="freeze.html">先验冻结</a> · <a href="theory.html">数学推导</a> · <a href="../seam_panel/protocol.html">观测合同</a> · <a href="manifest.txt">数值包文件清单</a></p>
+<h2 id="_2">数据权限和顺序</h2>
+<p>本目录仅用于第五轮主组、母法和附属见证全部完成封存后的离线分析。六件新材料的主观测由 Sol 独立生成，来源和首次曝光边界见<a href="../seam_panel/design.html">采集说明</a>。原始 Port–Maxwell 物理的署名来自母论文 V8，按文档记为 Zheng Huijie。Astra 提出附加假设、授权开库与裁决，Sol 实现本附加审计。这里使用了真实宿主、局部替换支撑、干净波和装配，禁止把任何字段回送到在线求解、训练或选择。</p>
+<ol>
+<li>2026 年 12 月 13 日 00:25:36，新加坡时间，固定<a href="freeze.json">参数</a>和<a href="freeze.html">约定</a>。</li>
+<li>收到 Astra 开放通知后，于 00:50:35 核对 <code>localfield/evidence/{seal,parent_seal,witness_seal}.json</code> 的 <code>complete=true</code> 并记录开放时点。执行器在运行中还逐件检查预注册的主组与母法两份完成标志。没有打开任何逆解。</li>
+<li>先用 <code>seam_panel/vault</code> 里每物体的 <code>x_fine</code>、<code>cf_x_fine</code>、<code>delta_x</code>、<code>roi_mask</code>、<code>tolerance</code>、<code>coded_clean</code>、<code>cf_coded_clean</code>，在实际装配的四个拟合频点做最多三次受限更新。程序保留全部试步，可行域只允许宿主变动。此阶段没有读入 H1 或 H2 标签，物理算子仍按原合同解 18 个开路右端。</li>
+<li>六件全部锁定后，另写 <code>fit_seal.json</code>。再读两态留出标签、噪声标准差与差向量，计算 H1 和 4.60 GHz H2 读出。<code>waves</code> 目录所有读数完成后，才统计、绘图和复算。热噪声的两种档位不参与补偿。</li>
+<li>冷启动复算用同一全波求解器重解已锁定终态五频，以独立的 16 阶端口加载方程核验波形，并用另一套实数拼接和缩放互补误差函数核对等先验二择一错误率。复算没有改变任何补偿候选。</li>
+</ol>
+<h2 id="_3">环境与命令</h2>
+<p>从项目根目录运行。原设计 <code>.artifacts/port_maxwell_highres_3d_benchmark_20261211/legal/design.npz</code> 可从<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-physics-learning-20261212">已有数值包</a>恢复。新观测按<a href="../seam_panel/manifest.txt">六件清单</a>放到本轮 <code>.artifacts</code> 目录的 <code>seam_panel</code>，补偿结果按<a href="manifest.txt">本目录清单</a>放到同层 <code>seam_audit</code>。复核统计和误差图只用补偿输出及原封存文件。统一灰度切片另读主态和宿主标签，各步骤均不加载逆解。<code>check_algebra.py</code> 只用随机小矩阵。</p>
+<pre><code class="language-sh">name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+U=research/$name
+S=$U/seam_audit
+J=.artifacts/$name
+G=$J/seam_audit
+PY=Gaussian/.venv_nn/bin/python
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+nice -n 19 &quot;$PY&quot; -B &quot;$S/check_algebra.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/summarize.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/figure.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/slices.py&quot;
+</code></pre>
+<p>全新复算请在单独的项目副本中进行，保留原封存标志和原始输入，不复制已有的 <code>seam_audit</code> 输出目录。主进程默认按实际生成时的 Apple MPS 环境运行。<code>--released-at</code> 记录本组实际开放时点，不能用于绕过其他未开放的材料或实验。</p>
+<pre><code class="language-sh">mkdir &quot;$G&quot; &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B -u &quot;$S/run.py&quot; --released-at &quot;2026-12-13T00:50:35+08:00&quot; &gt; &quot;$G/run.log&quot; 2&gt;&amp;1 &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/summarize.py&quot; &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/figure.py&quot; &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/slices.py&quot; &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B -u &quot;$S/verify_results.py&quot; &gt; &quot;$G/replication.log&quot; 2&gt;&amp;1 &amp;&amp;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/summarize.py&quot;
+</code></pre>
+<p>如遇进程中断，在原始复算目录追加日志，同一脚本跳过已写齐的材料并把额外进程回执按序保留。必须使用同一冻结合同。跨硬件可能存在舍入和执行时间差异，需重新核查字段、原方程残差及全波下降轨迹。</p>
+<h2 id="_4">文件及轴定义</h2>
+<ul>
+<li><code>fit/seamNN.npz</code> 的 <code>free</code> 为 C 序自由体素下标。<code>trajectory</code> 是含原宿主的接受序列，<code>trials</code>、<code>trial_fit</code> 保存所有尝试的材料与带内上三角复波。<code>initial_s</code>、<code>first_s</code>、<code>final_s</code> 为四个拟合频点的 18×18 开路场端口读出。<code>dz_first</code>、<code>dz_final</code> 为在原宿主上作首步和终态总改动的方向阻抗导数，保留 18 行和前 16 激励列。</li>
+<li><code>fit/seamNN.json</code> 给出活动集、后备优化和终止原因，完整保留每一步试探及逐列原方程回执。<code>fit_seal.json</code> 是本附加审计六条带内轨迹的封存凭据。</li>
+<li><code>waves/seamNN.npz</code> 用 <code>阶段_通道</code> 作为键。阶段为 <code>base</code>、<code>linear</code>、<code>first</code>、<code>linear_final</code>、<code>final</code>，另有 <code>target</code> 和 <code>replay</code>。通道为 <code>fit</code>、<code>h1</code>、<code>h2</code>，独立复数长度为 960、768、240。所有数组均为干净波。<code>waves/seamNN.json</code> 记录留出阶段原方程和时间。</li>
+<li><code>run_*.json</code> 及 <code>run.log</code> 是执行与限速凭据。<code>replication.json</code> 和 <code>replication.log</code> 是独立复算记录。<a href="steps.csv">逐次试步</a>和<a href="states.csv">逐个场状态</a>用于核对带内筛选与精度。<a href="materials.csv">材料表</a>每件一行。<a href="consistency.csv">一致性表</a>区分同态重解差与非线性余量。<a href="distances.csv">完整误差表</a>保留 6 件 × 2 档 × 5 组键 × 5 种读出，共 300 行。</li>
+<li><code>held</code> 指 H1 与 H2 联合，<code>joint</code> 指拟合、H1、H2 三组合并。<code>bayes</code> 为已知两个固定候选和装配时的理想等先验错误率，极小时可数值下溢。请同时报告 <code>log10_bayes</code>，不要将浮点零写成严格零概率。</li>
+</ul></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

@@ -429,3 +429,9 @@ pm_p5v2_offset_panel_20261212 六件首次检验，原高分组与此前确认�
 ## 材料退化、开关公差和实物计时
 
 pm_p5v2_shift_panel_20261212 和 pm_p5_v2_closed_contrast_confirmation_20261212 各六件，另有三个已曝光开域组与一个母闭腔组。实物两实例仍为两件，重复计时不能增加样本数。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)
+
+<!-- PM_P5V2_LOCALFIELD_20261213 -->
+
+## 局域场与细节可辨性
+
+pm_p5v2_seam_panel_20261213 及 pm_p5_v2_closed_localfield_confirmation_20261213 各新增六件。开域每件的气隙或夹层另有一套替代态，不作为额外样本。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)

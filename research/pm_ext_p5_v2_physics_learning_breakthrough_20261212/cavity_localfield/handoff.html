@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>复算与交接 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="../seam_panel/design.html">配对观测</a><a href="../seam_audit/index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="theory.html">公式与证明</a><a href="tables.html">逐件表</a><a href="handoff.html" aria-current="page">复算与交接</a><a href="freeze.html">冻结记录</a><a href="claim.html">闭腔假说</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">局域场先验闭腔试验复算说明</h1>
+<p><a href="index.html">主报告</a> · <a href="tables.html">逐件结果</a> · <a href="theory.html">物理推导</a> · <a href="freeze.html">事前规则</a> · <a href="observations.csv">观测 ID</a> · <a href="PACKAGE_FILES.csv">发布明细</a> · <a href="EXTERNAL_INPUTS.csv">外部依赖</a></p>
+<h2 id="1">1　输入及冻结</h2>
+<p>从 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging">Inv_SLAM 研究仓库</a> 根目录执行，遵循<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/README.md">实验手册</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/OPERATORS_ZH.md">算子与设备</a>和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/BASELINES_AND_ERRATA_ZH.md">基线勘误</a>。复算需 Python、NumPy、SciPy、PyTorch CPU、threadpoolctl，作图另需 Matplotlib 和 DejaVu Sans。代码使用既有共享算子的相对路径，无云服务依赖。</p>
+<ul>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highq-parasitic-20261209">高 Q 母观测</a> 的 closed_modal 下 contract.json 和 legal.npz。原组 pmpc09_3d_01 至 06 仅取 p4_k20_s75_r2_l1 与名义装置。sealed.npz 只在裸阵封存后提取 H2 名义码，完整复波封存后评分。</li>
+<li>新族 pm_p5_v2_closed_localfield_confirmation_20261213 共 p5lf_3d_01 至 06。每件三份完整 ID，分别取 3 GHz 入带、3 GHz 新站和 3.36 GHz 新码。<a href="observations.csv">observations.csv</a> 中每个对象的数组键和编号一一对应。代码使用旧程序材料生成器的新种子 14583200 至 14583205。计分后这些材料已曝光，不应再作首轮确认。</li>
+<li>可选的<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-overlapping-20261212">前轮未白化结果</a>只在成绩封存后复核 R 组 C0 和 N 是否与此前 C0 和 F 一致。解算端不需要该文件。</li>
+</ul>
+<p>单机示例把需要隔离的评分参考移到计算进程不读取的子目录。实做时先把参考传回离线侧并从求解机移除，隔离更严格。物理求解器只收公开合同、合法入带波和名义器件。要按相同权限边界复算，可用独立的采集、求解及离线主机。每个进程的输入见下文。</p>
+<h2 id="2">2　从生成或已存观测重放</h2>
+<p>在 bash 中使用新的输出目录。原始封存文件和冻结记录保持不变。下例按同一合同重新生成确认组。若要复用存档测量，把调用 confirm.py 的一行换成复制本轮 confirmation 子目录。停止原因和计时可随处理器及浮点实现改变。前次预测的跨设备末位差仅作核验，不作为复演的选型依据。</p>
+<pre><code class="language-bash">set -e
+U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+J=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+D=.artifacts/port_maxwell_highq_parasitic_20261209/closed_modal
+X=&quot;$U/cavity_localfield_replay&quot;
+Y=&quot;$J/cavity_localfield_replay&quot;
+test ! -e &quot;$X&quot;
+test ! -e &quot;$Y&quot;
+mkdir -p &quot;\(X" "\)Y/inputs&quot; &quot;$Y/scored&quot;
+cp &quot;\(U/cavity_localfield/"*.py "\)X/&quot;
+cp &quot;\(U/cavity_localfield/"{CLAIM_ZH.md,FREEZE_ZH.md,LOCK.json,observations.csv} "\)X/&quot;
+export PM_LF_OUT=&quot;$Y&quot;
+export P5_CAVITY_INPUT=&quot;$Y/inputs&quot;
+export PM_LF_HISTORY=&quot;$J/cavity_response&quot;
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export VECLIB_MAXIMUM_THREADS=1 CUDA_VISIBLE_DEVICES=&quot;&quot; PYTHONDONTWRITEBYTECODE=1
+cp &quot;\(D/contract.json" "\)Y/inputs/&quot;
+python &quot;$X/freeze.py&quot;
+python &quot;$X/confirm.py&quot;
+mv &quot;\(Y/confirmation/sealed.npz" "\)Y/scored/confirmation.npz&quot;
+cp &quot;\(D/legal.npz" "\)Y/inputs/&quot;
+python &quot;$X/online.py&quot;
+mv &quot;\(Y/scored/confirmation.npz" "\)Y/confirmation/sealed.npz&quot;
+P5_CAVITY_INPUT=&quot;\(D" python "\)X/nominal.py&quot;
+mv &quot;\(Y/confirmation/sealed.npz" "\)Y/scored/confirmation.npz&quot;
+python &quot;$X/forecast.py&quot;
+python &quot;$X/double.py&quot;
+mv &quot;\(Y/scored/confirmation.npz" "\)Y/confirmation/sealed.npz&quot;
+export P5_CAVITY_INPUT=&quot;$D&quot;
+for step in grade verify provenance history attribution mechanism paths tables figures
+do
+    python &quot;\(X/\)step.py&quot;
+done
+</code></pre>
+<p>若无需对照历史数组，可以去掉循环中的 history。原记录的 double.py 和离线评分均在留出预测全部封存后执行，二者互不需要对方的输出，后续的误差分解和权重复核需要两份结果都就绪。</p>
+<h2 id="3">3　从已存数组独立复核</h2>
+<p>下面只重算分数、试探受理、误差分解、坐标变换、连续场采样和图表。不调用新的三维体解。另可在同一份副本中先执行 double.py，重做 48 个终态的复双精度体解。</p>
+<pre><code class="language-bash">set -e
+U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+J=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+X=&quot;$U/cavity_localfield_review&quot;
+Y=&quot;$J/cavity_localfield_review&quot;
+test ! -e &quot;$X&quot;
+test ! -e &quot;$Y&quot;
+cp -R &quot;\(U/cavity_localfield" "\)X&quot;
+cp -R &quot;\(J/cavity_localfield" "\)Y&quot;
+export PM_LF_OUT=&quot;$Y&quot;
+export P5_CAVITY_INPUT=.artifacts/port_maxwell_highq_parasitic_20261209/closed_modal
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export VECLIB_MAXIMUM_THREADS=1 CUDA_VISIBLE_DEVICES=&quot;&quot; PYTHONDONTWRITEBYTECODE=1
+for step in freeze grade verify provenance history attribution mechanism paths tables figures
+do
+    python &quot;\(X/\)step.py&quot;
+done
+</code></pre>
+<h2 id="4">4　原始证据与日志</h2>
+<p><a href="manifest.txt">manifest.txt</a> 列出相对本轮 .artifacts 子目录的数值文件。<a href="PACKAGE_FILES.csv">PACKAGE_FILES.csv</a> 采用仓库根目录相对路径，含 65 项脚本、表格、图件与文档，71 项数值证据。24 项共享程序、母观测与可选历史文件另列为 <a href="EXTERNAL_INPUTS.csv">EXTERNAL_INPUTS.csv</a>。在原工作树执行 <code>python research/pm_ext_p5_v2_physics_learning_breakthrough_20261212/cavity_localfield/manifest.py</code> 可重建清单并核验时序、预算、表行、数组与脚本。图表重放副本中的新时间戳与归档日志不属于原始执行记录。</p>
+<ul>
+<li>confirmation/legal.npz 为六件新组的码表、名义反射与带噪入带波，confirmation/sealed.npz 为离线参照。confirmation/acquisition.json 记录生成时序。</li>
+<li>每件每臂的单独 NPZ 保存原始开路波、材料起点与终点、所有试探及上三角带载波、投影前后引导与 trace_json。L、N、B 含输入坐标、样本、原始和链式曲率。N、B 还保存 3745 个网络参数和拟合尺度。所有文件均可用 NumPy 的 allow_pickle=False 读取。</li>
+<li>materials.npz 为汇总两格材料和入带预测。bare.npz 为 14×14 与 12×12 裸阵。nominal.npz 只含 12 份 8×8 名义码。predictions.npz 为同一终态两格材料及 H1 的 2×4、H2 的 8×4×4 复波。对象轴先 R 再 T，方法轴 C0、N、L、B。对应封存回执为 materials.json、bare.json 和 seal.json。</li>
+<li>double.npz 保存独立复算的原波、两个留出波、H2 首码增广解和两个坐标的曲率。tangent.npz 保存以 C0 为共同点的均值、块内响应及精确非线性余项。两者均为事后核验，不进入在线选择。</li>
+</ul>
+<h2 id="5">5　执行记录</h2>
+<p>同一专属单线程 x86_64 Colab CPU，Python 3.13.18、NumPy 2.4.6、SciPy 1.16.3、PyTorch 2.14.1+cpu，无 GPU。2026 年 12 月 13 日新加坡时间，00 时 16 分 23 秒冻结。首次远端命令因工作目录重置，在打开采集日志时终止，未进入生成器。补建本次输出目录后原生成程序完整执行一次，耗时 48.110 秒。00 时 18 分 08 秒六件完成，封存参考回传并从求解机移除后，再交付原组六件合法输入。</p>
+<p>00 时 23 分 17 秒材料封存，45 秒全部裸阵封存，之后提取名义 H2 码，55 秒全部预测封存。00 时 24 分 00 秒评分。整批拟合含装配 285.079 秒，裸阵 27.483 秒，名义码与带载响应 0.037 秒。每端点计费时都全额扣除冷装配 46.398 秒，内含入带 18.427 秒、留出 27.972 秒。实际整批只装配一次，摊销列独立保留。进程启动、软件导入、观测生成、文件传输、证据封装和离线评分不计入反演。独立复双精度重算另用 98.650 秒，所有证据回传后于 00 时 25 分 52 秒释放本次专属实例。</p>
+<p>主终点冻结后另作描述性受理步数核查，paths.py 从原试探读取共同步数和各自终点材料。该步骤无新求解、无中间留出读出。复查保留正式得分，不改变任一停止位置。</p>
+<p>在仅含清单内代码、冻结文件、原始数组、独立体解精度记录及外部依赖的副本上重做了离线核验。首次最简副本省去 precision.json，误差分解按缺失项停机。补齐已归档的精度记录后，scores.csv、deltas.csv、signed.csv、paired_effects.csv、mechanism.csv、coordinate.csv、path_materials.csv、matched_steps.csv 和 TABLES_ZH.md 均与原文件逐字节一致。独立体解耗时和精度统计由 double.py 生成，免体解复查时须一并保留这份记录。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>造波方案 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="design.html">配对观测</a><a href="../seam_audit/index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="../cavity_localfield/index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="protocol.html" aria-current="page">造波方案</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">微小气缝和偏心介质的成对开域确认合同</h1>
+<p><strong>主张</strong>　在相同介质和装配下，封住内缝或移除高介电薄层产生的端口变化可以单独计算。检验恢复出的材料是否保留原始细节，并检查未用于求解的复波，才能区分细节被抹平、背景误差与仪器扰动。全局材料误差和整件波误差都小仍不能单独证明细节恢复。已有观测没有下面六个随机宿主和严格同装配的局部替换干净波对，因此新增数据。</p>
+<p><strong>范围与来源</strong>　组 <code>pm_p5v2_seam_panel_20261213</code>。原端口物理署名按母论文 V8 第 3 行写为 Zheng Huijie，装置来自 <code>pm_highres3d_20261211</code>。Astra 负责主张、反证与封存后裁决，Sol 独立定义新材料、生成主观测及反事实并审核原方程。沿用 <code>shift_panel</code> 的字段、采集及噪声合同。本组六件均为首次生成。只复用装置和求解代码，不读旧几何数组、反演、模型或测量来生成本组。禁止筛件、按响应重抽、回调训练或调整网络和判据。</p>
+<h2 id="_2">抽样及尺度</h2>
+<p>根种子为 \(s_i=261213581+i\)，\(i=0,\dots,5\)，材料名 <code>seam00</code> 到 <code>seam05</code>。每件两项完整观测 ID 为 <code>p5v2_seamNN_70</code> 和 <code>p5v2_seamNN_80</code>，见<a href="observations.csv">登记表</a>。本组仅有六件独立材料。每件的两档噪声、两种局部状态、同一物体的频率与端口均为配对条件。</p>
+<p>采用 3 GHz 真空波长为单位，边长 1.25，细格 24³。几何流 <code>default_rng([s_i,22213])</code>。依次抽取 SciPy <code>Rotation.random</code> 的均匀姿态 \(Q\)，中心 \(c\) 的三分量各在 \([-.083,.083]\)，相位 \(\phi\in[0,2\pi)\)，\(r_0\in[.296,.326]\)，\(a\in[.10,.17]\)，\(b_0\in[1.08,1.46]\)，\(b_1\in[2.15,2.69]\)，\(\beta\in[-.32,.32]\)，\(d\in[.019,.025]\)，\(p\in[4.55,5.34]\)。各区间均匀独立，一次取定。每件使用相同的参数抽取顺序，未用到的随机量也保留该顺序。</p>
+<p>物理点 \(q\) 的局部行向量 \((u,v,w)=(q-c)Q\)。记 \(r=\|(u,v,w)\|\)，单位方向 \((x,y,z)=(u,v,w)/r\)，原点方向取零。宿主支撑为 \(r&lt;R_i\)，</p>
+<p>\[
+R_i=r_0\{1+aF_i(x,y,z)+.05\cos(3.2z+\phi)\sin(4x-\phi)\}.
+\]</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>径向函数 \(F_i\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>\((x^2-y^2)\cos\phi+2xy\sin\phi\)</td>
+</tr>
+<tr>
+<td>01</td>
+<td>\(4z^3-3z\)</td>
+</tr>
+<tr>
+<td>02</td>
+<td>\(\sin(\pi z+\phi)(x^2-y^2)\)</td>
+</tr>
+<tr>
+<td>03</td>
+<td>\(\sin(2.5x+\phi)\cos(3.3y-\phi)\)</td>
+</tr>
+<tr>
+<td>04</td>
+<td>\((x^3-3xy^2)\cos\phi+(3x^2y-y^3)\sin\phi\)</td>
+</tr>
+<tr>
+<td>05</td>
+<td>\(\sin(4y+\phi)\sin(3z-\phi)\cos(2x)\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>空气实对比度为零。支撑内有一面连续起伏的介质分界，位置 \(w=.035\sin(12u+\phi)+.041\cos(9v-\phi)-\beta u\)。低于分界取 \(b_0\)，其余取 \(b_1\)，再叠加 \(.19\sin(9u-10v+\phi)\cos(8w-\phi)\)。这是该件的<strong>反事实宿主</strong> \(t_0\)。实相对介电常数是 \(1+t_0\)。</p>
+<h2 id="_3">六种独立局部改动</h2>
+<p>所有位置均在局部坐标下定义，不移动或旋转同一实例充作另一件。主态在指定区域内，以 00 至 02 的空气零对比度或 03 至 05 的高对比度 \(p\) 替代原宿主，区域外严格保持 \(t_0\)。</p>
+<ol>
+<li><strong>seam00　曲面透镜缝</strong>。\(D=((u-.013)/.139)^2+((v+.018)/.111)^2\)。取 \(D&lt;1\) 且 \(|w-.017-.026\sin(14u+\phi)\cos(11v)|&lt;d(1-.18D)\)。</li>
+<li><strong>seam01　环状波纹缝</strong>。\(\rho=\operatorname{hypot}(u+.009,v-.011)\)，\(\theta=\operatorname{atan2}(v-.011,u+.009)\)。取 \(.058&lt;\rho&lt;.15\) 且 \(|w+.031-.022\sin(2\theta+\phi)|&lt;d(.90+.08\cos(3\theta-\phi))\)。</li>
+<li><strong>seam02　弯曲鞍面缝</strong>。取 \(|u|&lt;.135\)、\(|v-.027\sin(20u+\phi)|&lt;.065\) 且 \(|w-.025-2.4uv-.013\sin(15u-\phi)|&lt;d(1-.10|u|/.135)\)。</li>
+<li><strong>seam03　偏心高介电透镜</strong>。取 \(((u-.078)/.096)^2+((v+.034)/.075)^2+((w-.035-.023\sin(16u+\phi))/.038)^2&lt;1\)。</li>
+<li><strong>seam04　弯折偏心细核</strong>。\(v_0=.073+.019\cos(21u+\phi)\)，\(w_0=-.038+.025\sin(13u-\phi)\)，\(l=.037+.006\cos(16u-\phi)\)。取 \(|u|&lt;.132\) 且 \(((v-v_0)/l)^2+((w-w_0)/.039)^2&lt;1\)。</li>
+<li><strong>seam05　偏心曲面夹层</strong>。取 \((u/.128)^2+((w+.035)/.082)^2&lt;1\) 且 \(|v-.060-.024\sin(13u+\phi)-.20w|&lt;.034\)。</li>
+</ol>
+<p>所有 \(F_i\) 的绝对值不超过 1。00、04 分别为复数 \(x+iy\) 的二次和三次幂旋转后的实部，01 为三倍角公式，其余由正弦与余弦直接有界。故宿主必含半径 \(.296(1-.17-.05)=.23088\) 的球，且外接球半径不超过 \(.326(1+.17+.05)=.39772\)。加中心偏移仍在半边长 .625 以内。六处局部区域的最大半径可分别以上界 .212、.182、.189、.227、.215、.225 控制，均处于内球，生成时还逐子格检查。宿主内实对比度属于 [.89,2.88]，夹杂实对比度属于 [4.55,5.34]，均在 [0,5.5] 盒内。空气缝沿局部 \(w\) 方向全厚度介于 .03116 和 .050，约为 0.60 到 0.96 个细格。倾斜时法向厚度会更小。此处的真值是离散细格体平均，无法据此要求恢复连续表面以下的任意细节。</p>
+<h2 id="_4">离散定义及保密边界</h2>
+<p>每个细体素用 \(4^3\) 个子格中心等权求积，对两态使用完全相同的位置和宿主值。细格差 <code>delta_x</code> 为主态 <code>x_fine</code> 减反事实 <code>cf_x_fine</code>，粗格标签使用相应 \(2^3\) 体素均值。<code>roi_fraction</code> 为替换相占比，<code>roi_mask</code> 与 <code>feature_mask</code> 均为该占比严格大于零的体素。00 至 02 的 <code>void_fraction</code> 等于此占比，03 至 05 的 <code>core_fraction</code> 等于此占比，无关相恒为零。<code>void_mask</code>、<code>core_mask</code> 表示相应占比至少 0.5，允许材料混合体元。尤其 <code>void_mask</code> 不意味着细格真值恰为零。<code>material_fraction</code> 为主态非空气子格占比。</p>
+<p>在改动区域内，单子格差在气缝为负、夹杂为正。由宿主及替代值界知，气缝 \(0.89f\le -\Delta x\le 2.88 f\)，夹杂 \(1.67f\le\Delta x\le4.45f\)，其中 \(f\) 为替换相占比。因此离散差的支撑严格等于 <code>roi_mask</code>，混合体元不会引入符号相消。外部背景与几何完全相同。反事实标签、局部掩膜、真值差及所有波差只在<strong>全组封存后</strong>用于离线诊断，不作权重、方向、步长、端点、噪声估计、预算或方法选择。</p>
+<h2 id="_5">原始采集</h2>
+<ul>
+<li>沿用三分量 Galerkin VIE，约定 \(\exp(-i\omega t)\)，\(\chi=x(1+0.02i\,3\mathrm{GHz}/f)\)。两态均在同一 24³ 格上每频解 18 个开路右端，频率为 2.40、3.00、3.60、4.20、4.60 GHz。逐右端要求全域原方程复双精度相对残差不超过 \(10^{-5}\)。单进程 MPS，CPU 及 FFT 单线程，nice 19，累计进程时间限速低于 0.25 核，系统内存压力高时等待。仅允许用原几何和同种子恢复，并保留失败成本。</li>
+<li>独立装配流 <code>default_rng(s_i)</code> 先生成一份 \(12\times3\times3\) 的 RLC 乘数，在 [.995,1.005] 独立均匀抽取。两态共享该装配、端口、五频、24 个名义码和开关容差。拟合为前四频每码 \(4\times4\) 有源波，H1 为前四频每码 \(2\times4\) 未参与拟合的接收波，H2 为 4.60 GHz 每码 \(4\times4\) 有源波。三组主态减反事实干净复波差按原形存 <code>delta_coded</code>、<code>delta_h1</code>、<code>delta_h2</code>。共同空白相减时自动抵消。离线统计只取方阵上三角和 H1 全部通道，分别为 960、768、240 个复数。</li>
+<li>仅主态加噪。按母 <code>acquire.py</code> 的顺序抽 coded、fixed、ideal、H1、H2 高斯噪声，方阵上三角独立并镜像，H1 各复键独立。70、80 dB 共用同一标准噪声，各档按母采集合同实分量标准差缩放。禁止跨档消噪、共享估计或择优。</li>
+<li><a href="fields.csv">字段合同</a>的 <code>legal</code> 只有两档编码波及对应标度。在线每个反演只暴露当前档和名义装置。原 <code>vault</code> 25 键外新增 12 个离线键，两态的干净波、全端口态、材料与局部差可独立核验。全部 12 个主观测封存后，由独立评分程序开启离线库。合成者只在内存校验字段与物理方程，写入后不打开任何离线数组，不输出真值、留出波、响应幅度或细节评分。</li>
+</ul></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="PROTOCOL_ZH.md">Markdown 原文</a></footer></body></html>

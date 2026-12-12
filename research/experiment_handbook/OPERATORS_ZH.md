@@ -325,3 +325,9 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 材料退化、开关公差和实物计时
 
 材料训练端的空气场岭算子与在线估计材料的实切线不同。盒投影会重新引入可见误差。保留近端原建议的独立波和最终受理体的波。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)
+
+<!-- PM_P5V2_LOCALFIELD_20261213 -->
+
+## 局域场与细节可辨性
+
+P5 第五轮使用 p=3χ/(3+χ) 作正则坐标。原 χ 盒和原波审核仍适用。公开固定阵列载入和装配、BPS、训练和逐物冷进程分账。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)

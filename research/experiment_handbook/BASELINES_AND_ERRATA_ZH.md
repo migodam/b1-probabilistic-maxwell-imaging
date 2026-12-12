@@ -447,3 +447,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 材料退化、开关公差和实物计时
 
 训练端相同扰动经岭算子后强度也可能改变。两套训练成绩只能在同一输入上比较。210 秒的在线输出需在截止前完整预测，额外补算的历史状态只用作事后对照。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)
+
+<!-- PM_P5V2_LOCALFIELD_20261213 -->
+
+## 局域场与细节可辨性
+
+两条路径即使输入和粗网完全相同，稀疏转置乘的求和顺序也可在细网引入约 1e−12 级差别并放大。保留同机首次运行及排序归约重放，不能把同输入的轨迹差归因于前端校准。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)

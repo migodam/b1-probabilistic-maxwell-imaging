@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>公式与证明 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="../seam_panel/design.html">配对观测</a><a href="../seam_audit/index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="theory.html" aria-current="page">公式与证明</a><a href="tables.html">逐件表</a><a href="handoff.html">复算与交接</a><a href="freeze.html">冻结记录</a><a href="claim.html">闭腔假说</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">为什么把材料换成静电极化率，为什么计算还要回到 χ</h1>
+<p><a href="index.html">主报告</a> · <a href="freeze.html">事前冻结</a> · <a href="tables.html">逐件数值</a> · <a href="handoff.html">复算</a> · <a href="solver.py">引导实现</a></p>
+<h2 id="1">1　静电参考问题与真实求解问题</h2>
+<p>先考虑均匀背景介电常数 ε₀ 中半径 a 的均匀球体，内部介电常数 ε₀(1+χ)。在无自由电荷的静态均匀外场 E₀ 下，取极角 θ 和半径 r。满足球外无穷远边界、球心正则和拉普拉斯方程的解为</p>
+<pre><code>V外 = −E₀ r cos θ + A cos θ / r²
+V内 = −Eᵢ r cos θ
+</code></pre>
+<p>在 r=a 连续电势得到 Eᵢ=E₀−A/a³，法向位移连续给出 (1+χ)Eᵢ=E₀+2A/a³。代入 A/a³=E₀−Eᵢ，得 (3+χ)Eᵢ=3E₀。因此极化强度除以 ε₀E₀ 为</p>
+<pre><code>p(χ) = χ Eᵢ/E₀ = χ/(1+χ/3) = 3−9/(3+χ)
+</code></pre>
+<p>这样定义的 p 是相对于背景极化尺度的无量纲材料坐标。试验只引用这一标量变换。真实求解对象为有限频率多模矢量 PEC 腔内的立方体积基函数，局部场含边界、材料耦合与辐射项。没有把实际 Green 自作用设成 −I/3，也没有给未知材料添加球形几何约束。</p>
+<p>在 0≤χ≤4 上，p 单调、一一对应，值域为 [0,12/7]。连续场采样后须先裁剪 p，再用</p>
+<pre><code>χ(p) = p/(1−p/3) = 9/(3−p)−3
+p′(χ) = (1+χ/3)⁻²
+p″(χ) = −(2/3)(1+χ/3)⁻³
+χ′(p) = (1−p/3)⁻² = (1+χ/3)²
+</code></pre>
+<p>因此 p 方向压缩了高对比处的幅度，反向斜率介于 1 和 49/9 之间。对可行区间内 p 的扰动 h，有精确关系</p>
+<pre><code>χ(p+h)−χ(p) = h / [(1−p/3)(1−(p+h)/3)]
+</code></pre>
+<p>这意味着即使网络对 p 的拟合看起来更容易，换回 χ 时高对比区域的误差可能被放大。</p>
+<h2 id="2">2　必须同步变换曲率</h2>
+<p>粗格 m 为 216 个对比度。U 把每个 m 值复制给八个子体素，M=Uᵀ/8 取块平均。Jχ 是在细格 Um 处的入带原波雅可比，按独立上三角实虚部堆叠并除以噪声实分量标准差。m 的雅可比为 Jm=JχU。拟合 z=p(m) 时，m=χ(z) 逐分量变化，令 D=diag((1+m/3)²)。直接对各列求导，</p>
+<pre><code>Jz = Jm D
+JzᵀJz = D JmᵀJm D
+diag(JzᵀJz)ᵢ = diag(JmᵀJm)ᵢ (1+mᵢ/3)⁴
+</code></pre>
+<p>这里使用 Gauss–Newton 数据曲率作为局部尺度，未声称这是非零残差下的完整 Hessian。最后一个乘数上界为 2401/81。它是进入网络归一与裁剪前的比值。实际权重还依赖本件的全局均值和归一后的材料值。核验程序分别用解析链式法则、中心差分和独立复双精度开路场雅可比三条路径检查。<a href="coordinate.csv">逐件诊断</a> · <a href="double.py">重算</a></p>
+<p>N 与 B 使用相同 <a href="../implicit.py">ImplicitPrior</a>，仅输入坐标 z 分别为 m 与 p(m)，上限为 4 与 12/7，曲率使用相应对角元。每件、每臂独立重置种子 5121264。以归一体素中心坐标 x∈[−.5,.5]³ 编码 2x 及每轴四组正余弦，频率 .5、1、1.98、2.52，幅度 1/√max(1,f)。共有 27 个输入。两层宽度 48，SiLU 激活和第二层残差连接，标量输出，参数个数 (27+1)48+(48+1)48+(48+1)=3745。</p>
+<p>设 s=max(.05,max z)，u=z/s。曲率除以均值再开根，截在 [.25,4]，乘 1+2u 并归一至权重和为 1。拟合目标为网络输出与 u 的逐点加权平方差。Adam 更新 64 次，前 40 次学习率 .009，此后 .003。网络只拟合本件带噪入带波推得的粗格均值。直接在 12³ 子中心采样连续场，乘 s，再限于对应坐标值域。prox 内另有 6³ 离散混合输出，本次沿用前法，舍弃该离散返回值。每件保存最终权重和尺度，以 float64 独立复算连续样本。未加载任何跨件训练权重。</p>
+<h2 id="3">3　换坐标与体平均不交换</h2>
+<p>L 在 p(m) 上三线性插值，边界取最近值。对任何采样点，邻居权 wᵢ≥0 且 Σwᵢ=1。令 aᵢ=3+mᵢ，则原始 χ 采样为</p>
+<pre><code>χ(Σ wᵢ p(mᵢ)) = 1/(Σ wᵢ/aᵢ) − 3
+</code></pre>
+<p>这是加常量后的调和平均。以 A=Σwᵢaᵢ、S=Σwᵢ/aᵢ 表示，则与直接在 χ 上插值之差为</p>
+<pre><code>Σ wᵢmᵢ − χ(Σ wᵢ p(mᵢ)) = (AS−1)/S
+AS−1 = Σᵢⱼ wᵢwⱼ (aᵢ/aⱼ−1)
+     = Σᵢ&lt;ⱼ wᵢwⱼ (aᵢ−aⱼ)²/(aᵢaⱼ) ≥ 0
+</code></pre>
+<p>只有所有非零权邻居的材料相等时才取零。该不等式只对原始插值成立。它用于核验插值器，没有借此新增另一条物理臂。投影后同块必须等均值，因此逐点单侧关系通常消失。</p>
+<p>即便估计的均值与真块均值完全相同，拟合 p(m) 也不会还原块内 p 的平均。对一个真实块的八个子体素 χⱼ，令 t 为均值，dⱼ=χⱼ−t，a=3+t。恒等式</p>
+<pre><code>1/(a+dⱼ) = 1/a − dⱼ/a² + dⱼ²/[a²(a+dⱼ)]
+</code></pre>
+<p>两边取块平均后一次项消失，得到</p>
+<pre><code>p(t)−平均 p(χⱼ) = 9/(3+t)² · 平均 [dⱼ²/(3+χⱼ)] ≥ 0
+</code></pre>
+<p>这个差距反映非均匀性。若反演均值本来就有误差，p(m)−平均 p(χⱼ) 还含 p(m)−p(t)。本次只在封存后计算上述真值差距。该式指出先验的适用限制，不能用真值反过来改拟合目标。</p>
+<h2 id="4">4　原波与受理完全在 χ 空间进行</h2>
+<p>沿用 50 Ω 实参考和 exp(−iωt)。模态电场 E=B₀+GκXE，其中 Gᵀ=G，X 将实 χ 在三分量上重复，κ=−2πif，f 为对 3 GHz 的频率比。体电流 j=κXE，端口阻抗 Z=Z₀−a₀V B₀ᵀj。由</p>
+<pre><code>dj = κ dX E + κ X G dj
+Eᵀ = B₀ᵀ(I−κXG)⁻¹
+dZ = −a₀V κ Eᵀ dX E
+</code></pre>
+<p>得到 S=I−2(I+Z)⁻¹，dS=2(I+Z)⁻¹dZ(I+Z)⁻¹。a₀ 为端口变压比，V 为单元体积，Z 按参考阻抗归一。将有源口、寄生口分别记作 a、p，这里的下标 p 表示端口集合。每码 T=(I−S_pp Γ)⁻¹S_pa，加载波为 F=S_aa+S_ap ΓT。微分 T 并代回，</p>
+<pre><code>dF = dS_aa+dS_ap ΓT + S_ap Γ(I−S_pp Γ)⁻¹(dS_pa+dS_pp ΓT)
+</code></pre>
+<p>利用互易 Sᵀ=S、对角 Γ 和 Γ(I−S_pp Γ)⁻¹=(I−Γ S_pp)⁻¹Γ，最后的左因子恰为 (ΓT)ᵀ。令矩阵 W 的有源行为 I、寄生行为 ΓT，可写 dF=WᵀdS W。这里为普通转置。最小二乘用实虚堆叠，等价于对共轭内积取实部。载荷只改小矩阵，因此同一次开路多右端体解可供所有码和材料导数使用。<a href="../cavity_refine/common.py">共用体解</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_parasitic_ceiling_break_20261209/network.py">原加载器</a></p>
+<p>两格均值正则为 ‖m/.75‖² 加三向相邻差分除以 .55 的平方和。6³ 正演沿用母库热噪声和模型误差合并尺度，12³ 使用热噪声。设共同终点 m，Ω={v∈[0,4]¹⁷²⁸，Mv=m}。对反变换后的采样 s，求 g=projΩ(s)。每块 KKT 给出</p>
+<pre><code>gⱼ = clip(sⱼ−c,0,4)，Σⱼgⱼ=8m
+</code></pre>
+<p>以单调二分求 c，再对自由面残差作均匀修正。二次目标严格凸，因此 g 唯一，纵使无自由元时移位未必唯一。投影的非扩张性直接来自两点的投影一阶条件。设 gᵢ=projΩ(sᵢ)，有 (s₁−g₁)ᵀ(g₂−g₁)≤0，(s₂−g₂)ᵀ(g₁−g₂)≤0。相加得到 ‖g₁−g₂‖²≤(s₁−s₂)ᵀ(g₁−g₂)≤‖s₁−s₂‖‖g₁−g₂‖。差为零时结论也成立。</p>
+<p>从 u=Um 出发，在当前原始带载残差 r、材料雅可比 J 处解</p>
+<pre><code>min_{v∈Ω} ½‖r+J(v−u)‖² + 4‖v−g‖² + μ/2‖v−u‖²
+</code></pre>
+<p>令 b=r−Ju，τ=8+μ，h=(8g+μu)/τ。设 w=b+Jv，由约束最优性得 v=projΩ(h−Jᵀw/τ)。代入 w 得 400 维实方程 w−b−J projΩ(h−Jᵀw/τ)=0。每块自由面指示向量 e，若 eᵀe&gt;0，微分均值条件使投影雅可比为 P=diag(e)−eeᵀ/(eᵀe)。整块固定时取零。因此对应方程的雅可比 I+JPJᵀ/τ 正定。阻尼按 8、2、.5 顺序，数值解按投影 KKT 和均值残差审核。<a href="../cavity_refine/detail.py">共同凸解</a></p>
+<p>对方向 d=v−u，线性原波平方沿步长 α 的导数为 2(Jd)ᵀ(r+αJd)。因此初值取 −rᵀJd/‖Jd‖²，上限为 1 和 .8/‖d‖∞ 的较小者。无下降或步长过小则停。每次试探重新解完整非线性波，要求原波平方和及加 8‖u−g‖² 的目标都严格下降。失败只再试初值的四分之一。接受的凸组合保持盒与块均值，最后受理端点给出本段最小的已审计原波误差。没有任何不等式保证 H1 或 H2 下降。</p>
+<h2 id="5">5　把引导、材料和波的贡献分开</h2>
+<p>设细格真值 y，d＊=y−UMy。任何可行 u 的细节 d=u−Um 满足 Uᵀd=0。因此</p>
+<pre><code>‖u−y‖² = 8‖m−My‖² + ‖d−d＊‖²
+G(d) = 1−‖d−d＊‖²/‖d＊‖²
+     = (2 dᵀd＊−‖d‖²)/‖d＊‖²
+</code></pre>
+<p>G 是相对块常量起点消除的块内平方误差份额。计算 G(g−Um) 与 G(u−Um) 可检查网络建议经过全波受理后发生什么。比较 d₁ 与 d₀，令 Δ=d₁−d₀。直接相减，</p>
+<pre><code>G(d₁)−G(d₀) = [2 Δᵀ(d＊−d₀)−‖Δ‖²]/‖d＊‖²
+</code></pre>
+<p>第一项量化变化是否对准残留材料误差，第二项是变化本身的代价。粗格误差完全不变，G 增长等价于细格 Rel-L2 下降，但不能推出固定阈值 IoU 改善。<a href="mechanism.csv">逐臂</a> · <a href="paired_effects.csv">逐对</a></p>
+<p>对一组留出复波，将预测 b₁、b₀，无噪真波 q 和带噪真波 z 都除以 σ=.0002。以 ⟨x,y⟩=Re(xᴴy)/n，eⱼ=RMS(bⱼ−z)，δ=b₁−b₀，则</p>
+<pre><code>e₁²−e₀² = ‖δ‖²/n + 2⟨δ,b₀−q⟩ + 2⟨δ,q−z⟩
+e₁−e₀ = ⟨δ,b₁+b₀−2z⟩/(e₁+e₀)
+</code></pre>
+<p>第一行分出留出噪声。第二行把 δ 分成共同 C0 处的均值一阶项、块内一阶项和精确非线性余项，得到可相加的带符号差值。共同均值使第一项严格为零。若分母为零，两预测都等于 z，差值取零。用另一套复双精度体解重算后，反三角不等式将差值漂移限制为两臂读出变化 RMS 之和。H1 使用增广端口方程，H2 另对首码对照带载增广解。这个数值界不反映换噪声、换物体或模型误差的不确定性。<a href="signed.csv">噪声分解</a> · <a href="components.csv">复波差值</a></p>
+<p>若预测恰好无噪真波，且噪声独立圆复高斯、实虚方差各为 σ²/2，则 2n e² 服从 2n 自由度卡方。取各组 .995 分位得 H1 的 1.46345σ 和 H2 的 1.14516σ。并集界给出理想条件下至少一项超界概率不超过 .01。实际端口预测还含反演误差。此绝对参照与对 C0 的相对改善各自解释。</p>
+<h2 id="6">6　解封后的早停核查</h2>
+<p>正式端点出现不同受理次数，故追加一项描述性诊断。读取已保存的 12³ 试探，不改变终态。对任一方法 a，第 j 次原波受理后的细格材料误差记作 Eₐ(j)，受理总数为 nₐ，C0 对应 j=0。对 a、b 取共同步数 k=min(nₐ,n_b)，有</p>
+<pre><code>Eₐ(nₐ)−E_b(n_b) = Eₐ(k)−E_b(k) + [Eₐ(nₐ)−Eₐ(k)] − [E_b(n_b)−E_b(k)]
+</code></pre>
+<p>前两项是同一受理步数的分数差，后两个括号是实际多受理的尾段。它们不能告诉我们强迫接受被拒的候选会怎样。另列第一步和所有中间材料。中间态没有执行新的留出读出，不进入任何正式联合判定。<a href="path_materials.csv">受理后的材料</a> · <a href="matched_steps.csv">按步拆分</a></p>
+<h2 id="7">7　缩短现有改动能否补救</h2>
+<p>以下沿已解封端点的材料差做诊断，未重新求解或选择中间材料。只对每一件各自的两个终点 N 与 B 考察。它们有相同的 m，满足同一 Ω。令 Δ=d_B−d_N，对 0&lt;α≤1，u(α)=Um+d_N+αΔ 是两端点的凸组合，仍在 Ω。上文的平方差恒等式给出</p>
+<pre><code>G(d_N+αΔ)−G(d_N) = α·A − α²·Q
+A = 2 Δᵀ(d＊−d_N)/‖d＊‖²，Q = ‖Δ‖²/‖d＊‖²
+</code></pre>
+<p>只要 Δ 非零且 A≤0，就有 Q&gt;0，因而该差严格小于 0。此时沿现在两端点间的线段向 B 移动任意正比例，都会增加真材料误差。这个判断没有用阈值或波的局部线性近似。它也不能告诉我们在一个全新的非线性反演中改变步长、拟合坐标或先验正则会怎样。A 含未知真细节，仅可离线检查。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

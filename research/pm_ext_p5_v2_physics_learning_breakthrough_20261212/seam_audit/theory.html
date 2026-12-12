@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>公式与证明 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../localfield/index.html">局域场与速度</a><a href="../localfield/gallery.html">逐码复波</a><a href="../localfield/frontier.html">三轴比较</a><a href="../localfield/tables.html">逐件表</a><a href="../localfield/theory.html">公式与证明</a><a href="../seam_panel/design.html">配对观测</a><a href="index.html">真实装配补偿</a><a href="../fresnel_localfield/index.html">实测复验</a><a href="../cavity_localfield/index.html">高 Q 复验</a><a href="../localfield/handoff.html">复算与交接</a><a href="theory.html" aria-current="page">公式与证明</a><a href="handoff.html">复算与交接</a><a href="freeze.html">冻结记录</a><a href="../denoise/index.html">上一轮</a><a href="../native/index.html">全域细网</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">固定缺失细节，只用宿主补偿的推导</h1>
+<p><a href="freeze.html">预注册</a> · <a href="../seam_panel/design.html">原始材料及采集</a> · <a href="numerics.py">数值代数</a> · <a href="check_algebra.py">独立小矩阵检验</a></p>
+<h2 id="_2">问题由谁固定</h2>
+<p>给定主态 \(x_\star\)、局部替换后的宿主 \(x_0\)、真实仪器参数和真值差支撑 \(M\)。令 \(\mathcal I\) 为两态对比度都在 \([0.4,5.1]\) 且位于 \(M\) 外的体素集合。\(R\) 把这 \(n=|\mathcal I|\) 个实数嵌入完整格，其他位置补零。考虑</p>
+<p>\[
+\mathcal B=\{x_0+Ru:\ \|u\|_\infty\le0.3\}.
+\]</p>
+<p>对任一 \(x\in\mathcal B\)，\(x|_M=x_0|_M\)。所有含局部替换相的混合格也在 \(M\)，因此该集合不能把气缝或夹杂直接调回。对 \(v\in\mathcal I\)，\(0.1\le x_v\le5.4\)。设 \(F\) 为四频带内 960 维复向量，\(H_1\) 为 768 维复探头读出，\(H_2\) 为 4.60 GHz 的 240 维复向量。若 \(W\) 表示其中任一个通道或它们的拼接，任一可行终态 \(\widehat x\) 都给出</p>
+<p>\[
+\inf_{x\in\mathcal B}\|W(x)-W(x_\star)\|_2\le
+                    \|W(\widehat x)-W(x_\star)\|_2 .
+\]</p>
+<p>这条上界不需要优化器收敛。非零右端无法推出下界，固定三次试算没找到更近的波形也不能推出唯一性。\(H_1,H_2\) 从未进入选择。此处用到了真实宿主、仪器和缺失细节位置，不能把终态当作未知样品的可用反演方式。</p>
+<h2 id="_3">从非线性总场得到带载切线</h2>
+<p>令 \(D(x)=\alpha I_3\otimes\operatorname{diag}(x)\)，\(\alpha=1+0.02i\,3\mathrm{GHz}/f\)，\(T\) 为按 18 个开路源分列的总场，\(B\) 为相同排列的入射场。离散 VIE 和端口反应为</p>
+<p>\[
+C T=B,\quad C=I-GD,\qquad Z=Z_0+c B^\top D T .
+\]</p>
+<p>\(G\) 含源体元体积，\(c\) 取现有装置的 <code>port_factor</code>。普通转置表示电磁互易反应，不能替换成复共轭转置。假定场与后续小矩阵逆存在，且 \(G^\top=G\)。对实增量 \(h\)，</p>
+<p>\[
+dT=C^{-1}G\,dD\,T,\qquad dZ=cB^\top(I+DC^{-1}G)dD\,T .
+\]</p>
+<p>左乘 \(I-DG\) 后，\(I+DC^{-1}G\) 化为 \(I\)，因为 \((I-DG)D=DC\)。又 \(I-DG=C^\top\)，因此</p>
+<p>\[
+dZ=cT^\top dD\,T,\qquad
+(dZ)_{ab}=c\alpha\sum_{v\in\mathcal I}\sum_{r=1}^3 T_{rv,a} T_{rv,b} h_v .
+\]</p>
+<p>只需前 16 个激励列。划分端口索引 \(m\) 为前 16 个匹配端，\(h\) 为两只开路探头。记</p>
+<p>\[
+P=(I+Z_{mm})^{-1},\quad S=I-2P,\quad U=Z_{hm}P .
+\]</p>
+<p>由 \(dP=-P dZ_{mm}P\)，</p>
+<p>\[
+dS=2P dZ_{mm}P,\qquad dU=(dZ_{hm}-U dZ_{mm})P .
+\]</p>
+<p>令 \(A,B_p\) 分别选择四个有源端和十二个无源端。对各个实装配的对角反射 \(\Gamma\)，</p>
+<p>\[
+D_p=B_p(I-\Gamma B_p^\top S B_p)^{-1}\Gamma B_p^\top,\qquad
+L=A+D_pSA .
+\]</p>
+<p>从恒等式 \(L=A+B_p\Gamma B_p^\top SL\) 微分得到 \(dL=D_p dS L\)。于是主端 \(Y=A^\top SL\)、接收探头 \(H=UL\) 的变化分别为</p>
+<p>\[
+dY=(A^\top+A^\top S D_p)\,dS\,L,
+\qquad
+dH=dU L+U D_p\,dS\,L .
+\]</p>
+<p><code>tangent_columns</code> 将左右权 \(2(A^\top+A^\top S D_p)P\) 与 \(PL\) 直接乘入每个体素的三分量场，只合并主端上三角的十个独立复键。<code>terminal_direction</code> 独立地先沿一个方向构造 \(dZ\)，再依次计算 \(dS,dU,dL\)。一者得到逐体素列，另一者得到方向变化，两者可相互校验。公式是对精确离散方程的导数。实际 MPS 场迭代及复双精度回审只保证指定的原方程残差门槛，没有对有限精度迭代程序本身求导。</p>
+<p>独立随机小矩阵检验不接触任何目标。用 19 个假想自由度和 24 组反射，对矩阵加载波作中心差分，步长 \(2\times10^{-5}\)。逐列式与方向式相对差 \(6.19\times10^{-16}\)，主端和接收端的矩阵差分相对差分别为 \(3.39\times10^{-10}\) 与 \(1.28\times10^{-11}\)。这只验证端口链式法则及索引安排，不能代替真实全波核对。</p>
+<h2 id="_4">约束增量如何计算</h2>
+<p>在当前可行点 \(x_k=x_0+Ru_k\)，令 \(r\) 为 \(F(x_\star)-F(x_k)\) 的实部、虚部上下拼接，\(J\) 为同方式排列的带内切线，\(s=\operatorname{tr}(J^\top J)/n\)，\(\lambda=10^{-4}s\)。解</p>
+<p>\[
+\min_d\frac12\|Jd-r\|^2+\frac{\lambda}{2}\|d\|^2,\qquad
+\ell=-0.3-u_k\le d\le0.3-u_k=b .
+\]</p>
+<p>\(\lambda&gt;0\) 时二次型正定。梯度除以 \(s\) 后为 \(g=(J^\top J/s+10^{-4}I)d-J^\top r/s\)。最优条件是 \(d=\Pi_{[\ell,b]}(d-g)\)。逐坐标看，内部变量的梯度为零，命中下界者梯度非负，命中上界者梯度非正。程序按该条件选择活动集，在自由坐标上解正定线性方程。活动集循环或 32 轮仍未满足条件时，用 L-BFGS-B 求可行解后再校验活动集。数值回执中 <code>pg</code> 为</p>
+<p>\[
+\frac{\|d-\Pi_{[\ell,b]}(d-g)\|_\infty}{\max(1,\|J^\top r/s\|_\infty)} .
+\]</p>
+<p>该量不超过 \(10^{-7}\) 时记 <code>kkt_ok</code>。随机小问题与独立有界最小二乘的解相对差为 \(2.06\times10^{-15}\)。二次项约束本步大小，盒限制的是相对原宿主的累计改动。线性预测使用第一步完整可行增量。实际试步用 \(1,1/2,1/4\)，仅在非线性带内残差严格下降时接受。全组带内轨迹先锁定，再计算留出。</p>
+<h2 id="rms">为什么单键 RMS 很小仍可能分得清</h2>
+<p>固定一组 \(m\) 个独立复键，实数化为 \(2m\) 维。两种假设下均值分别为 \(\mu_0,\mu_1\)，实噪声协方差为 \(\sigma^2 I\)。设</p>
+<p>\[
+D=\frac{\|\mu_1-\mu_0\|}{\sigma},\qquad
+R_{\sigma}=\frac{D}{\sqrt{2m}} .
+\]</p>
+<p>\(R_\sigma\) 是干净波差的逐实分量均方根，以噪声标准差计。它没有包含新噪声实现。联合读出仅在条件独立时相加平方，\(D_{\rm joint}^2=D_F^2+D_{H_1}^2+D_{H_2}^2\)。两档共享标准高斯样本，不能跨档再作独立拼接。</p>
+<p>等先验下，高斯对数似然比为</p>
+<p>\[
+\Lambda(y)=
+\frac{(\mu_1-\mu_0)^\top[y-(\mu_1+\mu_0)/2]}{\sigma^2}.
+\]</p>
+<p>在假设 0 下 \(\Lambda\) 的均值 \(-D^2/2\)、标准差 \(D\)，在假设 1 下均值为 \(D^2/2\)，标准差不变。判别阈值为零，所以两类的误判率相同，</p>
+<p>\[
+P_e=\Phi(-D/2) .
+\]</p>
+<p>当 \(D=0\) 时取 \(P_e=1/2\)。为避免极小概率下溢，同时保存 \(\log_{10}P_e\)。例如带内 \(m=960\)，即使 \(R_\sigma=0.1\)，整体 \(D\) 已约为 4.38，等先验误判率约 1.4%。<strong>已知两个固定候选、装配完全已知、实分量独立同方差</strong>是这项理想计算的前提。真实逆问题包含未知几何、装配、建模误差和连续干扰参数。此处的误判率不代表实际盲测系统的错误率。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>
