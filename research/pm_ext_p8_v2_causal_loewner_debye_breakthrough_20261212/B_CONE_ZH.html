@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湿组织谱先验的补充反演 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_2">材料谱</a></li>
+<li><a href="#_3">共用条件与封存</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/B_CONE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">湿组织谱先验的补充反演</h1>
+<p>2026-12-12。此附加方案在五臂主批运行期间提出，先于本轮任一体模留出评分和补充反演。主反演已看到训练波及部分拟合轨迹。此处另行冻结，保持<a href="B_INVERSE_ZH.html">主五臂</a>、原预测与原阈值不变。八件均按统一规则追加一次，不由原方法的结果决定启动。所有主臂与补充臂均封存后才允许统一离线评分。</p>
+<h2 id="_2">材料谱</h2>
+<p>在已有浸没背景 16 上，每个自由体素使用独立的三个非负量 \(a,b,c\)。各自上界是 1、1.5、1.5，不强制和为 1。它们是响应增量的权重，不能解释为体积分数或病理类别。固定下列三个候选谱源于湿润组织具有较大弛豫强度与导电率的假设。系数为本轮指定的合成先验，没有从这八件物体的标签学习。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>权重</th>
+<th style="text-align: right;">\(\epsilon_\infty-16\) 增量</th>
+<th style="text-align: right;">\(\Delta\epsilon\) 增量</th>
+<th style="text-align: right;">\(\sigma_s\) 增量，S/m</th>
+<th style="text-align: right;">\(\tau\)，ps</th>
+<th style="text-align: right;">Cole–Cole \(\alpha\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td style="text-align: right;">−15</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>b</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">0.55</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr>
+<td>c</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>令 \(M\) 为三个增量列构成的 3×3 矩阵，\(w=(a,b,c)^T\)。保存三参数 \((16,0,0)^T+Mw\)。\(\det M=-433.6\)，参数映射满秩。联合可行域受这三个方向和正权重盒限制，较自由 Debye 先验更窄，连同弛豫谱形和正则惩罚所用坐标都发生了变化。不能将结果视为与主五臂同先验的纯优化器优势。空气腔在此模型有结构性偏差。若逼近 \(\epsilon_\infty=1\)，需 \(a=1,c=0\)，即使 \(b=0\) 仍至少有 1.5 的弛豫强度和 0.035 S/m 的静态电导。</p>
+<p>\[
+\chi_f = \frac{1}{16}\sum_{j=1}^3 w_j\left[M_{1j}+\frac{M_{2j}}{1+(-i\omega_f\tau_j)^{1-\alpha_j}}+
+\frac{iM_{3j}}{\omega_f\epsilon_0}\right].
+\]</p>
+<p>分数幂采用主支。第一、第三列退化为单极 Debye。\(\chi_f\) 对权重线性，右侧三个系数作为角频率链式切线，不另加体场求解。</p>
+<h2 id="_3">共用条件与封存</h2>
+<ul>
+<li>在独立进程中仅替换主算法的材料映射和三轴非负盒近端。所有轴均先截去负值，再进行给定径向群项的收缩和有限上界二分复核。三通道权重直接作为无量纲参数，沿用统一向量 TV、群支撑与 ADMM 参数。三轴均非负，不能将第一轴当成自由介电极限坐标。</li>
+<li>同一 16³ Galerkin 网和同一 14³ 未知区，空浴、无对象初值，在前 2、4、6 个训练频率分别给 6、5、12 组候选，合计 104 个频点机会。所有梯度、装载、审计、选择和预算截止沿用主协议。训练只读 <code>b/legal/</code>，输入与原五臂相同，不读取原方法拟合材料作为初值。</li>
+<li>主批封存后，独立运行 <code>python b_cone.py --device mps</code>。单工人、单线程。预测保留 <code>eps</code>、<code>theta</code>、<code>weights</code>、<code>coded</code>、<code>h1</code>、<code>h2</code>、<code>h12</code> 和主协议相同的分段时间。预测文件为 <code>b/cone/predictions/{case}_cone_JTV.npz</code>，日志在 <code>b/cone/trace/</code>。对全部八件逐一核对原方程、训练目标复算、盒、三场映射和各频响应后写 <code>b/cone/sealed.json</code>。该步骤对主批只检查既有封存状态，不读取任何留出或离线分数。</li>
+</ul><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

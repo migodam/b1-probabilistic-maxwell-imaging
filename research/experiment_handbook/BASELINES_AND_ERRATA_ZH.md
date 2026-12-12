@@ -398,3 +398,9 @@ P4 训练误差均值没有直接加到 H1/H2。旧材料直接换细网读出�
 ## 高对比三维与端口耗散 P2-v2
 
 P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮两条软波臂仅留作错误记录。实增广核对后修正。完整端口块 Krylov 可能保持子空间不变。Fresnel 旧 CIE-I 计时含大量逐列回退，区分阶段、原波复核与固定材料谱。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)
+
+
+<!-- PM_P8_V2_CAUSAL_20261212 -->
+## P8-v2　格间与三维判断的边界
+
+原 P8 采样点最坏 1.383%，14,001 点复查升到 3.274%。非色散法没有原生三场，离线同谱投影不得改写其复波预测。16³/32³ 真投影的子格读出改善不计为盲成像成功。d4 的三组两点反例是额外物性干预，不是新增独立几何。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)

@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 估计法冻结　2026-12-12 · Port–Maxwell</title><link rel="stylesheet" href="study.css"></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">开发与选择偏差</a></li>
+<li><a href="#_2">规则</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/A_SOLVER_FREEZE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="a-2026-12-12">A 估计法冻结　2026-12-12</h1>
+<p><strong>在读取本轮任何不透明编号的波之前锁定。</strong> 估计器仅输入一个合法带噪数组，匹配的 0.5 pF 三臂表征与 141 个等间距频点由原实验给定。不得输入测试网表、编号规律、故障状态或隐藏标签。仅在物理参考面和传播噪声模型上复用父实验。每份观测独立预测，按负载计数。原 12 件已曝光，允许作为开发回放。其余负载由主线程独立生成和评分。禁止把多个不同噪声方向或故障情况拼起来拟合。</p>
+<h2 id="_1">开发与选择偏差</h2>
+<p>检验的是降低最坏格间导纳误差能否兼容保留窄峰、以及显式故障诊断是否必要。旧 12 件含已知假峰。2p 和 4p 不等端口的疑似伪极点组首 Hankel 奇异值除以 141 点导纳 Frobenius 范数中位数约为 0.0013–0.0024。2p 真陷波约 1.99。量级及本轮门限均由开发证据启发。</p>
+<ul>
+<li><a href="evidence/a_fit_dev_nominal.csv">开发回放</a>从旧 12 份原始接收重算 local、band、P8-v1 和 V2。前两者与原数组一致，v1 最大元素偏差 2.11e−9。14,001 点上，V2 最坏约 0.773%，2p 和 4p 不等端口为 0.152% 与 0.455%。这是开发结果。</li>
+<li><a href="evidence/a_fit_dev_phase_shift_outlier.csv">开发中的故障试算</a>仅取旧 2p 陷波与 4p 不等端口，给第 35 和 101 格 C 带噪读数加 ±15°，或将 C 读数前移一格，或第 51 格 C 的一个对角元加 0.03+0.04i，均从零编号。单纯最小化的误差仍可达数百 %。显式诊断后这六个条件的最坏密格误差 0.493%。这不是正式 P4-C 计分。</li>
+<li>对象编号仅用于 IO，未改变选择规则。A/B 的逐格局部调用只依赖五锚与 B，三臂调用另依赖 C。同频、同端口数、输入字节完全相同时可复用纯函数缓存。传入矩阵均先转为 complex128。每件独立记录实际命中与未命中，不比较别件的拟合质量。</li>
+</ul>
+<h2 id="_2">规则</h2>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/a_solve.py">求解器</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/a_model.py">连续求值与极点组准则</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/a_batch.py">批量入口</a>置于同一目录。处理流程固定如下。</p>
+<ol>
+<li>逐频复用 B 审计的五锚校准、A/B 枚举、C 见证、所有候选固定于该见证根的原始复波协方差、三臂联合 GLS。保留 local 和父版二阶差 band。额外的一次 A 仍未进入拟合，整次采集 8 态。 </li>
+<li>v1 复用首轮的 VF 移极、白化切线下的变投影精修（20 次函数评价上限）、Hamiltonian 检查与正实修正。共用极点从 0 到 8 阶，修正后原波 SSE 加 2kN/(N−k−1) 决定，若最优 SSE 大于 2N 或无合格解则继续 9–16 阶。N 为保留频点数乘 4m，m 为上三角元数，k=m(r+3)+r。沿用 v1 的稳定有理部分和显式 D、sE、K/s 项。三臂非线性原波复核后才计入选择。</li>
+<li>V2 以单实极点或一对共轭极点为组。在实状态表示中解两个连续 Lyapunov 方程，取组最大 Hankel 奇异值，除以逐频局域导纳的范数中位数。归一化值低于 0.00025、或 Q 大于 400 时不接纳该组。在中心 0.45–4.05 GHz 内，Q 大于 80 或阻尼小于 12.5 MHz 的极点组还需归一化值至少 0.005。记录中心处导数乘 25 MHz 的归一值作诊断，硬约束用 Q 和阻尼。上述约束属于工程先验。若 AICc 最优模型含违规组，将全部违规组同时剔除，余组非空则从剩余极点重拟合一次。所有修正后合格的原生与剪枝候选以原波 SSE 加 k log N 决定。</li>
+<li>V2 若最优合格模型 SSE 减逐频局域 SSE 超过 0.68N 或无合格解，补足至 16 阶。仍越线且局域 SSE 小于 0.8N 时补至 20 阶。剪枝只做一次，在这些候选拟合后进行。避免把严重的局域失配一味当成阶数不足。在仅有的 v1 候选池上另存两种消融。bic_only 仅切换到 BIC 型惩罚，hsv_only 保留 AICc 型惩罚并应用组筛查，均无额外拟合或扩阶。</li>
+<li>minimal 完全按原波运行，不修正故障。robust 另用 A/B 各根预测 C。对错位 −1、0、+1 格，取 139 个内部频点的最近预测相对 Frobenius 失配中位数。新错位只有在其分数不超过无错位的 40% 时才采用。缺失边缘格从有理估计中去掉。逐格若 C 的最佳白化见证平方分数超过 120，再测试 ±15° 及对每个 A/B 预测求得的最小二乘公共相位，先试原接收波误差较小者，通过相同见证门的首个相位才可采用。仍未过门则剔除该格。仅以保留的频格重建局域 GLS 与有理模型，再预测原 141 点及格间响应。未发生任何修正时直接复用 minimal。若剔除超过三分之一则报告失效。</li>
+<li>保留所有候选的精修停止状态、失效原因、修正前后无源诊断、原波残差与耗时。对 v1、minimal、robust、两种消融均保留同一极点下未修正与修正系数。三个主有理模型与 local、band 均预测三条 X 外载波。无合格模型不按隐藏指标改选。所有盲预测存入 a/predictions 后才可交由主线程计分。</li>
+</ol>
+<p>批量执行最多两个 CPU worker，每进程 BLAS 一线程。原 12 件的开发计时另存。新增求解器的近似最小阶仅相对搜索到的可行模型。无源性、统计选阶和可辨识性不是同一断言。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

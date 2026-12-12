@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>P8-v2 · 三维材料剖面</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f5f7f8;color:#162f46;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 4%}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+a{color:#066d68;text-underline-offset:4px}h1{font-size:clamp(23px,3vw,33px);line-height:1.32;margin:24px 0 10px}
+p{margin:8px 0 18px;color:#40566a}section{background:white;border:1px solid #d5dfe7;padding:20px;border-radius:14px}
+.controls{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+label{font-size:14px;color:#40566a;display:grid;flex:1;gap:4px}select,button{font:inherit;font-size:15px;padding:8px 11px;border:1px solid #b5c8d0;background:#fff;color:#14364d;border-radius:6px}select:disabled{opacity:.55}
+input{accent-color:#00796c;width:100%;cursor:pointer}button{cursor:pointer}
+.move{display:flex;gap:13px;align-items:center;margin-top:16px}output,aside{font-variant-numeric:tabular-nums}
+.move output{flex:none;font-size:14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px auto 8px}
+.cards.pair{max-width:680px;grid-template-columns:repeat(2,1fr)}
+figure{margin:0;min-width:0}figcaption{font-weight:600;font-size:15px;margin-bottom:6px}
+canvas{width:100%;height:auto;display:block;cursor:crosshair}figure output{display:block;color:#183348;font-size:20px;font-weight:630}
+#legend{margin:18px auto 0;width:min(520px,94%);font-size:13px;text-align:center}
+#bar{height:13px;margin:3px 0;border-radius:2px}#ticks{display:flex;justify-content:space-between}
+aside{font-size:14px;color:#40566a;text-align:center}footer{color:#516b7e;font-size:14px;margin-top:16px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}section{padding:12px}.move{flex-wrap:wrap}select{max-width:100%}.move output{font-size:13px}main{padding:14px}figure output{font-size:17px}figcaption{font-size:14px}}
+</style></head><body><main>
+<nav><a href="index.html">← P8-v2 研究报告</a><a href="atlas.html">图册</a><a href="theory.html">物理推导</a><a href="handoff.html">复算与数据</a></nav>
+<h1>八件体模的三维材料与频谱</h1>
+<p>移动指针或点按任一格，八张图会同步显示该处的材料值。切换剖面时保持同一空间位置。默认打开特殊区域截面，标记位置由离线真值掩码确定。</p>
+<section>
+<div class="controls">
+<label>体模<select id="case"><option value="d1">d1　高损耗核</option><option value="d2" selected>d2　空气腔</option><option value="d3">d3　分离双团</option><option value="d4">d4　弱色散</option><option value="u1">u1　偏心异常</option><option value="u2">u2　混合双团</option><option value="u3">u3　Cole–Cole</option><option value="u4">u4　微小异常</option></select></label>
+<label>材料量<select id="field"><option>εᵣ 实部</option><option>εᵣ 虚部</option><option selected>ε∞</option><option>Δε</option><option>σₛ (S/m)</option></select></label>
+<label>频率<select id="freq"><option>1.5 GHz</option><option>2.5 GHz</option><option selected>3.5 GHz</option><option>4.5 GHz</option><option>5.5 GHz</option><option>6.5 GHz</option><option>7.2 GHz · 外推</option></select></label>
+<label>剖面<select id="plane"><option>xy</option><option>xz</option><option>yz</option></select></label>
+<label>基线三场投影<select id="proj"><option>8 和 20 ps</option><option>固定 13 ps</option><option>谱约束</option></select></label></div>
+<div class="move"><button id="prev" aria-label="上一层">−</button><label for="layer"><input aria-label="细网层索引" id="layer" type="range" min="0" max="31" value="15"></label><button id="next" aria-label="下一层">＋</button><output id="pos"></output><button id="reset">回到特殊区</button></div>
+<div class="cards" id="cards"></div><aside id="point" role="status">正在载入材料数组…</aside>
+<div id="legend"><div id="bar"></div><div id="ticks"></div></div>
+<p id="note" style="text-align:center;margin:15px auto 0;font-size:14px"></p>
+</section>
+<footer>立方域边长 31.23 mm，细网 0.976 mm，粗网 1.952 mm。层索引从 0 起。16³ 真值为 32³ 的体积均值。色标外读数仍保留，显示为单精度，无空间插值。常复与独立法的三场为六频谱后投影，原生波不受影响。独立法的 7.2 GHz 为六频复数直线外推。谱先验使用额外材料约束。全为合成观测。</footer>
+</main>
+<script>
+const base=P8_ARRAYS;
+const el=k=>document.getElementById(k), axisNames=['x','y','z'], dims=[[0,1,2],[0,2,1],[1,2,0]];
+const labels=['32³ 真值','16³ 真值均值','常复 DBIM','逐频独立','13 ps · 二次','13 ps · 联合 TV','8 / 20 ps · 联合 TV','追加 · 谱先验'];
+const scales=[[1,16,65],[0,12.5,25],[1,16,26],[0,26,52],[0,.75,1.5]];
+const cool=['#15528e','#75afd0','#f4f6f7','#e47954','#821a2e'];
+const hot=['#171537','#563378','#af3571','#ed7847','#fff6ab'];
+const sea=['#301743','#405381','#18777f','#42ac86','#f2e76b'];
+function palette(k){return k===0||k===2?cool:k===1||k===4?hot:sea}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function color(v,k){const s=scales[k],a=v<s[1]?(v-s[0])/(s[1]-s[0]):1+(v-s[1])/(s[2]-s[1]);
+ const z=Math.max(0,Math.min(3.999999,2*a)),p=palette(k),i=Math.floor(z),a0=rgb(p[i]),b0=rgb(p[i+1]);
+ return 'rgb('+a0.map((c,j)=>Math.round(c+(z-i)*(b0[j]-c))).join(',')+')'}
+let xyz=[15,15,15],volumes=null,ticket=0;
+async function load(){
+ const key=el('case').value, id=++ticket;
+ volumes=null;el('cards').innerHTML='';el('point').textContent='读取 '+key+' …';
+ try{
+  const a=await Promise.all(base.sets[key].arrays.map(async txt=>{
+   const bytes=Uint8Array.from(atob(txt),c=>c.charCodeAt(0));
+   const raw=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+   return new Float32Array(await new Response(raw).arrayBuffer());
+  }));
+  if(id!==ticket)return;
+  xyz=base.sets[key].xyz.slice();volumes=a;paint()
+ }catch(e){el('point').textContent='浏览器未能解压数组。请打开上方图册查看全部静态切面。';console.error(e)}
+}
+function get(j,idx){
+ const k=el('field').selectedIndex, f=el('freq').selectedIndex;
+ const n=j?16:32,h=n*n*n,pt=idx.map(x=>j?Math.floor(x/2):x),i=pt[0]*n*n+pt[1]*n+pt[2];
+ const proj=(j===2||j===3)?3*el('proj').selectedIndex:0;
+ return volumes[j][(k<2?7*k+f:14+proj+k-2)*h+i]
+}
+const mm=i=>((i-15.5)*31.228381/32).toFixed(2);
+function cursor(){
+ const [x,y,t]=dims[el('plane').selectedIndex],k=el('field').selectedIndex;
+ for(let j=0;j<8;j++){
+  const cv=el('cv'+j),ctx=cv.getContext('2d');ctx.drawImage(cv.original,0,0);
+  const m=j?2:1,left=16*m*Math.floor(xyz[x]/m),top=16*m*Math.floor((31-xyz[y])/m);
+  ctx.strokeStyle='#121e2f';ctx.lineWidth=5;ctx.strokeRect(left+2,top+2,m*16-4,m*16-4);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(left+2,top+2,m*16-4,m*16-4);
+  el('num'+j).textContent=get(j,xyz).toFixed(k===4?4:3)+(k===4?' S/m':'');
+ }
+ el('point').textContent='细网坐标（mm）　'+xyz.map((v,i)=>axisNames[i]+' = '+mm(v)).join('　');
+}
+function paint(){
+ if(!volumes)return;
+ const k=el('field').selectedIndex,[x,y,t]=dims[el('plane').selectedIndex];
+ el('freq').disabled=k>=2;el('proj').disabled=k<2;el('layer').value=xyz[t];
+ el('pos').textContent='索引 '+xyz[t]+' / 31　'+axisNames[t]+' = '+mm(xyz[t])+' mm';
+ el('cards').innerHTML=labels.map((v,j)=>'<figure><figcaption>'+v+(k>=2&&(j===2||j===3)?' · 投影':'')+'</figcaption><canvas aria-label="'+v+'" id="cv'+j+'" width="512" height="512"></canvas><output id="num'+j+'"></output></figure>').join('');
+ el('bar').style.background='linear-gradient(90deg,'+palette(k).join(',')+')';
+ el('ticks').innerHTML=scales[k].map(v=>'<span>'+v+'</span>').join('');
+ el('note').textContent=k>=2?'前三场物性按参数均值作图。基线投影切换只改变常复和逐频两列。':'各法原生复介电值。7.2 GHz 整频未用于反演。';
+ for(let j=0;j<8;j++){
+  const cv=el('cv'+j),buf=document.createElement('canvas');buf.width=buf.height=512;const ctx=buf.getContext('2d'),q=xyz.slice();
+  for(let i=0;i<32;i++)for(let l=0;l<32;l++){q[x]=i;q[y]=l;ctx.fillStyle=color(get(j,q),k);ctx.fillRect(i*16,(31-l)*16,16,16)}
+  cv.original=buf;
+  function point(e){const z=cv.getBoundingClientRect(),to=v=>Math.min(31,Math.max(0,Math.floor(v*32)));
+    xyz[x]=to((e.clientX-z.left)/z.width);xyz[y]=31-to((e.clientY-z.top)/z.height);cursor()}
+  cv.onpointermove=cv.onpointerdown=point;
+ }
+ cursor()
+}
+function step(value){const t=dims[el('plane').selectedIndex][2];xyz[t]=Math.max(0,Math.min(31,value));paint()}
+for(const k of ['field','freq','plane','proj'])el(k).onchange=paint;
+el('case').onchange=load;el('reset').onclick=()=>{xyz=base.sets[el('case').value].xyz.slice();paint()};
+el('prev').onclick=()=>step(+el('layer').value-1);el('next').onclick=()=>step(+el('layer').value+1);el('layer').oninput=e=>step(+e.target.value);
+load();
+</script></body></html>

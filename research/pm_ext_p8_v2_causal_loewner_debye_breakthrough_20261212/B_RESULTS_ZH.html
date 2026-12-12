@@ -1,0 +1,567 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六频三维联合估计能分开哪几种材料量 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html" aria-current="page">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 合同和未知量</a></li>
+<li><a href="#2">2 波、材料与三场的预定裁决</a></li>
+<li><a href="#3">3 逐件读数与失败边界</a></li>
+<li><a href="#4">4 分离误差来自谱误配和空间重建</a></li>
+<li><a href="#5">5 预算对照</a></li>
+<li><a href="#6">6 把相同因果投影交给对照法</a></li>
+<li><a href="#7">7 同样大小的材料差，观测能否分辨</a></li>
+<li><a href="#8">8 计算边界与数值核验</a></li>
+<li><a href="#9">9 细网读出能否直接修正反演结果</a></li>
+<li><a href="#10">10 换网格与重构界面各自改变了什么</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/B_RESULTS_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">六频三维联合估计能分开哪几种材料量</h1>
+<p><a href="index.html">研究结论</a> · <a href="theory.html">理论</a> · <a href="viewer.html">三维交互剖面</a> · <a href="atlas.html">全部 8 件图册</a> · <a href="B_SCORE_ZH.html">指标与判据</a></p>
+<p><strong>双极联合 TV 把六个训练频率的拟合，转化成了两类未见复波上的一致改进。</strong> 对 8 件体模，H1 与 H2 均逐件低于常复和逐频法。三项介质参数误差也逐件都低于两者的有 5 件。以相对误差 0.30 为绝对定量门，全部三场同时过门的只有 0 件。形状、区域平均频谱和逐格弛豫参数是三个不同层次的结果。</p>
+<h2 id="1">1　合同和未知量</h2>
+<p><a href="B_ACQUIRE_ZH.html">采集</a>复用历史 24 码、P8 的 4 个几何和 13 ps 物性。另有 4 个独立几何，u1、u2 为区域依赖的弛豫时间，u3、u4 为 Cole–Cole 组织。后四件在组分内使用 9.149–14.65 ps，分数指数参数最高 0.095。量级参考 <a href="https://uwcem.ece.wisc.edu/MRIdatabase/InstructionManual.pdf#page=9">UWCEM 手册表 3</a>和 <a href="https://uwcem.ece.wisc.edu/pdf/lazebnik_pmb07br.pdf#page=15">Lazebnik 等的组织组中位数</a>。原 13 ps 拟合的 3–10 GHz 适用范围没有覆盖两个最低训练频率。所有病灶、空腔、损耗都由合成模型生成。没有受试者或实测生物波。</p>
+<ul>
+<li>已知浴液 \(\epsilon_b=16\)，立方域边约 31.23 mm。32³ 每格用 4³ 子点体积平均，真实谱混合各组分的复介电值。反演在 16³，用固定外层和未知 14³ 窗。初始场为空浴，不提供外形、标签、区域坐标或真实开关偏差。以同一测量模型生成开关公差，每个器件值乘 0.995–1.005 的均匀扰动。误差跨频共享，在线只给名义值。</li>
+<li>六个训练频率为 1.5、2.5、3.5、4.5、5.5、6.5 GHz。16 口含 4 主动和 12 寄生，每码取 4×4 互易上三角，六频共 1,440 个复数，名义 70 dB，12 s/频，72 s/件。H1 是两只未见接收探头的 1,152 个复数，H2 是 7.2 GHz 主动口 240 个复数，H12 是同频探头 192 个复数。四组噪声独立。每个实分量标准差 \(2.11999576\times10^{-4}\)，波表按复 RMS 除以 \(\sigma_c=\sqrt{2}\,\sigma_{\rm real}\)，越小越好。约 1 对应噪声量级。</li>
+<li><a href="B_INVERSE_ZH.html">五臂方案</a>都用相同的精确互易切线、有界失真 Born / 阻尼 Gauss–Newton 和实际非线性全波接受。每频每候选复用多右端开路场，24 码只需小矩阵运算。按前 2、4、6 频延续，每阶段 6、5、12 组，合计 104 个频点试探。逐频法各给 23、23、17、17、12、12 组，各频独立起步。进入新阶段从当前物性重算。数值误差、实际求场次数、支付时间分别记录。这是实频延续，没有把额外复频数据当作观测。</li>
+<li>常复法在所有训练频共享一个复值。逐频法以六个训练解作带截距复直线外推，另有 6.5 GHz 平持。两法的实虚通道也有联合 TV 和共同支撑。同单极 13 ps 有二次惩罚与联合 TV 两种。<strong>预定主方法</strong>为 8/20 ps 两个非负强度与 \(\epsilon_\infty,\sigma_s\) 四张图，共 10,976 个实未知量。双极只估计谱权重，不假定真实 \(\tau\) 位于这两个点之一。第六臂为另行冻结的<a href="B_CONE_ZH.html">组织谱先验</a>，其三张权重图和可行谱改变了信息假设。</li>
+<li>常复和逐频法没有原生三场。离线比较时从它们的六频材料估计做等权逐格非负谱投影，与待评方法采用同一个谱族。三场为 \(\epsilon_\infty-16\)、总强度和 \(\sigma_s\)，分别取 16³ 投影真值上的全域相对 L2。主波表始终用原生谱。另算 32³ 重复展开、内部、纯背景、特殊区和体积。所有名次按全精度、同一物体内比较。</li>
+</ul>
+<h2 id="2">2　波、材料与三场的预定裁决</h2>
+<p>表中为每种方法跨八件的中位数。最后四列为逐件严格优于常复和逐频<strong>两者</strong>的计数。双胜要求 H1、H2，三场胜要求三项逐一更小，联合胜要求同一件五个条件同时满足。H12 单列，不参与联合胜。常复和逐频自身无此计数。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>估计</th>
+<th style="text-align: right;">训练</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">H12</th>
+<th style="text-align: right;">六频材料 16³</th>
+<th style="text-align: right;">双胜</th>
+<th style="text-align: right;">三场胜</th>
+<th style="text-align: right;">联合胜</th>
+<th style="text-align: right;">三场均 &lt;0.30</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常复</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">5.576</td>
+<td style="text-align: right;">3.630</td>
+<td style="text-align: right;">5.519</td>
+<td style="text-align: right;">0.438</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>逐频</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">11.167</td>
+<td style="text-align: right;">16.115</td>
+<td style="text-align: right;">11.425</td>
+<td style="text-align: right;">0.790</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>13 ps 二次</td>
+<td style="text-align: right;">0.969</td>
+<td style="text-align: right;">6.886</td>
+<td style="text-align: right;">2.512</td>
+<td style="text-align: right;">7.623</td>
+<td style="text-align: right;">0.489</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>13 ps 联合 TV</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">3.658</td>
+<td style="text-align: right;">1.842</td>
+<td style="text-align: right;">3.700</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>双极联合 TV</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">3.829</td>
+<td style="text-align: right;">2.084</td>
+<td style="text-align: right;">3.335</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>附加谱先验</td>
+<td style="text-align: right;">1.229</td>
+<td style="text-align: right;">6.256</td>
+<td style="text-align: right;">3.388</td>
+<td style="text-align: right;">8.235</td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/b_scores.csv">逐件波值与开销</a> · <a href="evidence/b_parameters.csv">三场评分</a> · <a href="evidence/b_medians.csv">分组汇总</a> · <a href="evidence/b_wins.csv">严格配对</a> · <a href="evidence/cone_scores.csv">第六臂</a> · <a href="evidence/cone_wins.csv">第六臂胜负</a></p>
+<figure><a href="figures/b_waves.png"><img loading="lazy" alt="同一件内的 H1、H2 和五项配对比较。左下是较好基线误差除以双极法误差，大于 1 有利。右下比较同一估计的两种带外波读出。" src="figures/b_waves.png"></a><figcaption>同一件内的 H1、H2 和五项配对比较。左下是较好基线误差除以双极法误差，大于 1 有利。右下比较同一估计的两种带外波读出。</figcaption></figure>
+<p><strong>更强的证据来自共同边缘。</strong> 保持单极相同，联合 TV 加群支撑相对二次惩罚的 H1 更好 8 件，H2 更好 7 件，H12 更好 8 件，六频 16³ 材料更好 7 件。这两项先验一起改变，不能把效应拆归某一项。双极直接与单极联合 TV 比，H1 更好 2 件、H2 更好 2 件、H12 更好 3 件、六频材料更好 3 件。双极对两基线的覆盖率较高，单极有更低的 H1、H2 中位误差。</p>
+<p><strong>更低的训练残差不保证带外效果。</strong> 逐频法训练中位数最低。其 7.2 GHz 外推对频率末端的小误差放大严重。<a href="evidence/b_flat.csv">平持对照</a>在所有 8 件均有比直线外推更低的 H2，双极法仍逐件更低。只对洁净 H1、H2 评分，双极仍为 8/8。其相对洁净散射信号的误差中位数为 17.2% 与 12.9%。把 H12 也列为共同胜出条件，双极降为 6/8。d1 和 d4 在 7.2 GHz 探头上较常复差，带噪误差比分别为 1.444 和 1.102。<a href="evidence/b_alternatives.csv">更严的分母与留出</a></p>
+<h2 id="3">3　逐件读数与失败边界</h2>
+<p>六频材料列按复对比度相对 L2。双极的三场相对 L2 中位数为 0.667、0.370、0.421，固定单极联合 TV 为 0.598、0.350、0.463。对照的数值随投影不同。下表波为双极原生预测，H1、H2 均逐件胜过两个对照。最后一列说明联合胜或落后项。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">H12</th>
+<th style="text-align: right;">材料</th>
+<th style="text-align: right;">极限项</th>
+<th style="text-align: right;">强度</th>
+<th style="text-align: right;">电导</th>
+<th>联合结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d1 高损耗核</td>
+<td style="text-align: right;">4.528</td>
+<td style="text-align: right;">2.065</td>
+<td style="text-align: right;">3.893</td>
+<td style="text-align: right;">0.368</td>
+<td style="text-align: right;">1.084</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">0.431</td>
+<td>胜</td>
+</tr>
+<tr>
+<td>d2 空腔</td>
+<td style="text-align: right;">4.589</td>
+<td style="text-align: right;">3.049</td>
+<td style="text-align: right;">3.163</td>
+<td style="text-align: right;">0.427</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.383</td>
+<td style="text-align: right;">0.425</td>
+<td>强度</td>
+</tr>
+<tr>
+<td>d3 双团</td>
+<td style="text-align: right;">2.001</td>
+<td style="text-align: right;">1.251</td>
+<td style="text-align: right;">2.018</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.395</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">0.414</td>
+<td>胜</td>
+</tr>
+<tr>
+<td>d4 弱色散</td>
+<td style="text-align: right;">2.360</td>
+<td style="text-align: right;">1.409</td>
+<td style="text-align: right;">3.507</td>
+<td style="text-align: right;">0.269</td>
+<td style="text-align: right;">0.234</td>
+<td style="text-align: right;">1.253</td>
+<td style="text-align: right;">1.867</td>
+<td>电导</td>
+</tr>
+<tr>
+<td>u1 偏心核</td>
+<td style="text-align: right;">4.698</td>
+<td style="text-align: right;">2.328</td>
+<td style="text-align: right;">7.063</td>
+<td style="text-align: right;">0.461</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">0.417</td>
+<td>胜</td>
+</tr>
+<tr>
+<td>u2 异质双团</td>
+<td style="text-align: right;">3.130</td>
+<td style="text-align: right;">2.697</td>
+<td style="text-align: right;">3.084</td>
+<td style="text-align: right;">0.385</td>
+<td style="text-align: right;">0.980</td>
+<td style="text-align: right;">0.357</td>
+<td style="text-align: right;">0.407</td>
+<td>胜</td>
+</tr>
+<tr>
+<td>u3 Cole–Cole 多叶体</td>
+<td style="text-align: right;">4.688</td>
+<td style="text-align: right;">2.103</td>
+<td style="text-align: right;">6.150</td>
+<td style="text-align: right;">0.376</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.340</td>
+<td style="text-align: right;">0.385</td>
+<td>胜</td>
+</tr>
+<tr>
+<td>u4 小夹杂</td>
+<td style="text-align: right;">1.895</td>
+<td style="text-align: right;">1.540</td>
+<td style="text-align: right;">3.129</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">1.249</td>
+<td style="text-align: right;">1.786</td>
+<td>强度和电导</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>已曝光 13 ps 几何为 2/4。未知组织弛豫时间为 2/2。Cole–Cole 为 1/2。新增四件共 3/4。八件为人造设计，没有总体抽样、统计交叉验证或患者层面的检出率解释。</li>
+<li>d2 双极强度误差 0.382824，常复投影 0.382661，差约 0.00016。按原规则判负。d4 内部弱强度从 1.592 只恢复到约 0.049。即使该区电导均值 0.051 S/m 接近真值 0.050，整体电导分布仍然错误。</li>
+<li>对照也可改用另外的谱投影。如果两条基线都用固定 13 ps，双极联合胜 6/8。若对照用附加谱先验，变为 4/8。允许每个基线按真值对每一个场挑三种投影中较好的结果，这个乐观对手使联合胜降为 4/8，仅余 d3、u1、u2、u3。判据对基线的材料表示敏感。原生 H1、H2 不受这一离线换算影响。</li>
+</ul>
+<figure><a href="figures/b_d1_params.png"><img loading="lazy" alt="偏心高损耗核 d1 的三轴剖面。强度图找到核区，极限介电与静态电导的变化幅度不足。" src="figures/b_d1_params.png"></a><figcaption>偏心高损耗核 d1 的三轴剖面。强度图找到核区，极限介电与静态电导的变化幅度不足。</figcaption></figure>
+<figure><a href="figures/b_u4_params.png"><img loading="lazy" alt="小核 u4 的三个方向。高体积重叠度与完全遗漏局部强度可以同时出现。" src="figures/b_u4_params.png"></a><figcaption>小核 u4 的三个方向。高体积重叠度与完全遗漏局部强度可以同时出现。</figcaption></figure>
+<h3 id="_2">支撑与局部谱</h3>
+<p>3.5 GHz 以 \(|\epsilon_r-16|/16\ge0.30\) 定义占据。双极体积比中位 0.977、交并比中位 0.756，常复 1.051、0.690，逐频 1.065、0.589。阈值取 0.15 或 0.45 时，双极交并比中位 0.733 和 0.753。全域六频复材料误差在 16³ 和 32³ 均 8/8 胜过基线。目标内部 7/8，特殊区域 5/8，纯背景绝对 RMS 为 8/8。内部和特殊区相对误差中位数为 0.404 和 0.241，背景绝对 RMS 为 0.842。</p>
+<p><strong>局部三场更难。</strong> 用预先规定的区域指标作附加联合统计。将各自粗格估计复制至 32³，在内部和特殊区分别计算三场相对 L2 与三场均方根误差。特殊区域以细格内所占份额至少一半为准，包括 d4 的中央区。双极法的三项内部误差同时优于两个基线的有 6/8 件，特殊区仅 2/8 件。特殊区的极限项、强度、电导单独胜出分别为 4、5、5 件。若要求原五项胜，另加三项内部与三项特殊区也赢，双极只余 d3、u2，固定单极联合 TV 有 d3、u1、u2、u3。以 d1 为例，双极的局部强度误差是较优基线的 0.705 倍，极限项与电导误差却为 1.763、1.394 倍。这些交集是额外诊断，预定主比较只用全域参数。<a href="evidence/b_regional.csv">逐件逐场比值</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/regional_wins.py">统计程序</a></p>
+<p>d1 偏心核平均三元组从真值 (22.35, 44.26, 1.231) 反演到 (17.35, 44.61, 0.767)。d2 空腔区为 (2.01, 2.80, 0.058) 与 (7.47, 9.49, 0.337)，区域真值已含边界混合。u4 小核总覆盖约 0.932 个粗格，没有一个粗格被它占据一半。该件 IoU 达 0.799，但该区三元组由 (4.93, 25.84, 0.394) 估为 (3.83, 0.008, 0.028)。<a href="figures/b_volumes.pdf">全体积图</a> · <a href="viewer.html">任取剖面与数值</a></p>
+<figure><a href="figures/b_extrapolation_u.png"><img loading="lazy" alt="新四件的特殊区平均介电和损耗。阴影内 7.2 GHz 只在提交后评分。u4 的六个方法均未重现小核的频谱。" src="figures/b_extrapolation_u.png"></a><figcaption>新四件的特殊区平均介电和损耗。阴影内 7.2 GHz 只在提交后评分。u4 的六个方法均未重现小核的频谱。</figcaption></figure>
+<p><a href="figures/b_extrapolation_d.pdf">旧四件的谱</a> · <a href="evidence/b_frequency.csv">逐频介电及两种端口的预测误差</a> · <a href="evidence/cone_frequency.csv">附加谱先验</a></p>
+<h2 id="4">4　分离误差来自谱误配和空间重建</h2>
+<p>在<strong>真实六频材料</strong>上进行同样的离线投影可以隔离一部分模型误配。13 ps 单极对 d1–d4 的三场投影误差为舍入量级。8/20 ps 频谱上即便看到了真实六频介电，d1、d2 的极限项相对误差仍分别为 1.405、1.212，强度误差都约 0.173。强度与极限项可互相补偿，浴液差较小又放大相对极限项误差。u2、u3 的极限项在固定单极投影为 0.788、0.545，双极则为 0.249、0.104。这个投影只最小化复频谱差，不提供反演误差下界。见<a href="evidence/b_parameters.csv">三场表中 truth_projection</a>。</p>
+<figure><a href="figures/b_span.png"><img loading="lazy" alt="左为实际三场误差，中为按每件真值作任意空间一致线性换算后的最小可能误差，右为全体积强度加权的时间质心。" src="figures/b_span.png"></a><figcaption>左为实际三场误差，中为按每件真值作任意空间一致线性换算后的最小可能误差，右为全体积强度加权的时间质心。</figcaption></figure>
+<p><strong>空间模式的限制更直接。</strong> 利用每件自己的真值给六频估计材料选择任意线性重组，允许系数逐件、逐场不同，仍有 7/8 件至少一个场的最佳误差超过 0.30。唯一例外 d4 的三场恰成比例，共同几何可把三个理论最优值都压到 0.224。d1 极限项从 1.084 最多降至 0.916。u4 强度从 1.249 最多降至 0.491。此诊断不限制非线性空间更新、改变测量或新的重建算法。<a href="theory.html">推导 §7</a> · <a href="evidence/b_span.csv">完整正交分解</a></p>
+<p><strong>未知时间常数。</strong> 用两极强度加权平均得到一个时间质心。真实参考对各组分的标称 \(\tau\) 作同样的强度加权。对 Cole–Cole，该指标只是标称时间的比较，不能解释为连续谱的真实一阶矩。u1、u2、u3 的参考为 10.78、9.33、10.69 ps，恢复为 14.78、14.25、14.53 ps。u4 的全局 14.20 ps 虽看似吻合，非零恢复区域只覆盖真实强度总量的 24.1%，d4 也只有 21.4%。双极改善预测不代表它找到了组织的弛豫时间。<a href="evidence/b_relaxation.csv">时间、覆盖与联合强度误差</a></p>
+<h2 id="5">5　预算对照</h2>
+<p>d1、d2 在只见训练轨迹时追加<a href="B_BUDGET_ZH.html">预算检查</a>。原初值和求解结果不改，每件六法均从各自 104 次端点冷重启原方程，共再给 78 次，累计 182 次。两个历史体模的训练改善触发了这项检查，不能以新端点替换主表。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>d2 方法</th>
+<th style="text-align: right;">H1，104 → 182</th>
+<th style="text-align: right;">H2，104 → 182</th>
+<th style="text-align: right;">六频材料，104 → 182</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常复</td>
+<td style="text-align: right;">6.382 → 4.905</td>
+<td style="text-align: right;">6.888 → 8.013</td>
+<td style="text-align: right;">0.442 → 0.409</td>
+</tr>
+<tr>
+<td>逐频</td>
+<td style="text-align: right;">12.647 → 12.637</td>
+<td style="text-align: right;">17.472 → 16.742</td>
+<td style="text-align: right;">0.782 → 0.762</td>
+</tr>
+<tr>
+<td>13 ps 二次</td>
+<td style="text-align: right;">9.298 → 9.626</td>
+<td style="text-align: right;">4.107 → 4.375</td>
+<td style="text-align: right;">0.514 → 0.509</td>
+</tr>
+<tr>
+<td>13 ps 联合 TV</td>
+<td style="text-align: right;">6.790 → 3.539</td>
+<td style="text-align: right;">2.750 → 2.644</td>
+<td style="text-align: right;">0.539 → 0.359</td>
+</tr>
+<tr>
+<td>双极联合 TV</td>
+<td style="text-align: right;">4.589 → 3.261</td>
+<td style="text-align: right;">3.049 → 3.155</td>
+<td style="text-align: right;">0.427 → 0.357</td>
+</tr>
+<tr>
+<td>附加谱先验</td>
+<td style="text-align: right;">21.766 → 12.622</td>
+<td style="text-align: right;">7.385 → 5.853</td>
+<td style="text-align: right;">2.432 → 1.622</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 182 次下，d2 双极的强度误差为 0.3131，常复同谱投影为 0.3605。单极和双极联合 TV 在 d1、d2 均能同时胜过各自同预算的两个对照且三场同胜。绝对门仍为 0/2。d2 双极 H2 反而升高。d1、d2 谱先验训练目标分别下降约 60% 和 77%，但 182 次仍无联合胜。更强的谱假设能压缩解空间，也可能排除空气腔，造成结构偏差或更难优化。<a href="evidence/long_scores.csv">12 个续解</a> · <a href="evidence/long_parameters.csv">三场</a> · <a href="evidence/long_wins.csv">判定</a></p>
+<h2 id="6">6　把相同因果投影交给对照法</h2>
+<p>这是<a href="B_PROJECTION_ZH.html">解盲后机制比较</a>。为了排除逐频法的带外直线外推过弱这一解释，直接把两条基线各自的六频复材料送入三套逐格约束谱拟合，重新求解七频全波和 H1、H2、H12。多付出投影与物理预测成本，不新增观测或反演轮次。同样的后处理不参与前面五项胜负。下表给出 8 件中位数。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>反演和预测方式</th>
+<th style="text-align: right;">训练</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">H12</th>
+<th style="text-align: right;">六频材料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常复，原生</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">5.576</td>
+<td style="text-align: right;">3.630</td>
+<td style="text-align: right;">5.519</td>
+<td style="text-align: right;">0.438</td>
+</tr>
+<tr>
+<td>常复后作双极投影</td>
+<td style="text-align: right;">1.515</td>
+<td style="text-align: right;">5.651</td>
+<td style="text-align: right;">3.165</td>
+<td style="text-align: right;">5.486</td>
+<td style="text-align: right;">0.433</td>
+</tr>
+<tr>
+<td>逐频，原生</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">11.167</td>
+<td style="text-align: right;">16.115</td>
+<td style="text-align: right;">11.425</td>
+<td style="text-align: right;">0.790</td>
+</tr>
+<tr>
+<td>逐频后作双极投影</td>
+<td style="text-align: right;">9.448</td>
+<td style="text-align: right;">8.681</td>
+<td style="text-align: right;">7.517</td>
+<td style="text-align: right;">6.921</td>
+<td style="text-align: right;">0.594</td>
+</tr>
+<tr>
+<td>双极联合 TV</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">3.829</td>
+<td style="text-align: right;">2.084</td>
+<td style="text-align: right;">3.335</td>
+<td style="text-align: right;">0.375</td>
+</tr>
+</tbody>
+</table></div>
+<p>投影改变了带内材料。逐频估计先做强制因果一致化，带外改善很大，但训练误差也变大。<strong>同一 8/20 ps 谱族下，双极联合估计仍有 8/8 件同时赢得 H1、H2，6/8 件连同 H12 也胜。</strong> 以 13 ps 单极作同族比较，对应为 7/8 和 5/8。再让基线利用每个指标的隐藏标签，从全部投影、原生和 H2 的末频平持逐项挑最优值，双极仍有 7/8 双胜。失败的 d1 在 H1 上高于这个乐观对手 7.9%。这项结果支持在有限预算内从一开始就用共享色散谱约束空间估计。各法优化路径、参数尺度和惩罚也不同，不能把净收益全归于因果性。</p>
+<p><a href="evidence/b_post.csv">48 份投影读数</a> · <a href="evidence/b_post_wins.csv">逐件比较</a> · <a href="evidence/b_post_physics.csv">336 个频率求解记录</a></p>
+<h2 id="7">7　同样大小的材料差，观测能否分辨</h2>
+<p><a href="B_PAIR_ZH.html">独立两点试验</a>把 d4 的基本三参数取为 (3.116, 1.592, 0.050)，以固定 13 ps 同时加、减 (−0.57312, 0.6368, −0.020)，并在空间上交换两边。三种情形下，强度场之差在 16³ 的二范数都为 20.634，电导场之差均为 0.648。介电极限相对浴液的差小，不声称其两球分开。强度、电导各自的两真值距离除以两者范数之和，均匀组为 0.400，交替两组均约 0.371，足以使相对误差 0.30 的两球各自分离。</p>
+<figure><a href="figures/b_pair.png"><img loading="lazy" alt="相同弛豫强度变化在不同空间尺度下的全波可见性。上排为两候选材料的强度差。下排分别给出白化距离和二元最优误选率。" src="figures/b_pair.png"></a><figcaption>相同弛豫强度变化在不同空间尺度下的全波可见性。上排为两候选材料的强度差。下排分别给出白化距离和二元最优误选率。</figcaption></figure>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>变化尺度</th>
+<th style="text-align: right;">训练波距离</th>
+<th style="text-align: right;">最优误选率</th>
+<th style="text-align: right;">合并全部波距离</th>
+<th style="text-align: right;">最优误选率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整个脂肪域相干变化</td>
+<td style="text-align: right;">36.477</td>
+<td style="text-align: right;">小于 \(10^{-70}\)</td>
+<td style="text-align: right;">60.773</td>
+<td style="text-align: right;">小于 \(10^{-200}\)</td>
+</tr>
+<tr>
+<td>3.90 mm 交替块</td>
+<td style="text-align: right;">1.470</td>
+<td style="text-align: right;">23.12%</td>
+<td style="text-align: right;">2.821</td>
+<td style="text-align: right;">7.92%</td>
+</tr>
+<tr>
+<td>1.95 mm 交替块</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">45.69%</td>
+<td style="text-align: right;">0.366</td>
+<td style="text-align: right;">42.74%</td>
+</tr>
+</tbody>
+</table></div>
+<p>分布距离采用 32³ 非线性全波，不用 Born 线性化。计算已经给估计器真几何、真实开关和仅有的两种备选介质。以训练组为例，在最细交替对上，对于任意估计器，<strong>至少有一个备选材料</strong>的强度相对误差达 30% 的概率不小于约 45.7%，电导也各有同样的最坏情形界。相同结论传到三场同时过门。即使把留出的 7.2 GHz 和探头也给判别器，仍有约 42.7%。纯白噪声、同一开关精确已知时，训练组把这一对的最优误选率降至 5% 需要约 231 倍等效积分量或约 93.64 dB。它不是整套成像的充分条件。</p>
+<p>这是一项在特定被动合成介质类上的反例，与均匀脂肪体的真实重建失误不同。相同大小的均匀变化很容易判别，不能用细块反例为 d4 恢复失败作普遍辩解。全波求解共 42 次、756 个右端，CPU 单进程 179.31 s，进程 CPU 140.51 s，最大原方程相对残差 \(3.32\times10^{-10}\) 以内。<a href="theory.html">两点推导</a> · <a href="evidence/pair_distances.csv">距离</a> · <a href="evidence/pair_fields.csv">参数分离</a> · <a href="evidence/pair_frequency.csv">逐频分解</a> · <a href="evidence/pair_solves.csv">复算记录</a></p>
+<h2 id="8">8　计算边界与数值核验</h2>
+<p>设备为 Apple M4 24 GB。MPS 多右端场解使用 complex64，每个非空候选用 CPU complex128 重放原离散方程，不合格的候选不得入选。下表批次时间包括一次性预计算，原生计分另列。预算包含起点、拒绝和缓存，实际训练求场与预测另记。所有反演均为预算截止。各法不会因提前停在某个好看的结果而缩减成本。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th style="text-align: right;">终点数</th>
+<th style="text-align: right;">频点试探</th>
+<th style="text-align: right;">拒绝的候选组</th>
+<th style="text-align: right;">物理失败</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">进程 CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主五法</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">4,160</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,899.30</td>
+<td style="text-align: right;">859.65</td>
+</tr>
+<tr>
+<td>附加谱先验</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">832</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">371.84</td>
+<td style="text-align: right;">189.96</td>
+</tr>
+<tr>
+<td>d1、d2 延长部分</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">936</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">504.22</td>
+<td style="text-align: right;">243.33</td>
+</tr>
+<tr>
+<td>三种事后投影</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">只读出 336 次</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">113.74</td>
+<td style="text-align: right;">51.48</td>
+</tr>
+</tbody>
+</table></div>
+<p>主五法、附加谱先验及延长批的原方程实际非空求场（训练和预测合计）分别为 4,144、824、1,022 次，有 50、9、58 个右端转入 GMRES，未触发 CPU 求解回退。原方程核验始终执行。三批训练目标重算的最大相对差分别约 \(7.66\times10^{-7}\)、\(2.03\times10^{-6}\)、\(2.70\times10^{-6}\)。事后投影 336 次的最大原方程残差 \(1.87\times10^{-6}\) 以内。以上均需与离散误差分开解读。</p>
+<p>主采集 224 次共 4,032 个右端，墙钟 298.32 s，进程 CPU 116.57 s。实际成像不能凭重采集计时预测设备吞吐量。独立解析球在 1.5、4.5、7.2 GHz 的 32³ 散射截面相对误差约为 7.76%、1.16%、2.82%。即使场迭代误差很小，参考网也仍有系统误差。<a href="B_VALIDATION_ZH.html">设备、切线、网格、费用及解析球</a> · <a href="evidence/b_check_acquire.json">采集时间</a> · <a href="B_INVERSE_ZH.html">成本定义</a></p>
+<h2 id="9">9　细网读出能否直接修正反演结果</h2>
+<p>先按<a href="B_READOUT_ZH.html">重放协议</a>，对全部 48 份冻结材料做 CPU 独立求解。原 16³ 冷启动重算六个训练频和带外频，共 336 次。全复波相对二范数的最大差为训练 \(1.24\times10^{-7}\)、H1 \(1.89\times10^{-7}\)、H2 \(9.63\times10^{-8}\)、H12 \(4.00\times10^{-7}\) 以内。144 个独立留出误差与原提交的最大绝对差为 \(5.68\times10^{-6}\) 个复噪声单位。H1、H2 对两基线的胜负无变化。</p>
+<p>随后只用各自前六个频率的估计谱确定共同界面的权重，在 7.2 GHz 应用于本法已提交的材料外推，再作一次 32³ 独立全波预测。权重从不读取 7.2 GHz 真值。此项不增加反演步数。中位数和同一件内的升降分别计算。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>读出方法</th>
+<th style="text-align: right;">H2 原生中位 → 32³ 中位</th>
+<th style="text-align: right;">H2 改善件数</th>
+<th style="text-align: right;">H12 原生中位 → 32³ 中位</th>
+<th style="text-align: right;">H12 改善件数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常复</td>
+<td style="text-align: right;">3.630 → 4.812</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">5.519 → 5.792</td>
+<td style="text-align: right;">2/8</td>
+</tr>
+<tr>
+<td>逐频</td>
+<td style="text-align: right;">16.115 → 16.411</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">11.425 → 11.530</td>
+<td style="text-align: right;">0/8</td>
+</tr>
+<tr>
+<td>13 ps 二次</td>
+<td style="text-align: right;">2.512 → 3.647</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">7.623 → 8.109</td>
+<td style="text-align: right;">0/8</td>
+</tr>
+<tr>
+<td>13 ps 联合 TV</td>
+<td style="text-align: right;">1.842 → 2.621</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">3.700 → 4.145</td>
+<td style="text-align: right;">2/8</td>
+</tr>
+<tr>
+<td>双极联合 TV</td>
+<td style="text-align: right;">2.084 → 2.748</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">3.335 → 3.703</td>
+<td style="text-align: right;">3/8</td>
+</tr>
+<tr>
+<td>附加谱先验</td>
+<td style="text-align: right;">3.388 → 4.071</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">8.235 → 8.316</td>
+<td style="text-align: right;">4/8</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H2 的 48 份估计全部变差，洁净 H2 也全部变差。</strong> 带噪误差比范围为 1.007–2.351，中位 1.386，洁净中位 1.445。双极在 d3 上由 1.251 升至 2.616，约 2.09 倍。对所有方法都施加同一界面读出后，双极仍在 8 件的 H2 上低于两个对照。相对优劣和绝对误差的增减方向不同。48 份为八件物体的六种估计，不应视为 48 个独立实物。</p>
+<p>CPU 共 384 次求场、6,912 个右端。16³ 和 32³ 最大原方程相对残差均在 \(10^{-9}\) 内，Schur 与全 16 口装载的相对差不超过 \(8.78\times10^{-17}\)。逐份计时求和，16³ 共 711.80 s，32³ 共 2,120.41 s。原进程完成 48 份 16³ 和 30 份 32³，墙钟 1,937.37 s，进程 CPU 1,721.19 s。另一单线程进程分担末 18 份 32³，墙钟 903.02 s，CPU 839.92 s，全部位于原进程运行期间。两段墙钟重叠。</p>
+<p><a href="evidence/b_readout.csv">逐件带外读数</a> · <a href="evidence/b_readout_summary.csv">个体内对比</a> · <a href="evidence/b_cpu_scores.csv">原生复算评分</a> · <a href="evidence/b_check_replay.json">独立训练与读出精度</a> · <a href="evidence/b_check_replay_physics.csv">逐个原方程</a> · <a href="evidence/verified.json">数值核对汇总</a></p>
+<h2 id="10">10　换网格与重构界面各自改变了什么</h2>
+<p>看到上一节的结果后，按<a href="B_TRANSFER_ZH.html">配对协议</a>固定 48 份估计、7.2 GHz 外推和名义板，分别在同一 32³ 网格重算两个版本。第一版将每个 16³ 体素原样复制到八个子格，连续分块常值材料不变。第二版再用六个训练频定义界面、改变子格材料。两个步骤都没有重训。沿这条固定路径可以区分场离散改变和在细网重排材料两件事。</p>
+<p><strong>给定真粗格谱和真实开关。</strong> 用离线物理对照的同一组读数，洁净 H2 的误差中位数沿原 16³、32³ 复制、32³ 界面三步是 2.313、2.198、0.493。仅换网格改善 7/8，加入界面后相对复制改善 8/8。界面步逐件误差比中位数 0.294。u1 在第一步从 2.761 升至 3.062，第二步降至 1.501，仍在噪声以上。此组得到了真实带外介电谱，不能作为实际外推结果。</p>
+<figure><a href="figures/b_transfer.png"><img loading="lazy" alt="上排分别给出真粗格谱与双极估计的洁净 H2。下排为同一件同一方法的误差比，左图只改变网格，右图再改变界面。绿色小于 1。" src="figures/b_transfer.png"></a><figcaption>上排分别给出真粗格谱与双极估计的洁净 H2。下排为同一件同一方法的误差比，左图只改变网格，右图再改变界面。绿色小于 1。</figcaption></figure>
+<p><strong>固定实际反演的材料和名义开关。</strong> 下表每格先在同一件同一估计内取误差比，再跨八体模六法取中位。括号内为这一步严格改善的份数。48 是配对结果数。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>读数</th>
+<th style="text-align: right;">换网格，复制 / 原生</th>
+<th style="text-align: right;">同网格，界面 / 复制</th>
+<th style="text-align: right;">两步合计，界面 / 原生</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>带噪 H2</td>
+<td style="text-align: right;">1.077（6/48）</td>
+<td style="text-align: right;">1.252（4/48）</td>
+<td style="text-align: right;">1.386（0/48）</td>
+</tr>
+<tr>
+<td>洁净 H2</td>
+<td style="text-align: right;">1.095（6/48）</td>
+<td style="text-align: right;">1.326（4/48）</td>
+<td style="text-align: right;">1.445（0/48）</td>
+</tr>
+<tr>
+<td>带噪 H12</td>
+<td style="text-align: right;">1.010（18/48）</td>
+<td style="text-align: right;">1.046（10/48）</td>
+<td style="text-align: right;">1.044（11/48）</td>
+</tr>
+<tr>
+<td>洁净 H12</td>
+<td style="text-align: right;">1.008（20/48）</td>
+<td style="text-align: right;">1.047（9/48）</td>
+<td style="text-align: right;">1.043（10/48）</td>
+</tr>
+</tbody>
+</table></div>
+<p>38 份洁净 H2 在两个步骤中都恶化。双极的 8 份只有 d2 在第一步改善，只有 d1 在第二步改善。d2 从 2.883 降到 2.423 后又升到 3.172。d1 从 1.769 升到 2.216，再降到 2.076。举这两个例子可以看到，单步改善的对象不同。对 48 份洁净 H2，直接把各列中位比较会读到 2.532 → 2.404 → 3.197。第一步的组中位数虽下降，逐项却有 42 份上升。统计必须配对。</p>
+<p>令 \(e\) 为步骤前预测减参考的复波向量，\(h\) 为这一步对预测波的改变量，均除以 \(\sigma_c\sqrt{N_{\mathbb C}}\)。误差平方增量为
+\[
+\|e+h\|^2-\|e\|^2=\|h\|^2+2\Re(e^Hh).
+\]
+在洁净 H2 上，换网格时有 29 份交叉项为负，能抵掉全部增量能量的只有 6 份。界面步有 31 份交叉项为正。以双极 d3 为例，第一步的两项为 \(1.440-0.208\)，第二步为 \(1.973+1.747\)，洁净误差从 0.614 升到 1.269 和 2.308。7.2 GHz 复材料场相对误差也只有 8/48 在界面步下降。粗网拟合中，材料、场离散和板误差有机会彼此抵消。这个分解只追踪输出的变化，不能唯一归因到某种误差。<strong>直接更换已估材料的读出算子没有兑现真谱实验的收益。</strong> 这项结果不涉及细网上重新反演。</p>
+<p>本项 96 次 32³ 独立冷启动，1,728 个右端，333 个转 GMRES，未回退 CPU 求解。M4 MPS 墙钟 519.60 s，进程 CPU 63.09 s，含夹具，计分另列。原方程最大残差 \(1.992\times10^{-6}\)，显式加载相对差不超过 \(4.84\times10^{-17}\)。界面版本同一介质的 MPS 与独立 CPU 读出相差至多 \(3.44\times10^{-5}\) 个复噪声单位。所有配对的第二步误差变动幅度都高于对应实测设备差。这个对照没有给出精确连续解的误差界。</p>
+<p><a href="evidence/b_transfer.csv">逐件复波与交叉项</a> · <a href="evidence/b_transfer_summary.csv">分组统计</a> · <a href="evidence/b_transfer_material.csv">带外介电场</a> · <a href="evidence/b_transfer_physics.csv">物理与时间</a> · <a href="evidence/b_transfer_cost.csv">计分成本</a> · <a href="figures/b_transfer.pdf">图件 PDF</a></p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六频三维色散反演协议 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_2">可见信息与共同正演</a></li>
+<li><a href="#_3">五种参数化及外推</a></li>
+<li><a href="#_4">共同支持及向量总变分</a></li>
+<li><a href="#_5">迭代、审计和截断</a></li>
+<li><a href="#_6">实施与开发记录</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/B_INVERSE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">六频三维色散反演协议</h1>
+<p>2026-12-12。此方案在反演程序第一次读取 d1–d4、u1–u4 的训练波前冻结。主比较为 <code>multi_JTV</code> 与 <code>const</code>、<code>ind</code>，单独报告 <code>debye_JTV</code> 对已知和失配情况的结果，<code>debye_L2</code> 为固定弛豫时间的无联合边缘消融。独立统计单位为体模。首轮四体的历史误差已公开，不作为本轮求解器输入。无标签训练、按物体调参或交叉验证。</p>
+<h2 id="_2">可见信息与共同正演</h2>
+<p>只用 <code>b/legal/design.npz</code> 名义反射系数与每件的 <code>coded_70</code>、<code>coded_sigma_70</code>。忽略未知实际器件公差。不读取任何参考体、物性标签、模拟器内部状态、目标探头数据、带外目标波或评分。固定背景相对介电常数 16，\(e^{-i\omega t}\)，\(\chi=\epsilon_r/16-1\)。3 GHz 背景波长作单位，边长 1.25。16³ Galerkin 逆网，统一中心 \(|x|,|y|,|z|\le0.52\) 的 14³ 自由体素，外层固定为浸没液。三参数实未知数为 8,232，双极为 10,976。六频自由网络的实秩上界为 1,632。联合边缘给出有偏约束，不能证明无约束三场可辨识。</p>
+<p>训练仅用 16 个主端口，逐频同一组开路体场和互易切线，4 主动口、12 寄生口、24 码，每码取 4×4 对称复矩阵的 10 个上三角。预测另设完整几何，含两个开路探头。所有方法均从零对比度开始。名义噪声为每实分量标准差 \(s\)。共同目标的数据项为 \(\sum_{f\in F}\|\operatorname{ut}(W_f-Y_f)/s\|^2\)。</p>
+<h2 id="_3">五种参数化及外推</h2>
+<p>优化向量 \(x\) 为下表的物理变量逐通道除以指定量级，\(\chi_f=C_fx\)。静态电导率单位 S/m。尺度来自宽量级和各参数对信号的作用，不引用任何一件物性的真值。介电极限相对背景允许正负，弛豫强度和直流电导非负。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>物理变量</th>
+<th>除数</th>
+<th>未除数时下界 / 上界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>const 共享常复，ind 逐频</td>
+<td>\(\Re\epsilon_r-16,\Im\epsilon_r\)</td>
+<td>24, 12</td>
+<td>−15, 0 / 128, 80</td>
+</tr>
+<tr>
+<td>debye_L2，debye_JTV</td>
+<td>\(\epsilon_\infty-16,\Delta\epsilon,\sigma_s\)</td>
+<td>12, 32, 1.5</td>
+<td>−15, 0, 0 / 64, 64, 6</td>
+</tr>
+<tr>
+<td>multi_JTV</td>
+<td>\(\epsilon_\infty-16,\Delta_8,\Delta_{20},\sigma_s\)</td>
+<td>12, 24, 24, 1.5</td>
+<td>−15, 0, 0, 0 / 64, 64, 64, 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于每个极点，\(C_f\) 的对应列为 \(\left(1-i\omega\tau\right)^{-1}\) 乘除数再除 16。静态电导的列为 \(i/(\omega\epsilon_0)\) 乘除数再除 16。单极固定 13 ps。双极为 8 ps 与 20 ps 的两张非负强度图，不估计 Cole–Cole 指数。输出 \(\Delta_8+\Delta_{20}\) 和强度加权平均时间，后者只表示所用谱的质心，无强度时保存 0 表示缺测。两极点等分总强度时，除数 24 使合成分量的二范数接近单极除数 32 下的范数。三种物理盒可实现的频率响应集合不同。</p>
+<p>独立法的六次优化不传递场、候选、对偶变量或步长。六频终点各体素用带截距等权复直线外推 7.2 GHz，再投影回常复盒。另交 6.5 GHz 末点平持的主动口对照，不以留出择优。</p>
+<h2 id="_4">共同支持及向量总变分</h2>
+<p>定义 \(h_\beta(r)=r^2/(2\beta)\)（\(r\le\beta\)）或 \(r-\beta/2\)（其余）。含固定背景外层的零延拓前差分 \(D\) 覆盖三个方向。向量 TV 将同体素三个方向及所有归一化通道合并成一个向量，在共同位置产生边缘的总代价小于各通道独立相加。群支撑项在每个体素统一抑制所有通道的小背景。采用平滑过渡，无法保证背景严格稀疏。除二次消融外，四种方法使用同样两项。常复和独立各自的实虚两个通道也共享边缘，不让独立法跨频传信息。</p>
+<p>\[
+R(x)=\frac{|F|}{6}\sum_v\big[1.15\,h_{0.015}(\|(Dx)_v\|_F)
++0.29\,h_{0.01}(\|x_v\|_2)\big].
+\]</p>
+<p>二次消融保留首轮有效复对比度惩罚，按频数重新分配为 \(\sum_{f\in F}(0.15\|\chi_f\|^2+3\|D\chi_f\|^2)/6\)。由此隔离的是联合边缘和群支撑这一组先验变化，未单独拆分两项贡献。</p>
+<h2 id="_5">迭代、审计和截断</h2>
+<p>采用有界失真 Born 迭代和阻尼 Gauss–Newton。切线按 \(J_f=J_{\rm load}J_{S,\chi} C_f\) 作用，保持每次原非线性复波、梯度、步长定价和候选选择完整。只为生成方向，在 \(C_f\) 之前对白化复切线做 QR 与左 Gram 分解，每频保留奇异值大于 0.20 的方向、至少一列、上限 64 列。记录每次舍弃的最大奇异值和平方能量占比。该近似不作为真秩。通过 Dirichlet 正弦变换和 Woodbury 在数据空间解线性子问题。ADMM 固定 24 步，过松弛 1.5，按 \(|F|/6\) 缩放的盒与梯度二次系数为 75 和 7。相同阶段沿用对偶变量，进入新阶段清空。</p>
+<p>增量另加 \(\lambda |F|\|\delta x\|^2/6\)，各阶段从 3 开始。限制 \(\max|\delta\chi|\le1.15\) 后，用完整线性化和真实先验在步长倍数 1、0.75、0.5、0.25、0.1、0.05、0.01 中选预测下降最大者。预计均不下降时用有界投影梯度及 14 次二分试探。仍不下降则返回原点。上述试探只用已缓存的切线。实际非线性候选须有限、原 Maxwell 方程相对残差不超过 \(3\cdot10^{-6}\)、并严格降低当前阶段目标。实际下降与预测之比大于 0.75 时阻尼减半，低于 0.25 时乘 4。拒绝或原方程失败时乘 8，截至 0.01–10⁶。初始点计一次。保留所有接受、拒绝、原方程误差、阻尼及停机记录。</p>
+<p>联合臂按 1.5、2.5、3.5、4.5、5.5、6.5 GHz 的前 2、4、6 频，分别给 6、5、12 组物理候选。独立臂各频为 23、23、17、17、12、12 组。均为 104 个频点机会，包含各级起点、缓存命中和拒绝。预算用尽即停。选各末阶段已通过物理审计的最优候选。实际非空场解次数、时间、数值回退另计，预算相同不保证开销相同或收敛。</p>
+<h2 id="_6">实施与开发记录</h2>
+<p>使用 Apple M4，正式批次单进程、BLAS 和 FFT 各一线程，依次轮转物体和方法。MPS 复单精度场求解，每个非空解用 CPU 复双精度重放离散方程。若 GPU 原方程审计失败，按适配器回退 CPU 并再审计。日志含回退和原方程计数。批次共享与材料无关的几何、卷积核和初始硬件，按批次记录单次预计算、总墙钟和进程 CPU。任何物体间不共享解场。单臂 <code>wall_s</code>、<code>cpu_s</code> 包含训练装载、求解及迭代日志，<code>prediction_s</code>、<code>prediction_cpu_s</code> 另计冷场重放六频训练波、六频探头、7.2 GHz 主口和探头、独立法平持。输出归档及封存另计。40 份输出均通过形状、被动及材料盒、端点目标复算、频点预算和原物理审计后才写 <code>b/sealed.json</code>，不读取评分数据。</p>
+<p>开发只在空浴与脚本生成的偏置高斯包络上进行。该例用 15 ps，含独立高斯噪声，正反网格相同。盒罚 12 且每步清空对偶时，六频末段出现多次投影后非下降。改为盒罚 75 并在阶段内复用对偶，试算七频材料相对误差从 0.315 改至 0.312，三场背景差相对误差由 0.855、0.325、0.309 变为 0.874、0.316、0.325。选择后者为了数值稳定，三场并未同步改善。最终还加入有限盒上群近端的半径二分及非下降的投影梯度回退。开发迭代数据保存在 <code>trace/gaussian_*</code>，数值自检见 <code>trace/inverse_check.json</code>。这些开发数字不纳入体模比较。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

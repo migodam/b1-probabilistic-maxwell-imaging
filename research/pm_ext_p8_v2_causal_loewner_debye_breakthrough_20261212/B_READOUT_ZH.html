@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>封存终点的独立复算与子格读出 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_2">入口与范围</a></li>
+<li><a href="#_3">两项计算</a></li>
+<li><a href="#_4">重放与结果</a></li>
+<li><a href="#_5">非参试介质预检</a></li>
+<li><a href="#_6">实际调度补记</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/B_READOUT_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">封存终点的独立复算与子格读出</h1>
+<p>2026-12-12。已观察真材料子格控制的 7.2 GHz 结果，尚未打开任何反演终点。该事后检查把真材料投影更换为每一种方法自己的估计，检验真材料上的波差改善能否保留到实际估计。读出结果与原提交分别保留。原方案、主表、材料、正则项、候选和停止轮次全部保持。</p>
+<h2 id="_2">入口与范围</h2>
+<p>必须同时具备完整的 <code>b/sealed.json</code> 和 <code>b/cone/sealed.json</code> 及其所列全部文件，才读预测。包括 d1–d4、u1–u4 的 <code>const</code>、<code>ind</code>、<code>debye_L2</code>、<code>debye_JTV</code>、<code>multi_JTV</code> 各八份，以及 <code>cone_JTV</code> 八份。除两组提交和清单外只读 <code>b/legal/design.npz</code> 中的名义反射系数。程序不接触体模真值、实装公差、训练观测、探头目标波、带外目标波或评分结果。主线程在读出完成后独立评分。</p>
+<h2 id="_3">两项计算</h2>
+<ol>
+<li>用提交的七频 <code>eps</code> 在 16³ Galerkin 逐频重新求解。独立组 7.2 GHz 取已提交的线性外推结果。以名义开关加载，逐文件记录六频 coded、六频 H1、7.2 GHz H2 和 H12 对原提交的全阵列相对二范数差、最大绝对差，另按上三角或全部探头记复 RMS。任何偏差均保留，不以差值筛选终点。</li>
+<li>对相同的 48 份谱分别调用 <code>subcell.prolong(eps)</code>，只取第七频的 32³ 材料，在 32³ Galerkin 重解并预测 H2 和 H12。按<a href="B_SUBCELL_ZH.html">子格控制</a>用六训练频材料定权，权重作用在各方法自有的带外预测材料上。所有方法均应用该规则，不按结果改选原始或子格波。带外不增加设计信息、未知量或反演轮次。单列新增费用。</li>
+</ol>
+<p>两项均用单进程、单线程 CPU 求解。保留母算子的空间格林核取样精度 complex64，按母 MPS 原方程核验定义转为 complex128 后重新做 FFT，入射、对比度、迭代场、端口和加载使用 complex128。逐开路源用独立 SciPy BiCGSTAB 和自项对角预条件，未达标则转 GMRES，复核原全网方程残差，硬门为 \(3\times10^{-6}\)。使用完整 16×16 加载系统对照原 Schur 消元，记录无源性、互易性、残差与计算时间。独立程序测试只能使用非参试合成介质。</p>
+<h2 id="_4">重放与结果</h2>
+<p>在本研究目录运行 <code>python b_replay.py</code>。按终点断点续算。每份 <code>b/readout/{case}_{method}.npz</code> 保存 32³ 的 <code>h2</code>、<code>h12</code> 和 16³ 的 <code>replay_coded</code>、<code>replay_h1</code>、<code>replay_h2</code>、<code>replay_h12</code>，并保存时间、残差和物理审计。夹具建立时间、失败与续跑费用记录在 <code>b/readout/</code>。所有终点完成后写 <code>b/readout/complete.json</code> 及 <code>evidence/b_check_replay*</code>。原提交与两份封存文件不改写。</p>
+<p>先重算全部 16³，再逐个生成 32³ 读出。中间的 16³ 文件放在 <code>b/readout/checkpoints/</code>，待内容已在终件内逐数组核实后移除。单件 <code>wall_s</code>、<code>cpu_s</code> 记录 32³ 展开与求解等开销，<code>replay_wall_s</code>、<code>replay_cpu_s</code> 单列 16³ 复算开销。夹具首次构造、最终写盘包括在 <code>runs.jsonl</code> 的批次时间中，最后的全件载荷复查与汇表另计。工作次数统计按频率解算，开路右端数另列。</p>
+<h2 id="_5">非参试介质预检</h2>
+<p>在独立的 <code>python b_replay_check.py</code> 中用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/b_check.py">平滑椭球</a> 和名义开关检验数值实现。脚本在本轮检查目录内生成临时合成阵列，结束即清理。七频 16³ 和一次 7.2 GHz 子格展开的 32³ CPU complex128 复算中，原方程最大相对残差为 \(2.95\times10^{-10}\) 以内，相对母 CPU complex64 求解的六组复波差均低于 \(7.0\times10^{-8}\)。整项预检耗时 43.14 s，进程 CPU 15.01 s。该预检不访问任何参试体模或提交。<a href="evidence/b_check_replay_smoke.json">逐频审计与时间</a></p>
+<h2 id="_6">实际调度补记</h2>
+<p>全部 48 个 16³ 终点按原程序串行完成。32³ 读出期间，由于单份重算在共享主机上可达百秒，对目录中已经完成 16³ 的独立终点作了任务分流。第二个单线程 CPU 进程用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/b_readout_tail.py">b_readout_tail.py</a> 从队尾处理最多 18 件，原进程从队首处理其余。每一份求解、收敛门、冷启动和原方程复核都仍限于同一个单线程进程。两个进程不共享求解状态，唯一入口是已封存的材料和名义装载。完成后由原进程统一复验全部状态、载荷和差量。</p>
+<p>计时以 <code>b/readout/runs.jsonl</code> 记录的原进程及额外进程为准。两段时间重叠，墙钟不能相加。额外进程复计一次 32³ 夹具。常规 <code>audit</code> 从空读出目录串行完成，无须启动第二个进程。如发生手工中断，先确认两个程序均不再运行，再把仅存的 <code>.claimed</code> 后缀恢复为 <code>.npz</code>，对尚无完整终件的记录调用 <code>b_replay.py</code>。<code>.pending.npz</code> 是写盘中的暂存件，不得当作完整终点。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

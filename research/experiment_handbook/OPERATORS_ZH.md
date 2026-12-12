@@ -276,3 +276,9 @@ p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能
 ## 高对比三维与端口耗散 P2-v2
 
 端口变换须同时作用于观测与预测。pm_p2_v2_cover_20261212 依赖统一被动参考和端口对共现。反演估计回到原物理波选取。pm_p2_v2_no_load_20261212 可独立检验含混合材料的暗模频带。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)
+
+
+<!-- PM_P8_V2_CAUSAL_20261212 -->
+## P8-v2　极点强度、色散切线与子格界面
+
+查 p8v2_pruning、p8v2_chord、p8v2_joint_tv、p8v2_interface、p8v2_ambiguity，均后缀 _20261212。界面法用六频确定共同权重。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)

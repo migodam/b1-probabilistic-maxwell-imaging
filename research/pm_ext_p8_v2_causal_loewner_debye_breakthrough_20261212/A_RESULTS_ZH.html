@@ -1,0 +1,216 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>极点消失了，剩下的误差来自哪里 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html" aria-current="page">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 先看一次扫频的独立信息</a></li>
+<li><a href="#2">2 用网络的物理极点裁决窄峰</a></li>
+<li><a href="#3">3 故障需要显式处理</a></li>
+<li><a href="#4">4 扩阶修订的独立检验</a></li>
+<li><a href="#5">5 失败、计算和可信范围</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/A_RESULTS_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">极点消失了，剩下的误差来自哪里</h1>
+<p><a href="index.html">结论</a> · <a href="theory.html">有理逼近与区间界</a> · <a href="a.html">求解和费用</a> · <a href="A_SOLVER_FREEZE_ZH.html">主规则冻结</a> · <a href="handoff.html">复算</a></p>
+<p>三臂校准中需要分别问三个问题。模型对原始复波是否自洽，导纳是否全频正实，窄峰是否对应真实器件。本轮发现三个条件可以相互分离。V1 在旧 4 口不等负载上通过了前两项，却多出一对与真电路无关的窄极点。去掉伪峰后，主批的最坏误差转移到一个<strong>真实采样端点</strong>。再用相同采样时间压低这个误差，需要修订残差扩阶门。</p>
+<h2 id="1">1　先看一次扫频的独立信息</h2>
+<p><a href="A_ACQUIRE_ZH.html">12 件历史网络与 10 件新电路</a>共用 0.5 pF 匹配板，0.5–4 GHz 每 25 MHz 一点。每频只读五锚与 A/B/C 的原复波。每个 2 口或 4 口网络做一次扫频，按母文采样合同分别占 2.296、4.552 s，22 件合计 75.328 s。三条 X 用于检验预测，不能参与拟合。全套资料来自合成系统。采样时间按状态数折算，和下面的计算时间分列。</p>
+<p>设 \(U_b\) 为对应背景。每一点的百分误差为
+\[
+q(f)=100\frac{\|\widehat U(f)-U(f)\|_F}{\|U(f)-U_b(f)\|_F}.
+\]
+每件先对频率取最大值，统计时每件一票。全部方法用相同带噪波。<code>clean</code> 仍有 \(10^{-4}\) 热噪声，只表示没有额外故障。14,001 点每隔 0.25 MHz，含全部采样点。离散两法仅定义在采样点，密格另以复矩阵分段线性插值作参照。X 以每个频点的完整真实复波矩阵范数为分母，读数与导纳对比误差不能互换。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>一次扫频，22 件</th>
+<th style="text-align: right;">141 点通过 5%</th>
+<th style="text-align: right;">141 点最坏 %</th>
+<th style="text-align: right;">密格通过 5%</th>
+<th style="text-align: right;">密格 &lt;2%</th>
+<th style="text-align: right;">密格中位 %</th>
+<th style="text-align: right;">密格最坏 %</th>
+<th style="text-align: right;">最坏 X %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>local</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">6.638</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8.375</td>
+<td style="text-align: right;">61.328</td>
+<td style="text-align: right;">0.497</td>
+</tr>
+<tr>
+<td>band</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">256.422</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">61.097</td>
+<td style="text-align: right;">272.250</td>
+<td style="text-align: right;">6.696</td>
+</tr>
+<tr>
+<td>V1 残差扩阶</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.039</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">3.274</td>
+<td style="text-align: right;">0.351</td>
+</tr>
+<tr>
+<td>Minimal</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.039</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">2.039</td>
+<td style="text-align: right;">0.351</td>
+</tr>
+<tr>
+<td>Robust</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.039</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">2.039</td>
+<td style="text-align: right;">0.351</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/a_scores.csv">逐件与故障</a> · <a href="evidence/a_groups.csv">分组汇总</a> · <a href="evidence/a_by_load.csv">重复测量</a></p>
+<figure><a href="figures/a_benchmark.png"><img loading="lazy" alt="一次扫频和四次热噪的分离比较。旧件只作开发证据，右侧新件未参与主规则选择。" src="figures/a_benchmark.png"></a><figcaption>一次扫频和四次热噪的分离比较。旧件只作开发证据，右侧新件未参与主规则选择。</figcaption></figure>
+<p>原 12 件的 V1 采样最坏 1.383%，密格最坏 3.274%。Minimal 分别降至 0.749%、0.773%。独立 10 件 Minimal 全过 5%，其中 9 件低于 1.5%。n10 在 0.500 GHz 达到 <strong>2.038575%</strong>，严格 2% 目标失败。四次单扫对每件取散布，22 件散布的中位数依次为 local 0.8515%、V1 0.1514%、Minimal 0.1351%、Robust 0.1254%。两种新方法在每件上均低于 local。四次观测逐次求解，没有增加单次采集预算。偏差和散布的逐件分解见<a href="evidence/a_scatter.csv">原表</a>。</p>
+<h2 id="2">2　用网络的物理极点裁决窄峰</h2>
+<p>利用改进节点分析独立重建网络描述系统，消去内部节点，过滤多项式项和不可见模态。对 22 件得到 113 个有限非零实极点或正频共轭代表。参照集为 0.5–4 GHz 内 \(Q\ge20\) 的 18 对，其中 15 对在新件。用复平面距离除以<strong>真极点阻尼</strong>，在 0.25 门内做一对一配对。真实极点只在离线评分时使用。0.25 之外未匹配的估计窄极点记误报，未匹配的真窄极点记遗漏。此定义不评价带外和低 Q 极点的真伪。</p>
+<figure><a href="figures/a_pole_zero.png"><img loading="lazy" alt="两口和四口不等负载中的格间伪峰。右列放大原拟合的近抵消极点和零点。" src="figures/a_pole_zero.png"></a><figcaption>两口和四口不等负载中的格间伪峰。右列放大原拟合的近抵消极点和零点。</figcaption></figure>
+<ul>
+<li>o12 的 V1 七阶解在 1.710699 GHz 有一对 \(Q=238.51\) 的复极点，阻尼 3.586 MHz。与 \(U_{11}\) 的邻近标量零点只差 36.29 kHz。该组归一化 Hankel 强度 0.002420，小于窄带门 0.005。真实网络没有对应窄峰。原采样最坏 1.044%，密格 3.274%。四阶解密格降至 0.455%。</li>
+<li>o06 的两对多余极点 \(Q=173.77,230.76\)，归一化强度 0.001287、0.001554。由八阶改为四阶后，密格最坏从 2.138% 降至 0.152%。单个矩阵元出现近抵消只提供线索，不能替代多口模态检验。</li>
+<li>o04 的真陷波 \(Q\simeq53.4\) 和 n08 采样点正中间的 \(Q=81\) 谐振均保留。V1 找回 18 对且多报 3 对，Minimal 找回 18 对且无多报。两者已匹配的最大归一化极点偏差均约 0.002484。所有结论只覆盖这些网表、噪声和带宽。</li>
+</ul>
+<figure><a href="figures/a_transmission.png"><img loading="lazy" alt="保留窄陷波和双通带的实频检验。细曲线来自电路与有理延拓，部分采样标记为便于阅读作了抽稀。" src="figures/a_transmission.png"></a><figcaption>保留窄陷波和双通带的实频检验。细曲线来自电路与有理延拓，部分采样标记为便于阅读作了抽稀。</figcaption></figure>
+<p><a href="evidence/a_physical_modes.csv">独立电路极点</a> · <a href="evidence/a_modal.csv">估计极点、留数与零点</a> · <a href="evidence/a_matches_detail.csv">配对明细</a> · <a href="evidence/a_mna_bounds.csv">MNA 误差界</a></p>
+<p><strong>机制消融。</strong> 在原候选池只改 BIC，或只加模态筛查，也都去掉了首扫三对误报。不能把全部收益归于 Hankel 截断。在热噪声与故障共 176 个条件、144 次窄极点出现中，V1 的误报与遗漏为 159、20，仅 BIC 为 136、20，仅模态筛查为 22、24，Minimal 为 28、25，Robust 为 0、0。单纯加强删峰会丢掉部分真峰。这里的 144 次含同对象重复，不构成 144 个独立案例。只在前述门内评价。</p>
+<p><strong>无源性与风险。</strong> 主批首扫选定的 22 个 Minimal 解在修正前均未过正实检查。固定所选极点再作正实强制，13 件误差变小，9 件变大，最坏值从 2.0445% 变为 2.0386%。正实约束保护物理可行性，不保证误差单调下降。以网表及有理分式的弦差估计覆盖相邻格间，V1 与 Minimal 首扫最坏连续带上界分别为 3.27784%、2.04420%。这些是浮点计算下的解析界，未用向外舍入作机器证明。<a href="evidence/a_mechanism.csv">机制表</a>与<a href="evidence/a_intervals.csv">逐件区间计算</a>包含无修正结果和触及上限的个例。</p>
+<h2 id="3">3　故障需要显式处理</h2>
+<p>只改变 C 臂，跳相为一次 +15° 或两次异号 15°，错频为全带错一格，孤立点乘 \(0.7e^{i27^\circ}\)。沿用 P4-C 的故障类型，其中六件重用原波。Robust 只根据 A/B 备选根对 C 的预报作配准，测试公共相位，不能通过白化见证门 120 时剔除该格。算法知道故障族，不知道是否发作、位置或幅值标签。缺少的频点仍须预测。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>每行 22 件</th>
+<th style="text-align: right;">V1 合格</th>
+<th style="text-align: right;">Minimal 合格</th>
+<th style="text-align: right;">Minimal 最坏 %</th>
+<th style="text-align: right;">Robust 合格</th>
+<th style="text-align: right;">Robust 最坏 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次跳相</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">87.257</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.039</td>
+</tr>
+<tr>
+<td>两次跳相</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">196.238</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.039</td>
+</tr>
+<tr>
+<td>错一格</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5,580.170</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.494</td>
+</tr>
+<tr>
+<td>孤立点</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,021.849</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">2.037</td>
+</tr>
+</tbody>
+</table></div>
+<p>全部故障位置或错位均被识别。无附加故障的 n04 也出现额外剔格，首扫 1 格、另三扫依次为 2、0、1 格。一次跳相、两次跳相、孤立异常的各 22 件中，也都在 n04 上额外剔除一格。错频配准本身缺少一个边缘格，n04 再多剔除一格。不能把这些计为真实仪器坏点。并入热噪声后，Robust 在 176 个观测上全部通过，密格最坏 2.4941%，区间上界 2.58955%。没有测试五锚同时漂移、所有臂共模跳相或未知板参数。</p>
+<figure><a href="figures/a_challenge.png"><img loading="lazy" alt="故障修复、密格漏检的尖峰，以及解盲后扩阶在第二组全新网表上的效果。" src="figures/a_challenge.png"></a><figcaption>故障修复、密格漏检的尖峰，以及解盲后扩阶在第二组全新网表上的效果。</figcaption></figure>
+<p>最严重的反例出现在 <strong>n04 的第一次重复热噪声</strong>。这份波没有人为故障。A/B 全带有多个竞争根的频格，异常两格却只留下一个 A/B 候选，C 白化见证均高于 58,000。local 采样最坏 153.28%，V1 采样约 39.45%。V1 产生 \(Q\simeq180859\)、阻尼只有 9.93 kHz 的极点对，14,001 点误差 4,472.41%，直接在 3.591687583 GHz 极点中心计算达到 <strong>28,452.76%</strong>。此例中 Minimal 仍有 20.55%，Robust 降至 0.716%。因此密格单用会低估风险，正实有理模型也没有天然的异常点免疫力。<a href="evidence/a_subgrid_counterexample.csv">极点中心复算</a></p>
+<h2 id="4">4　扩阶修订的独立检验</h2>
+<p>主批解盲后，n10 已正确恢复窄峰，最差点仍在采样端点。八阶解的原波白化残差 \(S/N=1.177855\)，没有碰到原扩阶门。于是先固定<a href="A_PLUS_ZH.html">追加规则</a>，再生成<a href="A_FRESH_ZH.html">另外八件</a>。在 Robust 上令
+\[
+z=(S-N)/\sqrt{2N}.
+\]
+当 \(z&gt;5\) 且 \(S_{\rm local}&lt;0.8N\)，扩展高阶候选，同一模态门、正实门和 BIC 选阶。噪声传播、模型选择与故障筛查使 \(z\) 的实际分布偏离标准正态。这里没有检验显著性的解释。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>证据性质</th>
+<th style="text-align: right;">换模</th>
+<th style="text-align: right;">最坏密格 %</th>
+<th style="text-align: right;">区间上界 %</th>
+<th style="text-align: right;">低于 1.5%</th>
+<th style="text-align: right;">低于 2%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22 件首扫</td>
+<td>已解盲回放</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.77294</td>
+<td style="text-align: right;">0.78774</td>
+<td style="text-align: right;">22/22</td>
+<td style="text-align: right;">22/22</td>
+</tr>
+<tr>
+<td>22 件共八条件</td>
+<td>已解盲回放</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1.60227</td>
+<td style="text-align: right;">1.60228</td>
+<td style="text-align: right;">174/176</td>
+<td style="text-align: right;">176/176</td>
+</tr>
+<tr>
+<td>f01–f08 首扫</td>
+<td>规则冻结后新生成</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.62908</td>
+<td style="text-align: right;">0.62910</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">8/8</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>回放中的八次换模都是 n10。首扫从八阶到十阶，\(S/N\) 降至 0.97561，导纳误差降到 0.41744%。重复散布中位数从 0.1254% 轻微升到 0.1269%。另外的首扫最坏件转为 o11。全部条件的最坏件是 o10 的第三次重复。</li>
+<li>独立八件另用 27.392 s 名义采样。其 11 对真窄极点（最高 Q 为 97）全部匹配，无额外窄极点。最坏 X 为 0.1703%。原 Robust 在 f05 为 1.69424%，追加九阶后降至 0.48878%，最坏件转为 f02。<strong>f05 的 \(z\) 仅为 5.0124</strong>。将门限调至 5.02 即取消此次扩阶，并恢复 1.69424% 的组最坏值。两种设置都过 2%，严格 1.5% 结论依赖该次触发。没有以此重新调整门限。</li>
+<li>独立八件只做无额外故障的单扫。不得把它们与解盲回放拼成一次前瞻 30 件，也不能声称 30 件故障验收。</li>
+</ul>
+<p><a href="evidence/a_supplement.csv">追加逐件表</a> · <a href="evidence/a_supplement_summary.csv">汇总</a> · <a href="evidence/a_supplement_matches.csv">极点配对</a> · <a href="evidence/a_trigger_sensitivity.csv">阈值敏感性</a></p>
+<h2 id="5">5　失败、计算和可信范围</h2>
+<p>Apple M4 双 CPU 进程运行 176 个观测共 1,888.48 s，累计进程 CPU 1,733.85 s。3,327 个有理候选中 36 个极点近重或退化，266 个数值或正实复核失败，885 个用满 20 次函数评价。V1、Minimal、Robust 的入选解分别有 47、28、19 个用满。回顾性追加 57.09 s，独立八件全流程 40.74 s。不同方法复用相同候选及缓存，不能由累计数推出各法冷启动延时。<a href="a.html">详细计时与选择</a></p>
+<p>880 个入选有理模型均通过浮点正实复核。直接部分分式与原实基表示在 141 点的最大相对差 \(1.16\times10^{-9}\)。近实轴共轭对的复 Gramian 算法会损失精度，37 组用 70 位算术重算，原 Lyapunov 实现最坏偏差 \(5.61\times10^{-5}\)，直接双精复数算法可到 5.73%，实冲激核法最坏 \(7.59\times10^{-16}\)，复核未改变入选模型的门决定。<a href="evidence/a_fit_replay.json">主验算</a>和<a href="evidence/a_fit_plus_replay.json">追加验算</a>均保留。</p>
+<p>本轮得到的是相对于可行候选池的低阶估计。组筛查不是全系统最小实现证明，有限频格也不能排除任意高 Q 的物理共振。真实高于 Q 门、强度极弱或未被采样激励的器件都可能被误删。<a href="theory.html">理论与反例</a>给出显式正实构造及条件。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事后控制　同一 16³ 参数用 32³ 算子预测 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">固定方法</a></li>
+<li><a href="#_2">计分</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/B_SUBCELL_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="163-323">事后控制　同一 16³ 参数用 32³ 算子预测</h1>
+<p>2026-12-12，在主批网格诊断后提出，在本项首次正演前记录。主批 16³ Galerkin 的训练频带常复替换波差超过离散差的仅 1/8。这里检验离散差能否靠细化场求解以及固定规则的子格展开降低。此项只作已知材料的物理对照，任何输出均不回流主反演或其选模。</p>
+<h2 id="_1">固定方法</h2>
+<p>仅打开各件私有档的 <code>eps16</code>、<code>fine_s</code>、<code>constant_s</code> 和 <code>real_gamma</code>。只以 16³ 分块均值为材料输入，不读原始训练数据、几何、掩码、32³ 材料、反演预测或模型评分。两个展开都不增加待估参数。</p>
+<ol>
+<li><code>repeat</code> 将每个父格的七频复介电常数逐值复制到覆盖的 2³ 子格。</li>
+<li><code>prolong</code> 调用同目录 <code>subcell.prolong(eps16)</code>。展开权重由六训练频的材料按同一规则计算，7.2 GHz 不参与定权。对该频只应用已有权重。具体算法以冻结的 <code>subcell.py</code> 为准。记录各频子格均值回代父格的误差，并检查各频有限、损耗非负。</li>
+</ol>
+<p>两组按原 32³ Galerkin 核和同件真实开关反射系数重算。比较时使用同一次采集的 <code>fine_s</code> 及同一次六频复均值替换的 <code>constant_s</code>。因此本项隔离固定母材料的场网与子格效应。子格展开使用真投影，其 7.2 GHz 母格值也来自真投影，不构成一次独立外推。原 32³ 参考为 MPS 解加 CPU 审核，本项为单进程 CPU、FFT 和 BLAS 单线程，保留设备数值差。全波 VIE 残差门仍为 \(3\times10^{-6}\)，16 口、加载端和实际开关反射系数检查无源性。</p>
+<h2 id="_2">计分</h2>
+<p>训练和 H1 既按六频合并又每频单列。H2、H12 单列。主动口取互易上三角，探头取全部读数。对每一组，令 \(W_*\) 为原细网真波，\(W_c\) 为细网常复替换波，\(W_s\) 为当前展开波。以 \(\sqrt2\sigma_{\rm real}\) 归一的复 RMS 分别记为 \(D=\mathrm{RMS}(W_c-W_*)/\sigma_c\) 和 \(G=\mathrm{RMS}(W_s-W_*)/\sigma_c\)。只报告 \(D/G\) 的逐件值和 \(&gt;1\)、\(&gt;2\) 的件数，不按留出选择规则。保留所有中间失败与实耗。</p>
+<p>在研究目录执行 <code>python b_subcell.py</code>，或依次执行 <code>python b_subcell.py --variant repeat</code>、<code>python b_subcell.py --variant prolong</code>。逐件逐频检查点保存在 <code>b/checks/subcell/</code>，断点重启跳过已完成的 S。只复算载荷与表格用 <code>python b_subcell.py --score-only</code>。对照表为 <code>evidence/b_check_subcell.csv</code>，费用及审计见 <code>evidence/b_check_subcell.json</code>。</p>
+<h3 id="_3">子格函数与守恒核验</h3>
+<p>在 <code>repeat</code> 启动且 <code>prolong</code> 运行前补记。两端点由 3³ 邻域的训练谱以两次最远点查找近似取得。把中心投影到两端点连线上，若偏离过大则保留原父格值。由局部投影权重的空间一阶矩确定平面法向，按体积分数分配八个子格，所有七频使用同一凸组合。直线上二相情形能回代原父格，三相及一般混合格可偏离。对每件每臂记录 \(|R(P(\epsilon_{16}))-\epsilon_{16}|\) 在逐频和全谱的最大值及 RMS，\(R\) 是 2³ 平均。额外运行 <code>python subcell.py</code> 的平面守恒、带外权重隔离测试。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

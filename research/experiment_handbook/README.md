@@ -380,3 +380,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 高对比三维与端口耗散 P2-v2
 
 开放域用 pm_p2_v2_3d_20261212，Q=500 闭腔用 pm_p2_v2_pec500_20261212。每件有独立的训练、探针和带外 ID。随机两组各 18 件分列。实测沿用 fresnel3d_iop2009_pp13_tp5_20261208。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)
+
+
+<!-- PM_P8_V2_CAUSAL_20261212 -->
+## P8-v2　宽带极点辨别与三维组织色散
+
+查 p8v2_a_20261212、p8v2_b_20261212。22 件负载与另 8 件的格间极点和故障，8 件体模的色散、网格与定量分离。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)

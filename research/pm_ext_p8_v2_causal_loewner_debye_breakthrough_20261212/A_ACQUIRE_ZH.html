@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 观测冻结与网表设计 · Port–Maxwell</title><link rel="stylesheet" href="study.css"></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="A_RESULTS_ZH.html">校准</a><a href="B_RESULTS_ZH.html">成像</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">版本与故障</a></li>
+<li><a href="#_2">封存前增设的真极点诊断</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-v2-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/A_ACQUIRE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="a">A 观测冻结与网表设计</h1>
+<p>Astra 于 2026-12-12 在旧 12 件已知结果上提出独立迁移试验，新波生成前固定本页与 <a href="challenge.json">10 件完整元件表</a>。程序以正实印模加内部消元实现 50 Ω 归一化端口，阻抗支路单位为 Ω、nH、pF，−1 表示地。背景同目标共享除 target_add 外的全部印模。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/challenge.py">生成器</a>给定每个直接串联谐振的中心频率、元件 Q 和阻值。内部耦合会改变端口模态的极点，不能把元件 Q 直接解读为端口 Q。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>新负载</th>
+<th style="text-align: right;">端口</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>n01</td>
+<td style="text-align: right;">2</td>
+<td>交错谐振，非对称并联双陷波</td>
+</tr>
+<tr>
+<td>n02</td>
+<td style="text-align: right;">2</td>
+<td>双支路通带及电容旁路</td>
+</tr>
+<tr>
+<td>n03</td>
+<td style="text-align: right;">2</td>
+<td>中心 2.6875、2.769 GHz 的相邻双峰</td>
+</tr>
+<tr>
+<td>n04</td>
+<td style="text-align: right;">2</td>
+<td>非对称梯形滤波器、附加陷波</td>
+</tr>
+<tr>
+<td>n05</td>
+<td style="text-align: right;">2</td>
+<td>高阻桥 T 与高端谐振</td>
+</tr>
+<tr>
+<td>n06</td>
+<td style="text-align: right;">4</td>
+<td>强耦合环及对角支路双陷波</td>
+</tr>
+<tr>
+<td>n07</td>
+<td style="text-align: right;">4</td>
+<td>双腔等效交叉耦合滤波器</td>
+</tr>
+<tr>
+<td>n08</td>
+<td style="text-align: right;">4</td>
+<td>非对称星形负载，Q 为 81 的元件恰在两个采样点之间</td>
+</tr>
+<tr>
+<td>n09</td>
+<td style="text-align: right;">4</td>
+<td>两个相邻桥接谐振与电感旁路</td>
+</tr>
+<tr>
+<td>n10</td>
+<td style="text-align: right;">4</td>
+<td>双内部节点的带旁路梯形网络</td>
+</tr>
+</tbody>
+</table></div>
+<p>不依据拟合结果筛件，不替换难例。每个网表为一件独立设计，仍与历史组共用已表征 PCB 孪生、馈线、五锚和第三臂，无法代表全部物理仪器和器件。盲测指相对本轮估计器开发者与输入的程序隔离。生成方和评分方可知网表。全套预测封存后才评分，公开后须视为已曝光。</p>
+<h2 id="_1">版本与故障</h2>
+<ul>
+<li>老件 o01–o12 逐行对应<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-v2-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/A_FREEZE_ZH.md">首轮的 12 个审计编号</a>。旧六件扩展按 P4-C 现存 7 份波直接重用，另外六件按 P8 四次原观测。新件 n01–n10 直接用同一 audit B 发生器，0.5 pF 匹配板、1×、复噪声 RMS 设定 0.0001，原发射线 2。按网表 seed 起生成四次独立热噪声，沿用原互易对称化。</li>
+<li>每件 ID 为 <code>p8v2_a_{o01…o12,n01…n10}_{clean,jump1,jump2,shift,spike,thermal1,thermal2,thermal3}</code>。其中 clean 仍有热噪声。另三个热噪声只测散布。主条件的四种故障与 clean 共用同一噪声、五锚及 A/B 参考。P4-C 的 jump1 和 jump2 在不同的内部频点先加 +15° 再 −15°，作用于 C 的洁净复波。shift 用下一频格的洁净 C 替换当前，末格重复。新增 spike 将一格 C 复波乘 0.7 并转 27°，位置独立于网表，考察超出纯相位模型的异常。P4-C 原始六件直接取跳相和错频数组。其余件的三格索引由 2026121280 加对象序号的 PCG64 在 1…139 中无放回抽取，序号从零开始，先旧后新。</li>
+<li>匿名文件 <code>r0001.npz</code> 至 <code>r0176.npz</code>，分派由独立 PCG64 固定打乱。仅含 <code>legal_raw_wave</code>。估计时每份输入只允许独立计算，禁止同件不同版本互相还原故障。生成方另存原导纳、背景、外载及密格生成入口。<a href="evidence/a_observations.csv">完整来源映射</a>在解封后随研究公开。主验收只用未故障单次的 22 件。36 份老重复与 30 份新重复不增加对象数，也不充当平均采样。</li>
+</ul>
+<h2 id="_2">封存前增设的真极点诊断</h2>
+<p>主密格口径不变。为避免把真实窄峰当成格间伪极点，另以改进节点分析（MNA）从各件电路的元件表求真实端口极点。以正频半平面 0.5–4 GHz、Q≥20 的端口极点对为窄带参照。按复平面距离除以真极点阻尼作一对一匹配，主诊断门 0.25，宽松门 1，附上不设门的最近距离。对所有 22 件、全部 176 个条件均保留未配对的估计窄峰和漏峰。此定义只检验给定频段、阻尼和容差内的窄极点。无源性本身不保证拟合的极点都属于物理网络。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>
