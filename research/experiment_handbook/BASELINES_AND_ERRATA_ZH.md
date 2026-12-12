@@ -453,3 +453,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 局域场与细节可辨性
 
 两条路径即使输入和粗网完全相同，稀疏转置乘的求和顺序也可在细网引入约 1e−12 级差别并放大。保留同机首次运行及排序归约重放，不能把同输入的轨迹差归因于前端校准。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)
+
+<!-- PM_P5V2_TRAJECTORY_20261213 -->
+
+## 反演轨迹与体素内细节
+
+极化率坐标仅用于计算候选，必须复算原复波。第六轮的 X 隐藏物理试探，与第五轮改用原 χ 坐标的 X 含义不同。非互易去嵌需全矩阵，病态传递阵会破坏浮点下的逐位一致。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)

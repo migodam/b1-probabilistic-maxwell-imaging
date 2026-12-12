@@ -435,3 +435,9 @@ pm_p5v2_shift_panel_20261212 和 pm_p5_v2_closed_contrast_confirmation_20261212 
 ## 局域场与细节可辨性
 
 pm_p5v2_seam_panel_20261213 及 pm_p5_v2_closed_localfield_confirmation_20261213 各新增六件。开域每件的气隙或夹层另有一套替代态，不作为额外样本。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)
+
+<!-- PM_P5V2_TRAJECTORY_20261213 -->
+
+## 反演轨迹与体素内细节
+
+pm_p5v2_contrast_panel_20261213 及 pm_p5_v2_closed_trajectory_confirmation_20261213 各新增六件。开域分别三件含大腔、三件含强夹杂，每件跨两档噪声配对，闭腔每件配对五臂。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)

@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>公式与证明 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../trajectory/index.html">全波轨迹</a><a href="../denoise/index.html">物理退化训练</a><a href="../native/index.html">全域细网</a><a href="../trajectory/gallery.html">逐码复波</a><a href="../trajectory/frontier.html">三轴比较</a><a href="../trajectory/tables.html">逐件表</a><a href="../trajectory/theory.html">公式与证明</a><a href="../contrast_panel/design.html">厚壁与高核</a><a href="../fresnel_trajectory/index.html">实物占据率</a><a href="index.html">闭腔轨迹</a><a href="../trajectory/handoff.html">复算与交接</a><a href="theory.html" aria-current="page">公式与证明</a><a href="tables.html">逐件表</a><a href="handoff.html">复算与交接</a><a href="freeze.html">冻结记录</a><a href="claim.html">闭腔假说</a><a href="../localfield/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">用原波的线性化误差识别不可信方向</h1>
+<p><a href="freeze.html">实验合同</a> · <a href="index.html">主报告</a> · <a href="solver.py">原波程序</a> · <a href="verify.py">独立算术核验</a></p>
+<h2 id="1">1　为什么给均值自由度</h2>
+<p>直接法 C0 在 12³ 上求解闭腔 Maxwell 方程，材料只允许有 216 个块均值。设 U 将每个 6³ 体元的值复制八次，M=Uᵀ/8 为块平均。MU=I，P=I−UM 是块内零和投影，PU=0，P²=P=Pᵀ。任一子体素扰动有唯一定义</p>
+<pre><code>Δu = U a + b，a = MΔu，b = PΔu
+‖Δu‖² = 8‖a‖² + ‖b‖²
+</code></pre>
+<p>给定残差 r、精确切线 J 和本次候选 v，原波的线性变化为 JU a + Jb。虽然 U a 与 b 在材料空间正交，一般 (JU)ᵀJb ≠ 0。若当前局部细节 b 会偏移均值已解释的读数，在锁均值的细化中只能牺牲部分 b 或另造补偿细节。释放均值可以检验这种冲突是否正是外推损伤的来源。</p>
+<p>将原波预测误差按真实热噪声单实分量标准差归一。本块的神经场引导 h 先投影至 Mh=m₀，m₀ 为初始 C0 均值。因而</p>
+<pre><code>‖v−h‖² = 8‖Mv−m₀‖² + ‖Pv−Ph‖²
+</code></pre>
+<p>新方法允许均值变化，但保留恢复 m₀ 的有限二次代价。旧 N 的条件是 Mv=m₀。两种方法都冻结原先均值恰处于 0 或 4 的整块；在这些块上保持原均值与材料盒已足以固定每个子元，无法从本试验判断重开这些块的价值。</p>
+<h2 id="2">2　闭腔切线保持原物理</h2>
+<p>采用 exp(−iωt) 和归一至共同实参考 50 Ω 的端口阻抗。f 为频率相对 3 GHz 的比值，κ=−2πif，X 为实 χ 在三分量重复形成的对角阵。G 是固定 PEC 模态的对称矢量 Green 矩阵，B 是单位端口源场，V 为体素体积，a₀ 为装置耦合系数。体电流 j、场和阻抗满足</p>
+<pre><code>E = B + Gj，j = κXE，Z = Z₀ − a₀V Bᵀj
+dj = κ dX E + κ X G dj
+Eᵀ = Bᵀ(I−κXG)⁻¹
+dZ = −a₀Vκ Bᵀ(I−κXG)⁻¹ dX E = −a₀Vκ Eᵀ dX E
+</code></pre>
+<p>最后一行使用 Gᵀ=G 及实对角 X 的对称性。写 L=(I+Z)⁻¹，则 S=I−2L，dS=2L dZ L。主口集合 a、寄生口集合 p 及某码的对角反射系数 Γ 给出</p>
+<pre><code>T = (I−S_pp Γ)⁻¹ S_pa
+F = S_aa + S_ap ΓT
+(I−S_pp Γ) dT = dS_pa + dS_pp ΓT
+dF = dS_aa + dS_ap ΓT + S_ap Γ(I−S_pp Γ)⁻¹(dS_pa + dS_pp ΓT)
+</code></pre>
+<p>由 Sᵀ=S 和 Γ(I−S_ppΓ)⁻¹=(I−ΓS_pp)⁻¹Γ，最后一式的左乘因子是 (ΓT)ᵀ。取 Wₐ=I、Wₚ=ΓT，得 dF=WᵀdS W。这里均为普通转置。复最小二乘才使用共轭内积的实部。散射、加载及导数要求相应逆阵存在。20 码共用同一开路多右端体解，不做 20 次体积分。母装置及<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_parasitic_ceiling_break_20261209/network.py">原加载器</a>不含神经参数。</p>
+<p>每码仅取 4×4 对称矩阵的十个上三角复数。四百维实向量先堆实部、再堆虚部。标定为原波热噪声尺度的残差 r(u) 和导数 J(u) 由同一状态计算。<a href="../cavity_refine/common.py">物理求解</a>仅删去严格零源的材料列，使用单精度 LU 后以复双精度残差修正，再检查原 VIE 与无源性。保留独立复双精度的 <a href="double.py">重解</a>，包括 H1 完整匹配端接读出和 H2 第一码直接含载体求解。方程离散、矩阵病态和名义开关公差仍可能影响外推。</p>
+<h2 id="3">3　只使用本次反演已完成的步</h2>
+<p>对每个已受理的同一 12³ 网格转移，记 sᵢ=uᵢ₊₁−uᵢ，计算</p>
+<pre><code>eᵢ = r(uᵢ₊₁) − r(uᵢ) − J(uᵢ)sᵢ
+   = ∫₀¹ [J(uᵢ+t sᵢ)−J(uᵢ)] sᵢ dt
+</code></pre>
+<p>第二行在该段连续可微时成立。若切线为 Lipschitz 常数 L，余项范数至多 L‖sᵢ‖²/2。相同带噪测量在前后残差相减时消去，但步向量本身由观测驱动，故这些余项并非独立噪声样本。它们包含模型曲率、步幅和求解误差的共同影响。</p>
+<p>令 k 为当前已接受转移数，A=[e₁,…,eₖ]/√k。k=0 时为空阵。引入可被过去误差方向解释的坐标 z。对线性化误差 b 求解</p>
+<pre><code>min_z ‖b−Az‖² + ‖z‖²
+(I+AᵀA)z = Aᵀb
+min = bᵀ[I−A(I+AᵀA)⁻¹Aᵀ]b = bᵀ(I+AAᵀ)⁻¹b
+</code></pre>
+<p>最后一等式左右乘 I+AAᵀ 可直接核实。W=(I+AAᵀ)⁻¹ 是经验二阶矩定义的正定度量。薄 SVD 为 A=Q diag(s) Vᵀ 时</p>
+<pre><code>W^{1/2} b = b + Q diag((1+s²)⁻¹ᐟ²−1) Qᵀ b
+tr(I−W) = Σ s²/(1+s²) ≤ k
+</code></pre>
+<p>程序用上式左乘 J 和 r。独立核验用前式的小型线性方程。每次至多有六个 12³ 均值步和两个先前细节步，故降权的维度最多为八，剩余至少 392 个实观测方向保持原权。没有跨件、跨网格、拒绝步或未来余项进入该度量。线性算子且无数值误差时 A=0，B 必退化至 J 臂。本假设可以被数据直接否定，因为过去曲率最大的方向也可能正是新站最有信息的方向。度量无法估计真实开关制造误差，也没有校准保证。</p>
+<h2 id="4">4　神经场、联合更新和无网络对照</h2>
+<p>C0 使用<a href="../cavity_refine/reconstruct.py">既有均值反演</a>，6³ 用热噪声和模型误差的平方和开根，12³ 只用热噪声。均值代价为 ‖m/.75‖² 加面邻接差分除以 .55 后的平方和。每格至多六轮、每轮最多三试，初始阻尼 24，受理减半，拒绝乘四，最大位移 .8。</p>
+<p>N、J、B 使用<a href="../implicit.py">同一神经场</a>，从同件 m₀ 拟合连续对比度。体素中心坐标取 [−.5,.5]³，编码为 2x 和每轴四档正余弦，频率 .5、1、1.98、2.52，幅度 1/√max(1,f)。两层宽 48 的 SiLU 与残差连接输出标量，共 3745 个参数。以 s=max(.05,max m₀) 归一材料。数据权取 diag[(J₀U)ᵀ(J₀U)]，除以其均值、开根后截在 [.25,4]，乘 (1+2m₀/s) 再归一。优化加权平方差，固定种子 5121264，64 步 Adam，前四十步学习率 .009、其后 .003。直接采样 12³ 子中心并夹在 [0,4]，不使用网络另给的混合粗格。D 改用三线性插值。各臂相同地投影，逐块求 hⱼ=clip(sampleⱼ−c,0,4) 使 Σhⱼ=8m₀。该方程由欧氏投影的等式乘子得到，左端单调，用二分与自由集校正。引导只提供块内细节。</p>
+<p>令 G=W^{1/2}J，ρ=W^{1/2}r。仅取活动块的列，冻结部分的增量恒为零。当前活动材料为 u，候选 v 解</p>
+<pre><code>min_{v∈Ω} ½‖ρ+G(v−u)‖² + 4‖v−h‖² + μ/2 ‖v−u‖²
+</code></pre>
+<p>N 的 Ω 为盒与块均值等式的交，J、D、B 的 Ω 仅保留活动块子元盒。N、J 取 W=I。令 τ=8+μ，t=(8h+μu)/τ，c=ρ−Gu，p=c+Gv。最优性条件等价于</p>
+<pre><code>v = proj_Ω(t−Gᵀp/τ)
+g(p) = p−c−G proj_Ω(t−Gᵀp/τ) = 0
+</code></pre>
+<p>在当前自由面，盒投影导数为自由元掩码的对角阵 K。N 每块还需减去 zzᵀ/(zᵀz)，z 为该块自由元指示向量，若全固定则取零。由此 dg/dp=I+GKGᵀ/τ 正定，半光滑 Newton 在 400 维解对偶。逐候选检查投影 KKT，越限就停。材料二次问题的严格凸性只保证本步的唯一最优解。</p>
+<p>若暂时去掉活动面约束，固定某个零均值细节 d 并以 u₀=Um₀ 为参照，v=u₀+Ua+d。把二次目标对 a 求导得</p>
+<pre><code>[(GU)ᵀ(GU)+8τI]a =
+   −(GU)ᵀ[ρ+G(u₀+d−u)] + μ Uᵀ(u−u₀)
+</code></pre>
+<p>其中 Uᵀ(h−u₀)=0。上式显示均值可消化部分由细节改变的波。实际有盒时用上述投影解保留两者的耦合。</p>
+<p>取 δ=v−u，在未加权原波上试 α=min(1,.8/‖δ‖∞,−rᵀJδ/‖Jδ‖²)。无下降或步长过小则停。第一次失败只再试 α/4。重解实际 Maxwell 方程，严格同时降低 ‖r‖² 和 ‖r‖²+8‖u−h‖² 才接纳。每轮 W 虽不同，受理目标保持不变，故受理序列的原波误差严格下降。此结论没有对 H1、H2 或材料误差作保证。</p>
+<h2 id="5">5　分开观察物理和先验</h2>
+<p>对真值 t 与端点 v，有精确分解 ‖v−t‖²=8‖Mv−Mt‖²+‖Pv−Pt‖²。旧组单独离散的粗格真值不保证等于 Mt，故粗格合同另算。对任意两臂的复波差 Δ，以对照波 q、无噪真实波 c 和带噪波 y 定义平均实内积 ⟨a,b⟩=Re(aᴴb)/复数个数，波已除以复噪声 RMS。则</p>
+<pre><code>‖q+Δ−y‖²−‖q−y‖² = ‖Δ‖² + 2⟨Δ,q−c⟩ + 2⟨Δ,c−y⟩
+</code></pre>
+<p>在 C0 的同一精确切线上，令 Δ=Δ均值+Δ细节+Δ非线性。第 i 项的带符号作用为 ⟨Δᵢ,2(q−y)+Δ⟩。三项严格加和为左边。该分法均摊二阶交叉项，属于对预测变化的局部归因。所有臂只在封存后计算此分解。带噪预测好坏受单次噪声影响，无噪比较另列。已暴露重放与六件首次确认均不足以推出总体成功率。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

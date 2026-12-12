@@ -3,6 +3,7 @@ from pathlib import Path
 import html,re,posixpath
 import markdown
 HERE=Path(__file__).resolve().parent
+TRAJECTORY=('trajectory','contrast_panel','cavity_trajectory','fresnel_trajectory')
 RECENT=('localfield','seam_panel','seam_audit','cavity_localfield','fresnel_localfield')
 PAGES={
  'REPORT_ZH.md':('index.html','结论与实测'),
@@ -87,11 +88,11 @@ PAGES={
  'cavity/FREEZE_ZH.md':('cavity/protocol.html','闭腔合同'),
  'cavity/METHODS_ZH.md':('cavity/methods.html','闭腔复算'),
  'HANDOFF_ZH.md':('handoff.html','复现与数据')}
-for project,name in zip(RECENT,['局域场与速度','配对观测','真实装配补偿','高 Q 复验','实测复验']):
+for project,name in zip(RECENT+TRAJECTORY,['局域场与速度','配对观测','真实装配补偿','高 Q 复验','实测复验','全波轨迹','厚壁与高核','闭腔轨迹','实物占据率']):
     for stem,url,title in [('REPORT','index',name),('THEORY','theory','公式与证明'),('TABLES','tables','逐件表'),
                     ('HANDOFF','handoff','复算与交接'),('PLAN','plan','开域方案'),('FREEZE','freeze','冻结记录'),
                     ('DESIGN','design',name),('PROTOCOL','protocol','造波方案'),('CLAIM','claim','闭腔假说'),
-                    ('SELECTION','selection','开发选择'),('ALARM','alarm','删点告警'),('DOUBLE','double','精度复核'),('CORRECTION','correction','数值纠错')]:
+                    ('SELECTION','selection','开发选择'),('CAL_PLAN','calibration','病态网络'),('ALARM','alarm','删点告警'),('DOUBLE','double','精度复核'),('CORRECTION','correction','数值纠错')]:
         PAGES[f'{project}/{stem}_ZH.md']=(f'{project}/{url}.html',title)
 STYLE="""
 :root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
@@ -113,7 +114,7 @@ def render():
     available={k:v for k,v in PAGES.items() if (HERE/k).is_file()}
     for name,(page,title) in available.items():
         doc=(HERE/name).read_text()
-        if name.split('/')[0] in RECENT or name in ('visible_prior/REPORT_ZH.md','visible_prior/THEORY_ZH.md'):
+        if name.split('/')[0] in RECENT+TRAJECTORY or name in ('visible_prior/REPORT_ZH.md','visible_prior/THEORY_ZH.md'):
             def tex(text):
                 text=re.sub(r'\$\$([\s\S]*?)\$\$',lambda s:'\\['+s[1]+'\\]',text)
                 return re.sub(r'\$([^\n$]+?)\$',lambda s:'\\('+s[1]+'\\)',text)
@@ -138,7 +139,15 @@ def render():
             return m[0]
         body=re.sub(r'href="([^"]+)"',link,body)
         body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
-        if parent in RECENT:
+        if parent in TRAJECTORY:
+            menus=['trajectory/REPORT_ZH.md','trajectory/TABLES_ZH.md','trajectory/THEORY_ZH.md','contrast_panel/DESIGN_ZH.md',
+                   'fresnel_trajectory/REPORT_ZH.md','cavity_trajectory/REPORT_ZH.md','trajectory/HANDOFF_ZH.md']
+            menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
+            links=[available[k] for k in menus if k in available]
+            links.insert(1,('trajectory/gallery.html','逐码复波'))
+            links.insert(2,('trajectory/frontier.html','三轴比较'))
+            links+=[('localfield/index.html','上一轮'),('index.html','研究总览')]
+        elif parent in RECENT:
             menus=['localfield/REPORT_ZH.md','localfield/TABLES_ZH.md','localfield/THEORY_ZH.md','seam_panel/DESIGN_ZH.md',
                    'seam_audit/REPORT_ZH.md','fresnel_localfield/REPORT_ZH.md','cavity_localfield/REPORT_ZH.md','localfield/HANDOFF_ZH.md']
             menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
@@ -180,6 +189,7 @@ def render():
         if not any(p=='denoise/index.html' for p,t in links) and 'denoise/REPORT_ZH.md' in available:
             links.insert(1,available['denoise/REPORT_ZH.md'])
         if parent=='.' and 'localfield/REPORT_ZH.md' in available:links.insert(1,available['localfield/REPORT_ZH.md'])
+        if parent=='.' and 'trajectory/REPORT_ZH.md' in available:links.insert(1,available['trajectory/REPORT_ZH.md'])
         nav=''.join('<a href="'+rel(p)+'"'+(' aria-current="page"' if page==p else '')+'>'+t+'</a>' for p,t in links)
         eq='<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>' if maths else ''
         txt=f"""<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
@@ -187,6 +197,6 @@ def render():
 <style>{STYLE}</style>{eq}</head><body>
 <header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航">{nav}</nav></header>
 <article>{body}</article><footer><a href="{rel('../experiment_handbook/index.html')}">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="{rel(name)}">Markdown 原文</a></footer></body></html>"""
-        if parent in RECENT or page=='index.html':txt=txt.replace('　·　2026-12-12　·　','　·　2026-12-13　·　')
+        if parent in RECENT+TRAJECTORY or page=='index.html':txt=txt.replace('　·　2026-12-12　·　','　·　2026-12-13　·　')
         (HERE/page).write_text(txt)
 if __name__=='__main__':render()

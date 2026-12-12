@@ -331,3 +331,9 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 局域场与细节可辨性
 
 P5 第五轮使用 p=3χ/(3+χ) 作正则坐标。原 χ 盒和原波审核仍适用。公开固定阵列载入和装配、BPS、训练和逐物冷进程分账。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/localfield/handoff.html)
+
+<!-- PM_P5V2_TRAJECTORY_20261213 -->
+
+## 反演轨迹与体素内细节
+
+P5-v2 第六轮在训练材料上重放九次原波反演，用极化率受约束试探作为神经修正输入。记录实际训练、状态更新、预测和冷进程。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)
