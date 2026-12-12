@@ -11,6 +11,7 @@ PAGES={
     'synthetic/REPORT_ZH.md':('synthetic/index.html','三维体模'),
     'fresnel/REPORT_ZH.md':('fresnel/index.html','实测'),
     'HANDOFF_ZH.md':('handoff.html','数据与复现'),
+    'CUDA_ZH.md':('cuda.html','T4 前向复核'),
     'synthetic/SUMMARY_ZH.md':('synthetic/summary.html','合成汇总'),
     'synthetic/TABLES_ZH.md':('synthetic/tables.html','合成逐件结果'),
     'TASK_ZH.md':('question.html','研究问题'),

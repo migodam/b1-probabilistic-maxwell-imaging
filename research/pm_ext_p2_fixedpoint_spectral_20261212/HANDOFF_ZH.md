@@ -8,9 +8,9 @@
 
 项目根为 `Inv_SLAM`。原任务文件为 `research/port_maxwell_v6_blueprint_20261209/port_maxwell_report_v8.pdf`，尤其第 4.1 节。另见[实验手册](../experiment_handbook/README.md)、[Cayley 波变量研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/theory.html)、[母轮六体模](../port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md)、[实测审计](../port_maxwell_full_audit_remediation_20261211/REPORT_ZH.md)。原始论文 PDF 由项目本地持有，本轮所有用到的代数式和约定已写入[证明](THEORY_ZH.md)。
 
-从 Release 获取 `pm-p2-spectral-20261212-replay.zip` 后，在独立目录保留解包形成的 `research/` 与隐藏的 `.artifacts/` 两棵目录。以下命令的工作目录为它们的共同父目录。解包包含母代码依赖、合成测量与预测、公开历史材料、实测派生谱、预测及计时。仓库保留代码、图和统计表。无需从公开站点取得实物测量即可查验这些派生成果。
+从 Release 先展开 `pm-p2-spectral-20261212-replay.zip`，再把 `pm-p2-spectral-20261212-t4-supplement.zip` 的同名文件覆盖到这份新副本后，在独立目录保留解包形成的 `research/` 与隐藏的 `.artifacts/` 两棵目录。以下命令的工作目录为它们的共同父目录。解包包含母代码依赖、合成测量与预测、公开历史材料、实测派生谱、预测及计时。仓库保留代码、图和统计表。无需从公开站点取得实物测量即可查验这些派生成果。
 
-本轮新计时在 Apple M4 的 CPU 上完成，细网另含 MPS。主要环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。建议使用独立环境。若在原工作区，解释器可用 `Gaussian/.venv_nn/bin/python`。固定原论文与本轮相同的相位、积分、归一和有效掩码，不把近似内场用于最终选点。
+本轮新反演计时在 Apple M4 的 CPU 上完成，细网另含 MPS。主要环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。建议使用独立环境。若在原工作区，解释器可用 `Gaussian/.venv_nn/bin/python`。固定原论文与本轮相同的相位、积分、归一和有效掩码，不把近似内场用于最终选点。
 
 ```sh
 D=research/pm_ext_p2_fixedpoint_spectral_20261212
@@ -40,7 +40,7 @@ python "$D/cloud_replay.py" smoke
 
 在已准备的远端目录也可直接运行 `python "$D/cloud_replay.py" bounds --output cloud_results` 等。CPU 使用 NumPy/SciPy，GPU 模式需环境中与 CUDA 对应的 CuPy。真值重算有较高内存与时间需求，按频率保存。云端单进程预算不能替代原共享主机上的计时。GPU 正演为附加试验，指标须与成像预算分开。
 
-**执行状态。** 本轮已有定时试验在本机完成。提出优先使用云端的安排后，原有本机单线程作业结束，未重新启动大规模成像或细网求解。2026-12-12 检查 Colab CLI 0.8.1，刷新认证后隧道接口仍返回 401，公共接口返回 403，两项访问测试均失败，未分配新运行时。已对笔记本代码做语法核验，3×3 小矩阵的 NumPy 自检通过。云端大规模分支未经本轮实机验证。报告的 T4 数字均来自历史档案，未冒充本轮新增 CUDA 成绩。
+**执行状态（补充试验后更新）。** 新反演计时在本机完成。当时 Colab 隧道和公共接口分别返回 401、403。后续安装的用户级 Colab CLI 0.8.1 已恢复隧道访问。首先对 NumPy 3×3 算例做了自检，随后使用 Tesla T4 和 CuPy 14.0.1 完成两件高对比的 16 列双精度 CUDA 组。新增结果见 [T4 前向复核](CUDA_ZH.md)。首版中的历史 T4 反演与此次新增的 T4 固定材料迭代分表。笔记本已作语法检查，实际远端由 CLI 调用同一脚本，未在云端复跑所有 CPU 分支。
 
 ## 3　逐项重做或只重绘
 
@@ -53,6 +53,7 @@ python "$D/spectrum3d.py" --combine-only
 python "$D/paired_mesh.py"
 python "$D/figures.py"
 python "$D/compare.py"
+python "$D/cuda_compare.py"
 python "$D/fresnel/figures.py"
 python "$D/render.py"
 ```

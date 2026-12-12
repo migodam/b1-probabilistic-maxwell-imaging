@@ -31,8 +31,8 @@ blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;bac
 <p>本轮已完成四模定理与反证、28 组有限截面谱、八件合成材料的 40 次主反演与两种补充配对、两件实物的 14 次限时反演，以及历史全盒 52 个固定材料谱上界。可支持的结论为端口可见模的条件性阻尼。两件高对比均未稳定改善，实测直接 CIE-I 仍在第一阶段。未证明未知材料全局收敛，未在真实谐振闭腔上调节物理负载。</p>
 <h2 id="1">1　从哪里开始</h2>
 <p>项目根为 <code>Inv_SLAM</code>。原任务文件为 <code>research/port_maxwell_v6_blueprint_20261209/port_maxwell_report_v8.pdf</code>，尤其第 4.1 节。另见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/README.md">实验手册</a>、<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/operator_fixedpoint_isp_20261202/theory.html">Cayley 波变量研究</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">母轮六体模</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/REPORT_ZH.md">实测审计</a>。原始论文 PDF 由项目本地持有，本轮所有用到的代数式和约定已写入<a href="theory.html">证明</a>。</p>
-<p>从 Release 获取 <code>pm-p2-spectral-20261212-replay.zip</code> 后，在独立目录保留解包形成的 <code>research/</code> 与隐藏的 <code>.artifacts/</code> 两棵目录。以下命令的工作目录为它们的共同父目录。解包包含母代码依赖、合成测量与预测、公开历史材料、实测派生谱、预测及计时。仓库保留代码、图和统计表。无需从公开站点取得实物测量即可查验这些派生成果。</p>
-<p>本轮新计时在 Apple M4 的 CPU 上完成，细网另含 MPS。主要环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。建议使用独立环境。若在原工作区，解释器可用 <code>Gaussian/.venv_nn/bin/python</code>。固定原论文与本轮相同的相位、积分、归一和有效掩码，不把近似内场用于最终选点。</p>
+<p>从 Release 先展开 <code>pm-p2-spectral-20261212-replay.zip</code>，再把 <code>pm-p2-spectral-20261212-t4-supplement.zip</code> 的同名文件覆盖到这份新副本后，在独立目录保留解包形成的 <code>research/</code> 与隐藏的 <code>.artifacts/</code> 两棵目录。以下命令的工作目录为它们的共同父目录。解包包含母代码依赖、合成测量与预测、公开历史材料、实测派生谱、预测及计时。仓库保留代码、图和统计表。无需从公开站点取得实物测量即可查验这些派生成果。</p>
+<p>本轮新反演计时在 Apple M4 的 CPU 上完成，细网另含 MPS。主要环境为 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。建议使用独立环境。若在原工作区，解释器可用 <code>Gaussian/.venv_nn/bin/python</code>。固定原论文与本轮相同的相位、积分、归一和有效掩码，不把近似内场用于最终选点。</p>
 <pre><code class="language-sh">D=research/pm_ext_p2_fixedpoint_spectral_20261212
 A=.artifacts/pm_ext_p2_fixedpoint_spectral_20261212
 python -m pip install -r &quot;$D/requirements.txt&quot;
@@ -91,7 +91,7 @@ python &quot;$D/cloud_replay.py&quot; smoke
 </tbody>
 </table></div>
 <p>在已准备的远端目录也可直接运行 <code>python "$D/cloud_replay.py" bounds --output cloud_results</code> 等。CPU 使用 NumPy/SciPy，GPU 模式需环境中与 CUDA 对应的 CuPy。真值重算有较高内存与时间需求，按频率保存。云端单进程预算不能替代原共享主机上的计时。GPU 正演为附加试验，指标须与成像预算分开。</p>
-<p><strong>执行状态。</strong> 本轮已有定时试验在本机完成。提出优先使用云端的安排后，原有本机单线程作业结束，未重新启动大规模成像或细网求解。2026-12-12 检查 Colab CLI 0.8.1，刷新认证后隧道接口仍返回 401，公共接口返回 403，两项访问测试均失败，未分配新运行时。已对笔记本代码做语法核验，3×3 小矩阵的 NumPy 自检通过。云端大规模分支未经本轮实机验证。报告的 T4 数字均来自历史档案，未冒充本轮新增 CUDA 成绩。</p>
+<p><strong>执行状态（补充试验后更新）。</strong> 新反演计时在本机完成。当时 Colab 隧道和公共接口分别返回 401、403。后续安装的用户级 Colab CLI 0.8.1 已恢复隧道访问。首先对 NumPy 3×3 算例做了自检，随后使用 Tesla T4 和 CuPy 14.0.1 完成两件高对比的 16 列双精度 CUDA 组。新增结果见 <a href="cuda.html">T4 前向复核</a>。首版中的历史 T4 反演与此次新增的 T4 固定材料迭代分表。笔记本已作语法检查，实际远端由 CLI 调用同一脚本，未在云端复跑所有 CPU 分支。</p>
 <h2 id="3">3　逐项重做或只重绘</h2>
 <p>在复算副本中执行。若使用已有工作区，保存原始表和计时，避免后续重绘、重算覆盖首轮资料。</p>
 <pre><code class="language-sh">python &quot;$D/modal.py&quot;
@@ -100,6 +100,7 @@ python &quot;$D/spectrum3d.py&quot; --combine-only
 python &quot;$D/paired_mesh.py&quot;
 python &quot;$D/figures.py&quot;
 python &quot;$D/compare.py&quot;
+python &quot;$D/cuda_compare.py&quot;
 python &quot;$D/fresnel/figures.py&quot;
 python &quot;$D/render.py&quot;
 </code></pre>

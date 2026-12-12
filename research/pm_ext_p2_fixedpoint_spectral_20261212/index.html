@@ -28,7 +28,7 @@ blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;bac
 <body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html" aria-current="page">研究结论</a><a href="theory.html">定理与反例</a><a href="protocol.html">实验设计</a><a href="acquisition/index.html">跨网格测量</a><a href="synthetic/index.html">三维体模</a><a href="fresnel/index.html">实测</a><a href="handoff.html">数据与复现</a></nav></header>
 <main><h1 id="maxwell">端口阻尼能让哪些 Maxwell 迭代收敛</h1>
 <p><strong>Port–Maxwell 谱半径与不动点研究 · 2026-12-12</strong></p>
-<p><a href="theory.html">定理与完整证明</a> · <a href="protocol.html">冻结设计</a> · <a href="synthetic/index.html">三维体模</a> · <a href="fresnel/index.html">Fresnel 实测</a> · <a href="handoff.html">复算与交接</a></p>
+<p><a href="theory.html">定理与完整证明</a> · <a href="protocol.html">冻结设计</a> · <a href="synthetic/index.html">三维体模</a> · <a href="cuda.html">T4 前向</a> · <a href="fresnel/index.html">Fresnel 实测</a> · <a href="handoff.html">复算与交接</a></p>
 <p><strong>耗散终端能使端口可见的高 Q 共振退出发散区。把同一个动作放进反演，收益会受电流约束、材料更新和计算预算限制。</strong> 在可解析的亮模中，\(Q=500,\ \chi=10\) 时，最优电阻参考将 CIE 半径从 71.434 降到 0.88556。加入一个完全暗的简并模后，同一终端仍能使端口激励在 152 步达标，内部体源却在第 5 步发散。仅验端口会漏掉这个反例。</p>
 <p>三维压力试验没有支持通用的反演提速主张。两件高对比体模、四个训练频率、两种参考下，\(\beta=6\) 的固定材料 CIE 半径均超过 1。真实 TwoCubes、CubeSpheres 上，直接加虚拟反馈的 CIE-I 在每件 210 秒内都未越过第一阶段。对历史 T4 全盒结果复核，<strong>两件第 5 步入选材料的 52 个固定材料谱上界全部小于 1</strong>。历史超时不能用这两个端点的 Born 或 CIE 发散解释。</p>
 <div class="scroll"><table>
@@ -272,6 +272,10 @@ B+G_vJ=(B-FD_v)+GJ .
 </table></div>
 <p><img alt="三维支撑上的开路和匹配谱，各列独立量程" src="figures/support_pairs.png" /></p>
 <p>高对比下再查 2.4、3.6、4.2 GHz，采用两个独立初始向量的 Arnoldi 检查，最大特征对残差 \(9.91\times10^{-11}\)，两次估计的最大模差 \(2.69\times10^{-12}\)。Ritz 值不能排除漏掉更大特征值，这里已足以识别越过单位圆的模态。含 3 GHz 全谱，16 个高对比条件的 CIE 6 为 1.03175–1.10832，CIE 1 为 1.27294–1.88887。4.2 GHz 空心体的 Born 半径从 11.99889 升至 12.59028。各有限截面解还原到开路的最大相对差小于 \(1.98\times10^{-14}\)。匹配负载没有普遍改善。<a href="results/spectrum3d.csv">分频数据与方法</a> · <a href="results/support_pairs.csv">奇异值、PR 和 DR</a></p>
+<h4 id="t4-16">T4 补充核验　16 列真实激励能否激发这些模</h4>
+<p>首版发布后，用专用 Colab Tesla T4 对两件高对比投影真值在 3 GHz 上从零运行。四条 CIE 6 轨迹都在第 320 或 352 步达到加载残差 \(10^8\) 的增长门。双精度精确波 DR 则全部达到加载方程和还原后原方程双残差 \(10^{-8}\)。每 32 步记录一次，核壳开路 → 匹配首次记录达标为 1,696 → 1,792 步，空心体为 1,952 → 1,952 步。空心体两条曲线到上限时仍未通过更严格的 \(10^{-9}\) 加载门。</p>
+<p>匹配 CIE 的内部增长会被还原矩阵部分抵消。对未收敛电流亦有 \(F_0(J_k T_k^{-1})=F_v(J_k)T_k^{-1}\)，其中 \(T_k=I-UCJ_k\)。例如空心体末步加载残差达 \(6.39\times10^8\)，原方程残差看似稳定在 18.79，电流相对误差仍为 8.41。这里能检验的是全谱与有限步前向预测，不能将该 GPU 运行解释为反演提速。<a href="cuda.html">完整数据与公式</a></p>
+<p><img alt="T4 上两件高对比的加载与物理残差，匹配 CIE 的两条残差显著分离" src="figures/cuda_forward.png" /></p>
 <h3 id="52">5.2　同预算材料与未见复波</h3>
 <p>16 端口，4 个主动口，24 个码，2.4、3.0、3.6、4.2 GHz 共 960 个训练复数。H1 隐藏两只新开路探头的 768 个复数，H2 隐藏 4.60 GHz 的 240 个复数。训练时只读合法包，按截至当时完成原物理复核的候选选择。原材料与成绩有公开历史。没有跨材料训练或用测试件选参。</p>
 <p>五臂同一 \(12^3\) 实材料盒 \(0\le x\le10\)，初始 \(0.025\)。DBIM-LM 直接拟合原波。其余四臂先拟合全网络 Virtual VNA，再成对比较开路与匹配。FFT-CIE-I 使用 \((m_F,\beta)=(3,6),(5,1)\)，PS-CIE 加入匹配参考。Cayley 使用 DR 校正、四步 GMRES 和数据投影。与细格完整 S 的辅助网络相对差为 0.324–0.847。DBIM 与这些臂之间同时改变了表示、求解和正则，单独归因只看各自的参考配对。<a href="synthetic/methods.html">方法与重验</a></p>

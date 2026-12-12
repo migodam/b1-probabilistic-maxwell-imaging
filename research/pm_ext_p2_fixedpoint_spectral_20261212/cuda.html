@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T4 前向复核 · 端口谱整形与不动点</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html">研究结论</a><a href="theory.html">定理与反例</a><a href="protocol.html">实验设计</a><a href="acquisition/index.html">跨网格测量</a><a href="synthetic/index.html">三维体模</a><a href="fresnel/index.html">实测</a><a href="handoff.html">数据与复现</a></nav></header>
+<main><h1 id="t4-16">T4 补充试验　从有限截面谱到 16 列物理残差</h1>
+<p><a href="index.html">主文</a> · <a href="theory.html">算子证明</a> · <a href="handoff.html">复算</a> · <a href="https://colab.research.google.com/github/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/COLAB.ipynb">云端入口</a></p>
+<h2 id="_1">配对约定</h2>
+<p>用户级 Colab 接通后，沿用首版已发布的 <a href="cloud_replay.py">cloud_replay.py</a> 的 CUDA 组。此次追加计算发生在已知全谱和反演分数之后，直接检验原谱分析对迭代行为的解释。两件材料仍属于原有几何族，不增加成像样本。仅传输已公开的合成对比度数组和求解源文件。未上传任何实测波、历史工作目录或本地凭据。</p>
+<p>3.0 GHz，12³ 上的 24³ 体平均投影真值。两件高对比材料取相同的 16 列背景入射 \(B\)。对每件分别使用开路和匹配参考，\(\chi'=x,\ X=(1+0.02i)\operatorname{diag}(x)\)。按非零支撑抽取精确三分量矩阵，在 GPU 上以复双精度直接解作为核验。频率、激励、材料和初值均固定。由零电流启动，CIE 与 DR 在电流坐标下分别为</p>
+<p>\[
+F_v(J)=J-X(B+G_vJ),\qquad
+J^+_{\rm CIE}=J-(I+6\operatorname{diag}(x))^{-1} F_v(J),
+\]</p>
+<p>\[
+J^+_{\rm DR}=J-i(G_v+iI)^{-1}(I-iX)^{-1} F_v(J).
+\]</p>
+<p>第一式等价于用归一化电流 \(J/(1+0.02i)\) 和传播 \((1+0.02i)G_v\) 做 \(\beta=6\) 的 CIE。DR 的 \(\gamma=1\)，直接求背景逆，不使用合成反演中的四步 GMRES 与数据投影。</p>
+<p>对每个记录点，令 \(T_k=I-UCJ_k\)，还原 \(J_{0,k}=J_k T_k^{-1}\)。在 \(T_k\) 可逆时，用 \(G_v=G-BUC\) 展开得到对<strong>未收敛中间电流</strong>也成立的恒等式</p>
+<p>\[
+F_0(J_{0,k})=(I-XG)J_k T_k^{-1}-XB
+   =[(I-XG)J_k-XB T_k]T_k^{-1}
+   =F_v(J_k)T_k^{-1}.
+\]</p>
+<p>因此，加载残差与物理残差的比例受迭代中的小矩阵影响。两者均使用 Frobenius 范数并除以 \(\|XB\|_F\)。另用直接开路解求相对电流误差。第 0、1、2、4、8、16 步和往后每 32 步记录一次。首次双残差低于 \(10^{-8}\) 是<strong>首次记录到的通过点</strong>，相邻记录之间没有逐步定位。原程序在加载低于 \(10^{-9}\) 且物理低于 \(10^{-8}\)、加载高于 \(10^8\) 或达到 2,048 步时停止。曲线后半段用加载残差的自然对数对步数做最小二乘，斜率的指数是有限步实测因子，不代替特征值。</p>
+<h2 id="gpu-cpu">GPU 实测与原 CPU 全谱</h2>
+<p><strong>同一固定材料上，四个 CIE 6 实验达到增长门，四个 DR 实验均至少在一个记录点取得双残差低于 \(10^{-8}\)。</strong> 装上匹配参考没有减少 DR 的达标步数。全谱分析与有限步的主趋势一致，精确解的代数等价不保证相同的中间残差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>迭代</th>
+<th>参考</th>
+<th style="text-align: right;">CPU 全谱半径</th>
+<th style="text-align: right;">T4 后半程因子</th>
+<th style="text-align: right;">首次双达标步</th>
+<th style="text-align: right;">末步</th>
+<th style="text-align: right;">末加载残差</th>
+<th style="text-align: right;">末物理残差</th>
+<th style="text-align: right;">末电流误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核壳</td>
+<td>CIE 6</td>
+<td>开路</td>
+<td style="text-align: right;">1.063677</td>
+<td style="text-align: right;">1.062300</td>
+<td style="text-align: right;">未达</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">6.29e8</td>
+<td style="text-align: right;">6.29e8</td>
+<td style="text-align: right;">2.51e8</td>
+</tr>
+<tr>
+<td>核壳</td>
+<td>CIE 6</td>
+<td>匹配</td>
+<td style="text-align: right;">1.058217</td>
+<td style="text-align: right;">1.056687</td>
+<td style="text-align: right;">未达</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">1.11e8</td>
+<td style="text-align: right;">20.39</td>
+<td style="text-align: right;">14.67</td>
+</tr>
+<tr>
+<td>核壳</td>
+<td>DR</td>
+<td>开路</td>
+<td style="text-align: right;">0.991041</td>
+<td style="text-align: right;">0.990833</td>
+<td style="text-align: right;">1,696</td>
+<td style="text-align: right;">1,952</td>
+<td style="text-align: right;">9.17e−10</td>
+<td style="text-align: right;">9.17e−10</td>
+<td style="text-align: right;">5.40e−9</td>
+</tr>
+<tr>
+<td>核壳</td>
+<td>DR</td>
+<td>匹配</td>
+<td style="text-align: right;">0.991497</td>
+<td style="text-align: right;">0.991366</td>
+<td style="text-align: right;">1,792</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">9.72e−10</td>
+<td style="text-align: right;">9.55e−10</td>
+<td style="text-align: right;">4.88e−9</td>
+</tr>
+<tr>
+<td>空心体</td>
+<td>CIE 6</td>
+<td>开路</td>
+<td style="text-align: right;">1.066593</td>
+<td style="text-align: right;">1.065978</td>
+<td style="text-align: right;">未达</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">4.00e8</td>
+<td style="text-align: right;">4.00e8</td>
+<td style="text-align: right;">7.38e7</td>
+</tr>
+<tr>
+<td>空心体</td>
+<td>CIE 6</td>
+<td>匹配</td>
+<td style="text-align: right;">1.065174</td>
+<td style="text-align: right;">1.062718</td>
+<td style="text-align: right;">未达</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">6.39e8</td>
+<td style="text-align: right;">18.79</td>
+<td style="text-align: right;">8.41</td>
+</tr>
+<tr>
+<td>空心体</td>
+<td>DR</td>
+<td>开路</td>
+<td style="text-align: right;">0.992512</td>
+<td style="text-align: right;">0.992283</td>
+<td style="text-align: right;">1,952</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">4.79e−9</td>
+<td style="text-align: right;">4.79e−9</td>
+<td style="text-align: right;">7.47e−9</td>
+</tr>
+<tr>
+<td>空心体</td>
+<td>DR</td>
+<td>匹配</td>
+<td style="text-align: right;">0.992477</td>
+<td style="text-align: right;">0.992280</td>
+<td style="text-align: right;">1,952</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">4.76e−9</td>
+<td style="text-align: right;">4.70e−9</td>
+<td style="text-align: right;">7.32e−9</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Tesla T4 的两种参考、两件高对比材料，实线为原方程残差，红虚线为匹配加载残差" src="figures/cuda_forward.png" /></p>
+<p><a href="figures/cuda_forward.pdf">矢量图</a> · <a href="results/cuda_forward.csv">344 个记录点</a> · <a href="results/cuda_summary.csv">汇总与实测因子</a> · <a href="results/support_pairs.csv">CPU 支撑谱</a></p>
+<p>匹配 CIE 的绿色物理残差在图上趋平。此时两个参考侧的残差可相差七个数量级，原侧仍然大于 18，物理电流相对误差仍大于 8。观测到较平坦的还原曲线不意味着已收敛。以直接求解的匹配电流做同一还原时，两件最大相对差在 \(4.74\times10^{-15}\) 以下，可将迭代误差与还原公式本身的错误分开。</p>
+<p>空心体两条 DR 曲线的更严格加载残差门 \(10^{-9}\) 在 2,048 步仍未达到，均按上限结束。核壳按更严格门结束，匹配时同时达到上限。此处只检验离散、固定、已知材料的线性方程。16 列激励按整体范数验算，不替代全空间谱判据、逐列最坏残差或未知材料八步切线实验。</p>
+<h2 id="_2">执行边界与复算</h2>
+<p>2026-12-12，用户级 Colab CLI 0.8.1 的隧道接口恢复后，首次在已分配的 T4 上创建独立内核。连接在第三个材料与参考组合中断，留下<a href="results/cuda_interrupted.csv">30 个原方程残差</a>。重新申请本任务专用 Tesla T4，从零执行整个脚本。重叠的 30 个点与首轮打印值逐项相同。正式表和图全部取自完整执行。</p>
+<p>专用实例使用 CuPy 14.0.1，CUDA 复双精度。远端子进程墙钟 128.32 秒，含导入、CPU 组装、GPU 传输、预处理、两个直接解、迭代和记录，不含实例申请与结果回传。核壳开路、匹配分别累计 15.80、17.63 秒，空心体为 43.56、46.63 秒。CSV 中 <code>cumulative_case_s</code> 从每个材料与参考组合开始计，DR 包含此前的 CIE 及准备成本。各记录和两方法的累计值存在重叠，不能直接相加。Colab 返回专用实例已终止。上述时间与历史 Fresnel 210 秒限时、同机 CPU 成像费用分别记录。</p>
+<p>从<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p2-spectral-20261212">发布附件</a>恢复首版复算包和本次 T4 增补到同一目录。<code>COLAB.ipynb</code> 的 <code>cuda</code> 模式可使用首版附带的相同求解脚本独立运行。已有云端环境也可从解包目录执行下列命令，输出路径须为新目录。</p>
+<pre><code class="language-sh">D=research/pm_ext_p2_fixedpoint_spectral_20261212
+python &quot;$D/cloud_replay.py&quot; cuda --output t4_replay
+python &quot;$D/cuda_compare.py&quot; --input t4_replay/cuda/cuda_forward.csv \
+    --dest t4_replay/summary --figures t4_replay/plots
+</code></pre>
+<p>只重绘原结果时执行 <code>python "$D/cuda_compare.py"</code>，仅使用已保存的谱和轨迹，另检查中断前后的重合部分。设备、线性代数库和并发不同会改变时间及舍入。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/CUDA_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>
