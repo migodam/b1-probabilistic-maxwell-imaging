@@ -337,3 +337,9 @@ P5 第五轮使用 p=3χ/(3+χ) 作正则坐标。原 χ 盒和原波审核仍�
 ## 反演轨迹与体素内细节
 
 P5-v2 第六轮在训练材料上重放九次原波反演，用极化率受约束试探作为神经修正输入。记录实际训练、状态更新、预测和冷进程。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)
+
+<!-- PM_P5V2_MOMENTS_20261213 -->
+
+## 体素内可辨性与复波外推
+
+P5-v2 第七轮用原始训练波构造四个分阶投影和白化后的分辨率。新增三轴斜率闭腔求解及固定前十矩的实测神经提议。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)

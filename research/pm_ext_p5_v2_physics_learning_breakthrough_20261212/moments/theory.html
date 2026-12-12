@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>公式与证明 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html">端口可辨性</a><a href="../denoise/index.html">物理退化训练</a><a href="../native/index.html">全域细网</a><a href="gallery.html">逐码复波</a><a href="frontier.html">三轴比较</a><a href="blocks.html">块内方向</a><a href="tables.html">逐件表</a><a href="theory.html" aria-current="page">公式与证明</a><a href="../moment_panel/design.html">异形腔与薄核</a><a href="../fresnel_moments/index.html">实物十矩</a><a href="../cavity_moments/index.html">闭腔一阶矩</a><a href="handoff.html">复算与交接</a><a href="plan.html">开域方案</a><a href="selection.html">开发选择</a><a href="alarm.html">外推诊断</a><a href="ambiguity.html">波形相容性</a><a href="../trajectory/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">一块材料的八个方向，有多少能由端口区分</h1>
+<p><a href="index.html">本轮实测与复演</a> · <a href="plan.html">开域冻结</a> · <a href="selection.html">开发选择</a> · <a href="alarm.html">诊断设定</a> · <a href="ambiguity.html">多解相容性</a></p>
+<p>本轮检验两个可以分开的主张。第一，在校准后的四频数据和指定正则化下，块均值、斜率与混合项的局部分辨率悬殊。第二，在相同训练量和相同求解路径上，把这种差异作为网络输入能改善细格材料与未见复波。第一个主张只涉及当前模型和局部切线，无法推出第二个。这里给出逐步证明和反例。</p>
+<h2 id="1-243">1　从已校准的原波得到 24³ 体的材料切线</h2>
+<p>取时间因子 \(e^{-i\omega t}\)。实变量 \(\chi=\operatorname{Re}\varepsilon_r-1\)，\(0\le\chi\le5.5\)。固定的损耗模型是 \(\alpha_f=1+0.02i\,(3/f)\)，频率 f 以 GHz 计。三分量材料对角阵记作 \(X=\alpha_f\operatorname{diag}(\chi,\chi,\chi)\)。用 \(K=K^T\) 表示离散的互易格林算子，\(B_0\) 的列为端口驱动。开路求解和阻抗读出为</p>
+<p>\[
+ E=(I-KX)^{-1}B_0,\qquad Z=Z_0+\kappa B_0^T XE .
+\]</p>
+<p>这里转置不共轭。下文假设所用状态方程与端口加载的逆都存在。对方程 \((I-KX)E=B_0\) 微分，解得 \(dE=(I-KX)^{-1}K\,dX E\)。代入 \(dZ\) 得</p>
+<p>\[
+ dZ=\kappa B_0^T[I+X(I-KX)^{-1}K]dX E .
+\]</p>
+<p>方括号左乘 \(I-XK\) 等于 \(I-XK+XK=I\)，其中用到 \((I-XK)X=X(I-KX)\)。又 \(B_0^T(I-XK)^{-1}=E^T\)，故有</p>
+<p>\[
+ dZ=\kappa E^T dX E,\quad S=I-2(I+Z)^{-1},\quad
+ dS=2(I+Z)^{-1}dZ(I+Z)^{-1}.
+\]</p>
+<p>最后一步来自 \(d(A^{-1})=-A^{-1}(dA)A^{-1}\)。原码选四个有源口 a，其余 p 接入互易负载 \(\Gamma_k\)。若按 a、p 顺序排列，记 \(T_k=(I-\Gamma_k S_{pp})^{-1}\Gamma_k S_{pa}\)，\(L_k=[I\,;\,T_k]\) 为竖向拼接。由 \(T_k=\Gamma_k(S_{pa}+S_{pp}T_k)\) 得</p>
+<p>\[
+ dT_k=(I-\Gamma_k S_{pp})^{-1}\Gamma_k(dS_{pa}+dS_{pp}T_k).
+\]</p>
+<p>根据 \((I-U V)^{-1}U=U(I-VU)^{-1}\) 和互易性，\(S_{ap}(I-\Gamma_k S_{pp})^{-1}\Gamma_k=T_k^T\)。因而 \(F_k=S_{aa}+S_{ap}T_k\) 的微分为</p>
+<p>\[
+ dF_k=dS_{aa}+dS_{ap}T_k+T_k^T dS_{pa}+T_k^T dS_{pp}T_k=L_k^T dS L_k .
+\]</p>
+<p>每个材料的每个频率做一次有 16 个驱动列的开路求解。24 个码与导数复用这一组场。零额外伴随体积求解仍需要逐码加载和矩阵乘法，改变材料或频点仍要重新求场。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/contract.py">开关算子</a>与<a href="risk.py">本次带外读出</a>对同一导数分别做上三角编码与直接加载的复核。</p>
+<p>入带有 \(4\times24\times10=960\) 个复数。把残差实部虚部堆叠并除以基准 \(\sigma_{70}\) 后为 \(r_f\in\mathbb R^{1920}\)。实材料方向的实梯度来自 \(\operatorname{Re}(J_\mathbb C^*r_\mathbb C)\)，这里才使用共轭。对每频由 136 个复开路上三角元素生成的实码导数做薄 QR，拼接频率后记正交列矩阵为 Q。则全材料雅可比 \(J_f=QG\)，\(G\in\mathbb R^{1088\times13824}\)，\(r=Q^T r_f\)。任给实步长 u，</p>
+<p>\[
+ \|r_f+J_fu\|^2=\|r+Gu\|^2+\|(I-QQ^T)r_f\|^2 .
+\]</p>
+<p>右端第二项与 u 无关。G 的行压缩由端口维数给出，未按奇异值丢弃任何材料方向。具体实现见<a href="../native/physical.py">全波与压缩</a>。有限步计算另外记录原方程残差和雅可比核对误差。</p>
+<h2 id="2">2　分辨率到底度量什么</h2>
+<h3 id="21">2.1　把一次受约束试探固定下来</h3>
+<p>六步 12³ 展开后，以同一确定性提升算子进入 24³，进行两次保均值参数化的原波更新。每步均重新计算物理状态，粗细网的残差不直接作减法。记细网当前材料为 x，冻结去噪提议为 h。逐点设</p>
+<p>\[
+ p(a)=\frac{a}{1+a/3},\quad p'(a)=(1+a/3)^{-2},\quad
+ w_i=\frac{18(\sigma/\sigma_{70})^2}{\min(2,\sqrt{0.15^2+x_i^2})}.
+\]</p>
+<p>写 \(u=p(x),\,c=(u+p(h))/2,\,L=G\operatorname{diag}(1/p'(x_i))\)。在 \(l=p(\max(0,x-1))\) 到 \(b=p(\min(5.5,x+1))\) 内求</p>
+<p>\[
+ z_*=\arg\min_{l\le z\le b}\tfrac12\|r+L(z-u)\|^2+\sum_i w_i(z_i-c_i)^2,
+ \qquad v=p^{-1}(z_*) .
+\]</p>
+<p>\(L^TL+2\operatorname{diag}w\) 正定，极小值唯一。给定对偶残差 y，逐项极小化得到 \(z_i(y)=\operatorname{clip}(c_i-(L^Ty)_i/(2w_i),l_i,b_i)\)。代入 \(y=r+L(z(y)-u)\) 即为实际求解的对偶方程。原目标和对偶间隙另存。v 只是候选特征，直接作为结果需额外通过非线性验算。<a href="trace_input.py">试探</a> · <a href="../localfield/online.py">求解与受理</a></p>
+<h3 id="22">2.2　定理一　每个白化方向的局部分辨率</h3>
+<p>暂时去掉活跃盒面，将该正则项在 x 处按 \(\delta p=\operatorname{diag}(p'(x_i))\delta x\) 线性化。记</p>
+<p>\[
+ D=\operatorname{diag}(2w_i p'(x_i)^2),\qquad
+ s=D^{1/2}\delta x,\qquad B=GD^{-1/2}.
+\]</p>
+<p>这只使用正则化曲率，不含随 x 改变 w 的导数。固定先验中心，若白化真值改变量为 q，其无噪数据变化是 \(Bq\)。带二次惩罚的线性估计增量 t 满足
+\((I+B^TB)t=B^TBq\)。所以</p>
+<p>\[
+ R=(I+B^TB)^{-1}B^TB
+  =B^T(I+BB^T)^{-1}B,\qquad
+ \ell(q)=q^TRq .
+\]</p>
+<p>中间等式可通过左乘 \(I+B^TB\) 直接验证。给 B 做实奇异值分解 \(U\Sigma V^T\)，令 \(s_j\) 为非零奇异值。单位向量 q 满足</p>
+<p>\[
+ \ell(q)=\sum_j\frac{s_j^2}{1+s_j^2}(v_j^Tq)^2,\qquad 0\le\ell(q)&lt;1 .
+\]</p>
+<p>上界由每个系数都小于 1 及正交投影范数不增给出。它衡量白化后的输入方向在该方向上被局部线性估计保留多少。材料原坐标的方向对应 \(D^{-1/2}q\)，当各子格的权重不等时，物理振幅会随子格变化。它不等同于未加权的物理场能量、真实误差方差或有限幅度的成功概率。锁定盒面、修改先验中心、转到新材料或换了噪声，均可改变实际分辨能力。</p>
+<p><strong>计算和恒等检验。</strong> 对 \(I+BB^T=LL^T\) 作 Cholesky，计算 \(T=L^{-1}B\)。于是 \(\ell(q)=\|Tq\|^2\)。任意一组完整正交基均有</p>
+<p>\[
+ \sum_q\ell(q)
+ =\operatorname{tr}((I+BB^T)^{-1}BB^T)
+ =1088-\operatorname{tr}((I+BB^T)^{-1}).
+\]</p>
+<p><a href="resolution.py">计算脚本</a>在双精度下逐件同时核对两端，并抽取预先固定的一个方向直接重解。换用任一正交行坐标 O 时，\(B\) 改为 \(OB\)，逆矩阵改为 \(O(I+BB^T)^{-1}O^T\)，故 R 不变。这消除了 QR 符号和行基选择的数学歧义。实际波导数、数据和噪声模型改变时，这条等式不保证相等。</p>
+<h3 id="23">2.3　把八维子空间分为四组</h3>
+<p>用 \(\epsilon=(\epsilon_1,\epsilon_2,\epsilon_3)\in\{-1,1\}^3\) 编号一个 2×2×2 块。对 \(S\subseteq\{1,2,3\}\) 定义 \(q_S(\epsilon)=8^{-1/2}\prod_{j\in S}\epsilon_j\)。两个列向量内积是 \(\prod_{j\in S\triangle T}\epsilon_j\) 的均匀平均。若对称差非空，沿其中一轴翻转的两项正好相消。故八列正交归一。令</p>
+<p>\[
+ P_j=\sum_{|S|=j}q_S q_S^T,\qquad
+ b_j=\frac{\operatorname{tr}(P_jR_{bb})}{d_j},
+ \qquad (d_0,d_1,d_2,d_3)=(1,3,3,1).
+\]</p>
+<p>\(R_{bb}\) 是 R 在该块八个坐标上的主子阵，包含和其他块共同估计时的影响。由上式 \(P_iP_j=\delta_{ij}P_j\)，\(\sum_j P_j=I_8\)。轴翻转与置换只会在同一阶内作带符号置换，所以各个投影和群作用交换。固定观测装置时，单独旋转目标不保证新的 R 是原 R 的共轭变换。这里的几何等变性只针对同时变换输入体和四张分辨率图的近端模块。</p>
+<p><strong>严格对照。</strong> A 输入 \(b_0,b_1,b_2,b_3\)。X 在开方前把四项都替换为 \(\bar b=\sum_jd_j b_j/8\)。X 仍得到同一块的迹、x、h、v、邻域信息和全部分阶投影，双方都求出八个分辨率。故 A 对 X 的变量是提供分阶分辨率这一信息及据此训练的权重。有限训练集、一次初始化、两臂共用按 A 选择的日程，都限制因果外推。</p>
+<h2 id="3">3　网络如何给出可拒绝的建议</h2>
+<p><a href="innovation.py">网络实现</a>用 32 张特征图，含幅度归一化的 x、h、v 和邻域量，四阶 \(P_j(v-h)\) 与 \(P_jh\)、\(\sqrt{b_j}\) 及其和试探分量的乘积。网络使用 24³、12³、6³ 三个尺度，输出四通道 \(r_j\)。令 \(s=\max(0.15,\max x)\)，m 为 \(x/s\) 的邻域峰值。投影前先取 \(a_j=\min(1,6m)\tanh(r_j)\)，单视角提议为</p>
+<p>\[
+ f(u)=h+s\sum_{j=0}^3P_ja_j,\qquad
+ n(u)=\Pi_{[0,5.5]}\left(\frac1{48}\sum_{g\in\mathcal G}g^{-1}f(gu)\right),
+\]</p>
+<p>其中 u 为整组网络输入，\(\mathcal G\) 为三轴置换与翻转。任意 \(k\in\mathcal G\)，令 \(j=gk\)，便有 \(g^{-1}=kj^{-1}\)。平均求和中的 \(n(ku)\) 因而等于 \(kn(u)\)，逐点盒投影与置换交换。该证明针对精确算术。单视角卷积本身不要求群等变。前端校准不变性还需第 5 节的独立论证。</p>
+<p><a href="learn.py">训练</a>使用对比度误差 \(e=\hat x-x_{\rm true}\)，\(P_0\) 为块均值复制，\(\nabla\) 为三个方向的相邻差。逐体损失为</p>
+<p>\[
+ \frac{\|e\|^2+0.4\|(I-P_0)e\|^2+0.1\|\nabla e\|^2}
+      {\max(0.05,\|x_{\rm true}\|^2)}
+ +0.12\frac{\sum_i(\sqrt{e_i^2+0.01^2}-0.01)}
+ {\max(0.1,\sum_i x_{{\rm true},i})}.
+\]</p>
+<p>使用固定上游的真实迭代轨迹。梯度更新限于近端模型。全波互易梯度用于物理迭代，本轮没有对整条展开链进行端到端训练。下游监督和已有上游模型使用同一训练区，各层误差分布可能在这个训练区偏小。不可把训练误差当作独立评估。</p>
+<p>首个细网原生更新的锚点为
+\[
+ p(a)=\Pi_{[0,p(5.5)]}\big[(1-\lambda)p(h)+\lambda(2p(n)-p(x))\big].
+\]
+之后以 n 为锚点。首步取 \(\lambda=1/2\) 或 \(1\)，折内选择见<a href="selection.html">开发约定</a>。求解会随拒绝或受理缩放信赖半径和正则，必要时在试探状态重新线性化并尝试补救。每个被考虑的终点须重新解原波，新的平方残差低于 \((1-10^{-11})\) 倍现值才受理，否则保留现值。非负残差在固定网格内单调有界。它不保证到达真材料。不同网格间要分别取起始残差。</p>
+<p><strong>离线分解。</strong> 因为投影两两正交，物理材料的误差有 \(\|e\|^2=\sum_j\|P_je\|^2\)。<a href="degrees.py">独立脚本</a>用三个二阶矩阵的 Kronecker 积重构这组投影，报告各阶归一能量、各阶获益的逐材料符号和每件内部的分辨率四分位比较。白化坐标用于预测可辨性，材料误差在实对比度坐标上评分。块内样本没有被作为独立材料计数。</p>
+<h2 id="4">4　用自身的带外开路场检查两张提议的分歧</h2>
+<h3 id="41">4.1　定理二　保留带内弱约束分量</h3>
+<p>给定物理试探 v 与网络提议 n，写 \(e=n-v\)。求解</p>
+<p>\[
+ d=\arg\min_u\left[\tfrac12\|Gu\|^2+
+        \tfrac12\|D^{1/2}(u-e)\|^2\right].
+\]</p>
+<p>D 正定，令梯度为零得 \((D+G^TG)d=De\)。先把方程写成 \(d=e-D^{-1}G^T y\)，其中 \(y=Gd\)。两侧左乘 G 得</p>
+<p>\[
+ y=(I+GD^{-1}G^T)^{-1}Ge,\qquad
+ D^{1/2}d=(I+B^TB)^{-1}D^{1/2}e=(I-R)D^{1/2}e .
+\]</p>
+<p>于是 \(\|Gd\|\le\|Ge\|\) 且 \(\|D^{1/2}d\|\le\|D^{1/2}e\|\)。理由是两个逆算子的特征值均在 \((0,1]\)。G 的零空间内 d 保留原有分量，明确地说是按 D 内积投影。普通欧氏范数 \(\|d\|\) 没有同样的保证。分辨率图只储存某组方向的对角元素。过滤时用完整的波空间解，不能拿对角图直接作逐点乘法。<a href="evidence/jobs.csv">保存的每个终点</a>均可检查 \(Gd\) 与 y 的差。</p>
+<h3 id="42">4.2　有限差别与局部微分的界限</h3>
+<p>在最终交付材料 \(\hat x\) 求出 4.60 GHz 预测场后，用第 1 节导数按 24 码分别读取 \(J_2(\hat x)e\) 和 \(J_2(\hat x)d\)。J₂ 输出 240 个未归一化的复数。方向取自试探前的同一物理坐标，J₂ 在线性化终点处评估。诊断量及未过滤对照为</p>
+<p>\[
+ \rho=\frac{\|J_2(\hat x)d\|}{\sigma\sqrt{480}},\qquad
+ \rho_0=\frac{\|J_2(\hat x)e\|}{\sigma\sqrt{480}} .
+\]</p>
+<p>程序只接触预测场和噪声约定。带外实际观测封存到所有组都做完才读。若在 \(\hat x+t d,\,0\le t\le1\) 上导数有 Lipschitz 常数 L，则积分余项
+\(\int_0^1[J_2(\hat x+td)-J_2(\hat x)]d\,dt\)
+的范数至多 \(L\|d\|^2/2\)。这里没有估计 L，且 d 也可能离开无源盒。即使有该界，也只控制两点之间的预测变化。</p>
+<p><strong>反例。</strong> 设 \(G=[1,0]\)，带外观察第二坐标，\(D=I\)。两提议与最终解都取零，真值第二坐标为 1。由于 e 为零，ρ 也为零，带外误差按噪声归一后可任意大。反过来，让最终解与真值相同，网络与试探依旧可以在第二坐标不同，造成误报。由此同时说明带内下降、提议一致或一个较小的 ρ 均不是通过双波门槛的充分条件。</p>
+<p><strong>多个预测的共同可行性。</strong> 如果同件带内合格的若干预测在 H2 的归一化最小包围球半径超过 12，则同一个真实读数不可能离它们全都足够近。H1 的对应半径是 9。把两个观测的可能取值放在直积空间，暂不要求它们来自同一材料，则两个最小球分别有可行中心当且仅当两项半径都不超标。在此放宽下若仍无解，真实物理约束只会让集合更小。相反方向不能推断。完整支撑集证明与读出费用在<a href="ambiguity.html">附加诊断</a>。它也不能指定某一个模型一定错。</p>
+<h2 id="5">5　五个标准和一次目标读数为何能消掉上游作用</h2>
+<p><strong>定理三。</strong> 对固定频率和开关状态，以已知名义空场为参考，五个并联标准与一次目标 OFF 共用一条可逆传递网络。令前插矩阵 \(M\in GL(2N,\mathbb C)\) 任意。要求取得全部必要复矩阵、各有限图和 Cayley 变换均有定义，标准准确，前端后无新的独立误差。每次改变上游网络后重新采集这组标准。则理想算术下，下游解码结果、材料、参考面的模拟复波均不变。若将预测重新映回测量面，相应的图子空间随 M 等变。</p>
+<p><strong>第一步，写成线性图作用。</strong> 以 \(\mathcal L(Y)=\operatorname{col}\binom{Y}{I}\) 表示差分导纳的图。总网络记作
+\(N'=MN_b=\begin{pmatrix}A&amp;B\\C&amp;D\end{pmatrix}\)。
+若 \(CY+D\) 可逆，则右乘其逆把下块化为 I，得到
+\(N'\mathcal L(Y)=\mathcal L(W)\)，其中 \(W=(AY+B)(CY+D)^{-1}\)。可逆线性变换的乘法说明在任意位置加入上游网络仍属同一作用。在图坐标极点，矩阵 W 本身不存在，所以仅凭 \(M\in GL\) 不保证有限读数。</p>
+<p><strong>第二步，解的唯一性到非零标量。</strong> 每个标准的齐次方程是
+\([I,-W_j]T\binom{Y_j}{I}=0\)。
+写 \(H=(N')^{-1}T=\begin{pmatrix}E&amp;F\\G&amp;K\end{pmatrix}\)。
+方程意味着 \(H\mathcal L(Y_j)\subseteq\mathcal L(Y_j)\)，即
+\(E Y_j+F=Y_j(GY_j+K)\)。
+标准 \(0,I,2I\) 依次给出 \(F=0,E=G+K,E=2G+K\)，所以 \(G=0,E=K\)。第四标准是互异对角阵 \(\Lambda\)，交换条件令 \((\Lambda_{ii}-\Lambda_{jj})E_{ij}=0\)，所以 E 为对角。第五标准是非零非对角边连通的对称阵 V，交换条件变为 \((E_{ii}-E_{jj})V_{ij}=0\)，连通性给出 \(E=cI\)。故任意解都是 \(cN'\)，真实可逆网络本身是非零解。四口齐次系统 80 行 64 列，精确秩 63。零导纳已计入五个标准。</p>
+<p><strong>第三步，解码。</strong> 对目标的读数 W，解
+\((A-WC)Y=WD-B\)。
+若 \(A-WC\) 有核向量 u，则 \(N'\binom{u}{0}=\binom{WCu}{Cu}\) 属于 \(\mathcal L(W)\)。由可逆性 \(\binom{u}{0}\in\mathcal L(Y)\)，而图下块为零只允许上块也为零。故方程唯一可解。换成 \(cN'\) 时等式两端同乘 c，Y 不变。加回名义空场导纳再做 Cayley 变换得到同一参考面的 S。标准构造与解码见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p5_physics_learning_20261212/rf.py">rf.py</a>。</p>
+<p><strong>第四步，归纳到全部层。</strong> 解码结果相同且名义装置固定，反投影和初始网络建议相同。假设当前受理材料、拒收次数和物理缓存相同。下一步的开路解、G、h、v、分辨率、网络输出、对偶步、受理值和所有停止条件都由这些量与固定权重确定，因此下一状态也相同。归纳得到两组模拟留出波和风险读出也相同。测量面重编码直接给 \(MN_b\mathcal L(\widehat Y)\)。证明只需要确定性，不能据此推断网络对未知下游码本、天线移动或频率变化也自动不变。</p>
+<h3 id="_2">有限精度的物理边界</h3>
+<ul>
+<li>实验用互易上游，配对端口的耦合幅度为 0.1，即 −20 dB，按实际互易性镜像补全上三角。一般非互易上游必须取得完整矩阵。弯缆重放保留同一个参考面噪声样本。若标定和目标期间漂移、仪器噪声独立重抽或空场失准，六个读数不再组成完全相同的图作用。</li>
+<li>统一舍入步距是 \(q=2^{-28}\)，实部、虚部分别做最近格点舍入。若每一坐标误差绝对值小于相应参考值到最近半格界的距离，则舍入相同。证明只须观察在每个开舍入区间内映射是常数。单纯的平均相对误差很小不足以证明这一点。实际另核定从输入、全部状态到预测和告警复导数的逐位相同。</li>
+<li>前轮 3.45%–8.59% 漂移的一条来源是限步内层求解。设同一盒 K 上二次项 \(H\succeq\mu I\)，两近似解的法锥余项为 \(r_i=Hx_i+b_i+n_i,\ n_i\in N_K(x_i)\)。相减后与 \(x_1-x_2\) 作内积。由法锥定义，\((n_1-n_2)^T(x_1-x_2)\ge0\)，正定性和 Cauchy 不等式给
+\[
+ \mu\|x_1-x_2\|\le\|b_1-b_2\|+\|r_1\|+\|r_2\|.
+\]
+  旧诊断 032 的精确步差上界 \(5.03\times10^{-11}\)，截断迭代实差 \(2.53\times10^{-4}\)，改主动集后 \(1.24\times10^{-12}\)。现用统一输入、确定性计算顺序、主动集及对偶检查来隔离扰动。法锥余项和单纯的投影差应分开。见<a href="../index.html">原始诊断</a>及<a href="../trajectory/theory.html">前轮一般复网络数值压力</a>。</li>
+</ul>
+<h2 id="6">6　为什么体积矩在两种边界条件下都要验波</h2>
+<p>固定一块均值时，三个一阶奇对称方向张成的空间是真正七维细节空间的子空间。其最佳真值投影误差下界至少多出二、三阶投影能量，盒约束还可能使下界上升。比较切线能量时，闭腔使用各块的原始数据项 Gram，不做本节开域的 D 白化或其他块联合消元。即使三个方向贡献大部分能量，删除其余四个方向也会限制表达。详见<a href="../cavity_moments/theory.html">闭腔证明</a>与<a href="evidence/cavity_modes.csv">独立能量复算</a>。</p>
+<p>在实物先验中，对同一个物理提议 z，将连续场的体积分数建议投影到保留 z 总量、三个一阶矩及六个二阶原点矩的可行集。z 本身可行。若线性测量是空间傅里叶核，且修正量的这些矩均为零，展开指数到二阶的各项都消失，低空间频率下余量为三阶。完整散射切线还有总场权重，权重乘积通常不属于二次多项式张成的空间。即使投影前后十个矩完全一致，非线性复波仍可反向变化。进一步经过物理过滤或边界裁切，十个矩也须重测。详见<a href="../fresnel_moments/theory.html">实物证明与反例</a>。</p>
+<h2 id="7">7　与已有学习方法的对应关系</h2>
+<p><a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Papers/TGRS_Learning.pdf">Wei 与 Chen 的反投影和主导电流方案</a>给出了不同的物理初值构造。<a href="https://www.ece.nus.edu.sg/stfpage/elechenx/Papers/Wei_TAP_2019.pdf">ICLM</a>将对比源引入受监督学习。这里沿用由解析物理处理可解部分的原则，监督量是三维材料。新增比较严格限定在相同试探上，区分分阶分辨率图和一个块平均数。BPS 和 ICLM 原论文的装置、任务与评价不同，本轮没有对其发表分数作横向排名。</p>
+<p><a href="https://arxiv.org/abs/2407.09352">Imaging Interiors</a>讨论电磁逆散射的隐式表示。<a href="https://arxiv.org/abs/2608.02937">ScoreField</a>把隐式网络与预训练的分数先验组合。<a href="https://arxiv.org/abs/2509.04860">电磁成像潜扩散研究</a>探索另一种生成先验。本轮路线 B 直接从每件的合法数据拟合连续坐标场，使用无网络插值作为对照。没有训练扩散模型，也没有将这些论文的结果记入实物分数。</p>
+<h2 id="8">8　独立复算带外导数，同时保证微扰材料在无源盒内</h2>
+<p>这项核对在权重和日程锁定后增加，只用开发区前五件在 4.60 GHz 的模拟量。它用于检查公式、符号、排序和数值尺度，不给出新训练标签，也不参与正式判定。令 x 是交付前缀，d 是对应的过滤方向。直接用 \(x\pm t d\) 可能使空气变为负对比度。改定义</p>
+<p>\[
+ a_i=\begin{cases}
+ \max(d_i,0),&amp;x_i\le2.75,\\
+ \min(d_i,0),&amp;x_i&gt;2.75 ,
+ \end{cases}\qquad b_i=a_i-d_i .
+\]</p>
+<p>若 \(x_i\le2.75\)，则 \(a_i,b_i\) 都非负，且两者都不大于 \(|d_i|\)。若 \(x_i&gt;2.75\)，两者都非正，绝对值也都不超过 \(|d_i|\)。因此 \(0&lt;t\|d\|_\infty\le2.75\) 时，两条路径 \(x+ta,x+tb\) 都在盒内。对它们分别作一阶展开，相减后除以 t 得</p>
+<p>\[
+ \frac{F_2(x+ta)-F_2(x+tb)}{t}=J_2(x)d+O(t)
+\]</p>
+<p>其中场雅可比需在邻域内 Lipschitz 连续。两点一般不关于 x 对称，故余项仅保证一阶。若每次有限精度正演有误差界 η，差商将多出至多 \(2\eta/t\) 的误差。不能要求无限减小步长会持续提高准确度。</p>
+<p><a href="secants.py">CPU 核对程序</a>依次取 \(t\|d\|_\infty=0.16,0.04,0.01\)。每步用两次三分量全波求解。用包含所有 16 口的加载方程 \((I-\Gamma S)a=P_{\rm active}\) 重算开关码，其中驱动口负载为零。比较全部 240 个上三角复数的差商与原 T4 互易切线，报告相对二范数差和实内积余弦。<a href="evidence/secants.csv">开发区逐项结果</a></p>
+<h3 id="_3">两个不同材料之间的精确互易差</h3>
+<p>普通差商相减时，包含几乎相同的空场和入射项。为判断差商变差的原因，另在同一离散格林模板上重算。保留母法原存储的复单精度模板系数，改用复双精度变换和状态残差，不藉此改变网格或积分规则。</p>
+<p>令 \(X_a,X_b\) 对应两种材料，\(E_j=(I-KX_j)^{-1}B_0\)，\(U_j=(I+Z_j)^{-1}\)。直接相减得</p>
+<p>\[
+ (I-KX_b)(E_a-E_b)=K(X_a-X_b)E_a .
+\]</p>
+<p>将 \(X_aE_a-X_bE_b=(X_a-X_b)E_a+X_b(E_a-E_b)\) 代回阻抗读出。第 1 节的左乘恒等式对 b 仍成立，故有</p>
+<p>\[
+ Z_a-Z_b=\kappa E_b^T(X_a-X_b)E_a,\qquad
+ S_a-S_b=2U_b(Z_a-Z_b)U_a.
+\]</p>
+<p>此处 a、b 仅标记材料。令 P 为 16×4 的激励选择矩阵，完整负载 \(\Gamma\) 在四个主动口是零。对给定开关码，\(L_j=(I-\Gamma S_j)^{-1}P\)，\(F_j=P^T S_j L_j\)。由两条加载方程相减，</p>
+<p>\[
+ L_a-L_b=(I-\Gamma S_b)^{-1}\Gamma(S_a-S_b)L_a .
+\]</p>
+<p>所以</p>
+<p>\[
+ \begin{aligned}
+ F_a-F_b&amp;=P^T[I+S_b(I-\Gamma S_b)^{-1}\Gamma]\, (S_a-S_b)L_a\\
+ &amp;=P^T(I-S_b\Gamma)^{-1}(S_a-S_b)L_a\\
+ &amp;=2\kappa (U_b L_b)^T E_b^T(X_a-X_b)E_a(U_a L_a).
+ \end{aligned}
+\]</p>
+<p>第二个等号用左乘 \(I-S_b\Gamma\) 验证。最后一个等号使用互易性和对称负载，转置不作共轭。取第 8 节的两个微扰，材料矩阵之差正好是 \(t\alpha_f\operatorname{diag}(d,d,d)\)。因此两组已求出的场就给出有限差商，不必在该表达式中相减两个接近的端口读数。令 \(t\to0\) 时恢复微分公式。</p>
+<p><a href="precision.py">高精度复核</a>从真空入射场出发，在原方程上计算复双精度剩余量，以单精度右预条件 GMRES 子问题求修正，累加时回到复双精度。每次重启最多 24 列，独立 16 个驱动。原方程逐列最大相对剩余量低于 \(3\times10^{-11}\) 才可记入表。三条可区分的比较分别是收紧解的切线对部署切线、收紧解的直接差商对同精度切线、直接差商对两材料互易差。此项额外花费不属于部署成本，也不用于改变预警阈值。数值只能验证冻结的离散装置，并不确证真实暗室的非线性状态满足这一仿真模型。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

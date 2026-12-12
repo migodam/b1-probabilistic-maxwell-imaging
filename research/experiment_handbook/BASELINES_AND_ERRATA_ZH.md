@@ -459,3 +459,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 反演轨迹与体素内细节
 
 极化率坐标仅用于计算候选，必须复算原复波。第六轮的 X 隐藏物理试探，与第五轮改用原 χ 坐标的 X 含义不同。非互易去嵌需全矩阵，病态传递阵会破坏浮点下的逐位一致。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)
+
+<!-- PM_P5V2_MOMENTS_20261213 -->
+
+## 体素内可辨性与复波外推
+
+第七轮 X 只抹去分阶分辨率差异，仍然读取试探。V 是第六轮主法原样重放。正则分辨率、未加权切线能量和实际端口预测错误要分列。保矩先验在滤波和裁切后要重新检查矩偏差。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)

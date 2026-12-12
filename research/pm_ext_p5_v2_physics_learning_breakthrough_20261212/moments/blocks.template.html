@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端口能分辨一格里的什么 · Port–Maxwell</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#182f42;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}main,nav{max-width:1240px;margin:auto;padding:0 3.5%}nav{padding-top:21px;display:flex;align-items:center;gap:17px;flex-wrap:wrap}nav b{color:#00796c;font:700 12px/1.6 system-ui;letter-spacing:.1em;margin-right:auto}a{color:#00685e;text-underline-offset:4px}header{margin:24px 0 21px}h1{margin:0;font-size:clamp(25px,3.3vw,38px);letter-spacing:-.03em;color:#102738}h2{font-size:18px;margin:0}p{margin:7px 0;color:#476173}section{background:white;margin:0 0 17px;padding:clamp(14px,2.3vw,29px);border:1px solid #dae5e9;border-radius:12px;box-shadow:0 4px 18px #13315404}.controls,.pick,.legend{display:flex;gap:9px 21px;flex-wrap:wrap;align-items:end}.controls{margin-bottom:18px}label{color:#496275;font-size:13px;font-weight:560}select,button,input[type=range]{display:block;font:inherit;font-size:15px;color:#153647;background:#f7fafb;padding:7px 12px;border:1px solid #c8dadf;border-radius:7px;margin:4px 0 0;min-height:39px;accent-color:#00796c}button{cursor:pointer;background:#e2f5f2;color:#006c5d}button:hover{background:#ccece5}input[type=range]{padding:0;min-width:140px;width:100%}b,output,td,th{font-variant-numeric:tabular-nums}output{font-weight:640}.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}figure{margin:0;min-width:0}figcaption{margin:0 0 7px;display:flex;justify-content:space-between;align-items:center;font-weight:610}canvas{display:block;background:#112339;aspect-ratio:1;width:100%;cursor:crosshair;border-radius:5px;touch-action:manipulation}canvas:focus-visible{outline:3px solid #d7811f}small{font-size:12px;color:#536e81;font-weight:400}.legend{margin:11px 0;justify-content:space-between;align-items:center;font-size:13px;color:#405a6d}.bar{display:inline-block;width:10vw;max-width:123px;height:9px;background:linear-gradient(90deg,#102338,#12597b,#17a693,#ffe088,#eb7043);border-radius:4px;vertical-align:middle}.bar.level{background:linear-gradient(90deg,#180f32,#562972,#ac3c74,#f78453,#feefae)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.summary{border-top:1px solid #dce8ec;padding:12px 1px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:13.5px}.summary b,.accent{color:#00766b}.alt{color:#975314}table{width:100%;border-spacing:0;white-space:nowrap;line-height:1.55;font-size:14px}td,th{text-align:right;padding:8px 9px;border-bottom:1px solid #e7edf0}th{background:#f1f5f7;color:#415a6d;font-weight:550}td:first-child,th:first-child{text-align:left}.table{overflow-x:auto;margin:16px 0 11px}.pairs td{font-family:ui-monospace,monospace}tr.active td{background:#eef8f6}tr.hot td{font-weight:650;background:#fff3dd}.pick{justify-content:space-between;align-items:center;margin-bottom:7px}.pick strong{font-size:15px;color:#00766b}.foot{font-size:14px;padding:0 2px 32px}.label{display:inline-block;width:1.4em;color:#657b8b}sub{font-size:70%}.muted{color:#547083;font-size:13px}
+@media(max-width:950px){.pair{grid-template-columns:1fr}.views{gap:9px}.summary{font-size:13px}}@media(max-width:720px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{gap:8px}h2{font-size:17px}figcaption{font-size:14px}nav{gap:10px}nav b{width:100%}label{flex-grow:1}select{width:100%}td,th{font-size:13px;padding:7px 5px}}
+</style></head>
+<body>
+<nav><b>PORT–MAXWELL　 /　 P5 v2　 •　 07</b><a href="index.html">报告</a><a href="gallery.html">逐码复波</a><a href="frontier.html">速度与误差</a><a href="theory.html">推导</a></nav>
+<main><header><h1>端口能分辨一格里的什么</h1>
+<p>点选任意切面，查看同一 2×2×2 块内的八个数。A 知道各阶的分辨率，X 只知道八个方向的平均值。两臂都读取受理状态和试探。</p></header>
+<section>
+<div class="controls">
+<label>材料<select id="target"></select></label>
+<label>信噪比<select id="snr"><option value="70">70 dB</option><option value="80">80 dB</option></select></label>
+<label>比较阶段<select id="mode"><option value="end_material">全波终点</option><option value="learned">网络提议</option><option value="features">物理输入</option></select></label>
+<label>显示阶数<select id="degree"><option value="0">0　均值</option><option selected value="1">1　三轴斜率</option><option value="2">2　轴对混合</option><option value="3">3　三轴混合</option></select></label>
+<label>轴向切面　<output id="depth"></output><input type="range" min="0" max="23" value="12" id="z"></label>
+<button id="center">定位界面</button>
+</div>
+<div class="views">
+<figure><figcaption>真值材料<small>仅供评分</small></figcaption><canvas tabindex="0" width="480" height="480" aria-label="真值切面" id="gt"></canvas></figure>
+<figure><figcaption class="accent" id="lc">A</figcaption><canvas tabindex="0" width="480" height="480" aria-label="第一复原切面" id="a"></canvas></figure>
+<figure><figcaption class="alt" id="rc">X</figcaption><canvas tabindex="0" width="480" height="480" aria-label="第二复原切面" id="b"></canvas></figure>
+<figure><figcaption>方向分辨率<small>12³</small></figcaption><canvas tabindex="0" width="480" height="480" aria-label="分阶分辨率切面" id="leverage"></canvas></figure>
+</div>
+<div class="legend"><span>介电对比度 χ　0 <i class="bar"></i> 5.5</span><span id="coord"></span><span>ℓ 的阶内均值　10⁻⁶ <i class="bar level"></i> 1</span></div>
+<div class="summary" id="metrics"></div></section>
+<div class="pair">
+<section><div class="pick"><h2>这块材料的八个值</h2><strong id="cell"></strong></div>
+<p class="muted">格号从 1 起算，选中细格以浅橙标出。可在切面内点选或聚焦后用方向键移动。</p>
+<div id="sites" class="table"></div>
+<p id="rms"></p></section>
+<section><h2>同一块的八个方向</h2><p class="muted">数值为实际材料的平均值和七个带符号系数。浅绿行为当前显示的方向。ℓ 为逐方向的白化分辨率。</p>
+<div id="walsh" class="table"></div>
+<p id="share"></p></section></div>
+<footer class="foot"><p>切面横向为 x，纵向为 y。默认将三个坐标定位在真值子格方差最大的块中。此定位只在全组封存后的浏览器里使用。选择物理输入会对比共同的去噪提议 h 与受约束试探 v。上方复波分数始终对应全波终点。</p>
+<p>对八个值乘所选轴的正负号并取平均，得到带符号系数。低端取负，高端取正。系数平方和等于块内均方值。白化分辨率与实际材料误差采用不同坐标，分辨率高并不保证提议准确。热图使用对数色阶。</p>
+<p>浏览数据用 16 位整数存储，材料显示误差不超过 0.000042。ℓ 在 10⁻¹² 处截断后对数编码。原始双精度数值见<a href="handoff.html">复算包</a>。另见<a href="evidence/degree_gain.csv">四阶配对统计</a>和<a href="evidence/alert_cases.csv">外推告警</a>。</p></footer>
+</main><script>
+'use strict';
+const cases=__PANELS__;
+const $=x=>document.getElementById(x);
+const offsets=[0,1,2,4,3,5,6,7],names=['均值','z','y','x','yz','xz','xy','xyz'],groups=[[0],[1,2,3],[4,5,6],[7]],
+allDirections=[0,1,2,3,4,5,6,7];
+const color=[[16,35,56],[18,89,123],[23,166,147],[255,224,136],[235,112,67]],flame=[[24,15,50],[86,41,114],[172,60,116],[247,132,83],[254,239,174]];
+let xyz=[12,12,12],d,item,obs;
+function unpack(s,log=false){
+ const raw=atob(s),r=new Float64Array(raw.length/2);
+ for(let i=0;i<r.length;++i){const v=(raw.charCodeAt(2*i)+256*raw.charCodeAt(2*i+1))/65535;r[i]=log?10**(-v*12):5.5*v}
+ return r
+}
+const index=(a,b,c,n=24)=>n*(n*a+b)+c;
+function selectInput(){
+ item=cases[+$('target').value];obs=item[$('snr').value];d={gt:unpack(item.truth)};
+ for(let k of ['A_end_material','X_end_material','A_learned','X_learned','frozen','proposal','base_material','lev'])d[k]=unpack(obs[k],k==='lev')
+}
+function locate(){xyz=item.center.map(u=>2*u+1);draw()}
+function ramp(v,c){
+ const u=Math.min(3.9999999,Math.max(0,4*v)),i=Math.floor(u);
+ return 'rgb('+c[i].map((x,j)=>Math.round(x+(c[i+1][j]-x)*(u-i))).join(',')+')'
+}
+function image(id,data,small=false){
+ const canvas=$(id),ctx=canvas.getContext('2d'),n=small?12:24,step=480/n,[x,y,z]=xyz;
+ const dirs=groups[+$('degree').value];
+ for(let a=0;a<n;++a)for(let b=0;b<n;++b){
+   if(small){let idx=index(a,b,z>>1,12),val=dirs.reduce((s,i)=>s+data[1728*i+idx],0)/dirs.length;ctx.fillStyle=ramp((Math.log10(val)+6)/6,flame)}
+   else ctx.fillStyle=ramp(data[index(a,b,z)]/5.5,color);
+   ctx.fillRect(step*a,step*(n-1-b),step,step)
+ }
+ for(let [ink,w] of [['#10202b',6],['#ffffff',3]]){ctx.lineWidth=w;ctx.strokeStyle=ink;ctx.strokeRect(40*(x>>1)+2,40*(11-(y>>1))+2,36,36)}
+ if(!small){ctx.beginPath();ctx.arc(20*x+10,20*(23-y)+10,4,0,Math.PI*2);ctx.fillStyle='#fdf2be';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#132133';ctx.stroke()}
+}
+function table(id,hd,list){
+ $(id).innerHTML='<table><thead><tr>'+hd.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+list.map(([cls,row])=>'<tr class="'+cls+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function fmt(u){return (Math.abs(u)<.0005?0:u).toFixed(3).replace('-','−')}
+function draw(){
+ $('z').value=xyz[2];$('depth').textContent=(xyz[2]+1)+' / 24';
+ let m=$('mode').value,early=m==='features',degree=+$('degree').value;
+ let labs=early?['h','v']:['A','X'],vals=[d.gt,early?d.frozen:d['A_'+m],early?d.proposal:d['X_'+m]];
+ $('lc').textContent=early?'h　去噪提议':'A　分阶分辨率';$('rc').textContent=early?'v　物理试探':'X　块平均';
+ ['gt','a','b'].forEach((id,i)=>image(id,vals[i]));image('leverage',d.lev,true);
+ let base=xyz.map(v=>v>>1),xyzText=q=>'('+q.map(x=>x+1).join(', ')+')';
+ $('coord').textContent='细格 '+xyzText(xyz);$('cell').textContent='粗格 '+xyzText(base);
+ $('metrics').innerHTML=['A','X'].map(a=>{const [l,i,u,v]=obs[a+'_metrics'];return '<span><b class="'+(a==='A'?'accent':'alt')+'">'+a+'　终点</b>　Rel-L2 '+fmt(l)+'　IoU '+fmt(i)+'　H1 '+u.toFixed(2)+'σ　H2 '+v.toFixed(2)+'σ</span>'}).join('');
+ const bits=Array.from({length:8},(_,j)=>[j>>2,(j>>1)&1,j&1]);
+ const coords=bits.map(t=>t.map((u,j)=>u+2*base[j])),pts=coords.map(c=>vals.map(v=>v[index(...c)]));
+ let row=coords.map((p,i)=>[p.every((u,j)=>u===xyz[j])?'hot':'',[xyzText(p),...pts[i].map(fmt),fmt(d.base_material[index(...p)])]]);
+ table('sites',['细格','真值',...labs,'初值 x'],row);
+ let co=offsets.map(mask=>vals.map((_,k)=>pts.reduce((s,p,t)=>s+p[k]*[1,2,4].reduce((v,b)=>v*((mask&b)&&!(t&b)?-1:1),1),0)/8));
+ let idx=index(...base,12),ell=co.map((_,i)=>d.lev[1728*i+idx]);
+ table('walsh',['方向','真值',...labs,'ℓ'],co.map((u,i)=>[groups[degree].includes(i)?'active':'',[names[i],...u.map(fmt),ell[i].toExponential(2)]]));
+ const rms=(j,ii)=>Math.sqrt(ii.reduce((s,k)=>s+(co[k][j]-co[k][0])**2,0));
+ const str=g=>labs.map((n,k)=>n+'　'+fmt(rms(k+1,g))).join('　 /　');
+ $('rms').textContent='整块误差 RMS　'+str(allDirections);
+ $('share').textContent='该阶误差 RMS　'+str(groups[degree]);
+}
+cases.forEach((c,i)=>$('target').add(new Option((c.sample==='old'?'原组':'确认')+' · '+c.title,''+i)));
+$('target').onchange=()=>{selectInput();locate()};$('snr').onchange=()=>{selectInput();draw()};
+$('degree').onchange=$('mode').onchange=draw;$('center').onclick=locate;
+$('z').oninput=()=>{xyz[2]=+$('z').value;draw()};
+document.querySelectorAll('canvas').forEach(el=>{
+ el.onclick=e=>{const r=el.getBoundingClientRect(),small=el.id==='leverage',n=small?12:24;let a=[(e.clientX-r.left)/r.width,(r.bottom-e.clientY)/r.height];a.forEach((u,j)=>{let v=Math.max(0,Math.min(n-1,Math.floor(u*n)));xyz[j]=small?2*v+xyz[j]%2:v});draw()};
+ el.onkeydown=e=>{let off={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(off){e.preventDefault();for(let i=0;i<2;i++)xyz[i]=Math.min(23,Math.max(0,xyz[i]+off[i]));draw()}}
+});
+$('target').value='0';selectInput();locate();
+</script></body></html>

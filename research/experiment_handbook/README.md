@@ -441,3 +441,9 @@ pm_p5v2_seam_panel_20261213 及 pm_p5_v2_closed_localfield_confirmation_20261213
 ## 反演轨迹与体素内细节
 
 pm_p5v2_contrast_panel_20261213 及 pm_p5_v2_closed_trajectory_confirmation_20261213 各新增六件。开域分别三件含大腔、三件含强夹杂，每件跨两档噪声配对，闭腔每件配对五臂。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/trajectory/handoff.html)
+
+<!-- PM_P5V2_MOMENTS_20261213 -->
+
+## 体素内可辨性与复波外推
+
+pm_p5v2_moment_panel_20261213 及 pm_p5_v2_closed_moments_confirmation_20261213 各新增六件。开域分别三件异形内腔、三件不同厚度高核，每件跨两档噪声配对，闭腔每件配对四臂。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)

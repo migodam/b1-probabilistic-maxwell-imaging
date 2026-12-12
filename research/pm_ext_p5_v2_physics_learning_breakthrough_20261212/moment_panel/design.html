@@ -1,0 +1,268 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>异形腔与薄核 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../moments/index.html">端口可辨性</a><a href="../denoise/index.html">物理退化训练</a><a href="../native/index.html">全域细网</a><a href="../moments/gallery.html">逐码复波</a><a href="../moments/frontier.html">三轴比较</a><a href="../moments/blocks.html">块内方向</a><a href="../moments/tables.html">逐件表</a><a href="../moments/theory.html">公式与证明</a><a href="design.html" aria-current="page">异形腔与薄核</a><a href="../fresnel_moments/index.html">实物十矩</a><a href="../cavity_moments/index.html">闭腔一阶矩</a><a href="../moments/handoff.html">复算与交接</a><a href="protocol.html">造波方案</a><a href="../trajectory/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">变向空气腔与三种厚度的嵌入核</h1>
+<p><strong>第七轮独立确认组共六件、12 个主观测。</strong> 三件内腔按连续几何分别占宿主外体积的 8.16%、11.01% 和 10.08%。三件嵌入核从约 2.8 个粗格厚到约 1.1 个粗格厚。每件都包含全空气腔内体素或纯核心体素。独立几何的设置使研究者可以在保持端口装置和评分方法不变的情况下，检验分开学习粗网材料平均与子体素低阶几何矩能否改善界面外推。</p>
+<p><a href="protocol.html">事前合同</a> · <a href="freeze.json">冻结参数</a> · <a href="observations.csv">观测编号</a> · <a href="fields.csv">采集字段</a> · <a href="bounds.csv">几何界</a> · <a href="summary.json">采集回执</a> · <a href="materials.csv">逐件计时</a> · <a href="states.csv">逐频逐列场审核</a> · <a href="manifest.txt">数值清单</a></p>
+<p><img alt="六件每个频率下的场方程最大残差及采集时间" src="field_audit.svg" /></p>
+<h2 id="_2">什么样的误差值得检验</h2>
+<p>一个 12³ 粗格对应八个 24³ 细格。设细格中心的局部符号坐标为 \(s\in\{-1,1\}^3\)，八个实对比度值为 \(x_s\)。对轴集 \(S\subseteq\{1,2,3\}\)，定义离散矩</p>
+<p>\[
+c_S=\frac18\sum_s x_s\prod_{j\in S}s_j.
+\]</p>
+<p>任意两个符号乘积相乘并对八个角取均值。轴集相同时每项为一，轴集不同时至少有一个只出现一次的轴，正负成对相消。八个乘积函数因此是该八维空间的正交归一基，内积采用八点平均。以 \(\delta\) 表示估计误差，便有</p>
+<p>\[
+\frac18\sum_s(\delta x_s)^2
+=(\delta c_{\varnothing})^2
++\sum_{j=1}^3(\delta c_{\{j\}})^2
++\sum_{|S|\ge2}(\delta c_S)^2.
+\]</p>
+<p>同一个平均对比度可以对应朝向不同的界面。若局部近似为平面斜坡，一阶矩描述沿每个坐标的变化。角点、交叉折面或相邻内外边界还可能需要高阶项。这个恒等式只解释测试动机，不能保证一阶矩可由端口观测唯一恢复，亦不构成新增选型指标。为此本组保留真实 24³ 材料、精确的 12³ 块均值和两个未见复波读出。</p>
+<p>旧观测已曝光，包括上一轮 <a href="../contrast_panel/protocol.html">厚壁空腔与高核</a>。本轮不读取任何以往作答、训练或测试材料数组、复波或成绩。独立设计从头生成各件几何，仅复用既有名义装置、求积、噪声协议和字段。Astra 负责主张、匹配对照、封存与科学裁决，Sol 负责本组几何、造波及采集审核。端口物理按母论文 V8 署名归于 Zheng Huijie。</p>
+<h2 id="_3">六件材料</h2>
+<p>组名为 <code>pm_p5v2_moment_panel_20261213</code>。本组固定六个不同构型，每件有独立的随机姿态、位置、尺度、相位、介质水平、装配误差和标准噪声。不得视两档观测、多个腔或多条测量为额外独立样本。未生成反事实或额外训练数据。装配与噪声共用同一随机流连续抽取，几何使用另一个流。详见<a href="geometry.py">新定义的几何代码</a>和<a href="protocol.html">冻结顺序</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>短名</th>
+<th style="text-align: right;">根种子</th>
+<th>结构特征</th>
+<th>70 dB</th>
+<th>80 dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>moment00</td>
+<td>削角三腔</td>
+<td style="text-align: right;">261213961</td>
+<td>八面削角球内有三处不同方向的椭圆腔</td>
+<td>p5v2_moment00_70</td>
+<td>p5v2_moment00_80</td>
+</tr>
+<tr>
+<td>moment01</td>
+<td>锯顶胶囊腔</td>
+<td style="text-align: right;">261213962</td>
+<td>沿斜轴延伸，顶、底折面与横向棱同时出现</td>
+<td>p5v2_moment01_70</td>
+<td>p5v2_moment01_80</td>
+</tr>
+<tr>
+<td>moment02</td>
+<td>鞍背七瓣腔</td>
+<td style="text-align: right;">261213963</td>
+<td>七个径向起伏叠加鞍形位移及变厚度</td>
+<td>p5v2_moment02_70</td>
+<td>p5v2_moment02_80</td>
+</tr>
+<tr>
+<td>moment03</td>
+<td>缺口厚核</td>
+<td style="text-align: right;">261213964</td>
+<td>正交圆柱交体内的偏轴厚核有内凹锐角</td>
+<td>p5v2_moment03_70</td>
+<td>p5v2_moment03_80</td>
+</tr>
+<tr>
+<td>moment04</td>
+<td>弧月中核</td>
+<td style="text-align: right;">261213965</td>
+<td>斜口外体内的月牙核随深度正弦起伏</td>
+<td>p5v2_moment04_70</td>
+<td>p5v2_moment04_80</td>
+</tr>
+<tr>
+<td>moment05</td>
+<td>折翼薄核</td>
+<td style="text-align: right;">261213966</td>
+<td>椭球并体内的八边薄片沿正交方向反向折起</td>
+<td>p5v2_moment05_70</td>
+<td>p5v2_moment05_80</td>
+</tr>
+</tbody>
+</table></div>
+<p>对三种核的每一根非空竖柱，以局部 \(w\) 方向的厚度除以粗格间距 \(1.25/12\)。计入连续尺度 \(b\in[.976,1.018]\)，结果依次为 2.698 至 2.815、1.518 至 1.583、1.049 至 1.095。真实厚度分组没有重叠。旋转改变切片投影，法向厚度也可不同。由于每一档同时改变了形状和宿主，不能由三件比较单独归因于厚度。</p>
+<h2 id="_4">内外包含及体积复算</h2>
+<p><a href="bounds.py">解析计算</a>只依赖冻结配置与基础数学库。令局部原点为随机平移前中心。六个宿主外接半径的上界依次为 0.4230、0.4324、0.4770、0.4263、0.4940、0.4640。正交旋转保持半径，乘最大尺度再计入单轴平移，任一物理坐标绝对值至多 \(1.018\times.494+.038&lt;.541&lt;.625\)。所有姿态都位于计算域内。以下体积在单位尺度的局部坐标中计算。姿态和平移不改变体积，整件的尺度因子 \(b^3\) 在分子与分母间抵消。空腔计入宿主外体积。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">宿主外体积或上界</th>
+<th style="text-align: right;">内部特征体积或下界</th>
+<th style="text-align: right;">占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td style="text-align: right;">0.266697</td>
+<td style="text-align: right;">0.021763</td>
+<td style="text-align: right;">8.160%</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">0.211367</td>
+<td style="text-align: right;">0.023277</td>
+<td style="text-align: right;">11.013%</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">0.228906</td>
+<td style="text-align: right;">0.023084</td>
+<td style="text-align: right;">10.084%</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">0.197500</td>
+<td style="text-align: right;">0.026007</td>
+<td style="text-align: right;">13.168%</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">0.210964</td>
+<td style="text-align: right;">0.011789</td>
+<td style="text-align: right;">≥5.587%</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">0.264133</td>
+<td style="text-align: right;">0.015992</td>
+<td style="text-align: right;">≥6.054%</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>削角三腔。</strong> 球半径 \(R=.423\)，八个截平面距原点均为 \(.610/\sqrt3\)，两相邻截平面交线距原点 \(.610/\sqrt2&gt;R\)，故可直接减掉八个互不重叠的球冠。每个冠高 \(h=R-.610/\sqrt3\)，体积为 \(\pi h^2(R-h/3)\)。内腔最远点不超过 \(.162+.128=.290\)，三个中心间距为 \(.162\sqrt3&gt;2(.128)\)，故总内腔体积为三个椭球体积之和。</li>
+<li><strong>锯顶胶囊腔。</strong> 由柯西不等式，四次外体的半径至多 \((.374^4+.307^4+.284^4)^{1/4}\)。在正卦限用三坐标相应归一化四次幂作变量，雅可比为 \(.374(.307)(.284)(t_1t_2t_3)^{-3/4}/4^3\)。在单纯形积分并乘八得 \(8(.374)(.307)(.284)\Gamma(5/4)^3/\Gamma(7/4)\)。内腔水平半径不超过 .235，竖向绝对值不超过 .155，代入外判据至多 \((.235/.307)^4+(.155/.284)^4&lt;1\)。投影由矩形和两半圆构成，面积 \(4(.091)(.144)+\pi(.144)^2\)，高度恒为 .198。</li>
+<li><strong>鞍背七瓣腔。</strong> 竖向平移依赖 \(u,v\)，其雅可比行列式为一，外体积等于半径 .396 的球体积乘 .88，外接半径至多 \(.396+.081\)。内腔满足 \(\rho\le.206\)、\(|r|\le.147\)，有 \(.206^2+(.147/.88)^2&lt;.396^2\)。令 \(R=.181+.025\cos(7\theta+\phi)\)，先按径向积分高度乘 \(\rho\)，再对角度平均得体积 \(.254\pi\{\mathbb E[R^2]-.31\mathbb E[R^4]/[2(.206)^2]\}\)。式中余弦奇次均值为零，二次和四次均值分别为 \(1/2\) 和 \(3/8\)。</li>
+<li><strong>缺口厚核。</strong> 三个柱面约束相加得外接半径至多 \(\sqrt{3/2}(.348)\)。按坐标的绝对值和符号划成 48 份，以 \(x\ge y\ge z\ge0\) 为例，半径为 \(a=.348\) 时总体积为 \(48\int_0^{a/\sqrt2}y(\sqrt{a^2-y^2}-y)\,dy=8(2-\sqrt2)a^3\)。核内水平半径至多 \(.186+\sqrt{.038^2+.021^2}\)，竖向绝对值至多 \(.144+.186\sqrt{.34^2+.13^2}\)，两者平方和小于 \(.348^2\)。以 \(R=.186,c=.024,l=1.22\)，令 \(z\) 为正根 \((c+lz)^2+z^2=R^2\)。缺口面积 \(2\int_0^z(\sqrt{R^2-y^2}-c-ly)dy=R^2\arcsin(z/R)-cz\)。从圆面积扣除该项并乘厚度 .288。</li>
+<li><strong>弧月中核。</strong> 外体满足 \(\rho\le.337+.03|w|\)、\(|w|\le.278+.21\rho\)，故 \(B=(.337+.03\cdot.278)/(1-.03\cdot.21)\) 是水平半径上界，外接半径不超过 \(\sqrt{B^2+(.278+.21B)^2}\)。斜面间轴向宽度 .556，外体积不超过 \(.556\pi B^2\)。核满足 \(\rho\le.242\)、\(|w|\le.133\)，有 \(.242&lt;.337-.13(.133)\)、\(.133+.21(.242)&lt;.278\)。从外椭圆面积扣除整个切除椭圆面积再乘 .162，得到保守下界。</li>
+<li><strong>折翼薄核。</strong> 以两个椭球中较大的长半轴加其中心偏移作各自半径上界，再取较大者。外体积用两椭球体积之和作上界。核水平半径上界为 \(\sqrt{.203^2+.098^2}\)，竖向绝对值至多 \(.54(.203-.116)+.056&lt;.104\)。按 \(w\) 正负取同侧椭球，距所在椭球中心竖向不超过 .073，代入归一化外判据有 \((.203^2+.098^2)/.302^2+(.073/.248)^2&lt;1\)。核平面面积为边长 .406 的正方形扣掉四个直角边长 .105 的等腰直角三角形，乘 .112 得精确核体积。</li>
+</ol>
+<p>以上为连续几何量。合成时每个细格仅用 64 个子格中心求积，离散体积分数可与解析值不同。没有读取已落盘的真值数组做统计。</p>
+<h2 id="_5">观测、字段和盲态隔离</h2>
+<p><a href="synthesize.py">采集脚本</a>调用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/physics.py">三分量体积分方程</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/contract.py">母观测合同</a>及<a href="../data/strong_mps.py">混合精度场求解器</a>。每件的五个频率各用 24³ 网格、18 个开路右端。全频共用一份实际装配容差，24 个开关码均由本频的端口状态复用得到。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>读出</th>
+<th>频率</th>
+<th>每档复数数组形状</th>
+<th>如何使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主观测</td>
+<td>2.40、3.00、3.60、4.20 GHz</td>
+<td>4 × 24 × 4 × 4</td>
+<td>每码取方阵上三角，合计 960 个复数</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>同前四频</td>
+<td>4 × 24 × 2 × 4</td>
+<td>两只隐藏接收，全部 768 个复数留出</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>4.60 GHz</td>
+<td>24 × 4 × 4</td>
+<td>每码取上三角，全部 240 个复数留出</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>在线。</strong> <code>legal/momentNN.npz</code> 仅含 <code>coded_70</code>、<code>coded_80</code>、<code>coded_sigma_70</code>、<code>coded_sigma_80</code>。每次运行只可见当前档带噪主波、实分量噪声标准差和公开名义设计。两档由同一标准正态样本经不同缩放得到。两档合并可代数消噪，必须按档隔离，不能共享求解状态或作跨档预处理。</li>
+<li><strong>离线。</strong> <code>vault/momentNN.npz</code> 的三十个键与第六轮<a href="../contrast_panel/fields.csv">字段表</a>完全一致。保留干净读出、空场、实际容差、各档 H1 和 H2 与相应标准差。<code>x24=x_fine</code>，<code>x12=x_projected</code>，后者为前者的不重叠八格均值。<code>roi_mask=feature_mask</code> 标出有任意内腔或高核子点的格子。<code>void_mask</code> 和 <code>core_mask</code> 分别标出相应子点占比至少一半的格子。<code>air_mask</code> 只取纯内腔格，排除任何外部空气和混合边界。</li>
+<li><strong>封存后评分。</strong> 前景阈值为 \(\chi\ge.30\)，纯空气误填率指 <code>air_mask</code> 内预测达到此阈值的比例。核均值在 <code>core_mask</code> 取，高核 IoU 对真值与预测共同使用 \(\chi\ge3.90\)。宿主真实取值不超过 3.58，纯核至少 4.81。混合体素可能出现相占比与高核阈值判断不同的情况。局部指标只在 24³ 上取。数据组的逐件联合改善要求两档 Rel-L2、H1、H2 严格下降且 IoU 不降，参考为主线指定的去掉矩分离机制的匹配对照。主线总体判据和门槛另报。</li>
+</ul>
+<p>合成过程中先在内存按<a href="fields.csv">全部字段</a>校验形状、类型、有限性、纯相非空、掩膜与细粗别名，逐件核对每档注入噪声是否与抽取的标准噪声相符。各复波读出以同一开路端口状态和实际装配重新计算，要求逐位一致。先写入离线数组和求解回执，再提交合法观测。落盘后仅从审计 JSON 和合法文件的 NPY 头复核，未打开离线 NPZ。未经整批封存不得使用实波、标签或装配误差评分，也不得将几何、诊断或噪声对应关系送入部署包。</p>
+<h2 id="_6">原方程审核与实际成本</h2>
+<p>2026 年 12 月 13 日新加坡时间 02:26:15 冻结，02:26:20 进入主函数，02:27:52 完成。Apple M4、本机单进程、nice 19、MPS，CPU 与 FFT 各一线程，未使用云端。Python 3.13.13，PyTorch 2.14.0，NumPy 2.5.3，SciPy 1.18.1。全六件一次完成，无抽样重试。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>账目</th>
+<th style="text-align: right;">实际值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成进程墙钟，含导入</td>
+<td style="text-align: right;">93.157 s</td>
+</tr>
+<tr>
+<td>进程 CPU 时间</td>
+<td style="text-align: right;">16.316 s</td>
+</tr>
+<tr>
+<td>平均占用</td>
+<td style="text-align: right;">0.17515 核</td>
+</tr>
+<tr>
+<td>限流等待</td>
+<td style="text-align: right;">65.612 s</td>
+</tr>
+<tr>
+<td>压力检查及等待</td>
+<td style="text-align: right;">0.863 s，零压力事件</td>
+</tr>
+<tr>
+<td>逐件活动时间合计</td>
+<td style="text-align: right;">25.590 s</td>
+</tr>
+<tr>
+<td>开路状态、右端</td>
+<td style="text-align: right;">30、540</td>
+</tr>
+<tr>
+<td>Green 应用列数、长重启状态、CPU 求解回退列数</td>
+<td style="text-align: right;">52,988、18、0</td>
+</tr>
+<tr>
+<td>复双精度逐列原方程审核</td>
+<td style="text-align: right;">540 列均通过</td>
+</tr>
+<tr>
+<td>最大相对残差</td>
+<td style="text-align: right;">\(9.997924\times10^{-7}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐件活动时间自生成几何起至离线数组写入止，扣除限速与压力等待。总账另含导入、各文件提交和收尾。每个开路总场列 \(T_j\) 在 CPU 上对同一离散算子复算 \(\|T_j-G(\chi T_j)-B_j\|_2/\|B_j\|_2\)，允许上限为 \(10^{-5}\)。此上限约束正演方程求解误差，不能推出材料恢复精度、未见波误差或连续介质的离散化误差。该账为数据生成费用，训练、推理与后续物理精修由各方法另记。</p>
+<h2 id="_7">复算入口</h2>
+<p><a href="manifest.txt">文件清单</a>共 20 项，合计 1,377,324 字节，均相对 <code>.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212/moment_panel</code>。项目根下先复用已生成的原观测。<a href="verify_generation.py">回执程序</a>只读采集审计、文件元信息和合法键头，校验每列残差及合同。<a href="audit_figure.py">画图脚本</a>仅取审核表，不接触真值和留出。</p>
+<pre><code class="language-sh">name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+S=research/$name/moment_panel
+G=.artifacts/$name/moment_panel
+PY=Gaussian/.venv_nn/bin/python
+nice -n 19 &quot;$PY&quot; -B &quot;$S/bounds.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/audit_figure.py&quot;
+</code></pre>
+<p>若需从头重算，请从 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-physics-learning-20261212">P5-v2 基础数值包</a>恢复名义设计，使用支持 MPS 的机器在独立目录重放。硬件和库的差异可产生舍入和时间差异。重放不能替换正式观测。</p>
+<pre><code class="language-sh">work=$(mktemp -d &quot;$G/replay.XXXXXX&quot;)
+nice -n 19 &quot;$PY&quot; -B -u &quot;$S/synthesize.py&quot; --out &quot;$work&quot; --cpu-fraction 0.175 &gt; &quot;$work/synthesis.log&quot; 2&gt;&amp;1
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot; --out &quot;$work&quot; --tables &quot;$work/tables&quot;
+</code></pre>
+<p>母论文署名来源为项目工作区 <code>research/port_maxwell_v6_blueprint_20261209/RESEARCH_REPORT_V8_ZH.md</code> 第 3 行。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="DESIGN_ZH.md">Markdown 原文</a></footer></body></html>
