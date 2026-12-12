@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从体素到结构与网格复核 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="_1">从体素到结构与网格复核</h1>
+<p>开发限于已公开的偏心核壳和空心立方体，峰值相对介电常数 9。每轮先封存所有该轮预测再开参考。七个新增材料条件均未参与这些判断。表中每个格子依次为连续材料相对误差、体积 IoU、H1 扣空场相对误差、H2 扣空场相对误差。材料分母是 12³ 的参考对比度。四组原始预测、轨迹和运行时间保留在各轮独立目录。</p>
+<h2 id="_2">一　同一起点的体素实验</h2>
+<p><a href="dev_freeze.html">初始冻结</a> · <a href="dev1/scores24.csv">第一版原表</a> · <a href="dev1/trajectory.csv">第一版轨迹</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>偏心核壳</th>
+<th>空心立方体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM-LM</td>
+<td>1.572 / 0.109 / 1.908 / 1.138</td>
+<td>1.033 / 0.269 / 1.208 / 0.881</td>
+</tr>
+<tr>
+<td>Fisher-VNA</td>
+<td>1.585 / 0.057 / 1.818 / 1.687</td>
+<td>1.148 / 0.211 / 1.784 / 0.638</td>
+</tr>
+<tr>
+<td>FFT-CIE-I</td>
+<td>0.405 / 0.397 / 1.498 / 0.900</td>
+<td>0.673 / 0.364 / 1.218 / 0.626</td>
+</tr>
+<tr>
+<td>开路软波，错误共轭权</td>
+<td>1.428 / 0.072 / 1.729 / 1.434</td>
+<td>1.114 / 0.218 / 1.278 / 0.845</td>
+</tr>
+<tr>
+<td>匹配软波，错误共轭权</td>
+<td>1.507 / 0.071 / 1.697 / 1.596</td>
+<td>1.118 / 0.222 / 0.964 / 0.694</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>四个 LM 臂已获 7、9、36、159 次分段试探。两件的 DBIM-LM 训练误差分别为 0.157、0.0556，材料峰值均碰到 12。训练数据拟合与材料误差明显分离。开路第一件终点缩放梯度 0.0478，没有通过数值收敛门。</li>
+<li>经典 CIE-I 在核壳第 165、322 步及空心体第 298、910 步完成两阶段。达到系数门后仍有显著端口误差。</li>
+<li>显式实增广方程与矩阵消元对照暴露出首版软波右乘错误。行优先排列时，局部重排应左乘逆矩阵的转置，旧代码少了这一步。受影响的两臂仅用于记录故障。<a href="verify_lift.json">更正后的有限维检查</a></li>
+</ul>
+<h2 id="_3">二　保留同一个物理盒，限制材料形态</h2>
+<p><a href="dev2_freeze.html">结构先验冻结</a> · <a href="dev2/scores24.csv">形态结果</a> · <a href="dev2/trajectory.csv">形态轨迹</a></p>
+<p>用同一双超椭球字典与 108 个训练起点，分别移除或保留软波、匹配参考。本轮已修正转置。每个材料在三种方法中采用相同的初筛种子。标量式软权不可直接代替该矩阵加权。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>偏心核壳</th>
+<th>空心立方体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape-LM</td>
+<td>0.403 / 0.754 / 0.733 / 0.692</td>
+<td>0.451 / 0.643 / 0.698 / 0.653</td>
+</tr>
+<tr>
+<td>Shape-Soft</td>
+<td>0.199 / 0.796 / 0.457 / 0.531</td>
+<td>0.657 / 0.618 / 0.745 / 0.833</td>
+</tr>
+<tr>
+<td>Shape-Port</td>
+<td>0.222 / 0.798 / 0.510 / 0.493</td>
+<td>0.567 / 0.655 / 0.793 / 0.704</td>
+</tr>
+</tbody>
+</table></div>
+<p>核壳的同形态开路软波明显改善了材料与两组未见原波。匹配进一步改善 H2，但材料和 H1 略差。空心体的匹配解在低两频选出的候选刚通过四频复核时，材料误差为 0.418。后续四频训练误差从 0.431 降至 0.346，材料误差却增至 0.567。两组标签都不支持仅以训练残差判断哪一条轨迹最可信。</p>
+<h2 id="_4">三　排除原体素约束求解不足</h2>
+<p><a href="voxel_freeze.html">体素复验冻结</a> · <a href="dev3/scores24.csv">修正后原表</a> · <a href="dev3/trajectory.csv">轨迹</a></p>
+<p>改用 56 步尺度归一化的 ADMM 解盒约束局部二次模型，保留 Cauchy 下降保护，重新运行四臂。原无源网络、物理盒和正则不变。该次同时更正软波矩阵乘法并改进线性求解，不能把两轮之差全部归于单一因素。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>偏心核壳</th>
+<th>空心立方体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM-LM</td>
+<td>1.605 / 0.078 / 1.518 / 1.472</td>
+<td>0.769 / 0.397 / 1.447 / 0.621</td>
+</tr>
+<tr>
+<td>Fisher-VNA</td>
+<td>1.625 / 0.092 / 1.311 / 1.624</td>
+<td>1.029 / 0.288 / 1.289 / 0.643</td>
+</tr>
+<tr>
+<td>Soft-Wave</td>
+<td>1.500 / 0.063 / 1.298 / 1.566</td>
+<td>0.918 / 0.334 / 1.368 / 0.934</td>
+</tr>
+<tr>
+<td>Port-Wave</td>
+<td>1.542 / 0.074 / 1.289 / 1.238</td>
+<td>0.987 / 0.291 / 1.071 / 0.684</td>
+</tr>
+</tbody>
+</table></div>
+<p>开路 DBIM-LM 的空心体训练扣空场误差达到 2.44%，材料误差下降，H1 仍为散射信号的 1.45 倍。核壳体素法的大误差也继续存在。正式比较保留强化后的体素方法，并给零松弛收尾再加 61 步上限。</p>
+<h2 id="163">四　16³ 的独立物理重验</h2>
+<p><a href="cross_freeze.html">再拟合冻结</a> · <a href="dev4/scores24.csv">原表</a></p>
+<p>把同一组连续形态参数在 16³ 独立重采样，按四频 Galerkin 原波再核查和精化。材料在 12³ 取值复核，波改用 16³ 正演。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>偏心核壳</th>
+<th>空心立方体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape-LM</td>
+<td>0.361 / 0.765 / 0.724 / 0.812</td>
+<td>0.457 / 0.661 / 0.510 / 0.576</td>
+</tr>
+<tr>
+<td>Shape-Soft</td>
+<td>0.276 / 0.771 / 0.557 / 0.683</td>
+<td>0.624 / 0.614 / 0.717 / 0.853</td>
+</tr>
+<tr>
+<td>Shape-Port</td>
+<td>0.275 / 0.775 / 0.558 / 0.709</td>
+<td>0.479 / 0.676 / 0.513 / 0.545</td>
+</tr>
+</tbody>
+</table></div>
+<p>空心体 Shape-Port 的 H2 由 0.704 降到 0.545，偏心核壳却由 0.493 增到 0.710。于是<a href="formal_freeze.html">正式合同</a>把 12³ 定为共同主比较，16³ 的再拟合另列，对每件材料固定相同流程。不能按测试指标从两种网格择优。</p>
+<p><a href="index.html">回到正文</a> · <a href="reproduce.html">历史复跑</a> · <a href="dev_archive.json">封存与旧代码包哈希</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic/DEVELOPMENT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

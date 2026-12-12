@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正式三维反演冻结 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="_1">正式三维反演冻结</h1>
+<p>2026 年 12 月 12 日。开发结束后固定，七个新增条件均尚未用于拟合或评分。问题是端口反馈和波状态残差能否在相同材料空间、相同原波及相同预算下同时降低材料误差和两个未见波误差，并提高 IoU。8 臂在同一 L4 上重跑 9 个材料条件。个体按三种几何族计，已公开 shell_e09、hollow_e09 两个开发条件始终分列。七个新增条件包含旧几何的新峰值和一族新几何，不能据波数或频率数推断显著性。训练 ID 形如 pm_p2_v2_3d_20261212_shell_e09_n24_70_coded，见相邻采集设计。</p>
+<h2 id="_2">开发决定</h2>
+<ul>
+<li><a href="dev_freeze.html">首轮</a>和<a href="voxel_freeze.html">强体素复验</a>显示，原波误差降至 2.4% 仍可能伴随 76.9% 材料误差。保留母正则、原波验收和强基线。修正共轭权问题，改用 56 步 ADMM 的盒约束二次子问题。</li>
+<li><a href="dev2_freeze.html">形态开发</a>及<a href="cross_freeze.html">细格复核</a>显示，16³ 的加载软波对空心体改善 H2（0.704 到 0.545），对核壳反而恶化（0.493 到 0.710）。主判决统一用 12³。独立 16³ 的附加结果全部展示，不能事后按对象改选。</li>
+<li>不以 H1/H2、真值、族名、峰值或实际器件误差生成、过滤、排序候选。开发封存 SHA256 分别为 7d604b349a855d2c55f5a7004a66c811339c8e16e236e07c89cc0f545fa415e9、10912ffd5ce9537b87a57a5038c71bb651fe0b42cfe019f32bb624872ea19f21、46d2d45e2d027370fa0b03eaca9e0b37d48a1ebdf5940714d8d2488b1c9bdda3 和 \((shasum -a 256 "\)q"/dev4/sealed.json|cut -d' ' -f1)。正式程序只读四训练频率的 70 dB coded_70、coded_sigma_70 和空系统设计。未见频 4.6 GHz 与两只开路探头的预测均在离线评分前封存。七个新条件的两套真值须待全部预测封存后才打开。</li>
+</ul>
+<h2 id="_3">方法与原波审核</h2>
+<p>实对比度盒为 [0,12]，损耗斜率沿用母论文。母一阶段 DBIM-LM、严格无源全 Fisher 两阶段 Virtual VNA、经典 FFT-CIE-I、开路软波、匹配软波在 12³ 全盒上从 0.025 出发。全网拟合固定岭精度为 1/0.06²，使用强岭续推和全部离散符号规范，保留方向 Fisher 白化。CIE-I 复用原三维代码，两个阶段分别用 (3,6)、(5,1)，每阶段 1,000 步或原系数相对变化平方均值开方小于 0.001。核查每阶段第 1、2、4、8、16、32、64 步，每 50 步和达到系数门的时刻。模型为原 12³ FFT-VIE，前向压缩仅用于求解，逐列原方程残差不得超过 9.9×10⁻⁶。</p>
+<p>四个体素 LM 臂依次使用 1、2、4、4 频，上限 7、9、36、220 次。数值门为缩放梯度 10⁻⁶、相对步长 10⁻⁵ 或连续三次接纳的相对目标下降小于 10⁻⁵，保留上限和停滞原因。波移位 γ=1，松弛系数 τ=12、12、4、0。匹配参考采用 (I+Z₀) 的逆，开路参考为零。低频续推、零松弛的原物理收尾以及全波切线相同。</p>
+<p>其余三臂按<a href="dev2_freeze.html">统一 108 项字典</a>重跑，同形态 LM、同形态开路软波和同形态匹配软波各一臂。结构先验仅在此组使用。其作用独立评价，比较加载效果必须在相同参数空间逐臂配对。另做三臂 16³ 的四频复核和总计 10 步再优化，不改变 12³ 判决。</p>
+<h2 id="_4">计量</h2>
+<p>逐对象轮转臂序，首个为 gap_e06。统一 180 s 为主预算，另列 60 s、同一对象所有路径中最早完成的共同时间及全程。每臂完成预定步骤或达到数值门，超时试探及继续执行都计费。只在相应时刻已完成四频原物理复核的候选中选取原码误差平方和除以热噪声方差，再加 0.15 倍材料平方和和 3 倍邻接一阶差平方和的最小值。包括信号预处理、必要网络拟合、合法读取、拒步和复核，公共格林装配、预热、写盘与独立预测另报。求解步骤上限耗尽不宣称数值收敛。所有目标每次解只由原训练审核选点，辅助残差不能用于正式评分。</p>
+<p>按 24³ 主参考和 32³ 独立敏感性，不更改任何候选。母连续材料相对误差、严格内部误差、背景 RMS、IoU 阈值 0.30、体积比、H1/H2 扣空场误差、总波误差和热噪声倍数并列。32³ 体素按分片常数精确交叠投影成 12³，IoU 在 96³ 公共细分网格计算。严格优势须在同一对象上连续误差、H1、H2 都降低且 IoU 增加，同一几何的档位和网格变化按配对报告。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/synthetic/FORMAL_SNAPSHOT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

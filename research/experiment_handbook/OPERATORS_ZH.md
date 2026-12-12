@@ -270,3 +270,9 @@ pm_p7_dopt 和 pm_p7_cavity 按已采前缀更新设计。pm_p7_fft 复用母 12
 ## 端口波中的子网格误差、共享相漂与错档识别
 
 p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能量决定是否加密，p4v2_path 追踪留出预测改变。p4v2_mixed 从合法观测调用 p4v2_delay、p4v2_contact 和 p4v2_sweep。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_20261212 -->
+## 高对比三维与端口耗散 P2-v2
+
+端口变换须同时作用于观测与预测。pm_p2_v2_cover_20261212 依赖统一被动参考和端口对共现。反演估计回到原物理波选取。pm_p2_v2_no_load_20261212 可独立检验含混合材料的暗模频带。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)

@@ -392,3 +392,9 @@ F 保留三态，T、M、R 可逐码调谐。M、R 对 F 的主合同均 6/6，�
 ## 物理修正、错档识别和装置先验必须分开归因
 
 P4 训练误差均值没有直接加到 H1/H2。旧材料直接换细网读出会破坏原来的误差抵消。闭腔的母重放为 0.5131，同入口本轮机器为 0.5142，静态名义电路已能显著降低此误差。精确端接和匹配网格负对照需分开。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_20261212 -->
+## 高对比三维与端口耗散 P2-v2
+
+P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮两条软波臂仅留作错误记录。实增广核对后修正。完整端口块 Krylov 可能保持子空间不变。Fresnel 旧 CIE-I 计时含大量逐列回退，区分阶段、原波复核与固定材料谱。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)

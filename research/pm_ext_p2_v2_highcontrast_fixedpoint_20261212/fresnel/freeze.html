@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测 P2-v2 首批正式冻结 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="p2-v2">实测 P2-v2 首批正式冻结</h1>
+<p>2026 年 12 月 12 日，新正式作业开始前。研究问题、来源与暴露记录见 <a href="design.html">开发登记</a>。原始训练视图固定为官方 IOP processed，TwoCubes 与 CubeSpheres，13 个 4.00–7.25 GHz 的 PP 频点，间隔 0.25 GHz，排除 5.25 GHz，保留所有合法接收行，按源使用实际掩码。用独立 TwoSpheres 原标定。线上不传入原档、留出波、几何、标称标签或历史重建。两物均在开发使用了合法训练 PP，历史留出结果已曝光。单个物体的多频、多臂、时间点都只算配对条件。</p>
+<h2 id="_1">开发诊断和选择</h2>
+<ul>
+<li>pilotB 在细格引入直接电流软约束，但冻结反馈中材料的变化。TwoCubes 首次非零展开到 2320 格，早期实现触发全盒 FFT，物理复核连同 117 个切线场耗时 33.15 秒。随后稀疏时可降至约 1.3 秒。小样本同时见到 CubeSpheres 某些步骤完全没有新体素进入。这引出更弱的面积惩罚和连续收缩。</li>
+<li>pilotC 和 pilotD 只用训练数据内部的低 10 PP 频做解，下留高 3 个训练 PP 频做迁移诊断。C 在终点的内部高频误差分别为 0.238914、0.121667。D 使用完整波缺陷导数，增益从 0.50 改为 0.55，最大步数从 15 改为 16，误差为 0.243123、0.120806。二者各有胜负，不能单独归因。正式选导数与目标严格一致的 D。D 本轮 13 PP 频均进入训练。</li>
+<li>pilotD 的经典 CIE-I 只给暖材料后，第 5 次更新的训练误差 0.8384，显著劣于初始 0.3540。pilotE 同时给出暖电流 Fourier 系数，到第 20 步仍有 0.5321。保留暖电流版本，也保留纯空气基准。不用任何本轮实测 TP 结果作选择。开发的内部验证计入开发收据总钟，不进入正式预算。</li>
+<li>在线数值验证和证明在 <a href="theory.html">THEORY_ZH.md</a>。后续若再开发，另立批次，保留本批所有反例，不覆盖正式结果。</li>
+</ul>
+<h2 id="_2">预算、参数与裁决</h2>
+<p>单一 Colab Tesla T4 逐臂独立进程、相同设备、每件每臂 210 秒。每件由空气开始。自框架加载后的输入读取、训练几何、核构造、低频续推、全部原物理复核、设备同步、形成合法候选均计费。环境与代码校验、磁盘封存、预测读出和离线评分另记。超时时允许当前小批结束，只有完成复核且打点严格小于 210 秒的候选可用。初始空气属解析候选。所有细格候选都以 13 个 PP 频的原 Maxwell 方程验收，复杂度高时逐频检查时间。每列原算子复双精度相对残差上限为 1e-5。非零数不超过 2400 时精确消去零电流，其他情况用全盒 FFT-GMRES。这是求解器分派界，材料变量始终为整个 24³ 盒，宽 160 mm，实对比度 0–7。</p>
+<p>除纯空气 FFT-air 外，所有臂用原生 LM 取 12³ 低五频 4–5 GHz，至多 14 步或 45 秒，线性插值至 24³。压缩近端定义见理论。原平滑先验为 (5e−5 × 对比度平方和 + 1e−3 × 邻格差平方和)/(2N)。共同稀疏版增加 8e−7 × Σχ/(0.04+χ)，入细格前近端阈值 0.055。试探步阈值 0.016/(1+重试号)，允许再次进入任意空体素。材料更新为投影 LM，阻尼取自由投影梯度方向 Rayleigh 商的 0.05 倍，成功减半，失败乘四，至多三次，CG 至多 10 步，相对门限 0.1。细格至多 28 个 LM 步，若无下降则早停。按原物理 0.5 × 加权 PP 相对误差平方加相应先验最小选择，报告原始相对误差。下列八臂固定顺序依次跑，交替两件先后次序。</p>
+<ol>
+<li>Port-Cayley 用共同稀疏先验、完整 Cayley 软消元和自适应虚拟增益。</li>
+<li>LM 用共同稀疏先验，原生 LM 雅可比，无软算子。</li>
+<li>Cayley 同第 1 臂并关掉反馈。</li>
+<li>Port-CIE 用共同稀疏先验、完整 CIE 软消元和自适应虚拟增益。</li>
+<li>Soft-CIE 同第 4 臂并关掉反馈。</li>
+<li>Native 为完整原生延续 LM，只用原平滑先验，无稀疏近端。</li>
+<li>FFT-CIE-I 采用共同稀疏暖起点，同时给初始物理电流的 Fourier 系数，原交替公式不变。物理验收前对每个输出施加 0.016 近端、用相同稀疏先验。审计第 1、2、5、后续 5 倍数及新阶段第一步。</li>
+<li>FFT-air 为原始 FFT-CIE-I，空气及零系数，无低频预处理与稀疏近端或先验。审计第 1、5、后续 10 倍数及新阶段第一步，专门检验稀疏审计日程，和旧版逐步开销分开。</li>
+</ol>
+<p>软臂固定 γ=1、β=0.6、λ=N，d 的归一强度为 0.55 或 0。两条经典臂始终使用原论文双阶段 (MF,β)=(6,6),(10,1)，DPCS 相对奇异值阈值 0.10，系数变化 RMS 门限 0.001。暖启动与空气的辅助表示不同，不能将各差别全部解释为反馈。</p>
+<h2 id="_3">盲测和附加审计</h2>
+<p>所有拟合、受理与不受理材料、原场残差和接收波封存后，才按空预测键计算留出波。所有主预测封存后才在本地读取评分数据。用于时序图的附加材料固定为 LM、Port-Cayley、Port-CIE 的接受序号 0、3、6、12、20（如有），两条 FFT 臂各取最初两次及最后一次完整审计的迭代输出，包括未被接受者。未到达的点留空。与终点重合的点复用。任何时序点都不参与正式选优。</p>
+<p>主判据为 7.50–8.00 GHz 的 TP 复波相对误差，逐件对比原 54.6%、54.2% 近似标杆、原始数组精值和同机强对照。还报告训练误差、5.25 GHz 留频及带内 TP、带外 PP，标称离散体积分数对比度误差、内部与背景、IoU、同色标三切面和体积。两件均需胜过同机原生及同先验 LM 且过旧标杆，才支持双件带外预测突破。声称端口带来净收益还需胜过对应零增益消融。材料优势单独判。对封存的 Port-Cayley 在 4、6、7.25 GHz 做相同材料精确压缩和全格 FFT 复算，记录两遍实际费时与同波差异。所有源、脚本、臂序、每个合法包的实际哈希随运行收据保留，原始实测和留出不进入公开资料。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel/FREEZE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

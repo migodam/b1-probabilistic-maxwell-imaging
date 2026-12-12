@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高 Q 闭腔 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="index.html" aria-current="page">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="q">高 Q 闭腔中怎样让端口阻尼进入材料更新</h1>
+<p><a href="../index.html">综合结论</a> · <a href="../theory.html">定理与反例</a> · <a href="freeze.html">生成合同</a> · <a href="formal.html">主比较</a> · <a href="../handoff.html">数据与复现</a></p>
+<p><strong>固定参考下，增加 LM 次数也可能一直沿错误的方向走。</strong> 在本节的 \(Q=500\)、16 个理想模态端口、26 模截断模型中，将观测与预测一起变换到耗散参考，从低频起步，再逐段撤去阻尼，9 个材料条件都通过预先规定的四项门槛。只关掉虚拟耗散后，0 个通过。对于第一次使用的七个条件，数字是 7 与 0。模态 CIE 在九件中通过 5 件，中位连续材料误差更低。换网格、换截断、减为四口都能打破原结果。</p>
+<h2 id="_1">一次过门究竟意味着什么</h2>
+<p>本实验有三种独立几何。偏心核壳、带开口空心立方体和近距双球各有峰值 ε′ᵣ 为 6、9、12 的三种材料。两份 ε′ᵣ=9 的核壳和空心体用于开发。已有开域数据的几何描述已知。不能把七个新条件称作七个独立新形状。评价按材料配对，没有按频率、码或初值扩充样本，也不据此作群体显著性推断。</p>
+<p>真材由解析几何在 24³、32³ 各自每轴四点平均。测量为 20 个横向和 6 个纵向解析 PEC 模态上积分的全矢量 Galerkin 系统。 \(Q=500\) 是空腔壁损参数。全端口直驱前 16 个横模。六频训练 1.80、2.19、2.64、3.04、3.51、3.96 GHz，逐有序通道复 RMS 为 \(10^{-3.5}\)。训练只给加噪复响应。H1 是两根开路新探针，H2 是 4.23 GHz 的原端口。主反演用 6³ 独立材料、12³ 积分。26 模算子精确求逆并不控制连续 PEC 的截断偏差，不能与开域体积积分 FFT 或真实腔实物混称。</p>
+<p>过门同时要求投影连续材料相对误差 &lt;0.50、体积 IoU &gt;0.50、H1 和 H2 的清洁扣空场相对误差分别 &lt;0.30。体积和内部按 \(\chi'\ge0.30\)。内部误差以内部真材范数归一，背景为估计均方根。门槛是研究合同中的工程目标，不能替代噪声检验。Port 对有噪 H1 和 H2 的中位残差仍为 6.73 和 1.11 个复 RMS，H1 尚未逼近噪声。训练用互易对称化辅助步，但选点、验收和噪声倍数都回到原测量。</p>
+<h2 id="_2">对照和结果</h2>
+<p>全体从 0.025 起步，Multi 另给三次均匀幅度重启。各臂平滑正则相同，每臂 90 s 的独立上限。Port 与 Bare 完全相同的频率、导数、材料、停止和选点，只将物理 \(h_0=0.0099701\) 换为序列 2.55、1、0.65、0.27、0.09、\(h_0\)。Adaptive 以训练前三频实测谱范数的中位数倒数相对 0.10 的比值调节中间四档，倍率限于 0.5–1.8，起终点不变。Joint 用 Port 路径但从全频开始。DBIM 和 Fisher 逐频累加，完整有序观测使无源投影后 Fisher 权等效于互易上三角的重复计数，二者在本数据上几乎重合。模态 CIE 硬锁已知电流行，隐藏电流每次解到最优。与开域的 FFT-CIE-I 分开。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th style="text-align: right;">相对材料</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">通过 /9</th>
+<th style="text-align: right;">新条件 /7</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM</td>
+<td style="text-align: right;">1.0900</td>
+<td style="text-align: right;">0.9994</td>
+<td style="text-align: right;">1.9273</td>
+<td style="text-align: right;">0.0490</td>
+<td style="text-align: right;">.5426</td>
+<td style="text-align: right;">.6909</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.26</td>
+</tr>
+<tr>
+<td>Fisher</td>
+<td style="text-align: right;">1.0900</td>
+<td style="text-align: right;">0.9994</td>
+<td style="text-align: right;">1.9273</td>
+<td style="text-align: right;">0.0490</td>
+<td style="text-align: right;">.5426</td>
+<td style="text-align: right;">.6909</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.77</td>
+</tr>
+<tr>
+<td>同日程 Bare</td>
+<td style="text-align: right;">1.0345</td>
+<td style="text-align: right;">0.9977</td>
+<td style="text-align: right;">1.3728</td>
+<td style="text-align: right;">0.0602</td>
+<td style="text-align: right;">.5287</td>
+<td style="text-align: right;">.7711</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4.86</td>
+</tr>
+<tr>
+<td>四起点 Multi</td>
+<td style="text-align: right;">.7992</td>
+<td style="text-align: right;">.6923</td>
+<td style="text-align: right;">2.1336</td>
+<td style="text-align: right;">.6242</td>
+<td style="text-align: right;">.4640</td>
+<td style="text-align: right;">.1103</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.07</td>
+</tr>
+<tr>
+<td>模态 CIE</td>
+<td style="text-align: right;"><strong>.2580</strong></td>
+<td style="text-align: right;">.2570</td>
+<td style="text-align: right;">.1892</td>
+<td style="text-align: right;"><strong>.9000</strong></td>
+<td style="text-align: right;">.1891</td>
+<td style="text-align: right;">.0304</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4.13</td>
+</tr>
+<tr>
+<td>全频起步 Joint</td>
+<td style="text-align: right;">.3309</td>
+<td style="text-align: right;">.3293</td>
+<td style="text-align: right;">.2913</td>
+<td style="text-align: right;">.8115</td>
+<td style="text-align: right;">.0435</td>
+<td style="text-align: right;">.0143</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6.51</td>
+</tr>
+<tr>
+<td>固定 Port</td>
+<td style="text-align: right;">.2967</td>
+<td style="text-align: right;">.2634</td>
+<td style="text-align: right;"><strong>.0800</strong></td>
+<td style="text-align: right;">.8281</td>
+<td style="text-align: right;"><strong>.0300</strong></td>
+<td style="text-align: right;">.0124</td>
+<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: right;"><strong>7</strong></td>
+<td style="text-align: right;">3.93</td>
+</tr>
+<tr>
+<td>自适应 Adaptive</td>
+<td style="text-align: right;">.2820</td>
+<td style="text-align: right;"><strong>.2502</strong></td>
+<td style="text-align: right;">.0818</td>
+<td style="text-align: right;">.8281</td>
+<td style="text-align: right;">.0303</td>
+<td style="text-align: right;"><strong>.0115</strong></td>
+<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: right;"><strong>7</strong></td>
+<td style="text-align: right;"><strong>3.71</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>除通过数外均为九条件中位数。按同件材料误差、IoU、H1、H2 四项都严格占优，Port 对 Bare、DBIM、Fisher 均为 9/9，对四起点为 8/9，对模态 CIE 只有 3/9。固定和自适应是同一家族的两个算法，均有反例足以排除“所有项目均唯一最优”的说法。逐件 S、H、P 分别指核壳、空心和双球，粗体列为主干预，颜色跨过各项工程门槛。</p>
+<p><img alt="闭腔八法四项逐件结果" src="../figures/pec_scores.png" /></p>
+<p><a href="evidence/scores.csv">逐件成绩与 32³ 重放</a> · <a href="evidence/medians.csv">所有中位数</a> · <a href="evidence/paired.csv">严格四项对比</a> · <a href="evidence/native_check.csv">原始网络回放</a> · <a href="../figures/pec_scores.pdf">矢量表</a></p>
+<h2 id="_3">低频线性化为什么可能指错方向</h2>
+<p><a href="../theory.html">定理 5</a> 将切线余项分成端口可见的有理式项与隐藏模态的 Schur 补项。这里离线用 24³ 体积投影 \(x_*\)，在同一个初值上计算 \(\eta=\|T_*-T-T'[x_*-x]\|_F/\|T_*-T\|_F\)。再将噪声与粗细模型差合并为 \(\nu\)。若 \(\eta+(1+\eta)\nu&lt;1\)，向真实材料投影移动是数据项严格下降方向。</p>
+<p>在第一阶段 1.8 GHz 物理参考，切线方向与实测目标位移之间的数据空间余弦九件均为负，中位数 −0.626。换到 \(h=2.55\) 后九件均为正，中位数 0.871。余项比中位数 1.654 降至 0.577，带扰动的充分证书由 0/9 变成 7/9，未获证书的是 12 档核壳、空心体。在相同初值使用全部六频，余项比中位数从 57.85 降至 0.727，充分证书为 5/9。方框恒等式的数值相对余差最大 \(5.1\times10^{-14}\)。这些是事后真材方向检验，不能在线用于调参或保证下一步信赖域更新成立。</p>
+<p><img alt="同一初值、同一频率、改变耗散的切线检验" src="../figures/pec_mechanism.png" /></p>
+<p><a href="mechanism.html">机理冻结</a> · <a href="evidence/cone.csv">逐方向检验</a> · <a href="../figures/pec_mechanism.pdf">矢量图</a></p>
+<h2 id="_4">时间、选择与停滞</h2>
+<p>同一 Colab Xeon 2.20 GHz 单线程，完整 72 条训练路径合计 355.91 s。最大原模态方程逐列残差 \(3.77\times10^{-14}\)，开路阻抗另算的主动波、探针电压相对差至多 \(1.02\times10^{-15}\) 和 \(1.05\times10^{-14}\)。按时完成的原波候选中选择相对训练误差最小者，含虚拟目标拒绝但原物理可行的试探。每个点在复核之前都没有被选资格。图中上行为截至当时的训练最优，下行为该同一候选的离线材料误差，圆点是最终所选时刻。图用 ε′ᵣ=9，虚线门只标材料误差 0.50。</p>
+<p><img alt="三件高对比闭腔起伏和停滞" src="../figures/pec_convergence.png" /></p>
+<ul>
+<li>以每件八臂最早结束时刻 1.94–4.09 s 截断，Port 9/9、Adaptive 9/9、模态 CIE 5/9、Bare 0/9。按 3 s 截断也相同。对比核算单次原物理复核自身的费用，Port 与模态 CIE 中位仅 1.72、1.94 ms，计入生成与求导后每个候选的中位总费用为 29.2、113.5 ms。</li>
+<li>以相同完成复核次数截断，每件取八臂最少次数 20–130，Port、Adaptive 都降到 3/9，模态 CIE 5/9。用未筛选的最后试探读出，Port、Adaptive 仍为 9/9，模态 CIE 为 5/9。次数检验说明实际迭代成本对结论重要。</li>
+<li>所有路径均未触及 90 s。Port 有四件、Adaptive 两件、DBIM 七件在末段耗尽试探上限。通过工程门槛不意味着达到非线性最优条件。保留逐段停止原因、拒步、CPU 和墙钟。</li>
+</ul>
+<p><a href="evidence/prefix_medians.csv">时间前缀</a> · <a href="evidence/prefix.csv">逐件前缀和末点</a> · <a href="evidence/trace.csv">选点与阶段轨迹</a> · <a href="evidence/endpoints.npz">端点材料</a> · <a href="../figures/pec_convergence.pdf">矢量图</a></p>
+<h2 id="_5">失效区间与重新拟合</h2>
+<h3 id="63">一份 6³ 估计能解释多少细尺度信息</h3>
+<p>固定训练选点，和同阶 32³ 独立观测比较，Port 与 Adaptive 各通过 7 件。空心体 6、9 的 H1 分别升至 0.504、0.482。再把 32³ 的模态截止提高为 24 个横模与 10 个纵模，冻结的 Port 和 Adaptive 都只余 1 件。用 24³ 训练的 26 模估计无法预测该改动，H1 的中位误差达 0.452。</p>
+<p>材料本身同样敏感。将估计视作分片常数，按体积交叠与原 24³ 材料比较，Port 相对误差由 6³ 投影上的 0.297 升到 0.629，IoU 从 0.828 降至 0.599。模态 CIE 的细尺度数值为 0.577 与 0.551。投影使边缘单元和空腔都易被掩盖。计算时若单元平均为 \(\bar x\)，则 \(\|\hat x-x_{\rm fine}\|^2=\|\hat x-\bar x\|^2+\|x_{\rm fine}-\bar x\|^2\)，两边均按真实体积加权。不能把小网格表格理解成已复原所有细节。</p>
+<p><a href="evidence/fine_metrics.csv">细尺度明细</a> · <a href="evidence/fine_medians.csv">中位数</a> · <a href="refine.html">细化约定</a></p>
+<h3 id="_6">区分截断失配与重新拟合</h3>
+<p>观察上面的失效之后，固定同一份高阶 32³ 训练观测重算，详见<a href="order.html">追加合同</a>。所有材料均已曝光，只解释机制。提高模态数在固定 32³ 上改变了 37.55% 的训练散射波、43.51% 的 H1 和 28.67% 的 H2。固定高阶只换 24³/32³ 时，对应差为 1.80%、2.03%、0.52%。这些为九件中位数，分母均为高阶 32³ 的清洁扣空场波。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>32³ 高阶观测上重拟合</th>
+<th style="text-align: right;">相对材料</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">32³ 通过</th>
+<th style="text-align: right;">24³ 高阶再评</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原 26 模 Port</td>
+<td style="text-align: right;">.4853</td>
+<td style="text-align: right;">.7103</td>
+<td style="text-align: right;">.1774</td>
+<td style="text-align: right;">.2853</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4.56</td>
+</tr>
+<tr>
+<td>34 模 Bare</td>
+<td style="text-align: right;">1.1246</td>
+<td style="text-align: right;">.0945</td>
+<td style="text-align: right;">.5385</td>
+<td style="text-align: right;">.7695</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8.71</td>
+</tr>
+<tr>
+<td>34 模 CIE</td>
+<td style="text-align: right;"><strong>.2428</strong></td>
+<td style="text-align: right;"><strong>.9007</strong></td>
+<td style="text-align: right;">.0892</td>
+<td style="text-align: right;">.1111</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6.56</td>
+</tr>
+<tr>
+<td>34 模 Port</td>
+<td style="text-align: right;">.2717</td>
+<td style="text-align: right;">.8030</td>
+<td style="text-align: right;">.0354</td>
+<td style="text-align: right;"><strong>.0235</strong></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5.18</td>
+</tr>
+<tr>
+<td>34 模 Soft</td>
+<td style="text-align: right;">.2720</td>
+<td style="text-align: right;">.8182</td>
+<td style="text-align: right;"><strong>.0351</strong></td>
+<td style="text-align: right;">.0298</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">4.76</td>
+</tr>
+<tr>
+<td>34 模 SoftPort</td>
+<td style="text-align: right;">.2680</td>
+<td style="text-align: right;">.8030</td>
+<td style="text-align: right;">.0363</td>
+<td style="text-align: right;">.0236</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5.89</td>
+</tr>
+</tbody>
+</table></div>
+<p>在这次反证中，给低阶 Port 同一高阶测量重新拟合，仅由 1 件上升至 3 件。匹配到 34 模后恢复到 9 件。固定物理参考、只消去软波状态也通过 9 件，证明虚拟导纳并非达到这一结果的必要条件。两者叠加没有提高通过率。这里的 34 模也不能当作连续极限。比较 <a href="evidence/order_scores.csv">逐件成绩</a>、<a href="evidence/order_shift.csv">波差</a> 与 <a href="evidence/order_estimates.npz">端点</a>。</p>
+<h2 id="_7">回到四发射、十二寄生</h2>
+<p>用已知实正交混合连接模态与仪器口。同一 24 码、六频，每码只读主动四端上三角。H1 为两根开路新探针对原码的响应，H2 为同一接法的 4.23 GHz 主动波。Fixed 固定四口，Cycle 在四个不相交的主动组间轮换。先在每个 4×4 子块上同时变换观测与预测。尽管变换等价，未直驱内部子空间扩大，结果有明显损失。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>方法</th>
+<th style="text-align: right;">相对材料</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">24³ 通过</th>
+<th style="text-align: right;">32³ 通过</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed</td>
+<td>原波</td>
+<td style="text-align: right;">1.0923</td>
+<td style="text-align: right;">.1122</td>
+<td style="text-align: right;">.6615</td>
+<td style="text-align: right;">.4751</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.57</td>
+</tr>
+<tr>
+<td>Fixed</td>
+<td>逐码耗散</td>
+<td style="text-align: right;">.9402</td>
+<td style="text-align: right;">.5433</td>
+<td style="text-align: right;">.4860</td>
+<td style="text-align: right;">.0797</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">11.58</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>原波</td>
+<td style="text-align: right;">1.0792</td>
+<td style="text-align: right;">.0704</td>
+<td style="text-align: right;">.5494</td>
+<td style="text-align: right;">.5901</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9.20</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>逐码耗散</td>
+<td style="text-align: right;">.6946</td>
+<td style="text-align: right;">.6483</td>
+<td style="text-align: right;">.0983</td>
+<td style="text-align: right;">.0284</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11.70</td>
+</tr>
+</tbody>
+</table></div>
+<p>轮换仅保证每个端口单独出现。不同主动组之间没有任何一对共现，任意网络层面仍有独立符号不定性。原始固定接线的恢复性能不能由完整网络结果代替。见<a href="coded.html">四口约定</a>、<a href="evidence/four_scores.csv">所有结果</a>与<a href="evidence/four_trace.csv">迭代记录</a>。</p>
+<h3 id="_8">同样的四口读数，覆盖全部端口对</h3>
+<p><a href="../theory.html">定理 6</a> 给出直接办法。给 16 个端口标上四阶有限平面的坐标。每条直线取四个主动口，其余 12 口都接 \(\gamma=0.760358+0.226928i\)。从每个主动互易响应 \(A_k\) 计算 \(A_k(I-\gamma A_k)^{-1}\)，恰好得到同一矩阵的主子块。用 20 条线各一次，再重复 4 条竖线，240 个复数和 96 次激励都与前两个方案相同。拼接、撤去公共参考并换回模态端口，可对整个观测做六段虚拟耗散。硬件必须允许所有端口轮换至收发链，且需要已知、稳定的参考，未检验漂移与开关寄生。</p>
+<p>18 组网格条件上，无噪恢复完整网络的最坏相对差 \(1.06\times10^{-15}\)。加噪后按清洁完整散射波归一，中位误差 0.324%，范围 0.299%–0.382%。混合坐标中重复项、对称项及分式变换使误差相关，不能视为另一组独立同分布测量。下表所有结果均以原 24 码计分，先看 24³ 训练对应的留出。原码上做的物理检查也计时。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同一覆盖观测</th>
+<th style="text-align: right;">相对材料</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">24³ 通过</th>
+<th style="text-align: right;">32³ 通过</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原码 Raw</td>
+<td style="text-align: right;">1.1002</td>
+<td style="text-align: right;">.9902</td>
+<td style="text-align: right;">2.2430</td>
+<td style="text-align: right;">.0750</td>
+<td style="text-align: right;">.4512</td>
+<td style="text-align: right;">.5402</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.90</td>
+</tr>
+<tr>
+<td>逐码耗散 Local</td>
+<td style="text-align: right;">.3163</td>
+<td style="text-align: right;">.3138</td>
+<td style="text-align: right;">.0825</td>
+<td style="text-align: right;">.8197</td>
+<td style="text-align: right;">.0322</td>
+<td style="text-align: right;">.0092</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">11.00</td>
+</tr>
+<tr>
+<td>拼接 Decode</td>
+<td style="text-align: right;">1.0344</td>
+<td style="text-align: right;">.9976</td>
+<td style="text-align: right;">1.6912</td>
+<td style="text-align: right;">.0602</td>
+<td style="text-align: right;">.4427</td>
+<td style="text-align: right;">.5725</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4.91</td>
+</tr>
+<tr>
+<td>拼接后耗散 Global</td>
+<td style="text-align: right;"><strong>.2988</strong></td>
+<td style="text-align: right;"><strong>.2630</strong></td>
+<td style="text-align: right;"><strong>.0797</strong></td>
+<td style="text-align: right;"><strong>.8203</strong></td>
+<td style="text-align: right;"><strong>.0216</strong></td>
+<td style="text-align: right;"><strong>.0073</strong></td>
+<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: right;"><strong>7</strong></td>
+<td style="text-align: right;"><strong>4.18</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>拼接本身未带来通过。</strong> 同一观测从 Decode 到 Global 为 0→9。逐码 Local 已有 8 件通过，漏掉的 12 档空心体材料误差 0.983、IoU 0.329，尽管两个留出误差分别仅 0.124 和 0.298。自 Fixed 和 Cycle 改成 Cover 时同时改变了主动分组与被动反射码，不能把组间提升单独归因于共现次数。Global 相对 Local 的时间收益还来自拟合时只需处理同一完整矩阵。本表是旧材料上的事后采集设计，另用 <a href="transfer.html">18 个独立材料</a> 复验。</p>
+<p><img alt="主动端口共现与同观测下的四路结果" src="../figures/pec_cover.png" /></p>
+<p>上排浅底为空缺，灰色为对角，绿色共现一次，深色共现多次。下排每个点是一件材料，菱形为中位，点线为工程门槛。<a href="cover.html">实验设计</a> · <a href="evidence/cover_lines.csv">主动表</a> · <a href="evidence/cover_decoding.csv">拼接误差</a> · <a href="evidence/cover_scores.csv">四法原表</a> · <a href="evidence/cover_trace.csv">分段轨迹</a> · <a href="../figures/pec_cover.pdf">矢量图</a></p>
+<h2 id="_9">材料细化能否改善细格结果</h2>
+<p>按<a href="refine.html">细化约定</a>，将原选点分块上采样到 12³，加入各向同性 TV 并重新积分。Phys 指始终拟合物理参考。Wind 指三段额外退耗。表中“投影”比较 12³ 对应的均值，“细格”直接按重叠体积比较独立 24³。过门沿用投影坐标，时间为每件的主训练和追加时间之和再取中位。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th style="text-align: right;">投影误差</th>
+<th style="text-align: right;">投影 IoU</th>
+<th style="text-align: right;">细格误差</th>
+<th style="text-align: right;">细格 IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">过门 24³ / 32³</th>
+<th style="text-align: right;">总秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BarePhys</td>
+<td style="text-align: right;">1.0822</td>
+<td style="text-align: right;">.0355</td>
+<td style="text-align: right;">1.0787</td>
+<td style="text-align: right;">.0354</td>
+<td style="text-align: right;">.5288</td>
+<td style="text-align: right;">.6910</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">5.83</td>
+</tr>
+<tr>
+<td>CIEPhys</td>
+<td style="text-align: right;">.4468</td>
+<td style="text-align: right;">.7250</td>
+<td style="text-align: right;">.5319</td>
+<td style="text-align: right;">.6062</td>
+<td style="text-align: right;">.0262</td>
+<td style="text-align: right;">.0225</td>
+<td style="text-align: right;">5 / 5</td>
+<td style="text-align: right;">5.03</td>
+</tr>
+<tr>
+<td>PortPhys</td>
+<td style="text-align: right;">.4838</td>
+<td style="text-align: right;">.7482</td>
+<td style="text-align: right;">.5601</td>
+<td style="text-align: right;">.6210</td>
+<td style="text-align: right;">.0212</td>
+<td style="text-align: right;">.0132</td>
+<td style="text-align: right;">6 / 6</td>
+<td style="text-align: right;">5.01</td>
+</tr>
+<tr>
+<td>BareWind</td>
+<td style="text-align: right;">.3983</td>
+<td style="text-align: right;">.8350</td>
+<td style="text-align: right;">.5067</td>
+<td style="text-align: right;">.6696</td>
+<td style="text-align: right;">.0162</td>
+<td style="text-align: right;">.0104</td>
+<td style="text-align: right;">5 / 4</td>
+<td style="text-align: right;">6.11</td>
+</tr>
+<tr>
+<td>PortWind</td>
+<td style="text-align: right;"><strong>.3129</strong></td>
+<td style="text-align: right;"><strong>.8577</strong></td>
+<td style="text-align: right;"><strong>.4379</strong></td>
+<td style="text-align: right;"><strong>.7052</strong></td>
+<td style="text-align: right;"><strong>.0120</strong></td>
+<td style="text-align: right;"><strong>.0076</strong></td>
+<td style="text-align: right;"><strong>7 / 5</strong></td>
+<td style="text-align: right;"><strong>4.85</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>两种 Port 起点相同，3 段内只改虚拟参考。保留耗散使原细格误差从 0.560 降到 0.438。对原物理路径的坏起点加细化退耗也救回 5 件。仍未过门的双球 6 与空心体 12 材料误差为 0.515 和 0.504。细格表中大部分单件值更差，不能以投影指标代替真实分辨率。12³ 网格上的相同起点用 36³ 积分重算，原波不必与主表按 12³ 积分的值相同。</p>
+<p><img alt="材料细化与整体不可见的两份高对比材料" src="../figures/pec_fine.png" /></p>
+<p>上排连线从空心起点至实心终点，细线逐件，粗线为两端分别取中位。下排以 \(\sigma_1\) 为基准，对实对称材料矩映射作奇异值分解。26 模有 351 个上三角位置，但在这套基函数下无论 216 或 1,728 个体素，以 \(10^{-12}\) 截止的数值秩都是 73。12³ 的第 73、74 个相对奇异值分别为 0.01385 和 \(5.04\times10^{-16}\)。把棋盘格投影至数值零空间，制成 <a href="../theory.html">第 8.3 节</a> 的 \(x_\pm\)。右下图是同层、同色标的两份材料。相对材料差 1.412，矩差 \(2.36\times10^{-16}\)，七频完整波差 \(1.51\times10^{-16}\)，两探针差 \(1.75\times10^{-15}\)。这是截断模型内的不可辨识反例，不推断无限维场或更高截止下也完全相同。</p>
+<p><a href="evidence/refined_scores.csv">细化逐件结果</a> · <a href="evidence/refined_medians.csv">各端中位数</a> · <a href="evidence/refined_estimates.npz">材料</a> · <a href="evidence/refined_ambiguity.npz">奇异值与反例</a> · <a href="evidence/refined_ambiguity.csv">反例核算</a> · <a href="../figures/pec_fine.pdf">矢量图</a></p>
+<h2 id="cie">证伪更强的命题　被动负载能否总把 CIE 压进单位圆</h2>
+<p>反演用精确小矩阵求逆。为区分逆解路径与固定材料的迭代，另在九份独立 24³ 材料矩上精确求 26 阶矩阵全谱。取五个 \(Q\)、开路、物理和强耗散三种参考，每件除六个原频点，再加首个直驱共振和首个未直驱共振。共 1,080 组。附加频点用于机制诊断，均未进入拟合。下表 \(Q=500\)，六频栏为 54 个条件的中位数，其余为九件材料的中位数，\(h_0=0.0099701\)，强耗散为 \(h=2.55\)。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>频率与负载</th>
+<th style="text-align: right;">格林二范数</th>
+<th style="text-align: right;">Born 半径</th>
+<th style="text-align: right;">CIE-6 半径</th>
+<th style="text-align: right;">DR 半径</th>
+<th style="text-align: right;">CIE-6 小于 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>六训练频开路</td>
+<td style="text-align: right;">21.824</td>
+<td style="text-align: right;">17.060</td>
+<td style="text-align: right;">2.884</td>
+<td style="text-align: right;">.9974</td>
+<td style="text-align: right;">1/54</td>
+</tr>
+<tr>
+<td>六训练频物理</td>
+<td style="text-align: right;">21.081</td>
+<td style="text-align: right;">16.941</td>
+<td style="text-align: right;">2.855</td>
+<td style="text-align: right;">.9911</td>
+<td style="text-align: right;">1/54</td>
+</tr>
+<tr>
+<td>六训练频强耗散</td>
+<td style="text-align: right;">1.402</td>
+<td style="text-align: right;">1.648</td>
+<td style="text-align: right;">.972</td>
+<td style="text-align: right;">.9230</td>
+<td style="text-align: right;">31/54</td>
+</tr>
+<tr>
+<td>2.0443 GHz 开路</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">799.777</td>
+<td style="text-align: right;">66.327</td>
+<td style="text-align: right;">.9962</td>
+<td style="text-align: right;">0/9</td>
+</tr>
+<tr>
+<td>2.0443 GHz 物理</td>
+<td style="text-align: right;">83.542</td>
+<td style="text-align: right;">133.629</td>
+<td style="text-align: right;">11.108</td>
+<td style="text-align: right;">.9892</td>
+<td style="text-align: right;">0/9</td>
+</tr>
+<tr>
+<td>2.0443 GHz 强耗散</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.030</td>
+<td style="text-align: right;">.922</td>
+<td style="text-align: right;">.7394</td>
+<td style="text-align: right;">9/9</td>
+</tr>
+<tr>
+<td>3.7901 GHz 开路</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">392.770</td>
+<td style="text-align: right;">58.040</td>
+<td style="text-align: right;">.9883</td>
+<td style="text-align: right;">0/9</td>
+</tr>
+<tr>
+<td>3.7901 GHz 物理</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">287.038</td>
+<td style="text-align: right;">57.007</td>
+<td style="text-align: right;">.9883</td>
+<td style="text-align: right;">0/9</td>
+</tr>
+<tr>
+<td>3.7901 GHz 强耗散</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">276.300</td>
+<td style="text-align: right;">56.982</td>
+<td style="text-align: right;">.9865</td>
+<td style="text-align: right;">0/9</td>
+</tr>
+</tbody>
+</table></div>
+<p>精确调谐到 3.790068 GHz，第 16 和第 17 个横模简并，只有前者可直驱。核壳等材料会混合亮暗模。因此格林范数不动时，Born 和 CIE 半径仍会改变。问题是能否把它们减到一以下。</p>
+<p><img alt="可控共振与不可控共振的实测谱和统一下界" src="../figures/pec_spectrum.png" /></p>
+<p>上排以第一个直驱共振和第一条含暗模的共振对比，右边三条 CIE 曲线几乎重合。下左空心点为迹下界，实心菱形再用平方迹收紧，圆点 P6 从 0.920 提升到 1.150。右下蓝灰条为双精度下 β=6 的逐件充分区间，搜索每侧至多一个归一线宽。绿色横带为九件<strong>共同的严格排除区间</strong>，\(3.78970\) 至 \(3.79044\) GHz。对该段所有频率、所有实材料移位 \(0\le\beta\le6\) 及所有满足模型假设的被动终端，\(\rho&gt;1.01\)。这里的 CIE-6 指先提出标量材料损耗因子 \(\alpha\) 再对实材料移位。复移位及不同的分裂需另证。</p>
+<p><a href="../theory.html">定理 7 及有理数证书</a> · <a href="no_load.py">独立核算</a> · <a href="evidence/moments.npz">离散材料矩</a> · <a href="evidence/exact_floor.csv">精确算术余量</a> · <a href="evidence/spectra.csv">逐件谱</a> · <a href="evidence/spectral_summary.csv">汇总</a> · <a href="evidence/intervals.csv">区间</a> · <a href="../figures/pec_spectrum.pdf">矢量图</a></p>
+<h2 id="_10">独立新几何检验</h2>
+<p>观察 Cover 的九个旧材料以后，先<a href="transfer.html">冻结方案与唯一主比较</a>，再生成 18 个不同的随机几何。每件独立取 2–4 个广义椭球的中心、方向、半径、指数和相对材料值，允许交叠并以一半概率开偏心空腔。种子和序号全部保留，无筛选。每个 ε′ᵣ 档有六件。所有算法使用同一原码包，拟合端只能读 24³ 六频原码的主动上三角，封存 108 个终点后统一开留出。总训练墙钟 555.81 s，单线程，计时边界与上文四口比较相同。六臂沿用 90 s 上限，主指标按原物理前缀择点。无学习、超参搜索或交叉验证。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">投影误差</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th>6 / 9 / 12 档通过</th>
+<th style="text-align: right;">24³ 通过</th>
+<th style="text-align: right;">32³ 通过</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原波 Raw</td>
+<td style="text-align: right;">1.0463</td>
+<td style="text-align: right;">.9851</td>
+<td style="text-align: right;">1.1548</td>
+<td style="text-align: right;">.0678</td>
+<td style="text-align: right;">.4517</td>
+<td style="text-align: right;">.6352</td>
+<td>1 / 0 / 0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.75</td>
+</tr>
+<tr>
+<td>四口 Local</td>
+<td style="text-align: right;">.2951</td>
+<td style="text-align: right;">.2899</td>
+<td style="text-align: right;">.1803</td>
+<td style="text-align: right;">.7368</td>
+<td style="text-align: right;"><strong>.0201</strong></td>
+<td style="text-align: right;">.0333</td>
+<td>3 / 4 / 5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6.40</td>
+</tr>
+<tr>
+<td>拼接 Decode</td>
+<td style="text-align: right;">1.1552</td>
+<td style="text-align: right;">.9903</td>
+<td style="text-align: right;">1.5618</td>
+<td style="text-align: right;">.1435</td>
+<td style="text-align: right;">.3488</td>
+<td style="text-align: right;">.3167</td>
+<td>1 / 0 / 0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.71</td>
+</tr>
+<tr>
+<td>全端耗散 Global</td>
+<td style="text-align: right;">.2723</td>
+<td style="text-align: right;">.2616</td>
+<td style="text-align: right;">.1419</td>
+<td style="text-align: right;">.7898</td>
+<td style="text-align: right;">.0267</td>
+<td style="text-align: right;"><strong>.0253</strong></td>
+<td>3 / 5 / 6</td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;"><strong>2.51</strong></td>
+</tr>
+<tr>
+<td>拼接软波 Soft</td>
+<td style="text-align: right;">.2739</td>
+<td style="text-align: right;">.2604</td>
+<td style="text-align: right;">.1770</td>
+<td style="text-align: right;">.7829</td>
+<td style="text-align: right;">.0264</td>
+<td style="text-align: right;">.0257</td>
+<td>3 / 5 / 6</td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;">3.11</td>
+</tr>
+<tr>
+<td>拼接模态 CIE</td>
+<td style="text-align: right;"><strong>.2644</strong></td>
+<td style="text-align: right;"><strong>.2599</strong></td>
+<td style="text-align: right;"><strong>.1038</strong></td>
+<td style="text-align: right;"><strong>.8132</strong></td>
+<td style="text-align: right;">.1390</td>
+<td style="text-align: right;">.0366</td>
+<td>4 / 4 / 4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3.26</td>
+</tr>
+</tbody>
+</table></div>
+<p>主比较是已拼接的 Global 与 Decode。工程门槛从 1/18 升到 14/18，改善 72.2 个百分点。逐件有 14 胜、1 负、3 件两者皆败。按独立材料、在不一致对中胜负等可能的零假设，精确双侧符号检验为 \(2(1+15)/2^{15}=0.0009765625\)。统计范围限于这套合成机制和抽样设计，不能移用于开放体、其他腔或真实设备。相比 Decode，Global 的连续材料误差降低 17 件、IoU 提高 18 件、H1 和 H2 都降低 18 件，四指标同胜 17 件。用有噪留出，Global 的中位 H1 和 H2 为 0.0269 和 0.0422，仍相当于 9.62 和 1.46 个复噪声 RMS。与 32³ 比较不参与任何选择。</p>
+<p><strong>同一 14 件也被 Soft 解出。</strong> 给物理参考保留正的软状态容差再逐步撤去，已足以通过相同门槛。Global 与 Soft 严格四项同胜仅 1/18，对模态 CIE 同胜 2/18。模态 CIE 材料与体积中位数最好，H1 在 18 件上均大于 Global。三种方法的优劣取决于目标。其余配对均为描述，未另做多重检验。</p>
+<p><img alt="18 件随机测量的主比较和四项拆分" src="../figures/pec_transfer.png" /></p>
+<p>上排有白点的绿色格表示四项联合通过。中排横轴 Decode、纵轴 Global，蓝圆、橙方、紫三角分别是 6、9、12 档。下排小点为逐件值，菱形为中位。未过门的四件说明材料和波必须同时判读。</p>
+<ul>
+<li>01 的材料误差 0.627、IoU 0.429，H1 / H2 却低至 0.047 / 0.131。模态 CIE 通过。</li>
+<li>09 的材料误差 0.535，H1 / H2 为 0.018 / 0.036。原波和 Decode 通过，Global 失去这一件。</li>
+<li>02、17 的材料误差分别为 0.283、0.252，H2 却达 0.345、0.673。六条路径均失败。</li>
+</ul>
+<p><a href="evidence/transfer_systems.csv">生成与观测</a> · <a href="evidence/transfer_scores.csv">全部 216 行</a> · <a href="evidence/transfer_pairs.csv">配对计数</a> · <a href="evidence/transfer_medians.csv">中位数</a> · <a href="evidence/transfer_trace.csv">阶段轨迹</a> · <a href="../atlas.html">切面图册</a> · <a href="../figures/pec_transfer.pdf">矢量图</a></p>
+<h2 id="_11">把截止继续提高，原先的优势还能留下多少</h2>
+<p>采用 <a href="depth.html">追加压力设计</a>。只取 ε′ᵣ=9 的原三种几何，均已曝光。固定 16 个端口与测量日程，增加无法直驱的内部模态。按 6³ 材料的独立实对称矩、相对阈值 \(10^{-12}\)，数值秩从 26 模的 73、34 模的 109，升到 70 模的 204 和 114 模的 216。最后一个数仅说明材料到模态矩的线性映射在此离散上满列秩，不证明端口可反演全部体素。</p>
+<p>70 模包含 42 横模和 28 纵模。以同阶 32³ 真值重新拟合，其他设置按原案例，12 条路径。H2 为 4.23 GHz。表中为三个条件中位数与过门数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>6³ 反演</th>
+<th style="text-align: right;">连续</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">同阶 32³</th>
+<th style="text-align: right;">同阶 24³</th>
+<th style="text-align: right;">秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bare</td>
+<td style="text-align: right;">1.096</td>
+<td style="text-align: right;">.055</td>
+<td style="text-align: right;">.520</td>
+<td style="text-align: right;">1.186</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">31.51</td>
+</tr>
+<tr>
+<td>模态 CIE</td>
+<td style="text-align: right;">.184</td>
+<td style="text-align: right;">.939</td>
+<td style="text-align: right;">.141</td>
+<td style="text-align: right;">1.356</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">73.14</td>
+</tr>
+<tr>
+<td>Port</td>
+<td style="text-align: right;">.286</td>
+<td style="text-align: right;">.748</td>
+<td style="text-align: right;">.026</td>
+<td style="text-align: right;">.502</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20.04</td>
+</tr>
+<tr>
+<td>Soft</td>
+<td style="text-align: right;">.253</td>
+<td style="text-align: right;">.787</td>
+<td style="text-align: right;">.030</td>
+<td style="text-align: right;">.491</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">24.51</td>
+</tr>
+</tbody>
+</table></div>
+<p>Port 与 Soft 均只有空心体通过。Port 在双球和核壳的 H2 分别为 0.502 和 1.037。空心体模态 CIE 的末次原波核查在 90.40 s 返回，超时点被排除，预算内选第 3 号候选，6.54 s。这个方法在三件中两件有很小的材料误差，仍都未通过联合门。</p>
+<p>固定 32³，70 模改成 114 模（64 横模、50 纵模），三件清洁散射波 H2 改变了 89.8%、97.4% 与 124.8%（核壳、空心、双球）。70 模只换 24³ 与 32³ 积分，分别是 1.8%、3.0%、7.0%。把 70 模的估计用来预测 114 模的测量，12 条无一通过。保持同一材料估计，把预测器也切到 114 模，仍然无一通过。<strong>换更精细的读取算子不能替代重新拟合。</strong> 没有证据表明已达到无限维极限。</p>
+<p><a href="evidence/depth_shift.csv">阶数与网格变化</a> · <a href="evidence/depth_ranks.csv">数值秩</a> · <a href="evidence/depth_scores.csv">高阶配对</a> · <a href="evidence/depth_estimates.npz">全部端点</a></p>
+<h3 id="123">在 12³ 上从头拟合</h3>
+<p>观察 70 模失败后再<a href="large.html">锁定 12³ 对照</a>。同一三件各自用 70、114 模的 32³ 有噪六频拟合。114 模测量之前在跨阶敏感性中用过，因此只说明更高模态数下有无阻尼的条件差。每阶 Bare 与 Port 都直接从 0.025 均匀场开始，只换参考日程。采用相同 TV、全 12³ 材料、36³ 积分和使用解析伴随的 L-BFGS-B。每段 45 步上限，原物理选点照旧。附加 Warm 只在 70 模，用前表的 6³ Port 结果作初值，另做三段退耗。上限均为 90 s。对称矩只储存上三角，非对角梯度取两个方向之和。两档模态与两个参考的方向差分相对误差不超过 \(1.38\times10^{-7}\)。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>模态数与路径</th>
+<th style="text-align: right;">投影材料</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">细格材料</th>
+<th style="text-align: right;">细格 IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">通过 /3</th>
+<th style="text-align: right;">重拟合秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 Bare</td>
+<td style="text-align: right;">1.043</td>
+<td style="text-align: right;">.025</td>
+<td style="text-align: right;">1.037</td>
+<td style="text-align: right;">.026</td>
+<td style="text-align: right;">.518</td>
+<td style="text-align: right;">1.165</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.67</td>
+</tr>
+<tr>
+<td>70 Port</td>
+<td style="text-align: right;">.258</td>
+<td style="text-align: right;">.882</td>
+<td style="text-align: right;">.451</td>
+<td style="text-align: right;">.689</td>
+<td style="text-align: right;">.009</td>
+<td style="text-align: right;">.238</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3.63</td>
+</tr>
+<tr>
+<td>70 Warm</td>
+<td style="text-align: right;">.245</td>
+<td style="text-align: right;">.879</td>
+<td style="text-align: right;">.435</td>
+<td style="text-align: right;">.697</td>
+<td style="text-align: right;">.008</td>
+<td style="text-align: right;">.184</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.48</td>
+</tr>
+<tr>
+<td>114 Bare</td>
+<td style="text-align: right;">1.135</td>
+<td style="text-align: right;">.077</td>
+<td style="text-align: right;">1.116</td>
+<td style="text-align: right;">.072</td>
+<td style="text-align: right;">.620</td>
+<td style="text-align: right;">.984</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7.48</td>
+</tr>
+<tr>
+<td>114 Port</td>
+<td style="text-align: right;">.228</td>
+<td style="text-align: right;">.890</td>
+<td style="text-align: right;">.437</td>
+<td style="text-align: right;">.687</td>
+<td style="text-align: right;">.016</td>
+<td style="text-align: right;">1.007</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.41</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中为实际增量拟合时间。两阶的共用积分组装另需 0.84 和 1.55 s，Warm 中位已付 20.04 s 起点成本。6³ 与 12³ 的算法、正则和积分同时改变，不能把二者差异只归给分辨率。两阶 12³ 比较中，Port 都显著改善材料与 H1。70 模的核壳 H2 仍有 0.405。114 模仅双球通过，核壳、空心的 H2 为 1.029、1.007，后者还高于同阶 Bare 三件 H2 的中位数。全部高阶时间、真实拟合残差、未收敛阶段与超时在<a href="evidence/large_scores.csv">逐件表</a>中。</p>
+<p><img alt="高阶截断下的秩、预测与隐藏频率极点" src="../figures/pec_depth.png" /></p>
+<p>图 b 的空方、三角与实圆分别为 70 模 6³、70 模 12³ 和 114 模 12³ 的 Port 路径。图 c 的实圆、空方、三角分别为 32³ 真材、真材的 12³ 体积投影和 12³ Port 估计。底排是 114 模下，预测主动端口散射波相对 32³ 的逐频误差，浅棕底为唯一的带外点。六个训练频点的曲线仅展示同频率的清洁波对照。</p>
+<h3 id="126-1029">12.6% 的材料误差为何能对应 102.9% 的带外误差</h3>
+<p><a href="poles.html">离线诊断</a>以 \(V_t,V_p,V_e\) 表示 32³ 真值、真值在 12³ 上按体积精确平均后经 36³ 积分的矩、估计矩。给定同一个频率，端口响应矩阵满足
+\[
+ T_e-T_t=F_e^T\alpha(V_e-V_t)F_t=(T_p-T_t)+(T_e-T_p).
+\]
+前一式是预解式恒等式，右边是两条有符号误差的和。42 次检验的相对余差均低于 \(3.5\times10^{-12}\)。投影误差和估计偏差可以相消，不能把二者的范数直接相加或把真值投影作为误差下限。</p>
+<p>用 \(\Lambda-f^2(I+iI/Q+V+ih_0P_oP_o^T)-.006ifV\) 的正实部特征根，按复平面到 4.23 GHz 的距离取最近根，二次特征方程残差低于 \(1.3\times10^{-12}\)。不假定换材料后最近根还具有相同模态身份。114 模核壳的最近根从真材的 \(4.23563-0.00565i\) 变到体积投影的 \(4.22220-0.00559i\)、实际估计的 \(4.22833-0.00566i\) GHz。真值和估计的最近极点实部位于测量频率两侧。核壳 12³ 投影材料误差 0.126，材料矩误差 0.0201。<strong>直接给出真材体积平均也有 1.157 的 H2 误差</strong>，实际估计为 1.029。两条误差分量实余弦为 −0.480。双球的两条分量分别有 0.788 和 0.752，实余弦为 −0.979，合成后仅 0.163。极点接近、两侧的耦合场以及误差方向共同影响带外结果，单看空腔品质因数或几何误差排序不足。</p>
+<p><a href="evidence/poles.csv">最邻近极点与材料矩</a> · <a href="evidence/pole_response.csv">七频精确波差</a> · <a href="evidence/large_estimates.npz">高阶 12³ 端点</a> · <a href="../figures/pec_depth.pdf">矢量图</a> · <a href="../handoff.html">复算</a></p>
+<h2 id="_12">细尺度的反证与第二组独立材料</h2>
+<p>第一组随机材料的主合同对真材先做 6³ 体积平均。要判断真实几何，需把估计和未投影真材放回同一个物理盒。对 6³、24³ 或 32³ 格分别按体积精确求交。两份材料各自在本身网格按 0.30 二值化再算 IoU。H1、H2 不变。下表为<a href="resolution.html">追加复核</a>，没有重选材料。原来的主检验与此不同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>6³ 估计</th>
+<th style="text-align: right;">24³ 误差</th>
+<th style="text-align: right;">24³ IoU</th>
+<th style="text-align: right;">24³ 通过</th>
+<th style="text-align: right;">32³ 误差</th>
+<th style="text-align: right;">32³ IoU</th>
+<th style="text-align: right;">32³ 通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw</td>
+<td style="text-align: right;">1.035</td>
+<td style="text-align: right;">.040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.035</td>
+<td style="text-align: right;">.040</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Local</td>
+<td style="text-align: right;">.580</td>
+<td style="text-align: right;">.562</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.598</td>
+<td style="text-align: right;">.538</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td style="text-align: right;">1.120</td>
+<td style="text-align: right;">.097</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.118</td>
+<td style="text-align: right;">.091</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Global</td>
+<td style="text-align: right;">.556</td>
+<td style="text-align: right;">.572</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">.574</td>
+<td style="text-align: right;">.546</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Soft</td>
+<td style="text-align: right;">.560</td>
+<td style="text-align: right;">.571</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">.580</td>
+<td style="text-align: right;">.542</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>CIE</td>
+<td style="text-align: right;">.558</td>
+<td style="text-align: right;">.544</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">.575</td>
+<td style="text-align: right;">.514</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>表示能力已经排除了一部分目标。</strong> 在 6³ 空间，针对 24³ 和 32³ 真材，即使给出最优体积投影，仍分别有 8 件和 13 件材料相对误差不可能低于 0.50。分别计算最优二值掩码后，还有 0 件和 1 件 IoU 无法超过 0.50。后一件已被前一条件排除。将解空间提高至 12³，两个条件都不再单独排除任何一件。相对材料误差的理论下界中位数从 0.494、0.521 降至 0.300、0.362。这里的下界只针对已存档的分片常数真材。<a href="../theory.html">推导</a> · <a href="evidence/transfer_limits.csv">可达界</a> · <a href="evidence/transfer_fine.csv">216 份真实体积复算</a></p>
+<p>因此，在看到上述失败后，另行<a href="replication.html">固定独立确认规则</a>。新 18 件变更全部几何和噪声种子，保留采样机制。旧 18 件仅用于敏感性。每条路径直接从 12³ 的 0.025 均匀材料开始，使用 36³ 积分、相同 TV 正则，逐段 L-BFGS-B 更新。四臂完全共用码、解码、频率日程与选点，改变两项因素。Port 使用六段耗散，Bare 始终在物理参考。Soft 与 SoftPort 在各自对应参考上加精确消元的软电流，容差从 1 逐段退回 0。每次试探在原始六频 24 码上用设备物理逐个复核。计时从读包开始，90 s 上限，公共模态装配另列。全部终点封存后，另由每码实际导纳重算训练、双探针和带外波。</p>
+<p>主终点对<strong>新一组的未投影 24³ 真材</strong>要求连续误差 &lt;0.50、体积 IoU &gt;0.50，且两项扣空场相对误差均 &lt;0.30。主比较为 Port 对 Bare。与第一组投影主分析分开解释。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>新组，24³</th>
+<th style="text-align: right;">材料误差</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th>6 / 9 / 12 档通过</th>
+<th style="text-align: right;">总通过</th>
+<th style="text-align: right;">中位秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bare</td>
+<td style="text-align: right;">1.117</td>
+<td style="text-align: right;">.970</td>
+<td style="text-align: right;">1.276</td>
+<td style="text-align: right;">.908</td>
+<td style="text-align: right;">.086</td>
+<td style="text-align: right;">.356</td>
+<td style="text-align: right;">.413</td>
+<td>0 / 0 / 0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.95</td>
+</tr>
+<tr>
+<td>Port</td>
+<td style="text-align: right;">.385</td>
+<td style="text-align: right;">.344</td>
+<td style="text-align: right;">.444</td>
+<td style="text-align: right;">1.337</td>
+<td style="text-align: right;">.701</td>
+<td style="text-align: right;">.0061</td>
+<td style="text-align: right;">.0124</td>
+<td>6 / 6 / 5</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1.04</td>
+</tr>
+<tr>
+<td>Soft</td>
+<td style="text-align: right;">.399</td>
+<td style="text-align: right;">.354</td>
+<td style="text-align: right;">.471</td>
+<td style="text-align: right;">1.409</td>
+<td style="text-align: right;">.667</td>
+<td style="text-align: right;">.0070</td>
+<td style="text-align: right;">.0126</td>
+<td>5 / 6 / 6</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1.08</td>
+</tr>
+<tr>
+<td>SoftPort</td>
+<td style="text-align: right;">.381</td>
+<td style="text-align: right;">.332</td>
+<td style="text-align: right;">.444</td>
+<td style="text-align: right;">1.327</td>
+<td style="text-align: right;">.709</td>
+<td style="text-align: right;">.0061</td>
+<td style="text-align: right;">.0119</td>
+<td>6 / 6 / 6</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">1.07</td>
+</tr>
+</tbody>
+</table></div>
+<p>表内连续项取材料中位数。按独立材料评价，Port 相对 Bare 有 17 胜、0 负、两者都不过 1 件。预定的双侧精确符号检验 \(p=2/2^{17}=0.0000152587890625\)。若看四项连续量，18 件都同时改善。这里检验的是<strong>同样的 12³ 材料、TV 和 L-BFGS-B 条件下是否改变端口阻尼</strong>，不能把 Bare 说成母版 One-Stage DBIM-LM 或 Fisher。该对照不含后两种算法。</p>
+<p><img alt="新组 18 件的逐件误差与两组未投影门" src="../figures/pec_replication.png" /></p>
+<p><strong>有两件特别有解释力。</strong> 12 档第 13 件，Port 的 H1 为 0.471，单独软化后为 0.0181，联合后为 0.0155。6 档第 4 件，Soft 的 H2 为 0.355，Port 为 0.202，联合后为 0.172。两种机制各自的失败落在不同目标上。联合方法相对 Soft 的四项同胜为 11/18，相对 Port 为 7/18。联合门上只多 1 件，联合方法优势没有在这里进行第二次显著性宣称。它的中位体积高估约 33%，用带噪留出计 H1、H2 为 0.0067、0.0284。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>合同与参考</th>
+<th style="text-align: right;">Bare</th>
+<th style="text-align: right;">Port</th>
+<th style="text-align: right;">Soft</th>
+<th style="text-align: right;">SoftPort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新 18 件，24³</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>新 18 件，同一估计改用 32³</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td>旧 18 件重拟合，24³</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td>旧 18 件重拟合，同一估计改用 32³</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table></div>
+<p>新组 32³ 失去的两个联合方法成功例均因材料误差，分别为 0.5195、0.5054。新组 SoftPort 的中位材料误差 0.419、IoU 0.672、H1 0.0143、H2 0.0124。更强的“唯一解出”“任何网格都全过”主张均被对照否定。旧组是事后重复，不能将两组汇总为预先设计的单一试验。比较旧组 6³ 与 12³ 时还同时改变了正则、积分、优化器和每段步数，不能把通过率差全归因于网格。</p>
+<p><a href="replication_fit.py">复合软波梯度</a>由第 8 节约化公式取伴随，五个方向检验中最大相对差 \(2.25\times10^{-8}\) 以下。每个已选端点用逐码加载和独立多端口反馈两种方式检查。两组训练同一 Colab CPU 单线程共 155.01 s，最大 1.702 s。144 条路径均达到最后一段迭代步数上限。联合门全过不能证明外层迭代渐近收敛。 <a href="evidence/replication_pairs.csv">配对</a> · <a href="evidence/replication_scores.csv">逐件</a> · <a href="evidence/replication_summary.csv">汇总</a> · <a href="evidence/replication_checks.csv">原波与停止</a> · <a href="evidence/replication_adjoint.csv">梯度</a> · <a href="evidence/replication_estimates.npz">体积数组</a> · <a href="../figures/pec_replication.pdf">矢量图</a> · <a href="../atlas.html">三维图册</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/cavity/REPORT_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

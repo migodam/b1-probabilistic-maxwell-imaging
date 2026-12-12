@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算与交接 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="index.html">研究结论</a><a href="theory.html">定理与反例</a><a href="wave/index.html">前向收敛</a><a href="cavity/index.html">高 Q 闭腔</a><a href="acquisition/index.html">独立真值</a><a href="synthetic/index.html">开放体</a><a href="fresnel/index.html">实测</a><a href="handoff.html" aria-current="page">复算与交接</a><a href="./explorer.html">交互相图</a><a href="./atlas.html">三维图册</a></nav></header>
+<main><h1 id="p2-v2">P2-v2 交接与复现</h1>
+<p><a href="index.html">中文报告</a> · <a href="theory.html">定理、推导与反例</a> · <a href="explorer.html">交互相图</a> · <a href="atlas.html">三维图册</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p2-v2-highcontrast-20261212">版本和复算包</a></p>
+<h2 id="_1">怎样使用归档</h2>
+<p>先读<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/README.md">实验手册</a>和<a href="task.html">本轮物理命题</a>。历史依据是<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_v6_blueprint_20261209/RESEARCH_REPORT_V8_ZH.md">母论文 V8</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/REPORT_ZH.md">首轮报告</a>及其<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/THEORY_ZH.md">理论</a>。本地原始提问留在私有实验目录的 ORIGINAL_INPUT.md。</p>
+<p>使用 Release 中的 <code>pm-p2-v2-highcontrast-20261212-replay.zip</code>。解至独立目录，保留同级的 <code>research/</code> 和隐藏目录 <code>.artifacts/</code>。前者保存脚本、报告、图和较小的派生数据，后者保存合成观测、封存端点、失败轨迹和离线真值。代码仓库的自动源码压缩包缺少后者。成员范围见 <a href="release_bundle.py">release_bundle.py</a> 和 <a href="synthetic/release_whitelist.json">合成清单</a>。不公开受限实测波形、原始测量归档、会话或机器凭据。</p>
+<p>以下从解包根目录执行。复算用副本保存新输出，保留原有计时和封存结果。记录环境见 <a href="requirements.txt">requirements.txt</a>。计算量大的步骤使用任务专属 Colab 运行时，三维开域和波迭代用 L4，实测用 T4，细格采集和闭腔用云端 CPU。两件 216 参数的早期开发和离线表格复核使用本地单线程。设备间的时间不直接比较。</p>
+<pre><code class="language-sh">P=pm_ext_p2_v2_highcontrast_fixedpoint_20261212
+D=&quot;research/$P&quot;
+A=&quot;.artifacts/$P&quot;
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python &quot;$D/check_results.py&quot;
+python &quot;$D/cavity/no_load.py&quot;
+python &quot;$D/fresnel/public_checks.py&quot;
+</code></pre>
+<p>前两条 Python 命令只需 NumPy 和标准库。第一条核对前向双残差、1,080 组闭腔谱、378 个受时限约束的原波选点、936 条联合通过判定，另查 144 个 12³ 新旧组配对估计和 567 个观测 ID，从电路重算 36 个随机材料端点，并从数组重算开放体 72 个主端点和实测 26 份标称材料。第二条用存档矩的二进制有理数精确检验 36 组不等式。第三条只核对公开实测派生结果。原始留出波评分须有同版实测档案。</p>
+<h2 id="_2">各组的观测、算法和重算顺序</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>主要输入与可见性</th>
+<th>重算入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定材料的内层步数</td>
+<td>P2 首轮两个已公开开发体的 12³ 投影。真材支撑只用于前向</td>
+<td><a href="wave/index.html">L4 命令和计费</a> · <a href="wave/freeze.html">初始约定</a></td>
+</tr>
+<tr>
+<td>开放体采集</td>
+<td>54 个完整 ID，四频训练加隐藏端口和带外频率。24³ 与 32³ 各自求解</td>
+<td><a href="acquisition/index.html">生成、恢复和交叉核查</a> · <a href="acquisition/observations.csv">观测表</a></td>
+</tr>
+<tr>
+<td>开放体材料</td>
+<td>训练仅见 legal。正式 72 条路径和另 27 条 16³ 拟合。历史 9 档两件已曝光</td>
+<td><a href="synthetic/formal_freeze.html">正式约定</a> · <a href="synthetic/reproduce.html">命令</a> · <a href="synthetic/handoff.html">交接</a></td>
+</tr>
+<tr>
+<td>模态闭腔</td>
+<td>513 个完整 ID。各包的 legal 只供拟合，vault 和 offline 只供评分。Q=500</td>
+<td><a href="cavity/observations.csv">观测表</a> · <a href="cavity/formal.html">主合同</a> · <a href="cavity/transfer.html">首组迁移</a> · <a href="cavity/replication.html">细格确认</a></td>
+</tr>
+<tr>
+<td>两件 Fresnel 实物</td>
+<td>沿用 IOP 处理版 13 个 PP 训练频点。只将校准、合法 PP 波和预测键送入私有 T4。留出标签保留在离线端</td>
+<td><a href="fresnel/design.html">开发记录</a> · <a href="fresnel/handoff.html">评分和 T4 重放</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>54 与 513 都是含网格、噪声和角色区分的观测版本数。统计单位是独立材料或实物。同一目标的网格、频率、时限和算法不能扩充样本数。首轮和历史实测的曝光记录保留。新开放体七个条件只属三个几何族。另行生成的两组各 18 件随机材料只检验规定模态腔中的迁移。</p>
+<h3 id="_3">用保存的结果重建图和表</h3>
+<p>先安装数值与绘图依赖。以下不触发大规模拟合。若希望重做 GPU 数值，先按各分报告在独立副本恢复输入和运行程序，保留原始版本。波迭代的新 CSV 放在副本的 <code>$D/results/</code>。开放体离线评分器还需 PyTorch，CPU 版即可。</p>
+<pre><code class="language-sh">python &quot;$D/wave/phase.py&quot;
+python &quot;$D/wave/subspace.py&quot;
+python &quot;$D/wave/results.py&quot;
+python &quot;$D/plots.py&quot;
+python &quot;$D/cavity/analyze.py&quot;
+python &quot;$D/cavity/spectra.py&quot;
+python &quot;$D/cavity/resolution.py&quot;
+python &quot;$D/cavity/replication_score.py&quot;
+python &quot;$D/cavity/replication_figure.py&quot;
+python &quot;$D/cavity/figures.py&quot;
+python &quot;$D/fresnel/figures.py&quot;
+python &quot;$D/explorer.py&quot;
+python &quot;$D/atlas.py&quot;
+python &quot;$D/render.py&quot;
+</code></pre>
+<p><a href="results/forward.csv">前向记录</a>保留首次记录过门的检查间隔。交互相图重算 55 组 Q 与对比度、每组 4 种参考的全部 49 个矩阵幂范数，核对峰值与第 48 步。图册从保存的材料和评分表读取，比较时固定色标，参考格和阈值随实验合同而异。开放体原图的三维等值面、体积和误差复算见<a href="synthetic/reproduce.html">分项命令</a>。</p>
+<h3 id="_4">从零运行闭腔试验</h3>
+<p>使用只含源码和 <code>cavity/codebook.npz</code> 的独立工程副本，保持相对目录。不要在归档树原地重新生成观测。按顺序共用一个云端 CPU 输出根。优先检查每次终端返回值，中断后已有端点按该脚本的恢复规则处理。</p>
+<pre><code class="language-sh">set -e
+for code in replay coded_replay order_replay cover_replay refine_replay transfer_replay depth_replay large_replay pole_replay replication_replay
+do
+  python &quot;$D/cavity/$code.py&quot;
+done
+python &quot;$D/cavity/analyze.py&quot;
+python &quot;$D/cavity/spectra.py&quot;
+python &quot;$D/cavity/resolution.py&quot;
+python &quot;$D/cavity/replication_score.py&quot;
+python &quot;$D/cavity/replication_figure.py&quot;
+python &quot;$D/cavity/no_load.py&quot; --build
+python &quot;$D/cavity/figures.py&quot;
+</code></pre>
+<ol>
+<li><code>replay.py</code> 先核对导数及模态 CIE，生成 24³、32³ 和改截断的 32³ 数据，只从有噪训练包拟合。封存 72 个终点再评分。用 <a href="cavity/analyze.py">analyze.py</a> 核查复阻抗和探针电压。精确界以本轮 24³ 存档矩为准。重新生成时 <code>--build</code> 使用新矩，需重验全部不等式。</li>
+<li><a href="cavity/coded.html">逐码</a>使用开放体 3 GHz 的 24 个名义码和负载。 <a href="cavity/cover.html">端口覆盖</a>及<a href="cavity/transfer.html">随机几何</a>另需能切换主动端口并统一寄生负载的装置。不能把后者的性能当作固定四口硬件的改进。</li>
+<li><a href="cavity/replication.html">追加确认</a>先复用旧的 18 个合法训练包，再生成 18 件不同的随机材料。原采集合同保持不变。将 144 条 12³ 路径全部封存后使用 <code>replication_score.py</code> 独立读出。在专用 Colab 中，可用 <code>pack_replication.py</code> 生成只带旧组训练波的入口，归还的 <code>pec_replication.zip</code> 解至 <code>$A/cavity/replication/</code> 后在完整工程副本中评分。</li>
+<li><a href="cavity/order.html">模态数</a>、<a href="cavity/refine.html">材料细化</a>、<a href="cavity/depth.html">70 与 114 模</a>、<a href="cavity/large.html">12³ 独立拟合</a>和<a href="cavity/poles.html">极点分析</a>属于已曝光的追加诊断。114 模先做敏感性，随后单独约定为独立 32³ 训练输入。末次极点分析不再调整材料。</li>
+<li>两件早期开发在 <code>$A/cavity/tiny</code> 和 <code>early</code>。先生成 24³，再按下列命令单独重放。<a href="cavity/dev.html">开发设想</a>中提及二次先验从 0.01 退回 0.002。实际 <code>dev.py</code> 的 early 六段均为 0.01，以运行代码为准。正式算法单列。</li>
+</ol>
+<pre><code class="language-sh">python &quot;$D/cavity/fit.py&quot; --dest &quot;$A/cavity/tiny&quot; --steps 10 --methods DBIM Port
+python &quot;$D/cavity/score.py&quot; tiny 24
+python &quot;$D/cavity/dev.py&quot;
+python &quot;$D/cavity/score.py&quot; early 24
+</code></pre>
+<h2 id="_5">不能丢掉的反例</h2>
+<ul>
+<li>Anderson(24) 减少块步数。相同问题的无预条件块 GCR 更省时。记忆 6 的未过门记录和直接解费用都保留。</li>
+<li>第一组随机闭腔材料按预定 6³ 投影通过 14 件，软状态也通过 14 件。第二组另以未投影 24³ 材料为主终点。真实空间误差、低秩不可辨识和提高截断后 H2 恶化限制了结论。</li>
+<li>开放体开发首版的复权右乘漏转置，错误版本、修正及实增广验证见<a href="synthetic/index.html">分报告</a>。同先验的四项同时改善为 0/7。不能将形态先验的收益记到端口名下。</li>
+<li>实测两件只检验本轮在线未见的留出行。48³ 是固定 24³ 候选的独立重读。标称几何和实物真材须区分。详见<a href="fresnel/index.html">实测结果</a>。</li>
+</ul>
+<p>建议下一次优先检验两项互相独立的假设。在可切换的实际多端口装置中，以同码噪声和同一软状态基线测试双侧耗散的增益。在更高阶的闭腔中先量化端点频率漂移与线宽的比值，再设计训练频带和材料离散。此前经过多轮诊断的三件高阶目标不宜继续用作独立成功证据。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

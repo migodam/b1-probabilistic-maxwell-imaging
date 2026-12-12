@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresnel P2-v2 复算与交接 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../acquisition/index.html">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="fresnel-p2-v2">Fresnel P2-v2 复算与交接</h1>
+<p><a href="index.html">实验报告</a> · <a href="theory.html">接收空间消元</a> · <a href="freeze.html">首批冻结</a> · <a href="freeze_h1.html">梯度先验与读出追加冻结</a> · <a href="freeze_diagnostic.html">补充诊断</a></p>
+<h2 id="_1">资料界限</h2>
+<p>本目录公开的是算法、匿名收据摘要、派生材料和汇总误差。目标为 Institut Fresnel 的 TwoCubes 与 CubeSpheres 两件实物，原作者、观测版与曝光见 <a href="design.html">开发登记</a>。数据来源和取得方式见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/experiment_handbook/README.md">实验手册</a> 及 <a href="https://www.fresnel.fr/3Ddatabase/parameters.php">Institut Fresnel 目录</a>。请按实际数据使用权限恢复同版归档。第一次研究与本次复算有共同曝光史，不适合称为研究者首次盲测。</p>
+<p>项目根目录下保留以下对应关系。</p>
+<ul>
+<li>原仪器校准和匿名合法视图位于 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/online_verified/iop_processed/</code>。两个 <code>*_fit.npz</code> 只含 <code>keys,waveform</code>，两个 <code>*_predict_keys.npz</code> 只含 <code>keys</code>。第五个文件为校准 <code>calibration.json</code>。</li>
+<li>历史评分原档只读，位于 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/scorer_raw/</code>。旧 T4 封存位于 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/colab_t4/fresnel_verified_sealed/iop_processed/</code>。这两个位置都只在离线机使用。</li>
+<li>共同源文件在 <code>research/port_maxwell_gpu_fresnel_20261207/refine/</code> 和它的上一级。首批与追加运行包分别记录文件哈希，见 <a href="evidence/provenance.json">来源</a>。</li>
+<li>本轮原始轨迹、非受理建议、波形和每列残差位于 <code>.artifacts/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel/</code>。首批在 <code>official/&lt;target&gt;/&lt;arm&gt;/</code>，追加批在 <code>official/h1/&lt;target&gt;/&lt;arm&gt;/</code>，细格在 <code>official/48/&lt;first|h1&gt;/&lt;target&gt;/&lt;arm&gt;/</code>，端点谱复核在 <code>official/verification/</code>。共同受理步的独立读出在 <code>official/checkpoints/</code>。开发 B–E 依次位于 <code>pilotB</code> 到 <code>pilotE</code>，开发 F 在 <code>official/pilotF</code>。</li>
+</ul>
+<h2 id="_2">只读复核现有结果</h2>
+<p>建议设置单线程以减少无关的计时波动。只需验证公开派生数据时运行末两行，无需实测原档。<a href="public_checks.py">公开算术复核</a> 从体积、单频误差和特征值独立重算聚合指标，检查配对关系和时间，不能替代实测原波核查。</p>
+<pre><code class="language-sh">export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+src=research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel
+python &quot;$src/check_schur.py&quot;
+python &quot;$src/replay.py&quot; check-pilots
+python &quot;$src/evaluate.py&quot; status
+python &quot;$src/evaluate.py&quot; check
+python &quot;$src/evaluate.py&quot; score
+python &quot;$src/make_tables.py&quot;
+python &quot;$src/public_checks.py&quot;
+python &quot;$src/figures.py&quot;
+</code></pre>
+<p><code>status</code> 仅校验训练和仪器重放，<code>check</code> 逐个检查两轮拟合、早停候选预测、最终预测和细网格读出的封存与每列残差，<code>score</code> 在完整检查后才加载留出计分表与几何。物理键按频率、发射方位、发射极角、接收方位、极化对应。受饱和影响的 PP 均按母评分器的合法行处理。旧三条基线的物理波和体积分数评分也从原数组重算并和母表互校。</p>
+<h2 id="_3">从零复跑</h2>
+<p>在单独的复现实验副本中先恢复合法输入和母项目代码。原始运行使用 Colab Tesla T4，Python 3.13.18、CuPy 14.0.1、NumPy 2.4.6、SciPy 1.16.3。GPU 程序包含 CUDA RawKernel，需匹配的 CUDA 和 cuFFT。下列步骤只为获得授权的同一项目私有计算资源提供打包方式。</p>
+<pre><code class="language-sh">src=research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel
+python &quot;$src/replay.py&quot; pack
+</code></pre>
+<p>生成的 <code>private_replay.zip</code> 含合法 PP 波，留在私有工作区。按 <a href="packet.py">packet.py</a> 的白名单打包，不含原始实测、留出测量、标称材料或评分程序。将该包放入专属空目录，在 GPU 主机解包后串行执行下面的命令。</p>
+<pre><code class="language-sh">python replay.py run
+</code></pre>
+<p><a href="replay.py">replay.py</a> 先按 <a href="evidence/development_versions.json">开发版本差异</a> 恢复早期源码并逐一校验哈希，再运行 B–E。正式首批入口为 <a href="campaign.py">campaign.py</a> 的 <code>all</code>，追加批和细化读出入口为 <a href="second.py">second.py</a> 的 <code>all</code>，端点独立核验为 <a href="endpoints.py">endpoints.py</a>。<a href="raw_control.py">raw_control.py</a> 对暖 FFT 的原样材料复核训练 PP。<a href="recycle_control.py">recycle_control.py</a> 在同一 T4 重放原版线性求解器与新独立列批量求解器。<a href="trajectory.py">trajectory.py</a> 为两个正式批次的所有软波与 LM 受理步做独立三频读出。正式训练每次均创建新进程，已封存的条目恢复前会检查哈希。墙钟和热态变化可能影响截止点，须按本次收据重算，不能直接用旧胜负替代。正式批单独恢复时可在同一私有目录再次运行对应入口。</p>
+<p>将 GPU 上的 <code>pilotB</code>、<code>pilotC</code>、<code>pilotD</code>、<code>pilotE</code> 和 <code>official</code> 结果目录完整取回本次私有归档后，在离线机执行前述检查和评分。使用已获授权的 Colab CLI 时，也可分段使用 <a href="receive.py">receive.py</a> 获取已封存的同名 ZIP。下例省略账号和凭证，<code>--session</code>、<code>--config</code>、<code>--folder</code> 只指向自己本次的作业。</p>
+<pre><code class="language-sh">python &quot;$src/receive.py&quot; pilotB pilotC pilotD pilotE \
+  target-01_finished target-03_finished logs pilotF \
+  h1_target-01_finished h1_target-03_finished extra_logs \
+  fine_target-01 fine_target-03 endpoints raw_check recycle checkpoints \
+  --session &quot;$SESSION&quot; --config &quot;$PRIVATE_CONFIG&quot; --folder &quot;$REMOTE_FOLDER&quot;
+</code></pre>
+<p>已存在且内容不同的数组拒绝覆盖。独立副本便于保留首批原始失败记录。完整步骤不会将任何留出或原始测量上传到计算端。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/fresnel/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

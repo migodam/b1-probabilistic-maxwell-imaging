@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立真值 · P2-v2 · 高对比反演与端口耗散</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　P2-v2　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与反例</a><a href="../wave/index.html">前向收敛</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="index.html" aria-current="page">独立真值</a><a href="../synthetic/index.html">开放体</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复算与交接</a><a href="../explorer.html">交互相图</a><a href="../atlas.html">三维图册</a></nav></header>
+<main><h1 id="_1">九个高对比材料条件的细网参考与跨网格诊断</h1>
+<p><a href="../index.html">总报告</a> · <a href="freeze.html">采集冻结</a> · <a href="observations.csv">观测索引</a> · <a href="resolution.html">网格诊断方案</a></p>
+<p><strong>把离散场方程解到很小的残差，仍不能保证换网格后预测相近。</strong> 两套细网独立求积和全波正演。九件材料的 90 个频点系统中，最大全域 VIE 逐列相对残差为 1.61×10⁻⁶。两套参考的材料投影到共同 12³ 网格后，连续材料相对差为 2.37%–6.60%，带外散射波差却达到 41.83%–112.13%。这里的参考只对指定离散和装置成立。</p>
+<h2 id="_2">同一个物体换网格后，预测差多少</h2>
+<p>表中材料名后的数字为峰值相对介电常数实部。每个波形单元先给总波差，再给扣空场散射波差，均以 32³ 参考归一。训练与 H1 分别拼接四频后再计算二范数。H2 为单独的 4.6 GHz。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">连续材料</th>
+<th style="text-align: right;">训练总波 / 散射波</th>
+<th style="text-align: right;">H1 总波 / 散射波</th>
+<th style="text-align: right;">H2 总波 / 散射波</th>
+<th style="text-align: right;">H2 差 / 噪声</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偏心核壳 6</td>
+<td style="text-align: right;">2.37%</td>
+<td style="text-align: right;">15.26% / 25.01%</td>
+<td style="text-align: right;">8.35% / 24.09%</td>
+<td style="text-align: right;">14.19% / 41.83%</td>
+<td style="text-align: right;">33.0</td>
+</tr>
+<tr>
+<td>偏心核壳 9</td>
+<td style="text-align: right;">2.37%</td>
+<td style="text-align: right;">21.43% / 51.03%</td>
+<td style="text-align: right;">20.78% / 70.60%</td>
+<td style="text-align: right;">25.00% / 97.17%</td>
+<td style="text-align: right;">70.1</td>
+</tr>
+<tr>
+<td>偏心核壳 12</td>
+<td style="text-align: right;">2.37%</td>
+<td style="text-align: right;">33.55% / 71.19%</td>
+<td style="text-align: right;">16.31% / 46.13%</td>
+<td style="text-align: right;">26.94% / 112.13%</td>
+<td style="text-align: right;">73.5</td>
+</tr>
+<tr>
+<td>空心立方体 6</td>
+<td style="text-align: right;">6.60%</td>
+<td style="text-align: right;">18.77% / 26.60%</td>
+<td style="text-align: right;">16.99% / 33.55%</td>
+<td style="text-align: right;">26.34% / 73.55%</td>
+<td style="text-align: right;">65.0</td>
+</tr>
+<tr>
+<td>空心立方体 9</td>
+<td style="text-align: right;">6.60%</td>
+<td style="text-align: right;">33.71% / 54.28%</td>
+<td style="text-align: right;">30.10% / 52.76%</td>
+<td style="text-align: right;">18.94% / 56.28%</td>
+<td style="text-align: right;">54.0</td>
+</tr>
+<tr>
+<td>空心立方体 12</td>
+<td style="text-align: right;">6.60%</td>
+<td style="text-align: right;">35.53% / 60.17%</td>
+<td style="text-align: right;">35.22% / 69.25%</td>
+<td style="text-align: right;">21.29% / 98.89%</td>
+<td style="text-align: right;">61.0</td>
+</tr>
+<tr>
+<td>双球 6</td>
+<td style="text-align: right;">3.91%</td>
+<td style="text-align: right;">7.37% / 18.32%</td>
+<td style="text-align: right;">4.37% / 19.49%</td>
+<td style="text-align: right;">11.90% / 59.75%</td>
+<td style="text-align: right;">32.0</td>
+</tr>
+<tr>
+<td>双球 9</td>
+<td style="text-align: right;">3.91%</td>
+<td style="text-align: right;">15.99% / 41.80%</td>
+<td style="text-align: right;">11.59% / 45.04%</td>
+<td style="text-align: right;">16.31% / 64.82%</td>
+<td style="text-align: right;">38.9</td>
+</tr>
+<tr>
+<td>双球 12</td>
+<td style="text-align: right;">3.91%</td>
+<td style="text-align: right;">23.34% / 56.71%</td>
+<td style="text-align: right;">16.75% / 68.75%</td>
+<td style="text-align: right;">17.56% / 84.81%</td>
+<td style="text-align: right;">44.5</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="24³ 与 32³ 的总波、散射波和噪声归一差异" src="grid_effect.png" /></p>
+<p><a href="grid_effect.pdf">矢量图</a> · <a href="grid_effect.csv">逐件表</a> · <a href="grid_frequency.csv">分频表</a> · <a href="grid_summary.csv">支撑、连通分量与费用</a></p>
+<p>取清洁复波 \(y_n\)、相同硬件的真实空场 \(b\)、独立复数读数个数 \(m\)，单个实分量的噪声标准差为 \(\sigma\)。对应的三种差异为</p>
+<p>\[
+d_{\mathrm{raw}}=\frac{\|y_{24}-y_{32}\|_2}{\|y_{32}\|_2},\quad
+d_{\mathrm{sca}}=\frac{\|y_{24}-y_{32}\|_2}{\|y_{32}-b\|_2},\quad
+d_{\mathrm{noise}}=\frac{\|y_{24}-y_{32}\|_2}{\sqrt{2m}\,\sigma}.
+\]</p>
+<p>对比度最高时，以相对介电常数实部 12 估计，4.6 GHz 材料波长仅覆盖 12³、24³、32³ 上的约 1.81、3.61、4.82 格。高精度求解固定网格的场并不保证连续体误差很小。把同一份预测对两套参考分别评分，有助于区分算法变化和数值模型变化。</p>
+<h2 id="_3">两球是否真的相互作用</h2>
+<p>设 \(w_j\) 是体素中球 \(j\) 的体积分数，\(X_j=(1+0.02i\cdot 3/f)x_{\max}w_j\)，总场 \(E\) 用两球共同求得。将球 \(j\) 的极化单独传播到球 \(\ell\)，定义</p>
+<p>\[
+\eta_{j\rightarrow\ell}
+=\frac{\|\sqrt{w_\ell}\,G X_j E\|_F}{\|\sqrt{w_\ell}\,B\|_F}.
+\]</p>
+<p>每个方向分子、分母分别汇总 18 列求范数。这个量回答另一球的极化场在本球内部有多强。它不把球移除后重新求解，因此不能解释为移去另一球的因果效应。不同方向的分母和接收体积不同，数值不必相等。另以物理 16 列复核，并列出各右端比值的最小值和最大值。</p>
+<p><strong>双球确实存在显著相互作用，当前参考的 IoU 也有明确的几何限制。</strong> 大球在小球内部的相对场强，24³ 为 0.505–0.893，32³ 为 0.477–0.883。反向分别为 0.347–0.730 和 0.333–0.782。只看原 16 个端口，两网格和方向合计为 0.338–0.935。单列可低至 0.096 或高至 2.600。介电常数越高并不保证相互作用越强。</p>
+<p>图 B 沿两球连心线取样。解析间隙中点为空气，24³ 与 32³ 该处体素的材料占比分别为 48.44%、35.94%。两个球的子采样没有落在同一体素，但含材料的体素可以共面相邻。三档材料在两套网格的原始 IoU 阈值 \(x\ge0.30\) 下均只有一个六邻连通分量。作为几何诊断，把阈值改为半峰值则均有两个。评分仍沿用原阈值。即使 IoU 很高，也不能推断恢复了这一空气间隙。</p>
+<p><img alt="双球几何、最窄间隙的网格采样及两向相互作用" src="interaction.png" /></p>
+<p><a href="interaction.pdf">矢量图</a> · <a href="interaction.csv">方向、频率与网格明细</a></p>
+<h2 id="_4">三档材料能否被网格变化混淆</h2>
+<p><a href="resolution.html">追加诊断</a>在 24³ 完成、32³ 仅取回 4.2 GHz 部分新系统时登记。给出真实几何、真实开关误差和仅含 6、9、12 三档的字典。用清洁四频波查询另一网格的三档同形模板，H1 和 H2 各自另作比较。绘出同档波形距离与最近异档距离的比值。大于 1 表示仅用波形距离匹配，错误的介电常数会优于正确值。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>查询网格 → 模板网格</th>
+<th style="text-align: right;">训练错档</th>
+<th style="text-align: right;">H1 错档</th>
+<th style="text-align: right;">H2 错档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³ → 32³</td>
+<td style="text-align: right;">0/9</td>
+<td style="text-align: right;">0/9</td>
+<td style="text-align: right;">1/9</td>
+</tr>
+<tr>
+<td>32³ → 24³</td>
+<td style="text-align: right;">0/9</td>
+<td style="text-align: right;">0/9</td>
+<td style="text-align: right;">2/9</td>
+</tr>
+</tbody>
+</table></div>
+<p>四频训练和 H1 均能分清这三个已知档位。H2 的三次误判全在最高对比度。以 24³ 波查询 32³，空心立方体的 12 档距离 9 档更近，距离比为 1.128。交换网格，核壳的 12 档偏向 9 档，双球的 12 档偏向 6 档，比值为 1.023、1.016。后两者离平局很近。这说明即使没有噪声且几何已知，单用高频波也可能被离散误差误导。它同时保留了多频条件下能够正确区分档位的正例。</p>
+<p><img alt="已知几何和三个候选介电常数时的跨网格距离比" src="resolution.png" /></p>
+<p><a href="resolution.pdf">矢量图</a> · <a href="resolution.csv">全部查询距离与最近档</a>。表中每行三列距离共用查询端清洁散射波范数作为分母，消除了候选强度对分母的影响。已知几何的三档选择只检查数值离散与材料效应的相对量级，不能直接推断任意空间分布下的 12³ 反演难度。反向查询仍是同一组几何和原波。</p>
+<h2 id="_5">观测的来源与暴露史</h2>
+<p><a href="freeze.html">原冻结</a>以母论文 V8 第 4.1、5.3 节为起点，沿用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">Inv_SLAM 三维母数据</a>的偶极阵列、器件模型和 70 dB 计时。三种几何各取峰值相对介电常数实部 6、9、12。九件材料共三种几何，频率、网格、源和预算都是配对条件。同族更改对比度没有增加独立几何样本。</p>
+<ul>
+<li>偏心核壳沿用母椭球。壳的实对比度为核的 5/8，对应壳层相对介电常数实部 4.125、6、7.875。</li>
+<li>空心立方体沿用旋转方壳、内腔与顶部圆孔，壳取各档峰值。</li>
+<li>近距离双球的半径为 \(0.246\lambda_0\) 和 \(0.188\lambda_0\)，间隙 \(0.036\lambda_0\)。两球介电常数相同，\(\lambda_0\) 是 3 GHz 真空波长。最窄间隙约 3.6 mm，仅为 24³、32³ 单格边长的 0.69、0.92 倍。</li>
+</ul>
+<p>核壳与空心立方体的 9 档来自 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/README.md">P2 首轮采集</a>，数值生成者为 Sol。两份真值及训练波、留出波、旧审计均复用原文件，校验摘要一致。旧两件已评分并用于本轮开发。Sol 在本轮生成其余七件，其中四件沿用已知形状，三件属于新双球几何。生成器与审计均不读反演轨迹。新七件的合法输入在四频就绪时写出，五频齐全后逐元素比对。H1、H2、真实器件误差与材料参考只供离线分析。</p>
+<p><a href="observations.csv">54 个观测 ID</a>给出数组位置、用途和旧 ID。在采集根目录中，legal 存 24³ 参考对应的训练测量及 12³ 逆网名义设计，vault 存其评分数据。ref32 下同名目录存 32³ 参考及原生 16³ 投影。再评分仍固定已估出的 12³ 材料和波形，不能直接把 16³ 材料标签当成 12³。计算连续材料的共同投影时，逐轴采用体积交叠平均。对 \(n=24,32\)，\(k=12\)，取 \(P_{ij}=[\min((i+1)n,(j+1)k)-\max(in,jk)]_+/n\)，三轴各乘一次 \(P\)。该投影保持全域均值，24³ 时与两格一组的块平均相同。</p>
+<h2 id="_6">观测和计量</h2>
+<p>16 个端口中有 4 个主动、12 个三态寄生。每频为 24 个码预留 12 s，其中每个源实际积分 0.11125 s。开关模型为 \(2\,\Omega\)、单程 1 dB、元件误差 ±0.5%。以单位功率波在 0.1 s 的参考信噪比 70 dB 计算，码测量每个实分量噪声标准差为 \(2.119996\times10^{-4}\)。同族所有档位和两种网格共用真实开关误差与热噪声方向。H1、H2 使用与训练不同的热噪声抽样。附带的固定四端口和理想全阵列视图按母协议另行生成，均不计入多码拟合。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>数组</th>
+<th style="text-align: right;">复数个数</th>
+<th>取样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四频训练</td>
+<td>coded_70</td>
+<td style="text-align: right;">960</td>
+<td>2.4、3.0、3.6、4.2 GHz，24 码，4×4 上三角</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>h1_70</td>
+<td style="text-align: right;">768</td>
+<td>上述四频，24 码，两个开路探头与 4 个源</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>h2_70</td>
+<td style="text-align: right;">240</td>
+<td>4.6 GHz，24 码，4×4 上三角</td>
+</tr>
+</tbody>
+</table></div>
+<p>四频与带外的总波矩阵保留全部有向读数，互易对的热噪声相同。取上三角可避免重复计权。H1 读数为开路探头电压的一半。在合成观测中，两只探头不注入电流。为复核互易性，生成器将其作为额外两个数学右端，与原 16 列一起求解。把探头转换为新的匹配端口会改变测量合同。</p>
+<h2 id="_7">求解器、计费与独立检查</h2>
+<p>体素边长 \(h=1.25\lambda_0/n\)。每条边取四个等距子胞心，以每格 64 点的材料均值形成实对比度 \(x\)。复对比度 \(X=(1+0.02i\cdot 3/f)x\)，\(f\) 以 GHz 计。全域为三分量立方脉冲 Galerkin 离散，保留原自项、近邻和源接收积分。代码按母程序的归一配对 \(C=-ich^3B^T\)，\(c&gt;0\)，与母论文 \(+i\omega\epsilon_0\) 的坐标关系见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/THEORY_ZH.md">P2 理论第 1 节</a>。</p>
+<p>只在已知合成几何的生成端，把原式 \(E-GXE=B\) 限制到非零体素。令 \(P\) 提取支撑，\(X=P^TX_P P\)。则</p>
+<p>\[
+(I-PGP^T X_P)E_P=PB,\qquad E=B+GP^T X_P E_P .
+\]</p>
+<p>左乘 \(P\) 即得第一式，回代第二式则 \(PE=E_P\)。因此支撑约化没有裁去外部传播。实际计算在支撑上保留求得的 \(E_P\)，外部单元按第二式延拓。将原全域离散模板转为 complex128 后卷积，逐列核对 \(\|E_j-GXE_j-B_j\|_2/\|B_j\|_2\)。complex64 模板和入射源的初始舍入仍在。小残差只约束已离散方程，不能替代对连续介质的误差估计。</p>
+<p><a href="collect.py">采集程序</a>使用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/block.py">原 18 列块 Arnoldi</a>，右侧自项对角预条件、两次正交化、块 Hessenberg 增量 QR 与缺陷校正。重启上限为 166 个块，同时受支撑维数约束。每个频率单独原子写出参考波和收据，保留失败重试入口。相同进程、网格与频率可共享背景模板，重用行的准备费为零。</p>
+<p>为避开同一负载公式回代自身，<a href="verify.py">审计程序</a>从 16 口散射矩阵 \(S\) 和开路探头传递 \(H\) 还原 \(Z=2(I-S)^{-1}-I\)、\(Z_p=H(Z+I)\)。把 12 条真实反射系数与四个主动口上的零组成对角阵 \(\Gamma\)，以 \(A\) 表示四列主动口单位向量，直接解</p>
+<p>\[
+[(I-\Gamma)Z+I+\Gamma]i=2A,\quad b_A=A^T(Z-I)i/2,\quad b_p=Z_p i/2 .
+\]</p>
+<p>这是由 \(a=(v+i)/2=A+\Gamma b\) 和 \(b=(v-i)/2\) 得到的 16 阶电流系统。与生成器在 12 个寄生口上作波消元所得的清洁复波比较。它核对的是终端代数，不能替代独立全波离散。</p>
+<p>全部 90 个频点系统共 2,160 组码加载。每组四个源。按每个频率的 24 码整块比较，主动口波和 H1 的最大相对差为 4.62×10⁻¹⁵ 与 4.12×10⁻¹⁶。加载电流系统的最大二范数条件数为 2.151。16 口散射矩阵最大奇异值为 0.4441，主阻抗 Hermitian 部分最小特征值为 0.4124。</p>
+<p>七件新材料共 70 个系统、1,260 个右端，最大 VIE 相对残差为 1.49×10⁻⁶。每个系统只需一个块 Krylov 周期，全部通过复核。下表只计新增采集。两个进程并行，各系统墙钟用时之和会超过整项采集的经过时间。起点包含当次所需的模板、材料和场，终点在终端读出与双球分解完成之后，写盘之前。格林算子右端数按每次卷积的列数累加，已包括全域审计和双球诊断。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>真值网格</th>
+<th style="text-align: right;">格林算子右端</th>
+<th style="text-align: right;">其中双球分解</th>
+<th style="text-align: right;">模板准备秒</th>
+<th style="text-align: right;">场解及审计秒</th>
+<th style="text-align: right;">双球分解秒</th>
+<th style="text-align: right;">墙钟累计秒</th>
+<th style="text-align: right;">CPU 秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24³</td>
+<td style="text-align: right;">27144</td>
+<td style="text-align: right;">540</td>
+<td style="text-align: right;">30.00</td>
+<td style="text-align: right;">505.32</td>
+<td style="text-align: right;">27.16</td>
+<td style="text-align: right;">569.52</td>
+<td style="text-align: right;">479.45</td>
+</tr>
+<tr>
+<td>32³</td>
+<td style="text-align: right;">30870</td>
+<td style="text-align: right;">540</td>
+<td style="text-align: right;">69.77</td>
+<td style="text-align: right;">1397.69</td>
+<td style="text-align: right;">59.26</td>
+<td style="text-align: right;">1543.67</td>
+<td style="text-align: right;">1315.87</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="frequency_audit.csv">逐频审计</a>保留支撑维数、重启、原方程最大残差、互易偏差和费用。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/README.md">首轮两件</a>的 M4 CPU 或 MPS 费用只作历史记录，其中 MPS 的 CPU 复核另计 mps_audit_rhs。新增 CPU 最大进程常驻峰值为 977.2 MiB。最长单系统共 131 个块步。所有采集费用与在线反演预算分开。</p>
+<h2 id="_8">复算入口</h2>
+<p>从解包后的工程根目录执行。现场只保留 P2-v2 数据包时，采集程序可直接读取其中已经按新 ID 封装的两件旧观测。需安装 NumPy、SciPy 和 Matplotlib。原生成器运行在 Colab 两核 Linux 云端 CPU 上，Intel Xeon 2.20 GHz，NumPy 2.4.6、SciPy 1.16.3，每进程一个 BLAS 与 FFT 线程。采集器使用 POSIX 文件锁。</p>
+<p>下列轻量审计核查<a href="files_sha256.json">原始文件摘要</a>、解析材料求积、训练及评分数组、18 列已有的原残差记录，再从完整端口矩阵独立重算所有清洁码波，逐项重放热噪声。它不重做体积场求解。</p>
+<pre><code class="language-sh">D=research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition
+O=.artifacts/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition
+python &quot;$D/verify.py&quot; --check-hashes --dest &quot;$O/check&quot;
+python &quot;$D/figures.py&quot; --tables &quot;$O/check&quot; --dest &quot;$O/check&quot;
+</code></pre>
+<p>如需从零复算新七件，可将 <a href="bundle.py">bundle.py</a> 生成的 solver.zip 在任务专用 CPU 环境解压，用下列两个进程共享目标目录。各进程按网格、频率、材料抢占文件锁，读取已通过的断点，跳过另一进程正在写入的系统。连续重跑同一命令可以补齐中断记录。两件旧 9 档只从归档中复制。跨机重算的浮点舍入、时间和文件摘要会随设备改变，原始包的摘要只用于核验归档完整性。</p>
+<pre><code class="language-sh">N=&quot;$O/regenerated&quot;
+python &quot;$D/collect.py&quot; --dest &quot;$N&quot; &amp;
+first_pid=$!
+python &quot;$D/collect.py&quot; --dest &quot;$N&quot;
+wait &quot;$first_pid&quot;
+python &quot;$D/assemble.py&quot; --legacy &quot;$O&quot; --dest &quot;$N&quot;
+python &quot;$D/verify.py&quot; --legacy &quot;$O&quot; --source &quot;$N&quot; --dest &quot;$N/check&quot;
+python &quot;$D/figures.py&quot; --source &quot;$N&quot; --tables &quot;$N/check&quot; --dest &quot;$N/check&quot;
+</code></pre>
+<p>远端仅需运行两条 collect 命令并等待。把两级 checkpoints 目录带回本地后，再在拥有发布数据的工程根目录中执行合并、核验和制图。新训练波来自 <a href="assemble.py">assemble.py</a> 对端口矩阵的码加载与噪声抽样。全部统计量和图由 <a href="verify.py">verify.py</a> 与 <a href="figures.py">figures.py</a> 生成。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition/README.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

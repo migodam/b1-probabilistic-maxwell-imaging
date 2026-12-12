@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端口耗散与收敛 · P2-v2</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#142d41;font:16px/1.65 system-ui,"PingFang SC",sans-serif}main{width:min(1100px,96%);margin:0 auto 50px}a{color:#04675f;text-underline-offset:4px}nav{display:flex;gap:18px;flex-wrap:wrap;padding:20px 0}nav strong{margin-right:auto;letter-spacing:.1em}h1,h2,p{margin:.45em 0}h1{font-size:clamp(1.75rem,5vw,2.5rem);line-height:1.3}h2{font-size:1.3rem}small,p{color:#43596a}section{background:white;margin-top:18px;padding:clamp(14px,3vw,30px);border:1px solid #d8e0e5;border-radius:12px}.controls,.legend{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}.controls{margin-top:15px}label{font-weight:600}button,select{font-size:1rem;color:inherit;background:#fff;border:1px solid #8a9da7;border-radius:6px;padding:6px 13px;cursor:pointer}button:hover{background:#ddefef}select{margin-left:8px}input{accent-color:#066861;vertical-align:middle;cursor:pointer}input[type=range]{width:min(33vw,200px);margin-left:10px}output{display:inline-block;min-width:3em;text-align:right}input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #a15610;outline-offset:3px}.series{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:12px}.series div{background:#f2f6f7;border-radius:7px;padding:8px 15px;flex:auto}.series b{display:block;font-size:1.38rem}.positive{color:#057261}.negative{color:#a83f16}.legend{font-size:14px;margin:14px 0 4px}.legend span:before,.legend label:before,td i{display:inline-block;content:"";background:var(--c);width:18px;height:3px;margin-right:7px;vertical-align:middle}.legend label{cursor:pointer}svg{width:100%;display:block;font:14px system-ui;color:#4c6071}.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:7px;text-align:right;border-bottom:1px solid #dbe5e9}td:first-child,th:first-child{text-align:left}aside{padding:9px 14px;border-left:3px solid #02776d;background:#eef7f3;margin:10px 0;font-size:.94rem}footer{padding-top:18px}b,output{font-variant-numeric:tabular-nums}@media(max-width:580px){main{width:94%}nav{font-size:14px;gap:12px}nav strong{display:none}body{font-size:15px}section{padding:10px}.controls,.legend{gap:9px}input[type=range]{width:42vw}svg{font-size:12px}}
+</style>
+<main>
+<nav><strong>PORT–MAXWELL　/　P2-v2</strong><a href="index.html">研究报告</a><a href="theory.html">理论证明</a><a href="atlas.html">三维图册</a></nav>
+<h1>端口耗散能把迭代带回单位圆吗？</h1>
+<p>两个前向模型共用品质因数 Q 和实材料对比度 χ。第一个可手算，第二个用 4 × 4 矩阵的实际幂范数检验短期放大。两者都不使用反演标签。</p>
+<div class="controls">
+<label>Q<select id="q"><option>5</option><option>20</option><option>100</option><option selected>500</option><option>2000</option></select></label>
+<label>对比度 χ<input id="chi" type="range" min="1" max="11" value="10"><output id="xc" for="chi"></output></label>
+<button id="reset">恢复示例</button></div>
+<section>
+<h2>01　单个谐振模的收敛边界</h2>
+<p>在原谐振频率，半宽 d = 1/(2Q) + w²y/(1 + 0.25y)。将耦合 w 调到零，可以观察严格暗模。β = 0.6，DR 移位 γ = 0.25。</p>
+<div class="controls">
+<label>耦合 w<input id="w" type="range" min="0" max="0.6" step=".005" value=".4"><output id="wc" for="w"></output></label>
+<label>实导纳 y<input id="y" type="range" min="0" max="4" step=".01" value="4"><output id="yc" for="y"></output></label></div>
+<div id="indicators" class="series"></div>
+<div class="legend"><span style="--c:#1b4262">Born</span><span style="--c:#b44a1b">CIE</span><span style="--c:#00796e">波 DR</span><span style="--c:#74818d">单位圆边界</span></div>
+<svg id="line" role="img" aria-label="实导纳与三种迭代的谱半径，对数纵轴"></svg>
+<aside id="crit" aria-live="polite"></aside>
+<small>图中竖线标出当前 y。谱半径严格小于 1 才保证所有初值收敛。这条标量线只讨论规定区间内的实导纳。</small>
+</section>
+<section>
+<h2>02　四模耦合下，半径与前 48 步可以背离</h2>
+<p>固定第二个模型的耦合矩阵，仅改变上方 Q 和 χ。对 1,300 个被动复导纳比较两种选择。一种最小化 ρ(T)，另一种最小化 ρ(T) + 0.065 ln max₀≤ₖ≤₄₈ ‖Tᵏ‖₂。T 是重组后的 CIE 迭代矩阵。</p>
+<div class="legend" id="legend"></div>
+<svg id="powers" role="img" aria-label="不同参考下的矩阵幂二范数，对数纵轴"></svg>
+<div class="table"><table><thead><tr><th>选择</th><th>参考 y</th><th>ρ(T)</th><th>‖Gᵥ‖₂</th><th>峰值</th><th>峰值步</th><th>‖T⁴⁸‖₂</th></tr></thead><tbody id="rows"></tbody></table></div>
+<aside id="effect" aria-live="polite"></aside>
+<small>纵轴随勾选项变化。两个峰值相等时取最早一步。幂范数考察最不利初值，单个实际残差可以小很多。有限候选上的最优值不保证材料反演更好。</small>
+</section>
+<footer><a href="results/phase.csv">标量边界 CSV</a>　<a href="results/damping.csv">四模候选结果 CSV</a>　<a href="wave/phase.py">矩阵与求解脚本</a></footer>
+</main>
+<script>
+const data=/*DATA*/{};
+const $=id=>document.getElementById(id),num=v=>(v>=1e4||v>0&&v<.001)?v.toExponential(2):Number(v.toPrecision(5)).toString();
+const opts=[['open','开路','#576879'],['matched','匹配','#7352a1'],['radius','最小半径','#b44a1b'],['joint','兼顾暂态','#00796e']];
+$('legend').innerHTML=opts.map(([id,label,c],j)=>'<label style="--c:'+c+'">'+label+'<input type="checkbox" id="'+id+'" '+(j>=2?'checked':'')+'></label>').join('');
+function graph(id,lines,xmax,ticks,title,cursor){
+ const el=$(id),W=Math.max(312,Math.round(el.getBoundingClientRect().width)),H=W<550?250:290,L=W<550?51:77,R=W-20,T=18,B=H-50;
+ el.setAttribute('viewBox','0 0 '+W+' '+H);
+ const vs=lines.flatMap(l=>l[0].map(v=>Math.log10(v))).concat([0]),lo=Math.floor(Math.min(...vs)-.025),hi=Math.ceil(Math.max(...vs)+.025);
+ const X=t=>L+(R-L)*t/xmax,Y=t=>B-(B-T)*(t-lo)/(hi-lo);
+ const text=(x,y,a,s)=>'<text fill="#485f71" text-anchor="'+a+'" x="'+x+'" y="'+y+'">'+s+'</text>';
+ const path=(x,y,u,v,c,d='')=>'<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+ let h='';
+ const stride=Math.max(1,Math.ceil((hi-lo)/6));
+ for(let j=lo;j<=hi;j++)if(j%stride===0){
+   h+=path(L,Y(j),R,Y(j),j?'#dfe6e9':'#74818d',j?'':'5 4')+text(L-7,Y(j)+4,'end',Math.abs(j)>2?'1e'+j:num(10**j));
+ }
+ for(let j=0;j<=ticks;j++){let x=xmax*j/ticks;h+=text(X(x),B+19,'middle',x)}
+ h+=text((L+R)/2,H-5,'middle',title);
+ if(cursor!==undefined)h+=path(X(cursor),T,X(cursor),B,'#83909a','3 3');
+ for(let [vs,c] of lines){
+   h+='<polyline fill="none" stroke="'+c+'" stroke-width="2.45" stroke-linejoin="round" points="'+vs.map((v,i)=>X(i*xmax/(vs.length-1))+','+Y(Math.log10(v))).join(' ')+'"/>';
+   let k=cursor===undefined?vs.indexOf(Math.max(...vs)):Math.round(cursor/xmax*(vs.length-1));
+   h+='<circle r="4.2" stroke="#fff" cx="'+X(k*xmax/(vs.length-1))+'" cy="'+Y(Math.log10(vs[k]))+'" fill="'+c+'"/>';
+ }
+ if(!lines.length)h+=text((L+R)/2,H/2,'middle','勾选参考以显示曲线');
+ el.innerHTML=h;
+}
+function refresh(){
+ let q=+$('q').value,x=+$('chi').value,w=+$('w').value,y=+$('y').value;
+ $('xc').textContent=x;$('wc').textContent=w.toFixed(3);$('yc').textContent=y.toFixed(2);
+ const d=1/(2*q),dc=.05/Math.sqrt(x**-2+1.2/x),wc=Math.sqrt(Math.max(0,(dc-d)/2));
+ function calc(y){
+   const g=.05/(d+w*w*y/(1+.25*y)),u=(g-.25)/(g+.25),b=.25*x;
+   return [x*g,x/(1+.6*x)*Math.hypot(.6,g),.5*Math.hypot(1+u*(1-b*b)/(1+b*b),2*b*u/(1+b*b))];
+ }
+ const z=calc(y),vs=Array.from({length:401},(_,i)=>calc(i/100));
+ $('indicators').innerHTML=[['开路 CIE',vs[0][1]],['当前 Born',z[0]],['当前 CIE',z[1]],['当前波 DR',z[2]]].map(([l,v])=>'<div>'+l+'　ρ<b class="'+(v<1?'positive':'negative')+'">'+num(v)+'</b></div>').join('');
+ graph('line',['#1b4262','#b44a1b','#00796e'].map((c,j)=>[vs.map(v=>v[j]),c]),4,4,'实导纳 y　·　纵轴为谱半径',y);
+ $('crit').textContent=(w===0?'当前是暗模，加载对三条曲线均无影响。':'')+(d>dc?'当前开路已满足 CIE 收敛条件。':'y ≤ 4 时要让 CIE 严格收敛，需要 w > '+num(wc)+'。')+' 当前半宽 '+num(d+w*w*y/(1+.25*y))+(z[1]<1?' 大于':' 未超过')+'临界值 '+num(dc)+'。';
+ const a=data[q+'_'+x],r=a.radius,j=a.joint;
+ graph('powers',opts.filter(([id])=>$(id).checked).map(([id,,c])=>[a[id].amp,c]),48,6,'迭代步 k　·　纵轴为 ‖Tᵏ‖₂');
+ $('rows').innerHTML=opts.map(([id,l,c])=>{let t=a[id],k=t.amp.indexOf(Math.max(...t.amp));return '<tr><td><i style="--c:'+c+'"></i>'+l+'</td><td>'+num(t.re)+(t.im===0?'':(t.im>0?' + ':' − ')+num(Math.abs(t.im))+'i')+'</td><td class="'+(t.rho<1?'positive':'negative')+'">'+num(t.rho)+'</td><td>'+num(t.normG)+'</td><td>'+num(t.peak)+'</td><td>'+k+'</td><td>'+num(t.amp[48])+'</td></tr>'}).join('');
+ $('effect').textContent=(r.re===j.re&&r.im===j.im?'两个准则选中同一个导纳。':'从最小半径改为兼顾暂态，谱半径从 '+num(r.rho)+' 变至 '+num(j.rho)+'，峰值从 '+num(r.peak)+' 变至 '+num(j.peak)+'。')+' 第 48 步的最坏放大倍数分别为 '+num(r.amp[48])+' 和 '+num(j.amp[48])+'。';
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',refresh));
+$('reset').onclick=()=>{$('q').value=500;$('w').value=.4;$('y').value=4;$('chi').value=10;opts.forEach(([id],i)=>$(id).checked=i>=2);refresh()};
+window.addEventListener('resize',refresh);refresh();
+</script></html>

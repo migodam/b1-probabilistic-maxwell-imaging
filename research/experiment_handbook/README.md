@@ -374,3 +374,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 端口波中的子网格误差、共享相漂与错档识别
 
 查 p4v2_field、p4v2_contact、p4v2_delay、p4v2_sweep、p4v2_thermal、p4v2_transfer、p4v2_four。前两组同六件。旧材料、负载和新热噪控制分开计数。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)
+
+
+<!-- PM_P2_V2_20261212 -->
+## 高对比三维与端口耗散 P2-v2
+
+开放域用 pm_p2_v2_3d_20261212，Q=500 闭腔用 pm_p2_v2_pec500_20261212。每件有独立的训练、探针和带外 ID。随机两组各 18 件分列。实测沿用 fresnel3d_iop2009_pp13_tp5_20261208。 [报告](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/index.html) · [证明](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/theory.html) · [复算](../pm_ext_p2_v2_highcontrast_fixedpoint_20261212/handoff.html)
