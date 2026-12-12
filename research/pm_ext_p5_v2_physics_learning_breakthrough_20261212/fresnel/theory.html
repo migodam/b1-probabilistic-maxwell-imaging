@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实测公式 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../frontier.html">三轴比较</a><a href="../theory.html">公式与证明</a><a href="../development.html">开发轨迹</a><a href="../protocol.html">冻结方案</a><a href="../tables.html">逐件结果</a><a href="index.html">实测细节</a><a href="protocol.html">实测合同</a><a href="reproduce.html">实测复算</a><a href="theory.html" aria-current="page">实测公式</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">用原波切线约束连续坐标网络的改动</h1>
+<h2 id="_2">共同离散方程</h2>
+<p>本节以 \(e^{-i\omega t}\) 约定推导。24³ 全域均匀网格的三分量体电流为 \(J\)，实对比度 \(x=\varepsilon_r-1\) 的作用为 \(X=\operatorname{diag}(x)\otimes I_3\)。发射或虚拟接收源的入射场记为 \(U\)。母算子包含立方体自项与近体元积分，互易给出 \(G=G^T\)。离散体积分方程为</p>
+<p>\[
+E_U=U+GJ_U,\qquad J_U=X E_U.
+\]</p>
+<p>记 \(S=\{i:x_i&gt;0\}\)。由第二式得到 \((J_U)_{S^c}=0\)，将第一式在 \(S\) 上代入第二式，再把任意待更新坐标集记为 \(W\)，得到</p>
+<p>\[
+(I-X_SG_{SS})(J_U)_S=X_S U_S,\qquad
+(E_U)_W=U_W+G_{WS}(J_U)_S .
+\]</p>
+<p>这给出给定稀疏材料下的精确求解。上限 768 和小于 0.02 的体元清零都只发生在细网材料提议时。它们是额外先验，会损失低对比、分布广的材料。解场时每个频率使用一次复单精度 LU，再用双精度核重算并修正残差。若 \(b=X_SU_S\)，在支撑上取残差 \(r=b-J_S+X_SG_{SS}J_S\)。空气格对原方程的左右两项都为零，故支撑内的 \(\|r\|/\|b\|\) 与全域相同。在最终收发状态逐模式检查 \(10^{-5}\) 门槛，同时在独立通道上把电流扩回全盒，用母 FFT 卷积复验。</p>
+<h2 id="_3">一次场求解如何用于多个方向</h2>
+<p>令 \(V\) 为有限距离接收模式的虚拟入射场，\(a\) 含体素体积和接收标度。记 \(Z=aV^TJ_U\)，其中上标 \(T\) 表示普通转置。由 \((I-XG)X=X(I-GX)\)，在两侧可逆时可写</p>
+<p>\[
+(I-XG)^{-1} X=X(I-GX)^{-1}
+=\big[(I-XG)^{-1}X\big]^T.
+\]</p>
+<p>因此 \(Z=aJ_V^TU\)，可用 36 个接收源得到全部 81 个发射源的复波。只在实际求材料方向时追加 81 个发射场，重用同一频率、同一材料的分解。改变材料时更新分解。对 \((I-XG)J_U=XU\) 微分，有</p>
+<p>\[
+(I-XG)dJ_U=dX(U+GJ_U)=dX E_U.
+\]</p>
+<p>又有 \(E_V=(I-GX)^{-1}V\)，所以</p>
+<p>\[
+dZ=aV^T(I-XG)^{-1}dX E_U=aE_V^T dX E_U.
+\]</p>
+<p>这里保留完整三分量乘积。投影到各源合法 PP 键，先共轭再乘独立标准件的复增益，按原权重与观测范数归一化，得到实材料到复观测的切线 \(K\)。共轭源于该数据链既有仪器约定。对复内积 \(s^H t\) 取实部时，</p>
+<p>\[
+\operatorname{Re}\langle r,g\overline{dZ}\rangle
+=\operatorname{Re}\langle g\overline r,dZ\rangle .
+\]</p>
+<p>故反向应用先把增益映射拉回，再施加物理切线的 Hermitian 转置并取实部。下文记这一实伴随为 \(K^*\)，等价于把实部和虚部堆叠后作矩阵转置。冻结说明中的 \(J^*J\) 即这里的 \(K^*K\)。\(K\) 及 \(K^*\) 对同一线性化点增加的体域求解数为零。这个实测链没有 5+1 电路、开关码或闭腔。</p>
+<h2 id="_4">两种更新只在细网先验处分开</h2>
+<p>每个频率阶段的残差记为 \(r\)，含该阶段全部可见复波。设</p>
+<p>\[
+R=\frac{5\cdot10^{-5} I + 10^{-3} D^T D}{n^3},
+\qquad
+F(x)=\tfrac12\|r\|^2+\tfrac12 x^T R x.
+\]</p>
+<p>\(D\) 是有效面邻差。先用空气态 Jacobian 回投当前残差，结合正则梯度筛选潜在新坐标。\(W\) 含所有非零格，可从全盒重新选取，未限定位置。对 \(W\) 用畸变场精确梯度，在盒上去掉梯度朝外且位于边界的坐标。记 \(P\) 为相应自由坐标到全域的注入。两臂共同解</p>
+<p>\[
+\big[P^T(K^*K+R)P+\mu I\big]d
+= -P^T(K^*r+Rx),\qquad z=\Pi_{[0,7]}(x+Pd).
+\]</p>
+<p>这里 \(\mu&gt;0\) 为 LM 阻尼，CG 有限步近似解。C 把 \(z\) 交给稀疏投影。B 先用共享的 <a href="../implicit.py">implicit.py</a> 从固定种子在归一化坐标 \([-1/2,1/2]^3\) 上拟合本次 \(z\)。编码含坐标和四组正弦、余弦。27 维特征进入两层 48 维带 SiLU 和残差连接的标量场，参数数为 \((27+1)48+(48+1)48+49=3745\)。每次前向候选独立做 64 步加权自拟合，前景权值为 \(1+2z/\max(0.05,\|z\|_\infty)\)。含盒投影、有限幅度总量调整与梯度减弱边缘混合后的结果记为 \(D_\theta(z)\)。只有内部坐标场可以在连续坐标任意采样，物理数据项和最终材料保持 24³。没有离线波对和跨物体模型状态。</p>
+<h2 id="_5">让弱可见方向保留更多先验</h2>
+<p>把 \(q=(D_\theta(z)-z)_W\)，\(K_W\) 为 \(W\) 上的实线性复波切线。在工作坐标求</p>
+<p>\[
+ u_* = \arg\min_u\ \frac12\|K_W u\|^2+
+                        \frac{\mu}{2}\|u-q\|^2.
+\]</p>
+<p>其梯度为 \(K_W^*K_Wu+\mu(u-q)\)，Hessian 最小特征值至少为 \(\mu\)，解唯一，满足</p>
+<p>\[
+(K_W^*K_W+\mu I)u_* = \mu q.
+\]</p>
+<p>在实表示中写 \(K_W^*K_W v_i=s_i^2 v_i\)。左乘 \(v_i^T\)，得到 \(v_i^T u_* = [\mu/(s_i^2+\mu)]v_i^T q\)。低灵敏度方向比高灵敏度方向保留更多变化。因为每个系数在 \([0,1]\) 且 \(s\mu/(s^2+\mu)\le\sqrt\mu/2\)，可得</p>
+<p>\[
+\|u_*\|\le\|q\|,\qquad
+\|K_W u_*\|\le\tfrac12\sqrt\mu\|q\|.
+\]</p>
+<p>实际代码对第二个子问题用至多 8 步 CG，误差必须考虑。设其残差为 \(e=\mu q-(K_W^*K_W+\mu I)u\)，则</p>
+<p>\[
+\|u-u_*\|\le\|e\|/\mu,\qquad
+\|K_W(u-u_*)\|\le\|e\|/(2\sqrt\mu).
+\]</p>
+<p>第二式沿同一组特征向量使用 \(s/(s^2+\mu)\le1/(2\sqrt\mu)\) 得到。B 将修正范数再限制为 \(0.7\|z-x\|\)，加入 \(z\) 后做非负盒和稀疏投影。截断、阈值切换与多重散射使线性化界无法控制最终留出。因此接受点必须在 210 秒内通过同阶段完整原波计算，拟合误差和目标函数同时下降。未通过则按冻结规则增大阻尼重试，第三次退回纯物理更新。最终评分只用已封存的 24³ 全频审核点。</p>
+<h2 id="_6">提前截断仍有哪条保证</h2>
+<p>对于由零向量开始、精确算术的标准 CG，这里甚至不需要收敛假设。第 \(m\) 次迭代得到的 \(u_m\) 位于相应 Krylov 子空间，残差 \(e_m\) 与整个子空间正交。直接代入 \(u_m^T e_m=0\) 得</p>
+<p>\[
+\begin{aligned}
+\|K_Wu_m\|^2+\mu\|u_m\|^2 &amp;= \mu u_m^Tq,\\
+\|K_Wu_m\|^2 + \mu \|u_m-q/2\|^2 &amp;= \frac{\mu}{4}\|q\|^2.
+\end{aligned}
+\]</p>
+<p>所以截断后仍有 \(\|K_Wu_m\|\le\sqrt\mu\|q\|/2\)。同理，由第一行和 Cauchy 不等式可得 \(\|u_m\|\le\|q\|\)。直接以 \(q\) 为修正的放大可能达到 \(\|K_W\|\|q\|\)，两者相差受当前曲率和阻尼支配。不能由这个最坏方向的界声称每一个输入 q 都会降低留出误差。</p>
+<p>浮点情形无需假设共轭性保留到最后一步。用实测残差 \(e_m\)，第二行右侧需加 \(-u_m^Te_m\)，直接给出</p>
+<p>\[
+\|K_Wu_m\|^2\le\tfrac{\mu}{4}\|q\|^2+\|u_m\|\|e_m\|.
+\]</p>
+<p>程序记录的 CG 量是递推残差，实际有限精度的矩阵乘法误差可能在递推中累积。因而不使用递推量代替独立原方程审核。最后的盒和稀疏投影也可能让方向重新进入强可见空间。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

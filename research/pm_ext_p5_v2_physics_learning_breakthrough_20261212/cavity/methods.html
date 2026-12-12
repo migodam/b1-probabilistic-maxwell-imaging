@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔复算 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../frontier.html">三轴比较</a><a href="../theory.html">公式与证明</a><a href="../development.html">开发轨迹</a><a href="../protocol.html">冻结方案</a><a href="../tables.html">逐件结果</a><a href="../fresnel/index.html">实测细节</a><a href="index.html">闭腔</a><a href="tables.html">闭腔分数</a><a href="protocol.html">闭腔合同</a><a href="methods.html" aria-current="page">闭腔复算</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">闭腔物理约束的神经场先验</h1>
+<p><a href="index.html">结论</a> · <a href="protocol.html">事前合同</a> · <a href="inputs.csv">18 个观测 ID</a> · <a href="tables.html">全部端点</a> · <a href="../implicit.py">共享先验</a></p>
+<h2 id="_2">物理问题与隔离</h2>
+<p>沿用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p5_physics_learning_20261212/cavity/METHODS_ZH.md">P5 闭腔物理合同</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highq_parasitic_20261209/geometry.py">高 Q 闭腔母算子</a>、V8 的端口复用与互易梯度（<a href="../theory.html">本轮逐步推导</a>）。六件独立介质由 Inv_SLAM 寄生口研究生成，闭腔相同材料已在高 Q 组、强对照及 P5 报道。任何频率、方法、端口或噪声都不算新样本。本轮只重放原有测量，禁用测试标签、历史重建、目标模板、留出复波做训练、模型选择、阈值决定或早停。坐标网络所见仅为本次物理更新后的标量材料和局部曲率。无跨件参数传递。</p>
+<p>六面 PEC，腔体尺寸为主频波长的 (0.80,0.72,0.64)，材料域为边长 0.24 的立方体。3.00 GHz、12 个探针模式、4 个活动端口、20 码、75 dB、2 Ω、单程 1 dB。主观测取 200 个互易复数。新站 H1 是 14 口系统的两个额外匹配接收口，保留 8 个源收复数。H2 在 3.36 GHz 使用 8 个新负载码，取 80 个上三角复数。H2 不能单独识别变频效应。造波用 12³ 细网，反演用 6³ 体素，边界与端口工作面沿用母合同，未模拟前端漂移。带噪拟合包含实际开关容差，在线只用标称负载。</p>
+<h2 id="_3">可微物理链</h2>
+<p>按 exp(−iωt)，50 Ω 阻抗归一。f 为相对 3 GHz 频率，β=−2πif。材料对比度 x 在每单元三个分量重复成对角矩阵 X。空场单位端口激励 B₀，功率比例 a，单元体积 ΔV，公共空场阻抗修正 ΔZempty。一次开路体求解有 12 个右端。</p>
+<pre><code>E = B₀ + G β X E
+Z = Z₀ − a ΔV B₀ᵀ β X E + ΔZempty
+dZ = −a ΔV β Eᵀ dX E
+</code></pre>
+<p>取电流 j=βXE，微分得 (I−βXG)dj=β dX E。利用离散互易 Gᵀ=G，B₀ᵀ(I−βXG)⁻¹=Eᵀ，代入端口工作即得 dZ。消去零材料单元的零电流后求解，雅可比仍用全部单元重建场。相对状态残差记录非零单元的开路体方程左、右两端之差的 Frobenius 范数除以右端范数。设 P=(Z+I)⁻¹，S=I−2P，则 dS=2P dZ P。第 k 个被动端接为对角 Γₖ。用 A 和 p 分别表示活动、被动端口。</p>
+<pre><code>L_A = I
+L_p = (I − Γₖ S_pp)⁻¹ Γₖ S_pA
+Fₖ = S_AA + S_Ap L_p
+dFₖ = Lᵀ dS L
+</code></pre>
+<p>由微分可知 dL_p=(I−ΓₖS_pp)⁻¹Γₖ(dS_pA+dS_pp L_p)。因 S、Γₖ 对称，且 (I−ΓₖS_pp)⁻¹Γₖ=Γₖ(I−S_pp Γₖ)⁻¹，所以 S_Ap(I−ΓₖS_pp)⁻¹Γₖ=L_pᵀ。将 dL_p 代回 dFₖ 便得末式。此处全用普通转置。20 码不增加体域伴随求解。实值最小二乘把上三角残差实部和虚部拼成实向量 r，雅可比 J 亦然，梯度 Jᵀr 对应复表示的 Re(Jᴴr)。二者均除以每实部热噪声与母开发材料离散误差的平方和开根。</p>
+<h2 id="_4">网络只控制边界代价</h2>
+<p>取 α=.75，τ=.55，R 由 I/α 与全部相邻差分 D/τ 纵向拼接。x 初值 .12。当前合法步集为所有满足 0≤x+d≤4、|dᵢ|≤.8 的 d。给正对角 W，定义</p>
+<pre><code>q_W(d) = ½ ‖r+Jd‖² + ½ (x+d)ᵀRᵀWR(x+d) + μ ‖d‖² / 2
+H_W = JᵀJ + RᵀWR + μ I
+</code></pre>
+<p>每步先解 W=I 的严格凸盒二次步 d₀，记 z=x+d₀。C 直接审计 z。D 取 h=z。B 取连续场近端 h。D 和 B 将各面差分对应权重设为 wₑ=[1+(Dₑh/τ)²]⁻¹ᐟ²，幅度项保持 1，随后从同一 x、J、r、μ 重解整个二次问题。固定 h，wₑ 是光滑 TV 型面代价 √(1+v²) 在 v² 处的切线斜率的两倍。h 与最终候选不同，不能据此断言整条日程单调优化某个固定 TV 能量。每个候选都用真实原波重算，要求原波平方残差、本轮 W 下的非线性正则目标同时下降。边界候选拒绝后仍可审计 z。阻尼、停止及 KKT 阈值见<a href="protocol.html">冻结表</a>。跨轮权重会变，原波严格下降不推出留出波下降。</p>
+<h3 id="_5">为什么网络改动受物理可见性约束</h3>
+<p>记 d_W 为第二次严格凸子问题的唯一解，v=d_W−d₀。同一凸约束集的最优性给出</p>
+<pre><code>vᵀ ∇q_I(d₀) ≥ 0
+vᵀ ∇q_W(d_W) ≤ 0
+∇q_W(d_W) − ∇q_I(d₀) = H_W v − Rᵀ(I−W)Rz
+</code></pre>
+<p>第二个不等式减第一个，得</p>
+<pre><code>‖Jv‖² + ‖W¹ᐟ²Rv‖² + μ‖v‖² ≤ vᵀ Rᵀ(I−W)Rz
+‖v‖_{H_W} ≤ ‖Rᵀ(I−W)Rz‖_{H_W⁻¹}
+</code></pre>
+<p>最后一步在 H_W 内积下用 Cauchy–Schwarz，v 为零时结论平凡。若两解位于同一活动面，活动坐标位移为零，自由坐标两梯度均为零，第一行取等号。该界在精确解下成立。对数值解，可将两次 KKT 投影误差无穷范数之和乘 ‖v‖₁ 加在第一行右侧。它说明高可见性方向会支付 ‖Jv‖² 代价，网络只能通过改变面权提供驱动力，无法修改数据项、校准或观测。对未见频率或站点没有同样的界。D 与 B 的差量才检验使用网络估计边界的增益。</p>
+<h3 id="_6">如何区分网络作用和普通保边</h3>
+<p>再让 B、D 从完全相同的 x、r、J、μ 出发。记 T=D/τ 为缩放面差分，y_D=x+d_D，δ=d_B−d_D。重复上述相减，用 W_D 代 I，得</p>
+<pre><code>(μ+α⁻²) ‖δ‖² ≤ δᵀ Tᵀ diag(w_D−w_B) T y_D
+                 ≤ ‖δ‖ ‖T‖₂ ‖w_D−w_B‖∞ ‖T y_D‖
+</code></pre>
+<p>标量权重 w(t)=(1+t²)⁻¹ᐟ² 的导数为 −t(1+t²)⁻³ᐟ²，绝对值在 |t|=1/√2 处达到 2/(3√3)。据中值定理，</p>
+<pre><code>‖δ‖ ≤ 2 ‖T‖₂ ‖T(h−z)‖∞ ‖T y_D‖ / [3√3(μ+α⁻²)]
+</code></pre>
+<p>它给出同一起点、同一阻尼下神经场相对普通保边的单步影响上界。若网络只产生空间常量偏移，T(h−z)=0，两者二次步完全相同。多步迭代可能改变活动集、触发不同拒绝与回退，因此这条界不能直接套到两个最终重建上。</p>
+<h3 id="_7">共享的连续三维场</h3>
+<p>体素中心归一到 [−.5,.5]³，输入包括 2r 与四组逐坐标正余弦。频率 q 依次为 .5、1、min(2,.33n)、min(4,.42n)，相位 2πqr，振幅为 1/√max(1,q)。27 维编码经过宽度 48 的 SiLU 层、带跳接的同宽 SiLU 层和标量线性读出。参数为 (27+1)×48+(48+1)×48+49=3745。每轮从相同种子 5121264 重置，Adam 64 步，前 40 步步长 .009，其余 .003，动量 .9 和 .99。只拟合 z 与物理曲率对角 a=diag(JᵀJ)，不复用上一次训练权重。</p>
+<pre><code>s = max(maxᵢ zᵢ, .05)
+uᵢ = zᵢ / s
+pᵢ ∝ clip(√(aᵢ / max(mean(a),10⁻¹⁸)), .25, 4) (1+2uᵢ)
+min_θ Σᵢ pᵢ [fθ(rᵢ)−uᵢ]²
+</code></pre>
+<p>把 sfθ 截到盒内，按 z 与预测正值和的比率重标，比例限制到 [.5,2] 后再次截盒，记为 b。为保留强边界，定义</p>
+<pre><code>eᵢ = Σ_{j 与 i 共面} (uᵢ−uⱼ)²
+mᵢ = .12+.48/[1+eᵢ/(6×.15²)]
+hᵢ = (1−mᵢ) zᵢ + mᵢ bᵢ
+</code></pre>
+<p>只有 fθ 是连续场。h 是指导面权的体素量。最终交付材料仍是全波审计通过的 6³ 体素。此处“近端”指物理更新中的学习修正，不主张此网络是某个凸函数的近端映射。对照图使用实际最终体素。解析场的独立梯度、连续采样和受限二次问题已知解检查见 <a href="profile_inr.py">profile_inr.py</a> 与 <a href="profile.json">profile.json</a>。</p>
+<p><a href="https://ieeexplore.ieee.org/abstract/document/11153069">Multi-Frequency Neural Born Iterative Method</a> 以二维多频物理约束和多任务学习训练 Born 迭代网络。<a href="https://arxiv.org/abs/2608.02937">ScoreField 预印本</a> 在对比度与电流的双场中引入预训练分数先验。本实现不需要预训练分数网络，材料候选必须通过原端口算子。<a href="https://arxiv.org/abs/2601.12831">数据一致学习综述</a> 所述零空间方法与本地非线性可见性界适用条件不同。此处未证明非线性全局稳定性或扩散后验采样。</p>
+<h2 id="_8">封存与独立计分</h2>
+<ol>
+<li><a href="engine.py">engine.py</a> 在线仅读母包 contract.json、legal.npz 的几何、名义负载、共同空场、噪声及同条件带噪读数。输出逐件全部试步、原波、网络候选、KKT、定时记录，最后写 materials.npz 与 materials.json。</li>
+<li><a href="readout.py">readout.py</a> 另起进程，先把 18 份材料在 H1、H2 的裸阵矩阵写入 bare.npz，再从母包 sealed.npz 仅取名义设计 h2_code。该键与保护数组共存。装配 H2 后输出 predictions.npz 和 seal.json。模态馈电空场阻抗不依赖材料格，离线另查空场与端接重建偏差。</li>
+<li><a href="evaluate_closed.py">evaluate_closed.py</a> 见证上述封存后才读取参考标签和留出测量，复用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_parasitic_ceiling_break_20261209/evaluate.py">母评分器</a>。主格为 6³，阈值 χ≥.35，背景为阈值外预测量的 RMS，内部为阈值内相对 L2。另将每体素重复 2³ 次对比原造波 12³ 材料。留出主分数为带噪波误差的 RMS 除以额定复噪声 σ=.0002。若误差仅为独立同分布圆对称高斯热噪声，则 2m 个实分量给出的单组门限为 √(χ²分布的 .995 分位数 / 2m)。两组按 Bonferroni 合计 99%，仅解释同一端点。另报相对带噪散射增量与无噪评分。</li>
+<li><a href="verify.py">verify.py</a> 独立重算所有材料和波分数及当时决策。H2 用 Γ(I−S_pp Γ)⁻¹ 的另一消元顺序重放得到。<a href="diagnose.py">diagnose.py</a> 在所有预测和评分锁定后才将 6³ 参考材料送入 H1/H2，令 c=F₆(x₆)−F₁₂(x₁₂)，d=F₆(x̂)−F₆(x₆)。无噪平方误差为 ‖c‖²+‖d‖²+2Re(cᴴd)，方向余弦分母为 ‖c‖‖d‖。c 是忠实粗格的偏差，其他估计可通过抵消取得更低波误差。另对第一件 C 的首个 H2 码，将被动口电流作为额外未知量独立求解，交叉核查波、完整雅可比及有限差分方向导数。全部额外费用单列。</li>
+</ol>
+<h2 id="_9">复现</h2>
+<p>从项目根目录运行。所需软件为 Python、NumPy、SciPy、PyTorch、threadpoolctl 和 Matplotlib。数值环境按 <a href="summary.json">summary.json</a> 记录。使用与<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-vvna-strong-controls-20261210">母轮强对照包</a>相同的 closed_modal 输入。默认位置为 .artifacts/port_maxwell_highq_parasitic_20261209/closed_modal，必须有 contract.json、legal.npz、sealed.npz。也可设置 P5_CAVITY_INPUT 指向这三件文件的父目录。脚本复用下列项目相对路径。</p>
+<ul>
+<li>research/port_maxwell_highq_parasitic_20261209 下的 window.py、geometry.py、score_window.py。</li>
+<li>research/port_maxwell_parasitic_ceiling_break_20261209 下的 acquire.py、design.py、forward.py、fit.py、inverse.py、evaluate.py、network.py。</li>
+<li>research/port_maxwell_vector_20261206 下的 pilot_vec_cavity.py、pilot_yee.py。</li>
+<li>历史对照读 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_vvna_strong_controls_20261210/evidence/scores.csv">VVNA 强对照</a> 与 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p5_physics_learning_20261212/cavity/scores.csv">P5 固定双边</a>。</li>
+</ul>
+<p>在独立工作副本操作。程序会写入本目录下的表和图。P5V2_CAVITY_OUTPUT 应指向新的数值目录，避免覆盖封存回执。</p>
+<pre><code class="language-sh">export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+K=$U/cavity
+export P5V2_CAVITY_OUTPUT=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212/cavity_replay
+python &quot;$K/profile_inr.py&quot;
+python -u &quot;$K/engine.py&quot;
+python &quot;$K/readout.py&quot;
+python &quot;$K/evaluate_closed.py&quot;
+python &quot;$K/verify.py&quot;
+python &quot;$K/prefix.py&quot;
+python &quot;$K/diagnose.py&quot;
+python &quot;$K/signed.py&quot;
+python &quot;$K/tables.py&quot;
+python &quot;$K/plot_closed.py&quot;
+</code></pre>
+<p>已有封存数值时，把 P5V2_CAVITY_OUTPUT 设到含 seal.json 的目录，执行最后七行即可。若已有原始 CSV 和误差分解，也可仅重建表和图。materials.npz 与 predictions.npz 的前两轴依次为材料 01…06 与 C、D、B。每件分档 NPZ 内 probes 按原波试步顺序存材料，首项为共同初值。guides 保存各次网络指导量。trace_json 顺次含试步、二次解、神经场及最终回执。计时以进程内函数起点为准，不含导入库，按一次通用模型装配的全额费用扣减每个独立的 210 秒上限。原采集、新站新频读出、文件封装和离线分析另记。所有在线坐标拟合和重试均计入对应臂。</p>
+<h2 id="_10">本机调度与独立算例</h2>
+<p>CPU 独立会话分配四次未成功。实际启动各程序在命令前加 <code>nice -n 19</code>。拟合逐件串行，交替使用全部六种臂序。单件三臂之间不插入其他求解。物体之间间隔至少两秒，计入整批墙钟，独立记录 inter_case_pause_s。</p>
+<p><a href="profile.json">独立解析场</a> 取连续非负正弦斜纹乘各向同性高斯包络，再加标准差 .12 的噪声并截去负值。6³、24³ 的输入相对误差为 .4118、.4264，经相同先验后为 .3780、.3375。在 100 个非网格坐标对连续读出作方向微分，自动微分与中心有限差分的整体相对差为 4.64×10⁻⁵ 和 4.96×10⁻⁵。64 步拟合及构造分别耗时 .150 s、2.063 s，进程 CPU .063 s、.778 s。该独立解析信号用于检验连续函数与实现，不能替代目标复波验证。另用已知最优点的 216 维随机正定盒二次问题（140 个活动边界）检查求解，最大坐标偏差 1.36×10⁻¹⁵。</p>
+<p><a href="work.csv">同件等工作量核账</a> 在启动拟合后补充，限于合法拟合波。按每件三臂末次受理时间、实际正演数和受理步数的各自最小值，查当时已通过审计的点。该表不给前缀材料或留出波打分，不改变任何主端点。</p>
+<h2 id="_11">追加的逐件数值审计</h2>
+<p><a href="signed.py">增广重算</a> 在全部主分数确定后补充，仅检查已封存的同一组波。H1 取四个活动口和两个接收口构成六口阻抗矩阵，另八口各接单位归一阻抗，在体方程中增加八个电流未知量。转换为六口散射矩阵后读取末两行、前四列。H2 每个新码独立使用 Zₗ=(1+Γₗ)/(1−Γₗ)，开路项按无穷大阻抗处理，将负载与材料耦合直接求解，取四口散射矩阵。两种验证均避开先解完整开路矩阵再做端口消元的原预测路径。每端点 1 次 H1、8 次 H2，18 端点共 162 次。另重放各臂倒数第二个受理点的两组波，记录末步移动，禁止参与端点选择。数值交叉检查共用材料网格、格林算子与端口归一，对共同建模误差不敏感。</p>
+<p>用 σ 归一各组复数，m 为该组样本数，取内积 ⟨a,b⟩=Re(aᴴb)/m。c 为跨网项，dᵢ 为估计项，n 为细格无噪预测减带噪留出测量。端点 i 的真实带噪误差为 eᵢ=√⟨dᵢ+c+n,dᵢ+c+n⟩。比较 i 和 j，记 δ=dᵢ−dⱼ。展开平方后两式中相同的 ‖c+n‖ 项消去。</p>
+<pre><code>(eᵢ−eⱼ)(eᵢ+eⱼ) = ⟨δ,dᵢ+dⱼ⟩ + 2⟨δ,c⟩ + 2⟨δ,n⟩
+</code></pre>
+<p>图中各项依次除以 eᵢ+eⱼ，保留符号。验证结果见 <a href="signed.csv">signed.csv</a>、<a href="signed.json">signed.json</a> 和 <a href="augmented.csv">augmented.csv</a>。若两个端点的增广预测与原预测差分别为 a、b，则两条路径的带噪 RMS 差值之差按反三角不等式不超过 rms(a)+rms(b)。报告将此量与绝对净变化比较。末步移动只提供另一种经验尺度，不将不同局部极值、先验选择或累计迭代误差界定为数值舍入误差。</p>
+<p>本轮线上程序由 NumPy 的对角只读视图构建 PyTorch 曲率张量，转换后立即克隆，不修改源视图。初次运行有一次只读存储警告。收尾版本在只读 NumPy 输入时先复制，张量调用不变。原运行文件在数值目录 implicit_frozen.py。<a href="check_copy.py">独立只读输入重放</a> 从该目录加载原文件，固定 216 个体素的输出全部逐位一致，见 <a href="copy_test.json">copy_test.json</a>。本次交付修正汇总表中体积比的表述。体积比只记数值和差量，低于 1 时继续下降不代表恢复更好，故不计“体积比越小越优”的件数。材料分数、复波、时间与入选端点均未变化。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="METHODS_ZH.md">Markdown 原文</a></footer></body></html>

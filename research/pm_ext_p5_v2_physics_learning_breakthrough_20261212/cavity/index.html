@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../frontier.html">三轴比较</a><a href="../theory.html">公式与证明</a><a href="../development.html">开发轨迹</a><a href="../protocol.html">冻结方案</a><a href="../tables.html">逐件结果</a><a href="../fresnel/index.html">实测细节</a><a href="index.html" aria-current="page">闭腔</a><a href="tables.html">闭腔分数</a><a href="protocol.html">闭腔合同</a><a href="methods.html">闭腔复算</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">闭腔六件新频波都改善，独立神经场优势仍未成立</h1>
+<p><strong>在 3 GHz 高 Q 合成腔内，按边界减弱平滑能改善带外预测。</strong> 相对等权差分的物理对照 C，神经场 B 的 3.36 GHz 新码误差六件全降，逐件差的中位数为 −0.568σ。直接用物理候选识别边界的 D 同样六件全降，中位差 −0.607σ。B 单独对 D 比，只有 1/6 件同时改善新站和新频，B 还多用约 26 秒。B 相对 C 的新站误差在 05、06 号上增加，六件的阈值体积 IoU 都降低。<strong>逐件双波不劣、材料与波四项同不劣都未达标。</strong></p>
+<p><a href="protocol.html">三臂事前合同</a> · <a href="inputs.csv">完整观测 ID</a> · <a href="tables.html">逐件结果与停机</a> · <a href="methods.html">公式、证明与复现</a> · <a href="scores.csv">原分</a> · <a href="deltas.csv">配对差</a></p>
+<h2 id="_2">比什么</h2>
+<p>高 Q 组原有六件介质，六面 PEC，12 个探针模式、4 个活动端口、20 个码、75 dB。用 12³ 材料造波，6³ 材料反演。三臂以同样的带噪读数和阻尼盒约束全波步骤起步，每件每臂 210 秒上限，只能选预算内完整审核通过的材料。C 保持相邻面同权，D 用当前物理候选的跃迁识别边缘，B 用与 Fresnel 共用的 <a href="../implicit.py">3D 坐标网络</a> 估计边缘。B 每次仅用当前物理候选和曲率训练 64 步，不使用配对样本、几何模板或留出波。D、B 都在重算的带权物理步通过原波与本轮正则化目标双下降后才更新。</p>
+<p>旧 P5 的双边去噪把每步结果直接改写，在这六件上 H2 全部变差。本轮更换了二次求解精度、终止条件和先验作用方式。旧表只能描述历史，网络增量以同批 B 和 D 的配对为准。对象已在过去轮次公开，本轮为冻结方案重放。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>六件中位数</th>
+<th style="text-align: right;">C 等权物理</th>
+<th style="text-align: right;">D 直接保边</th>
+<th style="text-align: right;">B 神经场保边</th>
+<th style="text-align: right;">B 优于 C</th>
+<th style="text-align: right;">B 优于 D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6³ Rel-L2</td>
+<td style="text-align: right;">.3090</td>
+<td style="text-align: right;">.3438</td>
+<td style="text-align: right;">.3397</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>12³ 造波格 Rel-L2</td>
+<td style="text-align: right;">.5351</td>
+<td style="text-align: right;">.5600</td>
+<td style="text-align: right;">.5576</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>6³ IoU</td>
+<td style="text-align: right;">.8199</td>
+<td style="text-align: right;">.8048</td>
+<td style="text-align: right;">.7864</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">2/6</td>
+</tr>
+<tr>
+<td>6³ 内部 Rel-L2</td>
+<td style="text-align: right;">.2724</td>
+<td style="text-align: right;">.3254</td>
+<td style="text-align: right;">.3212</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>6³ 背景 RMS</td>
+<td style="text-align: right;">.0821</td>
+<td style="text-align: right;">.0634</td>
+<td style="text-align: right;">.0633</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>H1 新站 RMS/σ</td>
+<td style="text-align: right;">1.6982</td>
+<td style="text-align: right;">1.7993</td>
+<td style="text-align: right;">1.7950</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>H2 新频新码 RMS/σ</td>
+<td style="text-align: right;">3.2581</td>
+<td style="text-align: right;">2.6325</td>
+<td style="text-align: right;">2.6213</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+<tr>
+<td>完整拟合墙钟 s</td>
+<td style="text-align: right;">15.43</td>
+<td style="text-align: right;">28.73</td>
+<td style="text-align: right;">56.14</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>每列单独取中位，与逐件相减后再取中位的方向可能相反。B−C 的逐件 Rel-L2 差中位为 −.0110，B−D 为 −.00262。12³ 生成格上 B 对 D 的六件改善幅度为 .000026 至 .003408，中位 .00120。逐件小幅改善不能推出整体神经场优越。IoU 阈值为 χ≥.35。B 对 C 的双波不劣为 4/6，四项同不劣 0/6。B 对 D 分别为 1/6 和 0/6。</p>
+<p><img alt="三种边界策略逐件对比" src="paired.png" /></p>
+<p>H1 取 8 个新站复波，H2 取 8 个新码的 80 个互易上三角复波。每个误差都用额定复噪声 RMS σ=.0002 归一。H1、H2 的单端点双组 99% 白噪声参考分别为 1.463σ 与 1.145σ。三臂 H1 各通过 3/6，H2 均 0/6。按带噪波减空场增量归一，B 中位相对误差为 H1 2.35%、H2 3.08%，仍明显高于热噪声。这里只能评价新频与新码的联合转移。</p>
+<h2 id="_3">波预测变好，材料也变好吗</h2>
+<ul>
+<li><strong>01 号斜椭球</strong>的 B 相对 C 将 6³ 误差由 .3024 降至 .2833，H1 从 1.9435σ 降至 1.4582σ，H2 从 7.8773σ 降至 6.4093σ，体积 IoU 从 .9310 降至 .8929。H2 依然偏大。</li>
+<li><strong>04 号交叉杆</strong>的 H1 和 H2 都改善，6³ 材料误差却从 .3157 升至 .3962，内部误差从 .2889 升至 .3871。B 只恢复了 .857 倍阈值体积。两组留出波同时改善仍不足以证明定量材料更准。</li>
+<li><strong>05 号渐变体</strong>的 B 将连续材料误差从 .2681 降至 .2195，H1 反而从 1.4530σ 升至 2.1318σ，跨过热噪声参考线，IoU 从 .95 跌到 .80。06 号三瓣体也有新站退化。</li>
+</ul>
+<p><img alt="同一色标下六件材料的三个切面及阈值体积" src="sections.png" /></p>
+<p>为查清这组反例，预测完全封存后，我们把 6³ 参考材料送入同一闭腔，独立计算两组留出波。粗格标签预测减去 12³ 无噪造波称为跨网误差 c，估计材料预测减去粗格标签预测称为估计误差 d。两项按复数相加，其中交叉项为 2Re(cᴴd)。当方向相反，两者会抵消。</p>
+<p>直接使用 6³ 标签，H1、H2 的无噪 RMS 中位已达 5.853σ、6.393σ。B 的估计误差 d 中位为 5.582σ、6.732σ，与 c 的方向余弦中位为 −.981、−.892，合成后的无噪中位才是 1.216σ、2.520σ。<strong>忠实粗格标签的波误差不能当成所有估计的下界。</strong> 04 号 H2 的 d 从 C 的 4.342σ 增到 B 的 4.613σ，方向余弦从 −.743 变为 −.839，合成误差从 3.106σ 降至 2.551σ。05 号 H1 则出现反向情形，估计误差更小，抵消变弱，合成误差增加。该复算不参与任何在线决策。</p>
+<p><img alt="留出无噪误差与跨网、估计两种误差的方向余弦" src="mechanism.png" /></p>
+<h2 id="b-d">B 和 D 的差异有多大</h2>
+<p>B 与 D 的复数预测向量之差，按每组 RMS 再按六件取中位，H1 为 .0252σ，H2 为 .0529σ。不同物体上 B 相对 D 的带噪分数有正有负。H2 的 B−D 逐件中位为 +.00035σ。以 02 号 H2 为例，估计项、跨网交叉项、热噪声交叉项分别贡献 −.01728、+.01834、−.00153σ，净变化约 −.00048σ。已观测噪声足以改变这件的优劣方向。</p>
+<p><img alt="B 减 D 的逐件带噪误差分解，负值表示 B 更小" src="signed.png" /></p>
+<p>用独立增广端口方程重解全部 18 端点，共 162 次，最大复向量 RMS 差 1.99×10⁻¹²σ。B−D 的带噪分数差绝对值逐件至少为双方数值回放差之和的 2.15×10⁸ 倍，至少为双方末次受理更新所致波移动之和的 9.66 倍。三种配对、两组留出、六个对象的 36 个差值方向都保持，平方误差有符号分解最大闭合差 1.41×10⁻¹⁴σ²。数值上可分，不足以据此认定总体显著。末步变化只诊断局部停机尺度，不能代替未知全局最优误差界。</p>
+<h2 id="_4">时间和求解质量</h2>
+<p>单线程、最低调度优先级，六件用全部六种臂序各一次。每个预算先扣足拟合装配 14.045 秒。含全额留出读出装配后，C、D、B 中位 33.40、46.70、74.11 秒。按同批 18 端点平摊拟合及读出装配后分别为 3.16、16.46、43.88 秒。B 在线拟合神经场中位 26.13 秒，带来的 12³ 误差收益很小。外部配对训练与追加精修均为零。采集 12 秒、离线计分 .152 秒、跨网诊断 15.006 秒、增广回放 14.836 秒均单列。主机并发负载较高，费用限于本次实测。</p>
+<p>原波审核 5599 次，另有 36 个留出状态。三臂共解 8239 个凸二次问题，最大相对投影 KKT 误差 1.96×10⁻¹⁵，最大原状态残差 1.37×10⁻¹⁵。4021 个保边二次步验证了局部变分不等式，计入 KKT 容差后的最大超差 2.27×10⁻¹⁴。B 实际做 1994 次坐标拟合，有 1318 个网络引导步通过审核。全部 18 个端点均在 76.14 秒内完成拟合，没有迟到候选。B 和 D 均因相对步长降到阈值而停。04 号 C 受理 20 次后，八档阻尼全部使原波残差升高，即使其中六档降低正则目标也被拒绝。这里没有全局最优保证。</p>
+<p><a href="work.csv">相同工作量的核账</a> 只看合法拟合波。在同件相同受理数及相同全波次数两种截点，六件均为 D 残差最低、B 居中、C 最高。截到每件三臂最早结束时间时，02 号 D 尚未完成初始审核，保留空值。主结论仅使用冻结终点。历史六步双边、直接法、无源 Fisher 法与本轮的<a href="tables.html">完整账表</a>给出各自独立的时间环境。</p>
+<p><a href="paired.pdf">配对图 PDF</a> · <a href="sections.pdf">材料与体积 PDF</a> · <a href="mechanism.pdf">跨网分解 PDF</a> · <a href="signed.pdf">网络增量 PDF</a> · <a href="verification.json">独立复核</a> · <a href="signed.csv">有符号差值</a> · <a href="augmented.csv">增广重解</a> · <a href="summary.json">完整摘要</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

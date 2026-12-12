@@ -1,0 +1,390 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实测细节 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../frontier.html">三轴比较</a><a href="../theory.html">公式与证明</a><a href="../development.html">开发轨迹</a><a href="../protocol.html">冻结方案</a><a href="../tables.html">逐件结果</a><a href="index.html" aria-current="page">实测细节</a><a href="protocol.html">实测合同</a><a href="reproduce.html">实测复算</a><a href="theory.html">实测公式</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="fresnel">Fresnel 实测中，神经场改善了哪一部分复波</h1>
+<p><strong>两件实物的 7.50–8.00 GHz 跨极化复波都优于本轮同机物理对照。</strong> 在 TwoCubes 上，神经场约束使误差从 69.5573% 降至 54.5455%，抑制了高介电尖峰。这个终点与历史 T4 续推的 54.5521% 基本持平。在 CubeSpheres 上，误差从 47.9686% 降至 47.6676%，超过旧结果的主要收益已经出现在本轮纯物理臂。<strong>8.00 GHz 单频、两件实物的带外同极化复波都出现反例。</strong></p>
+<p><a href="reproduce.html">复算与数据</a> · <a href="theory.html">物理推导</a> · <a href="protocol.html">事前设计</a> · <a href="summary.csv">完整分数</a> · <a href="historical.csv">历史对照</a></p>
+<h2 id="_1">交叉极化主结果</h2>
+<p>用已封存材料重解三个带外频点，每频 2,187 个实测复数。表中每件合并 6,561 项，按 \(100\|\hat y-y\|_2/\|y\|_2\) 计算百分数。直接对复数作差，保留相位误差。分数越低越好。C 为低频续推的 DBIM–LM，B 在这个求解器内加入连续坐标网络和物理切线过滤。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th style="text-align: right;">7.50 GHz</th>
+<th style="text-align: right;">7.75 GHz</th>
+<th style="text-align: right;">8.00 GHz</th>
+<th style="text-align: right;">三频合并</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>C</td>
+<td style="text-align: right;">71.62%</td>
+<td style="text-align: right;">68.34%</td>
+<td style="text-align: right;">68.91%</td>
+<td style="text-align: right;">69.5573%</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">54.10%</td>
+<td style="text-align: right;">56.37%</td>
+<td style="text-align: right;">52.98%</td>
+<td style="text-align: right;"><strong>54.5455%</strong></td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>C</td>
+<td style="text-align: right;">46.84%</td>
+<td style="text-align: right;">47.24%</td>
+<td style="text-align: right;"><strong>49.64%</strong></td>
+<td style="text-align: right;">47.9686%</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">45.92%</td>
+<td style="text-align: right;">46.99%</td>
+<td style="text-align: right;">49.80%</td>
+<td style="text-align: right;"><strong>47.6676%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>事前要求逐件低于匹配 C 和已公开的 54.55%、54.15%。按未舍入数值，两件均满足。查回<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/evidence/d_fresnel_summary.csv">历史 24³ 续推原表</a>，B 相对旧 T4 的差为 <strong>0.00668、6.48706 个百分点</strong>。第一件在两位小数下同为 54.55%，没有足够证据主张稳定地超越旧值。第二件的 6.48706 点中，本轮 C 已经获得 6.18612 点，B 在 C 基础上再获得 0.30095 点。设备、稀疏先验、求解策略和步数都与历史有差异。这里仅比较同样的 24³ 读出，未复算历史表另列的 48³ 口径。</p>
+<p><img alt="两件实物的逐频和合并交叉极化误差" src="waves.png" /></p>
+<p><a href="waves.pdf">原图 PDF</a> · <a href="waves.csv">逐频复波与样本数</a></p>
+<h3 id="_2">同预算与同步数各能解释什么</h3>
+<p>各臂最后入选的材料必须在 210 秒内完整通过 13 频拟合审核。两臂的空气初值、10 步粗网续推和细网种子相同。重查同物体粗网续推后的细网种子，两个材料数组与对应 PP 预测的差范数均为零。进入 24³ 后，加入网络会改变后续支撑、阻尼与试探次数。因此主比较给出的是整套 B 更新对固定预算的作用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th style="text-align: right;">预算内细网更新 C / B</th>
+<th style="text-align: right;">共同更新次数</th>
+<th style="text-align: right;">共同步数 C 的 TP</th>
+<th style="text-align: right;">共同步数 B 的 TP</th>
+<th style="text-align: right;">共同步数降幅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td style="text-align: right;">6 / 4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">58.5710%</td>
+<td style="text-align: right;">54.5455%</td>
+<td style="text-align: right;">4.0255 个百分点</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td style="text-align: right;">6 / 5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">47.8655%</td>
+<td style="text-align: right;">47.6676%</td>
+<td style="text-align: right;">0.1979 个百分点</td>
+</tr>
+</tbody>
+</table></div>
+<p>共同步数是预先规定的诊断，不参与选解。TwoCubes 的 C 再走两步，PP 拟合从 21.12% 改善至 20.05%，未见 TP 却从 58.57% 恶化到 69.56%，材料峰值 χ 从 3.18 上升到 5.23。主比较中约 10.99 个百分点的差距来自这段额外迭代。即使固定共同步数，B 仍在两件上改善 TP，但其中也包含切线过滤和拒绝重试的作用。该设计没有单独隔离坐标网络相对其他强正则的增益。<a href="path_change.csv">同序号轨迹</a> · <a href="accepted.csv">完整接纳记录</a></p>
+<h3 id="_3">看其他通道会得到不同排序</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th style="text-align: right;">拟合 PP</th>
+<th style="text-align: right;">同频留出 TP</th>
+<th style="text-align: right;">5.25 GHz PP</th>
+<th style="text-align: right;">5.25 GHz TP</th>
+<th style="text-align: right;">带外 PP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>C</td>
+<td style="text-align: right;">20.05%</td>
+<td style="text-align: right;">73.85%</td>
+<td style="text-align: right;">17.94%</td>
+<td style="text-align: right;">70.87%</td>
+<td style="text-align: right;">31.97%</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">23.94%</td>
+<td style="text-align: right;">58.90%</td>
+<td style="text-align: right;">18.80%</td>
+<td style="text-align: right;">64.19%</td>
+<td style="text-align: right;">36.99%</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>C</td>
+<td style="text-align: right;">10.17%</td>
+<td style="text-align: right;">46.91%</td>
+<td style="text-align: right;">9.51%</td>
+<td style="text-align: right;">52.07%</td>
+<td style="text-align: right;">13.13%</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">11.29%</td>
+<td style="text-align: right;">46.36%</td>
+<td style="text-align: right;">10.39%</td>
+<td style="text-align: right;">51.60%</td>
+<td style="text-align: right;">13.85%</td>
+</tr>
+</tbody>
+</table></div>
+<p>两件实物的 B 都在<strong>拟合 PP、5.25 GHz PP 和带外 PP</strong> 上落后于 C。PP 数据一致性能够约束每个方法自身的更新，单看它仍会在这里选错 TP 外推较好的方法。</p>
+<p>解封后令 \(d=\hat y_B-\hat y_C\)，则</p>
+<p>\[
+\frac{\|\hat y_B-y\|^2-\|\hat y_C-y\|^2}{\|y\|^2}
+=\frac{\|d\|^2-2\operatorname{Re}[(y-\hat y_C)^H d]}{\|y\|^2}.
+\]</p>
+<p>带外 TP 上，TwoCubes 的两项为 0.19616 和 −0.38246，CubeSpheres 为 0.01313 和 −0.01600。后者两项几乎抵消。两件的改动方向与 C 未解释复波的实内积余弦分别为 0.621、0.146。方向一致程度的差异给出了本批次增益悬殊的数值解释。相关诊断只在离线评分可得。<a href="wave_change.csv">逐通道分解</a></p>
+<h2 id="_4">变化分布在什么位置和方向</h2>
+<p><img alt="两个实物的峰值沿 z 投影与 81 个发射方向的逐项贡献" src="detail.png" /></p>
+<p>左三列显示中央 80 × 80 mm 范围内沿完整 z 轴的 χ 峰值，采用共同反双曲正弦色标，便于同时看尖峰和低对比区。完整视野见下图。右列每格汇总一个发射方向的三频、27 个实际接收方位。数值为该方向贡献的 C 减 B 误差平方差，除以全体实测能量再乘 100。蓝绿代表 B 降低了误差，橙色代表 B 增加了误差。两件在右列共用以零为中心的色标。<a href="detail.pdf">特写 PDF</a></p>
+<p>解封后逐次删掉一个发射方向、一个接收方向或一个频点，对剩余键重新计算带外 TP，保持预测不变。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>B 占优的方向或频点</th>
+<th style="text-align: right;">每次去掉一个发射后，C 减 B 的百分点</th>
+<th style="text-align: right;">每次去掉一个接收后</th>
+<th style="text-align: right;">每次去掉一频后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>发射 75/81，接收 36/36，频点 3/3</td>
+<td style="text-align: right;">14.512–15.382</td>
+<td style="text-align: right;">14.708–15.435</td>
+<td style="text-align: right;">13.873–16.697</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>发射 39/81，接收 22/36，频点 2/3</td>
+<td style="text-align: right;">0.220–0.412</td>
+<td style="text-align: right;">0.205–0.356</td>
+<td style="text-align: right;">0.039–0.563</td>
+</tr>
+</tbody>
+</table></div>
+<p>两件均未因去掉任意单组而反转合并排序。CubeSpheres 只有 39 个发射方向单独获益，去掉 7.50 GHz 后优势只余 0.0386 个百分点。方向和频点在同一件实物内相关，这项检查仅描述敏感度。独立实物仍只有两件。<a href="sensitivity.csv">敏感度</a> · <a href="direction_blocks.csv">逐组记录</a></p>
+<h2 id="_5">体积、内部与背景</h2>
+<p>依据公开几何作体积分数采样，用 χ≥0.5 的体素集合算体积 IoU。Rel-L2 相对于名义 χ 全体积计算。内部为完全落在名义材料中的格，背景为完全落在空气中的格。它们与局部边界格分开统计。名义材料具有几何、摆位和介电参数不确定性，不能视为逐体元实测真值。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部 εᵣ 均值</th>
+<th style="text-align: right;">内部 RMSE</th>
+<th style="text-align: right;">背景 χ RMS</th>
+<th style="text-align: right;">体积 cm³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>C</td>
+<td style="text-align: right;">1.1041</td>
+<td style="text-align: right;">0.5985</td>
+<td style="text-align: right;">3.183</td>
+<td style="text-align: right;">1.528</td>
+<td style="text-align: right;">0.0273</td>
+<td style="text-align: right;">26.96</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">0.2983</td>
+<td style="text-align: right;">0.7344</td>
+<td style="text-align: right;">2.450</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.0165</td>
+<td style="text-align: right;">32.30</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>C</td>
+<td style="text-align: right;">0.7379</td>
+<td style="text-align: right;">0.3801</td>
+<td style="text-align: right;">2.385</td>
+<td style="text-align: right;">0.521</td>
+<td style="text-align: right;">0.0187</td>
+<td style="text-align: right;">61.93</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">0.6429</td>
+<td style="text-align: right;">0.4114</td>
+<td style="text-align: right;">2.312</td>
+<td style="text-align: right;">0.470</td>
+<td style="text-align: right;">0.0190</td>
+<td style="text-align: right;">69.33</td>
+</tr>
+</tbody>
+</table></div>
+<p>TwoCubes 的名义 εᵣ 为 2.35，体积为 31.25 cm³。C 的两个方块仍可辨认，但内部 54 格的平方误差占全体名义 χ 平方范数的 0.823，B 将其降到 0.0214。纯空气区超过 χ 阈值的格从 7 个减到 0 个。B 的 IoU 接近本栅格在该名义几何下的上限 0.7405。</p>
+<p><img alt="TwoCubes 完整三维切片与 χ 等值面" src="TwoCubes.png" /></p>
+<p>CubeSpheres 的名义 εᵣ 为 2.60，体积为 56.61 cm³。直径 15.9 mm 的球在网格上约跨 2.4 格，只有 8 个完全内部格，另有 472 个边界格。B 把边界平方误差占名义 χ 平方范数的比值从 0.523 降至 0.392，然而体积高估约 22.5%，背景超过阈值的格从 2 个增加到 3 个。可见右侧离散小块，27 颗球仍有粘连。B 的 Rel-L2 和 IoU 也未超过历史 T4 的 0.6200 和 0.4136。</p>
+<p><img alt="CubeSpheres 完整三维切片与 χ 等值面" src="CubeSpheres.png" /></p>
+<p>两张正交切片均取包含标记坐标的体素层，全视野 160 mm，整个批次共用线性标尺。等值面从中心格上的 χ=0.5 线性插值得到，每件各臂保持相同视角和尺度。三切面分数另按原评分器的名义截面计算。<a href="TwoCubes.pdf">TwoCubes PDF</a> · <a href="CubeSpheres.pdf">CubeSpheres PDF</a> · <a href="material.csv">体积和切面表</a> · <a href="regions.csv">区域分解</a> · <a href="maps.npz">三维数组</a></p>
+<h2 id="_6">可见信息与成像方法</h2>
+<p>使用 Institut Fresnel 的 <a href="https://doi.org/10.1088/0266-5611/25/2/024001">IOP 2009 官方处理版</a>，完整观测 ID 为 <code>fresnel3d_TwoCubes_iop_processed</code> 和 <code>fresnel3d_CubeSpheres_iop_processed</code>。每个发射方向只对实际采集的 27 个接收角计算误差，剔除官方 PP 饱和标记。发布者在分包前做过漂移与参考球校正。复算沿用独立 TwoSpheres 标定的共轭约定、增益和 PP 向 TP 的泄漏系数。未从目标留出中配准或拟合任何仪器参数。这里没有弯缆或 5+1 标准件记录。</p>
+<p>给在线求解器两份匿名的同极化 PP 复数包，覆盖 4.00–7.25 GHz，间隔 0.25 GHz，跳过 5.25 GHz，合计 13 频。TwoCubes 可用 28,107 项，CubeSpheres 可用 28,081 项。预测设计只含频率、发射方位和极角、接收方位、极化这五列键，不提供测量值。四个材料端点全部封存后再从原方程计算各自的 45,927 项预测，四臂全部完成后才逐键关联本地实测文件。目标及历史结果早已公开，盲性限于本轮未参与在线选择的频率、极化复波。相同角度可在 PP 和 TP 复用。</p>
+<p>两臂均从空气起步，在边长 160 mm 立方体上以 4.00–5.00 GHz 五频做 12³ 低频续推，再在 24³ 上拟合全部 13 频。用实对比度 χ = εᵣ − 1 ∈ [0, 7]、面邻差正则与可移动的稀疏支撑，细网最多保留 768 个非零体元。稀疏假设可能截断大范围弱散射体。原三分量并矢积分方程仅在非零区求电流，空气格严格为零。各频的互易接收场给出全发射预测，与发射场一起形成畸变场雅可比。</p>
+<p>C 使用受约束的 DBIM–LM。B 在相同物理步后每次从固定种子开始，用 3,745 参数的连续三维傅里叶坐标网络自拟合本步材料，运行 64 次 Adam，再按灵敏度过滤先验改动。灵敏度为 s 的方向在精确过滤时保留 μ/(s²+μ)，μ 为本步 LM 阻尼。实际最多用 8 步 CG。截断时仍有局部一阶扰动界，详见<a href="theory.html">推导与限制</a>。盒约束和支撑截断可能破坏这一界。所有进入接纳轨迹的材料都要重解本阶段全频原波，拟合误差与正则目标同时下降。该检验能挡住明显的拟合恶化，无法保证另一极化或频带的误差下降。</p>
+<p><a href="protocol.html">冻结标准</a> · <a href="summary.csv">逐臂结果</a> · <a href="waves.csv">原波分频</a> · <a href="accepted.csv">接纳轨迹</a> · <a href="inr.csv">神经场拟合</a> · <a href="reproduce.html">复算入口</a></p>
+<h2 id="210">210 秒内接纳了什么</h2>
+<p>正式工作在同一独立 Colab CPU 会话内串行完成，Intel Xeon 2.20 GHz，单线程。TwoCubes 先 C 后 B，CubeSpheres 先 B 后 C。各臂从读取拟合包与标定开始计时，包含低频续推、物理建模、神经场自拟合、方向求解、试探和原方程审核。预算内只允许已完成并同步的状态进入比较。留出读出在选解后重新计算，费用单列。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>臂</th>
+<th style="text-align: right;">末次接纳 s</th>
+<th style="text-align: right;">实际拟合 s</th>
+<th style="text-align: right;">进程 CPU s</th>
+<th style="text-align: right;">主读出 s</th>
+<th style="text-align: right;">拟合加主读出 s</th>
+<th style="text-align: right;">共同步数另计 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>C</td>
+<td style="text-align: right;">199.62</td>
+<td style="text-align: right;">210.08</td>
+<td style="text-align: right;">207.86</td>
+<td style="text-align: right;">22.46</td>
+<td style="text-align: right;">232.54</td>
+<td style="text-align: right;">20.80</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">204.63</td>
+<td style="text-align: right;">210.72</td>
+<td style="text-align: right;">208.49</td>
+<td style="text-align: right;">23.93</td>
+<td style="text-align: right;">234.65</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>C</td>
+<td style="text-align: right;">204.99</td>
+<td style="text-align: right;">210.50</td>
+<td style="text-align: right;">208.46</td>
+<td style="text-align: right;">21.71</td>
+<td style="text-align: right;">232.20</td>
+<td style="text-align: right;">21.13</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">198.35</td>
+<td style="text-align: right;">210.73</td>
+<td style="text-align: right;">208.60</td>
+<td style="text-align: right;">24.42</td>
+<td style="text-align: right;">235.14</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>四臂都在构造下一步切线时到达截止。按上表顺序，触发停止的下一个待解频点为 7.25、5.75、6.00、7.25 GHz。正在运行的计算返回后才能检查墙钟，因此退出分别迟 0.08、0.72、0.50、0.73 秒。未完成的方向均未生成新材料，也未用于比较。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>臂</th>
+<th style="text-align: right;">粗网 s</th>
+<th style="text-align: right;">细网建模 s</th>
+<th style="text-align: right;">方向与 LM s</th>
+<th style="text-align: right;">网络 s</th>
+<th style="text-align: right;">切线过滤 s</th>
+<th style="text-align: right;">原波审核 s</th>
+<th style="text-align: right;">候选拒绝数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>C</td>
+<td style="text-align: right;">30.50</td>
+<td style="text-align: right;">6.18</td>
+<td style="text-align: right;">91.90</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">81.36</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>TwoCubes</td>
+<td>B</td>
+<td style="text-align: right;">29.60</td>
+<td style="text-align: right;">5.28</td>
+<td style="text-align: right;">64.87</td>
+<td style="text-align: right;">6.28</td>
+<td style="text-align: right;">6.27</td>
+<td style="text-align: right;">98.27</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>C</td>
+<td style="text-align: right;">28.51</td>
+<td style="text-align: right;">4.73</td>
+<td style="text-align: right;">89.60</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">87.52</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>B</td>
+<td style="text-align: right;">28.35</td>
+<td style="text-align: right;">5.81</td>
+<td style="text-align: right;">83.96</td>
+<td style="text-align: right;">5.00</td>
+<td style="text-align: right;">4.49</td>
+<td style="text-align: right;">82.99</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有配对训练或离线神经预训练，摊销时间为 0。表内网络时间包含每次独立自拟合和输出混合。B 共做 11 次神经场拟合，TwoCubes 两次试探在原波审核时被拒，重试时增大阻尼并削弱先验，最后两件共接纳 9 个带网络修正的细网更新，没有退回纯物理步。切线过滤的 CG 以 0.05 为相对残差目标，受 8 步上限约束，11 次中有 7 次未达到该目标，最大递推相对残差 0.360。该子问题的近似程度与原方程残差分开记录。</p>
+<p>主要分项不包含部分插值、对象释放与文件写出间隙，实际费用以上表总时钟为准。四臂拟合合计 842.02 秒，主预测读出 92.52 秒，共同步数额外读出 41.93 秒。含进程内切换的整个计算批次共 976.88 秒。进程峰值 2,830 MiB，记录时一分钟系统负载介于 0.29 和 1.55。平台分配、依赖导入和文件传输在批次计时外，未计能耗或货币费用。另有一次 M4 本机过载诊断，物理臂耗时 210.29 秒，只得到 86.98 秒进程 CPU。该次单独保留，未生成留出读出。四臂正式比较均在更换设备后从空气重算。<a href="costs.csv">完整成本</a> · <a href="reproduce.html">早期诊断与运行说明</a></p>
+<h2 id="_7">物理资格与复核</h2>
+<p>细网接纳点最大逐模式相对残差为 1.42×10⁻¹³ 以内，留出重解为 2.24×10⁻¹³ 以内，均低于 10⁻⁵ 的事前门槛。另在本地将四个主终点 7.50 GHz 的电流扩回 24³ 完整网格，使用母 FFT 卷积检查原方程。最大残差 4.64×10⁻¹¹，重算的 PP、TP 合并预测与封存预测最大相对差 3.63×10⁻¹¹。独立合成稀疏状态中，允许新体元进入的中心差分相对误差为 8.00×10⁻⁹，实内积伴随差为 1.22×10⁻¹⁷。此组核验另耗 11.37 秒。小残差确认了给定离散方程的一致性，不能排除天线模型、摆位、标定、网格与实际材料之间的误差。<a href="verification.csv">数值复核表</a></p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

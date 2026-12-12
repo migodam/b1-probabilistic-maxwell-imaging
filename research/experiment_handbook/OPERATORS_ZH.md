@@ -282,3 +282,9 @@ p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能
 ## P8-v2　极点强度、色散切线与子格界面
 
 查 p8v2_pruning、p8v2_chord、p8v2_joint_tv、p8v2_interface、p8v2_ambiguity，均后缀 _20261212。界面法用六频确定共同权重。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)
+
+<!-- PM_P5V2_CROSS_GRID_20261212 -->
+
+## 跨网端口学习与独立坐标场
+
+多尺度立方对称网络与原波审计，体均值守恒的子体素延拓。共享坐标网络在闭腔和暗室逐候选独立拟合。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)

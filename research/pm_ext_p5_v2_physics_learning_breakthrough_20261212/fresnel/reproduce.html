@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实测复算 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">结论与实测</a><a href="../atlas.html">三维切面</a><a href="../frontier.html">三轴比较</a><a href="../theory.html">公式与证明</a><a href="../development.html">开发轨迹</a><a href="../protocol.html">冻结方案</a><a href="../tables.html">逐件结果</a><a href="index.html">实测细节</a><a href="protocol.html">实测合同</a><a href="reproduce.html" aria-current="page">实测复算</a><a href="theory.html">实测公式</a><a href="../cavity/index.html">闭腔</a><a href="../handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">实测复现与证据路径</h1>
+<p><a href="protocol.html">冻结设计</a> · <a href="theory.html">推导和假设</a> · <a href="index.html">结果与限制</a></p>
+<h2 id="_2">复算需要什么</h2>
+<ul>
+<li>使用 Python 3.10 以上、NumPy、SciPy、PyTorch 和带 AsinhNorm 的 Matplotlib。主入口 <a href="pair.py">pair.py</a> 与闭腔共享 <a href="../implicit.py">implicit.py</a>。绘图只需要已经评分的四组重建与汇总表。独立核查历史原值依赖<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/evidence/d_fresnel_summary.csv">历史 24³ 评分表</a>。</li>
+<li>实测来自 Geffrin 和 Sabouroux 的 <a href="https://doi.org/10.1088/0266-5611/25/2/024001">IOP 2009 采集论文</a> 和 <a href="https://iopscience.iop.org/article/10.1088/0266-5611/25/2/024001/data">IOP 数据页</a>。原始文件由发布方提供，复现材料保留预测和通道几何键。</li>
+<li>依赖项目原 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/fresnel_split.py">Fresnel 分包</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/fresnel_dbim.py">离散端口与键检查</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/kernel3.py">核与 FFT</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/fresnel_geometry_score.py">名义几何</a> 及 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/d_fresnel_audit.py">V8 审计链评分器</a>。历史 TwoSpheres 响应作为<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/evidence/twospheres_iop_processed.json">现成标准仪器参数</a>共享。第三方复算该文件可用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_gpu_fresnel_20261207/refine/twospheres_calibrate.py">treams 双球标定</a>。</li>
+</ul>
+<h2 id="_3">从已有数据或归档恢复</h2>
+<p>在仓库根执行。下列 <code>D</code> 指向本轮预测，原项目观测位于 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/</code>，拟合包来自其 <code>online_verified/iop_processed</code>，评分使用其 <code>raw/*.exp</code>。复算归档时省略 pair.py 这行。需要新计时就把 D 换成另一个空目录。计算按完整拟合收据跳过已完成的臂，混入不同实现或数据会使比较无效。</p>
+<pre><code class="language-bash">U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+P=&quot;$U/fresnel&quot;
+D=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212/fresnel
+PY=Gaussian/.venv_nn/bin/python
+export VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+nice -n 10 &quot;$PY&quot; -B -u &quot;$P/pair.py&quot; --work &quot;$D&quot; --device cpu
+&quot;$PY&quot; -B &quot;$P/score.py&quot; --work &quot;$D&quot; --out &quot;$D/tables&quot;
+&quot;$PY&quot; -B &quot;$P/paired.py&quot; --work &quot;$D&quot; --out &quot;$D/tables&quot;
+&quot;$PY&quot; -B &quot;$P/verify.py&quot; --work &quot;$D&quot; --out &quot;$D/tables&quot;
+&quot;$PY&quot; -B &quot;$P/figures.py&quot; --report &quot;$D/tables&quot;
+</code></pre>
+<p>若从 <a href="https://iopscience.iop.org/article/10.1088/0266-5611/25/2/024001/data">IOP 数据页</a> 重建原始资料，令 <code>R</code> 为独立工作目录，将两极化、四件物体的八个原始文件放在 <code>$R/raw/</code>。分包脚本按原合同一次读全套，目标预测在分包后只使用两个匿名 ID。目标实测的完整复波只由分包端和解封后的复算使用。以下命令与上文共享 P、PY 等变量。</p>
+<pre><code class="language-bash">R=.artifacts/p5v2_fresnel_iop_replay
+OLD=research/port_maxwell_gpu_fresnel_20261207
+&quot;$PY&quot; -B &quot;$OLD/fresnel_split.py&quot; --raw &quot;$R/raw&quot; --audit &quot;$R/split.json&quot; \
+  --online &quot;$R/online&quot; --vault &quot;$R/scorer&quot; --observation iop_processed
+cp &quot;$OLD/refine/evidence/twospheres_iop_processed.json&quot; &quot;$R/online/calibration.json&quot;
+nice -n 10 &quot;$PY&quot; -B -u &quot;$P/pair.py&quot; --device cpu --online &quot;$R/online&quot; --work &quot;$R/sealed&quot;
+&quot;$PY&quot; -B &quot;$P/score.py&quot; --work &quot;$R/sealed&quot; --vault &quot;$R&quot; --out &quot;$R/results&quot;
+&quot;$PY&quot; -B &quot;$P/paired.py&quot; --work &quot;$R/sealed&quot; --vault &quot;$R&quot; --out &quot;$R/results&quot;
+&quot;$PY&quot; -B &quot;$P/verify.py&quot; --work &quot;$R/sealed&quot; --online &quot;$R/online&quot; --out &quot;$R/results&quot;
+&quot;$PY&quot; -B &quot;$P/figures.py&quot; --report &quot;$R/results&quot;
+</code></pre>
+<p><a href="packet.py">packet.py</a> 可为独立设备按白名单另建仅含拟合输入的私有包。指定输出 ZIP，另可指定 <code>--online</code>。它只带两个匿名拟合包、无观测值的预测几何、校准和四个代码文件，仅在有权处理测量子集的环境使用。CUDA 路径需要与设备兼容的 CuPy 和 PyTorch。命令将 <code>--device cpu</code> 改成 <code>--device cuda</code> 并指定 <code>--online online --work sealed</code>。跨设备重跑时从头重建全部四臂。</p>
+<h2 id="_4">哪些记录支撑判断</h2>
+<ol>
+<li>每个目标的 C、B 路径均保留 <code>coarse.npz</code>、<code>stepNN.npz</code>、<code>fit.npz</code>、<code>fit.json</code>。其中 24³ 第 0 步是空气，首个接纳通常是低频预热种子。只在 13 频全部完成、同步并且原始损失和数据误差都下降后才向接纳序列写点。末次写入时钟和全部试探时钟分列。阶段单独记最大逐模式残差、LU、修正 RHS、收发 RHS、Jacobian 运算。时限后的残余工作不能占用接纳名额。</li>
+<li>读出生成逐目标、逐臂的 <code>heldNN.npz</code> 和 <code>sealed.json</code>，完成全部四臂后才写 <code>all_sealed.json</code>。<a href="score.py">score.py</a> 在访问任何 .exp 前检查完整性、预算和物理资格，再用原审计器以五列键联合评分。主结果是 <code>selection=primary</code>。<code>common</code> 只用于判断两条路径完成步数的影响。名义材料来源于公开几何，不能当作逐体元实测标签。</li>
+<li><a href="verify.py">verify.py</a> 在 7.50 GHz 用母 FFT 重查完整 24³ 原状态，展开体电流重新通过原端口算子得到 PP、TP。另在独立生成的稀疏网格中检查新进坐标的中心差分和实内积伴随。时钟不并入求解。</li>
+<li><a href="figures.py">figures.py</a> 绘出逐物同色标正交切片、同视角等值面和实测跨极化分频对照。显示体素原值，体素中心格上的等值面使用四面体线性插值，边界外补空气。分割分数在原体素上计算。</li>
+<li><a href="summary.csv">汇总</a>、<a href="waves.csv">复波逐频</a>、<a href="material.csv">体积与三切面</a>、<a href="regions.csv">区域偏差</a>、<a href="wave_change.csv">配对变化分解</a>、<a href="path_change.csv">共同步数轨迹</a>、<a href="costs.csv">完整成本</a>、<a href="accepted.csv">接纳轨迹</a>、<a href="inr.csv">近端拟合与滤波</a>、<a href="verification.csv">物理复核</a> 和 <a href="maps.npz">三维数组</a> 可独立阅读。数组后缀 gt 表示名义材料，C 和 B 表示两臂主终点，common 表示共同接纳序号，idx 和 mm 为切面。各数组按 x、y、z 排列，位置单位为毫米。</li>
+<li><a href="paired.py">paired.py</a> 在上述评分之后，对已封存材料和预测作<a href="historical.csv">历史精确值对照</a>和<a href="sensitivity.csv">剔除敏感度分析</a>。<a href="direction_blocks.csv">方向表</a>中的 block 分别为发射方位角、接收方位角或 MHz 频率，发射另用 tx_polar_deg 区分极角。contribution 是组内 C 减 B 的误差能量差除以全部带外 TP 实测能量，沿同一分组加总可还原合并误差平方差。每行的 delete_C_minus_B_pp 由删去该组后的复波独立重算，单位为百分点。该分析未产生新候选或选择任何超参。</li>
+</ol>
+<h2 id="_5">正式运行环境与先导诊断的区别</h2>
+<p>正式工作在一个独立 Colab CPU 会话内串行执行。使用上述白名单包，此包只带求解代码、两个匿名拟合子集、几何键与校准。解压后可在相同目录层级按下列命令重放。</p>
+<pre><code class="language-bash">python -B -u research/pm_ext_p5_v2_physics_learning_breakthrough_20261212/fresnel/pair.py \
+  --device cpu --online online --work sealed
+</code></pre>
+<p>CPU 运行时的版本由每臂 fit.json 记录。设备信息由 device.json 记录，完整批次日志见 run.log。结果包内保存的是 sealed 下的相对路径，恢复时放进上文 D。先行的负载诊断单独保存于 D/load_diagnostic。它在 M4 上使用相同 C 代码、单线程和低优先级，启动时系统一分钟平均负载 13.40，结束时 68.83。210.29 秒墙钟只获得 86.98 秒进程 CPU。第 6 次细网物理更新在 199.73 s 时接纳，第 7 次只完成一个频率的候选审核。随后停止该进程，未生成其余臂、留出读出或评分。正式比较在 Colab 从头重算所有臂，不应用该诊断的材料。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

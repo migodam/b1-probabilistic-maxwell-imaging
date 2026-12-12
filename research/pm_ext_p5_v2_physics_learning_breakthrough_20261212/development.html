@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>开发轨迹 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html">结论与实测</a><a href="atlas.html">三维切面</a><a href="frontier.html">三轴比较</a><a href="theory.html">公式与证明</a><a href="development.html" aria-current="page">开发轨迹</a><a href="protocol.html">冻结方案</a><a href="tables.html">逐件结果</a><a href="fresnel/index.html">实测细节</a><a href="cavity/index.html">闭腔</a><a href="handoff.html">复现与数据</a></nav></header>
+<article><h1 id="_1">哪些变化值得带到正式测试</h1>
+<p>先在独立生成的材料上开发。这里的数字都用于选方案，不能当作泛化结果。原六件体模的测量和两件实物均未进入以下训练与开发。第一轮旧诊断件 032 只用于定位已知求解器问题。</p>
+<h2 id="_2">先处理求解不稳定</h2>
+<p><img alt="截断路径漂移与法锥残差" src="figures/solver.png" /></p>
+<p>第一轮有 500/504 个二次子问题用尽了 60 次迭代。复现<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p5_physics_learning_20261212/stability.py">相同的第一步</a>，保持 2.4 GHz、所有码、常数初值 0.025、同一切线、同一约束与正则。原馈面和 5+1 去嵌后的右端分别进入 L-BFGS-B 和分块主动集。此处故意关掉两路输入的统一舍入。表中是两个步向量的<strong>绝对二范数差</strong>，与整条轨迹最后一层材料相对差的口径不同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>独立样品</th>
+<th style="text-align: right;">梯度相对扰动</th>
+<th style="text-align: right;">精确最优步差上界</th>
+<th style="text-align: right;">L-BFGS-B 60 次</th>
+<th style="text-align: right;">主动集，最多 16 轮</th>
+<th style="text-align: right;">两解法锥残差之和，主动集</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧诊断 032</td>
+<td style="text-align: right;">7.21e−15</td>
+<td style="text-align: right;">5.03e−11</td>
+<td style="text-align: right;">2.53e−4</td>
+<td style="text-align: right;">1.24e−12</td>
+<td style="text-align: right;">1.57e−14</td>
+</tr>
+<tr>
+<td>多面体 0000</td>
+<td style="text-align: right;">6.31e−15</td>
+<td style="text-align: right;">4.97e−11</td>
+<td style="text-align: right;">3.19e−6</td>
+<td style="text-align: right;">9.12e−13</td>
+<td style="text-align: right;">8.42e−15</td>
+</tr>
+<tr>
+<td>中空壳 0001</td>
+<td style="text-align: right;">5.50e−15</td>
+<td style="text-align: right;">7.42e−10</td>
+<td style="text-align: right;">2.28e−7</td>
+<td style="text-align: right;">8.60e−15</td>
+<td style="text-align: right;">187.71</td>
+</tr>
+<tr>
+<td>夹杂 0002</td>
+<td style="text-align: right;">4.93e−15</td>
+<td style="text-align: right;">4.74e−11</td>
+<td style="text-align: right;">2.30e−6</td>
+<td style="text-align: right;">7.51e−13</td>
+<td style="text-align: right;">5.60e−15</td>
+</tr>
+<tr>
+<td>细柱 0003</td>
+<td style="text-align: right;">1.30e−14</td>
+<td style="text-align: right;">4.98e−10</td>
+<td style="text-align: right;">2.03e−1</td>
+<td style="text-align: right;">3.30e−12</td>
+<td style="text-align: right;">5.05e−14</td>
+</tr>
+<tr>
+<td>渐变 0004</td>
+<td style="text-align: right;">1.14e−14</td>
+<td style="text-align: right;">4.96e−11</td>
+<td style="text-align: right;">9.30e−10</td>
+<td style="text-align: right;">1.51e−12</td>
+<td style="text-align: right;">4.24e−14</td>
+</tr>
+</tbody>
+</table></div>
+<p>固定 Hessian 的强凸常数至少为 (24+0.15)/1920。每对输入的精确上界均为梯度差范数除以这个常数。主动集实际用显式正规矩阵，L-BFGS-B 用算子乘，独立方向检查两条 Hessian 作用的相对差小于 2.4e−14。求解时间列只计给定矩阵后的两次求解，不用于算法加速比较。</p>
+<p><strong>反例是 0001。</strong> 两个主动集解彼此接近，却都停在 16 轮上限，法锥残差很大。第一轮的放大确实能在近端之前发生。换二次求解器可降低这六个样本的步差，但不能保证收敛，更不能单独保证整个非线性迭代逐位相同。正式方案依赖参考面统一精度、固定计算路径和逐臂重算来检验后一项。详见 <a href="theory.html">数值稳定性证明</a>、<a href="evidence/solver_pair.csv">逐上限实测</a>、<a href="evidence/solver_pair.json">时钟</a> 和 <a href="solver_pair.py">同问题对照代码</a>。</p>
+<h2 id="_3">让早期方向更多利用码间差</h2>
+<p>独立验证 0002 是 70 dB 的偏心多层夹杂。在 12³ 上运行 16 次候选更新。原型直接使用全频，最终 Rel-L2 1.901，IoU 0.268，H1/H2 为 29.60/35.82σ，含留出读出 33.30 s。以低频开始、早期降低公共码分量权重并调整主动集首步后，最终接受的材料为 0.406、0.739、12.26/7.81σ，耗时 111.33 s。这组改动包含多项因素，只支持选择下一轮联合方案。两条曲线最后一个试探步有可能被原波审核退回。表中记录所有试探，终态按接受状态计。</p>
+<p><a href="evidence/pilot_full.csv">全频试探</a> · <a href="evidence/pilot_weighted.csv">码间差试探</a> · <a href="dev.py">逐层算法</a></p>
+<h2 id="_4">分清训练、算力切分和精细表示</h2>
+<p>29,235 参数的三维网络共享多尺度特征。一项任务从反投影恢复材料，另一项以训练材料加随机模糊、偏置、空间相关噪声为候选，学习校正。校正任务占 32%。同一网络在在线求解中冻结，以提案和二次先验中心进入。没有通过整条全波轨迹反传训练。早期两轮取同一个独立随机流的前缀。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th style="text-align: right;">训练/验证</th>
+<th style="text-align: right;">更新次数</th>
+<th style="text-align: right;">MPS 训练墙钟 s</th>
+<th style="text-align: right;">同五件初值平均 Rel-L2</th>
+<th style="text-align: right;">同五件初值平均 IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pilot20</td>
+<td style="text-align: right;">20/5</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">39.63</td>
+<td style="text-align: right;">0.623</td>
+<td style="text-align: right;">0.559</td>
+</tr>
+<tr>
+<td>mid50</td>
+<td style="text-align: right;">50/10</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">42.96</td>
+<td style="text-align: right;">0.520</td>
+<td style="text-align: right;">0.631</td>
+</tr>
+<tr>
+<td>final200</td>
+<td style="text-align: right;">200/25</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">85.60</td>
+<td style="text-align: right;">0.404</td>
+<td style="text-align: right;">0.723</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="训练曲线和相同五个验证对象的初值比较" src="figures/learning.png" /></p>
+<p>最终选择第 1,380 步。25 个验证对象的初值平均 Rel-L2 和 IoU 分别为 0.443 和 0.693。三次训练墙钟合计 168.18 s。独立造波费用另计。</p>
+<p>这里的初值 IoU 衡量 12³ 网络输出与 12³ 体平均标签，均按 0.30 阈值。正式测试按母合同与 24³ 前景比，两个 IoU 不可混用。前五件验证重复暴露，训练集大小、优化步数与验证量同时改变。最后一轮的检查点选择已事先固定，见 <a href="evidence/learning.csv">学习汇总</a>、<a href="evidence/learning_curves.csv">每个检查点</a> 和 <a href="evidence/learning_val.csv">逐验证件</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>开发版本</th>
+<th>验证与 SNR</th>
+<th>权重</th>
+<th>粗状态数 + 细步数</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">重复 / 原生 IoU</th>
+<th style="text-align: right;">H1 / H2，σ</th>
+<th style="text-align: right;">耗时 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0002，70</td>
+<td>pilot20</td>
+<td>11 + 4</td>
+<td style="text-align: right;">0.148</td>
+<td style="text-align: right;">0.816 / 0.889</td>
+<td style="text-align: right;">3.70 / 2.73</td>
+<td style="text-align: right;">109.11</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0002，70</td>
+<td>mid50</td>
+<td>7 + 3</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">0.813 / 0.888</td>
+<td style="text-align: right;">3.73 / 2.67</td>
+<td style="text-align: right;">69.93</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0003，80</td>
+<td>mid50</td>
+<td>7 + 3</td>
+<td style="text-align: right;">0.217</td>
+<td style="text-align: right;">0.626 / 0.725</td>
+<td style="text-align: right;">2.86 / 3.16</td>
+<td style="text-align: right;">35.62</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0000，70</td>
+<td>mid50</td>
+<td>7 + 3</td>
+<td style="text-align: right;">0.256</td>
+<td style="text-align: right;">0.597 / 0.636</td>
+<td style="text-align: right;">5.74 / 9.83</td>
+<td style="text-align: right;">74.02</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0000，70</td>
+<td>mid50</td>
+<td>7 + 3</td>
+<td style="text-align: right;">0.182</td>
+<td style="text-align: right;">0.715 / 0.777</td>
+<td style="text-align: right;">3.37 / 4.83</td>
+<td style="text-align: right;">84.57</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个数字来自同一候选的材料及复波。前 3 版时间含该端点的预测读出，第 4 版起再计权重载入和读文件。版本 1 和 2 还改动了互易切线的组装方式，版本 3 起给小支撑粗网加了 LU。版本 1 的第 6 步 Rel-L2 已为 0.247，继续粗网优化却恶化到 0.397，随后精细正演降到 0.148。这个例子说明仅延长粗网求解有风险。版本 3 的细柱说明即使原生形状改善，粗网合同仍可能失败。</p>
+<p><strong>版本 4 和 5 是局部可归因实验。</strong> 对比度峰值约 5.34 的多面体，权重和前七个状态逐位相同。把整步随最大分量缩小改成在盒内直接求每个体素的受限位移，同时改用预设的 1.6 半径。H2 降低约一半，代价增加 10.55 s，越过 80 s。此对照比较两套步长方案，不能分离半径与约束方式。依据这一结果锁定版本 5。正式比较须逐件保留耗时失败。</p>
+<p><a href="evidence/development.csv">分阶段实数表</a> · <a href="evidence/sensitivity.json">互易切线</a> · <a href="evidence/support.json">支撑 LU</a> · <a href="evidence/lock.json">冻结选择</a> · <a href="lock.py">锁定脚本</a></p></article><footer><a href="../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="LOOPS_ZH.md">Markdown 原文</a></footer></body></html>

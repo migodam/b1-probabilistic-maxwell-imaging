@@ -404,3 +404,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## P8-v2　格间与三维判断的边界
 
 原 P8 采样点最坏 1.383%，14,001 点复查升到 3.274%。非色散法没有原生三场，离线同谱投影不得改写其复波预测。16³/32³ 真投影的子格读出改善不计为盲成像成功。d4 的三组两点反例是额外物性干预，不是新增独立几何。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)
+
+<!-- PM_P5V2_CROSS_GRID_20261212 -->
+
+## 跨网端口学习与独立坐标场
+
+粗格重复分割和子体素分割应分别评分。固定粗块数时，按每块真阳性体素数降序可得粗格 IoU 的可达上限。历史 CPU 与当前加速设备的时长比不能归因给网络。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)

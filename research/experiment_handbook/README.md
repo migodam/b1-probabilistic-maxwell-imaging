@@ -386,3 +386,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## P8-v2　宽带极点辨别与三维组织色散
 
 查 p8v2_a_20261212、p8v2_b_20261212。22 件负载与另 8 件的格间极点和故障，8 件体模的色散、网格与定量分离。 [中文报告](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/index.html) · [交互剖面](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/viewer.html) · [复算](../pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212/handoff.html)
+
+<!-- PM_P5V2_CROSS_GRID_20261212 -->
+
+## 跨网端口学习与独立坐标场
+
+查询 pm_p5v2_independent_24_20261212。独立训练、验证和压力样本与已曝光的开域、闭腔和实物分开记账。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)
