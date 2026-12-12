@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法冻结 · P3-v2 · 闭腔端口与符号证书</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html">研究结论</a><a href="theory.html">定理与证明</a><a href="calibration/index.html">64 口校准</a><a href="protocol.html">盲测合同</a><a href="handoff.html">复算与交接</a><a href="claims.html">研究问题</a><a href="atlas.html">交互切片</a></nav></header>
+<main><h1 id="_1">多频算法冻结</h1>
+<p>日期 2026-12-12。介质开发只看开发球。四频仅用标称空室、波、已知开关和模型，不访问新件真值、H1 或 H2。</p>
+<ol>
+<li>D24 使用原 stages.fit_stage 非线性逐码留一和三档延续的被动 Cayley，原拟合 60，删码 16，每频 24 折。共同几何对照用 80 次单岭 1/.06²，分别为 Cayley、Bergman 阻尼与投影弦回缩 chord、同投影的欧氏 project。全方法按最近空室定初支。物理误差按真 S 全矩阵最近代表，独立统计本地、联合、低频和重标；用局部拟合处物理原波雅可比加非零残差（包含一阶得分）进行二阶段。曲面阻尼选自已公开的第二轮与开发球。主几何比较选择 chord。仅拟合标签使用开发球。改变定向时重算雅可比。</li>
+<li>全频初导用四个训练频率的同一一步法，4 次试步，全部计费。每频以 Frobenius 真实上三角非对角相关为分数，另加相邻频同口主动行交叠的归一复相关乘积，系数 .30，并做 0 消融。四层每层 256 状态精确动态规划，另用秩 4 BM 和定点有理 SDP 对偶。先封存所有 D24 单独结果，再访问换接波。历史割阈值直接迁移仅作失配诊断，不承诺有效。</li>
+<li>材料统一初值 .55、[0,14]、6³、20 次试步，公共正则 .06‖x‖²+.22‖D x‖²，D 为网格三轴无跨边界一阶差。每个实分量除以热噪与 .005 的均方根合成尺度。.005 作为开发球跨网格波差的约三分之一，属于设计选择。二阶段用局部似然，不额外把空室岭当数据。比较原 Cayley、它的联合定向、固定岭两组欧氏与几何联合、几何无联合、直接一步、换接一步，以及原 Cayley 与几何的成簇重标冲击。用故意重标后的几何代表与原始残差组成精确双边割线再独立求解，检验与一步的等价性，不能算作独立算法赢了一步。无人工筛选或先按标签换路。</li>
+<li>D24plusX15 预置对四种拟合、每件每档每频同时 99% 的高斯方向证书，各分配 .005 给所有割及所有边的谱下界。温度噪声来自给定合成模型。判据和误签在全体报出。X15D9 单独拟合原波。用重标 D24 代表检验换接认证，前者本身从未接触换接。只用换接信息定向的一臂也做二阶段材料反演。另报告两档 CPU 与墙钟、原波及外接收。不是硬件验证。</li>
+<li>每轮记录步数与接受数。求解器使用同一有界 GN 二次子问题，块活动集，退化时 L-BFGS-B。开发球原先只用有限次 L-BFGS-B 时，精确双边割线与直接虽目标一致，材料误差相差 .00776；改用活动集的同起点复算差小于 2×10⁻¹⁵。旧记录在 test.log。公开所有新结果，八个目标的两档热噪声不算十六件独立目标。</li>
+</ol></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/SOLVER_FREEZE_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

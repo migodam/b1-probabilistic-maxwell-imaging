@@ -355,3 +355,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 闭环开关码、积分时间与三维材料误差
 
 查询 pm_p7_open_20261212 和 pm_p7_cavity_20261212。两组各六件独立材料，比较静态码与依反馈选择的 12、16、24 码。 [报告](../pm_ext_p7_adaptive_codebook_20261212/index.html) · [三维查看器](../pm_ext_p7_adaptive_codebook_20261212/viewer.html) · [复算](../pm_ext_p7_adaptive_codebook_20261212/handoff.html)
+
+<!-- PM_P3_V2_SIEGEL_20261212 -->
+
+## 什么时候能证明隐藏端的符号选对了？
+
+P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf64_20261212 的断桥，pm_p3v2_transfer_20261212 历史六件。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)

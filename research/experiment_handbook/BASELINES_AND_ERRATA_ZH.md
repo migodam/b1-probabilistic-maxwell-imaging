@@ -373,3 +373,9 @@ P3 核实 V8 开关板 0.231% / 0.176% 是首件 Touchstone 跨三个外载，�
 ## 材料信息、盲波外推和计时的区别
 
 母 24 码按空场网络选本，与逐码材料 D-opt 分列。已知材料的贪心值也不是成像上界。固定采时少码不代表节时，须扣除决策和仪器开销。 [报告](../pm_ext_p7_adaptive_codebook_20261212/index.html) · [三维查看器](../pm_ext_p7_adaptive_codebook_20261212/viewer.html) · [复算](../pm_ext_p7_adaptive_codebook_20261212/handoff.html)
+
+<!-- PM_P3_V2_SIEGEL_20261212 -->
+
+## 什么时候能证明隐藏端的符号选对了？
+
+P3-v2 的 B04、80 dB 第一频，九码几何解的真值割有唯一离散最优，普通 SDP 却严格不紧。旧六件的预测对偶和真值对偶不能混用。D24 只有原端口，X15 允许换线，不能把换接当成免费的等价观测。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)

@@ -251,3 +251,9 @@ pm_p3_symplectic_20261212 校准，pm_p3_siegel_20261212 拟合，pm_p3_sign_202
 ## 闭环开关码、积分时间与三维材料误差
 
 pm_p7_dopt 和 pm_p7_cavity 按已采前缀更新设计。pm_p7_fft 复用母 12³ 开路场及同一离散核。 [报告](../pm_ext_p7_adaptive_codebook_20261212/index.html) · [三维查看器](../pm_ext_p7_adaptive_codebook_20261212/viewer.html) · [复算](../pm_ext_p7_adaptive_codebook_20261212/handoff.html)
+
+<!-- PM_P3_V2_SIEGEL_20261212 -->
+
+## 什么时候能证明隐藏端的符号选对了？
+
+查 pm_p3v2_disk、sync、cut、material、bm。四频先导付费，15 组换接可等时替换或另购，双边割线回到原波目标。 [报告](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/index.html) · [切片](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/atlas.html) · [交接](../pm_ext_p3_v2_siegel_symplectic_flagship_20261212/handoff.html)

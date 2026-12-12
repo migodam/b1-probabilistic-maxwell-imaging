@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校准设计 · P3-v2 · 闭腔端口与符号证书</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与证明</a><a href="index.html">64 口校准</a><a href="../protocol.html">盲测合同</a><a href="../handoff.html">复算与交接</a><a href="../claims.html">研究问题</a><a href="../atlas.html">交互切片</a></nav></header>
+<main><h1 id="p3-v2-64-2026-12-12">P3-v2 64 口射频实验冻结 · 2026-12-12</h1>
+<p>待检验主张有三条。低秩球面优化能否在无真值指导下达到与精确离散相同的符号目标。辛更新能否在同样读出和预算下改善真实差分及两种留出。给断环加上冗余桥能否在低信噪比下可靠地辨认物理方向。允许几何更新无增益、符号目标正确但真方向失败、错误表征时仍有证书，及物理不可辨识。</p>
+<h2 id="_1">输入和信息边界</h2>
+<p>沿用 P3 的 pm_p3_rf_20261212 下所有 60 个 array_n64_f{0.425,1,3,6}_dut{00…14} 母数组。来源为 Inv_SLAM 完整射频审计 c_broadband_rf 的 wide_2_finite_characterized 6+1 已表征阵列，双对角标号 25–350 Ω，有限开关与 12 mm 环线。仍只计 15 个已曝光合成母阵列。其四频、桥改动、噪声和算法做配对，绝不用作新盲目标，未读任何 v2 盲测区。各条件给估计器六个标准、对应波、目标 OFF 波和两个独立外测负载的设计。频率各自求解，无平滑或真方向。生成器可读取原网络仅用于构造缺失的观测及离线标签。拟合进程只读新 legal 目录。封存后单列 score 读 truth。取母噪声原值与 20 倍两档，所有状态复用母噪声方向，不能将名义倍率当成有效 SNR。</p>
+<p>主配置为原环 ring、断 0–1 的 path、再断 32–33 的 split、在 split 上增加全部相距二的无向弦 chord，以及物理 split 却使用原环标准的 stale。旧 P3 仅首件两个频点有断口压力，无法区分这些解释。删除互导时沿用首轮保持对地对角元的等效干预，并优先复用首轮保存的 path 与 split 波。弦采用归一 50/(100.8+jω·2.67 nH) 的无源串联 RL 拉普拉斯。仍为一个桥状态，新增材料和互导强度，不是等元件成本比较。母阵列环境和目标不变。不是重建开关板拓扑的制造仿真。stale 和 split 训练复波完全相同、仅报告标准不同。先检验母留出 h（唯有 0–63 耦合），再检验增加 0–1 耦合 0.16−0.04i 的 h_cross。二者均评原始复波，不选支。</p>
+<h2 id="_2">算法与预算</h2>
+<p>算法输入相同。原环奇偶法、非环谱舍入加原坐标翻转作为旧代数对照，保留未经对称化和对称化读出。符号共有一个关联矩阵，比较原谱法、二邻域图上精确离散动态规划、秩二随机起点的局部球面优化、秩四有符号拉普拉斯起点的球面优化。两种低秩法均实际执行球面切向共轭梯度，每次最多 220 次外步，保存可行目标、梯度和停机原因。舍入测主轴和 16 个固定随机超平面，逐点正增益至多 5n 次；改进臂只按离散目标选择两秩中较好的方向，等值优先秩四。不得给低秩方法提供动态规划标签。对低秩与精确离散候选分别核验浮点零空间条件和定点整数的 SDP 上界。偶然收紧不作物理恢复保证。</p>
+<p>新两臂为 BM 组合与精确离散，均从其自身符号初始化后运行固定倍率辛切线 GN，右 Cayley、回溯最多 10 次、每次 LSMR 15 步、外步 3 次，与 P3 短预算一致。完整环另随母表交叉复核。若两种符号完全相同，允许复用同一连续轨迹，记录复用计数并按实测轨迹各自计入方法费用。报告共享成本和实际任务总耗时。端口矩阵计输入到预测的墙钟及 CPU 费用。单进程、单 CPU 线程。各次留出和导纳误差为复矩阵 Frobenius 相对百分数。逐频以阵列为单位，分开全部图和噪声。断图离线允许对每一分量等价翻号诊断，完整规范是否唯一单列。低对齐或标签错配时列方向仅是参考诊断。保留条件数、辛缺陷、所有触限及不收敛，不删除任何坏例。</p>
+<h2 id="_3">追加诊断 · 主表封存后</h2>
+<p>600 个条件中，秩二 543、秩四 515 个达到 220 步上限。两秩组合有四个离散未达全局最优的条件，均为弦图且两秩触限。为区分松弛不紧、连续优化停得过早和超平面舍入失败，另行冻结三个诊断。主表保留。此部分是看过第一轮结果后的开发分析。</p>
+<ol>
+<li>按 220 步停机原因触发，所有到上限的球面臂从相同起点重新跑到最多 2200 步，使用原梯度和回溯准则。保持确定性舍入，不使用 DP 或标签选点。先前已停机者复用原结果。该诊断只评价符号及界，不占用新的连续反演。</li>
+<li>对每个条件的初次两秩组合、旧谱翻转及初次秩二舍入结果，分别增加连续区间翻号。固定首端口正，枚举其余顶点上的连续区间。用积分表计算二次型准确增益，每轮只取最佳正增益，阈值为总权绝对和乘 10⁻¹²，至多 64 轮。对发生改变的两秩组合重新做相同辛 GN 及外测预测，观察离散改善是否足以保证物理改善。该选择只读 C 和初次符号，独立于更长迭代诊断。</li>
+<li>低秩连续值严格高于可行离散最优时，提供整数验证的原始可行 Gram 下界。每个近单位行向零截断至 27 位定点，剩余对角非负量回填到 1。对原二进制浮点权重作整数内积。上界及离散 DP 已独立核对，因此可严格展示不紧，无需把 ADMM 末值或近似 Hessian 当证书。</li>
+</ol>
+<h2 id="_4">追加验证 · 两类证据未覆盖的条件</h2>
+<p>长预算之后，351 个有严格的接地证书，127 个有正的原始可行差，120 个双断图单独可解。其余两个的离散最优带符号拉普拉斯负方向值得检验。统一对全部 600 个条件增加如下离线分类，不改变在线候选、计时及物理排名。对离散精确最优方向先复核严格证书，然后对零割森林查每条边是否已取绝对值，最后查拉普拉斯最小特征向量四舍五入到 27 位整数后的二次型，若严格负则构造秩二可行下界。任何失败保留为未判定。</p>
+<h2 id="_5">追加离线谱隙检查</h2>
+<p>为区分先验扰动定理和已观测矩阵的证书，在封存候选后按离线参考方向比较理想非负权和真实有符号权。理想权取真实桥与报告桥的互导相关值，报告完整图和断开图的全局谱隙。固定用拉普拉斯谱范数小于全局谱隙做充分检验，另记逐边正相关这一更直接的特例。两项均不反馈求解。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration/FREEZE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

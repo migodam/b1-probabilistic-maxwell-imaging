@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校准复算 · P3-v2 · 闭腔端口与符号证书</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="../index.html">研究结论</a><a href="../theory.html">定理与证明</a><a href="index.html">64 口校准</a><a href="../protocol.html">盲测合同</a><a href="../handoff.html">复算与交接</a><a href="../claims.html">研究问题</a><a href="../atlas.html">交互切片</a></nav></header>
+<main><h1 id="64">64 口复算与依赖</h1>
+<p><a href="index.html">校准结果</a> · <a href="protocol.html">数据与算法冻结</a> · <a href="OBSERVATIONS.csv">观测索引</a></p>
+<p>在项目根运行。默认工作区为 <code>.artifacts/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration</code>，也可以通过 <code>V2_RF_STORE</code> 指向包中的校准目录。运行环境 Python 3.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。脚本只在一个进程内执行，导入 NumPy 前固定常见 BLAS 线程数。工作站是 Apple M4 CPU，未使用 GPU 或图像盲测工作区。时间受同机其他科研任务影响，保留 CPU 和墙钟秒数。</p>
+<h2 id="_1">从已存端点复算</h2>
+<p>只复核本轮归档需 NumPy 和 Python 标准库。在项目根运行以下命令，若已另行解压，将变量改为解压后的 <code>calibration</code> 绝对路径。</p>
+<pre><code class="language-sh">p=research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration
+export V2_RF_STORE=&quot;$PWD/.artifacts/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration&quot;
+manifest=&quot;$PWD/$p/ARCHIVE.sha256&quot;
+(cd &quot;$V2_RF_STORE&quot; &amp;&amp; shasum -a 256 -c &quot;$manifest&quot;)
+python -B &quot;$p/audit_rf.py&quot;
+</code></pre>
+<p><a href="audit_rf.py">独立核验器</a> 不导入求解器、评分器或 BM 模块。它以整数递推复核离散最优，用原分母直接验证对偶余项的逐行对角占优、接地主子式、秩二曲率和原始可行差，再用正逆分式变换复核已保存的差分与两组外测。输出 <a href="replay.csv">replay.csv</a>。<a href="ARCHIVE.sha256">ARCHIVE.sha256</a> 中的路径均相对 <code>V2_RF_STORE</code>。</p>
+<p>从已有数组重算表格与图，可继续执行</p>
+<pre><code class="language-sh">p=research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration
+python -B &quot;$p/check_bm.py&quot;
+python -B &quot;$p/score_rf.py&quot;
+python -B &quot;$p/score_refine_rf.py&quot;
+python -B &quot;$p/classify_rf.py&quot;
+python -B &quot;$p/gap_rf.py&quot;
+python -B &quot;$p/figures_rf.py&quot;
+</code></pre>
+<p><code>score_rf.py</code> 要求 60 对 CSV、NPZ 收齐，使用原方向权重的二进制浮点数按公共二次幂分母转成 Python 整数，复核离散目标最优性、定点对偶上界和归一方向的严格性。逐次重算辛前端的物理预测、材料方向、未见负载和跨分量见证。结果覆盖本目录的表格，另存目录时应同时复制代码。封存文件在 <code>predictions/</code>，原训练数据在 <code>legal/</code>，真值只在 <code>truth/</code>。回归参考表是首轮 P3 已有的 <code>sp_sdp</code> 128 行。</p>
+<h2 id="_2">重新求解</h2>
+<p>建议把相同的 legal 和 truth 放入新运行目录，通过 V2_RF_STORE 指向该目录。从零重算运行</p>
+<pre><code class="language-sh">python -B &quot;$p/solve_rf.py&quot;
+python -B &quot;$p/refine_rf.py&quot;
+python -B &quot;$p/score_rf.py&quot;
+python -B &quot;$p/score_refine_rf.py&quot;
+python -B &quot;$p/classify_rf.py&quot;
+python -B &quot;$p/gap_rf.py&quot;
+python -B &quot;$p/audit_rf.py&quot;
+python -B &quot;$p/figures_rf.py&quot;
+</code></pre>
+<p>中断后 <code>solve_rf.py --resume</code> 只跳过同时拥有配套预测和计时表的母观测。配套输入在发布包内，不要求安装独立 SDP 软件或读取上一轮源树。只有要从旧母数组重建新桥接压力时才额外执行 <code>prepare_rf.py</code>。原有 <code>P3_RF_STORE</code> 应指向包含首轮 <code>inputs/</code> 的校准目录，<code>P3_RF_CSV</code> 指向首轮的 <code>calibration/results.csv</code>。未设置时默认在原项目布局查找。生成阶段用旧真值重算缺失标准，按同一噪声方向配对。不可将生成器的真值字段传给估计器。</p>
+<h2 id="_3">文件和数组</h2>
+<ul>
+<li><code>common_rf.py</code> 中的 <code>conditions</code> 是派生视图的唯一在线读出。每个母数组十行，按原环、单断、双断、双断加二邻弦、双断却沿用原标准的顺序，组内依次原噪和 20 倍。母编号 00 至 14，每件四频。</li>
+<li><code>parent_array.py</code> 保留首轮 Inv_SLAM 互易多标号与环奇偶法的函数摘录。<code>intrinsic.py</code> 复用首轮右 Cayley 和解析切线，只运行 64 口固定倍率更新。<code>bm.py</code> 是可独立导入的球面和证书代码，只需 NumPy。<code>solve_rf.py</code> 同时运行旧代数、两秩球面和二邻弦动态规划。</li>
+<li><code>predictions/&lt;母名&gt;.npz</code> 的键以行号和下划线开头。C 是实对称符号关联矩阵，L 是未定向列阵。r2、r4 保存行向量 V、符号 s、首轴 principal、轨迹 trace 及整数对偶见证。round 和 exact 保存离散候选的松弛上界。bm 和 dp 保存严格接地证书、辛图表 M、导纳 u、两种复波 h 及轨迹。shared=1 时 dp 复用 bm 的连续轨迹。raw 与 native 分别为旧法直接读出和共同的转置平均读出。</li>
+<li><code>results.csv</code> 的 opt 表示精确达到离散最大值，global 表示与离线最近真列的共同方向一致，component 允许物理断开分量分别翻号。strict 表示已核验正定接地主子式。u_pct 为差分导纳相对误差，q_pct 在物理断图时允许两种等价符号，held_pct、cross_pct 对应原外载和额外跨分量外载。百分数按每个矩阵的 Frobenius 范数独立归一。sdp_lower_minus_discrete 是可行低秩目标超出整数最优的正部分，按权重绝对值之和归一，浮点末位误差不作松弛不紧证据。<code>summary.csv</code> 的每行对应 15 个配对母阵列。不同频率与噪声不能累加为独立样本。</li>
+<li><code>refined/</code> 存追加诊断所用的上限 2200 步轨迹、区间翻号及发生改变的物理重放。重算时在同一环境内依次执行 solve 与 refine，两段计算对共同的前 220 步做逐位检查。不同机器求解末位及舍入并列结果允许不同。<code>diagnostics.csv</code> 的 long 为增加预算，int 为区间翻号，refined_lower 与 refined_upper 给 SDP 相对离散最优的归一差距界，未取共同方向的商。<code>rational_primal.csv</code> 用 numerator 和 denominator 保存低秩原始可行解与离散最优目标的未归一精确有理数差，strict_gap 仅看分子符号。</li>
+<li><code>check_bm.py</code> 独立执行流形一、二阶导数、短图穷举与整数见证破坏测试，得到 <code>checks.csv</code> 和 <code>counterexamples.csv</code>。<code>figures_rf.py</code> 只使用结果表。PDF、SVG 可直接嵌入论文。</li>
+<li><code>classify_rf.py</code> 为每个 DP 最优解重核秩一唯一性、分量多解或严格不紧。<code>curvature.csv</code> 的 z0…z63 是负曲率见证整数，energy_num、abs_num 共用 denominator，proof_lower_num/den 为严格证据的有理数下界。certified_lower、curvature_lower 使用全矩阵绝对权重总和归一，前者还取已有可行下界中的最大者。</li>
+<li><code>gap_rf.py</code> 单独读取离线列方向和实际桥接标准，生成 <code>spectral.csv</code>。这里只重算理想谱隙、拉普拉斯扰动范数和正边条件，未重新选择符号。</li>
+</ul></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/calibration/REPRODUCE_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

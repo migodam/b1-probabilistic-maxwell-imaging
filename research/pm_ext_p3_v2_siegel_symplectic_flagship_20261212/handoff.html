@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算与交接 · P3-v2 · 闭腔端口与符号证书</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html">研究结论</a><a href="theory.html">定理与证明</a><a href="calibration/index.html">64 口校准</a><a href="protocol.html">盲测合同</a><a href="handoff.html" aria-current="page">复算与交接</a><a href="claims.html">研究问题</a><a href="atlas.html">交互切片</a></nav></header>
+<main><h1 id="p3-v2">P3-v2 复算与交接</h1>
+<p><a href="index.html">研究报告</a> · <a href="theory.html">理论</a> · <a href="atlas.html">三维图册</a> · <a href="calibration/index.html">校准</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p3-v2-siegel-20261212">复算包</a> · <a href="evidence/observations.csv">观测清单</a></p>
+<h2 id="_1">从这里恢复</h2>
+<p>研究由 V8、原高分辨率三维对照及 P3 第一轮引出。原文位置为 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_v6_blueprint_20261209/RESEARCH_REPORT_V8_ZH.md">V8</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_manifold_riemannian_20261212/REPORT_ZH.md">P3 结果</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_manifold_riemannian_20261212/THEORY_ZH.md">P3 理论</a>。本轮 Astra 负责理论、设计、近边界、定向、三维盲测及总复核，Sol 负责编制和复算 64 口部分。独立材料数和标签状态见<a href="claims.html">研究起点</a>与各预案。</p>
+<p>用户要检验的是，能否把历史案例的定号、近无源边界的几何求解和含噪校准，扩展成在高对比多体模上具有可靠证书的通用方法。最重要的留存结果为 8 件新闭腔材料、15 个 64 口前端、6 件已曝光的跨频迁移、12 个独立合成模网络及两套实测补充。所有首要实验均有保存端点。<strong>没有实体 12 口换接验证，也没有仅靠固定对角加载的普适无歧义证明。</strong> 具体反例与同机费用在<a href="index.html">主报告</a>。</p>
+<h2 id="_2">最短复查</h2>
+<p>Release 标签 <code>pm-p3-v2-siegel-20261212</code>，资产 <code>pm-p3-v2-siegel-20261212-replay.zip</code>。下载该附件并解到一个新目录，保留相对目录和隐藏的 <code>.artifacts</code>。GitHub 自动生成的源码压缩包不含原始数组。脚本从自身位置查找依赖。以下从解压根运行。复算请用新副本，评分和绘图会写同名输出。</p>
+<pre><code class="language-bash">v=research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212
+python3.13 -m venv .venv
+export PYTHON=&quot;$PWD/.venv/bin/python&quot;
+&quot;$PYTHON&quot; -m pip install -r &quot;$v/requirements.txt&quot;
+bash &quot;$v/reproduce.sh&quot; audit
+</code></pre>
+<p><code>audit</code> 用独立编码验证已存波、材料和候选代表，重新核验 64 口整数证据，并测试块图符号、圆盘基、加载导数和信赖域 KKT。预期八件、31 个浮点物理秩二反例，64 口 3458 份对偶、2400 份可行下界、1202 个物理端点记录。31 是两种码数与多方法交叉的诊断数。各报表见 <a href="evidence/audit.csv">audit.csv</a>、<a href="evidence/rank2.csv">rank2.csv</a> 和 <a href="calibration/replay.csv">replay.csv</a>。</p>
+<pre><code class="language-bash">bash &quot;$v/reproduce.sh&quot; score
+bash &quot;$v/reproduce.sh&quot; figures
+bash &quot;$v/reproduce.sh&quot; fresh
+</code></pre>
+<ul>
+<li><code>score</code> 从包中保存的端点重算原三轮近边界表、旧 72 个方向界、三维材料及符号、迁移和等时分析。64 口表格另见<a href="calibration/replay.html">专用命令</a>。脚本不必连接网络。</li>
+<li><code>figures</code> 生成矢量 PDF / SVG、交互切片和中文 HTML，输出到本目录和 <code>figures/</code>。网页数学排版通过 MathJax，原文和 SVG/PDF 可离线使用。</li>
+<li><code>fresh</code> 读取原历史观测，使用本轮保存的新件种子重生成全部新件，随后重求几何、三维和射频结果。默认输出在 <code>.artifacts/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/fresh</code>。可将 <code>P3V2_OUT</code> 设为全新的绝对路径，<code>P3V2_TABLES</code> 默认在该路径的 <code>tables/</code>。64 口另走 <code>V2_RF_STORE</code>，校准表仍写在代码副本。中断续算复用同名端点，切换求解代码时请换新输出位置。原 P3 和 V8 拟合以已发表端点作为共同输入，本包不重新求解其所有历史研究。第一轮出现的未稳定 Cholesky 失败保留在 <code>edge/first13</code>，现行重跑已加 QR 回退。</li>
+<li>测试机为 Apple M4、24 GB，Python 3.13.13，CPU 复双精度。两档三维求解由 <code>blind_run.sh</code> 分两个进程，BLAS 各一线程。没有 GPU 加速主张。若用项目原环境，可直接指定 <code>PYTHON="$PWD/Gaussian/.venv_nn/bin/python"</code>，作图另需本轮依赖。对浮点近并列、不同 LAPACK 的符号顺序及迭代停止，请保留新端点，与原始观测和分数配对核查。</li>
+</ul>
+<h2 id="_3">分支与封存顺序</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>入口与数据</th>
+<th>线上可读</th>
+<th>离线与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="edge/index.html">近边界</a> · <a href="edge/revision.html">两项修正</a> · <a href="edge/geodesic.html">测地线</a></td>
+<td><code>edge/legal</code>，每条先验网络、码、训练波和尺度</td>
+<td><code>edge/vault</code>、<code>edge/pred</code>、<code>revpred</code>、<code>geodesic.npz</code>、<code>npl.npz</code>。图 1 与图 2</td>
+</tr>
+<tr>
+<td><a href="cert.html">老材料留一</a> · <a href="cert-extra.html">追加</a></td>
+<td>原 P3 <code>network/choice/pilot/pilot_siegel</code>、高分辨率研究 <code>stage1/legal</code>。外折只读训练五件标签</td>
+<td><a href="evidence/cert_online.csv">阈值</a>及<a href="evidence/cert.csv">失覆盖</a>，每材料内 12 条取最坏，不按频点当独立样本</td>
+</tr>
+<tr>
+<td><a href="protocol.html">盲测合同</a> · <a href="algorithm.html">算法</a></td>
+<td><code>blind/legal</code> 的训练频率、标称空室、PIN 表、带噪波。stale 只给重标试验。先完成 D24，再读 <code>cross</code></td>
+<td><code>diag_seal.json</code>、<code>blind_seal.json</code> 为批次完成清单；生成器与离线评分才读 <code>vault</code>。顺序隔离，非防篡改托管</td>
+</tr>
+<tr>
+<td><a href="transfer.html">迁移</a> · <a href="equal-time.html">等时</a></td>
+<td>九码拟合只使用前九组，<code>nine_seal.json</code> 后才读取换接波。旧 16 口的 s_fit 仅取 fast 档</td>
+<td><code>combo_seal.json</code>、<code>transfer/noise.npz</code>，所有标签已曝光，不能另计盲测</td>
+</tr>
+<tr>
+<td><a href="calibration/protocol.html">64 口</a></td>
+<td><code>calibration/legal</code> 60 个母数组，十个配对视图</td>
+<td><code>truth</code>、<code>predictions</code>、<code>refined</code>，实际 365 件文件；<a href="calibration/audit_rf.py">独立核验</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>每个新件 <code>B01</code> 至 <code>B08</code>，文件后缀 <code>_65.npz</code> 或 <code>_80.npz</code>。频率索引 0–3。每件 H1 为全部训练频点的新接收，H2 在文件中索引 4 的新频率。<code>blind/pred/net_*</code> 保存原代表和指标，<code>graph_*</code> 保存跨层边、33 节点图、对偶余项与重标判断。<code>orig</code> 是逐码留一原被动 Cayley，<code>cayley</code> 是单岭基准，<code>chord</code> 是弦回缩，<code>project</code> 是相同边界的欧氏控制。<code>direct</code> 为一步原波，<code>secant</code> 为精确双边重算，<code>exchange</code> 为 9+15 的一步法。<code>combo_*</code> 为等时二阶段补验。<code>blind/pred/*/Bnn_ss.npz</code> 中 <code>x</code> 是材料、<code>trace</code> 按试步保存目标前后值、阻尼、预测下降及比值。公共模型设置与曝光史详见合同。</p>
+<p>固定观测索引见 <a href="evidence/observations.csv">1336 条登记</a>。索引包括派生条件。NIST 的机械状态、频点与重复均配对。热噪方向与独立真值不交给在线解算器。<code>figures/</code> 的 16 套体模向量面板按 <code>Bnn_ss.pdf</code> 或 <code>.svg</code> 命名。图 1–6 的源程序分别为 <code>figures.py</code>、<code>diagnostics.py</code>、<code>figures.py</code>、<code>comparisons.py</code>、<code>comparisons.py</code>、<code>calibration/figures_rf.py</code>。</p>
+<h2 id="_4">外部资料与使用说明</h2>
+<ol>
+<li>Andrew Gregory，英国国家物理实验室，<a href="https://eprintspublications.npl.co.uk/9304/3/MAT58.pdf">NPL MAT 58</a>，2021。<a href="https://github.com/scikit-rf/scikit-rf/tree/9c615782a0489d0fdff28cf083d0dc99b9f64217/skrf/tests/qfactor_data">随附数据快照</a> 的 Notes_and_Licence.txt、Table6c27.txt 与 Figure6b.txt，CC0。保留原仪器相位，复参数背景只约束标量圆盘。这里的 <code>both</code> 是标量弦步，使用单位圆盘分量阻尼，和模网络 <code>both</code> 的强缩放不同。</li>
+<li>Richard Candell、Mohamed Kashef Hany、Karl Montgomery，2026，<a href="https://doi.org/10.18434/mds2-4091">NIST Reverberation Chamber S-Parameter Dataset for Deep Learning-Based Position Inference</a>，v1.0.0，National Institute of Standards and Technology。<a href="https://data.nist.gov/od/ds/ark:/88434/mds2-4091/uncertainty/repeatability.zip">原始重复实验</a> 保持原包，遵守 <a href="https://www.nist.gov/open/license">NIST 数据使用说明</a>。仅分析其中 5 个频率的配对读数，按 Touchstone 的 S11、S21、S12、S22 顺序取列并共轭至本文相量。结果与算法解释由本研究负责，仪器与厂商名称仅标识实验条件。</li>
+<li>原加载、网络和 12³/6³ 闭腔算子依赖从各父研究按相对路径收录。<code>package.py</code> 是在项目工作区组装附件的脚本，重放无需再次打包。第一轮 64 口旧母波与列真值一并保留，以便重建同噪声桥接干预。阵列与成像数据均为仿真。</li>
+<li>方向判据、对偶半径与严格秩二反例见<a href="theory.html">证明</a>。真实硬件若不能独立测量交叉项，不能将换接的同时置信水平套用在 D24。真实校准漂移、另一批未曝光的高分辨率腔体和可测的分辨率仍是外推边界。</li>
+</ol></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_v2_siegel_symplectic_flagship_20261212/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>
