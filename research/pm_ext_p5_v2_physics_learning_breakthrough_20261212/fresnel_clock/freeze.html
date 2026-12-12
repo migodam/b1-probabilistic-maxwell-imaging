@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实物冻结 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="../visible_prior/index.html">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="handoff.html">实物复算</a><a href="freeze.html" aria-current="page">实物冻结</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="cpu-fresnel">第二台独占 CPU 的 Fresnel 实物计时复演</h1>
+<h2 id="_1">问题与事前裁决</h2>
+<p>首次 <a href="../fresnel_strict/index.html">严格 210 秒复演</a>中，两个已曝光实物上的 B 在主时钟比 C、D 更准，在相同步数都落后于 C。因此需要一次独立 CPU 实例复验。物理主张是固定神经场修正带来的三频交叉极化复波优势能跨实例重复，并且在固定当时已完成的材料更新后仍然成立。仅在已有实物上测条件稳定性。独立物体数仍为 2，新增实物数为 0。主导假设与裁决由 Astra 负责，Sol 执行本次独立复验。</p>
+<ul>
+<li><strong>主判据</strong>。完全继承<a href="../fresnel_strict/protocol.html">冻结合同</a>。两轮中每件每臂都须在 210.000 秒内完成合格预测，且每件 B 对 C 与 D 的三频合并 TP 相对二范数都严格较低。两轮均成立才称跨实例重复。任一失败、超时、并列或反例都保留并否定该强主张。同样单列 B 是否越过原始两件 T4 标杆，不把异机旧预算当作同预算竞争。使用未舍入分数，禁用平均值、单频或诊断预测替换主预测。</li>
+<li><strong>共同步数诊断</strong>。每轮每件取三臂受理的最大公共 24³ 序号。另列每件跨两轮六条轨迹最大公共序号和其余所有可比序号。若在相同步数也声称 B 持续优于 C、D，则每件每轮对两臂都须严格胜出。保留每条轨迹实际时间、未通过的方向、重试和未完成开销。序号从空气 0 开始，延续种子也占一个序号，实际更新数另列。</li>
+<li><strong>共同时间诊断</strong>。按各臂同一起算点的单调墙钟，在 120、150、180、198 秒，取当时已完成全频审核且受理的最后一个非空气 24³ 序号。没有合格记录则记缺失。仅以受理日志的 elapsed_s 判定，不读分数，不调整阈值。198 秒是拟合截止，不能独立重复计数。另列所有受理时间形成的分段常数轨迹和区间长度，按共同可用时间汇总排序时长，缺失区间另列。早期 TP 为事后固定材料的补充读出，单列额外时长，不当作该早期时钟内已落盘结果。若声称四个时钟上优势普遍成立，则上述各点须完整且全胜。未封存的额外端点不能替代主时钟终点。</li>
+<li>复波归一化差值为 100×(对照误差−B 误差)，单位为百分点，正数表示 B 优。每件单独判读，不将频率、方向、重复运行和多时钟充作独立样本。固定一次反序，实例性能、背景负载和顺序同时变化，不能分离各自因果效应，不做统计显著性推断或新硬件泛化宣称。</li>
+</ul>
+<h2 id="_2">保持不变的条件</h2>
+<p>数据为 Institut Fresnel 的 <code>fresnel3d_TwoCubes_iop_processed</code>、<code>fresnel3d_CubeSpheres_iop_processed</code>。原作者、物理与独立标准件见<a href="../fresnel_strict/handoff.html">第一轮复现记录</a>。使用现有 PP 拟合包、TwoSpheres 独立校准和仅含键的输出设计。所有材料、测得的 TP、5.25 GHz 及带外测量只在离线评分端。禁止向云端发送这些数组、历史预测、几何标签与得分。</p>
+<p>只申请一台新建独占 Colab CPU，单线程、单进程顺序计算。完整反转首次六臂次序，先 target-03 的 C、B、D，再 target-01 的 D、B、C。严格求解器、两层 DBIM–LM、C、B、D、64 步坐标网络、全部数值参数、固定种子、45/198/210 秒时限、末步预判、预算内三频同步写出和原评分器逐行复用，只在入口反转执行列表。每条臂从零启动，禁止在臂间共享状态或缓存算子。一次性计算，不因表现更换机器或挑选重跑。若无配额则通知主线，不改用本机。设备元信息、时钟和终止原因完整保留。</p>
+<p>每条主臂从加载校准和合法输入前计时，至 7.50、7.75、8.00 GHz 全部 6,561 项 TP 预测原子落盘和同步止。45 秒为粗端时限，198 秒前最后一次 13 频合格受理冻结材料。原方程最大相对残差须不超过 10⁻⁵，迟到或不完整的臂保留原始记录并标记不合格。按原合同先封存六臂主预测，再补全主终点 17 频诊断与三臂共同步数，写入第二级封存。</p>
+<h2 id="_3">额外读出与隔离</h2>
+<p>第二级封存后，只用新实例自身已经受理并保存的每个非空气细网序号计算三频预测。已有主波和共同步数波直接复用。逐个保存原式门槛、完整物理键、额外读出计时和完整性收据，不进入拟合循环，禁止重选。全部补充读出封存且原审计通过前，不打开任何留出测量或评分标签。旧实例仅使用原有封存波，或在同实物同方法同序号的 24³ 材料数组、校准与预测设计完全相同时，引用本次对同一状态的补算波，独立标注来源。缺失且不能逐项对齐者留空，禁止插值、近似替代和向新实例上传旧材料。</p>
+<p>所有评分和跨轮比较都在本地进行。旧版状态的已曝光程度不改变，本次严守求解与离线评分隔离。归档只含可发布的预测、计时和诊断记录。在线输入、实测值、授权信息、连接配置和临时包均排除。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="FREEZE_ZH.md">Markdown 原文</a></footer></body></html>

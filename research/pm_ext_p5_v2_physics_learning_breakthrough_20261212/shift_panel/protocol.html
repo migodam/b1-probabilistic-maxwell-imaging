@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>新组合同 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="../visible_prior/index.html">训练对照</a><a href="design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="../fresnel_clock/index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="protocol.html" aria-current="page">新组合同</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">强方向更新后的界面与交叉观测盲确认</h1>
+<h2 id="_2">可证伪的物理主张</h2>
+<p>在固定噪声权重下，令 F 表示拟合带内的 24 码复波算子，H 表示未参与更新的复波算子，x 是当前对比度，e 是材料真值减 x。对可微点分别有</p>
+<pre><code class="language-text">F(x+e)−F(x) = J_F(x)e + R_F(e)
+H(x+e)−H(x) = J_H(x)e + R_H(e)
+</code></pre>
+<p>导数按实材料方向作用，复波拆为实虚两部。若带内更新已削弱 J_F 的强可见方向，剩余的界面、强核、细腔误差仍可能对 H 有贡献。J_F e 很小不能保证 e 或 J_H e 很小，有限误差下也不能忽略两项余量。本轮检验学习修正能否在削弱强方向后保住这些结构，并用未参与求解的复波作独立核验。仅改善拟合残差或图形不能判为通过。结构与两项留出波出现冲突时保留全部结果。这里的真值是连续体经细网积分后交给离散 Maxwell 算子的材料，不能将离散方程的误差界当成连续极限的误差界。</p>
+<p>原组、上一确认组和跨块组均已曝光。本组首次生成的六件材料仅用于独立评估。每件几何、取向、内部结构与介质分布独立规定。禁止按几何上限、波形、计算时间或恢复结果筛件或重抽。不同噪声、方向、频率、码和方法均为配对条件。训练、超参选择、网络结构比较、启停决策及在线成像禁用任何本组真值、几何及留出波。Astra 提出假设并负责裁决。Sol 独立设计连续样本，执行合成及原方程检查。原端口物理与观测设计沿用 Zheng Huijie 的 Port-Maxwell 研究及 <code>pm_highres3d_20261211</code>。</p>
+<h2 id="_3">冻结的观测与坐标</h2>
+<p>组 <code>pm_p5v2_shift_panel_20261212</code>。根种子 s=261212941+i，i=0,…,5。完整编号见 <a href="observations.csv">observations.csv</a>。每件只使用一个姿态，绝不把同一材料的平移当独立材料。每件不读其他几何、种子表、测量或模型。长度单位为 3 GHz 真空波长，边长 1.25。设 Δ=1.25/12。在物理点 p 处定义局部坐标 (u,v,w)=(p−c)Q，逐轴 c=Δ[(m+0.5)/6−0.5]。独立几何流 <code>default_rng([s,1117])</code> 首次用于 SciPy Rotation.random 生成三维旋转 Q，然后抽取 φ 均匀分布于 [0,2π)。各轴恰覆盖六个不同的块内位置。各材料形状不同，不能单独归因于位置变化。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">材料</th>
+<th style="text-align: left;">m</th>
+<th style="text-align: left;">新连续介质族</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">shift00</td>
+<td style="text-align: left;">(5,3,1)</td>
+<td style="text-align: left;">非闭合弧梁内径向错位强核</td>
+</tr>
+<tr>
+<td style="text-align: left;">shift01</td>
+<td style="text-align: left;">(2,0,4)</td>
+<td style="text-align: left;">绕高度扭转的三棱圆角封闭空腔</td>
+</tr>
+<tr>
+<td style="text-align: left;">shift02</td>
+<td style="text-align: left;">(0,4,3)</td>
+<td style="text-align: left;">两级分叉生长的渐细介质</td>
+</tr>
+<tr>
+<td style="text-align: left;">shift03</td>
+<td style="text-align: left;">(4,2,5)</td>
+<td style="text-align: left;">轴对称收口基体内的有限角度层间气隙</td>
+</tr>
+<tr>
+<td style="text-align: left;">shift04</td>
+<td style="text-align: left;">(3,1,0)</td>
+<td style="text-align: left;">弯曲等折射率面和变厚度连续过渡带</td>
+</tr>
+<tr>
+<td style="text-align: left;">shift05</td>
+<td style="text-align: left;">(1,5,2)</td>
+<td style="text-align: left;">多相错层介质内的斜向楔形裂隙</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">逐点定义</h2>
+<p>以下 x 是相对介电常数实部减一。区域外均为零。定义 S(t)=a²(3−2a)，其中 a=clip(t,0,1)，t₊=max(t,0)。所有坐标均在体元内连续求值，界面允许跳变。规定以下六套公式后才可计算任何数组。</p>
+<ol>
+<li><strong>shift00</strong>。取 R=hypot(u+0.135,v)，θ=atan2(v,u+0.135)，p=R−0.280−0.022 sin(2θ+φ)，q=w−0.044 sin(1.4θ)。弧梁取 |θ|&lt;1.69 且 (p/0.168)²+(q/0.165)²&lt;1，基体 x=1.46+0.39 cos(3θ+φ)+0.23 sin(11q)。令 k=1 当 θ≥0.46，否则 k=−1。梁内 −0.31&lt;θ&lt;1.18 且 [(p−0.042k)/0.084]²+[(q+0.029k)/0.100]²&lt;1 的区域替换为 x=5.15。这条核在断面上同时发生径向和高度错位。</li>
+<li><strong>shift01</strong>。取 p=u−0.033 sin(8w+φ)，q=v+0.026 cos(6w−φ)。令 αⱼ=3.91w+φ+2πj/3，j=0,1,2。令 h=max[hypot(p,q)/0.310, maxⱼ(p cos αⱼ+q sin αⱼ)/0.210]，t=h²+(w/0.328)⁴。0.56≤t&lt;1 的扭转壁 x=2.93+0.41 sin(9w+φ)，t&lt;0.56 为封闭空气区。</li>
+<li><strong>shift02</strong>。取 p=u−0.019 sin(9w+φ)，q=v−0.020 cos(7w−φ)，a=0.445(w+0.182)₊，b=0.706(w−0.070)₊，r=0.105−0.045S((w+0.20)/0.50)。在 −0.365&lt;w&lt;0.358，考察所有 k,l∈{−1,1} 的分支，截面为 [(p−ka)/r]²+[(q−lb)/(0.88r)]²&lt;1。干段 x=2.36，w&gt;−0.182 后替换为 2.89+0.39k，w&gt;0.070 后再加 0.31l。重叠处取最大材料值。0.18&lt;w&lt;0.32、|p|&lt;0.090、|q|&lt;0.10 的枝间无材料区为开放空气检验区。</li>
+<li><strong>shift03</strong>。取 R=hypot(u,v)，θ=atan2(v,u)，[R/(0.298(1−0.6w))]²+|w/0.338|³&lt;1 为基体。令 d=R−0.155−0.085w+0.32w²−0.016 cos(2θ+φ)。d&lt;0 时 x=3.45，其余 x=1.65。在基体内 |d|&lt;0.046+0.005 sin(3θ−φ)、|w|&lt;0.165、|wrap(θ−0.35φ)|&lt;1.84 处扣除封闭空气缝。wrap 将角度归回 [−π,π)。</li>
+<li><strong>shift04</strong>。设 b=(v+1.40u²−0.073)/0.264，c=(w+0.7uv)/0.220，t=(u/0.358)²+b²+c²+0.77bc。取 δ=0.38+0.16 cos(8u+φ)，n=1+1.18S((1−t)/δ)[0.82+0.18 cos(7v−3w+φ)]，令 x=n²−1。n 表示给定介电常数实部的平方根。损耗按五频共同模型另加。</li>
+<li><strong>shift05</strong>。令 (u/0.312)⁴+(v/0.294)⁴+0.72(w/0.266)²&lt;1 且 |w|&lt;0.256 为基体。断面 h=u−0.40v+0.33w，k=1 当 h≥0，否则 k=−1。令 b=w+0.31v−0.19u−0.081k，按 b&lt;−0.080、−0.080≤b&lt;0.035、b≥0.035 依次赋值 1.30、3.65、2.20。基体内 |h|&lt;0.068+0.13v、|v|&lt;0.17、|w+0.27v|&lt;0.119 处扣除楔形空气裂隙。</li>
+</ol>
+<h2 id="_5">采集、隔离及评分规则</h2>
+<p>每个 24³ 细体元用 4³ 子格中心等权平均，12³ 标签为对应 2³ 细体元均值。相量约定 exp(−iωt)，χ=x(1+0.02i·3 GHz/f)。沿用母三分量 Galerkin 正演及同一 24 码设计，在 2.40、3.00、3.60、4.20、4.60 GHz 各求 18 个开路右端。全域原方程逐列复双精度相对残差门槛为 10⁻⁵。MPS 单进程、FFT 与 CPU 各一线程、nice 19，按累计进程时间限速至约 0.24 核。若精度失败，仅允许原式同种子恢复，保留失败诊断与成本。</p>
+<p>独立装配流 <code>default_rng(s)</code> 先产生一份 12×3×3 的 RLC 元件乘数，在 [0.995,1.005] 独立均匀抽取，跨频、码和噪声档共享。按母 acquire.py 顺序抽取 coded、fixed、ideal、H1、H2 的实虚部独立标准高斯样本，方阵上三角镜像，H1 全独立。70、80 dB 共用标准样本并按母采时的实分量 σ 缩放。不得跨档相消、共享估计或择优。在线只发当前档测量、该档 σ 和名义设计。全部方法和端点封存后才可在隔离评分程序打开离线数组。合成人员不得回读真值、留出波或查看评分。</p>
+<p>主指标沿用母条件，保留连续材料误差、阈值 0.30 支撑 IoU、H1 隐藏接收及 H2 带外复波误差和时间。结构掩膜沿用上一组评分语义。设 x 为细体元真值，z 为细格估计。粗网估计按 2³ 重复后另计。所有结构判据事先规定，不适用的掩膜全假。</p>
+<ul>
+<li><code>core_mask</code> 在 shift00 取 x&gt;3.90。以全域 z≥2.95 为估计核，报告核 IoU、核内均值及绝对均值误差。</li>
+<li><code>void_mask</code> 在 shift01、02、03、05 取指定空气区全部 64 个子格的体元。shift03 沿用窄缝例外，至少 32 个子格在缝中且没有材料子格。报告区域内 z≥0.30 的比例和 z 均值。shift02 为枝间开放区，其余为受基体包围的内部空气。结果不等于拓扑连通性证明。</li>
+<li><code>feature_mask</code> 在 shift00 取强核，在 shift04 取 0.30≤x≤1.80 的过渡带，其余取材料子格占比≥0.50。报告该域平均绝对误差与 z≥0.30 的召回。结构指标不代替波形判据。</li>
+</ul></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="PROTOCOL_ZH.md">Markdown 原文</a></footer></body></html>

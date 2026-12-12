@@ -1,0 +1,314 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>训练对照 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="index.html" aria-current="page">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="../fresnel_clock/index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="theory.html">三维去噪</a><a href="freeze.html">训练约定</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="a">第四轮 A 先验能否修补复波不敏感的材料误差</h1>
+<p><strong>在空气切线下先抑制易测分量，再用剩余误差训练，只有在相应退化条件下才占优。</strong> 25 件开发材料的弱可见退化中，几何网和物理网的平均 Rel-L2 为 0.11003 和 0.10663，物理网逐件赢 20 件。其名义空气切线误差低 31.3%。换成直接几何退化，物理网只赢 1 件。两类退化等权时，几何网平均材料误差更低。</p>
+<p>这里的“物理网”指用空气切线修正过的误差训练的网络。两网具有相同的 60,609 个参数、输入、网络结构、训练损失和抽样顺序。它们都只看一份 24³ 实对比度。<strong>这些结果只说明有条件的误差修补能力。</strong> 第三轮实际反演结束时的材料分布与人工退化能否匹配，仍由独立逆问题对照回答。下文没有使用隐藏探头或带外波，切线诊断不能代替全波审核。</p>
+<p><a href="freeze.html">训练前约定</a> · <a href="theory.html">公式、推导和全部退化参数</a> · <a href="model.py">在线函数</a> · <a href="development.csv">逐条件明细</a> · <a href="means.csv">分组汇总</a> · <a href="paired.csv">逐物配对</a> · <a href="#复现">复现</a></p>
+<p><img alt="两类退化逐物配对的材料与切线误差改善" src="visible_paired.png" /></p>
+<h2 id="_1">何谓弱可见</h2>
+<p>已拟合原始复波的一份材料仍能有很大的材料误差。对一次给定的人工退化，构造配对的另一份材料，尽量减小其误差在拟合端空气切线上的响应。用 \(t\) 表示开发或训练真材，\(z\) 为退化材料，\(G\) 为四频名义开关编码的 24³ 空气实切线，按行平方范数均值归一。每轮作</p>
+<p>\[
+z\leftarrow\Pi_{[0,5.5]}\left[z-G^\top(GG^\top+0.003I)^{-1}G(z-t)\right].
+\]</p>
+<p>共三轮。对 m0 每轮再以冻结的子格映射重建八个细格，保留单相位的粗格表示。m1 只在初次退化使用该映射。m2 与 m3 直接操作 24³ 材料。该岭滤波沿奇异值 \(\sigma\) 的方向把误差乘以 \(0.003/(\sigma^2+0.003)\)。截盒、子格回代及空气外的非线性都会影响最终波形，训练中没有假定这些操作精确保波。</p>
+<p>构造 \(G\) 只用 2.40、3.00、3.60、4.20 GHz 的 16 端口空气场、每频 24 个名义码和 4 个有源端口。每码取 10 个上三角复数，实部及虚部分开，共 1920 行。各频编码反应先经过同一 16 端口复对称开路导数，故实秩至多 1088。至少 12,736 维的<strong>空气一阶</strong>不可见方向给出了施加材料先验的动机。</p>
+<p>这里用同一真材同时生成两个输入。直接几何退化的材料误差为 0.17751，抑制后为 0.15847。将切线误差除以各自材料误差后再逐件平均，结果也从 0.29940 降至 0.10171。说明可见性确有变化，但输入总误差强度也同步变化，不能将全部差异单独归因于方向。</p>
+<h2 id="_2">同一批材料上的两种网络</h2>
+<p>每件先平均四种退化，再对 25 件等权平均。两类等权行先在同件内再平均两类。对比度阈值为 \(\chi\geq0.30\)。切线误差为 \(\|G(\widehat\chi-t)\|_2/\|Gt\|_2\)。方向余弦比较实际改动 \(\widehat\chi-z\) 与所需改动 \(t-z\)，越高越好。未改动的输入方向未定义，在原始 CSV 中用零占位。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>开发输入</th>
+<th>输出</th>
+<th style="text-align: right;">Rel-L2 ↓</th>
+<th style="text-align: right;">IoU ↑</th>
+<th style="text-align: right;">空气切线误差 ↓</th>
+<th style="text-align: right;">方向余弦 ↑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弱可见</td>
+<td>退化输入</td>
+<td style="text-align: right;">0.15847</td>
+<td style="text-align: right;">0.86169</td>
+<td style="text-align: right;">0.01673</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>弱可见</td>
+<td>几何网</td>
+<td style="text-align: right;">0.11003</td>
+<td style="text-align: right;">0.92248</td>
+<td style="text-align: right;">0.01772</td>
+<td style="text-align: right;">0.69745</td>
+</tr>
+<tr>
+<td>弱可见</td>
+<td>物理网</td>
+<td style="text-align: right;"><strong>0.10663</strong></td>
+<td style="text-align: right;"><strong>0.92499</strong></td>
+<td style="text-align: right;"><strong>0.01217</strong></td>
+<td style="text-align: right;"><strong>0.71772</strong></td>
+</tr>
+<tr>
+<td>直接几何</td>
+<td>退化输入</td>
+<td style="text-align: right;">0.17751</td>
+<td style="text-align: right;">0.82688</td>
+<td style="text-align: right;">0.05418</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>直接几何</td>
+<td>几何网</td>
+<td style="text-align: right;"><strong>0.11835</strong></td>
+<td style="text-align: right;"><strong>0.91809</strong></td>
+<td style="text-align: right;"><strong>0.03485</strong></td>
+<td style="text-align: right;"><strong>0.72787</strong></td>
+</tr>
+<tr>
+<td>直接几何</td>
+<td>物理网</td>
+<td style="text-align: right;">0.13009</td>
+<td style="text-align: right;">0.89352</td>
+<td style="text-align: right;">0.04512</td>
+<td style="text-align: right;">0.65408</td>
+</tr>
+<tr>
+<td>两类等权</td>
+<td>退化输入</td>
+<td style="text-align: right;">0.16799</td>
+<td style="text-align: right;">0.84428</td>
+<td style="text-align: right;">0.03546</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>两类等权</td>
+<td>几何网</td>
+<td style="text-align: right;"><strong>0.11419</strong></td>
+<td style="text-align: right;"><strong>0.92029</strong></td>
+<td style="text-align: right;"><strong>0.02628</strong></td>
+<td style="text-align: right;"><strong>0.71266</strong></td>
+</tr>
+<tr>
+<td>两类等权</td>
+<td>物理网</td>
+<td style="text-align: right;">0.11836</td>
+<td style="text-align: right;">0.90925</td>
+<td style="text-align: right;">0.02865</td>
+<td style="text-align: right;">0.68590</td>
+</tr>
+</tbody>
+</table></div>
+<p>弱可见条件下，几何网使材料误差下降，但空气切线误差比输入高 5.9%。物理网相对几何网同时改善材料和切线的有 19/25 件。单独看材料、IoU 和切线，物理网分别赢 20、16、23 件。纯几何退化时三者分别为 1、1、3 件，同时改善材料和切线为 0 件。两类等权时三者为 4、2、8 件。</p>
+<p>对 5 个族分别在族内重采样 5 件，保持同件全部退化配对。10,000 次重采样中，弱可见条件下物理网减几何网的平均 Rel-L2 差为 −0.00339，2.5% 到 97.5% 分位为 [−0.00445, −0.00240]。IoU 差 +0.00251 的相应范围为 [−0.00006, +0.00518]，覆盖零。该描述只显示当前开发材料的离散程度，未包含训练种子、选快照或真实反演的变动。</p>
+<h3 id="_3">物理退化的四个配对条件</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">输入 Rel-L2</th>
+<th style="text-align: right;">几何网</th>
+<th style="text-align: right;">物理网</th>
+<th style="text-align: right;">物理网逐件胜数</th>
+<th style="text-align: right;">几何网切线</th>
+<th style="text-align: right;">物理网切线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>m0　扰动粗格，每轮重新提升</td>
+<td style="text-align: right;">0.14104</td>
+<td style="text-align: right;">0.11160</td>
+<td style="text-align: right;">0.10681</td>
+<td style="text-align: right;">19/25</td>
+<td style="text-align: right;">0.01385</td>
+<td style="text-align: right;">0.00865</td>
+</tr>
+<tr>
+<td>m1　较强粗格噪声，首轮前提升</td>
+<td style="text-align: right;">0.17001</td>
+<td style="text-align: right;">0.13362</td>
+<td style="text-align: right;">0.12882</td>
+<td style="text-align: right;">21/25</td>
+<td style="text-align: right;">0.01878</td>
+<td style="text-align: right;">0.01247</td>
+</tr>
+<tr>
+<td>m2　低通、块平均及相关噪声</td>
+<td style="text-align: right;">0.17107</td>
+<td style="text-align: right;">0.11061</td>
+<td style="text-align: right;">0.10948</td>
+<td style="text-align: right;">13/25</td>
+<td style="text-align: right;">0.02023</td>
+<td style="text-align: right;">0.01601</td>
+</tr>
+<tr>
+<td>m3　块平均、过冲及相关噪声</td>
+<td style="text-align: right;">0.15176</td>
+<td style="text-align: right;">0.08429</td>
+<td style="text-align: right;">0.08143</td>
+<td style="text-align: right;">17/25</td>
+<td style="text-align: right;">0.01802</td>
+<td style="text-align: right;">0.01156</td>
+</tr>
+</tbody>
+</table></div>
+<p>m0 最接近单相位守恒参数化。m2 的 IoU 从几何网 0.92027 降至物理网 0.91692，逐件 8 胜、1 平、16 负。即使在预设的弱可见条件下，改进也没有覆盖每一种局部退化。</p>
+<h3 id="_4">材料内部与背景</h3>
+<p>用真材阈值掩码划分前景和背景，各部分误差范数都除以整件真材范数。单件两项的平方和等于 Rel-L2 平方。弱可见条件下，物理网把几何网的前景项从 0.09837 降至 0.09449，但背景项从 0.04683 升至 0.04736。阈值体积与真材的平均比从 1.01173 升至 1.02271，查准率从 0.95466 降至 0.95074，召回率从 0.96483 升至 0.97137。这里伴有轻微的多填。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>弱可见退化的材料族</th>
+<th style="text-align: right;">几何网 Rel-L2</th>
+<th style="text-align: right;">物理网 Rel-L2</th>
+<th style="text-align: right;">物理网胜数</th>
+<th style="text-align: right;">几何网切线</th>
+<th style="text-align: right;">物理网切线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多面体</td>
+<td style="text-align: right;">0.13338</td>
+<td style="text-align: right;">0.12821</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.01802</td>
+<td style="text-align: right;">0.01048</td>
+</tr>
+<tr>
+<td>空心壳</td>
+<td style="text-align: right;">0.08382</td>
+<td style="text-align: right;">0.07928</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.01458</td>
+<td style="text-align: right;">0.00984</td>
+</tr>
+<tr>
+<td>偏心夹杂</td>
+<td style="text-align: right;">0.09218</td>
+<td style="text-align: right;">0.09550</td>
+<td style="text-align: right;">1/5</td>
+<td style="text-align: right;">0.01294</td>
+<td style="text-align: right;">0.00857</td>
+</tr>
+<tr>
+<td>细柱</td>
+<td style="text-align: right;">0.15257</td>
+<td style="text-align: right;">0.14815</td>
+<td style="text-align: right;">4/5</td>
+<td style="text-align: right;">0.02358</td>
+<td style="text-align: right;">0.01973</td>
+</tr>
+<tr>
+<td>连续渐变</td>
+<td style="text-align: right;">0.08819</td>
+<td style="text-align: right;">0.08203</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0.01949</td>
+<td style="text-align: right;">0.01223</td>
+</tr>
+</tbody>
+</table></div>
+<p>偏心夹杂一族的切线平均更好而材料平均更差。这个反例直接限制了“复波更像，材料就更真”的推论。</p>
+<h2 id="_5">一次有利和一次失败</h2>
+<p>模型锁定后，在 25 件×4 种弱可见条件中，按几何网减物理网的 Rel-L2 差取最大、最小各一例。这两幅图展示差异的范围，不能用于估计常见效应。切片使用相同的 [0,5.5] 线性色标，每个切面选真材在对应坐标轴上截面总量最大的一层。相机、视窗及等值面阈值固定，左列取三线性插值场的首个外表面交点。</p>
+<p><strong>开发件 05，多面体，m3。</strong> 几何网到物理网的材料误差从 0.11178 降至 0.09565，切线误差从 0.01798 降至 0.01469。</p>
+<p><img alt="多面体真材、退化输入、几何网与物理网的等值面和三正交切片" src="visible_positive.png" /></p>
+<p><strong>开发件 17，偏心夹杂，m2。</strong> 体素重叠指标几乎不变，三维 IoU 从 0.95170 升至 0.95227，连续材料误差却从 0.12048 升至 0.13600，切线误差从 0.01607 升至 0.01690，高于输入的 0.01665。该候选不能因外轮廓相似而跳过原波审核。</p>
+<p><img alt="偏心夹杂真材、退化输入及两种网络对照" src="visible_failure.png" /></p>
+<h2 id="_6">数据、曝光史与时间</h2>
+<ul>
+<li><a href="../data/design.html">独立材料生成</a>由 P5-v2 数据组完成。本次方案由 Astra 设计，Sol 实施。共用 200 件训练、25 件开发，五族等量，编号分别为 250612000 至 250612199、250622000 至 250622024。训练每件四种条件各两次，共 1600 个输入对。开发每件各一次，共 100 个输入对。统计独立单位仍为 25 件。</li>
+<li><a href="packet.py">封包脚本</a>只取训练和开发的 <code>x24</code>、<code>family</code>、<code>seed</code>，名义装置的前四频和反射码，旧 <code>cell/model.npz</code> 及必要实现。旧子格模型也用这一训练、开发分割。本实验没有读取第三轮反演候选或历史验证起点，没有读取六件基准体模、确认集、超分布压力样本或实测数组。模型、评估和图件固定后，在核对包依赖时额外看到了旧子格报告开头的开发集材料均值和前五件波汇总，未用于训练、选择或更新本方法。</li>
+<li>两臂每 400 步在两类开发输入上等权选择一次，单视图目标为 Rel-L2 减 0.1 倍 IoU，均选第 1600 步。几何网和物理网的最小分数分别为 0.02568、0.03125。部署按 48 个有向轴变换平均。上述结果已经过开发选择，不能当作独立盲测。</li>
+<li>专属 Colab Tesla T4，Python 3.13.18、PyTorch 2.14.1+cu130、NumPy 2.4.6、SciPy 1.16.3。单进程顺序训练，禁用 TF32，cuDNN 固定确定性卷积，训练混合精度，部署单精度，返回 NumPy 双精度。峰值 PyTorch 已分配显存约 910.25 MiB。专属会话当日 23:05:33 取得，23:12:17 已清盘、停止并回收传输副本，均为新加坡时间。</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同机阶段</th>
+<th style="text-align: right;">用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构造四频切线、独立双线性校验和岭回代</td>
+<td style="text-align: right;">8.483 s</td>
+</tr>
+<tr>
+<td>两臂共用的退化及子格数值检查</td>
+<td style="text-align: right;">2.328 s</td>
+</tr>
+<tr>
+<td>物理网训练，首臂含冷启动</td>
+<td style="text-align: right;">24.479 s</td>
+</tr>
+<tr>
+<td>物理网选快照及保存</td>
+<td style="text-align: right;">0.646 s</td>
+</tr>
+<tr>
+<td>几何网训练</td>
+<td style="text-align: right;">16.974 s</td>
+</tr>
+<tr>
+<td>几何网选快照及保存</td>
+<td style="text-align: right;">0.606 s</td>
+</tr>
+<tr>
+<td>两臂部署开发评估、读写及保存</td>
+<td style="text-align: right;">16.084 s</td>
+</tr>
+<tr>
+<td>脚本计时合计，含其余装配开销</td>
+<td style="text-align: right;">70.570 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>总计从脚本导入依赖之后计时，不含分配、上传、下载、绘图及旧数据和子格模型的既有成本。训练顺序未交换，不能把首臂与次臂的费用差归因于网络结构。单件推理包含 NumPy 往返、CUDA 同步及 48 视图平均，权重在计时前加载。几何网和物理网各计 200 次，分别为中位 36.99 和 37.50 ms，95 分位 37.76 和 38.37 ms。此处未执行全波精修，物理审核的实际费用须单独计入上层反演实验。</p>
+<h2 id="_7">复现</h2>
+<p>从项目根目录执行。上游原料见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-physics-learning-20261212">P5-v2 基础数值包</a>和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-subcells-20261212">守恒子格数值包</a>。只要运行已训练先验，使用本轮数值包中的 <code>physics.pt</code> 或 <code>geometry.pt</code> 与 <a href="model.py">model.py</a> 即可。在线模块仅依赖 Python 标准库、NumPy 和 PyTorch。</p>
+<pre><code class="language-python">from visible_prior.model import load
+prior = load(path_to_checkpoint, device=&quot;cuda&quot;)
+candidate = prior(u)
+</code></pre>
+<p>调用时将本轮源码根加入 <code>PYTHONPATH</code>。<code>u</code> 是 C 序展平的 13,824 个 [0,5.5] 实对比度。函数可在 <code>torch.inference_mode()</code> 内调用，返回同形状的 NumPy float64 数组。空气输入保持零。两模型在各自 CPU、CUDA 重复检查中差为零，CPU 与 CUDA 最大差为 \(1.43\times10^{-6}\)。一次轴置换与反射的 CPU 最大交换差也是 \(1.43\times10^{-6}\)。跨硬件不作逐比特承诺。</p>
+<pre><code class="language-sh">name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+U=research/$name
+J=.artifacts/$name
+export PYTHONPATH=&quot;$U&quot;
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python &quot;$U/visible_prior/check.py&quot;
+python &quot;$U/visible_prior/analyze.py&quot;
+python &quot;$U/visible_prior/plot.py&quot;
+</code></pre>
+<p><a href="check.py">检查</a>验证权重、形状、盒约束、重复性、空气输入和轴变换。<a href="analyze.py">统计</a>从冻结数组逐条件重算 Rel-L2、IoU、方向余弦和前景背景，切线分数取自训练期间的原始 <code>metrics.csv</code>。<a href="plot.py">绘图</a>额外使用 Matplotlib、SciPy 和系统中文字体。统计和图都只读本轮开发输出。重新构建切线、重训和计算全部误差可在全新的 CUDA 工作目录中运行。</p>
+<pre><code class="language-sh">work=$(mktemp -d &quot;$J/visible_prior/replay.XXXXXX&quot;)
+python &quot;$U/visible_prior/packet.py&quot; &quot;$work/packet.zip&quot;
+(
+    cd &quot;$work&quot;
+    python -m zipfile -e packet.zip .
+    python -B -u train.py &gt; run.log 2&gt;&amp;1
+)
+</code></pre>
+<p><code>packet.py</code> 的输出也能复制到专用 CUDA 实例，只解开该包即可运行。训练脚本要求新建 <code>out</code>，以免覆盖原始回执。完整数值文件按<a href="manifest.txt">白名单</a>相对本轮 <code>.artifacts</code> 目录定位。<code>clock.json</code> 含环境、解析检查与同步成本，<code>trace.csv</code> 含八个选模时点，<code>run.log</code> 保留进程输出。<code>validation.npz</code> 含 100 个真材行、两种输入、各网两种输出、模式与族别。同一物体在不同模式下重复出现。两份权重和 <code>check.json</code> 保留了推理接口及跨设备检查结果。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

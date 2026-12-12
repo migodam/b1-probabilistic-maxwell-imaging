@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>三维去噪 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="index.html">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="../fresnel_clock/index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="theory.html" aria-current="page">三维去噪</a><a href="freeze.html">训练约定</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="243">24³ 物理退化先验的数学定义</h1>
+<p><a href="index.html">诊断报告</a> · <a href="freeze.html">事前规则</a> · <a href="train.py">退化、训练和评分</a> · <a href="model.py">只读推理</a></p>
+<p>本节把前端去嵌后的四频名义编码作为参考装置。目标是在训练时减小人工退化中容易被这套装置测出的分量，模拟已由物理迭代修正了一部分的误差。在线网络不读取任何波或真值。全波方程只在空气背景作一次解析微分，未对训练或开发材料执行反演。</p>
+<h2 id="1">1　从空气场得到实切线</h2>
+<p>取 \(N=24^3\)。格距 \(h=1.25/24\)，长度单位为 3 GHz 波长。频率 \(f\) 的数值单位为 GHz，</p>
+<p>\[
+k=2\pi f/3,\qquad \alpha=1+0.02i\,3/f,\qquad
+c=-i\frac{0.72}{k^3/(6\pi)}h^3.
+\]</p>
+<p>沿用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/physics.py">24³ 离散装置</a> 的 \(B\in\mathbb C^{16\times 3N}\)、\(Z_0\) 及电流方向约定。记 \(D_u=I_3\otimes\operatorname{diag}(u)\)，开路场 \(T\) 按端口分列，空气中 \(T(0)=B^\top\)。材料反应项是 \(c\alpha B D_\chi T(\chi)\)。因 \(D_0=0\)，求导时含 \(T'(0)\) 的项消失，故</p>
+<p>\[
+dZ_0[u]=c\alpha B D_u B^\top,\qquad
+P=(I+Z_0)^{-1},\qquad S_0=I-2P,\qquad
+dS_0[u]=2P\,dZ_0[u]\,P .
+\]</p>
+<p>这里 \(\top\) 为普通转置，\(u\) 为实材料方向。乘积来自互易反应，不能替换成复共轭内积。</p>
+<p>有源端口为零起算 \(0,4,8,12\)，记为 \(a\)，其余十二端口为 \(b\)。第 \(j\) 个码的名义反射为对角矩阵 \(\Gamma_j\)。记选择矩阵为 \(E_a,E_b\)，例如 \(S_{ba}=E_b^\top S_0 E_a\)。定义</p>
+<p>\[
+C=(I-\Gamma_j S_{bb})^{-1}\Gamma_j,\qquad
+A_j=E_a+E_b C S_{ba}.
+\]</p>
+<p>此处的 \(C\) 不要求 \(\Gamma_j\) 可逆。由 \((I-\Gamma_j S_{bb})\Gamma_j=\Gamma_j(I-S_{bb}\Gamma_j)\) 及 \(S_0^\top=S_0\) 得 \(C^\top=C\)。由逆矩阵导数得 \(dC=C\,dS_{bb}\,C\)。已加载的有源波矩阵 \(Y_j=S_{aa}+S_{ab}C S_{ba}\) 的导数逐项展开为</p>
+<p>\[
+\begin{aligned}
+dY_j={}&amp;dS_{aa}+dS_{ab}C S_{ba}+S_{ab}C\,dS_{ba}\\
+       &amp;+S_{ab}C\,dS_{bb}\,C S_{ba}
+       =A_j^\top dS_0 A_j .
+\end{aligned}
+\]</p>
+<p>令 \(W=P^\top B\)，\(V_j=A_j^\top W\)。因 \(P=P^\top\)，有</p>
+<p>\[
+\left.\frac{\partial (Y_j)_{pq}}{\partial\chi_\ell}\right|_{0}
+=2c\alpha\sum_{r=1}^3 (V_j)_{p,r,\ell}(V_j)_{q,r,\ell}.
+\]</p>
+<p>代码按每频 24 码、各码 \(p\le q\) 的 10 个复数排列，频内先实后虚。四频 2.40、3.00、3.60、4.20 GHz 共 \(4\times24\times10\times2=1920\) 行，得到 \(G_0\in\mathbb R^{1920\times13824}\)。没有热噪声白化、实际开关误差、隐藏探头或带外频率。每频导数都经由同一 16 端口复对称矩阵，因此实秩至多 \(4\times2\times136=1088\)。这给出至少 12,736 维的空气切线核。该维数不能直接作为非线性逆映射的不可辨识维数。</p>
+<p>按 <code>train.py</code> 的 <code>air_jacobian</code>，对 \(u_\ell=\cos(0.618\ell)\) 分别用 16 端口双线性式和逐体素式计算 \(dY\)。四频相对差为 \(8.02\times10^{-15}\)、\(2.23\times10^{-14}\)、\(2.35\times10^{-14}\)、\(1.88\times10^{-14}\)。这个检验覆盖张量排列、转置和端口传播。两式共享同一背景装置，不能独立验证该装置对真实硬件的精确性。</p>
+<h2 id="2">2　抑制易测误差</h2>
+<p>将 \(G_0\) 除以 \(s_G=\sqrt{\|G_0\|_F^2/1920}=0.0027774230658\)，得 \(G\)。取 \(\lambda=0.003\)，令</p>
+<p>\[
+K=(GG^\top+\lambda I)^{-1}G,\qquad
+R=I-G^\top K .
+\]</p>
+<p>在原始尺度上等价岭系数为 \(0.003s_G^2\)。双精度 Cholesky 解的相对残差为 \(1.95\times10^{-14}\)，之后保存单精度 \(G,K\) 作批量计算。训练代码按行表示误差，用 <code>e - (e @ G.T) @ K</code> 实现 \(R\) 作用。</p>
+<p>对任意 \(e\)，令 \(q=Re\)。由 \((GG^\top+\lambda I)K=G\) 得</p>
+<p>\[
+(G^\top G+\lambda I)q=\lambda e .
+\]</p>
+<p>正定性保证 \(q\) 为下式唯一极小值</p>
+<p>\[
+\frac12\|q-e\|^2+\frac1{2\lambda}\|Gq\|^2 .
+\]</p>
+<p>若 \(G=U\Sigma V^\top\)，每个右奇异方向的误差乘 \(\lambda/(\sigma_i^2+\lambda)\)。零奇异值方向原样保留，非零奇异值方向连续缩小。\(R\) 一般不满足 \(R^2=R\)，所以它是岭滤波。没有截盒时，三轮衰减为该因子的三次方。</p>
+<p>真实代码对几何退化 \(z_0\) 和真材 \(t\) 使用三轮</p>
+<p>\[
+z_{r+1}=\mathcal C_m\left(\Pi_{[0,5.5]^N}\big[t+R(z_r-t)\big]\right),
+\quad r=0,1,2 .
+\]</p>
+<p>通常 \(\mathcal C_m=I\)。对 m0 使用 \(\mathcal C_0=L A\)，其中 \(A\) 为不重叠 \(2^3\) 块均值，\(L\) 为冻结的单相位子格映射。它服务于第三轮守恒参数化的输出形态。\(AL=I\) 是理想实数下的守恒约束，因此 \((LA)^2=LA\)，该非线性回代一般并非欧氏正交投影。</p>
+<p>因 \(t\) 在盒中，单纯截盒不会增大到 \(t\) 的欧氏距离。不过它能使误差重新进入 \(G\) 的可见方向，\(LA\) 也可能增大材料距离。这一过程不承诺严格保波。拟合完成后的真实材料一般远离空气，局部非线性导数、噪声及建模误差与 \(G\) 均可不同。</p>
+<h2 id="3">3　同源的两套人工退化</h2>
+<p>记三维零填充 \(3^3\) 平均为 \(B_3\)，三维三线性放大两倍为 \(U\)，最近邻放大为 \(U_0\)，\(m=At\)，\(p=\max(t)\)，\(M_d\) 为步长一的 \(d^3\) 最大池化。每个系数均逐件独立均匀取值。记 \(U[a,b]\) 为均匀随机标量，区别于插值算子 \(U\)。相关扰动由两张独立标准白噪声体 \(\xi,\zeta\) 生成</p>
+<p>\[
+\eta=.5\xi+1.2B_3\xi+.8U\zeta ,
+\]</p>
+<p>其中 \(\zeta\) 的每轴长度为 \(\xi\) 的一半。\(D_d(x)=\min(1,4M_d(x)/p)\) 将噪声限制在真材附近。这一尺度和区域只在构造训练、开发退化时使用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>直接几何退化 \(z_0\) 的构造</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>m0</td>
+<td>\(m'=U[.965,1.035]m+U[-.055,.18]\,(B_3m-m)+U[.008,.045]pD_3(m)\eta\)，先截盒再用 \(L\)</td>
+</tr>
+<tr>
+<td>m1</td>
+<td>同 m0，低通系数改为 \(U[-.15,.30]\)，噪声幅度改为 \(U[.02,.09]\)</td>
+</tr>
+<tr>
+<td>m2</td>
+<td>\(U[.97,1.03]t+U[.10,.38]\,(Um-t)+U[.02,.46]\,(U_0m-t)+U[-.06,.20]\,(B_3t-t)\)，加 \(U[.009,.085]pD_5(t)\eta\) 后截盒</td>
+</tr>
+<tr>
+<td>m3</td>
+<td>\(U[.97,1.03]t+U[.15,.68]\,(U_0m-t)+U[.12,.45]\,(t-B_3t)+U[-.28,.28]\,(B_3t-B_3^2t)\)，加与 m2 同律的噪声后截盒</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 \(z_0\) 同时生成一个几何输入和上节的物理输入 \(z_3\)。两组目标始终为同一 \(t\)。m0 每轮回到 \(L\) 的像，m1 仅初次退化使用 \(L\)。冻结 \(L\) 的 CUDA 训练实现以 25 次二分解截断单纯形，和 <a href="../phase_prior/guide.py">原单相位 NumPy 映射</a> 在首件训练真材粗均值上的最大差为 \(4.21\times10^{-7}\)。部署的 <code>model.py</code> 不需要 \(L\)。</p>
+<p>训练前已固定的这组退化没有利用第三轮实际候选的频谱、残差或误差量级。它改变了误差方向，也降低了误差强度。对训练样本先作可见性抑制，再同时对输入和真材进行轴置换、翻转，相当于对变换 \(\rho\) 使用 \(G\rho^{-1}\)。这无法保证增强后的每一份样本对固定方向的 \(G\) 都弱可见。开发计算的误差始终在原坐标下。</p>
+<h2 id="4-243">4　原生 24³ 残差网络</h2>
+<p>对输入 \(x\) 令 \(s=\max(.1,\max x)\)、\(u=x/s\)、\(b=U_0Au\)、\(c=UAu\)，输入八通道为</p>
+<p>\[
+[u,\ x/5.5,\ b,\ u-b,\ c,\ u-c,\ M_3u,\ u-B_3u].
+\]</p>
+<p>每个卷积阶段使用两次带偏置的三维 \(3^3\) 卷积及 SiLU，步长一、零填充一。细格阶段输出 16 通道。其均值池化到 \(12^3\) 后，第二阶段输出 24 通道。最近邻恢复到 \(24^3\)，与细格拼成 40 通道，第三阶段输出 16 通道。末端 \(1^3\) 卷积输出一通道 \(h_\theta\)。总参数为 60,609，训练前向</p>
+<p>\[
+D_\theta(x)=x+0.8s\,\min(1,5M_3u)\tanh(h_\theta).
+\]</p>
+<p>门控使纯空气输入保持为零。任一位置的整个 \(3^3\) 近邻皆为零时，该处无法从网络单独生出材料。局部峰值尺度取自输入，残差有界但不约束总质量或 \(2^3\) 均值。</p>
+<p>用 \(p_t=\max(.1,\max t)\)，\(d=(D_\theta(x)-t)/p_t\)。令 \(\langle\cdot\rangle\) 为所在网格平均，\(\Delta_j\) 为轴 \(j\) 前向一阶差分。训练只对连续材料施加</p>
+<p>\[
+\mathcal L=
+\frac{\langle d^2+.034|d|\rangle+
+.035\,\frac13\sum_{j=1}^3\langle|\Delta_j d|\rangle}
+{\max(.004,\langle(t/p_t)^2\rangle)}.
+\]</p>
+<p>按批次等权平均，训练时保留未截盒的输出以传递越界梯度。两臂同一初值、同一索引和增强顺序。种子 121226，训练退化、开发退化分别加一、加二。两臂各 1600 步，批量 8，有放回均匀采样，AdamW 权重衰减 \(10^{-4}\)，学习率按余弦从 0.002 降至 0.00009，梯度范数上限 1。CUDA 半精度自动混合与动态损失缩放，两臂跳步均为零。每 400 步按<a href="freeze.html">冻结规则</a>独立选最小分数。</p>
+<p>部署按立方体全对称群 \(\mathcal H\) 聚合</p>
+<p>\[
+\widehat D(x)=\Pi_{[0,5.5]^N}
+\left[\frac1{48}\sum_{\rho\in\mathcal H}\rho^{-1}D_\theta(\rho x)\right].
+\]</p>
+<p>对任意 \(\tau\in\mathcal H\)，以 \(\gamma=\rho\tau\) 换元，\(\rho^{-1}=\tau\gamma^{-1}\)，求和仍遍历同一群。再用逐点截盒与置换可交换，得 \(\widehat D(\tau x)=\tau\widehat D(x)\)。结论针对精确算术下的轴置换及反射。两倍下采样和空间边界会破坏一般平移等变。浮点归约顺序会产生微小差异。</p>
+<p>该网络单独不会检查波形。若上游校准和物理求解在两个实验中产生完全相同的 \(x\)，同权重、同计算路径的先验输出也相同。对有噪声和截断求解引起的差异，不能由该推论得出端到端不变性。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

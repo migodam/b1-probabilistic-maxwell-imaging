@@ -1,5 +1,7 @@
 # 从端口复波到三维介质
 
+[第四轮的去噪与全波校正](denoise/THEORY_ZH.md)给出训练和在线可见方向的区别、逐位不变性、拒绝修复以及母网格 IoU 的精确上限。另见[留出噪声的条件胜率](denoise/NOISE_ZH.md)。
+
 [全域细网推导](native/THEORY_ZH.md)给出 1,088 维对偶、受理误差和材料能量分解。[五个标准](native/CALIBRATION_ZH.md)补足任意可逆链的范围与奇异观测。[信息上限](native/INFORMATION_ZH.md)和[五频可解性](native/radiation/REPORT_ZH.md)给出全材料盒上的最坏情形。
 
 [守恒子格推导](refinement/THEORY_ZH.md)进一步给出子格网络的可行切线、换网受理边界、同一均值下的交叉重组和复波方向判据。

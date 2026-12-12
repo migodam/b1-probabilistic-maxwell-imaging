@@ -1,6 +1,8 @@
 # P5-v2 复现入口
 
-最新的[全域 24³ 复算入口](native/HANDOFF_ZH.md)列出三份数值包、411 个封存端点、复波和交互图生成命令。只复演[守恒子格与前次确认](refinement/HANDOFF_ZH.md)时使用前两份数值包。下文保留首次冻结结果、原始训练与输入准备流程。
+[第四轮完整复算](denoise/HANDOFF_ZH.md)给出四份数值包、125 个开域进程、同一 L4 上的 12 个母法长预算对照，以及闭腔和实物的独立复演。
+
+第三轮的[全域 24³ 复算入口](native/HANDOFF_ZH.md)列出三份数值包、411 个封存端点、复波和交互图生成命令。只复演[守恒子格与前次确认](refinement/HANDOFF_ZH.md)时使用前两份数值包。下文保留首次冻结结果、原始训练与输入准备流程。
 
 [主报告](REPORT_ZH.md) · [独立开发](LOOPS_ZH.md) · [冻结合同](FREEZE_ZH.md) · [原始观测 ID](evidence/inputs.csv) · [三维数据与复波](atlas.html) · [速度与盲波](frontier.html)
 

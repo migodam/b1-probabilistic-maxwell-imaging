@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>实物复算 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="../visible_prior/index.html">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="handoff.html" aria-current="page">实物复算</a><a href="freeze.html">实物冻结</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="cpu">反序独占 CPU 复演的复现与数据边界</h1>
+<p><a href="freeze.html">事前约定</a> · <a href="freeze.json">冻结记录</a> · <a href="index.html">报告</a> · <a href="manifest.txt">数值白名单</a> · <a href="../fresnel_strict/handoff.html">第一次严格复演</a></p>
+<h2 id="_1">两条复算路径</h2>
+<p>如果只想核对排序、时钟窗口和差值分解，下载本目录八个 CSV 和一个 JSON，配合 <a href="recheck.py">recheck.py</a> 使用。此步骤只依赖 Python 标准库。所需文件为 <a href="state_scores.csv">逐状态表</a>、<a href="prefix_checks.csv">同状态核验</a>、<a href="primary_compare.csv">主终点对照</a>、<a href="fixed_steps.csv">固定更新数</a>、<a href="fixed_time.csv">固定时刻</a>、<a href="intervals.csv">状态区间</a>、<a href="duration.csv">时间占比</a>、<a href="endpoint_changes.csv">端点差分解</a> 与 <a href="clock_result.json">复验汇总</a>。</p>
+<pre><code class="language-sh">python3 -B recheck.py
+</code></pre>
+<p>若要从真实复波重新评分，需要有权限使用实测原文件以及两次已封存的预测包。原始记录来自 Institut Fresnel。完整 ID 是 <code>fresnel3d_TwoCubes_iop_processed</code>、<code>fresnel3d_CubeSpheres_iop_processed</code>。数据口径和原始文件的获取方式见<a href="../fresnel_strict/handoff.html">原始实验交接</a>。输入限于真实仪器的官方处理版。不要用 total 减 incident 的版本替代。</p>
+<p>在项目根下设置目录，W 和 V 分别指向本轮与首轮数值包根目录。R 独立写入复算表和图。原件按下列语义恢复目录，不要把复算脚本当作求解器发送给在线设备。</p>
+<pre><code class="language-sh">U=research/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+S=&quot;$U/fresnel_clock&quot;
+J=.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212
+W=&quot;$J/fresnel_clock&quot;
+V=&quot;$J/fresnel_strict&quot;
+R=&quot;$J/fresnel_clock_recheck&quot;
+PY=Gaussian/.venv_nn/bin/python
+export VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+mkdir -p &quot;$R&quot;
+&quot;$PY&quot; -B &quot;$S/seals.py&quot; --work &quot;$W&quot; --manifest &quot;$R/manifest.txt&quot;
+&quot;$PY&quot; -B &quot;$S/compare.py&quot; --work &quot;$W&quot; --previous &quot;$V&quot; --out &quot;$R&quot;
+&quot;$PY&quot; -B &quot;$S/recheck.py&quot; --tables &quot;$R&quot;
+&quot;$PY&quot; -B &quot;$S/figures_clock.py&quot; --out &quot;$R&quot;
+&quot;$PY&quot; -B &quot;$U/fresnel_strict/figures.py&quot; --out &quot;$R&quot;
+</code></pre>
+<p><code>compare.py</code> 默认从 <code>.artifacts/port_maxwell_gpu_fresnel_20261207</code> 读取有权限使用的实测文件。其他位置用 <code>--vault</code> 指定。环境需 Python 3.10 或更高、NumPy、SciPy、CPU PyTorch 和支持 AsinhNorm 的 Matplotlib。跨实例中文图需中文字体。严格读出与绘图复用<a href="../fresnel_strict/solver.py">原求解入口</a>、<a href="../fresnel/pair.py">双网格原方程</a>、<a href="../implicit.py">坐标先验</a>、<a href="../fresnel_strict/audit.py">严格计时与残差审计</a>、<a href="../fresnel_strict/score.py">同一逐通道评分器</a>和<a href="../fresnel_strict/figures.py">实物切面绘图</a>。</p>
+<h2 id="_2">独立运行六臂</h2>
+<p>每次新实验证据需从全新的独占 CPU 环境和空目录开始。重放同一软件可产生不同的墙钟和截止序号，不能用另一次运行的较好终点替换本次任何一臂。既有预测只需执行上面的离线复算。</p>
+<ol>
+<li>在授权环境运行 <a href="pack.py">pack.py</a>。它先调用<a href="../fresnel_strict/packet.py">原白名单分包</a>，再附加 <a href="replay.py">replay.py</a>。由此生成的私有包只有 12 个成员，含六个 Python 源文件、独立 TwoSpheres 仪器 JSON、视图标记、两个匿名拟合包和两个预测键包。拟合为 4.00–7.25 GHz、间隔 250 MHz、剔除 5.25 GHz 的 13 个同极化 PP 频点。预测键包只有物理坐标键。禁止发送任何目标材料、历史状态、真实 TP、5.25 GHz 及带外测量、评分脚本或认证文件。</li>
+<li>将此私有包传入新建的专用 CPU 环境，解压至空目录 <code>/content/fclock</code>。仅其中的 <code>online</code> 拟合输入和求解依赖对在线程序可见。在该目录执行所示 Python 命令。<code>replay.py</code> 只对原执行列表取逆序，然后调用原求解器的 main。首轮依次为 target-01 C、B、D 和 target-03 D、B、C，复演则依次为 target-03 C、B、D 和 target-01 D、B、C。</li>
+<li>仅在进程正常结束、日志出现 <code>CLOCK SEALED</code> 后运行 <a href="collect.py">collect.py</a>。把它生成的 <code>/content/fclock_output.zip</code> 下载到隔离目录，用 <a href="receive.py">receive.py</a> 解到新的本地目录。该程序逐项检查可接受路径、原式、两轮时钟与第三次封存的补充读出，核对完毕后才释放本次专属 CPU。公开范围由 <a href="manifest.txt">manifest.txt</a> 列定，不能直接发布工作目录。</li>
+</ol>
+<p>本地准备私有输入，P 指向不公开的传输目录。</p>
+<pre><code class="language-sh">P=&quot;$J/fresnel_clock_recheck/private&quot;
+mkdir -p &quot;$P&quot;
+&quot;$PY&quot; -B &quot;$S/pack.py&quot; &quot;$P/input.zip&quot;
+</code></pre>
+<p>以下命令只用于新的专属 CPU，数据和程序均从允许的包解出。将结果打包脚本作为独立脚本运行。它仅读取预测、封存收据和本次日志。</p>
+<pre><code class="language-sh">cd /content/fclock
+python -B -u research/pm_ext_p5_v2_physics_learning_breakthrough_20261212/fresnel_clock/replay.py \
+  --online online --work sealed &gt; run.log 2&gt;&amp;1
+python -B /content/collect.py
+</code></pre>
+<p>回到本地，下载包放入 <code>P/output.zip</code>。W2 需为空。随后以上文离线复算命令中的 W 指向 W2，R 使用新的空输出目录。</p>
+<pre><code class="language-sh">W2=&quot;$J/fresnel_clock_replayed&quot;
+&quot;$PY&quot; -B &quot;$S/receive.py&quot; &quot;$P/output.zip&quot; --work &quot;$W2&quot; --manifest &quot;$R/replayed_manifest.txt&quot;
+</code></pre>
+<h2 id="_3">三级封存和计费口径</h2>
+<ul>
+<li><code>primary_sealed.json</code> 记录六个独立主端点。每臂在读合法输入与仪器前起算，从 12³ 起步，24³ 全 13 频物理审核。原拟合截止 198 秒，粗网 45 秒，末步预判和原方程门槛不变。三频共 6,561 个 TP 复数原子写入 <code>primary.npz</code> 并同步后停表。超过 210 秒即保留迟到记录并取消资格。</li>
+<li><code>all_sealed.json</code> 由原脚本写出，覆盖 17 频的主材料复算和三臂共同已受理序号的 TP 读出。<code>common.npz</code> 只在较早端点不同于主终点时存在。原评分器对带外 TP 主分数只从 <code>primary.npz</code> 读取。</li>
+<li><code>clock_sealed.json</code> 覆盖新实例全部非空气 24³ 受理序号的 TP 读出。已有主预测和共同预测直接引用，缺少的序号用冻结的 <code>primary_wave</code> 对已存材料另算，写为 <code>tpNN.npz</code>。补算不参与求解。补算的物理读出成本和资格分开记录。日志和设备信息随三层收据一起核对。</li>
+<li><a href="seals.py">seals.py</a> 先确认原始封存时序，再对第三层的序号、前缀、频点、极化、形状、有限性、波键和逐模式残差执行核查。对原审计器只临时反转执行顺序，并在退出时还原。核查通过后，<a href="compare.py">compare.py</a> 才导入原离线评分器。<code>result.json</code> 的 files 只对应原两层，<code>clock_result.json</code> 的 all_files 含第三层。离线读出、传输与评分时间不进入 210 秒。</li>
+</ul>
+<h2 id="_4">如何核对四种结果</h2>
+<p><a href="summary.csv">原主结果</a>与<a href="waves.csv">逐频数据</a>完全由既有评分器给出。三频相对误差按复残差平方和先合并再开方，不能直接取单频百分数的算术平均。正差值一律表示对照误差高于 B，百分点差取未舍入值相减。首轮与复演分别记为 <code>first</code> 和 <code>repeat</code>。</p>
+<ol>
+<li><a href="primary_compare.csv">主比较</a>只有每件每轮的真正主端点。每臂的 <code>primary_s</code> 是主预测落盘耗时，<code>all_eligible</code> 表示同件三个主臂全合格。<code>passes_CD</code> 还要求 B 对 C、D 严格取胜，<code>passes_CDT4</code> 再要求 B 严格优于<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/evidence/d_fresnel_summary.csv">历史异机 T4 续推</a>。T4 的名义 210 秒是拟合预算，仅作误差参照。</li>
+<li><a href="fixed_steps.csv">共同步数</a>覆盖同轮三臂的全部公共受理序号。<code>common_within</code> 标记本轮最大共同序号，<code>common_across</code> 标记本件两轮六条轨迹的最大共同序号。<code>step</code> 是含种子的受理序号，<code>fine_updates</code> 排除空气与种子。<a href="endpoint_changes.csv">端点分解</a>用相同序号的差值加上对照后续的误差变化量，再减去 B 后续的误差变化量，复原最终差值。<code>choice=within</code> 和 <code>choice=across</code> 两种情况独立列示。</li>
+<li><a href="fixed_time.csv">四个固定时刻</a>按日志时钟选择此刻已经受理的材料。<code>primary_on_disk</code> 要求该状态的主波当时也已正式写完，只有这时 <code>tp_on_disk</code> 才有值。<code>own_tp</code> 表示该实例自身的主波或离线诊断波。<code>same_state_reference_tp</code> 单独记首实例当时无波、现有另一个实例中同件同臂同序号材料逐位一致并且校准和测量键相同的补充预测。不能作为首轮曾按时落盘的证据。没有逐位匹配且没有原波则留空。<code>diagnostic_tp</code> 汇集这两类可核实的材料预测。无论何种情况，原始缺失栏和波形来源都保留。</li>
+<li><a href="intervals.csv">每段排序</a>使用三臂受理事件时间并集，按左闭右开区间取最新状态。区间止于 198 秒，198 秒单点及主波落盘时间另列。<a href="duration.csv">时长统计</a>将三臂齐全的区间长度相加作为分母，分别记录仅用原实例波和允许逐位同材料读出时的覆盖。每个区间是一次求解轨迹的一部分，不能作为独立试验。两个时长比也不能当作对新物体的获胜概率。</li>
+</ol>
+<p><a href="prefix_checks.csv">同序号比较</a>检查所有重叠序号的 24³ 材料和拟合同极化复波字节。两个实例对同一材料都保有 TP 时，额外核对 TP 预测的逐字节一致性与误差。缺少读出不能用相邻序号、另一算法、最接近的材料或拟合误差代替。<code>state_scores.csv</code> 的 <code>source</code> 为 <code>primary</code>（预算内或迟到的真正主波）、<code>common</code>（原共同步数补算）、<code>post</code>（新增加的受理状态补算）、<code>same_state_repeat</code>（另一实例完全相同状态的单独参照）或 <code>unavailable</code>。补算时长只在实际运行它的实例计一次。</p>
+<p><a href="costs.csv">每臂成本</a>、<a href="accepted.csv">逐次受理</a>、<a href="attempts.csv">试探及中断</a>、<a href="timed_tones.csv">带外写出计时</a>、<a href="gates.csv">完整判据</a>、<a href="blocks.csv">逐轴差异</a>、<a href="paired.csv">任意加性和增益扰动半径</a>、<a href="material.csv">名义材料</a>、<a href="matched.csv">臂间同序号差</a>保持原评分器字段。名义几何只服务离线比较。参照计算、附加读出和不同实例均不构成新实物。</p>
+<h2 id="_5">数据与发布</h2>
+<p><a href="manifest.txt">发布白名单</a>相对于新实例数值根目录。可公开的条目只有计算出的状态、预测、设计键、程序和计时证据，实测原波不在其内。私有传输包、会话缓存、授权或临时日志均不收录。图片只画合规的误差统计、名义几何和估计材料，不把官方实测复数放入网页。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

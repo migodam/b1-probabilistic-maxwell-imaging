@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1">
+<title>再测一次，谁的复波更准</title>
+<style>
+:root{font-family:"Avenir Next",system-ui,"PingFang SC",sans-serif;color:#122d40;background:#f1f5f5;font-variant-numeric:tabular-nums}
+body{max-width:1090px;margin:24px auto;padding:0 5% 38px}*{box-sizing:border-box}
+a{color:#006859;text-decoration-thickness:1px;text-underline-offset:4px}
+strong{color:#086c65}header,nav,.flex,.head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{font-size:14px}nav{gap:18px}
+h1{font-size:clamp(27px,4vw,43px);letter-spacing:-.03em;margin:23px 0 9px}
+p,footer{line-height:1.8;color:#4b6372;margin:8px 0}small,footer{font-size:13px}
+form,article{background:white;border-radius:15px;padding:20px 23px;margin:17px 0;border:1px solid #dce7e9}
+form{display:flex;flex-wrap:wrap;gap:15px}label{flex:1 1 165px;color:#405664;display:block;font-size:14px}
+button,select,input{font:inherit;color:inherit}button,select{background:white;border:1px solid #b1c2c6;border-radius:7px;padding:8px 9px;cursor:pointer;max-width:100%;min-height:39px}select{width:100%;color:#153949;margin-top:3px}button:hover{background:#e9f5f1}input[type=range]{width:100%;accent-color:#007366;cursor:pointer}
+.scale{flex-basis:100%;border-top:1px solid #e3eaee;padding-top:13px}.scale .flex{gap:6px}#ratio{font-size:18px;margin-left:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding:8px 0}
+.stats div{padding-left:17px;border-left:3px solid #299781;font-size:14px;color:#506575}.stats b{display:block;font-size:clamp(18px,3.4vw,36px);letter-spacing:-.045em;color:#133549}
+section{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:stretch}
+h2{font-size:18px;margin:0 0 14px}section article{min-width:0;margin:5px 0}
+.line{display:grid;grid-template-columns:minmax(88px,1fr) 3fr 76px;gap:12px;align-items:center;margin:18px 0;font-size:14px}
+.line .id{overflow-wrap:anywhere}.track{background:#e4edee;height:14px;border-radius:4px;overflow:hidden}.track i{display:block;background:#087d70;height:100%;border-radius:4px}.line em{font-style:normal;text-align:right;color:#20465a;font-weight:650}
+#distribution{display:flex;gap:5px;align-items:end;height:218px;justify-content:space-around;border-bottom:1px solid #b2c7ca;margin:14px 0 34px;background:linear-gradient(transparent 49.7%,#e0edee 49.8%,#e0edee 50%,transparent 50.1%)}
+.col{flex:1;position:relative;background:#3b6794;border-radius:5px 5px 0 0;min-height:1px}.col span,.col b{position:absolute;width:100%;text-align:center;font-size:11px}.col span{bottom:-23px;font-size:14px}.col b{top:-19px;font-weight:550}
+.note{font-size:13px;color:#586d7a}.dot{font-size:12px;margin-right:4px}
+@media(max-width:810px){section{display:block}section article{margin:15px 0}form,article{padding:16px}label{flex-basis:145px}.stats{gap:5px}.stats div{padding-left:8px;font-size:12px}.line{gap:7px;font-size:12px;grid-template-columns:99px 2fr 63px}}
+</style>
+<header><strong>PORT–MAXWELL &nbsp; / &nbsp; P5-v2</strong><nav><a href="index.html">主报告</a><a href="noise.html">推导与原表</a><a href="gallery.html">三维切面</a></nav></header>
+<h1>再测一次，谁的复波更准</h1>
+<p>固定六件材料、拟合数据和预测。让两种方法面对同一次新的留出测量，比较左侧方法的复误差是否严格更低。拖动滑块仅改变留出噪声。</p>
+<form onsubmit="return false">
+<label>材料与条件<select id="panel"></select></label><label>比较方法<select id="pair"></select></label>
+<label>留出测量<select id="mode"><option value="joint">两组都胜</option><option value="first">H1 · 新接收</option><option value="second">H2 · 新频率</option></select></label>
+<div class="scale"><div class="flex"><label for="slider">复噪声均方根乘数<strong id="ratio"></strong></label><button id="reset">恢复原测量尺度</button></div><input type="range" id="slider" min="0" max="80" value="20" step="1" aria-label="复噪声乘数"><div class="flex note"><span>无噪声</span><span>4 倍</span></div></div>
+</form>
+<div id="explain" class="note"></div>
+<article class="stats" aria-live="polite"><div>原观测胜数<b id="seen"></b></div><div>重测期望胜数<b id="mean"></b></div><div>六件全胜概率<b id="all"></b></div></article>
+<section><article><h2>单件重测胜率</h2><div id="objects"></div><div class="note">● 原观测获胜　○ 未胜　·　条形长度为重测胜率。</div></article>
+<article><h2>重测后会赢几件</h2><div id="distribution"></div><p class="note">横轴为胜出件数，纵轴从 0 到 100%。不同材料、H1 与 H2 分别独立重抽噪声。</p></article></section>
+<footer>同一材料的两档噪声和各对照不可当作新材料。本页只处理模拟数据。未考虑器件和拟合的重采样，不能由这些数值推断未知实物的成功率。极接近 0 或 1 的概率会受双精度限制。<br><a href="evidence/cavity_counts.csv">闭腔分布</a> · <a href="evidence/open_counts.csv">开域分布</a> · <a href="repeat_noise.py">复算</a></footer>
+<script>
+const DATA=__NOISE__, el=k=>document.getElementById(k);
+const labels={old:'原组',new:'首次确认组复演',offset:'跨块组复演',shift:'本轮独立六件'};
+const names={N:'坐标神经场',L:'三线性',C0:'物理均值',P:'过滤神经场',B:'白化神经场',D:'白化三线性'};
+const oq={A:'物理退化训练',G:'几何退化训练',I:'恒等引导',base:'共同起点',C:'纯物理',L:'八相位'};
+const add=(s,k,n)=>s.add(new Option(n,k));
+for(const k of Object.keys(DATA).sort()){const [t,g,s]=k.split('.');add(el('panel'),k,(t==='open'?'开域 · '+labels[g]:'闭腔 · '+(g==='new'?'新六件':'原六件'))+' · '+s+' dB')}
+el('panel').value='cavity.new.75';
+const fmt=x=>x<=0?'≈ 0%':x>=1?'≈ 100%':x<.0001?'< 0.01%':x>.9999?'> 99.99%':(100*x).toFixed(2)+'%';
+function setup(){const pane=el('panel').value,pec=pane.startsWith('cavity'),tb=pec?names:oq,s=el('pair');s.innerHTML='';
+for(const pair of Object.keys(DATA[pane]))add(s,pair,pair.replace('-','  /  '));s.value=pec?'N-C0':'A-G';render()}
+function render(){
+ const pane=el('panel').value,q=el('pair').value,mode=el('mode').value,k=+el('slider').value,r=DATA[pane][q],tags=pane.startsWith('cavity')?names:oq;
+ const methods=q.split('-');el('explain').textContent='比较 '+tags[methods[0]]+' 与 '+tags[methods[1]]+'。胜出时，'+tags[methods[0]]+' 的误差较小。';
+ el('ratio').textContent=(k/20).toFixed(2)+' ×';el('slider').setAttribute('aria-valuetext',el('ratio').textContent);
+ el('objects').innerHTML='';let dist=[1],n=0,t=0;
+ for(const [id,a,b,wa,wb] of r){
+ const p=mode==='first'?a[k]:mode==='second'?b[k]:a[k]*b[k],win=mode==='first'?wa:mode==='second'?wb:wa&&wb;
+ n+=+win;t+=p;const d=Array(dist.length+1).fill(0);dist.forEach((v,i)=>{d[i]+=v*(1-p);d[i+1]+=v*p});dist=d;
+ const row=document.createElement('div');row.className='line';row.innerHTML='<div class="id"><span class="dot">'+(win?'●':'○')+'</span>'+id+'</div><div class="track"><i style="width:'+(100*p)+'%"></i></div><em></em>';row.querySelector('em').textContent=fmt(p);el('objects').append(row)}
+ el('seen').textContent=n+' / 6';el('mean').textContent=t.toFixed(2)+' / 6';el('all').textContent=fmt(dist[6]);
+ el('distribution').innerHTML='';dist.forEach((p,i)=>{const bar=document.createElement('div');bar.className='col';bar.style.height=(p*100)+'%';bar.innerHTML='<b>'+(p<.005?'':(100*p).toFixed(1)+'%')+'</b><span>'+i+'</span>';bar.title=i+' 件 · '+fmt(p);el('distribution').append(bar)})
+}
+el('panel').onchange=setup;el('mode').onchange=el('pair').onchange=el('slider').oninput=render;el('reset').onclick=()=>{el('slider').value=20;render()};setup()
+</script></html>

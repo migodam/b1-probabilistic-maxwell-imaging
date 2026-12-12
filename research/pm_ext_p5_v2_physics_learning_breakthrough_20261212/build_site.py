@@ -6,6 +6,32 @@ HERE=Path(__file__).resolve().parent
 PAGES={
  'REPORT_ZH.md':('index.html','结论与实测'),
  'THEORY_ZH.md':('theory.html','公式与证明'),
+ 'denoise/REPORT_ZH.md':('denoise/index.html','物理退化训练'),
+ 'denoise/THEORY_ZH.md':('denoise/theory.html','锚点与全波'),
+ 'denoise/TABLES_ZH.md':('denoise/tables.html','四组逐件表'),
+ 'denoise/NOISE_ZH.md':('denoise/noise.html','重测胜率'),
+ 'denoise/parent_gpu/PLAN_ZH.md':('denoise/parent_gpu/plan.html','同机对照'),
+ 'cavity_contrast/factor/FREEZE_ZH.md':('cavity_contrast/factor/plan.html','补充约定'),
+ 'cavity_contrast/factor/TABLES_ZH.md':('cavity_contrast/factor/tables.html','补充逐件表'),
+ 'cavity_contrast/factor/REPORT_ZH.md':('cavity_contrast/factor/index.html','闭腔先验拆分'),
+ 'denoise/PLAN_ZH.md':('denoise/plan.html','开域方案'),
+ 'denoise/HANDOFF_ZH.md':('denoise/handoff.html','复算与交接'),
+ 'visible_prior/REPORT_ZH.md':('visible_prior/index.html','训练对照'),
+ 'visible_prior/THEORY_ZH.md':('visible_prior/theory.html','三维去噪'),
+ 'visible_prior/FREEZE_ZH.md':('visible_prior/freeze.html','训练约定'),
+ 'shift_panel/PROTOCOL_ZH.md':('shift_panel/protocol.html','新组合同'),
+ 'shift_panel/DESIGN_ZH.md':('shift_panel/design.html','新组数据'),
+ 'cavity_contrast/REPORT_ZH.md':('cavity_contrast/index.html','高 Q 闭腔'),
+ 'cavity_contrast/PLAN_ZH.md':('cavity_contrast/plan.html','闭腔方案'),
+ 'cavity_contrast/FREEZE_ZH.md':('cavity_contrast/freeze.html','闭腔冻结'),
+ 'cavity_contrast/CLAIM_ZH.md':('cavity_contrast/claim.html','公差假说'),
+ 'cavity_contrast/THEORY_ZH.md':('cavity_contrast/theory.html','白化理论'),
+ 'cavity_contrast/HANDOFF_ZH.md':('cavity_contrast/handoff.html','闭腔复算'),
+ 'cavity_contrast/TABLES_ZH.md':('cavity_contrast/tables.html','闭腔逐件表'),
+ 'fresnel_clock/REPORT_ZH.md':('fresnel_clock/index.html','实物时钟'),
+ 'fresnel_clock/HANDOFF_ZH.md':('fresnel_clock/handoff.html','实物复算'),
+ 'fresnel_clock/FREEZE_ZH.md':('fresnel_clock/freeze.html','实物冻结'),
+ 'fresnel_clock/THEORY_ZH.md':('fresnel_clock/theory.html','时钟判据'),
  'native/CALIBRATION_ZH.md':('native/calibration.html','5+1 的必要条件'),
  'native/REPORT_ZH.md':('native/index.html','全域细网'),
  'native/THEORY_ZH.md':('native/theory.html','细网物理'),
@@ -80,6 +106,11 @@ def render():
     available={k:v for k,v in PAGES.items() if (HERE/k).is_file()}
     for name,(page,title) in available.items():
         doc=(HERE/name).read_text()
+        if name in ('visible_prior/REPORT_ZH.md','visible_prior/THEORY_ZH.md'):
+            def tex(text):
+                text=re.sub(r'\$\$([\s\S]*?)\$\$',lambda s:'\\['+s[1]+'\\]',text)
+                return re.sub(r'\$([^\n$]+?)\$',lambda s:'\\('+s[1]+'\\)',text)
+            doc='```'.join(v if i%2 else tex(v) for i,v in enumerate(doc.split('```')))
         maths={}
         def protect(m):
             key='P5MATH%05dEND'%len(maths)
@@ -100,7 +131,16 @@ def render():
             return m[0]
         body=re.sub(r'href="([^"]+)"',link,body)
         body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
-        if parent in ('native','native/radiation','native/fresnel_margin','phase_prior','offset_panel','cavity_response'):
+        if parent in ('denoise','visible_prior','shift_panel','cavity_contrast','fresnel_clock','cavity_contrast/factor','denoise/parent_gpu'):
+            menus=['denoise/REPORT_ZH.md','denoise/TABLES_ZH.md','denoise/THEORY_ZH.md','denoise/parent_gpu/PLAN_ZH.md','visible_prior/REPORT_ZH.md',
+                   'shift_panel/DESIGN_ZH.md','cavity_contrast/REPORT_ZH.md','fresnel_clock/REPORT_ZH.md','denoise/HANDOFF_ZH.md']
+            menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
+            links=[available[k] for k in menus if k in available]
+            links.insert(1,('denoise/gallery.html','逐码复波'))
+            links.insert(2,('denoise/frontier.html','三轴比较'))
+            links.insert(3,('denoise/sensitivity.html','重抽噪声'))
+            links+=[('native/index.html','上一轮'),('index.html','研究总览')]
+        elif parent in ('native','native/radiation','native/fresnel_margin','phase_prior','offset_panel','cavity_response'):
             menus=['native/REPORT_ZH.md','native/TABLES_ZH.md','native/THEORY_ZH.md','native/CALIBRATION_ZH.md','native/INFORMATION_ZH.md','native/radiation/REPORT_ZH.md','phase_prior/REPORT_ZH.md','offset_panel/DESIGN_ZH.md','cavity_response/REPORT_ZH.md','native/fresnel_margin/REPORT_ZH.md','native/HANDOFF_ZH.md']
             menus+=[k for k in available if posixpath.dirname(k)==parent and k not in menus]
             links=[available[k] for k in menus if k in available]
@@ -122,6 +162,8 @@ def render():
             links.insert(2,('frontier.html','三轴比较'))
         if not any(p=='native/index.html' for p,t in links) and 'native/REPORT_ZH.md' in available:
             links.insert(1,available['native/REPORT_ZH.md'])
+        if not any(p=='denoise/index.html' for p,t in links) and 'denoise/REPORT_ZH.md' in available:
+            links.insert(1,available['denoise/REPORT_ZH.md'])
         nav=''.join('<a href="'+rel(p)+'"'+(' aria-current="page"' if page==p else '')+'>'+t+'</a>' for p,t in links)
         eq='<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>' if maths else ''
         txt=f"""<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">

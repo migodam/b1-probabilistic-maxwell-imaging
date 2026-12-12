@@ -423,3 +423,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 全域细网材料与端口可辨识性
 
 pm_p5v2_offset_panel_20261212 六件首次检验，原高分组与此前确认组仅作复演。独立计数按材料，70 与 80 dB 属于配对条件。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/handoff.html)
+
+<!-- PM_P5V2_VISIBLE_PRIOR_20261212 -->
+
+## 材料退化、开关公差和实物计时
+
+pm_p5v2_shift_panel_20261212 和 pm_p5_v2_closed_contrast_confirmation_20261212 各六件，另有三个已曝光开域组与一个母闭腔组。实物两实例仍为两件，重复计时不能增加样本数。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)

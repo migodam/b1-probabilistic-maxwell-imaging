@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
+<title>成像时间、材料误差和未见复波 · P5-v2</title>
+<style>
+:root{font:16px/1.62 system-ui,-apple-system,"PingFang SC",sans-serif;color:#172d40;background:#f1f5f7}
+*{box-sizing:border-box}body{max-width:1150px;margin:0 auto;padding:26px clamp(13px,4vw,44px)}a{color:#07695d;text-underline-offset:4px}h1{font-size:clamp(24px,3vw,35px);margin:15px 0 4px;letter-spacing:-1px}p{margin:7px 0 13px;color:#455b70}header,nav,.legend{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+header{justify-content:space-between;letter-spacing:.04em;font-size:14px}nav{padding:9px 0 14px}select,button{font:inherit;background:white;color:#123047;border:1px solid #c3d4db;padding:5px 9px;border-radius:5px}label{font-size:14px}input{accent-color:#006e62}
+main{background:white;padding:0 14px 16px;box-shadow:0 1px 3px #04112110}.legend{padding-top:13px;font-size:14px;font-weight:600}canvas{width:100%;display:block;height:clamp(360px,51vw,540px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{white-space:nowrap;text-align:right;padding:6px 11px;border-bottom:1px solid #e0e8eb}td:first-child,th:first-child{text-align:left}th{background:#f0f5f6;color:#4b5e72}tbody tr:hover,tr.on{background:#dcf4ef;cursor:pointer}small{display:block;color:#455b70;padding:9px 0;font-size:14px}#desc{background:#f3f8fa;padding:12px 15px;line-height:1.8;min-height:50px}
+</style>
+<header><a href="index.html">← 研究报告</a><a href="gallery.html">材料切面和逐码复波</a><b>PORT–MAXWELL　/　P5-v2 · 物理退化训练</b></header>
+<h1>成像时间、材料误差和未见复波</h1>
+<p>三项都越小越好。拖动图面旋转，点选圆点或表格行查看同一终点。外圈标出当前可见的帕累托前沿。若另一个点三项都不差且至少一项更优，该点就会退出前沿。</p>
+<nav><label>对象 <select id="case"></select></label><label>信噪比 <select id="snr"><option>70</option><option selected>80</option></select> dB</label><label>材料 <select id="space"><option value="native_l2">24³ 真实预测体</option><option value="rel_l2">12³ 母合同</option></select></label><label><input id="rf" type="checkbox">显示前端重放</label><label><input id="init" type="checkbox">显示粗格终点</label><button id="reset">重置视角</button></nav>
+<main><div id="legend" class="legend"></div><canvas id="plot" aria-label="可旋转三轴速度材料复波图，数值见下表"></canvas><div id="desc" aria-live="polite"></div>
+<small>时间与复波轴使用对数刻度。复波比值为 max(H1 / 9σ, H2 / 12σ)，超过 1 即至少一项不合格。原组、此前确认组和新确认组分开。各组汇总先各列取中位，再算比值。最后两列分别按母合同的两项材料量和预测体本身的两项材料量评定，都要求同一个体两道复波过线。时间和结构另计。</small>
+<div class="scroller"><table><thead><tr><th>方法及端点</th><th>秒</th><th>12³ 误差</th><th>12³ IoU</th><th>24³ 误差</th><th>24³ IoU</th><th>H1 / σ</th><th>H2 / σ</th><th>复波比值</th><th>母合同</th><th>预测体</th></tr></thead><tbody id="rows"></tbody></table></div></main>
+<p>A 用学习初值和先验，C 全程不加载权重。守恒是所有末段对照的共同起点。I、L、G 共享 A 起点，分别用恒等、八相位和几何退化网络引导。各自支付共同前段和自身读出。M 是与原组 A 在同一台 L4 上复算的母法，短、长两个检查点共享主轨迹。PM 和 Fisher 是历史 CPU 参照。粗网方法的 24³ 量由分块复制得到。<a href="evidence/scores.csv">逐件数据</a>　<a href="evidence/parent_speed.csv">同卡时间比</a></p>
+<script>
+const src=__POINTS__,get=k=>document.getElementById(k),cv=get('plot'),map=__NAMES__
+const colors={M:'#ac5412',A:'#00766c',C:'#305d9c',I:'#b25214',G:'#b24584',L:'#6450a3',R:'#63948f',P:'#947c4c',V2:'#947c4c',PM:'#54576c',Fisher:'#8b508c',RAW:'#c24247',CAL:'#518007'},st={base:'守恒',U:'全域',I:'恒等引导',G:'几何退化',L:'八相位',coarse:'粗格精修',fine:'细格精修',full:'长预算',fast:'短预算'}
+const name=d=>d.a+' · '+st[d.t], fmt=(v,n=3)=>v.toFixed(n)
+for(const [id,n] of Object.entries(map))get('case').add(new Option(n,id))
+let yaw=.64,pitch=.34,items=[],marks=[],sel=0,drag=null
+const ctx=cv.getContext('2d')
+function refresh(){
+ items=src.filter(d=>d.s==get('snr').value&&d.n===get('case').value&&(get('rf').checked||!['RAW','CAL'].includes(d.a))&&(get('init').checked||d.t!=='coarse'))
+ for(let d of items){d.h=Math.max(d.h1_sigma/9,d.h2_sigma/12);d.values=[d.charged_s,d[get('space').value],d.h]}
+ for(let d of items)d.best=!items.some(k=>k.values.every((v,j)=>v<=d.values[j])&&k.values.some((v,j)=>v<d.values[j]))
+ items.sort((a,b)=>a.charged_s-b.charged_s)
+ sel=items.findIndex(d=>d.a==='A'&&d.t==='U')
+ get('legend').innerHTML=[...new Set(items.map(d=>d.a))].map(a=>'<span style="color:'+colors[a]+'">● '+a+'</span>').join('')
+ get('rows').innerHTML=items.map((d,i)=>'<tr data-i="'+i+'"><td style="color:'+colors[d.a]+'"><b>'+name(d)+'</b> '+(d.best?'◎':'')+'</td>'+[fmt(d.charged_s,1),fmt(d.rel_l2),fmt(d.iou_30),fmt(d.native_l2),fmt(d.native_iou),fmt(d.h1_sigma,2),fmt(d.h2_sigma,2),fmt(d.h,2),d.count+'/'+d.N,d.count_fine+'/'+d.N].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ get('rows').querySelectorAll('tr').forEach(t=>t.onclick=()=>{sel=+t.dataset.i;paint()})
+ paint()
+}
+function paint(){
+ const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1),c=ctx
+ cv.width=w*dpr;cv.height=h*dpr;c.scale(dpr,dpr)
+ const len=Math.min(w*.52,h*.83),project=(x,y,z)=>{x-=.5;y-=.5;z-=.5;const r=x*Math.sin(yaw)+z*Math.cos(yaw);return [w*.5+len*(x*Math.cos(yaw)-z*Math.sin(yaw)),h*.51-len*(y*.85*Math.cos(pitch)+r*Math.sin(pitch)),r]}
+ const ln=(a,b,ink,weight=1)=>{c.beginPath();c.moveTo(...a.slice(0,2));c.lineTo(...b.slice(0,2));c.strokeStyle=ink;c.lineWidth=weight;c.stroke()}
+ const text=(p,s,x,y,tone='#314c63')=>{c.textAlign='center';c.fillStyle=tone;c.fillText(s,Math.min(w-46,Math.max(46,p[0]+x)),Math.min(h-8,Math.max(16,p[1]+y)))}
+ const extrema=j=>items.map(d=>d.values[j])
+ const span=[[Math.floor(Math.log10(Math.min(...extrema(0)))),Math.ceil(Math.log10(Math.max(...extrema(0))))],[0,Math.ceil(Math.max(...extrema(1))*4)/4],[Math.floor(Math.log10(Math.min(...extrema(2)))),Math.ceil(Math.log10(Math.max(...extrema(2))))]]
+ for(const p of span)if(p[0]===p[1])p[1]+=1;
+ const pos=(v,j)=>((j===1?v:Math.log10(v))-span[j][0])/(span[j][1]-span[j][0])
+ for(let i=0;i<=8;i++){let k=i/8;ln(project(k,0,0),project(k,0,1),'#d4e0e5');ln(project(0,0,k),project(1,0,k),'#d4e0e5')}
+ const origin=project(0,0,0)
+ for(let j=0;j<3;j++){
+  const dir=t=>project(j===0?t:0,j===1?t:0,j===2?t:0),end=dir(1)
+  ln(origin,end,'#738a9a',1.5);c.font='bold 13px system-ui'
+  text(end,['时间 (秒)',get('space').value==='native_l2'?'24³ 误差':'12³ 误差','复波比值'][j],j===0?30:j===2?-30:0,j===1?-14:-12)
+  let ticks=j===1?4:span[j][1]-span[j][0];c.font='11px system-ui'
+  for(let k=1;k<=ticks;k++){let f=k/ticks;let v=j===1?fmt(f*span[j][1],2):String(10**(span[j][0]+k));text(dir(f),v,j===1?-19:0,j===1?4:16)}
+ }
+ marks=items.map((d,i)=>({d,i,v:d.values.map(pos)})).map(q=>({...q,p:project(...q.v)})).sort((a,b)=>b.p[2]-a.p[2])
+ for(let q of marks){let {d,p,i,v}=q,ink=colors[d.a];let active=sel===i;ln(p,project(v[0],0,v[2]),ink+(active?'d4':'34'),active?2:.8)
+  c.beginPath();c.arc(p[0],p[1],active?7:5.5,0,2*Math.PI);c.fillStyle=ink;c.fill();c.strokeStyle='white';c.lineWidth=1.2;c.stroke()
+  if(d.best||active){c.beginPath();c.arc(p[0],p[1],active?10:8,0,2*Math.PI);c.strokeStyle=ink;c.lineWidth=active?2.3:1.2;c.stroke()}
+ }
+ let m=marks.find(m=>m.i===sel),d=m.d;c.font='bold 13px system-ui';text(m.p,name(d),0,-16,colors[d.a])
+ get('desc').textContent=map[d.n]+'　'+d.s+' dB　'+name(d)+'　'+d.hw+'　'+fmt(d.charged_s,2)+' s　'+(get('space').value==='native_l2'?'24³':'12³')+' 误差 '+fmt(d[get('space').value])+'　H1 '+fmt(d.h1_sigma,2)+'σ　H2 '+fmt(d.h2_sigma,2)+'σ'
+ for(const t of get('rows').children)t.classList.toggle('on',+t.dataset.i===sel)
+}
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pitch=Math.min(1.12,Math.max(.1,drag[3]-(e.clientY-drag[1])*.008));paint()}
+cv.onpointerup=e=>{if(!drag)return;if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){const b=cv.getBoundingClientRect();let best=19;for(let m of marks){let delta=Math.hypot(e.clientX-b.left-m.p[0],e.clientY-b.top-m.p[1]);if(delta<best){best=delta;sel=m.i}}}drag=null;paint()}
+cv.onpointercancel=()=>drag=null
+get('reset').onclick=()=>{yaw=.64;pitch=.34;paint()}
+for(let id of ['case','snr','rf','init','space'])get(id).onchange=refresh
+window.onresize=paint;refresh()
+</script></html>

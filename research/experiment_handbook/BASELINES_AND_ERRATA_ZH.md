@@ -441,3 +441,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 全域细网材料与端口可辨识性
 
 母合同 12³ 体平均误差、粗格重复 IoU 与真实 24³ 材料误差、原生 IoU 分列。既有 native4 用粗格误差与细格 IoU，本轮另以 fine4 记录两项均在细格计算。高 Q 闭腔须对比直接均值和确定性三线性细化。实测共相位翻转角是参考波扰动边界，不能当作测得的仪器漂移。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/handoff.html)
+
+<!-- PM_P5V2_VISIBLE_PRIOR_20261212 -->
+
+## 材料退化、开关公差和实物计时
+
+训练端相同扰动经岭算子后强度也可能改变。两套训练成绩只能在同一输入上比较。210 秒的在线输出需在截止前完整预测，额外补算的历史状态只用作事后对照。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)

@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>白化理论 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="../visible_prior/index.html">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="index.html">高 Q 闭腔</a><a href="../fresnel_clock/index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="plan.html">闭腔方案</a><a href="freeze.html">闭腔冻结</a><a href="claim.html">公差假说</a><a href="theory.html" aria-current="page">白化理论</a><a href="handoff.html">闭腔复算</a><a href="tables.html">闭腔逐件表</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">为什么开关公差要按整组码传播</h1>
+<p><a href="index.html">结论</a> · <a href="plan.html">预注册</a> · <a href="freeze.html">正式冻结</a> · <a href="handoff.html">复算</a></p>
+<h2 id="1">1　一个元件同时影响许多复数观测</h2>
+<p>沿用 50 Ω 实参考阻抗与 exp(−iωt) 约定。开路矩阵 S 满足普通转置互易 Sᵀ=S，有源口集合 a 含四个口，寄生口集合 p 含八个口。第 k 码寄生端的入射波等于出射波乘对角反射矩阵 Γₖ。以有源口单位驱动，Tₖ 表示寄生端的出射波，则</p>
+<pre><code>Tₖ = S_pa + S_pp Γₖ Tₖ
+Fₖ = S_aa + S_ap Γₖ Tₖ
+</code></pre>
+<p>Tₖ 是 8×4 复矩阵。电磁求解完全共用，20 个载荷仅需各自的小矩阵回代。设 I−S_pp Γₖ 可逆。在线同时检查开路无源性。名义单程 1 dB 和被动端接保证 ‖Γₖ‖₂&lt;1，因此无源 S 下 Neumann 级数收敛。</p>
+<h3 id="_2">材料方向</h3>
+<p>固定 Γₖ，令 Lₖ 的有源行为 I，寄生行为 Γₖ Tₖ。由 dTₖ=dS_pa+dS_pp Γₖ Tₖ+S_pp Γₖ dTₖ 得</p>
+<pre><code>dFₖ = dS_aa + dS_ap Γₖ Tₖ + S_ap Γₖ (I−S_pp Γₖ)⁻¹(dS_pa+dS_pp Γₖ Tₖ)
+</code></pre>
+<p>由普通转置、Γₖ 对角和等式 Γₖ(I−S_pp Γₖ)⁻¹=(I−Γₖ S_pp)⁻¹Γₖ 得到 S_ap Γₖ(I−S_pp Γₖ)⁻¹=(ΓₖTₖ)ᵀ，四项合为 dFₖ=LₖᵀdS Lₖ。开路材料导数来自原 12³ 立方 Galerkin 闭腔电场 VIE。场方程 E=B₀+GκXE，Gᵀ=G，κ=−2πif，f 是与 3 GHz 的频率比。X 为实材料在三分量重复的对角矩阵，a₀ 为端口变压器比例，V 为体素体积。令 j=κXE，则 Z=Z₀−a₀V B₀ᵀj。由 (I−κXG)dj=κdX E 和 Eᵀ=B₀ᵀ(I−κXG)⁻¹，得到</p>
+<pre><code>dZ = −a₀ V κ Eᵀ dX E
+dS = 2 (I+Z)⁻¹ dZ (I+Z)⁻¹
+</code></pre>
+<p>一次开路矩阵分解解 12 个驱动列，材料导数无需额外的逐码体积伴随求解。<a href="../cavity_response/theory.html">原推导</a>与<a href="solver.py">本轮在线解</a>使用同一个方向约定。</p>
+<h3 id="_3">元件方向</h3>
+<p>固定材料并对 Γₖ 微分。有 (I−S_pp Γₖ)dTₖ=S_pp dΓₖ Tₖ。代入 Fₖ，</p>
+<pre><code>dFₖ = S_ap [I + Γₖ (I−S_pp Γₖ)⁻¹ S_pp] dΓₖ Tₖ
+</code></pre>
+<p>方括号左乘 I−Γₖ S_pp 得 I，因此方括号等于 (I−Γₖ S_pp)⁻¹。由 Sᵀ=S 得 S_ap(I−Γₖ S_pp)⁻¹=Tₖᵀ，故</p>
+<pre><code>dFₖ = Tₖᵀ dΓₖ Tₖ
+</code></pre>
+<p>只有寄生口 j 的端接变化时，i、l 有源口之间的复波导数正好为 Tₖ,ⱼᵢ Tₖ,ⱼₗ dΓₖ,ⱼ。这个普通转置来自互易。对实参数构造最小二乘时，复内积用共轭转置并取实部。这两个转置不能互换。该响应无需额外 VIE 体求解。</p>
+<h2 id="2-72">2　由公开器件定律得到 72 列公差切线</h2>
+<p>依据<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_parasitic_ceiling_break_20261209/design.py">器件设计</a>和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highq_parasitic_20261209/window.py">母观测生成器</a>。记 ω=2π×3×10⁹，r、l、c 是某寄生口某状态下 R、L、C 的乘性系数。令 ZL=−iω(0.6×10⁻⁹)，ZC=i50，Y₀=10⁻⁵，YC=−iω(0.15×10⁻¹²)。三态负载的欧姆阻抗为</p>
+<pre><code>Z₀ = 2r + ZL l
+Z₁ = 2r + ZL l + ZC / c
+Z₂ = ZL l + (Y₀/r + YC c)⁻¹
+</code></pre>
+<p>在 r=l=c=1 令 P=(Y₀+YC)⁻¹。三组对 (r,l,c) 的偏导分别为 (2,ZL,0)、(2,ZL,−ZC)、(Y₀P²,ZL,−YC P²)。一程 1 dB 反射往返损耗为 2 dB，名义反射 Γ=10^(−2/20) (Z−50)/(Z+50)，故 dΓ=10^(−2/20)·100 dZ/(Z+50)²。每个寄生口有 3 个状态，每状态 3 个因子，共 72 列。状态 0 的电容因子导数为零。另因同一状态的电抗因子在单频下共线，切线实秩至多 8×3×2=48。不能把这 72 个量都当作可分别估计的硬件参数。</p>
+<p>对每个码的 4×4 上三角取 10 个独立复数，按码展平后将全部实部与全部虚部堆叠成 400 维实向量。令 D 为其对全部器件因子的导数。每列只在相应口选中该态的码上有值。每件硬件因子在 20 个码之间固定。若错误地对每码另抽器件参数，非对角码块的响应协方差就会丢失。</p>
+<h2 id="3">3　公差白化和量纲</h2>
+<p>热噪声每个实分量标准差为 σᵣ。乘性公差的扰动 ε 在正式生成时各自独立服从 U[−.005,.005]，均值为零，方差</p>
+<pre><code>∫(−.005 至 .005) x² dx / .010 = .005²/3 = s²
+</code></pre>
+<p>在共同起点 u₀=Um 处固定 D₀，令 A=D₀s/σᵣ。若以真实材料处的一阶数据模型描述硬件误差，并以 D₀ 近似该处导数，归一化误差为 Aξ+η，其中 ξ=ε/s，η 为归一热噪声。两者独立、零均值且协方差为 I。直接相乘取期望得 C=I+AAᵀ。任意非零 z 都满足 zᵀCz=‖z‖²+‖Aᵀz‖²&gt;0。因此存在唯一正对角下三角 L 使 LLᵀ=C。L⁻¹CL⁻ᵀ=I。</p>
+<p>这只是公差一阶模型的二阶矩。均匀公差经过非线性端接映射后不服从高斯分布。已估计的 C0 也由同一件带噪波产生，固定的 D₀ 与测量有依赖。不能把白化目标解释成精确似然，或断言成像后残差为独立单位高斯。独立程序材料的有限公差与中心差分见 <a href="derivative.csv">derivative.csv</a>，正式件在全部封存后再区分真实器件非线性与材料起点误差。</p>
+<p>令 r 为名义波减观测，已按 σᵣ 归一。引入实干扰向量 q，最小化 ‖r+Aq‖²+‖q‖²。对 q 求导得 (I+AᵀA)q=−Aᵀr，即 q＊=−(I+AᵀA)⁻¹Aᵀr。代回后</p>
+<pre><code>min = rᵀ[I−A(I+AᵀA)⁻¹Aᵀ]r = rᵀC⁻¹r = ‖L⁻¹r‖²
+</code></pre>
+<p>中括号左乘 I+AAᵀ 展开后恰为 I。这给出忽略公差独立真实取值的一个正则消元解释。在 A 的左奇异方向，平方惩罚权重从 1 改为 1/(1+sᵢ²)，正交补保持 1。模型减少了材料解释器件误差的动力，但同样会减少沿这些观测方向的信息利用。它没有直接修改新站或新频结果。</p>
+<h2 id="4">4　固定均值下的近端物理步</h2>
+<p>U 将一个 6³ 材料值复制到每块的 8 个 12³ 子体素，M=Uᵀ/8 取算术平均。C0 是从常量 .12 依次在 6³ 与 12³ 正演下求 216 个均值的同一直接解。初始两网格正则为 ‖m/.75‖² 加三向相邻差分除以 .55 的平方和。均值段的 6³ 波以热噪声和原母开发的离散误差合并尺度归一，12³ 使用实分量热噪声。每臂每件从头执行，独立支付原始试探。细化可行集为</p>
+<pre><code>Ω = {v ∈ ℝ¹⁷²⁸，Mv=m，0≤v≤4}
+</code></pre>
+<p>对 <a href="../implicit.py">共享三维神经场</a>，每件独立重置随机权重，仅在 6³ 的 m 和未白化的 C0 曲率 diag[(J₀U)ᵀJ₀U] 上拟合 64 次。坐标编码为归一中心 2x 与每轴四档 Fourier 正余弦，频率 .5、1、1.98、2.52 周，幅值按 1/√max(1,f) 缩放。两层宽度 48 的 SiLU 和残差连接共 3745 个参数。材料按 max(.05,max m) 归一成 z。曲率归一至均值一后开根、截在 [.25,4]，乘 1+2z 并归一作为拟合权。与<a href="../cavity_response/theory.html">前次网络</a>一致。用连续场在 12³ 的采样投影至 Ω 得 p，令引导 g=Um+a(p−Um)。a∈[0,1] 时由凸性 g∈Ω。三线性只换采样器。零引导令 p=Um，仍有惩罚。前次 P 保留原<a href="../cavity_response/metric.py">切线过滤</a>，其目标可能在盒外，实际候选仍限于 Ω。</p>
+<p>每次令 b=L⁻¹r、K=L⁻¹J，以当前 u 为原点。对 v∈Ω 最小化</p>
+<pre><code>Q(v) = ½‖b+K(v−u)‖² + λ/2‖v−g‖² + μ/2‖v−u‖²
+</code></pre>
+<p>白化只改变 b、K。取 t=λ+μ&gt;0、h=(λg+μu)/t，c=b−Ku。下界 tI 的 Hessian 保证唯一凸解。略去与 v 无关的常数即为 ½‖c+Kv‖²+t/2‖v−h‖²。设对偶残差 p=c+Kv，则原问题一阶条件给出</p>
+<pre><code>v = proj_Ω(h−Kᵀp/t)
+p−c−K proj_Ω(h−Kᵀp/t) = 0
+</code></pre>
+<p>按每块二分共同移位 d，使 vⱼ=clip(zⱼ−d,0,4) 的均值等于 m。若均值为 0 或 4，整个块都固定。其余块自由面上 f 为未饱和分量的指示向量，k=fᵀf。若 k&gt;0 则 dv=diag(f)dz−f dd，均值条件给出 dd=fᵀdz/k。投影导数 P=diag(f)−ffᵀ/k 为正交投影。k=0 时导数取零。代回对偶方程得雅可比 I+KPKᵀ/t，最小特征值至少为 1。在 400 维实观测空间求解并回溯。每个凸解核验</p>
+<pre><code>‖v−proj_Ω(v−∇Q(v)/t)‖∞ ≤ 10⁻⁵
+</code></pre>
+<p>原波指标用未经白化的 r。尝试 d=v−u，沿直线对 ‖r+αJd‖² 求导得 α＊=−rᵀJd/‖Jd‖²。以 1 和 .8/‖d‖∞ 为上界，过小或非下降则停。失败只试一次原步的四分之一。每次都实际计算带载复波，要求名义原波平方和与白化正则化目标同时严格下降。由于 u、v∈Ω，所有 α∈[0,1] 的试探保持均值与盒。该保证不给出未知标签误差或留出波下降的定理。</p>
+<p>三个阻尼依次 8、2、.5，使用既有<a href="../cavity_refine/detail.py">守恒凸解</a>。上一轮的未白化引导与本轮的 N 共同检验物理度量的作用。没有用任何留出观测挑选步长或切换方法。</p>
+<h2 id="5">5　封存后的三种误差分离</h2>
+<h3 id="_4">器件非线性与固定起点误差</h3>
+<p>封存后才从母库读取真实端口矩阵与本次器件因子。令 u＊ 为真实材料，A＊ 为基于其开路矩阵构造的切线，A₀ 为 C0 处的切线。ξ 是真实乘性扰动除以其标准差。记 w 为真实材料带实际器件的复波减去同材料标称器件复波，按实虚部堆叠并除以 σᵣ。则</p>
+<pre><code>A₀ξ − w = (A₀−A＊)ξ + (A＊ξ−w)
+</code></pre>
+<p>右侧首项检验把切线固定在估计材料所付出的代价，后项才是器件非线性。分别报告相对于 ‖w‖ 的范数，两个比值一般不能相加。若前项大于后项，进一步改进 RLC 的泰勒级数也无法单独消除该误差。另列 ‖L⁻¹w‖/‖w‖，它是同一已实现硬件误差的加权幅度比例，不能把它解释成物理波误差已经减小。</p>
+<h3 id="_5">名义材料与真实器件的影响</h3>
+<p>用同一实际端点对比。令 t 为真材料标称器件的 400 维归一观测，p₁、p₀ 为两臂的名义预测。噪声 n 由实际器件带噪与无噪之差得到，y=t+w+n。令 B 为 I 或 L⁻¹，定义 zⱼ=B(pⱼ−t) 及 δ=z₁−z₀。实均方内积为 ⟨a,b⟩=aᵀb/400。展开两个平方并相减，</p>
+<pre><code>MSE₁−MSE₀ = ⟨z₁,z₁⟩−⟨z₀,z₀⟩ − 2⟨δ,Bw⟩ − 2⟨δ,Bn⟩
+</code></pre>
+<p>三项分别是名义材料波误差变化、与器件偏差的交叉项、与输入噪声的交叉项。同一对预测可同时比较未白化和白化度量，不改变任何候选。该等式分解入带波，无法代替新站和新频的实际预测。<a href="fit_split.csv">各件三项</a></p>
+<h3 id="_6">留出与数值误差</h3>
+<p>对 H1 或 H2 的 N 个复数采用共同噪声尺度 σ=0.0002。复均方内积为 Re(aᴴb)/N，以下向量先除以 σ。干净真波为 q，观测为 y，两个端点记 p₁、p₀。记 eⱼ=RMS(pⱼ−y)、d=p₁−p₀。平方差有</p>
+<pre><code>e₁²−e₀² = ⟨d,d⟩ + 2⟨d,p₀−q⟩ + 2⟨d,q−y⟩
+e₁−e₀   = ⟨d,p₁+p₀−2y⟩ / (e₁+e₀)
+</code></pre>
+<p>第一式隔离留出噪声对差值的影响，第二式把实际材料差经共同起点导数的一阶响应与精确非线性余量转成可加的有符号分数。所有臂均值完全一致，一阶均值项应为零。若 e₀+e₁=0，两个预测均等于观测，差值直接为零。<a href="signed.csv">带噪与干净参照</a> · <a href="components.csv">切线及余量</a></p>
+<p>将两预测用另一套复双精度体解和载荷消元重算为 p̃ⱼ，反三角不等式限制配对差的变化不超过 RMS(p̃₁−p₁)+RMS(p̃₀−p₀)。H1 用体积与端口增广解，H2 另用首码直接带载增广解核验。分离倍数仅说明现有差异能否由两套数值读出的差异解释。不同物体、噪声重复和共同模型误差的影响不能从这个比值估计。</p>
+<h2 id="6">6　材料与绝对阈值</h2>
+<p>真细格 t 的正交分解来自 UᵀU=8I，定义 Π=I−UM。有 ‖u−t‖²=8‖m−Mt‖²+‖Πu−Πt‖²。所有臂保持同一 m，故 12³ 相对误差平方差只能来自块内细节，粗格的标签选取不影响这条恒等式。母组的粗格用独立离散 6³ 标签打分，确认组用 Mt。IoU 取材料对比度不小于 0.35 的集合交并比，体积为数量乘单元体积。内部误差为真集合上的相对二范数，背景为其余位置材料的 RMS。均值严格保持保证粗格四项和体积完全一致，不能保证任意一个细格指标。</p>
+<p>若固定预测恰好等于未加噪的真波，且独立复高斯噪声实部与虚部方差各为 σ²/2，则 2N e² 服从自由度 2N 的卡方分布。选取各组 .995 分位、除以 2N 后开根，H1 的 N=8 得 1.46345，H2 的 N=80 得 1.14516。由并集界，纯热噪声下至少一组超过参考线的概率至多为 .01。实际预测还含材料、几何等误差，绝对参考只用于检验纯热噪声量级，不等于相对 C0 的胜负。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="THEORY_ZH.md">Markdown 原文</a></footer></body></html>

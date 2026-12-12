@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>同机对照 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../index.html">物理退化训练</a><a href="../gallery.html">逐码复波</a><a href="../frontier.html">三轴比较</a><a href="../sensitivity.html">重抽噪声</a><a href="../tables.html">四组逐件表</a><a href="../theory.html">锚点与全波</a><a href="plan.html" aria-current="page">同机对照</a><a href="../../visible_prior/index.html">训练对照</a><a href="../../shift_panel/design.html">新组数据</a><a href="../../cavity_contrast/index.html">高 Q 闭腔</a><a href="../../fresnel_clock/index.html">实物时钟</a><a href="../handoff.html">复算与交接</a><a href="../../native/index.html">上一轮</a><a href="../../index.html">研究总览</a></nav></header>
+<article><h1 id="l4">在同一台 L4 上重算长预算对照</h1>
+<p>2026-12-12 23:24 新加坡时间。第四轮开域方案已锁定，四组未解封，未据在线成像或历史表现调整任何参数。增加独立的同机费用对照。母高分辨率项目的历史长预算由 CPU 完成，直接与 CUDA 主路径相除混合了硬件、正演实现和反演日程三种变化。只重算母合同的一阶段主方法。新对照无训练、不得读取神经网络或其他解。</p>
+<ul>
+<li>在原组六件四臂同一 L4 实例上依次从头重算 70、80 dB 共 12 个条件。按既有顺序，奇数索引反转噪声档。单进程单线程，只运行一个条件，使用该条件母档案的唯一名义设计与原始带噪复测量及 σ。保留原始精度，不对原方法加神经网络的统一量化。</li>
+<li>直接调用高分辨率项目的 reconstruct.fit，method 为 pm_one_stage，hybrid 为 True。换为 A 共同使用的 CUDAFixture，仍按母法在 12³ 拟合与读出。保留原材料盒、先低频再四频、信赖域 LSMR、正则项与 40 次检查点、65 次上限的物理精修。按母脚本仅对尚未达到停止准则的条件调用最多两轮 extend_one，每轮至多再 65 次。已停者不强制填满。原始目标和受理记录保存，读出使用原方案的全五频、18 口完整预测。进程内无其他任务并行占用其 GPU。</li>
+<li>判断逐件的历史时间比和本机时间比，分母均为 A 的带最终两波读出主路径时间。本机原方法采用存档的 charged_seconds，另外列原始进程从启动到写完和 A 含诊断与分支的进程时间。原始优化器用 CPU，场解用与 A 一致的混合精度 CUDA，报告数值差和停止原因，不能把此对照称作同一轨迹。物理单位和 H1、H2 评分仍用原来的评分器。核腔、分割与其他成像量保留旧口径，对纯 12³ 方法以逐格复制读细网形态。各自速率都不能单独给学习模块归功，全程 C 与 A 以及末端消融仍需单列。</li>
+<li>这 12 份长预算与 12 份短预算检查点在开域解封前一并锁定。没有对比结果可回传给任何在线过程。若出现异常，优先修复运行故障并保留故障说明；不以更短轨迹顶替原合同。</li>
+</ul></article><footer><a href="../../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="PLAN_ZH.md">Markdown 原文</a></footer></body></html>

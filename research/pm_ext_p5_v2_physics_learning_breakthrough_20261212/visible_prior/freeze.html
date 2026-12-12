@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>训练约定 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../denoise/index.html">物理退化训练</a><a href="../denoise/gallery.html">逐码复波</a><a href="../denoise/frontier.html">三轴比较</a><a href="../denoise/sensitivity.html">重抽噪声</a><a href="../denoise/tables.html">四组逐件表</a><a href="../denoise/theory.html">锚点与全波</a><a href="../denoise/parent_gpu/plan.html">同机对照</a><a href="index.html">训练对照</a><a href="../shift_panel/design.html">新组数据</a><a href="../cavity_contrast/index.html">高 Q 闭腔</a><a href="../fresnel_clock/index.html">实物时钟</a><a href="../denoise/handoff.html">复算与交接</a><a href="theory.html">三维去噪</a><a href="freeze.html" aria-current="page">训练约定</a><a href="../native/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">第四轮材料先验的训练前约定</h1>
+<p>本次检验从 24³ 真材人工制造的误差是否能训练出更会修补拟合端弱可见方向的残差网络。只在开发模拟中比较两种训练方式。网络不读波，真实逆问题的物理审计由主实验单独进行。</p>
+<ul>
+<li>输入只读 200 件训练和 25 件开发材料的 x24、标识，已有 cell 权重和名义四频 24 码装置。禁止读取历史反演、测试、留出键和实测。开发只作快照选择与条件诊断。同一物体四种退化视为配对。</li>
+<li>每件训练材料按四种条件各取两次独立扰动，开发各一次。包含带噪 2³ 块均值经 cell 提升、相关的低通及过冲。几何组直接用此退化，物理组用同一误差在空气编码切线下抑制强可见分量。用四频十个上三角复波等权，岭系数为行平方范数均值的 0.003 倍，三次减去岭回代再截盒。第一种条件每次截盒后回到 cell 提升流形，第二种仅初次退化使用 cell，后两种分别侧重低通与过冲。</li>
+<li>固定种子 121226，开发扰动独立。同网络、初值、样本顺序、翻转和置换、批量 8、AdamW 1600 步余弦降学习率，相同混合损失。每 400 步比较一次单视图开发均值 Rel-L2 减 0.1 倍 IoU，阈值 χ≥0.30。对两种开发退化同权，取最小，平局取早。部署统一用 48 个有向轴变换平均，输出截到 [0,5.5]。</li>
+<li>主诊断要求物理组相对几何组在物理退化的开发材料平均 Rel-L2 更低，并另列几何退化、两类平均、IoU、可见切线误差与逐件胜负。若材料改善但切线残差增大，报告两者冲突。无论胜负均交付两组，不重调。由开发集生成的退化与真实 R3 误差分布是否匹配仍待外部检验。</li>
+</ul></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="FREEZE_ZH.md">Markdown 原文</a></footer></body></html>

@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>闭腔先验拆分 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../../denoise/index.html">物理退化训练</a><a href="../../denoise/gallery.html">逐码复波</a><a href="../../denoise/frontier.html">三轴比较</a><a href="../../denoise/sensitivity.html">重抽噪声</a><a href="../../denoise/tables.html">四组逐件表</a><a href="../../denoise/theory.html">锚点与全波</a><a href="../../denoise/parent_gpu/plan.html">同机对照</a><a href="../../visible_prior/index.html">训练对照</a><a href="../../shift_panel/design.html">新组数据</a><a href="../index.html">高 Q 闭腔</a><a href="../../fresnel_clock/index.html">实物时钟</a><a href="../../denoise/handoff.html">复算与交接</a><a href="plan.html">补充约定</a><a href="tables.html">补充逐件表</a><a href="index.html" aria-current="page">闭腔先验拆分</a><a href="../../native/index.html">上一轮</a><a href="../../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">神经场对新站有益，换成三线性后多数材料仍能超过直接法</h1>
+<p><a href="../index.html">主试验</a> · <a href="plan.html">事后冻结</a> · <a href="tables.html">逐件数值</a> · <a href="contrasts.csv">差值</a> · <a href="interaction.csv">交互</a> · <a href="PACKAGE_FILES.csv">额外归档</a> · <a href="../handoff.html">复算</a></p>
+<p>在首次确认组 T 上，未白化神经场 N 对强均值 C0 的联合通过数为 <strong>6/6</strong>。同条件三线性 L 对 C0 为 <strong>5/6</strong>。直接比较 N 和 L，N 的新站 H1 全部较好，但带外 H2、细格相对误差、细格 IoU 各只好一件，三项落在不同对象上。联合胜出 <strong>0/6</strong>。因此 N 确实让这组多过了一件，现有证据只支持较一致的新站收益。六件全过不能归因于全面优于三线性的神经恢复能力。</p>
+<h2 id="_2">为什么补这一个对照</h2>
+<p>主试验评分后发现，N 和已有三线性 D 同时改变了引导和数据权重。为分离这两项，只新增无白化的三线性 L。两组 12 件在制定此补充时均已曝光。没有新抽样，也未改变主试验 72 个端点、判据或方法。以下是条件效应分析。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>物理残差</th>
+<th>三线性引导</th>
+<th>逐件神经场引导</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按热噪声归一</td>
+<td>L，本次补充</td>
+<td>N，原 F</td>
+</tr>
+<tr>
+<td>再按公差协方差白化</td>
+<td>D</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<p>L 完整沿用 N 的 λ=8、引导幅度 1、三步日程和名义原波双下降要求，仅换用 D 的三线性插值和相同盒与块均值投影。12 件全部重新装配、从常量 .12 开始、完整执行两格均值求解。逐件核验起点、均值试探和入带波与 C0 逐元素一致，未投影与投影后的引导均与 D 逐元素一致。程序见 <a href="run.py">run.py</a> 和 <a href="score.py">score.py</a>。</p>
+<p>对任意同件指标 y，定义交互 I=(B−D)−(N−L)=(B−N)−(D−L)。两种计算逐项一致。先作同件差再取组中位数。H1、H2 单位均为复数热噪声 RMS σ。ΔIoU 取正为改善，其余三项取负为改善。联合沿用两组复波严格下降、两格两项不退、材料实际改变且双方预算合格的要求。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>条件效应</th>
+<th style="text-align: right;">ΔH1</th>
+<th style="text-align: right;">ΔH2</th>
+<th style="text-align: right;">Δ细格 Rel-L2</th>
+<th style="text-align: right;">Δ细格 IoU</th>
+<th style="text-align: right;">双降</th>
+<th style="text-align: right;">联合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R</td>
+<td>N−L</td>
+<td style="text-align: right;">−.010827</td>
+<td style="text-align: right;">+.013301</td>
+<td style="text-align: right;">−.002886</td>
+<td style="text-align: right;">−.004411</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>R</td>
+<td>B−D</td>
+<td style="text-align: right;">−.004602</td>
+<td style="text-align: right;">+.015220</td>
+<td style="text-align: right;">−.000110</td>
+<td style="text-align: right;">−.001645</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>R</td>
+<td>D−L</td>
+<td style="text-align: right;">+.008480</td>
+<td style="text-align: right;">+.072924</td>
+<td style="text-align: right;">+.011739</td>
+<td style="text-align: right;">−.010812</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>R</td>
+<td>B−N</td>
+<td style="text-align: right;">−.010136</td>
+<td style="text-align: right;">+.076311</td>
+<td style="text-align: right;">+.011279</td>
+<td style="text-align: right;">−.012910</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>R</td>
+<td>I</td>
+<td style="text-align: right;">+.006531</td>
+<td style="text-align: right;">+.012896</td>
+<td style="text-align: right;">+.002123</td>
+<td style="text-align: right;">+.001678</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>T</td>
+<td>N−L</td>
+<td style="text-align: right;">−.032154</td>
+<td style="text-align: right;">+.028386</td>
+<td style="text-align: right;">+.001527</td>
+<td style="text-align: right;">−.001861</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>T</td>
+<td>B−D</td>
+<td style="text-align: right;">−.019464</td>
+<td style="text-align: right;">+.012986</td>
+<td style="text-align: right;">−.000419</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>T</td>
+<td>D−L</td>
+<td style="text-align: right;">−.005719</td>
+<td style="text-align: right;">+.015460</td>
+<td style="text-align: right;">+.008206</td>
+<td style="text-align: right;">−.009754</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>T</td>
+<td>B−N</td>
+<td style="text-align: right;">+.011103</td>
+<td style="text-align: right;">+.016845</td>
+<td style="text-align: right;">+.004996</td>
+<td style="text-align: right;">−.003939</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>T</td>
+<td>I</td>
+<td style="text-align: right;">+.016960</td>
+<td style="text-align: right;">−.012672</td>
+<td style="text-align: right;">−.002353</td>
+<td style="text-align: right;">+.001668</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="两种度量下的神经与三线性条件差，竖线为同件交互" src="interaction.png" /></p>
+<p><a href="interaction.pdf">放大矢量图</a> · <a href="contrasts.csv">96 对材料和波差</a></p>
+<p>T 组换成神经场，无论白化开关，新站 H1 都有 6/6 改善，去掉留出噪声再算仍然如此。白化使这组神经场相对三线性的 H1 优势中位减弱，同时缩小 H2 劣势。两种引导下，白化对未白化各有 12/12 件细格 Rel-L2 变差。交互在 R、T 两组连符号都未必相同，不能外推稳定的相互增益。</p>
+<h2 id="66">决定 6/6 的一件</h2>
+<ul>
+<li>T02 的 H1，L 对 C0 增加 .013803σ，N 对 C0 减少 .007345σ。从 L 到 N 改善 .021148σ，代价是 H2 变差 .077696σ、细格相对误差增加 .001051。两臂的 H2 和两项材料分数仍均优于 C0。去掉留出噪声，N 对 C0 的 H1 改善只有 .000305σ。</li>
+<li>T06 是 T 组唯一 N 对 L 双波同降的对象。细格相对误差增加 .003425，IoU 降低 .009609，未能联合通过。T04 是唯一细格相对误差改善的对象。T02 是唯一 IoU 改善的对象。</li>
+<li>T05 的 L 对 C0 新站改善仅 .000374σ，换成无噪留出参考则反向变差 .021508σ。原判据保留带噪结果。L 在这组的 5/6 对噪声也敏感。</li>
+<li>旧组 R 的 N 和 L 对 C0 各过 4/6，两者分别在 R05 和 R01 补足对方。N 直接对 L 仅 R02 联合通过，R04 则两波和两项细格材料均退步。阈值和均值约束使两臂所有粗格材料分数完全相同。</li>
+</ul>
+<p><img alt="参考、三线性与神经场的同色标三切面和体积" src="sections.png" /></p>
+<p><a href="sections.pdf">放大矢量图</a> · <a href="tables.html">L 的逐件两格材料、内部与背景、体积、波和计时</a></p>
+<h2 id="_3">单独封存、计费和数值核验</h2>
+<p>2026 年 12 月 12 日新加坡时间，主表在 23 时 21 分评分。此后写定本补充合同。在同一专用单线程 CPU 的隔离目录内，仅交付合法输入、装置和原算法。23 时 26 分 25 秒封存 12 件材料，33 秒封存裸阵，之后仅提供名义 H2 码，36 秒封存复波预测。55 秒才对照原预测和评分参考。主试验的已存预测没有参与 L 求解。</p>
+<p>12 件全部按三步日程完成，未出现超时。每件均计入全额 45.385 秒冷装配，连同求解、试探和两组读出，单件中位 R 49.969 秒、T 53.510 秒，最大 56.745 秒，均在 210 秒内。实际批量拟合和装配 115.861 秒、裸阵 8.376 秒、载荷 0.014 秒。与原试验的摊销口径分母不同。两批次启动顺序不同，不能依据小计时差宣称加速。</p>
+<p><a href="trajectory.csv">249 次试探</a>含 67 次细化试探，<a href="quadratics.csv">194 个二次子问题</a>保留拒绝和 KKT。VIE 相对残差最大 1.92×10⁻¹³，细节投影 KKT 最大 1.11×10⁻¹²，块均值误差最大 4.45×10⁻¹⁶。L 的 12 件中有 6 件达到 H1 纯噪声参考线，H2 为零件。另花 65.273 秒独立复双精度求解全部 L 终态。H1 与 H2 复波的重算差最多为 2.15×10⁻¹¹σ 和 2.43×10⁻¹²σ。五类配对和交互的 144 个波差全部同号，最小绝对差与两套读出差异之和的比超过 1.23×10⁷。这项核验只排除本次两种数值求解的差异。<a href="precision.csv">精度</a> · <a href="separation.csv">配对核验</a></p>
+<p>后处理发现一次标签解析错误。首次运行 check.py 将 C0 拆为两个字符，遇到不存在的 C 键后中止。修正对照名解析后对相同封存数组重算 144 项，主表、补充评分、体解与参数没有改动。完整归档见<a href="PACKAGE_FILES.csv">补充包</a>和<a href="manifest.txt">证据清单</a>。</p></article><footer><a href="../../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-12　·　<a href="REPORT_ZH.md">Markdown 原文</a></footer></body></html>

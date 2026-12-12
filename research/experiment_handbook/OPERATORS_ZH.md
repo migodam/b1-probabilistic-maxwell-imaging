@@ -319,3 +319,9 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 全域细网材料与端口可辨识性
 
 相同的四频 16 口装置，无论开关码数多少，互易开路量至多有 1,088 个独立实坐标。薄 QR 去掉的是当前切线正交分量。受理与计分必须保留所有原始复读数。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/native/handoff.html)
+
+<!-- PM_P5V2_VISIBLE_PRIOR_20261212 -->
+
+## 材料退化、开关公差和实物计时
+
+材料训练端的空气场岭算子与在线估计材料的实切线不同。盒投影会重新引入可见误差。保留近端原建议的独立波和最终受理体的波。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/denoise/handoff.html)
