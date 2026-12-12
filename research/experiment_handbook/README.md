@@ -368,3 +368,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## P6-v2　有限带调位与未测波预测
 
 查 pm_p6v2_tcm_20261212、pm_p6v2_star_20261212。共 930 条观测视图。旧材料六件，独立曲面六件，分支分别判读。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)
+
+
+<!-- PM_P4_ADAPTIVE_V2_20261212 -->
+## 端口波中的子网格误差、共享相漂与错档识别
+
+查 p4v2_field、p4v2_contact、p4v2_delay、p4v2_sweep、p4v2_thermal、p4v2_transfer、p4v2_four。前两组同六件。旧材料、负载和新热噪控制分开计数。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)

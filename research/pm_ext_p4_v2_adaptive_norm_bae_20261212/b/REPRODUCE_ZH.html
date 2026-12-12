@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闭腔 B2 复现与数据字典 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="index.html">闭腔</a><a href="../codes/index.html">故障码</a><a href="../freq/index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">软件与硬件</a></li>
+<li><a href="#_2">隔离和封存</a></li>
+<li><a href="#_3">证据的维度与单位</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/REPRODUCE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="b2">闭腔 B2 复现与数据字典</h1>
+<p>本目录是可独立运行的 B 分支。以下命令在项目根目录执行。无参数时等同 <code>replay</code>。</p>
+<pre><code class="language-sh">B=research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b
+sh &quot;$B/run_b.sh&quot; replay
+sh &quot;$B/run_b.sh&quot; figures
+sh &quot;$B/run_b.sh&quot; stage
+sh &quot;$B/run_b.sh&quot; full --workers 1
+</code></pre>
+<p>Windows 或没有 POSIX shell 时直接运行 <code>python research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/reproduce.py full --workers 1</code>。各项功能相同。全量命令默认一个进程，可改为二至三个，每进程限制一条 BLAS 线程。在线和复核均用 CPU。可加 <code>--without-plots</code> 省去绘图。shell 入口优先使用 <code>PYTHON</code> 指向的解释器，否则尝试项目的 Gaussian 环境或路径中的 python3。</p>
+<ul>
+<li><code>replay</code> 仅需 Python 和 NumPy，从本目录交付的 <a href="b_arrays.npz">数组</a>、<a href="b_objects.csv">逐件表</a>、<a href="b_progress.csv">完整轨迹</a>、<a href="b_audit.csv">物理审计</a>、<a href="b_geometry.csv">局部几何</a>、<a href="b_observations.csv">观测清单</a>及<a href="b_summary.csv">汇总</a>独立核对 504 行。无需母工程或联网。复算覆盖材料连续误差、体积、校准相位、训练及留出波、符号检验、配对风险比、截止时刻、准确表征等值检查。</li>
+<li><code>figures</code> 追加 Matplotlib，直接重建全部矢量图。设置 <code>B2_RESULTS</code> 后，前两项读写指定的表与数组目录。可设 <code>B2_PREVIEW</code> 为另外的 PNG 预览目录。</li>
+<li><code>stage</code> 校验 22 个上游文件，再将生成与评分、在线求解分别复制到独立工作树。清单见 <a href="b_inputs.csv">来源及角色</a> 和 <a href="b_input_hashes.csv">长度与 SHA-256</a>。建议从随附复现包恢复这些相对路径。也可用母 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-full-audit-20261211">E 修复包</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highq-parasitic-20261209">高 Q 腔体包</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-vector-pilot-20261206">矢量腔体先导</a>对应版本及源码。高 Q 几何动态引用 <code>pilot_yee.py</code> 与 <code>pilot_vec_cavity.py</code>。两者均已列入。新目录中需同时放本分支代码及清单。</li>
+<li><code>full</code> 包括 <code>stage</code>，继而重新运行两组独立开发、离线采集、新的 216 次主拟合及 36 次八时延消融、物理重算及独立留出评分、12 个母入口复核、配对表、阵列核验和绘图。原始 3 GHz 仪表波由存档取得，从新频率生成开始完整再算。默认输出根为 <code>.artifacts/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/replicate</code>，由 <code>B2_OUT</code> 指定新的空目录可独立重启。已算端点按文件名恢复，代码或依据更改时须使用新目录，避免混合结果。最终证据在输出根下的 <code>offline/.artifacts/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/results</code>。复算不会覆盖本目录原表。</li>
+</ul>
+<h2 id="_1">软件与硬件</h2>
+<p>原 3 GHz 包来自母文 E。新采集在 Windows、Python 3.10.9、NumPy 2.2.6、SciPy 1.15.3 下生成。全部正式配对求解和留出评分使用同一 Linux x86-64 实例的 CPU，Python 3.13.18、NumPy 2.4.6、SciPy 1.16.3、threadpoolctl 3.8.0。设备补算和两台机器的分工见<a href="DISPATCH_ZH.html">调度记录</a>。制图及独立验证用 Python 3.13.13、NumPy 2.5.3、Matplotlib 3.11.1。完整再算的独立 Python 环境可选下列版本。</p>
+<pre><code class="language-sh">python3.13 -m venv .venv-b2
+.venv-b2/bin/python -m pip install numpy==2.4.6 scipy==1.16.3 threadpoolctl==3.8.0 matplotlib==3.11.1
+PYTHON=.venv-b2/bin/python sh &quot;$B/run_b.sh&quot; full --workers 1
+</code></pre>
+<p>工作副本中的旧版 NumPy 上三角下标兼容 Python 3.10。母代码的 <code>import skrf</code> 只用于未调用的 Touchstone 文件读写，工作副本显式允许此包缺席。原始父文件和射频矩阵函数保持不变。若直接在母工程逐脚本执行，另需 scikit-rf，可用母环境 2.3.0。不同 BLAS、SciPy 或并发负载可能影响 LSMR 轨迹与前缀时钟。完整重算能重新检查主张，精确复查本轮发布数值请用 <code>replay</code>。核心程序不访问网络。</p>
+<h2 id="_2">隔离和封存</h2>
+<ol>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/dev.py">开发几何</a> 和 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/hardware_dev.py">先验抽样</a> 只读公开电路、几何及独立开发材料。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/generate.py">采集器</a> 只从父封存件抽取生成所需键，不取 H1、H2 及评分标签。母 E 3 GHz 分别使用 <code>paired_16</code>、<code>switch_error_16</code> 和统一负时谐包。其余两训练频在同一闭腔与 12³ 材料上重新生成。</li>
+<li>每次主求解仅接收一个匿名 token 的 NPZ。完整归档在 <code>.artifacts/pm_ext_p4_v2_adaptive_norm_bae_20261212/b</code> 下。其 <code>legal/00.npz</code> 至 <code>legal/17.npz</code> 为合法输入，含三频背景标准、原目标波、码本、主动口、公开表征、空场及标尺。切片在任何校准或目标操作前完成。三频顺序固定为 3.00、2.94、3.06 GHz。模型统一预构造。在线工作树只保留父源码和公开几何及这些包，原 XINAN 公开合同中另含父观测名称列表，但无本轮 token 对应表，计算只取几何键。在线脚本不在不同包之间估计误差分布。</li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/run.py">求解</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/structured.py">结构模型</a>和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/delay8.py">仅八相位消融</a>对同一数据分别执行固定估计。归档 <code>fit/*.npz</code> 含逐端点 6³ 材料、预测波、校正表、已知时间截断下的候选、目标轨迹与停止回执。归档 <code>seal.json</code> 和 <code>seal8.json</code> 表示主、补充两组均已通过形状、有限性、被动性及范围校验。一次完整复算可直接顺序运行。实际分组过程另由 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/shard.py">shard.py</a> 保留，分组不参与算法。</li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/score.py">评分器</a> 在独立目录检查两个封存记录和全部 252 组输出后，才读 <code>vault/</code> 内的注入真值和 token 映射以及父封存件的两组留出。重复物理求解，核对训练波和 S，验证被动性、状态残差及参考面等价。局部几何由 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/geometry_check.py">geometry_check.py</a> 用法定初值重新计算。独立校验见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/b_replay.py">b_replay.py</a>。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/b_tables.py">b_tables.py</a> 用评分表生成衍生表，若需复算旧机器差异，把 <code>B2_CROSS_DIR</code> 指向含 <code>xinan_complete/</code> 与 <code>interrupted/</code> 的归档目录。</li>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/parent_check.py">母入口核验</a> 在主评分后直接运行父 E 的 <code>bridge.fit_arm</code>，给出 <a href="b_parent_check.csv">12 个端点</a> 的同机相对差、原母文存档、标尺、计时和停止原因。它不向求解端返还信息。</li>
+<li>额外的<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/chamber_test.py">单包验证</a>调用上层 <code>engine.py</code>，只用于确认统一命令行接口。完整复算无需该上层文件。原项目中恢复归档及上层脚本后，执行 <code>python "$B/chamber_test.py"</code> 即可对 token 07 做单频对照。它在临时目录中建立独立输出，比较材料、S、训练波及校正表。该可选自检在工作目录生成单次核对记录。</li>
+</ol>
+<h2 id="_3">证据的维度与单位</h2>
+<ul>
+<li><a href="b_objects.csv">b_objects.csv</a> 一行对应 token、频率数、估计器和预算。同一材料的 3 个误差条件、2 个频率子集、7 个方法和 2 个预算全部配对。主基数为 6。原观测 ID 和衍生 ID 同时列出。两组共同留出只有一套，未用于更新、重启或筛选。</li>
+<li><a href="b_arrays.npz">b_arrays.npz</a> 采用无 pickle 数值与字符串数组。<code>key</code> 格式为 <code>token:F:arm:wc</code>，末位 0 指主端点，1 指截止前另一个有效估计。同一状态在两种预算复用相同键。以 <code>key</code> 关联 <code>i,x,h1,h2,S,prediction,gamma</code>。其中三个多频矩阵 <code>S,prediction,gamma</code> 的频率轴长度统一为 3，单频行只读第 0 项。索引 <code>i</code> 连接同一物体的 <code>truth,truth_fine,h1_raw,h2_raw,h1_clean,h2_clean,target_raw,target_clean,gamma_true</code>。表征原值按 token 存在 <code>gamma_declared_by_token</code>。<code>estimated_phase</code> 只在共享场景且逐件表中 <code>tau_rms_deg</code> 非空时有物理意义，单位为 3 GHz 的弧度。</li>
+<li>波误差按复 RMS 归一，H1 取母新探头的独立采样向量，H2 取 3.36 GHz 新码本的矩阵上三角。两者共同复噪声标尺 \(2\times10^{-4}\)。训练各频按自身的热噪复标尺归一再合并。拟合权另计模型差。全部指标保留无噪和带噪两项，主判据只用带噪留出及 6³ 材料。</li>
+<li><a href="b_progress.csv">b_progress.csv</a> 每次求值登记包含先验的总代价、纯数据代价、相对时刻、雅可比是否被接纳及截止内最优候选。<a href="b_time.csv">b_time.csv</a> 给出每方法每频率集合的统计。拟合秒数从五标准拟合与合法初值几何开始，包含所有材料迭代。装配在工作进程中复用，<code>setup_s</code> 独立记录。主队列六法共用装配与先导，方法账本向每臂计完整前处理，故相加大于实际进程总量。<a href="b_cost.json">b_cost.json</a> 含分组经过时间、采集和离线复核费用。完整轨迹及前缀在同一次实际运行取得。</li>
+</ul><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

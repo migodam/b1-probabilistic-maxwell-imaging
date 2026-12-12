@@ -1,0 +1,709 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端口波中的模型失配、开关相漂与故障识别 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="index.html" aria-current="page">结论</a><a href="theory.html">理论</a><a href="a.html">双网格</a><a href="b/index.html">闭腔</a><a href="codes/index.html">故障码</a><a href="freq/index.html">谐振</a><a href="viewer.html">切片</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 哪些问题解决了</a></li>
+<li><a href="#2">2 一个入口如何选择处理方式</a></li>
+<li><a href="#3">3 从协方差白化到子网格反演</a></li>
+<li><a href="#4">4 闭腔相漂的可辨识性</a></li>
+<li><a href="#5">5 从错码识别到三维材料</a></li>
+<li><a href="#6">6 真实尖峰、相位跳变和错频</a></li>
+<li><a href="#7">7 正常时的代价</a></li>
+<li><a href="#8">8 求解轨迹与研究边界</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/REPORT_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">端口波中的模型失配、开关相漂与故障识别</h1>
+<p><strong>Port–Maxwell P4-v2　·　2026 年 12 月 12 日　·　合成波配对研究</strong></p>
+<p><a href="viewer.html">切片和逐码波</a> · <a href="theory.html">理论与证明</a> · <a href="a.html">误差归因与三维成像</a> · <a href="b/index.html">闭腔</a> · <a href="codes/index.html">开关检测</a> · <a href="freq/index.html">三臂负载</a> · <a href="handoff.html">数据与复现</a></p>
+<h2 id="1">1　哪些问题解决了</h2>
+<p><strong>在 16³/32³ 上，材料误差和未见波可以同时下降。</strong> 理想 16 口的材料相对 L2 中位数从 0.4656 降到 <strong>0.1396</strong>，H1、H2 从 3.70、9.57σ 降到 <strong>1.76、4.25σ</strong>。同批材料的开关 4 口由 0.2721 降到 <strong>0.1768</strong>，两项波误差由 8.49、12.19σ 降到 <strong>4.74、6.97σ</strong>。关键是训练和预测共用一份能在体素内变化的材料。若把同一个估计压回 16³ 再作预测，理想口的 H2 回升到 10.49σ，超过母基线。</p>
+<p><strong>预设主方法在四组中通过三组。</strong> 12³ 理想口材料误差为 0.2292，略高于 0.22。随后按训练残差决定是否增加空间自由度，旧四组中位门全部通过。独立新六件上，理想口细化相对同次数续算从 0.2184 降到 <strong>0.0817</strong>，H1/H2 从 1.54/3.56σ 降到 <strong>1.05/1.39σ</strong>，但粗网 IoU 有五件下降。开关口两件三项下降，四件未触发。新组不与旧件合并。</p>
+<p><strong>闭腔的 0.513 可以突破，但收益依赖仪器知识。</strong> 在 75 dB、16 倍锚点平均和原 ±2°/±0.5% 逐档表征误差下，同机重放从 0.5142 降至 <strong>0.4081</strong>。三频共享时延从 0.6151 降至 <strong>0.4527</strong>。各组均为六件材料与两项留出逐件全胜。只用目标波估八个时延仍得 0.5599。公开电路的标称值本身已很强，尚无证据证明目标波能独立完成同等精度的自校准。</p>
+<p><strong>硬件故障的结论随观测协议而变。</strong> 三臂的 12 件负载在全部六种大故障下，都同时压低裸导纳与三条未见外载的全带最坏误差。三维错档中，相对传统热噪 L2，材料在 24 个配对条件全部改善，连同 IoU 和两组波都改善的只有 <strong>19/24</strong>。固定网格、先验与求解器后，单独启用检测只有 <strong>5/24</strong> 四项全胜。这 24 个条件只有六件独立材料。事后发现校准会同时削减计算预算。检出错档时保留追加求解，整套方法较传统系统达 <strong>24/24</strong>，而固定 23³ 后单独改表仅 <strong>8/24</strong>。另冻结六件新材料，只测四错码。让两边都完成 23³ 求解，改表后材料、IoU、H1、H2 六件逐项改善，材料中位由 0.1699 降到 <strong>0.1459</strong>。这个结论限于该组和故障级别。</p>
+<p><a href="TASK_RESUME.html">主张与冻结顺序</a> · <a href="BUDGET_ZH.html">故障与计算量</a> · <a href="PLAN_IMAGES_ZH.html">主三维门槛</a> · <a href="PLAN_CONTROL_ZH.html">系统对照</a> · <a href="PAIRED_ZH.html">逐件交集</a> · <a href="REFINE_ZH.html">补充细化</a> · <a href="FRESH_ZH.html">独立验证</a></p>
+<h2 id="2">2　一个入口如何选择处理方式</h2>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/port_maxwell_v6_blueprint_20261209/RESEARCH_REPORT_V8_ZH.md">母论文 V8</a> 和 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_noise_norm_bae_20261212/REPORT_ZH.md">初轮 P4</a> 的观测、历史解和已发表汇总有曝光史。第二轮复用原带噪波，训练进程仅取合法测量和仪器资料，先保存一组完整预测再读取评分真值。处理决定不能读取留出、故障数、干净配对或同一物体的其他包。分辨率、重复、故障前缀和预算均在同一材料内配对。新生成的控制与迁移验证单独计数。全程没有实物开关板测量。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/engine.py">单包入口</a> 根据实际采集字段和尺寸调用相应物理模型。共同规则是先寻找超出材料解释范围的证据。如果物理替换可以解释该证据，就修正前向映射，并保留可用数据的高斯精度。重尾方法用于先导或尚无法解释的曲率。仪器拓扑、频率、测量尺度、名义元件和容差是输入知识。无法仅凭未经说明的一串复数推断任意硬件连接。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>观测信息</th>
+<th>检测依据</th>
+<th>实际动作</th>
+<th>可能失效的情形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16 口或切换四口自由空间</td>
+<td>粗场与子网格，另检验训练波能量</td>
+<td>先保边冷启，再解中间网格，补充试验允许再细化</td>
+<td>模型误差和有效材料方向共线，局部极值</td>
+</tr>
+<tr>
+<td>闭腔五标准、端接表与目标波</td>
+<td>静态电路可行域、跨档时延、材料切线外的信号</td>
+<td>保护准确表征，条件估计共享或逐档误差，固定表征反演</td>
+<td>测量期间漂移，静态规格失准</td>
+</tr>
+<tr>
+<td>四频 24 码</td>
+<td>Student-t 先导，留一码预测，24 个触点替换的混合证据</td>
+<td>触发则改表并复审，不触发沿用同包高斯求解</td>
+<td>弱触点、候选集以外的故障</td>
+</tr>
+<tr>
+<td>三臂宽带的锚、B 根与 C 波</td>
+<td>消去导纳后的条件残差，跨频平移与局部公共相位</td>
+<td>先配准再旋回，最后跨频选有理阶数，必要时退回 t 曲率</td>
+<td>B、C 共同漂移，非整格偏移，弱跳相</td>
+</tr>
+</tbody>
+</table></div>
+<p>这种选择依赖已知的物理结构。没有一种权重能从单一残差中普遍分解模型差、硬件偏差和材料变化。<a href="theory.html">局部可辨识条件、全局反例、效率与重尾判据</a>给出了对应边界。</p>
+<h2 id="3">3　从协方差白化到子网格反演</h2>
+<h3 id="31">3.1　初轮为何救材料却伤留出</h3>
+<p>先校正网格口径。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_noise_norm_bae_20261212/REPORT_ZH.md">初轮数据复核</a>中，26.67σ 和 12.60σ 对应 <strong>12³/24³</strong> 的理想与切换阵列。16³/32³ 对应 <strong>18.34σ 和 8.84σ</strong>。两阵列单激励的积分时间不同，热噪标尺亦不同。</p>
+<p>初轮没有把先验离散均值直接加到 H1/H2。固定 V8 材料切线、正则与活动集，只减均值使 16³ 理想阵列 H1 从 3.704 升到 3.780σ。只把数据权缩到相同迹水平，H1 已升到 6.856σ。只换协方差则为 6.984σ。H2 从 9.565 增至 17.548σ。原先认为失配主导的方向中也含有强材料信息。</p>
+<figure><a href="figures/spectral.svg"><img loading="lazy" alt="固定先导上的谱、留出变化和均值与协方差反事实" src="figures/spectral.svg"></a><figcaption>固定先导上的谱、留出变化和均值与协方差反事实</figcaption></figure>
+<p>局部线性预测对有限变化的误差过大，因此沿原解到 PM-BAE 解的直线对物理响应导数求积。八节点后最大未闭合波差小于 0.00041σ。16³ 理想口 H2 的平均平方误差增加 210.75σ²，其中训练奇异值在 10 以上的两组贡献 291.84σ²，活动集等其余分量存在强抵消。材料误差的改善和留出变化涉及相位干涉，方差大小无法单独决定符号。<a href="a.html">积分与固定解重读出</a>同时给出四组方向、交叉项和失败的近似。</p>
+<h3 id="32">3.2　先验开发与预先指定的终点</h3>
+<p>12 件独立先验按整件留一并实际重算选择。每折移除同件的四个频带，两个网格均重得初轮收缩率 0.9。开发件上的第一个尝试把粗场改成 Galerkin，训练误差从 11.74 降到 1.31σ，材料误差反而从 0.351 增至 0.639。随后在三个开发件上比较锁住与释放子格。由此选定中间网格，避免与生成器共用同一网格。<a href="results/prior_cv.csv">留一损失</a> · <a href="DEVELOP_ZH.html">独立开发</a> · <a href="results/development.csv">开发轨迹摘要</a></p>
+<p>主方法从对比度 0.025 冷启，按一、二、四频依次求解，调用上限为 7、9、18 次。再把原解保体积转到 18³ 或 24³ 的 Galerkin 网格，改用原热噪精度，四频追加至多八次。材料按体积平均回 12³ 或 16³ 打分。H1 使用四频未见开路探头，H2 使用 4.6 GHz 的 24 码四口互易上三角。预测均从同一个隐材料出发。两项留出是带噪复 RMS 除以复热噪 RMS。</p>
+<p>每格给出 <strong>材料相对 L2 / H1 / H2</strong> 的六件中位数。理想口的绝对材料目标为 ≤0.22，切换口为 ≤0.26，波的中位数须同时严格低于 V8。最后一列指逐件三项严格胜 V8 的数量。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>报告与生成网格</th>
+<th>阵列</th>
+<th>V8 长解</th>
+<th>初轮 PM-BAE</th>
+<th>本轮中间网格</th>
+<th>三项目标</th>
+<th style="text-align: right;">三项胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³ / 24³</td>
+<td>理想</td>
+<td>0.7232 / 6.97 / 11.38</td>
+<td>0.2060 / 7.52 / 14.16</td>
+<td>0.2292 / 2.44 / 6.91</td>
+<td>材料超 0.0092</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>12³ / 24³</td>
+<td>切换</td>
+<td>0.3210 / 8.89 / 11.95</td>
+<td>0.3183 / 12.11 / 20.77</td>
+<td>0.2115 / 4.99 / 6.59</td>
+<td>通过</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>16³ / 32³</td>
+<td>理想</td>
+<td>0.4656 / 3.70 / 9.57</td>
+<td>0.2063 / 6.46 / 14.93</td>
+<td>0.1396 / 1.76 / 4.25</td>
+<td>通过</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>16³ / 32³</td>
+<td>切换</td>
+<td>0.2721 / 8.49 / 12.19</td>
+<td>0.3680 / 12.37 / 22.04</td>
+<td>0.1768 / 4.74 / 6.97</td>
+<td>通过</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/frontier.svg"><img loading="lazy" alt="三目标非支配点与材料、H1、H2 两个投影，阴影为预定目标区" src="figures/frontier.svg"></a><figcaption>三目标非支配点与材料、H1、H2 两个投影，阴影为预定目标区</figcaption></figure>
+<p><strong>主检验为 3/4。</strong> 四组中位数相对于 V8 的三项都下降，12³ 理想口超出绝对门，材料也差于初轮。三项共同改善的两组切换反例均为空心立方体。16³ 切换的这件材料误差从 0.284 增至 0.379，H1 从 12.45 增至 26.66σ。两组理想每项的双侧符号检验为 0.03125，两组切换为 0.21875。重复网格不能相加，多重比较未校正。四组结果不支持对切换口作总体显著性承诺。</p>
+<p><strong>哪些成分贡献了变化。</strong> 原系统与新系统之间同时改变了先验、离散、初始化流程、优化器及预算。固定中间网格后再加定向低秩白化，四组材料中位数的绝对变化都小于 0.001。锁住每个粗格内的材料，即便把场改到生成网格，理想口材料仍为 0.3797、0.2346。完全匹配生成模型得到 0.0849、0.1169，属于有利对照。更细也可能更差，16³ 切换的匹配网材料为 0.1920，高于中间网格的 0.1768。</p>
+<figure><a href="figures/a_slices_16.svg"><img loading="lazy" alt="16³ 投影材料的同色标三切面，完整分辨率参见交互观察器" src="figures/a_slices_16.svg"></a><figcaption>16³ 投影材料的同色标三切面，完整分辨率参见交互观察器</figcaption></figure>
+<p><a href="results/images.csv">四组全部端点</a> · <a href="results/apairs.csv">配对差</a> · <a href="results/frontier.csv">非支配表</a> · <a href="a.html">内部、背景、体积与粗读出</a> · <a href="REFINE_ZH.html">冻结后的额外检验</a></p>
+<h3 id="33">3.3　训练残差驱动的追加细化</h3>
+<p>看到上述 0.2292 后，追加一个只依赖当前训练波的分辨率判据。中间网格在估计端使用原热噪精度。若其独立实残差的平方和超过相应卡方分布的 99.9% 分位数，再把总体积元数至少翻一倍，沿轴取 \(\lceil 2^{1/3}m\rceil\)。理想与切换触发 RMS 分别为 1.0667σ 和 1.0501σ。梯度未充分下降、正则收缩或未识别的硬件误差也会触发。阈值只决定是否分配计算。另在原网格对同一批触发件增加同样的八次四频评价上限。</p>
+<p>承接 18³、24³ 的下一层为 23³、31³，分别与数据生成网格相差一层，使用同族积分方程。这个有利的模型接近程度需要与效果一起报告。<strong>规则在旧六件上是探索性补充</strong>，没有改写 3/4 的主结果。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>报告网格与阵列</th>
+<th style="text-align: right;">触发</th>
+<th>原网格续算，材料 / H1 / H2</th>
+<th>偏差触发加密，材料 / H1 / H2</th>
+<th style="text-align: right;">加密后 IoU</th>
+<th style="text-align: right;">较 V8 三项全胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³ 理想</td>
+<td style="text-align: right;">6/6</td>
+<td>0.2472 / 2.42 / 7.20</td>
+<td><strong>0.0774 / 1.29 / 2.13</strong></td>
+<td style="text-align: right;">0.772</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>12³ 切换</td>
+<td style="text-align: right;">2/6</td>
+<td>0.2027 / 4.99 / 6.59</td>
+<td><strong>0.1839 / 4.99 / 6.59</strong></td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>16³ 理想</td>
+<td style="text-align: right;">6/6</td>
+<td>0.1435 / 1.73 / 4.32</td>
+<td><strong>0.0697 / 1.14 / 1.72</strong></td>
+<td style="text-align: right;">0.822</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>16³ 切换</td>
+<td style="text-align: right;">2/6</td>
+<td>0.1741 / 4.74 / 6.97</td>
+<td><strong>0.1741 / 4.74 / 6.97</strong></td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/extra_grid.svg"><img loading="lazy" alt="比较同一次触发后的原网续算和物理细化，最后一图计入没有触发的零开销" src="figures/extra_grid.svg"></a><figcaption>比较同一次触发后的原网续算和物理细化，最后一图计入没有触发的零开销</figcaption></figure>
+<ul>
+<li><strong>四组中位目标全部通过。</strong> 对比等评价上限的原网续算，16 个触发条件的材料、H1、H2 逐一同时降低，另外八个逐值相同。匹配 18³ 的 12 个新样本没有触发。计算量不同，16³ 理想口的额外求解中位用时从 11.6 秒增至 41.1 秒。</li>
+<li><strong>中位数遮住了尖峰。</strong> 16³ 切换口触发的是空心立方体和双立方体。它们在分布的两端，两种续算后三项中位数相同。空心立方体从 0.379 / 26.66 / 30.49 降到 0.270 / 17.06 / 23.46，H1 仍差于 V8 的 12.45σ。12³ 切换的渐变壳训练 RMS 仅 1.034σ，未触发，H2 却有 31.14σ。训练偏差门不能检出所有预测风险。</li>
+<li><strong>材料改善的定义。</strong> 16³ 理想口 0.0697 是体积投影误差。31³ 估计直接搬到 32³ 是 0.1352，把报告解常值延拓到 32³ 是 0.3033。四组相对 V8 的材料均为 6/6 下降。仅按本组双侧符号检验为 0.03125，不作探索后显著性声明。逐件过绝对材料门分别为 6、4、6、5 件。</li>
+<li><strong>留出热噪能否翻转这些比较。</strong> 固定训练和预测，按母协议计算对同一干净留出重新加噪的条件分布。相对于续算，16 个触发条件各自的 H1 和 H2 改善概率均超过 95%。相对于 V8，只有上述空心立方体 H1 的改善概率低于 5%。这里没有重抽训练噪声，也没有增加独立件数。</li>
+</ul>
+<figure><a href="figures/frontier_extra.svg"><img loading="lazy" alt="排除与生成网格重合的对照，比较追加后的三目标非支配点" src="figures/frontier_extra.svg"></a><figcaption>排除与生成网格重合的对照，比较追加后的三目标非支配点</figcaption></figure>
+<p><a href="results/refine_A.csv">追加试验逐件表</a> · <a href="results/refine_A_pairs.csv">配对胜负</a> · <a href="results/frontier_extra.csv">追加前沿</a> · <a href="results/A_readout.csv">重测条件分布</a> · <a href="viewer.html">交互切换两轮结果</a></p>
+<h3 id="34">3.4　独立材料上的一次迁移验证</h3>
+<p>旧六件已暴露，另冻结六件新 12³/24³ 材料检验追加规则。沿用 P4 的超椭球组合生成族，使用从未参与开发、离线矩或热噪对照的 200–205 号。真实元件有 ±0.5% 容差，四频和两项留出均有 70 dB 合同下的新噪声。开关口照常执行检测，六件均未错误改表。分组封存后再打开材料和留出。新组只回答“同样增加至多八次评价，是否值得改变分辨率”。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>阵列</th>
+<th>中网</th>
+<th>原网续算</th>
+<th>按偏差加密</th>
+<th>相对续算三项胜 / 平 / 负</th>
+<th style="text-align: right;">绝对材料达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理想 16 口</td>
+<td>0.2042 / 1.50 / 3.56</td>
+<td>0.2184 / 1.54 / 3.56</td>
+<td><strong>0.0817 / 1.05 / 1.39</strong></td>
+<td>6 / 0 / 0</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>开关 4 口</td>
+<td>0.2193 / 4.20 / 3.20</td>
+<td>0.2122 / 4.11 / 3.20</td>
+<td><strong>0.1945 / 3.30 / 3.20</strong></td>
+<td>2 / 4 / 0</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>新理想口的六件均触发，材料、H1、H2 对续算的各自双侧符号检验均为 0.03125。切换口仅 200 和 203 号触发，四件原样返回，只有两件可用于非平手检验。H2 中位没有下降。六件材料通过同一生成族构造，尚不能替代独立方程求解器或真实仪器上的验证。</p>
+<figure><a href="figures/fresh_slices_12.svg"><img loading="lazy" alt="独立六件的三个正交切面，原网继续与偏差门细化逐件对照" src="figures/fresh_slices_12.svg"></a><figcaption>独立六件的三个正交切面，原网继续与偏差门细化逐件对照</figcaption></figure>
+<p><strong>连续材料与二值支撑再次分离。</strong> 在理想口上，固定 0.30 阈值的 IoU 中位数由 0.7389 升至 0.7415，逐件却只有一胜五负，配对差的中位数为 −0.0023。体积比由 1.144 增至 1.246，六件都膨胀。内部相对误差由 0.200 降到 0.060，背景 RMS 由 0.0174 降到 0.0105。支撑偏差主要集中在边界。</p>
+<p><a href="SUPPORT_ZH.html">事后诊断</a>固定这些估计进行重读出。给定任意 12³ 二值掩模，等值延拓后能达到的最优 IoU 以每个粗格内所占的真实细格数排序求得。六件的这个上界中位只有 <strong>0.7794</strong>。即使交付精确 12³ 真材料的体积平均，延拓后 IoU 中位也仅 0.7600，体积比 1.174。把估计直接转到 24³ 评估，原网续算与加密的 IoU 中位变为 0.8397 与 0.8953，逐件均升。这是同一份材料的辅助读数，正式支撑结论保留一胜五负。</p>
+<figure><a href="figures/support.svg"><img loading="lazy" alt="生成网格上的支撑与报告网格能表达的上界，两组读出在七个原阈值上的变化" src="figures/support.svg"></a><figcaption>生成网格上的支撑与报告网格能表达的上界，两组读出在七个原阈值上的变化</figcaption></figure>
+<p><a href="FRESH_ZH.html">新件冻结</a> · <a href="results/fresh.csv">全部 48 个端点</a> · <a href="results/support.csv">支撑明细</a> · <a href="figures/fresh_volumes_12.svg">新件体积</a> · <a href="figures/extra_slices_12.svg">原组 12³ 追加切片</a> · <a href="figures/extra_slices_16.svg">原组 16³ 追加切片</a></p>
+<h2 id="4">4　闭腔相漂的可辨识性</h2>
+<p>母闭腔为 6³ 反演、12³ 生成，四主动口和八个隐藏口，20 个码，五标准 16 倍平均。原 3 GHz 复用 75 dB 全部目标波和逐档表征。新增 2.94、3.06 GHz，共享材料和器件，训练采时从 24 秒变成 72 秒。H1 读新探头，H2 读 3.36 GHz 的八个未见码。两项均按母合同的复热噪尺度计。误差施加在交付表征端，真实元件在一次实验中固定。</p>
+<p>给定白化后的材料及其余干扰切线 \(J\)，端口延迟切线为 \(G\)。八个相对于材料独立的时延方向存在，当且仅当
+\[
+{\rm rank}[(I-JJ^\dagger)G]=8 .
+\]
+若延迟变化完全落在材料切线内，就能用一个材料增量抵消。多频共享不自动保证良好条件。允许任意频率相关的隐藏参考面时，端接相移可以被网络完全吸收。加入独立相位截距后，单频投影时延秩为零，三频虽回到 8，最大奇异值只有 0.0318。固定参考面后，单频到三频的最小奇异值中位从 0.00142 增至 0.262。最弱方向仍低于一倍拟合噪声。</p>
+<p>第一轮 10.9% 指沿真实材料方向保留的曲率。本轮在合法初值处另算材料信息迹，放开 48 个幅相方向只保留 19.6%，仅放开八端口相移则保留 77.6%。第二轮先估静态元件和时延，再用材料切线外的目标波纠偏，冻结表征后将整组波用于材料拟合。主估计除八个时延外还有元件、幅值等条件估计。<strong>只允许八个时延的消融</strong>单列，以免把额外先验的收益记在降维上。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>同机处理</th>
+<th>原单频逐档，材料 / H1 / H2</th>
+<th>三频共享，材料 / H1 / H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>母入口</td>
+<td>0.5142 / 6.18 / 12.58</td>
+<td>0.6151 / 4.17 / 6.60</td>
+</tr>
+<tr>
+<td>只用目标波估八个时延</td>
+<td>0.5003 / 6.21 / 12.31</td>
+<td>0.5599 / 2.81 / 5.82</td>
+</tr>
+<tr>
+<td>电路和表征估八个时延</td>
+<td>0.5119 / 3.87 / 12.23</td>
+<td>0.4875 / 2.24 / 3.40</td>
+</tr>
+<tr>
+<td>只用静态电路中心</td>
+<td>0.4179 / 2.75 / 4.34</td>
+<td>0.4524 / 2.37 / 3.21</td>
+</tr>
+<tr>
+<td>电路和表征条件估计</td>
+<td>0.4095 / 2.75 / 4.29</td>
+<td>0.4450 / 2.18 / 3.08</td>
+</tr>
+<tr>
+<td>自动判断并加目标波校正</td>
+<td><strong>0.4081 / 2.76 / 4.39</strong></td>
+<td><strong>0.4527 / 2.46 / 3.24</strong></td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="b/b_identifiability.svg"><img loading="lazy" alt="材料切线之外的时延信息、截距退化和先验作用" src="b/b_identifiability.svg"></a><figcaption>材料切线之外的时延信息、截距退化和先验作用</figcaption></figure>
+<ul>
+<li><strong>单频逐档</strong>触发的是逐档条件分支，表征相位 RMS 从 1.101° 降至 0.116°。复用原入口的母存档为 0.513144，本轮环境为 0.514168，两个精确表征参考则为 0.406999 和 0.408955。12 个母入口复算与本轮同机对照逐值相同。不能将两台机器的差额算给算法。</li>
+<li><strong>三频共享</strong>的八时延估计将相位 RMS 从 1.019° 降至 0.042°。自动处理从 0.6151 降至 0.4527，所有六件三项均改善，仅三件的材料绝对误差小于 0.513。若将逐档误差错认成跨频共享，严格八时延的三频误差为 0.6880，H1 和 H2 均恶化。采用自动分支后三频逐档为 0.4472 / 2.20 / 3.49。</li>
+<li><strong>强对照改变归因。</strong> 三频共享下，主方法三个中位数都比只用电路和表征的条件估计差。相对该对照，主方法三项全胜在单频逐档为 0/6，三频共享为 3/6。当前证据支持给解算器器件规格与容差。无法证明额外频率本身或目标波自校准单独突破了底板。</li>
+<li><strong>数值反例。</strong> 三频逐档 04 号在两台机器上的材料误差为 0.7615 和 0.4831，同为 45 次目标求值，训练波相对差仅 0.00162。准确表征下三频中位也有 0.5245。模型和迭代误差仍限制材料精度。</li>
+</ul>
+<p><a href="b/index.html">完整七法、预算和逐件三切面</a> · <a href="b/B_METHOD_ZH.html">投影推导</a> · <a href="b/b_objects.csv">同机逐件结果</a> · <a href="b/b_cross_device.csv">跨机反例</a></p>
+<h2 id="5">5　从错码识别到三维材料</h2>
+<p>每件沿同一随机前缀给一至四个不同码注入真实错档。每个坏码的一个隐藏触点误接至另一合法状态，四频共用。对 24 个码逐个去掉该码的局部信息，比较正常与 24 个物理替换的混合对数似然比。超过 \(\log(24/0.025)=6.867\) 才修正。若触发则重估一次 Student-t 先导并复审。阈值和规则在评分前冻结。</p>
+<p><strong>检出排序和实际触发要分开。</strong> 对所有 60 个重复出现的异常位置，正确档在错档候选里均排第一。实际触发 53/60，正常位置 0/660。首次出现的不同触点找回 22/24，整表完全恢复 17/24。受损包中对另 24 个未见码的网络层波误差为 23 胜 1 平。四错档的新码误差从 2.716σ 降至 0.922σ，逐复数 t 为 1.381σ。</p>
+<figure><a href="codes/code_roc.svg"><img loading="lazy" alt="逐件 ROC 与两个漏检触点的预测距离" src="codes/code_roc.svg"></a><figcaption>逐件 ROC 与两个漏检触点的预测距离</figcaption></figure>
+<p>全部正常位置的最高分为 0.955，异常位置最低分 4.539。即使 ROC 面积为 1，冻结工作点仍漏检了渐变壳和空心立方体的两个弱触点。按各自先导条件重抽，检出率为 35.40% 和 13.82%。事后把阈值放进已知的间隙会泄露故障标签，本研究保留所有漏检。</p>
+<h3 id="51">5.1　三维全波配对</h3>
+<p>本轮在 12³/24³ 直接使用故障后的原始复波。训练时按判断修正端接，H1/H2 恢复正常端接。对照有两类。传统系统采用 V8 热噪精度和精确二次罚，从相同初值调用本轮有盒求解器，预算 7+9+26。自动中网为 7+9+18+8，调用次数上限一致，网格、正则和实际时间不同。名义中网则完全共用自动方法的求解器、网格及先验，唯一区别是保留原开关表。</p>
+<p>下表均为六件中位，列内依次为<strong>材料 / IoU / H1 / H2</strong>。IoU 按 0.30 阈值在细网计，越大越好。最右两列要求四项都严格改善，完全相同不算胜。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">错档码</th>
+<th>传统热 L2</th>
+<th>名义中网 L2</th>
+<th>自动中网</th>
+<th style="text-align: right;">胜传统</th>
+<th style="text-align: right;">胜名义中网</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>0.3406 / 0.665 / 8.98 / 11.85</td>
+<td>0.2115 / 0.676 / 4.99 / 6.59</td>
+<td>0.2115 / 0.676 / 4.99 / 6.59</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0/6，全平</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>0.3428 / 0.666 / 9.16 / 11.58</td>
+<td>0.2168 / 0.678 / 5.14 / 6.42</td>
+<td>0.2114 / 0.674 / 4.98 / 6.62</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>0.3452 / 0.665 / 9.20 / 11.36</td>
+<td>0.2185 / 0.680 / 4.96 / 6.47</td>
+<td>0.2116 / 0.674 / 4.97 / 6.60</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>0.3484 / 0.661 / 10.26 / 11.94</td>
+<td>0.2259 / 0.676 / 5.44 / 6.54</td>
+<td>0.2116 / 0.675 / 4.94 / 6.64</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">2/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>0.3509 / 0.654 / 10.55 / 11.99</td>
+<td>0.2358 / 0.668 / 5.93 / 6.77</td>
+<td>0.2118 / 0.677 / 4.93 / 6.63</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/imaging_faults.svg"><img loading="lazy" alt="从零至四个错档码，同一批六件的四项中位误差" src="figures/imaging_faults.svg"></a><figcaption>从零至四个错档码，同一批六件的四项中位误差</figcaption></figure>
+<p>中位数对故障数量变化很小，但四码下的自动 H1 仍有单件高于 23σ。相对传统系统，材料 24 胜、IoU 20 胜、H1 20 胜、H2 23 胜。跨四档四项皆胜是 <strong>4/6 件</strong>。空心立方体的四个 H1 均退步，四立方体在四码故障下 H2 从 6.60 增到 7.33σ。只看故障下材料曲线会漏掉这些风险。</p>
+<p>相对同先验的名义中网，材料为 <strong>19 胜、1 平、4 负</strong>，IoU 为 14/1/9，H1 为 18/1/5，H2 为 14/1/9。四项在四档同时全胜为 <strong>0/6 件</strong>。四立方体四码时，改对状态后 H2 从 5.04 增至 7.33σ。名义表的误差有时抵消了有限分辨率或有限迭代的偏差。网络波变好不能保证反演支撑或带外波也变好。</p>
+<figure><a href="figures/fault4_slices_12.svg"><img loading="lazy" alt="四码错误下六件材料的三切面，名义与自动均从原带噪波反演" src="figures/fault4_slices_12.svg"></a><figcaption>四码错误下六件材料的三切面，名义与自动均从原带噪波反演</figcaption></figure>
+<p><a href="results/faults.csv">故障条件明细</a> · <a href="results/cpairs.csv">配对胜平负</a> · <a href="results/C_by_object.csv">逐件交集</a> · <a href="viewer.html">一至四码全部切片</a> · <a href="codes/index.html">代码层完整似然</a></p>
+<h3 id="52">5.2　加密后是否改变结论</h3>
+<p>将第 3.3 节的训练残差判据原样用于两条路线，沿用同一份故障波。名义表和自动表各自决定是否增加至多八次 23³ 求值。下表仍依次列材料 / IoU / H1 / H2。与传统系统的比较包含额外计算。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">错档码</th>
+<th>名义表加密</th>
+<th>自动表加密</th>
+<th style="text-align: right;">触发数，名义 / 自动</th>
+<th style="text-align: right;">自动四项胜传统</th>
+<th style="text-align: right;">自动四项胜名义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>0.1839 / 0.727 / 4.99 / 6.59</td>
+<td>0.1839 / 0.727 / 4.99 / 6.59</td>
+<td style="text-align: right;">2 / 2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6，全平</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>0.1681 / 0.726 / 3.78 / 4.68</td>
+<td>0.1839 / 0.725 / 4.98 / 6.62</td>
+<td style="text-align: right;">5 / 2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>0.1668 / 0.725 / 3.78 / 4.89</td>
+<td>0.1841 / 0.725 / 4.97 / 6.60</td>
+<td style="text-align: right;">6 / 2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>0.1750 / 0.723 / 4.54 / 5.43</td>
+<td>0.1836 / 0.725 / 4.94 / 6.64</td>
+<td style="text-align: right;">6 / 2</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>0.2029 / 0.708 / 5.05 / 6.09</td>
+<td>0.1836 / 0.725 / 4.93 / 6.63</td>
+<td style="text-align: right;">6 / 2</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">1/6</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>相对于传统系统，四项共同改善由 19/24 增至 23/24。</strong> 六件中五件在四档都胜。材料、IoU 和 H1 各 24 胜，H2 仍为 23 胜。唯一失败的四立方体四码包修对了四个触点，随后训练 RMS 降到触发线以下，未追加计算。相对传统系统，材料下降 0.0993，IoU 增加 0.0590，H1 降低 4.35σ，H2 却高 0.738σ。固定两份预测重新抽同一份 H2 热噪，自动方案翻胜的概率仅 \(1.85\times10^{-102}\)。这个失败无法用这一次留出噪声运气差来解释。</p>
+<figure><a href="figures/by_object.svg"><img loading="lazy" alt="四个评分指标的逐件增益。上排与传统热噪系统比，中排与名义中网比，下排让两种端接表都按各自残差决定是否细化。紫点标记仍有漏检的条件" src="figures/by_object.svg"></a><figcaption>四个评分指标的逐件增益。上排与传统热噪系统比，中排与名义中网比，下排让两种端接表都按各自残差决定是否细化。紫点标记仍有漏检的条件</figcaption></figure>
+<p><strong>校准会改变计算预算。</strong> 24 个故障条件中，名义表有 23 次超阈，自动表只有 8 次。四码时两种方式的累计求解中位时间分别为 52.16 和 34.91 秒，尚未计入判别。在两边都允许加密的合同下，自动表相对名义表的材料、IoU、H1、H2 胜平负分别为 9/1/14、10/1/13、9/1/14、9/1/14，四项共胜仅 2/24。</p>
+<p>把同一件的四个端点逐一相减，可将后一比较精确拆成中网改表收益、自动表细化收益和负的名义表细化收益。以材料相对 L2 的平均降幅计，得到 \(0.00867+0.02780-0.06006\approx-0.02360\)。在<strong>仅名义表触发的 15 个条件</strong>中，修复故障在中网原本 15 次全胜，允许追加后只胜一次。两边都触发的 8 个条件则由 4 胜变为 8 胜。H2 的五次胜负反转也都发生在仅名义表触发的条件。低训练残差同时关闭了进一步消除离散误差的机会。这个分组由数据产生，无法据此断定强制细化在未触发的自动表上会有同样收益。逐件结果保留冻结判据。</p>
+<p><a href="results/refine_C_pairs.csv">全波配对</a> · <a href="results/refine_C_changes.csv">逐件变化</a> · <a href="results/refine_C_by_object.csv">按材料求交</a> · <a href="results/interaction_means.csv">四个端点的交互作用</a> · <a href="results/interaction.csv">分解明细</a> · <a href="results/C_readout.csv">条件重测</a> · <a href="results/C_readout_summary.csv">重测汇总</a></p>
+<h3 id="53">5.3　同样加密能消除多少反转</h3>
+<p>上一节留下的 15 个条件缺少一条关键预测，即修好端接表后也求解到 23³。为此补齐原 36 包的两条 23³ 路线。两边使用同一份故障波，调用预算都为 7+9+18+8+8，只改端接。已有的相同端点直接复用，T4 新算名义表 9 次和校正表 15 次，共 375.38 秒。这个分析在看到旧组胜负后追加。</p>
+<p><strong>15 个条件的材料收益确实因预算不同而反转。</strong> 中网时修复端接表 15 胜，按各自训练偏差追加后只剩 1 胜。固定两边都做 23³ 后回到 <strong>15 胜</strong>，平均材料误差比名义表低 0.0178，H1 全胜，IoU 与 H2 各 10 胜 5 负。在已改表的同一个估计上补齐细化，15 个条件的材料、H1 和 H2 都下降，平均分别下降 0.0610、1.35σ 和 4.81σ，IoU 有四个下降。故障识别指标和求解分辨率需要分开记录。</p>
+<figure><a href="figures/budget.svg"><img loading="lazy" alt="上排为原 24 个故障条件下改表的四项收益，在两边 18³、各自偏差触发和两边 23³ 之间比较。下排为另外六件新材料的独立四码验证" src="figures/budget.svg"></a><figcaption>上排为原 24 个故障条件下改表的四项收益，在两边 18³、各自偏差触发和两边 23³ 之间比较。下排为另外六件新材料的独立四码验证</figcaption></figure>
+<p><strong>一条可在线执行的补充规则。</strong> 检测器最终改过至少一个触点，或修正后的中网偏差超限，满足任一条件就再做一次 23³ 加密。求解时不读原表分支、真实触点或故障个数。此规则相对只用偏差，多算了 15 个故障条件，另外 9 个完全相同。正常包在本研究没有误警，因此与只按偏差触发时相同。公式与条件风险见<a href="theory.html">推导第十节</a>。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">错档数</th>
+<th>新规则的材料 / IoU / H1 / H2</th>
+<th style="text-align: right;">较传统系统四项胜</th>
+<th style="text-align: right;">两表同为 23³，改表四项胜</th>
+<th style="text-align: right;">新规则求解中位秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>0.1637 / 0.725 / 3.36 / 4.70</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">39.07</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>0.1613 / 0.725 / 3.34 / 4.65</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">49.59</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>0.1618 / 0.725 / 3.30 / 4.65</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">48.43</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>0.1615 / 0.725 / 3.30 / 4.60</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">48.81</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>相对传统系统，四项全胜由主结果的 19/24、偏差追加的 23/24 到补充规则的 24/24。</strong> 仍只有六件独立材料，追加后费用更高，旧组是事后解释。只比较同预算的两条 23³ 路线，改表带来的材料、IoU、H1、H2 胜平负分别为 23/1/0、14/1/9、19/1/4、16/1/7。四项交集 <strong>8/24</strong>，没有一件能在四个故障级别同时胜出。将整套算法的收益都归给改表会高估检测器的作用。</p>
+<p>重新看四立方体四码包。H2 从原偏差规则的 7.33 降至 5.10σ，优于传统系统的 6.60σ，同为 23³ 的名义表却有 3.77σ。渐变壳的一码漏检没有触发两条判据，H2 仍有 31.23σ。全胜传统系统与消除失配之间仍有距离。</p>
+<p><a href="BUDGET_ZH.html">追加设计</a> · <a href="results/budget_endpoints.csv">完整端点</a> · <a href="results/budget_choices.csv">触发与代价</a> · <a href="results/budget_pairs.csv">四项交集</a> · <a href="results/budget_gains.csv">逐件收益</a></p>
+<h3 id="54">5.4　新的六件，四个随机错档</h3>
+<p><a href="BUDGET_ZH.html">追加合同</a>在 300–305 号生成前固定。每件开关口有四个随机码各错一个触点，沿用 70 dB、12³/24³、相同元件容差和有噪双留出。自动入口只拿当次故障波与公开设计。试验检验两个问题。第一，修复后保留计算预算能否胜过传统系统。第二，即使名义表也获得相同空间分辨率，改表本身是否有用。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">材料相对 L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1 σ</th>
+<th style="text-align: right;">H2 σ</th>
+<th style="text-align: right;">求解中位秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传统热噪 L2</td>
+<td style="text-align: right;">0.4449</td>
+<td style="text-align: right;">0.555</td>
+<td style="text-align: right;">7.55</td>
+<td style="text-align: right;">6.79</td>
+<td style="text-align: right;">10.56</td>
+</tr>
+<tr>
+<td>名义表中网</td>
+<td style="text-align: right;">0.2392</td>
+<td style="text-align: right;">0.680</td>
+<td style="text-align: right;">4.22</td>
+<td style="text-align: right;">2.79</td>
+<td style="text-align: right;">11.72</td>
+</tr>
+<tr>
+<td>自动表中网</td>
+<td style="text-align: right;">0.2111</td>
+<td style="text-align: right;">0.700</td>
+<td style="text-align: right;">3.48</td>
+<td style="text-align: right;">2.56</td>
+<td style="text-align: right;">11.32</td>
+</tr>
+<tr>
+<td>自动表按训练偏差加密</td>
+<td style="text-align: right;">0.1931</td>
+<td style="text-align: right;">0.700</td>
+<td style="text-align: right;">3.48</td>
+<td style="text-align: right;">2.56</td>
+<td style="text-align: right;">11.32</td>
+</tr>
+<tr>
+<td>名义表固定 23³</td>
+<td style="text-align: right;">0.1699</td>
+<td style="text-align: right;">0.696</td>
+<td style="text-align: right;">2.79</td>
+<td style="text-align: right;">2.03</td>
+<td style="text-align: right;">16.50</td>
+</tr>
+<tr>
+<td>改表或偏差触发，本组均达 23³</td>
+<td style="text-align: right;"><strong>0.1459</strong></td>
+<td style="text-align: right;"><strong>0.718</strong></td>
+<td style="text-align: right;"><strong>2.01</strong></td>
+<td style="text-align: right;"><strong>1.59</strong></td>
+<td style="text-align: right;">18.95</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两个对照分别都是 6/6 四项严格胜。</strong> 固定 23³ 时，改表将目标内部相对误差中位从 0.1224 降至 0.0991，背景 RMS 从 0.0272 降至 0.0203。六件每项的未校正双侧符号检验均为 0.03125。若只看改表后训练偏差，仅 303 号超过门限。用改表事件保留细化预算，相对原偏差门五件四项改善，一件完全相同。两种 23³ 处理都增加最多八次求值，实际迭代与墙钟仍有差异。表中未计前端检测，其用时中位数为 1.51 秒。</p>
+<figure><a href="figures/four_slices_12.svg"><img loading="lazy" alt="四码错档下的六个新体模，同一位置的三个切面。最后两列都在 23³ 上拟合并回到 12³ 报告" src="figures/four_slices_12.svg"></a><figcaption>四码错档下的六个新体模，同一位置的三个切面。最后两列都在 23³ 上拟合并回到 12³ 报告</figcaption></figure>
+<p>检出且改对 23/24 个坏码，另外 120 个正常码无误报。304 号漏检一处，材料仍为 0.1525，H1/H2 为 2.34/1.73σ。303 号虽四处都改对，H2 仍达 5.66σ。全部四项获胜不意味着已经接近热噪下限。本组与旧件用同族正演，独立性来自新材料、器件、热噪和故障位置，仅检验了四码。未在这批新件上验证一到三码。</p>
+<p><a href="results/four_endpoints.csv">逐件端点</a> · <a href="results/four_detector.csv">判别结果</a> · <a href="results/four_pairs.csv">配对比较</a> · <a href="results/four_gains.csv">每件增益</a> · <a href="figures/four_volumes_12.svg">支撑体积</a> · <a href="viewer.html">交互切片</a></p>
+<h2 id="6">6　真实尖峰、相位跳变和错频</h2>
+<p>宽带负载沿用 12 件 P8 负载，包含六件耦合 RLC、两件陷波、两件通带和两件不等端口负载。0.5–4 GHz 共 141 格，间隔 25 MHz。每件四份已存热噪波和六种故障。第三臂 C 在随机内格有一至四处 ±15° 全矩阵跳相，或相对 B 错一格，或错一格再加两跳。对齐和相位旋回均由 A/B 的预测与 C 之间的条件残差决定。真实谐振可以让频域二阶差很大，同时保持两臂自洽。</p>
+<p>自动处理后，以局部 GLS 为起点，用原波残差审计带无源约束的有理模型并选阶，必要时回退至 Student-t 曲率正则。对每条观测，Q 计裸端导纳相对背景改变量的最坏相对误差。X1、X2、X3 各计独立外载的最坏相对复波误差。以下是 Q 严格低于 5% 的负载数。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">原热噪</th>
+<th style="text-align: right;">1 跳</th>
+<th style="text-align: right;">2 跳</th>
+<th style="text-align: right;">3 跳</th>
+<th style="text-align: right;">4 跳</th>
+<th style="text-align: right;">错频</th>
+<th style="text-align: right;">错频加 2 跳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>热噪 L2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>局部 GLS</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>整臂 Student-t</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>t 曲率 GLS</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>未修正的同先验有理拟合</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>修正后局部 GLS</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>修正后 t 曲率</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>修正后有理拟合</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table></div>
+<p>全部 12 件在六种故障下的 Q 与三条 X，逐项严格好于热噪 L2、未修正协方差 GLS 和未修正同先验控制。故障最坏 Q 为 <strong>2.0155%</strong>，最坏 X 为 <strong>0.1822%</strong>。自动方法没有把真实尖峰当成测量错误。最尖锐的一例二阶差达到该频格导纳幅度的 90.7%，四次热噪均未触发。仅作配准与局部 GLS，缺失的 4 GHz 端点仍可有 93.60% 误差。结构化检测和跨频先验各有作用。</p>
+<figure><a href="freq/resonance.svg"><img loading="lazy" alt="四件高频散负载的错频及跳相重放，尖峰处的导纳谱和误差" src="freq/resonance.svg"></a><figcaption>四件高频散负载的错频及跳相重放，尖峰处的导纳谱和误差</figcaption></figure>
+<p><strong>大故障的 ROC 不代表弱故障的灵敏度。</strong> 120 包的大类全部判对，检出 144 个相跳位置，16 776 个其余格无误报，异常、错频、跳相几项 AUC 均为 1。随后固定所有规则，另给四次热噪波各挑一个带内频格，旋转整份带噪 C 读数。与主试验只改变干净信号的注入方式分开判读。</p>
+<figure><a href="figures/identification.svg"><img loading="lazy" alt="触点与三臂的检出证据，以及冻结检测器的微小相跳灵敏度" src="figures/identification.svg"></a><figcaption>触点与三臂的检出证据，以及冻结检测器的微小相跳灵敏度</figcaption></figure>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>追加相位幅值</th>
+<th style="text-align: right;">≤0.05° 的各受测点</th>
+<th style="text-align: right;">0.10°</th>
+<th style="text-align: right;">0.20°</th>
+<th style="text-align: right;">0.50°、1°、2°、5°、15° 各点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐记录检出</td>
+<td style="text-align: right;">0/48</td>
+<td style="text-align: right;">7/48</td>
+<td style="text-align: right;">34/48</td>
+<td style="text-align: right;">48/48</td>
+</tr>
+<tr>
+<td>同件四次均检出</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">4/12</td>
+<td style="text-align: right;">12/12</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有出现额外错频、跳相误报或丢弃频格。这只是现有 0.5 pF 板和热噪水平下的检出曲线，未对小相跳重算 Q 或外载波。整臂共同误差和非整数格偏移也仍未覆盖。一次正常热噪记录的有理阶数在不同版本间由 3 阶变成 7 阶，最坏 Q 从 0.1688% 变成 2.0615%。另有三次正常记录的最坏 X 劣于局部 GLS。没有按真值重选阶数。</p>
+<p><a href="freq/index.html">三臂详细报告</a> · <a href="freq/results/paired.csv">九种估计器的逐件结果</a> · <a href="freq/detection.svg">检测 ROC</a> · <a href="LOW_PHASE_ZH.html">弱相跳冻结</a> · <a href="results/limits_summary.csv">检出结果</a></p>
+<h2 id="7">7　正常时的代价</h2>
+<p>统计效率定义为无故障参考估计的平方风险除以自动估计的平方风险。大于 0.97 为达标。按同一基础估计器比较，隔离判断机制的附加代价。热噪相对正则的改变、改变求解网格或加上跨频物理先验会改变偏差，不能当作检测效率。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>控制</th>
+<th>独立单位</th>
+<th>处理与结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定可见切线，匹配白噪</td>
+<td>旧六件的 24 个条件，每个 512 次热抽样</td>
+<td>限幅与零空间检验触发 12/12 288，最坏理论风险比 1.000086，实算 1.000388</td>
+</tr>
+<tr>
+<td>新 18³ 匹配全波，准确开关</td>
+<td>12 个新超椭球组合</td>
+<td>无触点误报，无追加加密。18³、12³ 投影、无噪 H1/H2 的平方风险效率均为 1</td>
+</tr>
+<tr>
+<td>原 12³/24³ 精确开关控制</td>
+<td>六件，仍有网格差</td>
+<td>自动中网与名义中网逐值相同。材料 0.2117，H1/H2 为 5.00/6.60σ</td>
+</tr>
+<tr>
+<td>闭腔准确表征</td>
+<td>旧六件，单频、三频</td>
+<td>主估计均保留原基线，材料和 H1/H2 效率均为 1。取消保护的三频目标波时延估计使 H2 效率降至 75.6%</td>
+</tr>
+<tr>
+<td>三臂纯热噪</td>
+<td>12 件，各四次</td>
+<td>相对未修正同先验有理估计，48 条 Q 和 X 逐值相同，效率均为 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>匹配三维控制使用独立的新材料以及与最终反演相同的 18³ Galerkin 正演。触点判别和追加偏差门都未改动主解。补充的改表触发规则在这些数据上同样不触发。12³ 投影材料均方相对误差 0.01953，18³ 原网格为 0.05094，两组预测的无噪复波均方误差分别为 \(5.047\times10^{-7}\) 与 \(3.886\times10^{-7}\)。这些有限样本满足 &lt;3% 损失目标。没有测到误报不能推出误报率上界小于 3%。第一轮固定白化的风险与这里的增量代价是不同的比较。</p>
+<p><a href="NULL_ZH.html">高斯控制设计</a> · <a href="results/thermal_eff.csv">三维风险</a> · <a href="results/refine_Z_eff.csv">追加门的风险</a> · <a href="results/innovation.csv">固定切线</a> · <a href="b/index.html">闭腔准确控制</a> · <a href="freq/index.html">扫频风险</a></p>
+<h2 id="8">8　求解轨迹与研究边界</h2>
+<p>主要负载在用户级 Colab。L4 执行 A，T4 执行三维故障，云端 CPU 执行路径、匹配热噪、正式闭腔与三臂作业。A 的冷启及中网预测每条中位约 13–25 秒，加密后 16³ 理想口为 65.8 秒。T4 传统对照的中位 23.76 秒。四错码自动中网为 30.38 秒，另计判别。码域含 Student 先导的判断步骤单独计时中位约 0.59 秒。三臂检测中位 6.7 毫秒，自动估计含公共前端与外载读出中位 4.411 秒。机器负载、模型装配及缓存会影响墙钟，不可按跨机时间宣称加速。</p>
+<p>A 的 24 个中网终点和 C 实算的 59 个中网终点都达到本阶段评价上限。T4 传统对照 36 个中有 23 个触限。闭腔 252 个估计中 233 个以评价上限停止。全部保留。场方程达到容差不保证外层已收敛。对 A 与 C 的 300 个主端点独立重解 16 口闭合线性系统，H1/H2 与已存预测的复数元素最大差 \(2.87\times10^{-17}\) 以内。闭腔、扫频及新码另从存档独立重算。数据公开包括未校正估计、逐件图、错误分支、触发记录及原始物理审计。</p>
+<p>本轮提出的规则适用于这批有合法仪器先验的数字实验。重复使用的母材料和负载、与生成器相近的正演族、有限迭代、未覆盖的组合故障和跨机敏感性，都限制外推。研究中最明确的反证有两条。第一，正确修复某个触点并不保证带外波改善。第二，允许更多开关自由度并不保证自校准更准确。强结论需要在独立材料、独立数值正演和实际表征漂移下分别检验。</p>
+<p><a href="results/resources.csv">资源和停因</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/check.py">物理复核</a> · <a href="handoff.html">研究交接</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">完整数据与脚本</a></p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

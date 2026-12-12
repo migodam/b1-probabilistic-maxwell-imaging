@@ -264,3 +264,9 @@ pm_p7_dopt 和 pm_p7_cavity 按已采前缀更新设计。pm_p7_fft 复用母 12
 ## P6-v2　端口加载特征模、预测风险与非球双流
 
 材料谱采用非共轭场积和实轴白化。设计用标定球约束，transfer.py 只用于离线。表面与体素按同一几何库、金属反应和读出比较。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)
+
+
+<!-- PM_P4_ADAPTIVE_V2_20261212 -->
+## 端口波中的子网格误差、共享相漂与错档识别
+
+p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能量决定是否加密，p4v2_path 追踪留出预测改变。p4v2_mixed 从合法观测调用 p4v2_delay、p4v2_contact 和 p4v2_sweep。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)

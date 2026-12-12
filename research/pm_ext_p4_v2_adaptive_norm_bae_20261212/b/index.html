@@ -1,0 +1,452 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B　75 dB 闭腔的共享开关时延自校准 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="index.html" aria-current="page">闭腔</a><a href="../codes/index.html">故障码</a><a href="../freq/index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 观测合同和盲测边界</a></li>
+<li><a href="#2">2 哪些仪器知识有效</a></li>
+<li><a href="#3">3 四个带漂移条件下的配对结果</a></li>
+<li><a href="#4">4 局部可辨识性和第一轮的失效</a></li>
+<li><a href="#5">5 逐件、体积和生成网格</a></li>
+<li><a href="#6">6 准确表征的代价和真实性限制</a></li>
+<li><a href="#7">7 母数值为何略有出入</a></li>
+<li><a href="#8">8 停止、费用和独立核验</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/REPORT_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="b-75-db">B　75 dB 闭腔的共享开关时延自校准</h1>
+<p><strong>原单频逐档误差和新增三频共享时延两组均达到冻结门槛。</strong> 采用公开静态电路、带误差表征和目标波的主方法 <code>adaptive</code>，在同一台机器同噪重放下，将原单频的材料误差中位数从 0.5142 降到 <strong>0.4081</strong>，新探头 H1 从 6.18σ 降到 <strong>2.76σ</strong>，带外 H2 从 12.58σ 降到 <strong>4.39σ</strong>。三频共享时延的相应结果为 <strong>0.4527、2.46σ、3.24σ</strong>。两种条件下，六件材料每一件的三项误差都下降。</p>
+<p><strong>能归给时延估计的收益有明确边界。</strong> 在三频共享条件下，严格八参数、只用名义电路和表征的 <code>delay8</code> 也达到 0.4875、2.24σ、3.40σ，六件三项全胜。仅从目标波估八个时延的 <code>delay</code> 为 0.5599，材料未过门。只使用静态电路中心就已有 0.4524、2.37σ、3.21σ。数据支持“仪器设计知识能纠正失真的表征”。它们尚不足以证明材料正交余空间中的目标波带来稳定的额外收益。</p>
+<p><a href="B_METHOD_ZH.html">可辨识性与估计推导</a> · <a href="REPRODUCE_ZH.html">复现及数组说明</a> · <a href="b_summary.csv">七法汇总</a> · <a href="b_objects.csv">逐件完整数据</a> · <a href="b_arrays.npz">原始预测</a></p>
+<figure><a href="b_effects.svg"><img loading="lazy" alt="原逐档与三频共享两组的全部方法、六件和中位数" src="b_effects.svg"></a><figcaption>原逐档与三频共享两组的全部方法、六件和中位数</figcaption></figure>
+<h2 id="1">1　观测合同和盲测边界</h2>
+<p>母数据为 Zheng Huijie 的 Port–Maxwell v8 §5.4 及其 E 闭腔负时谐修复包。使用已经公开过的六件合成材料 pmpc09_3d_01 至 06，第一轮也使用过这六件。3 GHz 时完全复用同一份 16 倍平均五标准、目标波、码本和精确或逐档表征。原始 20 码、四主动口、八隐藏口、每个隐藏口三档，75 dB 按 100 ms 定义。拟合使用 6³ 模型，原波由 12³ 真材料生成。只按六件计数。</p>
+<p>母 3 GHz 源不足以比较跨频共享。新增训练频率 2.94、3.06 GHz，共用同件材料、真实元件和负时谐约定，逐频生成新的板、馈路、背景与目标波。三频组使用三个训练频率，每件模拟采时从 24 秒增到 72 秒。未增加开关专用参照测量。同一频率组内，所有方法共用原始带噪观测与仪器校准。频率增益和增加的采时不能分离。</p>
+<p><strong>误差在表征端。</strong> 每个场景的真实元件跨频固定。三种条件只改变交给反演的端接表。逐档组的 3 GHz 逐触点相位 ±2°、幅度 ±0.5% 直接使用原始记录，新增频率各自独立重抽。共享组的每个端口有一个延迟，3 GHz 等效相位均匀分布在 ±2°，各档共享，随频率线性放大，在 3.06 GHz 达 ±2.04°。每档另有跨频固定的 ±0.5% 幅度误差。准确组交付真实表征，同时保留热噪、上游标定残差和网格差。实物若在测量期间逐码跳变或实际器件超出标称公差，以下数字没有相同保证。</p>
+<p>在线输入为 18 个匿名包。按本次频率子集截取后才计算，不把场景标签、真实元件、注入误差、干净目标波和留出交给求解器。H1 是母新探头的 2×4 独立复波，H2 是 3.36 GHz 八个新码、每个 4×4 矩阵的独立上三角。单频、三频沿用完全相同的两套留出。主判据使用其<strong>带噪</strong>复 RMS 误差除以 \(2\times10^{-4}\)。预测从最后的材料出发，用原评分器对留出几何与频率独立重算。六件标签有公开史，结论限于封存后隔离重放。</p>
+<p><a href="DEVELOPMENT_ZH.html">开发约定</a> · <a href="ACQUISITION_ZH.html">采集冻结</a> · <a href="FREEZE_ZH.html">判据冻结</a> · <a href="DELAY8_ZH.html">八时延补充</a> · <a href="b_observations.csv">观测 ID</a></p>
+<h2 id="2">2　哪些仪器知识有效</h2>
+<p>名义电路是可用的仪器规格。父 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/port_maxwell_parasitic_ceiling_break_20261209/design.py">design.py</a> 给出三档反射定律，<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/port_maxwell_highq_parasitic_20261209/window.py">window.py</a> 给出单程损耗和往返关系，<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/port_maxwell_parasitic_ceiling_break_20261209/acquire.py">acquire.py</a> 给出 R/L/C 各自 ±0.5% 的生成公差。主方法使用 2 Ω、单程 1 dB 和公差范围。每件的实际元件偏移始终只供生成和离线评分。使用这些知识是相对母拟合的附加先验。</p>
+<p>独立开发时，256 套随机元件的 3 GHz 逐档相位误差中位从表征的 1.157° 降到名义中心的 0.132°。三档静态元件的角点相位范围最远约为 0.124°、0.440°、0.087°。共享相位在多档里留下相近偏差，依据各档公差估计这个公共部分，条件估计误差中位为 0.039°。逐档独立误差下同一判别与条件估计为 0.128°。这些量在正式求解前冻结。<a href="b_dev_device.csv">开发电路统计</a> · <a href="b_dev_bound.csv">角点与导数核验</a></p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>代号</th>
+<th>用于校正的输入和操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v8</td>
+<td>使用所给表征。沿用热噪和开发网格误差平方和的标量权</td>
+</tr>
+<tr>
+<td>delay</td>
+<td>只用目标波在材料切线外的成分，估八个端口延迟</td>
+</tr>
+<tr>
+<td>delay8</td>
+<td>用名义电路与交付表征估八条过原点的相位直线，只改相位，保留表征幅度</td>
+</tr>
+<tr>
+<td>nominal</td>
+<td>直接固定为公开电路中心，不用交付的逐件表征</td>
+</tr>
+<tr>
+<td>forced</td>
+<td>全部按共享时延处理，另以静态元件和幅度先验作条件估计</td>
+</tr>
+<tr>
+<td>guard</td>
+<td>检验表征与静态公差、共享时延的相容性。分为保留原表、共享时延、逐档误差三种处理</td>
+</tr>
+<tr>
+<td>adaptive</td>
+<td>冻结主方法。在 guard 之后，再用目标波的正交余量修正公差盒内的元件估计，最后固定开关表求完整材料问题</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种严格八参数估计分列。主方法在共享分支有八个时延，另对元件与幅误差做条件估计，目标波的元件修正最多有 72 个先验方向。准确保护、共享、逐档三种判别在正式 36 个观察条件中都与注入类型相符。合成支持区间相距较大，这是有利条件。</p>
+<h2 id="3">3　四个带漂移条件下的配对结果</h2>
+<p>主门为 6³ 相对 L2 中位严格小于 0.513，同时材料、H1、H2 三个中位数都优于同条件 v8。下表每一组三元数分别给出 6³、H1/σ、H2/σ。最后两列为两项主合同中每件三项同时胜过 v8 的件数。逐件门与总体中位门含义不同。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>单频逐档</th>
+<th>三频共享</th>
+<th>单频共享</th>
+<th>三频逐档</th>
+<th style="text-align: right;">单频逐档全胜</th>
+<th style="text-align: right;">三频共享全胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v8</td>
+<td>0.5142 / 6.18 / 12.58</td>
+<td>0.6151 / 4.17 / 6.60</td>
+<td>0.5362 / 5.85 / 8.55</td>
+<td>0.6933 / 3.35 / 8.30</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>delay</td>
+<td>0.5003 / 6.21 / 12.31</td>
+<td>0.5599 / 2.81 / 5.82</td>
+<td>0.5350 / 5.79 / 8.43</td>
+<td>0.7131 / 4.86 / 9.89</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>delay8</td>
+<td>0.5119 / 3.87 / 12.23</td>
+<td>0.4875 / 2.24 / 3.40</td>
+<td>0.4612 / 2.70 / 4.09</td>
+<td>0.6880 / 4.54 / 8.93</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>nominal</td>
+<td>0.4179 / 2.75 / 4.34</td>
+<td>0.4524 / 2.37 / 3.21</td>
+<td>0.4179 / 2.75 / 4.34</td>
+<td>0.4524 / 2.37 / 3.21</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>forced</td>
+<td>0.4242 / 2.62 / 4.61</td>
+<td>0.4450 / 2.18 / 3.08</td>
+<td>0.4045 / 2.70 / 3.80</td>
+<td>0.4410 / 2.05 / 3.38</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>guard</td>
+<td>0.4095 / 2.75 / 4.29</td>
+<td>0.4450 / 2.18 / 3.08</td>
+<td>0.4045 / 2.70 / 3.80</td>
+<td>0.4606 / 2.41 / 3.41</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td><strong>adaptive</strong></td>
+<td><strong>0.4081 / 2.76 / 4.39</strong></td>
+<td><strong>0.4527 / 2.46 / 3.24</strong></td>
+<td>0.4098 / 2.73 / 3.85</td>
+<td>0.4472 / 2.20 / 3.49</td>
+<td style="text-align: right;"><strong>6</strong></td>
+<td style="text-align: right;"><strong>6</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>原单频逐档。</strong> 主方法判为逐档分支，表征相位 RMS 中位从 1.101° 降到 0.116°。这一改善来自已知静态器件的容差约束与逐档条件估计，不能归入共享延迟。严格八参数的 delay8 虽以 0.5119 略过中位门，其表征相位 RMS 却变为 1.149°，12³ 材料中位从 0.6414 变为 0.6449。单靠目标波的 delay 还使 H1 中位略升。错误的共享结构不保证估计出真实相位。</p>
+<p><strong>三频共享。</strong> delay8 保留原有 0.285% 幅度误差，只把相位 RMS 从 1.019° 压到 0.042°。这给出共享时延先验的独立正例。主方法将相位和幅度 RMS 分别降到 0.036° 和 0.0148%，估计的 3 GHz 等效延迟相位误差为 0.037°。没有器件设计信息时，delay 的相位误差还达 0.973°。若改为三频逐档不共享，delay8 的 H1 和 H2 双双恶化，三项全胜只剩 1/6。</p>
+<p><strong>再加目标波有多少贡献。</strong> 在单频逐档、三频共享下，主方法相对于 nominal 三项同时获益分别为 1/6、3/6，相对于 guard 为 0/6、3/6。三频共享下，加入目标波后的 6³、H1、H2 三个中位均劣于 guard，12³ 中位则从 0.6104 降至 0.6021。投影保护并未消除非线性近似差。主方法相对 v8 的收益很大，额外计算相对强电路对照的证据仍弱。<a href="b_contrasts.csv">配对差及逐指标检验</a></p>
+<p>六件逐一相减后，主方法相对 v8 的三项配对差中位在单频逐档为 −0.1309、−2.94σ、−7.62σ，在三频共享为 −0.0781、−1.62σ、−2.57σ。两项主合同每项指标均 6 胜 0 负，逐指标双侧精确符号检验 \(p=0.03125\)。这是六件同方向结果所能达到的最小双侧值。没有按六项检验作多重性校正，六个体模也未随机代表硬件用户总体。</p>
+<h2 id="4">4　局部可辨识性和第一轮的失效</h2>
+<p>令 \(J\) 为实增广后的材料雅可比以及其他可自由变化的干扰切线，\(G\) 为八个延迟列，\(P=I-JJ^\dagger\)。<strong>在一阶模型中，八个时延与材料可分离当且仅当 \(\operatorname{rank}(PG)=8\)。</strong> 若存在非零 \(v\) 满足 \(PGv=0\)，则 \(Gv\) 可由材料或其他自由参数完全抵消。反过来，投影两个相同观测的差，满列秩即迫使延迟差为零。若散射矩阵可以自由移动隐藏参考面，端口相位还能被精确吸收。多频共享材料和已知电路参考面才缩小这类歧义。<a href="B_METHOD_ZH.html">完整证明与局限</a></p>
+<p>共享表征场景的合法初值处，各列按一倍时延先验标准差归一，并用实际拟合的每实轴尺度白化。表内给出六件中位。材料数值秩按相对阈值 \(10^{-9}\)，时延数值秩按 \(10^{-7}\|G\|_2\)。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>局部量</th>
+<th style="text-align: right;">单频</th>
+<th style="text-align: right;">三频</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>材料切线的数值秩</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">202</td>
+</tr>
+<tr>
+<td>投影时延秩</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>延迟能量保留率</td>
+<td style="text-align: right;">0.00000188</td>
+<td style="text-align: right;">0.00642</td>
+</tr>
+<tr>
+<td>最小至最大奇异值</td>
+<td style="text-align: right;">0.00142 至 0.0560</td>
+<td style="text-align: right;">0.262 至 2.824</td>
+</tr>
+<tr>
+<td>另允许各档自由幅度时的延迟秩</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>另允许端口相位截距时的延迟秩</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>允许相位截距后的最大奇异值</td>
+<td style="text-align: right;">约 3×10⁻¹¹</td>
+<td style="text-align: right;">0.0318</td>
+</tr>
+<tr>
+<td>目标波估延迟的局部有效自由度</td>
+<td style="text-align: right;">0.0050</td>
+<td style="text-align: right;">4.29</td>
+</tr>
+</tbody>
+</table></div>
+<p>单频能把相位写成时延，无法检验跨频斜率。三频提升了正交信号，但最弱方向仍低于一倍拟合噪声。即使频率增至三个，同时放开端口截距也会使全部时延方向都很弱。表征端提供了更强的相位参考。<a href="b_geometry.csv">局部几何原表</a> · <a href="b_dev_geometry.csv">独立开发几何</a></p>
+<figure><a href="b_identifiability.svg"><img loading="lazy" alt="目标波能辨认哪些延迟方向" src="b_identifiability.svg"></a><figcaption>目标波能辨认哪些延迟方向</figcaption></figure>
+<p>第一轮单频放开 48 个幅相变量时，消去带单位高斯先验的辅助变量会把材料的数据权变为 \((I+UU^{\mathsf T})^{-1}\)。方向重叠越多，损失越大。在本轮单频逐档初值上，以同样 48 个幅相方向计算，材料信息迹中位只保留 <strong>19.6%</strong>。若只放开八个相移，保留约 <strong>77.6%</strong>。这是局部机制检验。实际第二轮先在材料切线外估校正，再固定表征，所有材料拟合仍用完整的原始数据度量。</p>
+<h2 id="5">5　逐件、体积和生成网格</h2>
+<p>每格从 v8 指向 adaptive。单频逐档为 5/6 件低于 0.513，三频共享为 3/6 件低于 0.513。后者即使六件均改善，仍有 02、04、06 三件高于门槛。01 的单频 H2 仍为 12.06σ。绝对盲测误差离热噪水平尚远。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>单频逐档 6³</th>
+<th>H1 / σ</th>
+<th>H2 / σ</th>
+<th>三频共享 6³</th>
+<th>H1 / σ</th>
+<th>H2 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>0.464→0.383</td>
+<td>6.84→3.18</td>
+<td>18.51→12.06</td>
+<td>0.396→0.334</td>
+<td>6.22→2.47</td>
+<td>8.68→6.54</td>
+</tr>
+<tr>
+<td>02</td>
+<td>0.748→0.627</td>
+<td>2.90→1.00</td>
+<td>4.97→3.29</td>
+<td>0.684→0.623</td>
+<td>2.08→1.11</td>
+<td>5.51→3.06</td>
+</tr>
+<tr>
+<td>03</td>
+<td>0.420→0.262</td>
+<td>8.53→1.51</td>
+<td>11.84→4.05</td>
+<td>0.332→0.238</td>
+<td>4.12→1.30</td>
+<td>5.88→2.64</td>
+</tr>
+<tr>
+<td>04</td>
+<td>0.488→0.347</td>
+<td>5.52→3.30</td>
+<td>13.33→4.73</td>
+<td>0.760→0.529</td>
+<td>3.12→2.72</td>
+<td>7.32→6.84</td>
+</tr>
+<tr>
+<td>05</td>
+<td>0.540→0.434</td>
+<td>7.76→3.72</td>
+<td>18.64→5.52</td>
+<td>0.839→0.392</td>
+<td>5.00→3.53</td>
+<td>9.25→3.42</td>
+</tr>
+<tr>
+<td>06</td>
+<td>0.775→0.503</td>
+<td>2.73→2.35</td>
+<td>10.50→3.05</td>
+<td>0.546→0.514</td>
+<td>4.22→2.44</td>
+<td>5.47→2.79</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="b_paired.csv">逐件数值</a>中的 6³ 标签用于与母表相同口径计分。再把估计等值细分后与 12³ 生成标签比较。内部与体积均以 0.35 阈值定义，背景为真值阈值以下的估计 RMS，体积比为预测除以真值。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>条件与方法</th>
+<th style="text-align: right;">6³</th>
+<th style="text-align: right;">12³</th>
+<th style="text-align: right;">6³ 内部</th>
+<th style="text-align: right;">6³ 背景</th>
+<th style="text-align: right;">6³ 体积比</th>
+<th style="text-align: right;">12³ 内部</th>
+<th style="text-align: right;">12³ 背景</th>
+<th style="text-align: right;">12³ 体积比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单频逐档 v8</td>
+<td style="text-align: right;">0.5142</td>
+<td style="text-align: right;">0.6414</td>
+<td style="text-align: right;">0.4547</td>
+<td style="text-align: right;">0.1544</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.5549</td>
+<td style="text-align: right;">0.2131</td>
+<td style="text-align: right;">1.362</td>
+</tr>
+<tr>
+<td>单频逐档主方法</td>
+<td style="text-align: right;">0.4081</td>
+<td style="text-align: right;">0.5761</td>
+<td style="text-align: right;">0.3715</td>
+<td style="text-align: right;">0.0921</td>
+<td style="text-align: right;">1.024</td>
+<td style="text-align: right;">0.4988</td>
+<td style="text-align: right;">0.1685</td>
+<td style="text-align: right;">1.395</td>
+</tr>
+<tr>
+<td>三频共享 v8</td>
+<td style="text-align: right;">0.6151</td>
+<td style="text-align: right;">0.7358</td>
+<td style="text-align: right;">0.5467</td>
+<td style="text-align: right;">0.1386</td>
+<td style="text-align: right;">0.956</td>
+<td style="text-align: right;">0.6476</td>
+<td style="text-align: right;">0.1792</td>
+<td style="text-align: right;">1.275</td>
+</tr>
+<tr>
+<td>三频共享主方法</td>
+<td style="text-align: right;">0.4527</td>
+<td style="text-align: right;">0.6021</td>
+<td style="text-align: right;">0.4005</td>
+<td style="text-align: right;">0.0969</td>
+<td style="text-align: right;">0.976</td>
+<td style="text-align: right;">0.5308</td>
+<td style="text-align: right;">0.1578</td>
+<td style="text-align: right;">1.269</td>
+</tr>
+</tbody>
+</table></div>
+<p>两项主合同的 12³ 误差也分别为 6/6 下降，但中位数仍高于 0.513。单频逐档生成网格的体积高估略有加重。三频共享中 04 号主估计仍有孤立高值体素。下图每行一件，共用 0 至 4 色标，依次为 XY、XZ、YZ 中心层及阈值体积。三维体积只显示外部可见表面，切面不插值。</p>
+<figure><a href="b_material_legacy.svg"><img loading="lazy" alt="原单频逐档六件材料的三切面与体积" src="b_material_legacy.svg"></a><figcaption>原单频逐档六件材料的三切面与体积</figcaption></figure>
+<figure><a href="b_material_shared.svg"><img loading="lazy" alt="三频共享延迟六件材料的三切面与体积" src="b_material_shared.svg"></a><figcaption>三频共享延迟六件材料的三切面与体积</figcaption></figure>
+<p><a href="b_material_grids.svg">查看两套标签的三切面和体积</a></p>
+<h2 id="6">6　准确表征的代价和真实性限制</h2>
+<p>准确表征控制下，guard 和 adaptive 单频、三频均逐元素保留 v8 的表征、材料、训练波及 H1/H2，平方风险效率均为 100%。单频基准为 0.4090、2.73σ、3.90σ，三频基准为 0.5245、2.12σ、3.72σ。三频的材料中位反而较差。网格差、非线性优化和各频权重仍在起作用。器件参数更精确不会保证材料误差单调下降。</p>
+<p>下表效率为每项指标的六件 v8 平方和除以本方法平方和，单位为百分比。大于 100 表示这一固定样本的平方风险更低。<a href="b_risk.csv">全部风险比</a>同时给出倒数，图中颜色也按倒数绘制。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">单频材料</th>
+<th style="text-align: right;">单频 H1</th>
+<th style="text-align: right;">单频 H2</th>
+<th style="text-align: right;">三频材料</th>
+<th style="text-align: right;">三频 H1</th>
+<th style="text-align: right;">三频 H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>delay</td>
+<td style="text-align: right;">100.3</td>
+<td style="text-align: right;">98.0</td>
+<td style="text-align: right;">101.3</td>
+<td style="text-align: right;">111.2</td>
+<td style="text-align: right;">146.6</td>
+<td style="text-align: right;">75.6</td>
+</tr>
+<tr>
+<td>delay8</td>
+<td style="text-align: right;">103.4</td>
+<td style="text-align: right;">97.4</td>
+<td style="text-align: right;">98.3</td>
+<td style="text-align: right;">129.0</td>
+<td style="text-align: right;">111.3</td>
+<td style="text-align: right;">88.9</td>
+</tr>
+<tr>
+<td>nominal</td>
+<td style="text-align: right;">99.3</td>
+<td style="text-align: right;">91.4</td>
+<td style="text-align: right;">95.7</td>
+<td style="text-align: right;">142.1</td>
+<td style="text-align: right;">109.0</td>
+<td style="text-align: right;">99.8</td>
+</tr>
+<tr>
+<td>forced</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">94.7</td>
+<td style="text-align: right;">100.9</td>
+<td style="text-align: right;">138.9</td>
+<td style="text-align: right;">128.8</td>
+<td style="text-align: right;">100.8</td>
+</tr>
+<tr>
+<td>guard 与 adaptive</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有准确保护时，三频只凭波估时延会在完全准确的表征上引入 0.489° 的相位误差，H2 平方风险效率降至 75.6%。上述控制仍有测量噪声、网格误差和先验偏置，不能将该比值解释为纯高斯无偏估计效率。静态公差保护的代价还包括一个无法靠当前试验排除的漏检情形。若实际开关在交付表征之后发生变化，但表征本身仍位于公差盒内，保护可能保留一张过期表。</p>
+<figure><a href="b_risk.svg"><img loading="lazy" alt="同一六件的误差平方和相对基准的变化" src="b_risk.svg"></a><figcaption>同一六件的误差平方和相对基准的变化</figcaption></figure>
+<h2 id="7">7　母数值为何略有出入</h2>
+<p><a href="b_parent_check.csv">原入口核验</a>直接对母 E 两份三维包调用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/port_maxwell_highq_parasitic_20261209/bridge.py">bridge.fit_arm</a> 的 native_5plus1。逐件核对码本、实验频率、主动口、表征、原始目标波、五标准、空场修正、已知板及标尺。12 个估计全部在母 12 秒内完成，用时 3.16 至 5.65 秒，无截止回退。与本轮同机 v8 路径逐项比较，材料、S、预测波相对差的最大值均为零。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>原始条件</th>
+<th style="text-align: right;">母存档 6³</th>
+<th style="text-align: right;">同机复核 6³</th>
+<th>母 H1→同机 H1</th>
+<th>母 H2→同机 H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>准确</td>
+<td style="text-align: right;">0.406999</td>
+<td style="text-align: right;">0.408955</td>
+<td>2.789→2.734</td>
+<td>3.901→3.901</td>
+</tr>
+<tr>
+<td>逐档</td>
+<td style="text-align: right;">0.513144</td>
+<td style="text-align: right;">0.514168</td>
+<td>6.209→6.179</td>
+<td>12.554→12.584</td>
+</tr>
+</tbody>
+</table></div>
+<p>3 GHz 每实轴热噪 \(1.07725\times10^{-4}\)，开发网格差 \(1.92378\times10^{-4}\)，合成拟合标尺 \(2.20485\times10^{-4}\)，五标准平均后 \(4.97044\times10^{-5}\)。两份历史输入与同机输入相同。新增 2.94 和 3.06 GHz 分别采用独立开发件的 \(3.09152\times10^{-3}\)、\(9.65270\times10^{-5}\) 模型尺度，仅进入三频拟合。标尺差、重抽噪声、额外频率和超时均不能解释上述单频偏移。</p>
+<p>逐档的六个历史和六个同机解都做了 45 次材料求值。中位由 04、05 决定，前者从 0.489825 变为 0.488227，后者从 0.536464 变为 0.540109。均值增加约 0.001024。准确组还有 02 从 45 次变为 41 次。更换数值环境使有限迭代的求解轨迹不同是可检验的解释，本轮未逐项隔离 BLAS、SciPy 和底层硬件，不能把历史差异归给某个具体库。</p>
+<p><strong>另有明显的跨机风险。</strong> <a href="b_cross_device.csv">18 个完整对照和 5 个中断前端点</a>保留自先前的 Windows 运行。三频逐档 04 号主方法同为 45 次求值，开关表相对差 \(1.20\times10^{-11}\)，首个总代价相对差 \(8.89\times10^{-11}\)，到第 21 次增至 7.47%。最终 Windows 和 Linux 的材料误差分别为 0.7615、0.4831，材料向量相对差 0.650，训练预测相对差仅 0.00162。这个反例显示对求解轨迹敏感。跨机子集没有覆盖三频共享全部六件，不能声称正式门槛跨平台稳定。</p>
+<h2 id="8">8　停止、费用和独立核验</h2>
+<p>所有正式解使用同一 Linux CPU 环境，至多四个低优先级单线程进程。求解前的分组调整、停因和保留件见<a href="DISPATCH_ZH.html">调度记录</a>。正式拟合的两批经过时间约 379.35 和 94.55 秒，含各进程启动与模型装配。除去重复记账的共用前处理后，求解约 1477.28 进程 CPU 秒，不含统一模型装配。单频与三频按臂计入共用前处理的拟合墙钟中位为 3.107、8.144 秒，CPU 中位为 3.102、8.144 秒。预构建三个模型另耗每进程 15.69 至 28.60 秒。每频 12 秒的前缀预算从校准开始，所有端点都在前缀内完成。冷启动总耗时不满足同样的 12 秒保证。</p>
+<p>252 个端点共有 11,297 次目标求值。237 个做满 45 次，其中 233 个因次数上限停止，另有 4 个在第 45 次刚满足相对目标容限。合计 19 个以相对目标容限停止。新增波生成用时 103.54 秒。第一次离线评分因三频训练波的标尺广播轴遗漏而中止，修复该轴后重新运行全部评分，拟合端点未更改。成功的物理复核和留出评分墙钟 64.93 秒、CPU 227.42 秒。12 个原入口复核另用墙钟 28.57 秒。</p>
+<p><a href="b_audit.csv">原方程审计</a>覆盖全部 252 个估计。最大相对状态残差 \(8.66\times10^{-16}\)，最大散射奇异值 0.99535，重算 S 和训练波与在线数组的相对差均为零。参考面相位等价检验最大相对差 \(1.80\times10^{-16}\) 以内。独立 NumPy 程序从原数组重算两套材料、带噪和干净 H1/H2、训练波及统计量，覆盖 504 个预算行与 84 个分组，最大绝对差 \(6.14\times10^{-15}\)。两项主合同中，去掉留出热噪后的 H1/H2 中位也分别从 6.31/12.58σ 降至 2.04/4.35σ、从 3.62/6.55σ 降至 1.79/3.17σ。</p>
+<p><a href="b_time.csv">逐臂计时</a> · <a href="b_progress.csv">实际轨迹</a> · <a href="b_cost.json">分批成本</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/b_replay.py">独立校验代码</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/b/parent_check.py">母入口复核脚本</a> · <a href="REPRODUCE_ZH.html">完整复现</a></p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

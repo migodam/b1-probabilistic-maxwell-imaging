@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四频原波可以识别开关错档，弱触点仍会漏检 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="../b/index.html">闭腔</a><a href="index.html" aria-current="page">故障码</a><a href="../freq/index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_2">原始触点恢复与新码预测</a></li>
+<li><a href="#_3">自适应选择规则</a></li>
+<li><a href="#_4">漏检发生在正确候选与正常状态的竞争</a></li>
+<li><a href="#_5">效率、成本与复核</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/codes/REPORT_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">四频原波可以识别开关错档，弱触点仍会漏检</h1>
+<p>在六件合成对象的 24 份有故障输入中，算法对 <strong>23 份</strong>改善了未见码预测，另有一份和 L2 完全相同。逐复数 Student-t 在 24 份输入上都落后于自动修正。原容差下的正常测量和精确开关纯热噪声对照均完整返回 L2，纯热平方误差效率为 <strong>100%</strong>。以每件每个故障刻度严格优于 L2 为准，<strong>未达到全胜</strong>。</p>
+<p>算法自动选择是否改动 24 个码和具体哪一个终止状态。检测到错档时只改动前向模型的端接表，训练波和热噪声权重保持原样。下文报告四频自由互易网络的预测，三维材料与新端口、带外频率由上层求解器另行评分。六个母体已在 Zheng Huijie 的 v8 和 P4 中公开，属于已曝光对象的隔离重放。故障按对象内同一随机前缀注入，各次重复均保留同一热噪声。</p>
+<p><a href="FREEZE_ZH.html">决策冻结</a> · <a href="per_object.csv">逐件结果</a> · <a href="observations.csv">观测 ID</a> · <a href="REPRODUCE_ZH.html">复算与三维接口</a></p>
+<figure><a href="code_detector.svg"><img loading="lazy" alt="将错档改回物理终止模型后的未见码波误差、候选证据和条件检出率" src="code_detector.svg"></a><figcaption>将错档改回物理终止模型后的未见码波误差、候选证据和条件检出率</figcaption></figure>
+<p>图 a 画四频合并后六件的中位数。图 b 对每件分别画正常位置的最高分和异常位置的最低分，横轴在绝对值 10 以内线性、向外按对数展开。图 c 只取每条故障前缀第一次出现的 24 个触点，在预测分布下条件重抽。两个橙点对应反复漏检的开关。</p>
+<h2 id="_2">原始触点恢复与新码预测</h2>
+<p>复用 v8 的 12³/24³、70 dB、四频 24 码功率波。从 P4 的同一随机错档序列中取前 0、1、2、3、4 码。原序列缺少三错档，生成器把四错档中的前三个真实加载波差叠回保存的同噪原波。每个坏码有一个隐藏触点选错档，四个频率共用该位置和错误档位。错误数不传给估计器。六物体各一条故障序列。按码数加总的 60 个故障位置源自 24 个重复出现的触点，统计独立单位始终为六件。</p>
+<p>每件的训练端有 24 码。评分使用与训练完全不重叠的另 24 个正常码。按每码十个互易上三角量、四频共 960 个复量计算清洁新码 RMS，再除以 √2 倍每实维噪声标准差，表中记为 σ。全表恢复须同时找对所有码、端口和错误档位。胜平负均逐件比较自动修正与原高斯 L2。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">错档码数</th>
+<th style="text-align: right;">改对位置</th>
+<th style="text-align: right;">误改位置</th>
+<th style="text-align: right;">全表恢复</th>
+<th style="text-align: right;">L2 / σ</th>
+<th style="text-align: right;">逐复数 t / σ</th>
+<th style="text-align: right;">自动 / σ</th>
+<th style="text-align: right;">胜 / 平 / 负</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无故障</td>
+<td style="text-align: right;">0/144</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0.976</td>
+<td style="text-align: right;">0.931</td>
+<td style="text-align: right;">0 / 6 / 0</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0/138</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">1.850</td>
+<td style="text-align: right;">1.018</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">5 / 1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">0/132</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">1.969</td>
+<td style="text-align: right;">1.048</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">6 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">16/18</td>
+<td style="text-align: right;">0/126</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">2.489</td>
+<td style="text-align: right;">1.171</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">6 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">22/24</td>
+<td style="text-align: right;">0/120</td>
+<td style="text-align: right;">4/6</td>
+<td style="text-align: right;">2.716</td>
+<td style="text-align: right;">1.381</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">6 / 0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>检测器改对 53/60 个异常位置，正常位置误报 0/660，受影响输入中 17/24 份全表恢复。只计每个触点首次出现时，改对 22/24。第一扫找出 52 个，复审新增两个，但有一个此前通过的弱触点在复审时撤销。每个刻度均无自动修正劣于原 L2 的样本。正常时逐件完全相同，纯热对照六件亦无误改。</p>
+<p>对另加独立噪声的新码读数，四错档时 L2、逐复数 t、自动修正中位数分别为 2.891σ、1.704σ、1.375σ。直接评估 16 口原始 S 矩阵，相对 Frobenius 误差为 1.791、0.766、0.595。无故障 L2 的 S 误差仍有 0.599。新码预测好并不保证隐藏端口矩阵准确，网络层结论不能外推到三维材料。</p>
+<p><a href="summary.csv">各组数值及对照</a> · <a href="events.csv">故障位置和分类</a> · <a href="positions.csv">逐码判决</a></p>
+<h2 id="_3">自适应选择规则</h2>
+<p>每频从该匿名输入的逐复数 Student-t 互易网络先导出发，用余下 23 个码估计待检码的条件预测。令 \(x\) 为 S 的 136 个独立复系数，\(b\) 为空场，\(r\) 为观测减预测，\(J\) 为对称网络切线。\(r,J\) 均已经除以每实维噪声尺度。删去当前码后，把先导处 t 权重限制在 1 以内，局部更新为</p>
+<p>\[
+A=J^* WJ+0.06^{-2}I,\qquad
+x_-=x+A^{-1}\left[J^*Wr+0.06^{-2}(b-x)\right].
+\]</p>
+<p>对待检码生成原档及 12 个触点各两个非原档，共 25 种假设。每种假设都用 \(x_-\) 和 Schur 消元重算复波。令 \(K_a\) 为该档热噪标准化后的复切线，\(e_a\) 为相应的十个复数残差。每种状态跨四频共享，候选状态 \(a\) 的代价为</p>
+<p>\[
+C_a=I+K_a A^{-1}K_a^*,\qquad
+D_a=\sum_f\left[\tfrac12e_a^* C_a^{-1}e_a+\log\det C_a\right].
+\]</p>
+<p>此处 \(C_a\) 表示圆复噪声在每实维尺度下的 Hermitian 协方差因子。实增广协方差的行列式是其行列式的平方，故上式的对数行列式前系数为 1。若删码更新以后仍忽略网络不确定性，对网络扰动敏感、预测方差大的方向会被过度加权。</p>
+<p>每码按 24 个等先验替换计算混合证据</p>
+<p>\[
+s=\log\left[\tfrac1{24}\sum_{a\ne0}\exp(D_0-D_a)\right].
+\]</p>
+<p>只有 \(s&gt;\log(24/0.025)=6.86693\) 才改用最佳档位。理想简单零假设下，混合似然比在零分布的期望为 1，Markov 不等式配合 24 码并合界给出这条保守规则。共同先导包含当前码，删码仅在局部后验矩阵和右侧项实现，属于近似。高斯拟合、四频条件独立也只是模型假设，2.5% 不具有在真实硬件上的误报保证。</p>
+<p>若首轮有任何改动，重拟一次 Student 先导，并用其余码的修正状态再次扫描所有码。待检码始终从原名义状态重新比较。取第二次扫描为唯一终点。没有任何触发时直接沿用同输入 L2。新输入仅需训练波、名义表和空场，未见码不参与判别。</p>
+<h2 id="_4">漏检发生在正确候选与正常状态的竞争</h2>
+<figure><a href="code_roc.svg"><img loading="lazy" alt="每个独立对象的逐码 ROC 与真实候选白化创新能量" src="code_roc.svg"></a><figcaption>每个独立对象的逐码 ROC 与真实候选白化创新能量</figcaption></figure>
+<p>六个对象各自 ROC 的 AUC 都为 1。全部正常位置的最高混合对数似然比为 0.955，异常位置最低 4.539。门限在观察这些分数前已固定为 6.867。判别顺序正确仍有七次漏检，均来自下列两个弱触点。保留全部漏检，不据此回调门限。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>触点首次出现</th>
+<th style="text-align: right;">故障码自身波差 / σ</th>
+<th style="text-align: right;">仅热噪距离</th>
+<th style="text-align: right;">计入网络后的距离</th>
+<th style="text-align: right;">正确档对数似然比</th>
+<th style="text-align: right;">混合对数似然比</th>
+<th style="text-align: right;">条件重抽检出率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渐变壳，码 4，隐藏端 3</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">6.49</td>
+<td style="text-align: right;">4.09</td>
+<td style="text-align: right;">9.671</td>
+<td style="text-align: right;">6.493</td>
+<td style="text-align: right;">35.40%</td>
+</tr>
+<tr>
+<td>空心立方体，码 15，隐藏端 0</td>
+<td style="text-align: right;">0.529</td>
+<td style="text-align: right;">5.79</td>
+<td style="text-align: right;">3.43</td>
+<td style="text-align: right;">7.716</td>
+<td style="text-align: right;">4.539</td>
+<td style="text-align: right;">13.82%</td>
+</tr>
+</tbody>
+</table></div>
+<p>索引从 0 开始。波差列来自准确加载前后的端口波。距离取局部模型中真实替换预测与原档预测的四频差向量，前列用热噪单位下的欧氏长度，后列再用 \(C_0^{-1}\) 算 Mahalanobis 距离。每个位置合并 80 个实量。24 个不同触点首次出现时，已检出 22 个的后一距离最小为 5.07。</p>
+<p><strong>漏检的两处仍然把真实档排第一。</strong> 在 60 个异常位置中，真实档在 24 个备选错误状态内全部排名第一。等先验下，给定确有故障时最低模型支持度为 99.9485%。但要判定是否故障，还要和正常状态比较。当只剩一个强候选时，混合证据近似等于该候选对数似然比减去 ln 24，下降约 3.178。两处触点均未能通过这一步。渐变壳的首个故障在四个刻度反复出现，空心立方体第二个故障在后三个刻度反复出现，合计七次漏检。</p>
+<p><strong>条件似然的校准仍有偏差。</strong> 固定各次先导，在每个首次触点的原档分布和正确替换分布下各抽 2048 组条件高斯波，仅重放该码的似然比。24 个首次位置的 49,152 组名义重抽中没有触发。两个弱触点的检出概率分别仅 35.40% 和 13.82%。这是模型内部的条件检出率，未重新估计网络、抽取新材料或模拟完整复审，不能据此估计仪器告警率。</p>
+<p>将真实状态代入白化创新，名义卡方 80 自由度的 95% 区间为 [57.15, 106.63]。660 个正常位置的实际覆盖率为 78.79%，60 个故障位置为 80.00%，所有出界值均落在下侧，均值分别为 66.54 和 66.47。预测分布偏宽或共同先导与待检码的相关性都能造成这种现象。ROC 不能代替概率校准，也不能把上述条件模型的概率当作硬件置信度。</p>
+<p><a href="DIAGNOSTIC_ZH.html">事后机制合同</a> · <a href="roc_per_object.csv">ROC 逐件</a> · <a href="roc.csv">ROC 坐标</a> · <a href="calibration.csv">白化与候选得分</a> · <a href="conditional_power.csv">重抽结果</a></p>
+<h2 id="_5">效率、成本与复核</h2>
+<p>正常原容差和精确开关纯热输入都选择名义表，六件的自动估计逐元素与 L2 相等。按每件 L2 对自动估计的未见码平方误差比取中位数，两组均为 100%，通过 &gt;97% 目标。精确开关纯热下，L2 和自动的中位误差均为 0.931σ，固定逐复数 t 为 0.976σ。正常统计效率保留，检测仍有计算代价。</p>
+<p>旧缓存贡献 30 份同输入先导，六份三错档先导独立重算。全部 36 份再由当前合法输入以相同条件独立复拟 L2 和 Student 网络，最大相对差为 0。单 CPU 进程、BLAS 单线程，本轮复拟 L2、Student 四频单件中位墙钟分别为 0.420、0.398 秒。检测和触发后的复审额外中位 0.211 秒，含先导的逐件相加中位数为 0.587 秒，CPU 中位 0.459 秒。这里的合计不含后续 L2 网络再拟合、三维成像或未见波评分。按旧缓存记录的实际调度耗时相加则为 1.828 秒。两次运行的并发背景不同。</p>
+<p>计入采用的先导、二次扫描先导和修正表 L2 复拟，共有 472 个逐频网络拟合，71 个达到 60 次上限。第一轮 L2/Student 各 144 个频点中触限 41/19，复审与修正各 92 个频点中触限 6/5。所有端点保留。直接删除观察行独立重算局部条件似然，与原矩阵减法的最大对数似然差为 3.41×10⁻¹²。减去离线注入后，同一输入热噪加原波的差异不超过 1.39×10⁻¹⁷。从封存网络重算新码预测最大差为 0。</p>
+<p><a href="costs.csv">逐频记录</a> · <a href="pilot_replay.csv">先导重算</a> · <a href="audit.json">审计值</a> · <a href="diagnostics.json">条件诊断核验</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/codes/run.sh">运行脚本</a></p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

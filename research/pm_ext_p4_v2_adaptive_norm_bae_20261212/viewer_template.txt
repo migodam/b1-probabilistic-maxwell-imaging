@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三组材料的逐层对照 · Port–Maxwell</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,"PingFang SC",sans-serif;color:#0e283b;background:#fcfdfd;margin:0}
+main{max-width:1220px;padding:28px 4.5vw 52px;margin:auto}header{display:flex;justify-content:space-between;border-bottom:2px solid;font:600 13px/2.4 system-ui}
+a{color:#007362;text-underline-offset:.22em}h1{font-size:clamp(23px,3vw,38px);margin:23px 0 3px}h2{font-size:21px;margin:26px 0 5px}
+p{margin:6px 0 14px;color:#526778;font-size:14px}label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+select,button,input{font:inherit;accent-color:#007362}select,button{background:white;color:#0e283b;padding:6px 9px;border-radius:5px;border:1px solid #b3c6d0}button{cursor:pointer}
+section,.legend{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input{width:clamp(140px,21vw,240px)}output{min-width:72px;font:500 14px/1.5 ui-monospace,monospace}
+.track{overflow-x:auto}#maps{min-width:650px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;text-align:center;font-size:15px;margin-top:12px}
+#maps svg{margin-top:8px;display:block;width:100%;height:auto;shape-rendering:crispEdges}#maps div:last-child{color:#007362}
+.legend{font-size:13px;color:#526778;gap:7px}#ramp{height:10px;display:inline-block;width:min(55%,360px)}#detail{color:#0e283b;margin-top:8px}
+table{width:100%;font-size:14px;white-space:nowrap;min-width:650px;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{border-bottom:1px solid #d8e2e8;padding:6px 10px}td:first-child,th:first-child{text-align:left}th{background:#eaf2f5}tbody tr:last-child{color:#007362;font-weight:600}
+#traces svg{display:block;width:100%;min-width:700px}footer{font-size:13px;border-top:1px solid #d8e2e8;margin-top:20px;padding-top:16px}
+@media(max-width:650px){main{padding:14px 4vw 35px}header{font-size:11px}section{gap:10px}#maps{gap:8px}p{font-size:13px}}
+</style></head><body><main>
+<header><a href="index.html">← 返回研究报告</a><span>PORT–MAXWELL　/　P4-v2　·　70 dB</span></header>
+<h1>材料切片与留出复波</h1>
+<p>选择理想阵列、开关阵列或错档数，比较同一物体的三维材料与逐码复波预测。故障重放固定在 12³，留出在正常端接下读出。新件 200–205 检验双阵列迁移，300–305 检验四码错档。可在原六件的错档试验中切换到固定 23³ 预算。</p>
+<section>
+<label>体模<select id="target"></select></label>
+<label>网格<select id="grid"><option value="16">16³ / 32³</option><option value="12">12³ / 24³</option></select></label>
+<label>观测<select id="view"><option value="ideal">理想 16 口</option><option value="coded">开关 4 口</option><option value="c0">开关 4 口 · 错档 0 码</option><option value="c1">开关 4 口 · 错档 1 码</option><option value="c2">开关 4 口 · 错档 2 码</option><option value="c3">开关 4 口 · 错档 3 码</option><option value="c4">开关 4 口 · 错档 4 码</option></select></label>
+<label>对照<select id="set"><option value="main">主试验</option><option value="extra">追加细化</option><option value="fixed">固定空间预算</option><option value="transfer" disabled>新件迁移</option></select></label>
+<label>显示<select id="mode"><option value="contrast">材料对比度</option><option value="error">估计减真值</option></select></label>
+</section>
+<section>
+<label>切面<select id="axis"><option value="2">XY</option><option value="1">XZ</option><option value="0">YZ</option></select></label>
+<label>层号<input id="slice" type="range" min="0" max="15" step="1"><output id="num"></output></label>
+<button id="peak">回到真值能量最大层</button></section>
+<div class="track"><div id="maps"></div></div>
+<div class="legend"><span id="legend"></span><span id="ramp"></span>5.5</div>
+<p id="detail" aria-live="polite"></p>
+<p>层号从 0 起。真值取细网材料的 2×2×2 体积平均。误差图中首列为真值对自身的差，蓝色表示低估，橙色表示高估。指向格点可查看五列数值。</p>
+<h2>同件完整体积与留出预测</h2>
+<div class="track"><table><thead><tr><th>方法</th><th>投影误差</th><th>细网误差</th><th>内部误差</th><th>背景 RMS</th><th>体积比</th><th>IoU</th><th>H1 σ</th><th>H2 σ</th><th>H2 峰值 σ</th></tr></thead><tbody id="table"></tbody></table></div>
+<p>材料误差为相对 L2。体积比按细网阈值 0.30 计算。H1 与 H2 共用原留出。中网为 1.5 倍轴向分辨率，匹配网与合成器同网格。所有材料先保体积投影到报告网格，细网误差通过常值延拓计算。峰值是 24 码中最大的单码 RMS。追加试验中的星号表示训练偏差门已触发，括号内为实际求解的每轴格数。原网续算与加密都至多增加八次评价。300–305 号的追加模式直接标出实际网格，改表或偏差表示两条判据取并集。</p>
+<h2>24 个开关组合的预测误差</h2><div id="traces" class="track"></div>
+<p>每格汇总一个码的复波 RMS，以热噪为单位。H1 对应四频的两支开路探头，H2 对应未参与反演的 4.6 GHz，取四口互易上三角。颜色使用固定对数刻度。指向格点可查数值。</p>
+<footer><a href="results/images.csv">A 逐件数表</a>　·　<a href="results/faults.csv">故障数表</a>　·　<a href="figures/a_volumes_16.svg">16³ 体积图</a>　·　<a href="figures/a_volumes_12.svg">12³ 体积图</a>　·　<a href="results/refine_A.csv">加密 A</a>　·　<a href="results/refine_C.csv">加密 C</a>　·　<a href="results/four_choices.csv">四码迁移</a>　·　<a href="handoff.html">复算说明</a></footer>
+</main>
+<script>
+const data=_DATA_P4_;
+const el=id=>document.getElementById(id),isFault=()=>el('view').value.startsWith('c') && el('view').value!=='coded';
+const rampD=['#185286','#73b0c7','#f7f7f3','#ec9c62','#aa351c'];
+const grad=(p,colors)=>{
+ const z=Math.min(Math.max(0,p),1)*(colors.length-1),j=Math.min(Math.floor(z),colors.length-2),f=z-j;
+ const rgb=Array.from({length:3},(_,k)=>Math.round([1-f,f].reduce((a,w,i)=>a+w*parseInt(colors[j+i].slice(1+2*k,3+2*k),16),0)));
+ return 'rgb('+rgb.join(',')+')'};
+const getN=()=>Number(el('grid').value),at=()=>data.cases[getN()+'-'+el('target').value];
+data.labels.forEach((x,i)=>el('target').add(new Option(x,i)));
+function reset(){
+ const n=getN();el('slice').max=n-1;el('slice').value=at().center[+el('axis').value];render();
+}
+function render(){
+ const ix=+el('target').value,fresh=ix>=6&&ix<12,four=ix>=12;
+ const extra=el('set').value==='extra',fixed=el('set').value==='fixed';
+ const methods=four?(extra?['传统 L2','中网自动','偏差加密','改表或偏差']:['传统 L2','中网自动','名义 23³','改表 23³']):fixed?['名义 18³','自动 18³','名义 23³','自动 23³']:fresh?['粗网','中网','原网续算','偏差加密']:extra?(isFault()?['中网 L2','中网自动','名义加密','自动加密']:['母 L2','中网','原网续算','偏差加密']):isFault()?['传统 L2','中网 L2','粗网自动','中网自动']:['母 L2','PM-BAE','中网','匹配网'];
+ const n=getN(),item=at(),all=item[el('view').value],arms=four?(extra?[0,1,4,5]:[0,1,2,3]).map(j=>all[j]):fixed?[1,3,6,7].map(j=>all[j]):extra?(isFault()?[1,3,4,5]:[0,2,4,5]).map(j=>all[j]):all.slice(0,4),k=+el('axis').value,l=+el('slice').value;
+ if(extra||fresh)arms.forEach((z,j)=>{if(z.m)methods[j]+=(z.trigger?'*':'')+' ('+z.m+')'});
+ const err=el('mode').value==='error',colors=err?rampD:data.colors;
+ el('num').value=l+' / '+(n-1);
+ el('legend').textContent=err?'有符号误差　−5.5':'Re(εᵣ) − 1　 0';
+ el('ramp').style.background='linear-gradient(to right,'+colors.join(',')+')';
+ const values=[item.truth,...arms.map(v=>v.x)],headers=['投影真值',...methods];
+ const idx=(x,y)=>{let loc=[x,n-1-y];loc.splice(k,0,l);return loc};
+ const position=c=>c[0]*n*n+c[1]*n+c[2];
+ const val=(j,p)=>values[j][p]-(err?values[0][p]:0);
+ el('maps').innerHTML=values.map((z,j)=>{
+   let s='<div><b>'+headers[j]+'</b><svg viewBox="0 0 '+n+' '+n+'" role="img" aria-label="'+headers[j]+'">';
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const v=val(j,position(idx(x,y))),c=grad(err ? .5+v/11:v/5.5,colors);
+    s+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+c+'"/>';
+   }
+   return s+'</svg></div>';
+ }).join('');
+ function probe(x,y){
+    const c=idx(x,y);el('detail').textContent='(x,y,z) = ('+c.join(', ')+')　'+headers.map((h,j)=>h+' '+val(j,position(c)).toFixed(3)).join('　');
+ }
+ probe(Math.floor(n/2),Math.floor(n/2));
+ document.querySelectorAll('#maps svg').forEach(s=>s.onpointermove=e=>{
+   const b=s.getBoundingClientRect(),r=a=>Math.max(0,Math.min(n-1,Math.floor(a*n)));
+   probe(r((e.clientX-b.left)/b.width),r((e.clientY-b.top)/b.height));
+ });
+ el('table').innerHTML=arms.map((d,j)=>'<tr><td>'+methods[j]+'</td>'+['rel_l2','fine_rel_l2','target_interior_rel_l2','background_rms','volume_ratio','iou_30','h1_sigma','h2_sigma','max_h2'].map((k,i)=>'<td>'+d[k].toFixed(i<4?4:2)+'</td>').join('')+'</tr>').join('');
+ let body='<svg viewBox="0 0 1000 304" font-family="system-ui,sans-serif" font-size="13" fill="#0e283b">';
+ const text=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>';
+ for(let i=0;i<24;i++)body+=text(175+34*i,20,String(i).padStart(2,'0'));
+ for(let h=0;h<2;h++)arms.forEach((arm,j)=>{
+   const y=30+27*j+120*h;body+=text(4,y+17,'H'+(h+1)+'    /    '+methods[j]);
+   arm[h?'h2':'h1'].forEach((v,i)=>{const x=168+i*34,c=grad((Math.log2(Math.max(v,.5))+1)/7,data.colors);
+      body+='<rect x="'+x+'" y="'+y+'" width="32" height="25" fill="'+c+'"><title>'+methods[j]+'　H'+(h+1)+'　码 '+i+'　'+v.toFixed(3)+' σ</title></rect>'});
+ });
+ for(let i=0;i<8;i++){const x=168+102*i;body+='<rect x="'+x+'" y="276" width="101" height="7" fill="'+grad(i/7,data.colors)+'"/>'+text(x,299,(i===0?'≤':i===7?'≥':'')+(.5*(2**i))+' σ')}
+ el('traces').innerHTML=body+'</svg>';
+}
+['grid','axis'].forEach(k=>el(k).onchange=reset);el('mode').onchange=render;el('set').onchange=render;
+function configure(){
+ const ix=+el('target').value,fresh=ix>=6&&ix<12,four=ix>=12;
+ if(fresh && isFault())el('view').value='coded';
+ if(four)el('view').value='c4';
+ el('view').disabled=four;
+ [...el('view').options].slice(2).forEach(o=>o.disabled=fresh);
+ if(fresh || isFault())el('grid').value='12';
+ el('grid').disabled=fresh||isFault();
+ const canFix=isFault()&&!four&&!fresh;
+ el('set').querySelector('[value=fixed]').disabled=!canFix;
+ if(fresh)el('set').value='transfer';
+ else if(el('set').value==='transfer'||(!canFix&&el('set').value==='fixed'))el('set').value='main';
+ el('set').disabled=fresh;
+ reset();
+}
+el('view').onchange=configure;el('target').onchange=configure;
+el('slice').oninput=render;el('peak').onclick=reset;configure();
+</script></body></html>

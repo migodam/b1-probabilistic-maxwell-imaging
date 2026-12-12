@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十二件三臂扫频的自动判别与修正合同 · Port–Maxwell</title><link rel="stylesheet" href="../study.css"></head>
+<body><header><div class="head"><a class="series" href="../index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="../index.html">结论</a><a href="../theory.html">理论</a><a href="../a.html">双网格</a><a href="../b/index.html">闭腔</a><a href="../codes/index.html">故障码</a><a href="index.html">谐振</a><a href="../viewer.html">切片</a><a href="../handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_2">观测</a></li>
+<li><a href="#_3">决策与估计</a></li>
+<li><a href="#_4">判据</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/freq/FREEZE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">十二件三臂扫频的自动判别与修正合同</h1>
+<p>2026-12-12，新增拟合前。母论文 v8 §3.2 与 P4 初轮在 6 件合成 RLC 上发现，压低真实尖峰所在频点的数据权可能加重偏差。P8 已将范围扩到 12 件，资料登记为 <code>pm_p8_rational_20261212</code>。P4 的逐频相位自由度在干净热噪下也损失精度。核心假设是先在 B 根对 C 的条件创新中检验相位和相对频移，再按证据开关稀疏校正；真实曲率单独由真实原波驱动。相反解释包括错根、错位造成端点缺失、强先验自身的收益或代价，以及有理参数阶数不足。旧观测、旧结果和拓扑均已曝光，仅对本轮故障和评分隔离，不能外推实物。</p>
+<h2 id="_2">观测</h2>
+<ul>
+<li>母波来自 P8 的 A_FREEZE_ZH.md 所列 12 个匹配原始 ID，附加观测来自 P8 的 evidence/repeat_sources.csv，三组共 36 次，均为已归档的独立热噪方向（部分不同对象共享种子）。六件标称耦合 RLC 和两件陷波、两件通带、两件不等端口都计入。正时谐，0.5 pF 见证板、141 频格、0.5–4 GHz、1×，复噪声标尺 0.0001。五锚含 A，再读一次 A、B、C，沿用母算法忽略额外 A。全部方法共用同一采集。</li>
+<li>每件使用原始热噪作六种应力，另有 4 次无故障。原档同一 C 臂洁净波加扰，保持原接收噪声向量及其他通道不动。PCG64(2612124300+i)，i 为 P8 中从 0 起的位置，从 139 内频格无放回抽四格，符号独立等概率。对 C 整个复矩阵在前 1/2/3/4 格分别乘以相应 ±15° 的复相位。另取等概率 +1 或 −1 格的 C 对 B 相对频率错位，外端截断到末个合法频格。最后对该错位的 C 读数再在同序列前两格叠加跳相。随机种子与污染信息不向方法传送。</li>
+<li>合计 120 条匿名扫频。训练只看当前波及同一 A/B 生成的合法预计算。已存的五锚图表和由 A/B 产生的枚举根只读白名单列，缺失时重建，绝不复用 C 选支、原解或归档无故障 C 波作为配对参考。通用推断函数看不到名称、故障类型、个数、位置、方向和真值，不比较不同匿名输入。留出波和导纳只在整批封存后评分。</li>
+</ul>
+<h2 id="_3">决策与估计</h2>
+<ul>
+<li>数据首先进入 B 根的 C 见证。先以共同内格的最小见证平方分数中位评估 −1/0/+1 格相对频移；非零获胜还需零位中位超过 2d 且零位与最优中位之比超过 4，d 是 C 的实上三角维数。配准后丢弃缺失频格的 C 项，B 仍参与。逐格比较无跳相与多根中最佳 ±45° 相位剖面。以整次扫频 0.001 名义误报预算作 Bonferroni，一自由度平方增益和 d 维原见证均过门，且校正后见证不超原 d 维门，才旋回并投影 C 相位切线。巨大但不符合相位模型的创新只弃该格 C。门限只用噪声与维数，选支和线性化使卡方解释为近似。</li>
+<li>固定的主方法为上述证据校正后，以局部 GLS 起步作全带有理 VF–GLS。复用 P8 信号空间、正实数值修复、AICc 和统一 SSE 触发扩阶。训练审计不通过（无有效候选或原波白化 SSE 超过两倍实观测维数）时回退 P4 的 8 步 Student t 二阶曲率 GLS。算法不以负载类型选规则。额外报告不加有理先验的校正局部解与 t 曲率解，统计每个触发和真实尖峰被误报的情况。</li>
+<li>原始控制为 P4 的局部热 L2、强逐频 GLS、Huber、Student t、t 曲率 GLS。另对原始波作同一有理先验控制，保留其通过审计与回退情况，避免把带内先验收益计作检测收益。所有局部方法均用同一 B 根和原五锚上下文，按各自实际读入的 C 见证选根，原 P4 的 16 次局部及 8 次跨频上限不变。主方法无校正时与同先验控制共用相同路径。计算时间分解成新拟合、合法缓存、结构判定和 X 波预测。重计算在独占用户级 Colab CPU、单线程 BLAS 上，限制同时两个小型任务；本机仅用低优先级单进程轻量处理。</li>
+</ul>
+<h2 id="_4">判据</h2>
+<p>每件每次取 141 格最大 100‖Q估计−Q‖/‖Q−Q背景‖ 和 X1–X3 各自最坏相对 Frobenius 误差，另列 X 全部最差与逐频平方均值。要求主方法最差 Q 严格低于 5%。针对六种故障分别统计比热 L2 与比强 GLS 的逐件严格胜、负、平，另作每件全部故障视图均严格胜的交集。原始有理控制额外列报。纯热效率先按每件四次热噪取归一化平方风险的基线 / 主方法，再报告对象中位与最小值，热 L2、局部 GLS 和同先验控制均列，门为大于 97%。ROC 单位为扫频的相对频移、频格的跳相以及整条是否故障，统计联合混淆，按对象计胜负。成对检验和分布以 12 件为单位，不能把重复、频率、故障或预算当作额外独立对象。未过门或未收敛者保留，评分之后不调整规则。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="../index.html">研究结论</a>　<a href="../handoff.html">复现入口</a>　<a href="../../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

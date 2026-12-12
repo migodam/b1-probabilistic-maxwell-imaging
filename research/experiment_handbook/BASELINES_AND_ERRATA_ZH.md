@@ -386,3 +386,9 @@ P3-v2 的 B04、80 dB 第一频，九码几何解的真值割有唯一离散最�
 ## P6-v2　隐口测量任务与等回波口径
 
 F 保留三态，T、M、R 可逐码调谐。M、R 对 F 的主合同均 6/6，对 T 为 2/6 和 5/6。保持隐藏带位置不足以保持读出。每频等空场首返与球差分，未知物体回波另列。模态早期 reconT 导出覆盖已用全模重放修复，旧值保留。曲面评分的复噪声断言已校正，拟合和选型不受影响。[主报告](../pm_ext_p6_v2_mom_tcm_codesign_20261212/index.html) · [切片与复波](../pm_ext_p6_v2_mom_tcm_codesign_20261212/explore.html) · [交接](../pm_ext_p6_v2_mom_tcm_codesign_20261212/handoff.html)
+
+
+<!-- PM_P4_ADAPTIVE_V2_20261212 -->
+## 物理修正、错档识别和装置先验必须分开归因
+
+P4 训练误差均值没有直接加到 H1/H2。旧材料直接换细网读出会破坏原来的误差抵消。闭腔的母重放为 0.5131，同入口本轮机器为 0.5142，静态名义电路已能显著降低此误差。精确端接和匹配网格负对照需分开。[报告](../pm_ext_p4_v2_adaptive_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_v2_adaptive_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_v2_adaptive_norm_bae_20261212/handoff.html)

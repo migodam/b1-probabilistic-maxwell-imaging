@@ -1,0 +1,342 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>误差如何从材料传到未见波 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 04.2</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">理论</a><a href="a.html" aria-current="page">双网格</a><a href="b/index.html">闭腔</a><a href="codes/index.html">故障码</a><a href="freq/index.html">谐振</a><a href="viewer.html">切片</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 先确定坏掉的环节</a></li>
+<li><a href="#2">2 保留局部谱，同时检查有限变化</a></li>
+<li><a href="#3">3 纯热噪效率需要分层解释</a></li>
+<li><a href="#4">4 重构子网格</a></li>
+<li><a href="#5">5 故障链的两种对照</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p4-v2-adaptive-norm-bae-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p4-v2-adaptive-norm-bae-20261212/research/pm_ext_p4_v2_adaptive_norm_bae_20261212/MECHANISM_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="_1">误差如何从材料传到未见波</h1>
+<p><a href="index.html">全局结论</a> · <a href="viewer.html">数值观察器</a> · <a href="theory.html">原理与证明</a> · <a href="TASK_RESUME.html">冻结记录</a> · <a href="handoff.html">数据与复算</a></p>
+<h2 id="1">1　先确定坏掉的环节</h2>
+<p>初轮理想 16 口的材料变好、留出变差，首先要分开材料估计和预测算子。训练端的四频原波、终止负载、现成 V8 长解、P4 等迹标量及 PM-BAE 端点都是已公开的固定输入。<strong>初轮没有在未见探头上直接加离散均值。</strong> 这已排除“直接把错误均值加给 H1”这个解释。均值仍可通过训练改变估计。以下安排了固定先导、固定材料、沿材料路径积分三种对照。</p>
+<p>真实测量为合成带噪功率波。H1 在原四频的两支开路探头上观测，每频 24 码、四个发射口。H2 为 4.6 GHz 的正常 24 码四口互易上三角，未用于拟合。两者除以对应的复热噪 RMS。理想阵列训练直接使用 16 口，外推时也须经过和切换阵列相同的端接与留出几何。所有中位数均由同六件母体获得。列举的方差或平方误差不与 RMS 混用。</p>
+<figure><a href="figures/spectral.svg"><img loading="lazy" alt="理想 16 口的精度保留、局部有符号传播、均值与协方差置换、固定材料读出" src="figures/spectral.svg"></a><figcaption>理想 16 口的精度保留、局部有符号传播、均值与协方差置换、固定材料读出</figcaption></figure>
+<h3 id="_2">固定先导与正则</h3>
+<p>在 V8 完整解上只保留离盒边界大于 0.001 的自由坐标。保持原 \(0.15I+3D^\mathsf TD\)，逐项替换拟合均值和精度，求一次不再裁盒的 Gauss–Newton 预测。否则截断的变化也会被误记到权重。越界坐标数和局部误差同时给出，本表不参与任何非线性排名。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>16³ 理想口</th>
+<th style="text-align: right;">材料 Rel-L2</th>
+<th style="text-align: right;">H1 / σ</th>
+<th style="text-align: right;">H2 / σ</th>
+<th style="text-align: right;">越界数中位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>热噪</td>
+<td style="text-align: right;">0.466</td>
+<td style="text-align: right;">3.704</td>
+<td style="text-align: right;">9.565</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>只减均值</td>
+<td style="text-align: right;">0.479</td>
+<td style="text-align: right;">3.780</td>
+<td style="text-align: right;">10.516</td>
+<td style="text-align: right;">65</td>
+</tr>
+<tr>
+<td>只按等迹标量缩小权重</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">6.856</td>
+<td style="text-align: right;">15.475</td>
+<td style="text-align: right;">28.5</td>
+</tr>
+<tr>
+<td>只改协方差</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">6.984</td>
+<td style="text-align: right;">17.548</td>
+<td style="text-align: right;">28.5</td>
+</tr>
+<tr>
+<td>均值与协方差</td>
+<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">7.156</td>
+<td style="text-align: right;">18.626</td>
+<td style="text-align: right;">22</td>
+</tr>
+</tbody>
+</table></div>
+<p>只改尺度已经造成大部分材料收缩和 H1 损失，协方差方向又增加了 H2 损失。相比之下，只改均值的 H1 增量是 0.076σ。12³ 理想口也有相同现象，三组 H1 依次为热噪 6.97、只改均值 7.13、只改协方差 10.34σ。16³ 切换口的均值项甚至在局部将 H1 从 8.48 降到 7.82σ，却把 H2 升到 13.52σ。把同一权重普遍套到两种阵列不成立。见<a href="results/factorial.csv">完整 120 个局部置换</a>和<a href="results/factorial_summary.csv">各组中位</a>。</p>
+<h3 id="_3">固定材料的非线性重读出</h3>
+<p>把每个已存体素等分为 8 个同值子格，以生成用的 Galerkin 方程重新计算五频。材料完全不动。表中箭头两边分别是原配点与此处固定子格读出。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>网格</th>
+<th>阵列</th>
+<th>材料来源</th>
+<th style="text-align: right;">H1 / σ</th>
+<th style="text-align: right;">H2 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³</td>
+<td>理想</td>
+<td>V8</td>
+<td style="text-align: right;">6.97 → 8.41</td>
+<td style="text-align: right;">11.38 → 21.98</td>
+</tr>
+<tr>
+<td>12³</td>
+<td>理想</td>
+<td>PM-BAE</td>
+<td style="text-align: right;">7.52 → 8.46</td>
+<td style="text-align: right;">14.16 → 13.90</td>
+</tr>
+<tr>
+<td>12³</td>
+<td>切换</td>
+<td>V8</td>
+<td style="text-align: right;">8.89 → 10.57</td>
+<td style="text-align: right;">11.95 → 19.57</td>
+</tr>
+<tr>
+<td>12³</td>
+<td>切换</td>
+<td>PM-BAE</td>
+<td style="text-align: right;">12.11 → 13.30</td>
+<td style="text-align: right;">20.77 → 22.33</td>
+</tr>
+<tr>
+<td>16³</td>
+<td>理想</td>
+<td>V8</td>
+<td style="text-align: right;">3.70 → 4.92</td>
+<td style="text-align: right;">9.57 → 14.67</td>
+</tr>
+<tr>
+<td>16³</td>
+<td>理想</td>
+<td>PM-BAE</td>
+<td style="text-align: right;">6.46 → 6.57</td>
+<td style="text-align: right;">14.93 → 13.04</td>
+</tr>
+<tr>
+<td>16³</td>
+<td>切换</td>
+<td>V8</td>
+<td style="text-align: right;">8.49 → 9.62</td>
+<td style="text-align: right;">12.19 → 17.47</td>
+</tr>
+<tr>
+<td>16³</td>
+<td>切换</td>
+<td>PM-BAE</td>
+<td style="text-align: right;">12.37 → 12.53</td>
+<td style="text-align: right;">22.04 → 23.06</td>
+</tr>
+</tbody>
+</table></div>
+<p>真正的场离散差与材料参数化差是两项干预。原 V8 解吸收了部分模型差，用更精细的场解释这份材料会破坏这种抵消。PM-BAE 材料丢失的子格形态也不会因均匀细分而回来。单靠预测端换网格，所有组都未实现双留出同步改善。<a href="results/fixed.csv">144 行原始与重算读数</a> · <a href="results/fixed_summary.csv">三种材料的汇总</a></p>
+<h3 id="_4">为什么加法分解不能忽略相位</h3>
+<p>以 16³ 理想口为例。每件先精确分解波的平方误差，再取六件均值。\(e\) 为 V8 留出残差，\(b\) 为同一粗模型把材料换成 PM-BAE 的波增量，\(c\) 为固定该材料换读出的增量。表中单位为 \(\sigma^2\)，交叉项取实部。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>留出</th>
+<th style="text-align: right;">\(\|e\|^2\)</th>
+<th style="text-align: right;">\(\|b\|^2\)</th>
+<th style="text-align: right;">\(2e^* b\)</th>
+<th style="text-align: right;">换材料后</th>
+<th style="text-align: right;">\(\|c\|^2\)</th>
+<th style="text-align: right;">\(2(e+b)^*c\)</th>
+<th style="text-align: right;">换读出后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td style="text-align: right;">19.39</td>
+<td style="text-align: right;">55.14</td>
+<td style="text-align: right;">−25.33</td>
+<td style="text-align: right;">49.19</td>
+<td style="text-align: right;">23.29</td>
+<td style="text-align: right;">−17.59</td>
+<td style="text-align: right;">54.90</td>
+</tr>
+<tr>
+<td>H2</td>
+<td style="text-align: right;">144.82</td>
+<td style="text-align: right;">695.18</td>
+<td style="text-align: right;">−484.43</td>
+<td style="text-align: right;">355.56</td>
+<td style="text-align: right;">195.47</td>
+<td style="text-align: right;">−227.71</td>
+<td style="text-align: right;">323.32</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅用能量大小会把 H2 的读出变化判反。H2 读出增量本身为 195.47，和已有残差的干涉为 −227.71，实际减少 32.24。见<a href="results/cross.csv">逐件展开</a>。</p>
+<h2 id="2">2　保留局部谱，同时检查有限变化</h2>
+<p>16³ 理想口中，\(1&lt;s\le10\) 和 \(10&lt;s\le100\) 两段分别承载材料位移能量的 37.0% 与 38.1% 中位份额，数据精度中位保留约 0.77% 和 0.70%。\(s&gt;100\) 的方向也只保留 0.71%。在这两段中前者投影的局部 H2 位移为 5.96σ，后者为 18.49σ。能量相近的材料变化对留出波的影响可相差数倍。活动集外的分量单列，不能把它们都叫作弱奇异方向。</p>
+<p>局部一次线性化的闭合误差仍达 H1 7.06σ、H2 16.45σ。于是追加<a href="PATH_ZH.html">有限路径积分</a>，保持分组不变，只沿两个已存材料端点的线段重算传播切线。图中每组是带相位的有符号贡献。正值令留出变坏，负值抵消。末项包含求积与历史端点的数值差。</p>
+<p>闭合误差在全部 24 条路径、两组留出上的最大值为 <strong>0.000403σ</strong>。无需追加节点。下表取 16³ 理想口的六件均值，单位为 σ²。四段以外的列包含活动边界与未保留的零空间。末列直接从两份已存预测计算。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>留出</th>
+<th style="text-align: right;">≤1</th>
+<th style="text-align: right;">1–10</th>
+<th style="text-align: right;">10–100</th>
+<th style="text-align: right;">&gt;100</th>
+<th style="text-align: right;">其他</th>
+<th style="text-align: right;">求积剩余</th>
+<th style="text-align: right;">实际增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">8.52</td>
+<td style="text-align: right;">31.08</td>
+<td style="text-align: right;">23.55</td>
+<td style="text-align: right;">−33.49</td>
+<td style="text-align: right;">−0.0001</td>
+<td style="text-align: right;">29.80</td>
+</tr>
+<tr>
+<td>H2</td>
+<td style="text-align: right;">3.68</td>
+<td style="text-align: right;">56.84</td>
+<td style="text-align: right;">142.68</td>
+<td style="text-align: right;">149.16</td>
+<td style="text-align: right;">−141.62</td>
+<td style="text-align: right;">0.0001</td>
+<td style="text-align: right;">210.75</td>
+</tr>
+</tbody>
+</table></div>
+<p>所以在 H2，训练最弱方向对净损失的贡献只有 3.68。两段较强方向贡献约 291.84，远大于净变化。更高维的活动集外位移抵消了 141.62。12³ 切换阵列 H1 的“其他”组则增加 84.84，约占净变化 127.71 的三分之二。不能把几个方向的结论外推到所有阵列。</p>
+<figure><a href="figures/path.svg"><img loading="lazy" alt="四组条件中各奇异方向的积分贡献和实际总变化" src="figures/path.svg"></a><figcaption>四组条件中各奇异方向的积分贡献和实际总变化</figcaption></figure>
+<p><a href="results/modes.csv">局部方向</a> · <a href="results/paths.csv">路径积分与剩余</a> · <a href="results/paths_summary.csv">各组闭合统计</a></p>
+<h2 id="3">3　纯热噪效率需要分层解释</h2>
+<p>固定先导的可见切线只保留热噪归一奇异值大于 1 的方向。比较无偏左逆的白噪平方风险。在独立的高斯零假设下，左零空间卡方触发水平为 0.001。触发时把 BAE 精度和四分之一热精度混合，否则用热噪。理论效率由<a href="theory.html">精确风险恒等式</a>计算，另用 24 组各 512 个同噪声向量实算。下表按件先算百分比再取中位。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>网格与阵列</th>
+<th style="text-align: right;">初轮 BAE</th>
+<th style="text-align: right;">只限去权</th>
+<th style="text-align: right;">限幅与检验</th>
+<th style="text-align: right;">原始波触发数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³ 理想</td>
+<td style="text-align: right;">69.65%</td>
+<td style="text-align: right;">99.99%</td>
+<td style="text-align: right;">&gt;99.999%</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>12³ 切换</td>
+<td style="text-align: right;">37.32%</td>
+<td style="text-align: right;">94.26%</td>
+<td style="text-align: right;">99.993%</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>16³ 理想</td>
+<td style="text-align: right;">73.84%</td>
+<td style="text-align: right;">99.98%</td>
+<td style="text-align: right;">&gt;99.999%</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>16³ 切换</td>
+<td style="text-align: right;">41.50%</td>
+<td style="text-align: right;">94.69%</td>
+<td style="text-align: right;">99.994%</td>
+<td style="text-align: right;">3/6</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="figures/guard.svg"><img loading="lazy" alt="匹配白噪风险与实际先导的离散创新能量" src="figures/guard.svg"></a><figcaption>匹配白噪风险与实际先导的离散创新能量</figcaption></figure>
+<p>零假设下实算为 12/12 288 次触发，理论最坏风险比 1.000086，实算最坏风险比 1.000388。这个固定切线试验与初轮的可见阈值及先导条件相联系，不能把另一种对象聚合的效率直接相减。原始波触发 20/24 次，包含截断方向及正则偏差，不能将其解释成 20 次真实硬件异常。另一个留一码检验在同 12 份切换母波上最高仅为 0.153，远小于 6.867 的触点门限。不同见证可以排除不同解释。<a href="results/innovation.csv">逐件风险</a> · <a href="results/array_decisions.csv">原阵列错档判别</a></p>
+<h2 id="4">4　重构子网格</h2>
+<p>在第一轮独立先验的开发对象 0 上，只把 12³ 运算换成 Galerkin，随频率从两频增加到四频，材料相对误差从 0.351 升到 0.639，归一训练残差从 11.74 降至 1.31。随后在独立先验 0、3、8 号的两种视图上比较保边冷启、锁住子格和释放子格。锁住子格的理想口三次误差为 0.400、0.342、0.402，释放后为 0.092、0.078、0.131。切换口第 8 号开发件释放后仍有 0.281。大平滑参数模拟二次差分的试验有单精度消减误差，保留轨迹但不用于确定方法优劣。追加传统对照直接计算二次罚。</p>
+<p><a href="results/development.csv">开发记录</a> · <a href="PLAN_IMAGES_ZH.html">预先指定的中间网格</a> · <a href="results/images.csv">各件完整三维结果</a> · <a href="results/apairs.csv">配对变化</a></p>
+<figure><a href="figures/frontier.svg"><img loading="lazy" alt="材料和两项留出的三目标非支配点，阴影分别标识两项投影的目标区" src="figures/frontier.svg"></a><figcaption>材料和两项留出的三目标非支配点，阴影分别标识两项投影的目标区</figcaption></figure>
+<p>主臂在独立于数据生成网格的 \(3n/2\) 中间网格反演，按体积平均到 \(n\) 网格计分，H1/H2 由原中间网格物理状态给出。初值、上限和代价见<a href="PLAN_IMAGES_ZH.html">锁定设计</a>。图中的 matched 使用同网格与同生成方程，tied 有同样的场分辨率但仍以每个粗格一个未知数拟合，project 仅把中间网格估计投影后从原算子读出。主臂和 V8 之间的差值包含保边正则、参数化、离散、优化器和预算。只有 mid 与 mid + BAE 的配对隔离了定向度量的效果。</p>
+<p>以下均为六件中位。内部指参考的八个子格全有材料，背景指八格全为空。IoU 与体积分别由报告解等值细分后，按细网阈值 0.30 计算。延拓误差走同一条路径。隐材料误差直接从实际求解网格按体积转移到生成网格。两种映射在非整倍数网格上一般不同。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>网格与阵列</th>
+<th style="text-align: right;">V8 → 中网 IoU</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">内部 Rel-L2</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">延拓 Rel-L2</th>
+<th style="text-align: right;">中网隐材料误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12³ 理想</td>
+<td style="text-align: right;">0.645 → 0.747</td>
+<td style="text-align: right;">1.005 → 1.213</td>
+<td style="text-align: right;">0.693 → 0.193</td>
+<td style="text-align: right;">0.090 → 0.028</td>
+<td style="text-align: right;">0.766 → 0.361</td>
+<td style="text-align: right;">0.376</td>
+</tr>
+<tr>
+<td>12³ 切换</td>
+<td style="text-align: right;">0.674 → 0.676</td>
+<td style="text-align: right;">1.226 → 1.285</td>
+<td style="text-align: right;">0.246 → 0.157</td>
+<td style="text-align: right;">0.092 → 0.051</td>
+<td style="text-align: right;">0.432 → 0.354</td>
+<td style="text-align: right;">0.321</td>
+</tr>
+<tr>
+<td>16³ 理想</td>
+<td style="text-align: right;">0.739 → 0.814</td>
+<td style="text-align: right;">1.002 → 1.159</td>
+<td style="text-align: right;">0.417 → 0.113</td>
+<td style="text-align: right;">0.061 → 0.019</td>
+<td style="text-align: right;">0.557 → 0.325</td>
+<td style="text-align: right;">0.231</td>
+</tr>
+<tr>
+<td>16³ 切换</td>
+<td style="text-align: right;">0.698 → 0.771</td>
+<td style="text-align: right;">1.275 → 1.165</td>
+<td style="text-align: right;">0.194 → 0.146</td>
+<td style="text-align: right;">0.088 → 0.043</td>
+<td style="text-align: right;">0.399 → 0.379</td>
+<td style="text-align: right;">0.277</td>
+</tr>
+</tbody>
+</table></div>
+<p>材料误差的改善没有消除体积膨胀。12³ 理想口的隐材料直接转到 24³ 后甚至略差于经过 12³ 的平滑延拓。16³ 切换口虽有近三分之一的投影误差降幅，延拓误差只从 0.399 降至 0.379。12³ 切换的 IoU 则只有约 0.002 的中位差。</p>
+<p><strong>去掉子格预测会发生什么。</strong> 对完全相同的中间解，仅把读出改用投影后的配点算子，12³ 理想口 H1/H2 从 2.44/6.91 升为 6.08/11.82，16³ 理想口从 1.76/4.25 升为 3.98/10.49。切换口两份 H2 也从 6.59 和 6.97 升至 13.65 和 13.56。所有四组投影读出的 H2 都高于母长解。相反，把自由度绑成每个粗格一个、仅把场改到生成网格的理想口，12³ 和 16³ 材料误差为 0.380 和 0.235，虽然 H1/H2 都好，材料未达目标。材料参数化和预测网格各需要单独检验。</p>
+<p><strong>定向白化的净作用。</strong> 两种理想阵列触发的先验轴数中位为 8.5 和 8，切换为 1.5 和 4。相同中间网格下，加入受限精度后，理想口两组的材料、H1、H2 三项同时改善分别为 0/6 和 1/6，切换为 1/6 和 4/6。按四组顺序，材料误差中位数分别只变动约 +0.0003、−0.0004、−0.0003 和 −0.0007。证据支持优先修正物理模型。定向精度没有解释本轮的大幅变化。</p>
+<p><strong>一件反向材料。</strong> 空心立方体切换视图的 12³ 材料从 0.337 升到 0.373，H1 从 16.12 至 23.76，H2 从 31.87 至 34.77。16³ 从 0.284 升到 0.379，H1 从 12.45 至 26.66，H2 从 29.50 至 30.49。背景 RMS 从 0.166 增到 0.271。它在两种理想口上均改善。两套切换视图都只有五件三项改善，恰好是同一件在反向。见 <a href="results/A_changes.csv">24 份配对差</a> 和 <a href="results/A_by_object.csv">六件交集</a>。</p>
+<figure><a href="figures/a_slices_12.svg"><img loading="lazy" alt="12³ 六件同色标三切面，第一列为 24³ 参考层内平均" src="figures/a_slices_12.svg"></a><figcaption>12³ 六件同色标三切面，第一列为 24³ 参考层内平均</figcaption></figure>
+<figure><a href="figures/a_slices_16.svg"><img loading="lazy" alt="16³ 六件同色标三切面，第一列为 32³ 参考层内平均" src="figures/a_slices_16.svg"></a><figcaption>16³ 六件同色标三切面，第一列为 32³ 参考层内平均</figcaption></figure>
+<p><a href="figures/a_volumes_12.svg">12³ 支撑体积</a> · <a href="figures/a_volumes_16.svg">16³ 支撑体积</a> · <a href="viewer.html">逐格查看误差与每码波</a></p>
+<h2 id="5">5　故障链的两种对照</h2>
+<p>在 24 码中按各件一条随机序列的前缀注入一到四个错档。每码一个触点切换到另一个合法状态，错误位置在四频一致。三维训练使用原始带噪测量，故障识别后只替换触点表。没有改动时返回同包完全相同的 L2 解。计分时回到正常端接。前端见<a href="codes/index.html">码层报告</a>，它的未见码和成像的 H1、H2 是不同的测量。</p>
+<figure><a href="figures/imaging_faults.svg"><img loading="lazy" alt="成像误差、支撑交并比和两项预测随错档数的变化" src="figures/imaging_faults.svg"></a><figcaption>成像误差、支撑交并比和两项预测随错档数的变化</figcaption></figure>
+<p>传统 L2 与自动中间网格比，衡量整套求解的结果。名义中间网格 L2 与自动中间网格比，单独检验识别器。原先导、名义开关、受损波和已纠正波都不跨包传递。任何未触发的故障包与同机同先验 L2 严格平手。未将它计成胜利。</p>
+<figure><a href="figures/fault4_slices_12.svg"><img loading="lazy" alt="四码错档的两个对照、自动粗网和自动中间网格，六件同色标三切面" src="figures/fault4_slices_12.svg"></a><figcaption>四码错档的两个对照、自动粗网和自动中间网格，六件同色标三切面</figcaption></figure>
+<p><a href="figures/fault1_slices_12.svg">一错码</a> · <a href="figures/fault2_slices_12.svg">二错码</a> · <a href="figures/fault3_slices_12.svg">三错码</a> · <a href="figures/fault4_volumes_12.svg">四错码体积</a> · <a href="results/faults.csv">完整逐件表</a> · <a href="results/cpairs.csv">逐刻度胜平负</a></p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>
