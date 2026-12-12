@@ -226,3 +226,9 @@ pm_p2_cie_dr_20261212 与 pm_p2_fresnel_20261212 将参考加载、有限步内�
 ## 级联误差、网格近似与稳健保真项
 
 p4_bae、p4_switch、p4_code_irls、p4_frequency 分别处理网格误差、级联协方差、偶发错码和频移。p4_cuda 从终点材料以复双精度独立核验三维原方程和两组留出预测。[研究报告](../pm_ext_p4_noise_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_noise_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_noise_norm_bae_20261212/handoff.html)
+
+
+<!-- PM_P8_CAUSAL_20261212 -->
+## 正实共享极点和 Debye 装载切线
+
+查 p8_positive_real_vf_20261212 和 p8_debye_maxwell_20261212。同频同材料复用开路场，实频变化时重解。 [中文报告](../pm_ext_p8_causal_loewner_debye_20261212/index.html) · [三场切片](../pm_ext_p8_causal_loewner_debye_20261212/viewer.html) · [复算](../pm_ext_p8_causal_loewner_debye_20261212/handoff.html)

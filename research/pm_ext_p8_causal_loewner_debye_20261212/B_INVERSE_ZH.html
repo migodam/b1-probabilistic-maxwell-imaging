@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 B 盲反演协议　2026-12-12 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="a.html">校准</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#_1">数据和隔离</a></li>
+<li><a href="#_2">共同空间与参数</a></li>
+<li><a href="#_3">相同目标与审计预算</a></li>
+<li><a href="#_4">计费及封存</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/B_INVERSE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="b-2026-12-12">实验 B 盲反演协议　2026-12-12</h1>
+<h2 id="_1">数据和隔离</h2>
+<p>本协议在反演首次读取任何 d1–d4 训练数据前确定。开发只试过空阵列与一团人工高斯对比度的求解速度。程序只读 <code>b/legal/design.npz</code> 中的名义反射系数和各对象法定输入中的 <code>coded_70, coded_sigma_70</code>。拟合时实例只含 16 个主端口。每个候选的 24 码由该频率同一组开路场、同一个互易阻抗矩阵得到。每码使用 4×4 主动端口复波上三角 10 项，实部和虚部按同一实分量标准差白化。未读实际器件公差。预测时才建立含探头的实例和 4.6 GHz 正演。没有训练标签、验证集、跨物体参数选择或交叉验证。</p>
+<h2 id="_2">共同空间与参数</h2>
+<p>12³ 逆网中心各坐标绝对值不超过 0.52 个 3 GHz 背景波长的 10³ 个体素自由，其余固定为空浸没液。每个自由体素独立，材料初值都是背景相对介电常数 16 和零损耗。使用 \(e^{-i\omega t}\)，令 \(\chi=\epsilon_r/16-1\)。对比的三个数据模型均用同一非线性失真 Born 迭代（DBIM），每次重建原 Maxwell 总场和开关复波切线。</p>
+<ul>
+<li><code>const</code> 一个频率无关的复 \(\chi\)。两实变量为实部、虚部，约束 \([-15/16,8]\times[0,5]\)。这是有限带常复模型。</li>
+<li><code>ind</code> 各频率各一对实变量，盒同上。四次求解不传递任何参数、候选、缓存或步长。外推只在四次独立重建完成后进行，按各体素复 \(\chi\) 对 GHz 做等权带截距直线最小二乘，再把 4.6 GHz 结果投影回盒。另交 4.2 GHz 末点平持，不择优。</li>
+<li><code>debye</code> 三个实变量 \(x=((\epsilon_\infty-16)/16,\Delta\epsilon/16,\sigma_s/(16\omega_0\epsilon_0))\)，\(\omega_0=2\pi\,3.3\,10^9\)，盒为 \([-15/16,4]\times[0,4]\times[0,2.5]\)。\(\chi_f=C_fx\)，\(C_f=(1,(1-i\omega\tau)^{-1},i\omega_0/\omega)\)，\(\tau=13\) ps。三参数不强加相关性。Debye 盒反映参数单位及被动性，映到各频点的可行集和复盒不同。</li>
+</ul>
+<h2 id="_3">相同目标与审计预算</h2>
+<p>活动频率集合 \(F\) 上的目标是</p>
+<p>\[
+\sum_{f\in F}\left[\|\operatorname{ut}(W_f-Y_f)/s\|_2^2+
+(0.15\|\chi_f\|_2^2+3\|D\chi_f\|_2^2)/4\right].
+\]</p>
+<p>\(D\) 是三向相邻前差分，保留到固定外层零对比度的差分。正则沿用母实验权重，分摊至四个频点，三种方法按同一有效复对比度计罚。\(s\) 是给定热噪声实分量标准差。线性子问题在原复波处取实参数 Gauss–Newton 近似，在增量上加 \(\lambda\sum_f(\|C_f\delta x\|^2+0.03\|\delta x\|^2)\)。盒内二次问题用 ADMM 近似求解，20 步、\(\rho=16+2\lambda\)，过松弛 1.5。方向在盒内按二次下降和最大单体素 \(|\delta\chi_f|\le1\) 限幅。若无下降方向，改用可行投影梯度。每阶段初始 \(\lambda=8\)，实际与预测下降比大于 0.75 时减半，低于 0.25 时乘 4，拒绝或原物理解失败时乘 8，截至 \([0.01,10^6]\)。保留每次已通过原方程审计且使阶段目标下降的候选。所有试探都占用名额。</p>
+<p>联合方法先在 2.4、3.0 GHz 用 6 组候选，再以该解进入全部四频 15 组候选。独立法按频分别用 21、21、15、15 组。每组含首次初值评估。联合切换阶段后的首次评估也计入，即使部分场命中缓存。名义预算均为 72 个频点，最终使用全频阶段最佳已审计候选或四个独立解。固定预算用尽即停，无收敛保证。原 VIE 归一化残差需不超过 \(3\times10^{-6}\)，非有限或求解失败的试探不能成为输出。保留目标、审计、步长、拒绝、运行费用和求解计数。原生非线性预测独立再算，并另记校验。</p>
+<h2 id="_4">计费及封存</h2>
+<p>每臂每物体 CPU 单线程，工人并发且轮转方法顺序。训练墙钟 <code>wall_s</code> 与进程 <code>cpu_s</code> 从装入训练数据和新建求解器开始，含训练和轨迹记录，不含其后留出预测。另列 <code>prediction_s</code>、<code>prediction_cpu_s</code>，总费用相加。预测时间含重新解四个训练频率（附两开路接收）、4.6 GHz（同次计算编码波与新探头）以及仅独立法的平持复算。最终预测文件压缩与封存独立于计时。每物体每臂交付绝对相对介电常数 <code>eps</code> 五个体、<code>coded</code>、<code>h1</code>、<code>h2</code>、<code>h12</code>，Debye 另交三参数 <code>theta</code>，独立另交 <code>h2_flat</code>。全部 12 份形状及有限性检查通过才写 <code>b/sealed.json</code>。盲性指测量及标签对求解、选择不可见，不涉及独立临床盲法。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

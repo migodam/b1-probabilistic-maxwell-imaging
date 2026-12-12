@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>P8 · 三维材料剖面</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f5f7f8;color:#162f46;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 4%}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+a{color:#066d68;text-underline-offset:4px}h1{font-size:clamp(23px,3vw,33px);line-height:1.32;margin:24px 0 10px}
+p{margin:8px 0 18px;color:#40566a}section{background:white;border:1px solid #d5dfe7;padding:20px;border-radius:14px}
+.controls{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+label{font-size:14px;color:#40566a;display:grid;flex:1;gap:4px}select,button{font:inherit;font-size:15px;padding:8px 11px;border:1px solid #b5c8d0;background:#fff;color:#14364d;border-radius:6px}select:disabled{opacity:.55}
+input{accent-color:#00796c;width:100%;cursor:pointer}button{cursor:pointer}
+.move{display:flex;gap:13px;align-items:center;margin-top:16px}output,aside{font-variant-numeric:tabular-nums}
+.move output{flex:none;font-size:14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px auto 8px}
+.cards.pair{max-width:680px;grid-template-columns:repeat(2,1fr)}
+figure{margin:0;min-width:0}figcaption{font-weight:600;font-size:15px;margin-bottom:6px}
+canvas{width:100%;height:auto;display:block;cursor:crosshair}figure output{display:block;color:#183348;font-size:20px;font-weight:630}
+#legend{margin:18px auto 0;width:min(520px,94%);font-size:13px;text-align:center}
+#bar{height:13px;margin:3px 0;border-radius:2px}#ticks{display:flex;justify-content:space-between}
+aside{font-size:14px;color:#40566a;text-align:center}footer{color:#516b7e;font-size:14px;margin-top:16px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}section{padding:12px}.move{flex-wrap:wrap}select{max-width:100%}.move output{font-size:13px}main{padding:14px}figure output{font-size:17px}figcaption{font-size:14px}}
+</style></head><body><main>
+<nav><a href="index.html">← P8 研究报告</a><a href="theory.html">物理推导</a><a href="handoff.html">复算与数据</a></nav>
+<h1>同一位置，三种多频反演</h1>
+<p>拖动层号，或在剖面上移动指针查看对应体素。各方法共用色标和物理坐标。复介电常数可比较三种方法，三个 Debye 参数只与细网真值比较。</p>
+<section><div class="controls">
+<label>独立体模<select id="case"><option value="d1">d1　高损耗核</option><option value="d2" selected>d2　空气腔</option><option value="d3">d3　分离双团</option><option value="d4">d4　弱色散体</option></select></label>
+<label>材料量<select id="field"><option>εᵣ 实部</option><option>εᵣ 虚部</option><option>ε∞</option><option>Δε</option><option>σₛ (S/m)</option></select></label>
+<label>频率<select id="freq"><option>2.4 GHz</option><option selected>3.0 GHz</option><option>3.6 GHz</option><option>4.2 GHz</option><option>4.6 GHz · 外推</option></select></label>
+<label>剖面<select id="plane"><option>xy</option><option>xz</option><option>yz</option></select></label>
+<label>求解预算<select id="budget"><option value="a">72 次 · 主试验</option><option value="b">144 次 · 续算</option></select></label></div>
+<div class="move"><button id="prev" aria-label="上一层">−</button><label for="layer"><input aria-label="细网层号" id="layer" type="range" min="1" max="24" value="12"></label><button id="next" aria-label="下一层">＋</button><output id="pos"></output></div>
+<div class="cards" id="cards"></div><aside id="point"></aside>
+<div id="legend"><div id="bar"></div><div id="ticks"></div></div></section>
+<footer>边长 31.23 mm。细网单元约 1.30 mm，粗网单元约 2.60 mm，显示时无空间插值。4.6 GHz 的独立法采用预定四频线性外推。显示数值按浮点数组计算，超出色标时颜色截断，读数仍保留原值。</footer>
+</main>
+<script>
+const base=P8_ARRAYS;
+const el=k=>document.getElementById(k), axisNames=['x','y','z'], dims=[[0,1,2],[0,2,1],[1,2,0]];
+const labels=['24³ 真值','常复 DBIM','逐频独立','Debye–PM'];
+const scales=[[1,16,70],[0,12,24],[1,19.5,38],[0,26.5,53],[0,1.725,3.45]];
+const cool=['#15528e','#75afd0','#f4f6f7','#e47954','#821a2e'];
+const hot=['#171537','#563378','#af3571','#ed7847','#fff6ab'];
+const sea=['#301743','#405381','#18777f','#42ac86','#f2e76b'];
+function palette(k){return k===0?cool:k===1||k===4?hot:sea}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function color(v,k){const s=scales[k],a=v<s[1]?(v-s[0])/(s[1]-s[0]):1+(v-s[1])/(s[2]-s[1]);
+ const z=Math.max(0,Math.min(3.999999,2*a)),p=palette(k),i=Math.floor(z),a0=rgb(p[i]),b0=rgb(p[i+1]);
+ return 'rgb('+a0.map((c,j)=>Math.round(c+(z-i)*(b0[j]-c))).join(',')+')'}
+const cache={};
+function array(c,k){
+ const key=c+k;if(!cache[key])cache[key]=new Float32Array(Uint8Array.from(atob(base.samples[c][k]),s=>s.charCodeAt(0)).buffer);
+ return cache[key]}
+function get(j,idx){
+ const c=el('case').value, b=el('budget').value, k=el('field').selectedIndex, f=el('freq').selectedIndex;
+ const n=j?12:24,h=n*n*n,pt=idx.map(x=>j?Math.floor(x/2):x),i=pt[0]*n*n+pt[1]*n+pt[2];
+ const a=array(c,j?b+['','const','ind','debye'][j]:'truth');
+ if(j===1||j===2)return a[(5*k+f)*h+i];
+ if(k>=2)return a[(k-2)*h+i];
+ const w=2*Math.PI*base.frequencies[f]*1e9,x=w*base.tau,delta=a[h+i]/(1+x*x);
+ return k===0?a[i]+delta:delta*x+a[2*h+i]/(w*base.eps0)
+}
+let xyz=[11,11,11],shown=[];
+const mm=i=>((i-11.5)*31.228381/24).toFixed(2);
+function cursor(){
+ const [x,y,t]=dims[el('plane').selectedIndex], k=el('field').selectedIndex;
+ for(const j of shown){
+  const cv=el('cv'+j),ctx=cv.getContext('2d');ctx.drawImage(cv.original,0,0);
+  const m=j?2:1,left=20*m*Math.floor(xyz[x]/m),top=20*m*Math.floor((23-xyz[y])/m);
+  ctx.strokeStyle='#121e2f';ctx.lineWidth=5;ctx.strokeRect(left+2,top+2,m*20-4,m*20-4);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(left+2,top+2,m*20-4,m*20-4);
+  el('num'+j).textContent=get(j,xyz).toFixed(k===4?4:3)+(k===4?' S/m':'');
+ }
+ el('point').textContent='细网坐标（mm）　'+xyz.map((v,i)=>axisNames[i]+' = '+mm(v)).join('　');
+}
+function paint(){
+ const k=el('field').selectedIndex,[x,y,t]=dims[el('plane').selectedIndex];
+ el('freq').disabled=k>=2;shown=k>=2?[0,3]:[0,1,2,3];el('layer').value=xyz[t]+1;
+ el('pos').textContent='第 '+(xyz[t]+1)+' / 24 层　'+axisNames[t]+' = '+mm(xyz[t])+' mm';
+ el('cards').className=k>=2?'cards pair':'cards';
+ el('cards').innerHTML=shown.map(j=>'<figure><figcaption>'+labels[j]+'</figcaption><canvas aria-label="'+labels[j]+'" id="cv'+j+'" width="480" height="480"></canvas><output id="num'+j+'"></output></figure>').join('');
+ el('bar').style.background='linear-gradient(90deg,'+palette(k).join(',')+')';
+ el('ticks').innerHTML=scales[k].map(v=>'<span>'+v+'</span>').join('');
+ for(const j of shown){
+  const cv=el('cv'+j),buf=document.createElement('canvas');buf.width=buf.height=480;const ctx=buf.getContext('2d'),q=xyz.slice();
+  for(let i=0;i<24;i++)for(let l=0;l<24;l++){q[x]=i;q[y]=l;ctx.fillStyle=color(get(j,q),k);ctx.fillRect(i*20,(23-l)*20,20,20)}
+  cv.original=buf;
+  function point(e){const z=cv.getBoundingClientRect(),to=v=>Math.min(23,Math.max(0,Math.floor(v*24)));
+    xyz[x]=to((e.clientX-z.left)/z.width);xyz[y]=23-to((e.clientY-z.top)/z.height);cursor()}
+  cv.onpointermove=cv.onpointerdown=point;
+ }
+ cursor()
+}
+function step(value){const t=dims[el('plane').selectedIndex][2];xyz[t]=Math.max(0,Math.min(23,value-1));paint()}
+for(const k of ['case','field','freq','plane','budget'])el(k).onchange=paint;
+el('prev').onclick=()=>step(+el('layer').value-1);el('next').onclick=()=>step(+el('layer').value+1);el('layer').oninput=e=>step(+e.target.value);
+paint();
+</script></body></html>

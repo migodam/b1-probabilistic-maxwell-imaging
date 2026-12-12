@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A　1× 三臂校准的配对合同（2026-12-12） · Port–Maxwell</title><link rel="stylesheet" href="study.css"></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="a.html">校准</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/A_FREEZE_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="a-1-2026-12-12">A　1× 三臂校准的配对合同（2026-12-12）</h1>
+<p>物理主张和反例见 <a href="CLAIMS_ZH.html">开题</a>。本轮复用已曝光的 12 件合成负载。六件为实验 4 的耦合 RLC，经 Regime III 和审计 B 重放，另六件由审计 B 生成，2p 和 4p 各有陷波、通带、非共振不等端口各一件。不同频点、噪声、端口及驻留不另计。旧审计已报告三臂宽带和逐点结果。本试验属于已知难例的配对回放。调参不查网表、裸 q 真值、旧估计、外载波或标签。</p>
+<p>源为 <code>.artifacts/port_maxwell_full_audit_remediation_20261211/b_regime3/cases/&lt;ID&gt;/raw.npz</code> 的 <code>legal_raw_wave</code>。12 个完整 ID 及前六件的配对源按下表冻结。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>审计 ID</th>
+<th>上游原波</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b11_n2_dut1__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n2_dut1__branch_0.5_1x_seed5009</td>
+</tr>
+<tr>
+<td>b11_n2_dut2__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n2_dut2__branch_0.5_1x_seed5010</td>
+</tr>
+<tr>
+<td>b11_n2_dut3__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n2_dut3__branch_0.5_1x_seed5011</td>
+</tr>
+<tr>
+<td>b11_n2_notch__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+<tr>
+<td>b11_n2_pass__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+<tr>
+<td>b11_n2_unequal__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+<tr>
+<td>b11_n4_dut1__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n4_dut1__branch_0.5_1x_seed5009</td>
+</tr>
+<tr>
+<td>b11_n4_dut2__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n4_dut2__branch_0.5_1x_seed5010</td>
+</tr>
+<tr>
+<td>b11_n4_dut3__cap+0_a+0_b+0_1x</td>
+<td>pmr3c09_n4_dut3__branch_0.5_1x_seed5011</td>
+</tr>
+<tr>
+<td>b11_n4_notch__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+<tr>
+<td>b11_n4_pass__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+<tr>
+<td>b11_n4_unequal__matched_1x</td>
+<td>审计 B 新网表</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>调原 <code>estimate(common_covariance=True)</code>，0.5 pF 匹配表征，141 点，0.5–4 GHz。五锚含 off，另存一次 off、B 和 C，1× 每态，σ=1e−4。沿用父程序忽略额外 off。采集为 8 扫、1128 个状态频点，按一次源访问一个发射列再乘 n。实际仪器驻留与切换延迟未给出。实测单进程计算时间单独计，共用局域步骤分别计入各方法，原程序中 local 之后的额外花销归入 band。</li>
+<li>保留 local 与 band。新增共用实系数极点 VF，从 local 出发，使用原三臂公共协方差的局部 Fisher 度量精修极点与留数。候选阶 0–8，另含常数、s、1/s 矩阵。极点保留左半平面。以 PSD 约束和 Hamiltonian 穿越检查修正，保留修正前后及各阶失败。仅在完成三臂原波复核的合格候选中以白化残差平方加小样本修正 AIC 惩罚统一选阶。无合格候选记失败。不得以离线标签改变选阶、模型或阈值。</li>
+<li>全部估计封存后使用父 <code>score</code> 及其原始 q、背景和 X1–X3。每件取全带 100‖Û−U‖F / ‖U−Ubg‖F 的最大值，≤5% 为通过，另报中位误差、X 外载最坏复波、枚举多根和选错代理、绝对见证告警、1× 代价和 CPU 墙钟。主张以 12 件计。无源性本身、第三臂和跨频先验的效果分开。复用同一工况无新增扫描。留出仅作评分，未见波不参与选择。</li>
+</ol><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

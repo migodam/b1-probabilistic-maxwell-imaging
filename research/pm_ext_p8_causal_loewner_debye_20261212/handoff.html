@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P8 交接与复算 · Port–Maxwell</title><link rel="stylesheet" href="study.css"></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="a.html">校准</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html" aria-current="page">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 判读与版本</a></li>
+<li><a href="#2">2 在解压根目录运行</a></li>
+<li><a href="#3">3 数据流与可核查边界</a></li>
+<li><a href="#4">4 费用、限制与接续</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/HANDOFF_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="p8">P8 交接与复算</h1>
+<p><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/pm_ext_p8_causal_loewner_debye_20261212/">中文报告</a> · <a href="atlas.html">图册</a> · <a href="viewer.html">交互剖面</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-causal-20261212">可引用版本</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/pm-ext-p8-causal-20261212/pm-p8-replay-20261212.zip">下载数据与复现包</a></p>
+<p>2026-12-12，Inv_SLAM。版本 <code>pm-ext-p8-causal-20261212</code>。从<a href="TASK_RESUME.html">原问题</a>、<a href="CLAIMS_ZH.html">物理主张</a>和<a href="protocol.html">冻结协议</a>进入。母稿为项目内 <code>research/port_maxwell_v6_blueprint_20261209/port_maxwell_report_v8.pdf</code>。复现包保留计算所需的旧版源文件、带噪观测、设计和结果，未附母稿或整套历史工程。</p>
+<h2 id="1">1　判读与版本</h2>
+<ul>
+<li>A 使用共享极点 Vector Fitting、原波 GLS 度量、Hamiltonian 穿越检查与正实修正。初始 0–8 阶 11/12，追加扩阶 12/12。<strong>扩阶在看过初始的合法拟合残差后、读取本轮评分真值前写定</strong>。另三组已有噪声观测按同一规则也各过 12/12。12 件对象来自原研究，重复不增加对象数。格间虚假窄峰和一次第三臂全拒均保留。</li>
+<li>B 每件在 24³ 生成，12³ 求解。固定 13 ps 的单极 Debye，使用实频延续。四个带内频率与两只未见探头形成 H1，4.6 GHz 的主动口构成 H2。4 件相对独立法均双胜，相对常复仅 d2 双胜。三场仍不能分清。没有拟合自由弛豫时间、Cole–Cole 指数或复频合成观测。</li>
+<li>主预算和追加预算分别为每件每法 72、再加 72 次频点试探。<a href="B_EXTRA_ZH.html">追加阶段</a>在主评分之后进行。无留出择优。两端点均按预算封存，不能声称收敛。全部为数值合成，校准板和成像阵列分开验证。</li>
+</ul>
+<h2 id="2">2　在解压根目录运行</h2>
+<p>请保留隐藏目录 <code>.artifacts</code> 和 <code>research</code> 的相对位置。用 Python 3.12 创建独立环境。A 首轮在 Python 3.13，B 和独立目录复核使用 3.12，依赖见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/requirements.txt">版本清单</a>。</p>
+<pre><code class="language-bash">p=research/pm_ext_p8_causal_loewner_debye_20261212
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r &quot;$p/requirements.txt&quot;
+bash &quot;$p/reproduce.sh&quot; replay
+</code></pre>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/reproduce.sh">统一入口</a>按下列范围运行。复算会在当前副本更新相应的表、图和日志，保留原始归档即可对照。三维程序使用 CPU。脚本将 BLAS 线程限制为 1。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>命令末项</th>
+<th>范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>replay</code></td>
+<td>从 A 已存模型复算格间与噪声重复，重建 Fisher 信息，核对两轮 B 封存与留出表，从原数组核对 A 的 144 个最坏值和 B 的两轮主评分</td>
+</tr>
+<tr>
+<td><code>audit</code></td>
+<td>包含 replay，另算 B 互易链式切线、总目标方向导数，以及 24 份预测的 120 个频率状态。独立用 16 口装载线性方程重构主动及探头波，复用同一 VIE 核</td>
+</tr>
+<tr>
+<td><code>plots</code></td>
+<td>从当前证据重画所有 PNG、PDF、交互剖面和中文页面。交互图的数组内嵌，正文公式在浏览器中加载 MathJax</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>将必要源文件和输入复制到空目录，重做校准、36 份重复、四件采集、两轮反演、离线对照、复核与制图。不会挑选表现更好的预算端点</td>
+</tr>
+</tbody>
+</table></div>
+<p>如需从原观测独立开始，另给一个全新目录的绝对路径。这个模式不带入本次封存的预测。A 的旧 <code>matched.npz</code> 仅用于评分时核对两种基线。A 的局部阶段写临时 pickle，后续阶段只应使用该次运行刚生成的缓存。发行包不分发 pickle。</p>
+<pre><code class="language-bash">bash &quot;$p/reproduce.sh&quot; full &quot;$PWD/p8-independent&quot;
+</code></pre>
+<h2 id="3">3　数据流与可核查边界</h2>
+<p>以下运行路径相对于 <code>.artifacts/pm_ext_p8_causal_loewner_debye_20261212/</code>，表和脚本相对于本报告目录。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>输入与产物</th>
+<th>读取范围与对应代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 初始 12 个完整 ID</td>
+<td><a href="A_FREEZE_ZH.html">输入合同</a>对应旧审计的 <code>b_regime3/cases/&lt;ID&gt;/raw.npz</code>。拟合只读 legal_raw_wave。原始问题归属修订见<a href="a.html">方法</a></td>
+</tr>
+<tr>
+<td><code>a/seal</code>、<code>a/extended</code>、<code>a/scores</code></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/a_run.py">逐频、频带与 VF 驱动</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/a_vf.py">正实修正</a> · <a href="evidence/a_candidates_extended.csv">候选记录</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/a_score.py">离线评分</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/dense_audit.py">密格重放</a></td>
+</tr>
+<tr>
+<td><code>repeat/legal</code>、<code>repeat/predictions</code></td>
+<td><a href="evidence/repeat_sources.csv">三次重复的来源和数组下标</a> · <a href="REPEAT_ZH.html">重复协议</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/repeat.py">估计与计分</a>。归档将需要的 36 份波分别保存，不依赖 P4 的完整数据库</td>
+</tr>
+<tr>
+<td><code>b/legal</code>、<code>b/vault</code></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_model.py">物理模型</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_acquire.py">独立采集</a>。前者只含设计及四件带噪训练波、噪声尺度，后者含真材料、实际公差、洁净波和隐藏观测</td>
+</tr>
+<tr>
+<td><code>b/predictions</code>、<code>b/trace</code>、<code>b/sealed.json</code></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_fit.py">主求解</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_seal.py">封存</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_score.py">评分</a>。先全数预测后离线解封，训练和评分由代码路径分离。数据现已公开，后续使用应登记曝光</td>
+</tr>
+<tr>
+<td><code>b/extra</code>、<code>b/checks</code></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_extra.py">追加预算</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_control.py">常复替换、欧姆替换与双网格</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_check.py">物理导数</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_opt_check.py">优化器导数</a></td>
+</tr>
+<tr>
+<td><code>evidence</code>、<code>figures</code></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/fisher.py">实秩与信息界</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/verify.py">原数组验收</a> · <a href="evidence/replay.json">验收数值</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/a_figures.py">校准制图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/b_figures.py">体模制图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/viewer.py">交互剖面生成</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>手册观测族为 <code>pm_p8_rational_20261212</code> 和 <code>pm_p8_debye_20261212</code>。B 的完整 ID 按 <code>pm_p8_debye_20261212_{d1,d2,d3,d4}_70_{coded,h1,h2}</code> 展开。算子项为 <code>p8_positive_real_vf_20261212</code> 与 <code>p8_debye_maxwell_20261212</code>。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/register.py">登记脚本</a>供维护手册时使用，复算无需改动手册。</p>
+<h2 id="4">4　费用、限制与接续</h2>
+<p>A 的 1× 采时合计是 41.088 s 的硬件模型值。<a href="evidence/a_objects.csv">逐件计算成本</a>独立统计。三组共 36 份重复估计使用两个进程，墙钟约 197.25 s。B 每件训练采时模型 48 s，主批四进程墙钟 152.77 s，追加三进程 176.20 s。离线真值替换另用墙钟 54.24 s，CPU 26.49 s。<a href="evidence/b_scores.csv">主预算</a>和<a href="evidence/b_extra_scores.csv">追加预算</a>保留每件的停机原因、频率试探、原场重解和预测成本。并发、解释器和数值库会影响墙钟与低位数值。</p>
+<p>本轮已在隔离副本执行 replay、audit 和 plots。完整生成流程的各阶段均已实际运行，未在新目录把 full 这一条长命令从头再跑一次。保留带噪波、真值、轨迹、封存解、源代码与复现包。临时求解缓存、母稿抽页及隔离测试副本可重新生成。下一轮优先用未曝光的高 Q 负载做格间实测，在三维上先降低正演网格误差并增加独立空间观测。原结果不足以证明任意带宽下排尽伪根或三场定量可辨。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>

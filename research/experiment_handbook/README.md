@@ -330,3 +330,9 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 级联误差、网格近似与稳健保真项
 
 查询 p4prior12、p4a_70、p4b_75、p4c_codes、p4c_freq。12 件独立先验用于训练，三组母对象各六件，码域沿用 A。[研究报告](../pm_ext_p4_noise_norm_bae_20261212/index.html) · [推导](../pm_ext_p4_noise_norm_bae_20261212/theory.html) · [交接](../pm_ext_p4_noise_norm_bae_20261212/handoff.html)
+
+
+<!-- PM_P8_CAUSAL_20261212 -->
+## 宽带正实校准与三维 Debye 反演
+
+查 pm_p8_rational_20261212 和 pm_p8_debye_20261212。12 件原波及三次额外噪声，四件细网色散体模，双留出计分。 [中文报告](../pm_ext_p8_causal_loewner_debye_20261212/index.html) · [三场切片](../pm_ext_p8_causal_loewner_debye_20261212/viewer.html) · [复算](../pm_ext_p8_causal_loewner_debye_20261212/handoff.html)

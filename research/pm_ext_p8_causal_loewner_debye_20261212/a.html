@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A　正实共享极点与三臂校准 · Port–Maxwell</title><link rel="stylesheet" href="study.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="head"><a class="series" href="index.html">PORT–MAXWELL <span> / 08</span></a>
+<nav><a href="index.html">结论</a><a href="theory.html">推导</a><a href="a.html" aria-current="page">校准</a><a href="atlas.html">图册</a><a href="viewer.html">剖面</a><a href="protocol.html">协议</a><a href="handoff.html">复算</a></nav></div></header>
+<main><aside><div><small>2026.12.12　/　逆散射</small><div class="toc">
+<ul>
+<li><a href="#1">1 误差与采时</a></li>
+<li><a href="#2">2 共享极点的白化拟合</a></li>
+<li><a href="#3">3 全轴正实性</a></li>
+<li><a href="#4">4 能保住窄峰，也能拟合并不存在的峰</a></li>
+<li><a href="#5">5 复算</a></li>
+</ul>
+</div>
+
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p8-causal-20261212">数据和复现包 ↗</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/A_METHOD_ZH.md">Markdown 原文 ↗</a></div></aside>
+<article><h1 id="a">A　正实共享极点与三臂校准</h1>
+<p><strong>预先限定至 8 阶时，11/12 件通过，四端口双通带仍有 82.119% 最坏裸导纳误差。</strong> 解封前，三臂原波白化残差已能标记这一件。允许残差超限时扩至 16 阶，只有这一件触发，选中 14 阶。追加规则达到 12/12，最坏 1.383%。原频带 GLS 为 8/12，逐频 GLS 为 11/12。追加规则依旧在两件非共振不等端口上引入了很窄的假峰。</p>
+<p><a href="A_FREEZE_ZH.html">主合同与 12 个观测 ID</a> · <a href="A_EXTENSION_ZH.html">解封前的追加设计</a> · <a href="evidence/a_objects.csv">逐件结果</a> · <a href="evidence/a_candidates.csv">原始 108 个候选</a> · <a href="evidence/a_candidates_extended.csv">含追加共 116 个候选</a> · <a href="evidence/a_poles.csv">极点表</a></p>
+<h2 id="1">1　误差与采时</h2>
+<p>沿用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/port_maxwell_full_audit_remediation_20261211/B_REGIME3_ZH.md">B 审计的电路、三臂接收和留出</a>。原六件平滑耦合 RLC 和新六件共振／不等端口均已曝光。这批单次回放可以检验模型是否能解释这些观测。不同端口、额外驻留和多次噪声不能增加独立负载数。</p>
+<p>每件先逐频计算 \(100\lVert \widehat U-U\rVert_F/\lVert U-U_{\rm bg}\rVert_F\)，取 141 点最大值，≤5% 记一次通过。另算三个未进入任何拟合的外载 X1–X3 之最坏原接收复波误差，分母为对应留出洁净波范数。下表“最坏 q 的中位数”以 12 个带内最大值取中位数，“典型 q”先对每件频率取中位数，再对 12 件取中位数。所有误差均为 %。</p>
+<div class="hscroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">通过</th>
+<th style="text-align: right;">最坏 q</th>
+<th style="text-align: right;">最坏 q 的中位数</th>
+<th style="text-align: right;">典型 q</th>
+<th style="text-align: right;">最坏 X</th>
+<th style="text-align: right;">12 件解算墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐频 GLS</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">6.638</td>
+<td style="text-align: right;">2.139</td>
+<td style="text-align: right;">1.047</td>
+<td style="text-align: right;">0.293</td>
+<td style="text-align: right;">30.705</td>
+</tr>
+<tr>
+<td>二阶差频带 GLS</td>
+<td style="text-align: right;">8/12</td>
+<td style="text-align: right;">256.422</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.525</td>
+<td style="text-align: right;">2.388</td>
+<td style="text-align: right;">32.175</td>
+</tr>
+<tr>
+<td>VF 同阶修正前，阶数上限 8</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">66.144</td>
+<td style="text-align: right;">0.433</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">3.754</td>
+<td style="text-align: right;">同下</td>
+</tr>
+<tr>
+<td>VF 正实修正，阶数上限 8</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">82.119</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">4.577</td>
+<td style="text-align: right;">52.085</td>
+</tr>
+<tr>
+<td>VF 同阶修正前，残差触发扩阶</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.379</td>
+<td style="text-align: right;">0.433</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">0.183</td>
+<td style="text-align: right;">同下</td>
+</tr>
+<tr>
+<td>VF 正实修正，残差触发扩阶</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1.383</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">0.182</td>
+<td style="text-align: right;">60.367</td>
+</tr>
+</tbody>
+</table></div>
+<p>“修正前”使用最终正实模型选中的同一极点组，便于隔离约束效果。12 件追加规则选中的未修正模型在采样点上都通过耗散检查，但全部的 \(1/s\) 留数矩阵都有负特征值，4 件还有负斜率方向。强制正实解决了模型物理一致性。降误差主要来自共享的低维有理表示及合理的阶次。有些对象在引入正实约束后误差反而升高。</p>
+<figure><a href="figures/a_comparison.png"><img loading="lazy" alt="逐件配对及留出复波" src="figures/a_comparison.png"></a><figcaption>逐件配对及留出复波</figcaption></figure>
+<p><a href="figures/a_comparison.pdf">同图矢量版</a> · <a href="evidence/a_summary.csv">汇总数据</a> · <a href="evidence/a_times.csv">原候选与预算</a> · <a href="evidence/a_times_extended.csv">追加费用</a> · <a href="evidence/a_offline_costs.csv">评分及父数组核对</a></p>
+<p>实际接收采用相同的五锚、另一次 A 与 B、C 三臂，单态 1×、复波 RMS 为 \(10^{-4}\)。另一次 A 保留在原档，解算仍用五锚的 off 参考。沿<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/port_maxwell_fair_controls_20261210/r3_METHODS_ZH.md">等采时研究的模型</a>，每态切换和稳定 5 ms，每频每发射端驻留 1 ms。全套 8 态对应 \(8(5+141n)\) ms，2p 为 2.296 s，4p 为 4.552 s。12 件共 41.088 s，所有算法共用。X 波不计入校准采时，尚无实物计时。</p>
+<p>计时在同一台 Mac 的单进程 CPU 上完成，BLAS 线程变量设为 1。各法计入相同逐频校准。band 还包含父例程中 A/B 跟踪的附加时间，VF 从逐频校准后开始独立计费，计入公共权重重建、移极、精修、修正和原波复核。扩阶累计多付 8.282 s，含全部 12 件重载候选及重建度量的开销。父程序 local+band 共用 CPU 30.660 s，VF 含追加的增量 CPU 17.659 s。另有读入和构板共 0.459 s，离线评分 9.865 s。排除解释器启动及封存写出，运行时的并发负载可能影响墙钟。12 份 local 和 band 的 q 数组均与审计档逐值相等。</p>
+<h2 id="2">2　共享极点的白化拟合</h2>
+<p>本研究对裸 q 面 \(U\) 建模，分布式传输线仍由原板模型处理。采用电路约定 \(e^{+i\omega t}\)，令 \(s=i f_{\rm GHz}\)。进入采用 \(e^{-i\omega t}\) 的全波级联时需要整段共轭。本轮两个实验分别运行。\(U\) 为 50 Ω 归一化矩阵，实系数互易模型写为</p>
+<p>\[
+U(s)=D+sE+K/s+\sum_{j=1}^{r} \frac{R_j}{s-p_j},\qquad \Re p_j&lt;0.
+\]</p>
+<p>\(D,E,K\) 为实对称矩阵。非实极点和复对称留数成共轭对，实极点用实对称留数。阶数 \(r\) 按共用的标量分母计数，一对复极点占两阶，另有显式 \(K/s\) 和 \(sE\)。这与最小多端口状态维数可能不同。严格稳定限于扣除储能项后的有理部分。\(K/s\) 允许原点边界极点，\(sE\) 允许电容的高频斜率，不能将整个模型宣称为严格稳定的有界传递函数。</p>
+<ul>
+<li>按 <a href="https://www.sintef.no/globalassets/project/vectfit/vector_fitting_1999.pdf">Gustavsen 与 Semlyen 的移极法</a>，对复互易上三角的逐频 GLS 估计共同拟合分母。初始共轭频率均匀放在 0.45 到 4.05 GHz 开区间，实部 −0.04，奇数阶另加 −1 实极点。每轮消去各响应的分子，求 \(1+\sum_j c_j/(s-a_j)\) 的零点，右半平面零点关于虚轴反射。最多 12 轮。该步为未加权移极，随后的精修采用完整的原始波协方差。</li>
+<li>令实堆叠的局部导纳为 \(u_i\)，三臂原波预测为 \(g_i(u)\)。用独立 C 选出的 A/B 参考根固定三臂联合方差 \(\Sigma_i\)，其中保留五锚噪声传播与对角、非对角的不同方差。以原程序的 \(J_i=\partial g_i/\partial u\) 构造 \(L_i^T L_i=J_i^T\Sigma_i^{-1}J_i\)。精修最小化 \(\sum_i\lVert L_i(u_i(p,R)-u_i^{\rm local})\rVert^2\)。这是原波 GLS 在逐频解处的二次近似。</li>
+<li>固定极点，用列归一化 QR 线性消去全部实矩阵系数。以对数阻尼和正频率迭代极点，取变量投影的主项 \((I-QQ^T) (\partial A/\partial p) c\) 作 Gauss–Newton 切线，省去与残差成正比的项。最多 20 次函数评价。对数坐标限制在 [−11.52, 5.31]。任何达到上限但已有有限候选者仍须通过无源性和原波复核。上限不构成驻点证据。</li>
+<li>在修正后的每一阶重新评价非线性白化原波 \(S=\sum_i\lVert\Sigma_i^{-1/2}(g_i(\widehat u_i)-w_i)\rVert^2\)，统一最小化 \(S+2kN/(N-k-1)\)。\(m=n(n+1)/2\)，\(N=4m\times141\) 是经图表映射后两组臂差的实读数，\(k=m(r+3)+r\)。这是固定噪声、名义维数下的 AICc 型评分。约束活跃度、拟合图表与协方差估计使之不具备精确无偏风险的解释。</li>
+<li>0–8 阶主设计保留。追加规则为若优胜模型 \(S&gt;2N\) 或全无可行候选，则再算 9–16 阶并在所有可行阶中重选。只有四端口双通带触发，\(N=5640\)，原八阶 \(S=3078979.6\)，十四阶 \(S=5416.5\)。这一门由已经观察的原波失配触发制定，未使用裸 q、背景或 X 留出。</li>
+</ul>
+<h2 id="3">3　全轴正实性</h2>
+<p>对 \(U_0=U-sE-K/s=D+C(sI-A)^{-1}B\) 构造实状态空间。设 \(D-\eta I\succ0\)，\(\eta=10^{-6}\)。借鉴 <a href="https://iris.polito.it/handle/11583/1401334">Grivet-Talocia 的 Hamiltonian 穿越检验</a>，这里直接求</p>
+<p>\[
+H=\operatorname{diag}(A,-A^T)-
+\begin{bmatrix}B\\ C^T\end{bmatrix}
+(2D-2\eta I)^{-1}
+\begin{bmatrix}C &amp; -B^T\end{bmatrix}.
+\]</p>
+<p>由矩阵行列式引理，虚轴上 \(\det(sI-H)=0\) 等价于 \(\det(U_0(s)+U_0(-s)^T-2\eta I)=0\)，因为 \(A\) 严格稳定。实系数使虚轴的后者对应 Hermitian 部的本征值到达 \(\eta\)。若无虚轴根，且无穷端所有本征值在门限上方，则连续性保证整条轴都在门限之上。每个固定向量对应的标量实部调和，据最小值原理该结论延至右半平面。另对 \(E,K\) 施加半正定约束，因 \(\Re s\) 与 \(\Re(1/s)\) 在该半平面均为正，两项只增加耗散下界。</p>
+<p>数值计算中以 \(|\Re \lambda|/(1+|\Im\lambda|)\le10^{-7}\) 判疑似虚轴根，辅以零频、对数网格、极点中心、穿越区间中点检查。若发现负方向 \(v\)，沿 \(v^T\Re U_0(i f)v\) 或 \(v^T Mv\) 对 \(M=D,E,K\) 添加线性切平面，在精修 QR 的 Fisher 坐标中用二次规划缩小系数改动。至多交换 16 轮，必要时加半正定对角修正并逐次重检。所有入选模型均有 \(D&gt;2\eta I\)、\(E,K\succeq0\)，Hamiltonian 无虚轴穿越。追加规则入选模型最小相对轴距为 0.001317。浮点特征值检查没有区间算术的舍入保证。</p>
+<p><a href="evidence/a_checks.json">算例核验</a>中，状态空间与偏分式最大绝对差为 \(1.47\times10^{-13}\)，Fisher 设计矩阵误差为 \(2.84\times10^{-14}\)，对数极点切线相对中心差分误差为 \(2.19\times10^{-10}\)。全部 116 个候选中，33 个达到 20 次精修上限，40 个进入保守对角回退。二端口通带的三阶候选中有一次二次规划未报成功，最终未入选。追加规则选中的二端口 DUT 1 与四端口不等端口均达到精修上限，后者进入回退。修正前 \(D\) 不够正时，穿越数栏用 −1 标记并先修 \(D\)。</p>
+<h2 id="4">4　能保住窄峰，也能拟合并不存在的峰</h2>
+<p>令 \(P_\gamma(s)=(s+\gamma-i b)^{-1}+(s+\gamma+i b)^{-1}\)。当 \(\gamma&gt;0\) 时，两项在右半平面均有正实部。加入 \(\gamma P_\gamma(s)vv^T\) 可以在 \(b\) 附近保持有限峰值而令 \(Q=\sqrt{b^2+\gamma^2}/(2\gamma)\) 任意增大。固定极点误差可忽略、白化噪声为单位方差且真响应位于所拟合线性空间时，最小二乘拟合噪声能量的期望为投影秩。跨频共享使这部分能量低于逐频自由拟合。极点偏差、错阶、选根、选阶及先验失配都会改变该判断。</p>
+<figure><a href="figures/a_resonances.png"><img loading="lazy" alt="原始电路、拟合频响、物理及伪极点" src="figures/a_resonances.png"></a><figcaption>原始电路、拟合频响、物理及伪极点</figcaption></figure>
+<p><a href="figures/a_resonances.pdf">同图矢量版</a> · <a href="evidence/dense_q.csv">逐频间离线核算</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/dense_audit.py">母版直接偏分式复算</a></p>
+<ul>
+<li>二端口陷波的拟合极点为 \(-0.023864+i2.5484\) GHz，\(Q=53.4\)。在原 25 MHz 步长的样本上，最低传输为 −25.19 dB。频带 GLS 仅到 −19.22 dB，正实 VF 到 −25.21 dB。四端口双通带的一条透射幅度看似已接近，完整导纳仍可严重错估。两者分母、参考面和信息量均不同。</li>
+<li>两件不等端口的采样最坏误差 1.383% 与 1.044% 仍高于 band 的 0.938% 与 0.891%。离线按 0.25 MHz 解析复算时，2p 在 2.20575 GHz 达到 2.138%，4p 在 1.71075 GHz 达到 3.274%。后者拟合出 \(Q\simeq239\) 的伪极点。高 Q 是模型的可能表示，极点本身需要另行验证。</li>
+<li>取 \(b=2.2125\) GHz。在 \(1+10^{-3}(s+1/s)-2\gamma P_\gamma\) 中取 \(\gamma=10^{-4}\) GHz，原 141 点的实部最小为 0.999872，中心却约 −1。Hamiltonian 检出 2.2124、2.2126 GHz 两处穿越，修正后穿越消失。反过来，正实模型 \(1+\gamma P_\gamma\) 取 \(\gamma=10^{-7}\) GHz，与常数 1 在网格上最多相差 \(8.02\times10^{-6}\)，在中心相差 1。此处量纲为裸导纳差，接收噪声要经原波切线映射后才可比较。25 MHz 扫频无法对任意高 Q 给出统一稳定的恢复保证。</li>
+<li>三臂所有方法共用原逐频选根。115 个 A/B 多根格中，最终 q 与最近离线真支代理一致，逐频 GLS 本身已经达到 0 错支。四端口双陷波 3.750 GHz 两根的独立 C 分数为 49.203 与 \(5.026\times10^6\)，均超修订绝对门，追加规则该点误差仅 0.162%。因此 12/12 只针对裸 q 门。结果没有证明正实性独自排除分布式竞争根。</li>
+</ul>
+<h2 id="5">5　复算</h2>
+<p>在项目根按<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p8-causal-20261212/research/pm_ext_p8_causal_loewner_debye_20261212/requirements.txt">环境清单</a>安装依赖。首次校准使用 Python 3.13、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2，母工程还使用 scikit-rf。入口要求父审计的 12 份 raw.npz、B 审计脚本和冻结 JSON、Regime III 的 branch_history、branch_model、branch_study 及硬件 bench、calibration、circuit_twin、simulate、touchstone_io 模块。如果还有原 matched.npz，评分阶段会同时核查 local、band 的数组。</p>
+<pre><code class="language-bash">p=research/pm_ext_p8_causal_loewner_debye_20261212
+python -B &quot;$p/a_test.py&quot;
+python -B &quot;$p/a_run.py&quot; local
+python -B &quot;$p/a_run.py&quot; fit
+python -B &quot;$p/a_run.py&quot; extend
+python -B &quot;$p/a_run.py&quot; score
+python -B &quot;$p/dense_audit.py&quot;
+python -B &quot;$p/a_figures.py&quot;
+</code></pre>
+<p>阶段 local 写本机临时 pickle 供后续阶段使用，请仅载入自己刚生成的文件。封存和评分均为 NPZ 与 JSON。两条规则分别位于本轮制品的 <code>a/seal/</code>、<code>a/extended/</code>。使用 <code>k=int(z["selected"])</code>，<code>p=z[f"poles_{k}"]</code>，<code>c=z[f"coeff_{k}"]</code>，对正频率一维数组 <code>f</code>（GHz），可由 <code>a_vf.matrices(a_vf.basis(1j*f,p)@c,int(z["n"]))</code> 求值。每个复共轭对仅保存正频代表，配套实系数行依次为复留数的实部、虚部，前三行依次为 D、E、K 的上三角。保留同阶修正前系数 <code>pre_{k}</code> 与所有候选。逐频评分、候选分支及留出波在 <code>a/scores/</code>。</p><footer>Inv_SLAM　·　Port–Maxwell　/　<a href="index.html">研究结论</a>　<a href="handoff.html">复现入口</a>　<a href="../experiment_handbook/index.html">实验手册</a></footer></article></main></body></html>
