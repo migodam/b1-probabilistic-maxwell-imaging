@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>联合优化 · 互易端口的几何与符号</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html">研究结论</a><a href="theory.html">几何与证明</a><a href="calibration/index.html">互易校准</a><a href="joint.html" aria-current="page">联合优化</a><a href="protocol.html">三维设计</a><a href="handoff.html">复算与交接</a><a href="atlas.html">交互切片</a></nav></header>
+<main><h1 id="_1">校准误差和材料误差能否分开</h1>
+<p><a href="index.html">主报告</a> · <a href="theory.html">推导</a> · <a href="joint-protocol.html">设计及追加原因</a> · <a href="joint.py">代码</a></p>
+<p><strong>测得的留出波可以更准，材料却更差。</strong> 方向是否一致取决于前端漂移、网格偏差和优化器停在何处。这里只用两件已知几何的双块材料，每件的两种网格、两种漂移是配对条件。它们不进入高分辨率六体模统计。</p>
+<h2 id="_2">什么被固定，什么参与优化</h2>
+<p>使用原三维矢量 VIE，3 GHz、16 口、4 主动，原 24 码中 18 个训练、6 个留出。每个立方体由两个各占 8 个粗格的已知区域组成，区域外固定为空，区域内实幅在 \([0,4]\)，虚部为实部的 2%。J0 真幅为 (1.25, 2.10)，J1 为 (1.70, 0.95)，离线计分时读取。6³ 反演，6³ 同格采集或逐轴复制材料后用 12³ Galerkin 采集，已消除几何重采样歧义。相同材料、相同权重的初值均为 (0.6, 0.6)。这种已知分区试验只考察介电对比度，无法验证自由拓扑反演。</p>
+<p>给每个加载后的四口 \(S_k(x)\) 计算 \(Y_k=(I-S_k)(I+S_k)^{-1}\)。名义波图表 \(N_0\) 将 \(Y_k\) 映回 \(S_k\)。五个独立替换标准取绝对导纳 \(I,2I,3I,I+\operatorname{diag}(.25,.75,1.5,2.5),1.5I+L_{\rm ring}/2\)。有漂移时仅目标读数施加 \(D S_k D\)，\(D\) 对角相位为 \(0.025(1,-.7,.6,-1)\) rad，测量实部和虚部各加标准差 \(2\times10^{-4}\) 的高斯噪声。两种网格和漂移共享同一噪声方向。校准、材料均用互易上三角单向观测。</p>
+<p>背景 GLS 从 \(N_0\) 起步对标准作辛 GN，协方差为标量乘单位阵。固定臂锁定结果。交替臂按 \(f=\sum_{18}\|r_{\rm target}\|^2+\lambda\sum_5\|r_{\rm standard}\|^2\) 更新材料和全部 36 个复辛方向。单位权对应同噪声独立标准，弱锚取 \(\lambda=.01\)。Schur 对照在实材料、复图表构成的同一切问题中先投影掉图表列再同步回缩。均重算真实 Maxwell 和分式代价，多次不降即停。H 为六个未参与拟合的开关码，含目标期漂移，单位是每实分量热噪声。它与主实验的 H1 新探头、H2 新频率不同。</p>
+<h2 id="_3">切分网格、漂移与停机</h2>
+<p>表内按全体积连续材料 L2 归一化，列出百分误差。所有非零体素即内部，背景由已知支撑强制为零。端口 H 是实虚分量合并 RMS。长交替取 256 轮上限，Schur 取 32 轮上限。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>体模</th>
+<th>采集格</th>
+<th>漂移</th>
+<th style="text-align: right;">固定 GLS %</th>
+<th style="text-align: right;">单位权交替 %</th>
+<th style="text-align: right;">单位权 Schur %</th>
+<th style="text-align: right;">弱锚 Schur %</th>
+<th style="text-align: right;">H 固定 → 单位权交替</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J0</td>
+<td>6³</td>
+<td>无</td>
+<td style="text-align: right;">0.493</td>
+<td style="text-align: right;">0.259</td>
+<td style="text-align: right;">0.264</td>
+<td style="text-align: right;">1.341</td>
+<td style="text-align: right;">1.412 → 0.925</td>
+</tr>
+<tr>
+<td>J0</td>
+<td>6³</td>
+<td>有</td>
+<td style="text-align: right;">0.612</td>
+<td style="text-align: right;">2.484</td>
+<td style="text-align: right;">2.474</td>
+<td style="text-align: right;">1.434</td>
+<td style="text-align: right;">8.411 → 1.241</td>
+</tr>
+<tr>
+<td>J0</td>
+<td>12³</td>
+<td>无</td>
+<td style="text-align: right;">4.514</td>
+<td style="text-align: right;">4.469</td>
+<td style="text-align: right;">4.480</td>
+<td style="text-align: right;">2.284</td>
+<td style="text-align: right;">4.676 → 1.167</td>
+</tr>
+<tr>
+<td>J0</td>
+<td>12³</td>
+<td>有</td>
+<td style="text-align: right;">2.244</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">2.900</td>
+<td style="text-align: right;">7.339 → 1.283</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>6³</td>
+<td>无</td>
+<td style="text-align: right;">0.052</td>
+<td style="text-align: right;">0.402</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;">2.469</td>
+<td style="text-align: right;">1.173 → 0.875</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>6³</td>
+<td>有</td>
+<td style="text-align: right;">5.381</td>
+<td style="text-align: right;">4.060</td>
+<td style="text-align: right;">4.110</td>
+<td style="text-align: right;">1.524</td>
+<td style="text-align: right;">8.093 → 1.187</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>12³</td>
+<td>无</td>
+<td style="text-align: right;">22.162</td>
+<td style="text-align: right;">16.713</td>
+<td style="text-align: right;">16.646</td>
+<td style="text-align: right;">13.911</td>
+<td style="text-align: right;">8.355 → 1.363</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>12³</td>
+<td>有</td>
+<td style="text-align: right;">20.474</td>
+<td style="text-align: right;">15.858</td>
+<td style="text-align: right;">15.791</td>
+<td style="text-align: right;">13.764</td>
+<td style="text-align: right;">11.716 → 1.521</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="校准锚权重、材料误差和留出误差" src="figures/joint.svg" /></p>
+<p><strong>短预算会改变结论。</strong> J0 跨格、有漂移，固定背景误差 2.244%。单位权交替第 16 轮为 9.194%，第 91 轮降至 0.761%。同一目标交给 Schur，第 6 轮为 0.793%。因此只报 16 轮会错判这一例。相反，J0 同格、有漂移时，即使放足预算并更换求解路径，两条单位权联合解仍约 2.48%，差于固定的 0.61%。校准参数可以拟合一部分材料响应。J1 跨格无漂移的单位权解将 H 从 8.36σ 降到 1.36σ，材料仍有 16.71% 误差，且标准残差由 0.46σ 增至 3.82σ。</p>
+<p><strong>信息与时间。</strong> 在各自终点计算最弱广义信息比例 \(\lambda_{\min}(H_\lambda,H)\)。八个配对条件的中位数在长交替单位权为 0.0671、弱锚为 0.00508。按精确局部二次交替，后者的慢方向每轮仍留下约 99.49% 的误差。弱锚交替全部触及 256 轮，不能用它代替收敛解。在 J0 跨格有漂移时，弱锚 Schur 使 H 进一步降至 1.02σ，材料却退到 2.90%。标准弱化后，数据拟合的改善不足以判定材料精度。</p>
+<p>M4 单进程，时钟包括器件装配、标准拟合、训练、同次未用码计算和终点信息矩阵。固定背景、单位权长交替、弱锚长交替三者配对墙钟中位分别 0.437、3.163、6.244 秒。单位权 Schur 的中位为 0.409 秒、7 轮，弱锚为 0.270 秒、5.5 轮。同机并发有变动。长档固定臂 6/8 回溯未降，2/8 相对代价停止，单位权交替全部相对代价停止。单位权与弱锚 Schur 分别有 2、1 个回溯未降。首轮短档将零改变量也计为相对代价停止，后续单列。所有档均保留，未作统计显著性推论。</p>
+<p><a href="evidence/joint.csv">16 轮原表</a> · <a href="evidence/joint_long.csv">长交替表</a> · <a href="evidence/joint_schur.csv">Schur 表</a> · <a href="handoff.html">复算说明</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_manifold_riemannian_20261212/JOINT_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

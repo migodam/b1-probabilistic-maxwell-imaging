@@ -232,3 +232,9 @@ p4_bae、p4_switch、p4_code_irls、p4_frequency 分别处理网格误差、级�
 ## 正实共享极点和 Debye 装载切线
 
 查 p8_positive_real_vf_20261212 和 p8_debye_maxwell_20261212。同频同材料复用开路场，实频变化时重解。 [中文报告](../pm_ext_p8_causal_loewner_debye_20261212/index.html) · [三场切片](../pm_ext_p8_causal_loewner_debye_20261212/viewer.html) · [复算](../pm_ext_p8_causal_loewner_debye_20261212/handoff.html)
+
+<!-- PM_P3_MANIFOLD_20261212 -->
+
+## 低频材料预测能否识别高频隐藏端符号
+
+pm_p3_symplectic_20261212 校准，pm_p3_siegel_20261212 拟合，pm_p3_sign_20261212 跨频检验，pm_p3_joint_20261212 联合更新。 [主报告](../pm_ext_p3_manifold_riemannian_20261212/index.html) · [校准](../pm_ext_p3_manifold_riemannian_20261212/calibration/index.html) · [复现](../pm_ext_p3_manifold_riemannian_20261212/handoff.html)

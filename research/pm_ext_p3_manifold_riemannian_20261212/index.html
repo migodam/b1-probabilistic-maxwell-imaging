@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究结论 · 互易端口的几何与符号</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　2026-12-12</div><nav><a href="index.html" aria-current="page">研究结论</a><a href="theory.html">几何与证明</a><a href="calibration/index.html">互易校准</a><a href="joint.html">联合优化</a><a href="protocol.html">三维设计</a><a href="handoff.html">复算与交接</a><a href="atlas.html">交互切片</a></nav></header>
+<main><h1 id="_1">低频材料预测能否识别高频隐藏端的符号</h1>
+<p><strong>Port–Maxwell · 流形几何与黎曼优化 · 2026 年 12 月 12 日</strong></p>
+<p><a href="atlas.html">切换体模与预算</a>　<a href="theory.html">几何推导</a>　<a href="calibration/index.html">射频校准</a>　<a href="joint.html">联合优化</a>　<a href="handoff.html">代码与数据</a></p>
+<p><strong>在已知失败的 80 dB 空心立方体上，只改原两阶段解的一个端口方向，并同步变换局部 Fisher 权重，材料相对 L2 从 0.89980 降到 0.38385。</strong> 校正前后的加载波逐项相同。Siegel–Bergman 拟合加跨频检验得到 0.38392，一步式 Port–Maxwell 为 0.38750。真正能区分两支的额外信息来自低频重建、共享材料和已定向的阵列模型。仅靠单频加载波，任何信噪比下都无法作出这种判断。</p>
+<p>70 dB 六件的两阶段方法间差异很小，逐件材料误差相差至多 0.000032。上游 64 口校准在迭代次数少时能从辛坐标获益，增加预算后两种坐标的差距明显缩小。开关板使用过期表征、桥图断开或差分波埋入噪声时，即使有唯一的符号最优解，材料读出仍可能失效。</p>
+<blockquote>
+<p>本研究复用 Zheng Huijie 的 Port–Maxwell V8 及项目团队已经公开分析过的合成数据。核心个案已知，选支规则经过合法输入试算并在新材料求解前固定。结果说明故障机制，外推到未知物体仍需独立验证。所有端口结果都是仿真复波，没有实体板实测。</p>
+</blockquote>
+<p><img alt="对 12 个隐藏端逐一变号时，空场距离和跨频距离给出不同选择。右边两图是空心立方体材料和留出探头误差。" src="figures/branch.svg" /></p>
+<p>图 1　左图用单口翻转解释方向冲突，计算时检查全部 4,096 个组合。右侧均取长预算。<a href="figures/branch.pdf">矢量 PDF</a></p>
+<h2 id="_2">一、从加载波的对称性定位故障</h2>
+<h3 id="_3">一次保持原波完全不变的干预</h3>
+<p>在 16 口中固定主动端 0、4、8、12 的极性。将其余 12 端任意变号，记 \(D=\operatorname{diag}(I_A,D_B)\)，\(D_B^2=I\)。对角负载 \(\Gamma\) 与 \(D_B\) 对易，因此</p>
+<p>\[
+ W_\Gamma(S)=S_{AA}+S_{AB}(I-\Gamma S_{BB})^{-1}\Gamma S_{BA},
+ \qquad W_\Gamma(DSD)=W_\Gamma(S).
+\]</p>
+<p>母算法已枚举全部符号，用最靠近空场的代表元进入材料阶段。空场可作定向先验，材料改变足够大时这个选择会偏离真实网络。本轮让同一材料的低频数据提供另一份不使用该件高频观测的预测。</p>
+<ol>
+<li>保留各自的第一阶段拟合和空场定向。用 2.4、3.0 GHz 依次进行 7、9 次上限的材料拟合，在 3.6、4.2 GHz 用三维 Maxwell 正演预测开路矩阵 \(P_f\)。没有增加训练码，也未使用留出频率。</li>
+<li>每个高频独立求 \(\min_D\|D\hat S_fD-P_f\|_F^2\)。互易矩阵取上三角镜像。边权为 \(\operatorname{Re}(\overline{\hat S_{ij}}P_{ij})\)。把四个已知端合成一个正锚，枚举得到离散最优，再检验 13 阶 SDP 对偶矩阵。低两频本身仍依赖空场定向。</li>
+<li>令 \(T_d\) 在物理上三角的实部、虚部上分别乘 \(d_i d_j\)。对原网络目标与白化因子一起做 \((\hat s,W)\mapsto(T_d\hat s,WT_d)\)，从统一初值重跑整段材料反演。原 Fisher 所有方向均保留。代码只根据候选得分选支，没有指定需要翻转的端口。</li>
+<li>对每个终点同时检验原始加载波、材料、独立探头 H1 和频外波 H2。全部预测保存并核对物理残差后再计分。原基线沿用母实验封存数组。</li>
+</ol>
+<p>旧解仅在 <strong>4.2 GHz 的 14 号端口</strong>（从零计数）发生改变。非对角亲和度从 0.0637761 升至 0.0711635，与次优相差 0.00490568，未归一化对偶谱隙为 0.00152918。24 码加载波差的范数为零。事后用完整参考网络比较，该频相对误差从 0.60461 降为 0.46441。新 Siegel 拟合原本就在所选方向，误差 0.45830，检验未再改变它。因此新臂在此例不加检验也会给出同一数组。</p>
+<h3 id="_4">空腔与端口能否一起恢复</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>80 dB，长预算</th>
+<th style="text-align: right;">材料 Rel-L2 ↓</th>
+<th style="text-align: right;">细格 Rel-L2 ↓</th>
+<th style="text-align: right;">内部 ↓</th>
+<th style="text-align: right;">背景 RMS ↓</th>
+<th style="text-align: right;">IoU .30 ↑</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">H1 / σ ↓</th>
+<th style="text-align: right;">H2 / σ ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原 Cayley 两阶段</td>
+<td style="text-align: right;">0.89980</td>
+<td style="text-align: right;">0.91354</td>
+<td style="text-align: right;">0.70288</td>
+<td style="text-align: right;">0.49006</td>
+<td style="text-align: right;">0.52802</td>
+<td style="text-align: right;">1.021</td>
+<td style="text-align: right;">155.97</td>
+<td style="text-align: right;">95.02</td>
+</tr>
+<tr>
+<td>保留原拟合，仅跨频换支</td>
+<td style="text-align: right;"><strong>0.38385</strong></td>
+<td style="text-align: right;"><strong>0.50889</strong></td>
+<td style="text-align: right;">0.28985</td>
+<td style="text-align: right;">0.14481</td>
+<td style="text-align: right;">0.66788</td>
+<td style="text-align: right;">1.144</td>
+<td style="text-align: right;"><strong>36.01</strong></td>
+<td style="text-align: right;">73.47</td>
+</tr>
+<tr>
+<td>Siegel 加跨频检验</td>
+<td style="text-align: right;">0.38392</td>
+<td style="text-align: right;">0.50894</td>
+<td style="text-align: right;"><strong>0.28978</strong></td>
+<td style="text-align: right;">0.14507</td>
+<td style="text-align: right;">0.66707</td>
+<td style="text-align: right;">1.148</td>
+<td style="text-align: right;">36.03</td>
+<td style="text-align: right;">73.51</td>
+</tr>
+<tr>
+<td>一步式 Port–Maxwell</td>
+<td style="text-align: right;">0.38750</td>
+<td style="text-align: right;">0.51129</td>
+<td style="text-align: right;">0.29647</td>
+<td style="text-align: right;"><strong>0.14475</strong></td>
+<td style="text-align: right;"><strong>0.67033</strong></td>
+<td style="text-align: right;">1.142</td>
+<td style="text-align: right;">36.25</td>
+<td style="text-align: right;"><strong>72.56</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="24³ 参考、原两阶段、只换符号、Siegel 和一步式的三个正交原切面与体积" src="figures/hollow_cube_80.svg" /></p>
+<p>图 2　材料实对比度统一为 0–5.5。最后一行显示阈值 0.30 以上体素的外露面。参考体模上方本有圆形开口。可在<a href="atlas.html">切片图册</a>中逐层移动，检查中心和边壁。<a href="figures/hollow_cube_80.pdf">矢量 PDF</a></p>
+<p>原解的总体积最接近真值，却在背景留下较多假材料。在内腔缩进边壁后的公共区域，四种重建的平均对比度依次为 0.449、0.236、0.236、0.235，超过阈值的体积分数为 27.4%、20.3%、21.7%、21.7%。换支大幅减少背景污染，仍有约五分之一的内腔被填入。H2 最优值仍达 72.56 个噪声单位。消除这次崩溃并不意味着已经恢复到热噪声精度。</p>
+<h3 id="_5">为什么原始波相同，两阶段却会崩溃</h3>
+<p>在完全相同的四个长预算材料端点上，分别用真实波目标、原网络中心的局部 Fisher 目标、只换符号后的局部 Fisher 目标重算。下表的数值是四频残差平方和加一次公共材料罚，未除以 \(2\times1,920\)。各列内部可比较，列间不共用零点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>被检验的材料</th>
+<th style="text-align: right;">真实加载波</th>
+<th style="text-align: right;">原局部二次型</th>
+<th style="text-align: right;">换支后局部二次型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原 Cayley</td>
+<td style="text-align: right;">35,817</td>
+<td style="text-align: right;"><strong>35,755</strong></td>
+<td style="text-align: right;">151,324</td>
+</tr>
+<tr>
+<td>仅换支</td>
+<td style="text-align: right;">12,867</td>
+<td style="text-align: right;">186,014</td>
+<td style="text-align: right;"><strong>11,979</strong></td>
+</tr>
+<tr>
+<td>Siegel 加跨频检验</td>
+<td style="text-align: right;">12,867</td>
+<td style="text-align: right;">186,054</td>
+<td style="text-align: right;">11,980</td>
+</tr>
+<tr>
+<td>一步法</td>
+<td style="text-align: right;"><strong>12,836</strong></td>
+<td style="text-align: right;">185,412</td>
+<td style="text-align: right;">12,015</td>
+</tr>
+</tbody>
+</table></div>
+<p>原局部二次型强烈排斥原波代价更低的解。交换符号后，这个排序矛盾大幅缓解。原因是 Maxwell 模型按固定端口方向输出 \(S(\chi)\)。局部二次型用从一个特定网络代表元到 \(S(\chi)\) 的有限差，真实加载公式却把整条离散轨道映到同一组波。若将预测也随坐标一起变换，两阶段代价将保持不变。本次只改变送给固定物理模型的网络代表元及其权重。这就是能用一项受控干预定位的误差来源。<a href="evidence/cross_costs.csv">逐频展开、残差线性项与高阶余项</a></p>
+<h3 id="_6">度量、回缩和符号各起什么作用</h3>
+<p>旧 Cayley 解在 4.2 GHz 的最大奇异值仅 0.27627，全部网络拟合均不超过 0.45241。该例远离无源边界。旧解的数据平方和与空场岭为 243.852 和 93.216，合计 337.068。新网络相应为 242.653 和 94.555，合计 337.208。直接挑第一阶段总代价更小的一方会选中原解。空场岭本身也随代表元变化。</p>
+<p>为了区分几何和求解器，把复对称正交坐标、原波残差、岭续拓、以法矩阵平均对角缩放的阻尼及停止条件全部固定，交叉欧氏或 Bergman 度量、可行加法或 Möbius 回缩。加法若越出严格内点则拒绝。重点频率四种组合均在 23 次评估后停止，与 Bergman 加 Möbius 结果的网络相对差均小于 \(9.26\times10^{-7}\)。在六件、三档 SNR、四频共 72 个配对条件中，最大差为 \(1.55\times10^{-5}\)。这四种消融只在网络层做，未将每种网络都再送进三维反演。现有证据无法把修复单独归功于 Bergman 度量或 Möbius 回缩。</p>
+<p>对 65、70、80 dB 共 18 组材料与噪声配对，两种第一阶段各有 36 次高频判别。全矩阵判据在旧拟合上改动 1 次，新拟合上改动 0 次。仅用主动至隐藏的边会分别改动 2、1 次，直接以低频外推点到局部 Fisher 中心的距离选支则各改动 24 次。后一个判据在核心个案会同时翻 1、5、13、14 四个端口。后两种只作敏感性诊断。</p>
+<p>全部 72 个<strong>高频判别问题</strong>都得到唯一 SDP 最优证书，事后核对也都符合离完整真网络最近的代表元。但 <a href="theory.html">式 (6) 的安全半径</a> 检验通过 <strong>0/72</strong>。例如关键一支的半径为 0.04178，预测到真实网络的 Frobenius 距离为 0.26376。实际误差可以沿着不影响决策的方向出现，球形充分条件因而较保守。目前没有可据以在线承诺真支恢复的预测误差界。<a href="evidence/signs.csv">逐支证书</a>　<a href="evidence/network.csv">全部网络结果</a></p>
+<h2 id="70-db">二、70 dB 六件配对检验</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>体模与原切面 PDF</th>
+<th style="text-align: right;">Cayley</th>
+<th style="text-align: right;">Siegel 加跨频</th>
+<th style="text-align: right;">一步法</th>
+<th style="text-align: right;">Siegel 的 H1 / σ</th>
+<th style="text-align: right;">Siegel 的 H2 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="figures/four_cubes_70.pdf">四立方体</a></td>
+<td style="text-align: right;">0.28992</td>
+<td style="text-align: right;">0.28990</td>
+<td style="text-align: right;">0.28850</td>
+<td style="text-align: right;">7.08</td>
+<td style="text-align: right;">8.63</td>
+</tr>
+<tr>
+<td><a href="figures/eccentric_core_shell_70.pdf">偏心核壳</a></td>
+<td style="text-align: right;">0.30692</td>
+<td style="text-align: right;">0.30689</td>
+<td style="text-align: right;">0.30512</td>
+<td style="text-align: right;">13.00</td>
+<td style="text-align: right;">14.92</td>
+</tr>
+<tr>
+<td><a href="figures/hollow_cube_70.pdf">空心立方体</a></td>
+<td style="text-align: right;">0.33715</td>
+<td style="text-align: right;">0.33715</td>
+<td style="text-align: right;">0.33688</td>
+<td style="text-align: right;">15.79</td>
+<td style="text-align: right;">32.10</td>
+</tr>
+<tr>
+<td><a href="figures/two_cubes_70.pdf">双立方体</a></td>
+<td style="text-align: right;">0.37542</td>
+<td style="text-align: right;">0.37543</td>
+<td style="text-align: right;">0.37671</td>
+<td style="text-align: right;">6.83</td>
+<td style="text-align: right;">9.13</td>
+</tr>
+<tr>
+<td><a href="figures/crossed_bars_70.pdf">交叉棒</a></td>
+<td style="text-align: right;">0.39958</td>
+<td style="text-align: right;">0.39957</td>
+<td style="text-align: right;">0.39856</td>
+<td style="text-align: right;">6.02</td>
+<td style="text-align: right;">8.10</td>
+</tr>
+<tr>
+<td><a href="figures/graded_shell_70.pdf">渐变壳</a></td>
+<td style="text-align: right;">0.25627</td>
+<td style="text-align: right;">0.25627</td>
+<td style="text-align: right;">0.25736</td>
+<td style="text-align: right;">10.34</td>
+<td style="text-align: right;">41.17</td>
+</tr>
+</tbody>
+</table></div>
+<p>前三个数值列为长预算材料 Rel-L2。空心体、核壳和渐变壳取中央格。四立方体、双立方体和交叉棒展示评分后按参考投影能量选出的三个最大能量切面，所有方法使用同样的切面。每个粗切面 \(k\) 配参考细切面 \(2k\)，均从零编号。选图不影响评分和选支。</p>
+<p>两阶段在这六件上均无需改变原有高频方向，阈值 .30 的 IoU 逐件一致。两阶段之间 H1 差异不超过 0.008σ，H2 不超过 0.0035σ。与一步法比，Siegel 材料误差较低的有 2/6，H1 较低的有 4/6，H2 较低的有 2/6。渐变壳的连续误差最小，但新频率的误差最大。</p>
+<p><img alt="各体模相对原 Cayley 的配对差异，负值代表误差较小" src="figures/paired70.svg" /></p>
+<p>图 3　以原 Cayley 逐件为零，向左为误差下降。图中的接近零值也保留在<a href="evidence/imaging.csv">明细表</a>中。<a href="figures/paired70.pdf">矢量 PDF</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>六件中位数</th>
+<th style="text-align: right;">短预算 L2</th>
+<th style="text-align: right;">长预算 L2</th>
+<th style="text-align: right;">细格 L2</th>
+<th style="text-align: right;">内部 L2</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU .30</th>
+<th style="text-align: right;">H1 / σ</th>
+<th style="text-align: right;">H2 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cayley</td>
+<td style="text-align: right;">0.90792</td>
+<td style="text-align: right;">0.32203</td>
+<td style="text-align: right;">0.43178</td>
+<td style="text-align: right;">0.24735</td>
+<td style="text-align: right;">0.09196</td>
+<td style="text-align: right;">0.67804</td>
+<td style="text-align: right;">8.711</td>
+<td style="text-align: right;">12.028</td>
+</tr>
+<tr>
+<td>Siegel 加跨频检验</td>
+<td style="text-align: right;">0.94094</td>
+<td style="text-align: right;">0.32202</td>
+<td style="text-align: right;">0.43177</td>
+<td style="text-align: right;">0.24734</td>
+<td style="text-align: right;">0.09195</td>
+<td style="text-align: right;">0.67804</td>
+<td style="text-align: right;">8.710</td>
+<td style="text-align: right;">12.028</td>
+</tr>
+<tr>
+<td>一步法</td>
+<td style="text-align: right;">0.92067</td>
+<td style="text-align: right;">0.32100</td>
+<td style="text-align: right;">0.43156</td>
+<td style="text-align: right;">0.24632</td>
+<td style="text-align: right;">0.09241</td>
+<td style="text-align: right;">0.67422</td>
+<td style="text-align: right;">8.893</td>
+<td style="text-align: right;">11.954</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里的独立样本数只有六。80 dB 空心体仍是其中同一件。母实验的<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">离散误差分析</a>显示，70 dB 时把细材料体积平均后送入粗格正演，开关波差的中位数已经达到 12.60σ。本文保留这种网格与开关失配，没有把 12³ 的结果外推到 16³ 或更密的反演网格。</p>
+<h2 id="_7">三、两项几何结论及其可用范围</h2>
+<p><a href="theory.html">完整定理与证明</a>给出连续校准和离散判别的共同条件。两种符号问题共享一个 SDP 对偶检验，物理锚点各不相同。</p>
+<p><strong>校准用已知桥的互导定向。</strong> \(N^TJN=-2J\) 固定了复共形辛群的乘子，得到陪集 \(N_0\mathrm{Sp}(2n,\mathbb C)\)。任意切向为 \(N\Omega\)，其中 \(\Omega^TJ+J\Omega=0\)。在左平凡化度量下，黎曼梯度为 \(N\Pi(N^*G)\)，\(\Pi(X)=(X+JX^TJ)/2\)。将原波残差的 Jacobian 限制到这一空间，阻尼 GN 后右乘 Cayley 因子保持约束。推导同时给出含联络项的 Hessian、群指数和该度量下的黎曼指数。</p>
+<p>在标签可分、分母可逆的前提下，全局反号等价，待定方向有 \(2^{n-1}\) 种。将桥相关矩阵按真符号定向后写成 \(W+E\)，其中 \(W_{ij}=q_{ij}|y_{ij}|^2\)。若图连通且</p>
+<p>\[
+  \|\mathcal L(E)\|_2 &lt; \lambda_2(\mathcal L(W)),\qquad
+  \mathcal L(U)=\operatorname{Diag}(U\mathbf 1)-U,
+\]</p>
+<p>则 SDP 唯一解为真符号外积。均匀环的右侧为 \(4w\sin^2(\pi/n)\)。所需误差是经过求逆、标签和特征向量恢复后的误差。在线只能直接检验候选的对偶矩阵。另给出 Burer–Monteiro 行球面梯度、Hessian 及秩亏二阶点证书。实算选用小图精确枚举、环奇偶求解与对偶谱检验，松弛不紧时保留离散解及 ADMM 误差。</p>
+<p><strong>成像用低频预测定向。</strong> 在严格无源复对称内点，令 \(L=I-SS^*\)、\(R=I-S^*S\)。取</p>
+<p>\[
+ g_S(H,K)=\operatorname{Re}\operatorname{tr}(R^{-1}H^* L^{-1}K),\qquad
+ \operatorname{grad} f=L\,\operatorname{sym}(\nabla_E f)\,R .
+\]</p>
+<p>可逆、保互易的无损波链分式变换是此度量的等距映射。选用正交切架，在中心以奇异值的 \(\tanh\) 收缩，再作 Möbius 平移回当前点。在指定的实高斯协方差嵌入下 Fisher–Rao 拉回为 \(4g\)，而实际热噪声信息取决于可见端和负载。本轮将前者用于优化几何，将热噪模型的局部信息留给材料阶段。若仅无源，可能有奇异值为 1。若隐藏端与其他端完全解耦，也会有非平凡稳定子，商只在自由作用的层上是光滑流形。</p>
+<p><img alt="标量 Cayley 导数有方向性，圆盘度量和自然降步的边界变化不同" src="figures/boundary.svg" /></p>
+<p>图 4　标量 Cayley 导数在 \(s\to-1\) 无界，在 \(s\to+1\) 趋向 \(1/2\)。内蕴径向距离 \(\operatorname{atanh}|s|\) 在两边均无界。对于有界欧氏协向量，自然梯度会压低临界方向的步长。等距性不能保证任意目标的梯度都有界。<a href="figures/boundary.pdf">矢量 PDF</a></p>
+<p><a href="evidence/geometry.csv">48 组数值核验</a>中，辛梯度和 Hessian 方向检验最大归一偏差分别为 \(4.99\times10^{-10}\) 和 \(4.27\times10^{-8}\)，无损等距与高斯信息恒等式为 \(1.33\times10^{-15}\) 和 \(8.77\times10^{-15}\)。有耗测试将 \(S\) 和切向同乘 0.7，所得度量比最大仅 0.3993。</p>
+<p><strong>不可判定反例。</strong> 将原 4.2 GHz 空场所有奇数端反向，产生相对距离 0.73989 的两个严格无源网络。在按信号范数定义的 0、10、30、70、100 dB 五档噪声下，24 码原波完全相同，两支残差平方和逐档相同。在等先验二选一且没有额外定向信息时，最小错误率为 \(1/2\)。只增加频点并要求连续，也排除不了整个频带一起变号。<a href="evidence/single_frequency.csv">反例数组摘要</a></p>
+<h2 id="_8">四、校准改善发生在哪里</h2>
+<p>母数据来自<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_full_audit_remediation_20261211/REPORT_ZH.md">同相位与有限开关审计</a>及其使用的开关板孪生。新增删桥和卡滞条件配对复用前端与噪声方向。以下均为相对误差百分数。完整频扫、算法、条件数、时间和全部失败在<a href="calibration/index.html">校准分报告</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>配对条件</th>
+<th style="text-align: right;">母方法</th>
+<th style="text-align: right;">同 SDP 初值加性 GN</th>
+<th style="text-align: right;">辛 GN 与 SDP</th>
+<th>判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四口，1–6 GHz，原噪</td>
+<td style="text-align: right;">0.2975</td>
+<td style="text-align: right;">0.2975</td>
+<td style="text-align: right;">0.2975</td>
+<td>独立加载波中位，3 件各 11 频</td>
+</tr>
+<tr>
+<td>四口，标准波 17.33 dB</td>
+<td style="text-align: right;">40.81</td>
+<td style="text-align: right;">37.20</td>
+<td style="text-align: right;">37.20</td>
+<td>辛法绝对 S 误差仍达 145.93%</td>
+</tr>
+<tr>
+<td>64 口，425 MHz，3 × 15 步</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">0.728</td>
+<td>15 件留出中位，迭代两臂全部触限</td>
+</tr>
+<tr>
+<td>同组，6 × 100 步</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">0.71519</td>
+<td style="text-align: right;">0.71068</td>
+<td>母环代数沿用同一输出</td>
+</tr>
+<tr>
+<td>64 口，6 GHz，原噪</td>
+<td style="text-align: right;">2.004</td>
+<td style="text-align: right;">11.805</td>
+<td style="text-align: right;">2.010</td>
+<td>辛法差分导纳中位误差 4,767%</td>
+</tr>
+</tbody>
+</table></div>
+<p>四口比较齐次 SVD 加原 GLS。64 口保留母结构化环代数法作为原合同对照，另用相同初值、正交归一和矩阵自由 LSMR 比较两种切坐标。该规模没有运行稠密齐次 SVD。四口在同一个端点的切线条件数中位从 204.7 降至 33.25，原噪留出几乎相同。辛法在 425 MHz、1 GHz 和 3 GHz 原噪短预算上，每一件阵列的留出与差分导纳都优于共同加性对照。425 MHz 延长后，差分导纳误差分别为辛 1.97826%、加性 1.97773%。辛法 15 件均按相对代价停止，加性 15 件仍触上限。</p>
+<p><img alt="64 口同阵列配对，增加迭代以后两种图表差距缩小" src="calibration/array_budget.svg" /></p>
+<p>图 5　短档与追加长档，粗线为中位数。<a href="calibration/array_budget.pdf">配对 PDF</a>　<a href="calibration/array64.pdf">四频与证书 PDF</a></p>
+<p>三种反例决定了可以相信什么。</p>
+<ul>
+<li><strong>信号落入差分底噪。</strong> 6 GHz 标准波有 53.38 dB，目标减 OFF 只有 −13.30 dB。15 件中 10 件获得唯一 SDP 解，15 件都未匹配完整真图表的最近列方向。</li>
+<li><strong>跨分量方向无观测。</strong> 64 口切断两座桥后，两种等价差分导纳相差 137.44%，标准、目标和原留出在 425 MHz 完全相同。另加跨分量桥才产生 5.1375% 的预测差。四口理想断成两段时，99 个 SVD 加 GLS 材料读出均失去数值可信度。原值、病态原因及对已保存根的 80 位复核均保留，排除这些材料分数参与排名。</li>
+<li><strong>实际桥与表征不符。</strong> 0.5–4.0 GHz 四口板单桥卡滞，重表征与沿用旧表征都获得 141 张唯一证书，最坏外载波误差却分别为 0.1893% 和 15.32%。两桥卡滞时即使重新表征，仍有 55/141 频点超过 5%，最坏 33.98%。寄生弱边无法稳定代替跨分量标准。</li>
+</ul>
+<p><img alt="四口卡滞、重新表征与过期表征的配对误差" src="calibration/switch_failures.svg" /></p>
+<p>图 6　各频点取三个独立外载中最坏的一项。频点属于同一块合成板。<a href="calibration/switch_failures.pdf">矢量 PDF</a></p>
+<h2 id="_9">五、有限网格下是否应让校准随材料变化</h2>
+<p>将定向后的校准切线、材料切线和独立标准分别记作 \(A,B,C\)。固定背景 GLS 的材料信息为 \(H=B^TB+R_\chi\)。给标准权重 \(\lambda\)，消去图表自由度后</p>
+<p>\[
+ H_\lambda=H-B^TA(A^TA+\lambda C^TC)^{-1}A^TB,
+ \qquad 0\preceq H_\lambda\preceq H.
+\]</p>
+<p>校准能吸收某些系统误差，也会吸收材料信号。局部二次模型精确交替的慢方向收缩因子为 \(1-\lambda_{\min}(H_\lambda,H)\)。锚太弱时，方向损失和慢收敛会同时出现。非线性实算仍需逐步检查真实端口代价。</p>
+<p>另取两个已知分区的双块材料，在 6³ 求解，分别用 6³ 和 12³ 产生测量，配对增加目标期相位漂移。每组 18 个训练码和 6 个留出码。J0 跨格有漂移时，固定 GLS 误差 2.244%，单位权交替第 16 轮为 9.194%，延长到第 91 轮降至 0.761%，Schur 联合步第 6 轮为 0.793%。J0 同格有漂移时，交替使留出从 8.411σ 降为 1.241σ，材料却由 0.612% 恶化到 2.484%。弱锚交替 8 个条件全部触及 256 轮上限。<a href="joint.html">完整对照与停止原因</a></p>
+<p><img alt="同格、跨格与目标期漂移下的材料、独立外推和信息比例" src="figures/joint.svg" /></p>
+<p>图 7　星号表示存在目标期相移。已知分区试验独立于上面的六件自由体素反演。<a href="figures/joint.pdf">矢量 PDF</a></p>
+<h2 id="_10">六、统一合同和实际代价</h2>
+<p><strong>数据和先验。</strong> 主组复用 48 秒名义采集的同一复波，每频 24 码，每码四个主动端，四频合计 1,920 个实训练分量。16 口三维矢量 Maxwell VIE 在 24³ Galerkin 格采集，在 12³ 粗格反演。共享自由体素 \(x=\operatorname{Re}\chi\in[0,5.5]\)，初值 0.025，\(\operatorname{Im}\chi=0.02(3\,\mathrm{GHz}/f)x\)。材料罚为 \(0.15\|x\|^2+3\|\nabla_h x\|^2\)，与残差平方和一起取半。沿用各材料外折的网络岭，按原先另外五件逐码留一的 24 折实际评分重聚合。不为新臂重新选参。一步法直接拟合训练复波。</p>
+<p><strong>计分。</strong> 主 Rel-L2 比较粗格重建与细格体积平均，细格误差直接比较复制到细格的解和细真值。内部和背景只取所有细子格全有材料、全无材料的粗格。IoU 和体积比均在 24³ 上计算。H1 是两个从未参与拟合的开路探头，H2 是 4.6 GHz 上相同名义码的四口波，按复数 RMS 除以 \(\sqrt{2}\sigma_{\rm real}\)。22 个方法与样本组合共保存 44 组材料和留出预测。所有原 Maxwell 残差最大为 \(2.00\times10^{-6}\)，低于 \(10^{-5}\) 的求解门槛。</p>
+<p><strong>预算。</strong> 材料阶段先按 7、9 次上限续拓，再做四频 40 次 TRF–LSMR。短档为此时的最后接受点。长档继续带盒 GN，每段 65 次，最多三段，四频总上限 235。70 dB 长档全部按相对代价停止。空心体 80 dB 的原臂用满四频 235 次，其余三臂分别在 125、109、122 次按相对代价停止。短档四者的 Rel-L2 为 0.71598、0.70193、0.70029、0.71174，H1 为 174.90、177.89、180.20、188.92σ。此时换支还没有带来 H1 优势。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>样本与方法，长预算</th>
+<th style="text-align: right;">网络及定向 s</th>
+<th style="text-align: right;">拟合 CPU s</th>
+<th style="text-align: right;">拟合与预测墙钟 s</th>
+<th style="text-align: right;">再加外折分摊 s</th>
+<th style="text-align: right;">格林算子右端次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80 dB 原 Cayley</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">910.31</td>
+<td style="text-align: right;">994.72</td>
+<td style="text-align: right;">1,042.23</td>
+<td style="text-align: right;">863,731</td>
+</tr>
+<tr>
+<td>80 dB 仅换支</td>
+<td style="text-align: right;">4.91</td>
+<td style="text-align: right;">259.37</td>
+<td style="text-align: right;">469.85</td>
+<td style="text-align: right;">517.36</td>
+<td style="text-align: right;">421,885</td>
+</tr>
+<tr>
+<td>80 dB Siegel 加跨频</td>
+<td style="text-align: right;">7.94</td>
+<td style="text-align: right;">251.06</td>
+<td style="text-align: right;">491.73</td>
+<td style="text-align: right;">539.24</td>
+<td style="text-align: right;">358,886</td>
+</tr>
+<tr>
+<td>80 dB 一步法</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">471.45</td>
+<td style="text-align: right;">531.24</td>
+<td style="text-align: right;">531.24</td>
+<td style="text-align: right;">397,672</td>
+</tr>
+<tr>
+<td>70 dB 原 Cayley 中位</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">245.07</td>
+<td style="text-align: right;">313.16</td>
+<td style="text-align: right;">384.26</td>
+<td style="text-align: right;">227,646.5</td>
+</tr>
+<tr>
+<td>70 dB Siegel 加跨频中位</td>
+<td style="text-align: right;">8.81</td>
+<td style="text-align: right;">155.55</td>
+<td style="text-align: right;">273.56</td>
+<td style="text-align: right;">344.66</td>
+<td style="text-align: right;">224,836.5</td>
+</tr>
+<tr>
+<td>70 dB 一步法中位</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">234.24</td>
+<td style="text-align: right;">273.44</td>
+<td style="text-align: right;">273.44</td>
+<td style="text-align: right;">223,529.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>均为 Apple M4 CPU。14 个原 Cayley 和一步法任务使用父批实测计时、封存材料与复波，本轮重算分数。8 个新任务实际跑完反演。并发负载不同，墙钟不能直接当作算法加速比。拟合 CPU 含网络与定向，未含留出预测。墙钟另计预测，跨频方法另付低频重建和高频传播。外折列是沿用历史选择成本后的总数。共享装配、采集和离线评分另列或不计入。校准主表 18,156 个端点计时和为 457.57 墙钟秒、219.06 CPU 秒，有限图表重放与追加长档另为 21.37 和 86.71 墙钟秒。<a href="evidence/imaging.csv">三维计时与停机明细</a>　<a href="calibration/results.csv">校准计时</a></p>
+<p><strong>实际建议。</strong> 在已有低频材料与已定向模型的情况下，先对现有 Virtual VNA 网络进行跨频符号检验，随代表元同步搬移 Fisher 权重。保留旧解作为对照，用独立端口查出代理目标失效。桥疑似开路时，优先取得跨可疑分量的真实标准。若只有单频对角加载，又缺少外部极性信息，应保留等价类。在出现新盲样本、可信的预测误差界或独立定向负载之前，不宜把本次修复写成通用恢复保证。</p>
+<p><a href="claims.html">研究起点</a>　<a href="protocol.html">三维冻结与追加设计</a>　<a href="calibration/protocol.html">校准设计</a>　<a href="joint-protocol.html">联合设计</a>　<a href="handoff.html">复算与交接</a>　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p3-manifold-20261212">数据包</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p3_manifold_riemannian_20261212/REPORT_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

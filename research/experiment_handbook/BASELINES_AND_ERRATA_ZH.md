@@ -354,3 +354,9 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## v8 第 8 页尖峰的负载归属
 
 按原数组，256.422%→2.282% 是四端口双通带。逐频未通过的是两端口陷波 6.638%。原扩展六件含两件非共振。正实 VF 的 12/12 来自解封前追加的扩阶规则，初始限 8 阶只过 11/12。 [中文报告](../pm_ext_p8_causal_loewner_debye_20261212/index.html) · [三场切片](../pm_ext_p8_causal_loewner_debye_20261212/viewer.html) · [复算](../pm_ext_p8_causal_loewner_debye_20261212/handoff.html)
+
+<!-- PM_P3_MANIFOLD_20261212 -->
+
+## 低频材料预测能否识别高频隐藏端符号
+
+P3 核实 V8 开关板 0.231% / 0.176% 是首件 Touchstone 跨三个外载，另三 DUT 重放为 0.237% / 0.188%。有限图表转成病态齐次矩阵会污染读出，保留 679 个直接复算和 C2 断图 SVD 的 99 个无效材料读出。SDP 对偶证书认证输入相关矩阵的最优解。 [主报告](../pm_ext_p3_manifold_riemannian_20261212/index.html) · [校准](../pm_ext_p3_manifold_riemannian_20261212/calibration/index.html) · [复现](../pm_ext_p3_manifold_riemannian_20261212/handoff.html)

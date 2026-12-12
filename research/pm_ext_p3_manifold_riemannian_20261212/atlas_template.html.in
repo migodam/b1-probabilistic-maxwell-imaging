@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三维体模切面 · 端口符号与材料</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.68 system-ui,sans-serif;margin:0;color:#142f44;background:#f3f6f7}
+main{margin:auto;width:min(1320px,100%);padding:2.6vw}h1{font-size:clamp(25px,3.5vw,42px);margin:.5em 0 .25em}
+a{color:#006d6b;text-underline-offset:4px}nav,.form,.slider{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+.form,.slider{background:white;padding:12px 18px;border-bottom:1px solid #dde7ec}
+select,button{font:inherit;color:#133149;background:white;border:1px solid #a8bdc3;padding:5px 8px;border-radius:5px}
+input{vertical-align:middle;accent-color:#00756e}button{cursor:pointer}
+#compare{display:grid;gap:10px;min-width:750px}article{padding:10px;background:white}figure{position:relative;margin:8px 0}
+canvas{width:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+#bar{display:inline-block;width:min(245px,31vw);height:12px}
+section{overflow-x:auto;padding:16px 0}small{font-size:13px;color:#466276}b{font-size:17px}
+figure span{position:absolute;left:5px;top:3px;color:white;text-shadow:0 0 3px black;pointer-events:none}
+output{font-variant-numeric:tabular-nums}footer{max-width:65em}
+</style></head><body><main>
+<nav><a href="index.html">返回报告</a><a href="handoff.html">复算说明</a><a href="evidence/imaging.csv">逐件评分</a><a id="vector">下载本件矢量图</a></nav>
+<h1>从三个方向检查空腔和材料</h1>
+<p>点击切片可同步定位另外两张切片。所有方法共用实对比度色标，24³ 参考格对应 12³ 反演格，每个反演格在每轴重复两次。横向滚动可查看全部方法。</p>
+<div class="form"><select aria-label="材料和信噪比" id="case"></select><select aria-label="预算" id="budget"><option value="1">长预算</option><option value="0">短预算</option></select><button id="reset">回到图中平面</button>
+<label><input id="cross" type="checkbox"> 显示十字线</label></div>
+<div class="slider"><div id="cuts"></div><span>Re χ　0 <span id="bar"></span> 5.5</span></div>
+<section><div id="compare"></div></section>
+<footer>每列从上到下为 XY、XZ、YZ。滑块用从零起算的细格编号。列标题下方分别显示材料相对 L2、阈值 0.30 的 IoU、H1 新探头和 H2 新频率的归一误差。坐标处的对比度读取自保存材料。矢量图展示长预算。</footer>
+</main>
+<script>
+const data=__DATA__,lut=__LUT__,el=id=>document.getElementById(id);
+const axes=[[0,1,2],[0,2,1],[1,2,0]],xyz='XYZ';
+let pos=[12,12,12];
+for(const d of data){el('case').add(new Option(d.label));for(const t of d.states){t.values=t.data.map(x=>new Float32Array(Uint8Array.from(atob(x),a=>a.charCodeAt(0)).buffer))}}
+el('bar').style.background='linear-gradient(90deg,'+lut.join(',')+')';
+for(let j=0;j<3;j++){el('cuts').insertAdjacentHTML('beforeend','<label>'+xyz[j]+' <input type="range" min="0" max="23" id="p'+j+'"><output id="v'+j+'"></output>　</label>');el('p'+j).oninput=e=>{pos[j]=+e.target.value;paint()}}
+const current=()=>data[el('case').selectedIndex];
+function reset(){pos=[...current().cuts];paint()}
+function paint(){
+ const view=current(),k=+el('budget').value,root=el('compare');root.textContent='';
+ el('vector').href=view.vector;
+ for(let j=0;j<3;j++){el('p'+j).value=pos[j];el('v'+j).textContent=('0'+pos[j]).slice(-2)}
+ root.style.gridTemplateColumns='repeat('+view.states.length+',1fr)';
+ for(const t of view.states){
+  const panel=document.createElement('article'),n=t.n,a=t.values[t.score?k:0];
+  function value(q){const u=q.map(z=>Math.floor(z*n/24));return a[(u[0]*n+u[1])*n+u[2]]}
+  const stat=t.score?t.score[k].map((x,i)=>x.toFixed(i<2?4:2)):null;
+  panel.innerHTML='<b style="color:'+t.color+'">'+t.name+'</b><br><small>'+(stat?'L2 '+stat[0]+'　IoU '+stat[1]+'<br>H1 '+stat[2]+'σ　H2 '+stat[3]+'σ':'24³ Galerkin<br>独立合成真值')+'</small><br>Re χ = '+value(pos).toFixed(4);
+  for(const [i,j,l] of axes){
+   const fig=document.createElement('figure'),c=document.createElement('canvas');c.width=c.height=480;fig.append(c);
+   const ctx=c.getContext('2d'),q=[...pos];
+   for(let x=0;x<24;x++)for(let y=0;y<24;y++){q[i]=x;q[j]=y;ctx.fillStyle=lut[Math.min(255,Math.max(0,Math.floor(value(q)/5.5*256)))];ctx.fillRect(x*20,(23-y)*20,20,20)}
+   if(el('cross').checked){ctx.fillStyle='#83fff7ac';ctx.fillRect(pos[i]*20+9,0,2,480);ctx.fillRect(0,(23-pos[j])*20+9,480,2)}
+   fig.insertAdjacentHTML('beforeend','<span>'+xyz[i]+xyz[j]+'</span>');
+   c.onclick=e=>{const box=c.getBoundingClientRect();pos[i]=Math.max(0,Math.min(23,Math.floor(24*(e.clientX-box.left)/box.width)));pos[j]=23-Math.max(0,Math.min(23,Math.floor(24*(e.clientY-box.top)/box.height)));paint()};
+   panel.append(fig);
+  }root.append(panel)
+ }
+}
+el('case').onchange=reset;el('budget').onchange=el('cross').onchange=paint;el('reset').onclick=reset;reset();
+</script></body></html>
