@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四频的复波差 · Port–Maxwell</title>
+<style>
+:root{--ink:#142e43;--gray:#4b6573;--sea:#007567;--line:#dbe6e7}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f7;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC",sans-serif;line-height:1.67}
+main{margin:auto;max-width:1160px;padding:clamp(14px,3.3vw,36px)}
+nav,.flex,.controls{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}
+nav{font-size:.91rem;font-weight:600;margin-bottom:27px}a{color:var(--sea);text-underline-offset:4px}
+nav b{margin-left:auto;letter-spacing:.09em;color:var(--gray);font-size:.82rem}
+h1{font-size:clamp(24px,3.6vw,36px);margin:0 0 5px;line-height:1.35}
+p{margin:7px 0 17px;color:var(--gray)}h2{margin:0;font-size:17px}
+.controls{gap:12px 19px;font-size:13px;color:var(--gray);margin:13px 0 18px}
+label,select,button{font:inherit}label{display:flex;flex-direction:column;gap:3px}
+select,button{background:white;border:1px solid #bbd0d1;border-radius:7px;padding:.52em .75em;color:var(--ink);font-size:15px;cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #35aba3}
+.card{padding:18px 20px;background:white;border:1px solid var(--line);border-radius:13px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.card strong{display:block;font-size:clamp(19px,3vw,31px);letter-spacing:-.02em}
+.card small,footer{font-size:13px;color:var(--gray)}footer{margin-top:16px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}
+.legend{font-size:14px;margin:7px 0 0;font-weight:600;gap:5px 18px}
+svg{width:100%;height:auto;display:block;font-variant-numeric:tabular-nums}
+#curve{cursor:crosshair}#cursor{margin-top:9px;display:flex;align-items:center;gap:9px}
+#slider{min-width:55px;flex:1;accent-color:var(--sea)}
+#cursor button{font-size:14px;padding:4px 10px}
+#complexValues{font-size:14px;line-height:1.83;font-variant-numeric:tabular-nums}
+.value{display:flex;justify-content:space-between;border-top:1px solid #e8eff1;gap:5px}
+#message{font-weight:500;color:var(--ink);margin:0 0 18px}
+#err{color:#982f2f;font-weight:bold}
+@media(max-width:780px){nav b{display:none}.grid{grid-template-columns:1fr}.card{padding:13px 12px}.controls{gap:7px}.stats{gap:7px}.stats .card{padding:9px}.stats small{font-size:12px}.stats h2{font-size:14px}#plane{max-width:390px;margin:auto}}
+</style>
+<main>
+<nav><a href="index.html">返回报告</a><a href="gallery.html">三维材料和留出波</a><a href="theory.html">推导</a><b>PORT–MAXWELL　/　08</b></nav>
+<h1>只改变训练损失，复波会向哪边走？</h1>
+<p>两种网络从同一幅材料出发。这一页把 A 的复波减去对照的复波，查看物理模型能否提前预测这份差。4.20 GHz 参加了拟合。独立盲测请看<a href="gallery.html">隐藏接收口和 4.60 GHz</a>。</p>
+<div class="controls">
+<label>材料<select id="obj"></select></label>
+<label>噪声档<select id="db"><option>70</option><option>80</option></select></label>
+<label>对照<select id="ref"><option value="X">A − X　直接第四频</option><option value="L">A − L　仅图像</option></select></label>
+<label>比较时点<select id="stage"><option value="suggestion">网络原始建议</option><option value="two">第二步物理校正</option><option value="final" selected>第三步正式终点</option></select></label>
+<label>端口对<select id="pair"></select></label>
+</div>
+<div id="err" role="status"></div>
+<section id="results">
+<div class="stats" id="stats" aria-live="polite"></div><p id="message"></p>
+<div class="grid">
+<section class="card"><h2>同一端口对的 24 个开关码</h2>
+<div class="flex legend" id="legend"></div>
+<svg id="curve" viewBox="0 0 558 352" role="img" aria-label="逐码波差的实部与虚部曲线"></svg>
+<div id="cursor"><button id="prev" aria-label="前一码">←</button><input id="slider" type="range" min="1" max="24" value="1" aria-label="开关码"><button id="next" aria-label="后一码">→</button><output id="code"></output></div>
+<small>点按任意曲线位置查看同一码的复平面。连线仅帮助从左到右阅读，开关码属于离散观测。</small>
+</section>
+<section class="card"><h2>选中开关码的复平面</h2>
+<svg id="plane" viewBox="0 0 328 286" role="img" aria-label="同一开关码两种线性预测与全波差的复平面"></svg>
+<div id="complexValues"></div>
+</section>
+</div>
+</section>
+<footer>上方三个量都用所选档位全部 240 个复分量。相对误差是预测与全波差之间的欧氏距离除以全波差的范数。零预测的相对误差为 1。余弦用实部与虚部合成的实向量，不作幅度或相位校正。波差以共同的 σ₇₀ 为单位，端口从 1 开始编号，与三维材料页一致。曲线取自归档计算的有效位数，评分请用<a href="evidence/wave_change_cases.csv">双精度逐档表</a>。<a href="evidence/wave_change_objects.csv">两档合并表</a>以独立材料计数。</footer>
+</main>
+<script>
+const frames=__WAVE_DATA__;
+const $=id=>document.getElementById(id),colors=['#2366a5','#00816e','#b64b28'],labels=['直接 H','校正 Q','全波差'];
+const fmt=(n,d=3)=>!Number.isFinite(n)?'—':n===0?'0':Math.abs(n)<.001||Math.abs(n)>=10000?n.toExponential(2):n.toFixed(d);
+const option=(s,v,t)=>$(s).add(new Option(t,v));
+frames.forEach((r,i)=>option('obj',i,r.name));
+$('obj').value='6';
+let ports=[1,5,9,13],idx=0;
+for(let j=0;j<4;j++)for(let k=j;k<4;k++)option('pair',idx++,'P'+ports[j]+' × P'+ports[k]);
+$('pair').value='1';
+$('legend').innerHTML=labels.map((v,i)=>'<span style="color:'+colors[i]+'">'+['●','◆','■'][i]+'　'+v+'</span>').join('');
+function line(x,y,a,b,c,w=1,d=''){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" '+d+'/>'}
+function label(x,y,v,anchor='middle',col='#4b6573',size=11.5){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+col+'" font-size="'+size+'">'+v+'</text>'}
+function dot(x,y,k,r=3.1){
+ const a=' fill="'+colors[k]+'" stroke="white" stroke-width=".8"';
+ if(k===0)return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+a+'/>';
+ let v=k===1?'0,-1 1,0 0,1 -1,0':'-.83,-.83 .83,-.83 .83,.83 -.83,.83';
+ return '<polygon points="'+v+'" transform="translate('+x+' '+y+') scale('+r+')" fill="'+colors[k]+'" stroke="white" stroke-width=".18"/>';
+}
+function render(){
+ const caseId=2*Number($('obj').value)+Number($('db').value==='80'),p=frames[Math.floor(caseId/2)][String(caseId%2)][$('ref').value];
+ const w=p[$('stage').value],code=Number($('slider').value)-1,pair=Number($('pair').value);
+ $('results').hidden=!w;$('err').textContent=w?'':'该时点缺少有效全波预测，未作替换。';if(!w)return;
+ let all=[p.H,p.Q,w],power=x=>x.reduce((a,z)=>a+z*z,0),n=power(w);
+ let stats=all.slice(0,2).map(v=>[Math.sqrt(power(v.map((z,i)=>z-w[i]))/n),v.reduce((t,z,i)=>t+z*w[i],0)/Math.sqrt(n*power(v))]);
+ $('stats').innerHTML=stats.map(([r,a],i)=>'<div class="card" style="color:'+colors[i]+'"><h2>'+labels[i]+' 相对误差</h2><strong>'+fmt(r)+'</strong><small>方向余弦 '+fmt(a)+'</small></div>').join('')+'<div class="card" style="color:'+colors[2]+'"><h2>全波差 RMS</h2><strong>'+fmt(Math.sqrt(n/480))+'</strong><small>以 σ₇₀ 计，按实分量</small></div>';
+ const [a,b]=stats.map(v=>v[0]);
+ $('message').textContent=n===0?'两种方法在此时点预测一致，方向无定义。':(a===b?'两种线性预测误差相同。':(b<a?'校正后的 Q':'直接第四频 H')+' 更接近实际波差。')+(Math.min(a,b)>=1?' 两者均未优于直接预测无变化。':'');
+ let seq=all.map(v=>Array.from({length:24},(_,j)=>v.slice(20*j+2*pair,20*j+2*pair+2)));
+ let s='',m=Math.max(1e-18,...seq.flat(2).map(Math.abs))*1.08;
+ const X=j=>64+20.5*j;
+ for(let d=0;d<2;d++){
+   let Y=y=>88+162*d-60*y/m;
+   s+=label(8,Y(m)-11,d?'虚部':'实部','start','#142e43',13);
+   for(let q of [1,.5,0,-.5,-1]){
+     s+=line(60,Y(q*m),541,Y(q*m),q===0?'#a9bfc5':'#e2ebed');
+     if(Number.isInteger(q))s+=label(53,Y(q*m)+4,fmt(q*m,2),'end');
+   }
+   s+=line(X(code),Y(m),X(code),Y(-m),'#142e43',1.1,'stroke-dasharray="4 3"');
+   seq.forEach((v,k)=>{
+     s+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="1.55" points="'+v.map((z,j)=>X(j)+','+Y(z[d])).join(' ')+'"/>';
+     v.forEach((z,j)=>{s+=dot(X(j),Y(z[d]),k,code===j?5.2:2.9)});
+   });
+ }
+ for(let j=0;j<24;j++)s+=label(X(j),331,j+1,'middle',j===code?'#142e43':'#657c89',j===code?14:10.7);
+ $('curve').innerHTML=s;$('code').textContent='码 '+(code+1);
+ let vals=seq.map(v=>v[code]),mx=Math.max(1e-18,...vals.flat().map(Math.abs))*1.12,ox=163,oy=141;
+ let sx=a=>ox+111*a/mx,sy=a=>oy-111*a/mx;
+ s='';
+ for(let t of [-1,-.5,0,.5,1]){
+  let c=t===0?'#94aeb6':'#e2ebed';s+=line(sx(-mx),sy(mx*t),sx(mx),sy(mx*t),c)+line(sx(mx*t),sy(-mx),sx(mx*t),sy(mx),c);
+ }
+ s+=label(ox,17,'虚部  +'+fmt(mx,2))+label(ox,272,'−'+fmt(mx,2))+label(ox-116,oy+4,'−'+fmt(mx,2),'end')+label(ox+116,oy+4,fmt(mx,2),'start')+label(ox+116,oy+19,'实部','start');
+ vals.forEach(([a,b],k)=>{s+=line(ox,oy,sx(a),sy(b),colors[k],2)+dot(sx(a),sy(b),k,5.3)});
+ $('plane').innerHTML=s;
+ $('complexValues').innerHTML=vals.map(([a,b],k)=>'<div class="value" style="color:'+colors[k]+'"><b>'+labels[k]+'</b><span>'+fmt(a,4)+(b<0?' − ':' + ')+fmt(Math.abs(b),4)+'i</span></div>').join('');
+}
+for(const id of ['obj','db','ref','pair','stage','slider'])$(id).addEventListener('input',render);
+$('curve').addEventListener('pointerdown',e=>{let b=e.currentTarget.getBoundingClientRect();$('slider').value=1+Math.round(((e.clientX-b.left)*558/b.width-64)/20.5);render()});
+for(let v of [-1,1])$(v===1?'next':'prev').onclick=()=>{$('slider').value=(Number($('slider').value)-1+v+24)%24+1;render()};
+render();
+</script>
+</html>

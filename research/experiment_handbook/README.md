@@ -447,3 +447,9 @@ pm_p5v2_contrast_panel_20261213 及 pm_p5_v2_closed_trajectory_confirmation_2026
 ## 体素内可辨性与复波外推
 
 pm_p5v2_moment_panel_20261213 及 pm_p5_v2_closed_moments_confirmation_20261213 各新增六件。开域分别三件异形内腔、三件不同厚度高核，每件跨两档噪声配对，闭腔每件配对四臂。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)
+
+<!-- PM_P5V2_TRANSFER_20261213 -->
+
+## 跨频训练与零样本相干导数
+
+pm_p5v2_transfer_panel_20261213 和 pm_p5_v2_closed_transfer_confirmation_20261213 各新增六件。开域三件分支或折弯腔及三件复合高核，各有两档噪声。闭腔每件有五种配对方法。均已曝光。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)

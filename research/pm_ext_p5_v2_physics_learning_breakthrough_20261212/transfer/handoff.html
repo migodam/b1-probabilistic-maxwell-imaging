@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>复算与交接 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="index.html">跨频校正</a><a href="../denoise/index.html">物理退化训练</a><a href="../native/index.html">全域细网</a><a href="gallery.html">逐码复波</a><a href="frontier.html">三轴比较</a><a href="wave_change.html">差值方向</a><a href="tables.html">逐件表</a><a href="theory.html">公式与证明</a><a href="../transfer_panel/design.html">弯管与交叉核</a><a href="../fresnel_transfer/index.html">实物波导数</a><a href="../cavity_transfer/index.html">闭腔相干项</a><a href="handoff.html" aria-current="page">复算与交接</a><a href="plan.html">开域方案</a><a href="claim.html">物理主张</a><a href="diagnostic.html">提议审计</a><a href="../moments/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">第八轮复算与交接</h1>
+<p><a href="index.html">本轮报告</a> · <a href="theory.html">证明</a> · <a href="tables.html">逐件表</a> · <a href="claim.html">原始主张</a> · <a href="plan.html">冻结方案</a> · <a href="diagnostic.html">离线读出规则</a> · <a href="evidence/package.csv">数值文件清单</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-transfer-20261213">增量数值包</a></p>
+<h2 id="1">1　从保存的数组核对</h2>
+<p>使用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging">既有项目仓库</a>的独立副本。从<a href="../trajectory/handoff.html">第六轮交接</a>追溯前六份数值归档，连同本轮增量包按原相对路径解到同一项目根目录。第七轮的告警公式沿用，开域网络及求解不依赖第七轮学习权重。另看<a href="../fresnel_transfer/handoff.html">实物的历史依赖和原测量权利</a>和<a href="../cavity_transfer/EXTERNAL_INPUTS.csv">闭腔的外部输入</a>。实测原始文件和云端凭据都不在发布包。</p>
+<p>下列命令从项目根执行。全波和网络使用 CUDA 的部分见第 3 节。已归档的预测和评分可在 CPU 上核对。参照<a href="../requirements.txt">软件依赖</a>，需要支持 least_squares 回调的 SciPy 才能重算母法。实际训练使用 Python 3.13.18、PyTorch 2.14.1+cu130、CUDA 13、T4。中文图件需华文黑体或 Noto Sans CJK SC 等中文字库。建议把原始发表副本置于另一目录，复核程序会改写工作副本内的派生表和图。</p>
+<pre><code class="language-bash">set -e
+name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+U=research/$name
+J=.artifacts/$name
+R=$U/transfer
+A=$J/transfer
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+python &quot;$R/verify_training.py&quot;
+python &quot;$R/selection.py&quot;
+python &quot;$R/seal_batch.py&quot;
+python &quot;$R/ambiguity.py&quot;
+python &quot;$R/offline_packet.py&quot; review forecast
+python &quot;$R/offline_packet.py&quot; review project
+for t in evaluate review_open derive repeat alerts propagate prefixes wave_change representation held_noise tables gallery figures
+do
+  python &quot;$R/$t.py&quot;
+done
+python &quot;$R/review_cavity.py&quot;
+python &quot;$R/tp_material.py&quot;
+python &quot;$U/fresnel_transfer/recheck.py&quot;
+</code></pre>
+<p>有原始两个 TP 文件的研究者还可以执行下面三步。第一步从文本解析复数频率、源和接收方向，对主预测逐键独立复算。第二步将归一误差分成与预测向量正交的分量和复比例误差，仅分析，绝不将复比例回写。第三步按源方向和频率分解，检验去掉任一方向或任一频率是否会翻转排序。上述两种分解均为评分后的辅助解释。共同序号对每件取所有方法、两次实例均已受理的最大公共序号。</p>
+<pre><code class="language-bash">python &quot;$R/review_tp.py&quot;
+python &quot;$R/tp_shape.py&quot;
+python &quot;$R/tp_angles.py&quot;
+</code></pre>
+<p>原始实测文件受限时，可用 <a href="../fresnel_transfer/handoff.html">Fresnel 交接</a>的标准库复核和已经发布的逐频结果。不能据此声称重新读取过实测原波。</p>
+<h2 id="2">2　先判断哪一层可能出错</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>要查的物理量</th>
+<th>保存位置与核对方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练信息与新增成本</td>
+<td><a href="evidence/trajectories.csv">轨迹</a>、<a href="evidence/metric.csv">矩阵核对</a>、<a href="evidence/training_audit.json">独立探针</a>、<a href="evidence/training.json">训练</a>、<a href="evidence/loss.csv">损失</a>。探针存于 <code>learn/checks.npz</code>，不必存下成百套稠密矩阵。完整矩阵由 <a href="metric.py">metric.py</a> 重建。</td>
+</tr>
+<tr>
+<td>步数与数据边界</td>
+<td><a href="evidence/validation.csv">15 件开发表</a>、<a href="evidence/selection.csv">比较</a>、<a href="evidence/folds.csv">逐件留一</a>、<a href="evidence/lock.json">正式选择</a>。先检查开发选步是否一致，再看正式成绩。</td>
+</tr>
+<tr>
+<td>解封顺序</td>
+<td><a href="evidence/seal.json">149 条预测</a>、<a href="evidence/parent_seal.json">母法双检查点</a>、<a href="evidence/suggestion_seal.json">附加预测</a>。封存指写完、核对后才允许读目标，不提供密码学防篡改证明。</td>
+</tr>
+<tr>
+<td>实际存档</td>
+<td>数值包中 <code>results/组名/组名编号_档位_方法.npz</code> 及同名 JSON。例为 <code>results/old/old01_70_A.npz</code>。<code>coarse_history</code> 是粗格展开，<code>block_history</code> 是分块提升，<code>last_history</code> 的 0 是自由精修起点，2 是第二步之后的当前受理态。<code>frozen</code>、<code>proposal</code>、<code>learned</code>、<code>anchor</code> 分别为 h、v、网络建议、第一次锚点。<code>end_material</code> 是正式 24³ 结果，<code>end_x</code> 是 12³ 块平均。</td>
+</tr>
+<tr>
+<td>波与物理约束</td>
+<td><a href="evidence/descent.csv">逐步审核</a>、<a href="evidence/jobs.csv">原始计时</a>、<a href="evidence/front.csv">前端与共同输入</a>、<a href="evidence/scores.csv">原波与图像</a>、<a href="evidence/pressure.csv">压力组</a>。H1 有 768 个复分量，H2 有 240 个上三角复分量。实虚分别按对应档噪声标准差归一。</td>
+</tr>
+<tr>
+<td>机制核对</td>
+<td><a href="evidence/suggestions.csv">原始建议</a>、<a href="evidence/suggestion_by_object.csv">两档配对</a>、<a href="evidence/suggestion_contrasts.csv">删一件</a>、<a href="evidence/prefixes.csv">第二步读出</a>、<a href="wave_change.html">复波差的逐码方向</a>、<a href="evidence/mass_limits.csv">表示极限</a>、<a href="evidence/prefixes_summary.csv">步数分解</a>。末表把误差差异拆成相同步数的差、额外一步的变化及 V 的重放差。IoU 取负号，所有负差均利于 A。</td>
+</tr>
+<tr>
+<td>留出读数的条件不确定性</td>
+<td><a href="evidence/held_repeat.csv">单档</a>、<a href="evidence/held_rank.csv">同一热噪声下的胜率</a>、<a href="evidence/held_joint.csv">两档相关胜率</a></td>
+</tr>
+<tr>
+<td>费用与母法</td>
+<td><a href="evidence/cost.json">固定费用</a>、<a href="evidence/runtime.csv">部署分项</a>、<a href="evidence/parent_cost.csv">母法</a>。训练、装置预计算、开发和独立复算都不能混入单次在线神经推理。各对照的实际运行另外保留。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3　从训练轨迹重新求解</h2>
+<p>本节另用空白复演目录。在新副本展开前六轮依赖、本轮 <code>transfer_panel</code> 数据和全部源文件，保留 <a href="plan.html">选择规则</a>。使用空的 <code>.artifacts/…/transfer</code>，不要展开已完成的本轮开域预测。先把本轮源码旁的 <code>evidence</code> 移到复演副本之外保存，另建空的 <code>evidence</code> 目录，使选择、封存、复算都只读取新生成的记录。下方复用第一节的环境变量。</p>
+<p><a href="../data/design.html">造波与隔离</a>对训练标签和开发标签分别授权。<a href="pairs.py">配对组装</a>只取 200 件训练体和第六轮相应 x、h、v，三种训练均初始化为 <code>trajectory/learn/full.pt</code>。要从材料库开始，先按<a href="../trajectory/handoff.html">第六轮</a>生成这些轨迹与权重。没有读取新旧正式组或实物标签的入口。开发、正式测量只传同档 y、标准差与公共名义设计，合法权重独立携带。<a href="../evidence/inputs.csv">原观测</a> · <a href="../transfer_panel/design.html">新增材料</a> · <a href="../transfer_panel/observations.csv">新增观测</a></p>
+<pre><code class="language-bash">stage=$A/work
+mkdir -p &quot;$A/logs&quot; &quot;$R/evidence&quot;
+python &quot;$R/replay.py&quot; learning &quot;$stage&quot;
+python &quot;$R/verify_training.py&quot;
+python &quot;$R/replay.py&quot; develop &quot;$stage&quot;
+python &quot;$R/selection.py&quot;
+python &quot;$R/replay.py&quot; parent &quot;$stage&quot;
+python &quot;$R/replay.py&quot; mainpanel &quot;$stage&quot;
+python &quot;$R/replay.py&quot; transtest &quot;$stage&quot;
+python &quot;$R/replay.py&quot; pressure &quot;$stage&quot;
+python &quot;$R/seal_batch.py&quot;
+python &quot;$R/ambiguity.py&quot;
+python &quot;$R/diag_run.py&quot; forecast &quot;$stage&quot;
+python &quot;$R/diag_run.py&quot; project &quot;$stage&quot;
+</code></pre>
+<p>两次 <code>diag_run.py</code> 使用独立新目录。第一次只含已冻结建议、两步体和名义装置，第二次在前者存档后才能使用真值。最后执行第一节 <code>for t</code> 循环。若只复演开域，停在该循环之后即可。<a href="../cavity_transfer/handoff.html">闭腔复演</a>和<a href="../fresnel_transfer/handoff.html">暗室复演</a>各有独立脚本和 210 秒资格规则。</p>
+<p><strong>实际设备分工。</strong> 训练、开发、新组、越界压力用 T4。原组与长预算母法在同一台 L4 串行运行，封存时核对这两种硬件。若只有一台设备，可在独立副本另行记录实际设备和计时协议，不能把旧时间或原封存结论移用过来。建议通过下节分包令管理机只承担任务调度和核对。绝对时间与不同机器上的末位舍入不保证重复。</p>
+<h2 id="4">4　不同机器之间只传本阶段所需输入</h2>
+<p><a href="replay.py">replay.py</a> 会将每个阶段展开到独立新目录。实际运行时用相同白名单在管理机组包，再将包单独移到 Colab 对应工作目录，执行下列等价命令。云端只需本阶段解包后的文件和依赖。以开发批为例，第一行在管理机，第二行在已展开的设备目录，余下命令在取回结果的管理机。</p>
+<pre><code class="language-bash">python &quot;$R/packet.py&quot; make dev dev-input.zip
+python -Bu &quot;$R/execute.py&quot; dev cuda 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 results.zip &gt;develop.log
+python &quot;$R/packet.py&quot; receive dev results.zip
+cp develop.log &quot;$A/logs/develop.log&quot;
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段标签</th>
+<th>组名</th>
+<th>传给 execute.py 的编号</th>
+<th>每次接收后保留的文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>learning</td>
+<td>learn</td>
+<td>0</td>
+<td>三套权重、训练成本、损失、矩阵统计及探针共 7 项</td>
+</tr>
+<tr>
+<td>develop</td>
+<td>dev</td>
+<td>0 到 14，逗号分隔</td>
+<td>15 对状态和日志</td>
+</tr>
+<tr>
+<td>mainpanel</td>
+<td>old</td>
+<td>0,1,2,3,4,5</td>
+<td>84 对</td>
+</tr>
+<tr>
+<td>transtest</td>
+<td>trans</td>
+<td>0,1,2,3,4,5</td>
+<td>60 对</td>
+</tr>
+<tr>
+<td>pressure</td>
+<td>stress</td>
+<td>0,1,2,3,4</td>
+<td>5 对</td>
+</tr>
+</tbody>
+</table></div>
+<p>母法用 <a href="packet_parent.py">packet_parent.py</a> 的 <code>make 文件名</code> 和 <code>receive 文件名</code>，设备端用 <code>python -Bu "$U/denoise/parent_gpu/execute.py" &gt;parent.log</code>，取回 <code>results.zip</code> 和 <code>parent.log</code>。附加读出按 <a href="diag_run.py">diag_run.py</a> 使用 <a href="offline_packet.py">offline_packet.py</a> 与 <a href="offline_kernel.py">offline_kernel.py</a>。各阶段日志取回后写入 <code>$A/logs/阶段标签.log</code>。所有实验齐全时，<a href="package_round.py">package_round.py</a> 按封存相对路径和子任务清单重建增量包。无法从指标表恢复原始复波或重新认定一项新的独立盲测。</p>
+<h3 id="_2">一次计算中断如何入账</h3>
+<p>12 月 13 日首次 L4 上的长程母法已经完整回传，12 次独立进程的墙时合计 674.034 秒，CPU 合计 670.570 秒。之后原组在 03:45:04 提交，04:07:06 的<a href="evidence/interruption.csv">最后进度</a>为 83/84。1322 秒为提交至最后一次有效观测的间隔，含上传和查询等待，无从还原精确设备用时。此后服务列表中不再有该会话，未收到可供核验的原组数组。中断原因不明。此处的 83 次只计为已观测进度，未作评分。保留已取回的首次母法轨迹于增量包的 <code>transfer/parent_interrupted/</code> 和 <code>transfer/logs/initial_parent.log</code>，不参与任何排名。</p>
+<p>重跑沿用先前选定的权重、受理顺序和步数，在另一台 L4 上连续完成原组和母法，分批回传。所有正式比较均用这次重跑。生成独立副本时直接做一次完整配对即可，重建归档时若不存在首次中断目录会跳过这部分历史文件。其余训练、新组、压力组和实物均保持原始收回版本。</p>
+<h3 id="_3">离线复算期间的两处程序勘误</h3>
+<p>第一次运行建议统计时少传材料索引，补全后发现把全部 216 份独立预测的数量套用到了 96 份原始建议上。已在 <a href="propagate.py">propagate.py</a> 显式检查材料索引、量化后的合法输入、24 组各四种原始建议及其与 120 份两步读出的分区。修正后从这一步接续，不重新求解、不改变封存、超参或评分。另列 <a href="evidence/stages.csv">逐阶段表</a> 和 <a href="evidence/stages_by_object.csv">逐件表</a>。独立复核覆盖 168 个原组或新组端点，五件压力另由评分和波残差程序处理。</p>
+<h2 id="5">5　下一次研究从哪里开始</h2>
+<p>既有六件、各轮新增组、压力组、闭腔及两个 Fresnel 物体均有曝光记录，不再用作后续训练或超参数选择。首次确认须另取新材料或实物。新实验应保留 C、X、L、V 与同机长预算母法，实物还要保留同架构去掉相干项的 N 和非神经 D。若改变分割空间，继续并列报告原始 12³ 复制合同，不能以 24³ 的结果代签。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="HANDOFF_ZH.md">Markdown 原文</a></footer></body></html>

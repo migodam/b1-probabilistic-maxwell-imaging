@@ -1,0 +1,285 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%271%27 y=%271%27 width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%2305675f%27/%3E%3Cpath d=%27M3 12 Q7 1 12 12 T21 12%27 stroke=%27white%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E"><title>弯管与交叉核 · 三维 Port–Maxwell P5-v2</title>
+<style>
+:root{--ink:#172e43;--m:#4d6577;--link:#05675f;--rule:#dbe3e8;--wash:#f2f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}
+header,article,footer{margin:auto;width:min(1140px,100%);padding:18px clamp(18px,4vw,54px)}header{padding-bottom:10px}
+nav{display:flex;gap:4px 21px;flex-wrap:wrap;line-height:1.8;margin:10px 0 0}a{color:var(--link);text-underline-offset:.23em}
+nav a{font-size:14px;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{border-color:#00877c}
+header b{letter-spacing:.13em;font-size:.8rem}article{background:white;padding-top:32px;padding-bottom:48px}
+h1,h2,h3{line-height:1.33;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.6rem);margin:0 0 1.3rem;max-width:30ch;letter-spacing:-.035em}
+h2{font-size:1.4rem;margin:2rem 0 1rem;border-top:1px solid var(--rule);padding-top:1.2rem}h3{font-size:1.15rem;margin-top:1.65rem}
+p,ul,ol{max-width:91ch;overflow-wrap:anywhere}p strong{color:#0c544f}li{margin-bottom:.35em}
+pre,code{font:.9em/1.65 ui-monospace,Menlo,monospace;background:var(--wash)}pre{padding:1em}pre code{font-size:inherit}img{height:auto;max-width:100%;display:block;margin:1.3rem auto}
+.scroll,pre,mjx-container[display]{overflow-x:auto;max-width:100%}.scroll{margin:1rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.54em .69em;text-align:right;border-bottom:1px solid var(--rule);min-width:5em}th{background:#eef5f5;color:#305563}td:first-child,th:first-child{text-align:left;white-space:nowrap}tr:hover td{background:#f6f9fb}
+footer{font-size:.84em;color:var(--m)}blockquote{margin:1.2em 0;border-left:3px solid #07847d;background:#f0f7f6;padding:2px 15px}
+@media(max-width:650px){body{font-size:15px}nav{gap:2px 15px}td,th{min-width:4.7em}li{overflow-wrap:anywhere}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><b>INV_SLAM　/　PORT–MAXWELL　/　P5-v2</b><nav aria-label="研究导航"><a href="../transfer/index.html">跨频校正</a><a href="../denoise/index.html">物理退化训练</a><a href="../native/index.html">全域细网</a><a href="../transfer/gallery.html">逐码复波</a><a href="../transfer/frontier.html">三轴比较</a><a href="../transfer/wave_change.html">差值方向</a><a href="../transfer/tables.html">逐件表</a><a href="../transfer/theory.html">公式与证明</a><a href="design.html" aria-current="page">弯管与交叉核</a><a href="../fresnel_transfer/index.html">实物波导数</a><a href="../cavity_transfer/index.html">闭腔相干项</a><a href="../transfer/handoff.html">复算与交接</a><a href="protocol.html">造波方案</a><a href="../moments/index.html">上一轮</a><a href="../index.html">研究总览</a></nav></header>
+<article><h1 id="_1">薄壁分支和投影重叠的高核</h1>
+<p><strong>六件、12 个主观测，独立单位是六件材料。</strong> 新增三件弯折或分叉的封闭空气通道及三件在局部投影上重叠的细高核。局部相邻帆片的最小间隔约为一个细格的 0.36 倍。连续几何中分开的界面通过 24³ 求积后可能落到同一格中。因此本组保留硬边界的数学定义、实际细格材料、粗格平均和两类留出复波，供事前指定的对照共同检验。</p>
+<p><a href="protocol.html">事前协议</a> · <a href="freeze.json">冻结参数</a> · <a href="observations.csv">观测 ID</a> · <a href="fields.csv">全部字段</a> · <a href="bounds.csv">解析界</a> · <a href="materials.csv">逐件账</a> · <a href="states.csv">逐列原方程残差</a> · <a href="summary.json">总账</a> · <a href="manifest.txt">数值清单</a></p>
+<p><img alt="六件的 30 个场方程状态审核和实际采集用时" src="field_audit.svg" /></p>
+<h2 id="_2">检验的物理含义</h2>
+<p>同样大的材料误差在端口上的影响可以很不同。以 <a href="../transfer/plan.html">主线预注册</a> 的极化率坐标 \(p(x)=x/(1+x/3)\) 记材料误差为 \(e\)，低三频、第四频的实波雅可比分别为 \(G_\ell,G_h\)。设 \(D\) 是严格正的对角阻尼。在线性近似下，只用低三频校正 \(e\) 时可写成</p>
+<p>\[
+\delta_*=\arg\min_\delta\{\|G_\ell(e+\delta)\|^2+\delta^\top D\delta\}.
+\]</p>
+<p>实变量一阶条件为 \((G_\ell^\top G_\ell+D)\delta_*=-G_\ell^\top G_\ell e\)。系数矩阵正定，故</p>
+<p>\[
+G_h(e+\delta_*)=G_h(G_\ell^\top G_\ell+D)^{-1}De
+=G_h(I+D^{-1}G_\ell^\top G_\ell)^{-1}e.
+\]</p>
+<p>A 在训练中惩罚这里的残余复波，X 直接惩罚第四频的 \(G_he\)，L 只用图像损失。第六轮冻结 V 和同日程纯物理 C 另列。第四频 4.20 GHz 本身是拟合频率。这一线性推导没有纳入盒约束、界面离散化和随后非线性重解，不能保证 H1、H2 或局部材料必然改善。实际检验只使用独立生成的全波测量。</p>
+<p><strong>逐件强判。</strong> 对照 X 和 L 分别统计。某件必须在 70、80 dB 两档相对同一对照都达到 24³ Rel-L2 降、H1 降、H2 降、24³ IoU 不降，才算在该对照上成功。保留逐件方向，不能以其中一档或组均值替代。按主线事前合同另报整个确认组的平均收益、两档同时过盲波的件数及相对 V 的时钟。新组不与历史曝光材料合并。</p>
+<h2 id="_3">六件及来源</h2>
+<p>本组 <code>pm_p5v2_transfer_panel_20261213</code> 由 Sol 按新公式直接生成。Astra 负责研究主张、对照、封存和科学裁决。物理装置按母论文 V8 署名归于 Zheng Huijie。上一组 <a href="../moment_panel/protocol.html">第七轮几何矩确认</a> 已曝光，无法隔离提出本轮损失时所见的历史结论。故这里采用独立随机流和新的组成结构。未借用历史体模、波响应、反演或训练、测试标签。每个种子只取一次，无筛选和重抽。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>短名</th>
+<th style="text-align: right;">根种子</th>
+<th>刻意变化的结构</th>
+<th>70 dB</th>
+<th>80 dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trans00</td>
+<td>斜叉盲管</td>
+<td style="text-align: right;">261214381</td>
+<td>三条不同倾角的圆头空管在中心汇合</td>
+<td>p5v2_trans00_70</td>
+<td>p5v2_trans00_80</td>
+</tr>
+<tr>
+<td>trans01</td>
+<td>菱截折道</td>
+<td style="text-align: right;">261214382</td>
+<td>菱形通道经过三个方向突然变化的弯折</td>
+<td>p5v2_trans01_70</td>
+<td>p5v2_trans01_80</td>
+</tr>
+<tr>
+<td>trans02</td>
+<td>分合双腔</td>
+<td style="text-align: right;">261214383</td>
+<td>两路旋转并分开，在端部重新接通</td>
+<td>p5v2_trans02_70</td>
+<td>p5v2_trans02_80</td>
+</tr>
+<tr>
+<td>trans03</td>
+<td>上下交叉针</td>
+<td style="text-align: right;">261214384</td>
+<td>两根不同倾角与介电强度的细针错层交叉</td>
+<td>p5v2_trans03_70</td>
+<td>p5v2_trans03_80</td>
+</tr>
+<tr>
+<td>trans04</td>
+<td>三层斜帆</td>
+<td style="text-align: right;">261214385</td>
+<td>不同厚度的三角片错角叠放，随同一曲面起伏</td>
+<td>p5v2_trans04_70</td>
+<td>p5v2_trans04_80</td>
+</tr>
+<tr>
+<td>trans05</td>
+<td>经纬四带</td>
+<td style="text-align: right;">261214386</td>
+<td>四条高介电带在四个交叉处轮换上下次序</td>
+<td>p5v2_trans05_70</td>
+<td>p5v2_trans05_80</td>
+</tr>
+</tbody>
+</table></div>
+<p>相互遮挡在这里严格指沿材料局部 \(w\) 方向作平行投影时，若干互不相交的连续高核有公共覆盖区。每件仍有独立的均匀随机三维姿态，不能据此假定某个端口处于几何阴影、后层没有散射，或特征不可辨。这些问题必须检查实际复波。本组只有特定构型各一例，不能把几何效应与材料、噪声和姿态分别归因。</p>
+<h2 id="_4">从连续公式直接核对几何难度</h2>
+<p><a href="geometry.py">几何函数</a>和<a href="bounds.py">解析复算</a>均不依赖任何材料文件。以下以 3 GHz 真空波长为长度单位，在随机尺度、旋转和位置变化前计算。宿主外体积含内腔。体积分数对整体缩放不变。六件的局部外接半径都小于 .511，乘最大尺度 1.018，再计单轴平移至多 .038，坐标绝对值不超过 .559，严格小于计算域半边长 .625。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">外体积或上界</th>
+<th style="text-align: right;">内部体积或下界</th>
+<th style="text-align: right;">内部占比</th>
+<th style="text-align: right;">细核公共投影面积</th>
+<th style="text-align: right;">局部竖向最小间隔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td style="text-align: right;">0.093967</td>
+<td style="text-align: right;">0.027550</td>
+<td style="text-align: right;">≥29.319%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>01</td>
+<td style="text-align: right;">0.052139</td>
+<td style="text-align: right;">0.021694</td>
+<td style="text-align: right;">41.609%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">0.098371</td>
+<td style="text-align: right;">0.026697</td>
+<td style="text-align: right;">≥27.139%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">0.144228</td>
+<td style="text-align: right;">0.016052</td>
+<td style="text-align: right;">11.130%</td>
+<td style="text-align: right;">0.022676</td>
+<td style="text-align: right;">0.07800</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">0.176828</td>
+<td style="text-align: right;">0.019617</td>
+<td style="text-align: right;">11.094%</td>
+<td style="text-align: right;">≥0.038013</td>
+<td style="text-align: right;">0.01900</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">0.189360</td>
+<td style="text-align: right;">0.023935</td>
+<td style="text-align: right;">12.640%</td>
+<td style="text-align: right;">0.053824</td>
+<td style="text-align: right;">0.05476</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中 03 的面积是双针交叠区，04 取三层共同覆盖的圆盘下界，05 为四个两两交叠区总面积。以实际随机尺度 \(b\in[.976,1.018]\) 乘竖向最小间隔，再除细格间距 \(1.25/24\)，依次为 1.462 至 1.525、0.356 至 0.371、1.026 至 1.070 个细格。间隔在相同投影位置沿局部 \(w\) 测量，开集的间隔取下确界。跨轴倾斜时最近欧氏距离可以更小。</p>
+<h3 id="_5">三件内腔</h3>
+<ol>
+<li><strong>斜叉盲管。</strong> 记三段长为 \(\ell_j\)。外体半径 \(R=.157\)，内腔半径 \(r=.104\)，单管体积为柱段加两半球。三条外管都含公共起点球，因此外体积不超过 \(\pi R^2(\sum_j\ell_j+4R/3)\)。内腔保留起点球、各段轴向距离从 .180 到末端的圆柱以及末端三个半球。三段的最小夹角超过 \(107^\circ\)，这些柱段和末端半球相对起点的锥半角不超过 \(\arctan(.104/.180)&lt;31^\circ\)，故内部两两不交，也不与起点球相交。合计下界 \(\pi r^2(\sum_j\ell_j-3(.180)+10r/3)\)。外体最远点不超过最远端点半径加 .157。离开交接处，径向壁厚 .053，约一细格。</li>
+<li><strong>菱截折道。</strong> 截面随轴向平移，不改变面积。菱形两半对角线为 \(d_1,d_2\)，面积 \(2d_1d_2\)。乘外、内轴长 .592、.490 分别得到两体积。内截面的两半对角线和轴向长度都更小，端部封盖 .051。分段线性平移的范数不超过各节点范数中的最大值，故外接半径不超过 \(\sqrt{.296^2+(.218+.109)^2}\)。</li>
+<li><strong>分合双腔。</strong> 任意轴位的两外盘中心间隔至多 \(2(.151)&lt;2(.161)\)。内盘在 \(|u|&lt;u_0=.302\sqrt{1-\sqrt{.107/.151}}\) 时两两分离，超过该位置便合并。此处 \(u_0\simeq.1201&lt;.251\)。内盘半径比外盘小 .054，封盖厚 .051。按外体始终双盘、内腔至少单盘且中段双盘，有体积上界 \(4(.302)\pi(.161)^2\) 和下界 \(2(.251+u_0)\pi(.107)^2\)。外接半径至多 \(\sqrt{.302^2+(.151+.161)^2}\)。</li>
+</ol>
+<h3 id="_6">三件高核</h3>
+<ol start="4">
+<li><strong>上下交叉针。</strong> 以 \(r=w-.21u+.17v\) 作竖坐标保体积。两针都在 \(|u|,|v|&lt;.304\)、\(|u|+|v|&lt;.453\) 内，\(|r|\le.191&lt;.247-.119(.453)\)。外体水平投影为削角方形。设 \(a=.304,c=.453,b_0=2a-c\)。作 \(s=u-v,t=u+v\)，平面雅可比为 \(1/2\)，给定 \(|s|\le c\) 时 \(|t|\le\min(c,2a-|s|)\)。投影面积 \(F=4a^2-2b_0^2\)，\(|s|\) 的面积积分 \(J=cb_0^2+2a(c^2-b_0^2)-2(c^3-b_0^3)/3\)。外体积为 \(2(.247F-.119J)\)。外接半径不超过 \(\sqrt{a^2+(c-a)^2+(.247+.21c)^2}\)。针体按两椭圆截面乘长度之和计。取两个带宽坐标 \(v-.31u,u+.185v\)，交叠区的边界落在两针轴长内，公共投影面积为 \(4(.081)(.074)/(1+.31\cdot.185)\)。中心处最小竖向间隔 \(.226-.078-.070=.078\)。</li>
+<li><strong>三层斜帆。</strong> 共用竖向起伏不改变体积。宿主水平半径上界 .340，竖向绝对值不超过 \(.302+.035\)。沿归一轴坐标 \(t\) 积分，外体积 \(2\pi(.340)^2(.302)\int_0^1(1-t^3)^{2/3}dt\)，令 \(y=t^3\) 得该积分 \(\Gamma(4/3)\Gamma(5/3)\)。每个三角形内切半径 .110、外接半径 .220、面积 \(3\sqrt3(.110)^2\)。三层共用内切圆盘，均满足 \((.220/.340)^3+(.177/.302)^3&lt;1\)，按各自厚度 .094、.120、.098 求和即得核体积。相邻层最小竖向间隔 \(.128-.060-.049=.019\)。</li>
+<li><strong>经纬四带。</strong> 令宿主角向半径 \(R=.367+.023\sin(5\theta+\phi)\)。外接半径不超过 \(\sqrt{.390^2+(.241+.018)^2}\)。极坐标积分后外体积为 \(2\pi(.241\mathbb E[R^2]-.13\mathbb E[R^4])\)，角向正弦的二次、四次均值为 \(1/2,3/8\)，奇次均值为零。带内水平半径至多 \(\sqrt{.170^2+.248^2}&lt;.344\)，竖向相对外体中面绝对值至多 \(.098+.052+.018&lt;.241-.26(.170^2+.248^2)\)。公共投影为四个边长 .116 的方形。交叠处 \(|u|,|v|&gt;.054\)，两轴向高度符号相反，最小竖向间隔 \(2(.098\cdot15\cdot.054-.052)=.05476\)。四带体积共 \(4(.116)(.496)(.104)\)。</li>
+</ol>
+<p>以上是积分及包含关系，不使用落盘材料。生成 24³ 材料时逐格使用 64 个子格中心求积，离散体积和连通性可能与连续定义有差别。</p>
+<h2 id="_7">观测、字段和盲态隔离</h2>
+<p><a href="synthesize.py">采集脚本</a>调用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/physics.py">三分量体积分方程</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/port_maxwell_highres_3d_benchmark_20261211/contract.py">母观测合同</a>及<a href="../data/strong_mps.py">混合精度场求解器</a>。每件的五个频率各用 24³ 网格、18 个开路右端。全频共用一份实际装配容差，24 个开关码均由本频的端口状态复用得到。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>读出</th>
+<th>频率</th>
+<th>每档复数数组形状</th>
+<th>如何使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主观测</td>
+<td>2.40、3.00、3.60、4.20 GHz</td>
+<td>4 × 24 × 4 × 4</td>
+<td>每码取方阵上三角，合计 960 个复数</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>同前四频</td>
+<td>4 × 24 × 2 × 4</td>
+<td>两只隐藏接收，全部 768 个复数留出</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>4.60 GHz</td>
+<td>24 × 4 × 4</td>
+<td>每码取上三角，全部 240 个复数留出</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>在线。</strong> <code>legal/transNN.npz</code> 仅含 <code>coded_70</code>、<code>coded_80</code>、<code>coded_sigma_70</code>、<code>coded_sigma_80</code>。每次运行只可见当前档带噪主波、实分量噪声标准差和公开名义设计。两档由同一标准正态样本经不同缩放得到。两档合并可代数消噪，必须按档隔离，不能共享求解状态或作跨档预处理。</li>
+<li><strong>离线。</strong> <code>vault/transNN.npz</code> 的三十个键与第七轮<a href="../moment_panel/fields.csv">字段表</a>完全一致。保留干净读出、空场、实际容差、各档 H1 和 H2 与相应标准差。<code>x24=x_fine</code>，<code>x12=x_projected</code>，后者为前者的不重叠八格均值。<code>roi_mask=feature_mask</code> 标出有任意内腔或高核子点的格子。<code>void_mask</code> 和 <code>core_mask</code> 分别标出相应子点占比至少一半的格子。<code>air_mask</code> 只取纯内腔格，排除任何外部空气和混合边界。</li>
+<li><strong>封存后评分。</strong> 前景阈值为 \(\chi\ge.30\)，纯空气误填率指 <code>air_mask</code> 内预测达到此阈值的比例。核均值在 <code>core_mask</code> 取，高核 IoU 对真值与预测共同使用 \(\chi\ge3.90\)。宿主真实取值不超过 3.57，纯核至少 4.63。混合体素可能出现相占比与高核阈值判断不同的情况。局部指标只在 24³ 上取。数据组的逐件联合改善要求两档 Rel-L2、H1、H2 严格下降且 IoU 不降，分别比较 A 相对 X 与 L。主线总体判据和门槛另报。</li>
+</ul>
+<p>合成过程中先在内存按<a href="fields.csv">全部字段</a>校验形状、类型、有限性、纯相非空、掩膜与细粗别名，逐件核对每档注入噪声是否与抽取的标准噪声相符。各复波读出以同一开路端口状态和实际装配重新计算，要求逐位一致。先写入离线数组和求解回执，再提交合法观测。落盘后仅从审计 JSON 和合法文件的 NPY 头复核，未打开离线 NPZ。未经整批封存不得使用实波、标签或装配误差评分，也不得将几何、诊断或噪声对应关系送入部署包。</p>
+<h2 id="_8">原方程审核与实际成本</h2>
+<p>新加坡时间 2026 年 12 月 13 日 03:30:08 冻结几何、种子及逐件判据，03:30:19 补记与主线相同的 X、L、V、C 角色。此时尚未读取任何装置文件或生成材料。03:30:54 进入采集主函数，03:32:04 完成。Apple M4 本机、单进程、MPS、nice 19，CPU 与 FFT 各一线程。限速目标 0.15 核，上限 0.18 核。Python 3.13.13，PyTorch 2.14.0，NumPy 2.5.3，SciPy 1.18.1。一次执行完成，无重试、无远端占用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>生成账目</th>
+<th style="text-align: right;">实际值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>墙钟，含导入</td>
+<td style="text-align: right;">70.847 s</td>
+</tr>
+<tr>
+<td>进程 CPU 时间</td>
+<td style="text-align: right;">10.641 s</td>
+</tr>
+<tr>
+<td>平均 CPU 占用</td>
+<td style="text-align: right;">0.15020 核</td>
+</tr>
+<tr>
+<td>限速等待</td>
+<td style="text-align: right;">53.735 s</td>
+</tr>
+<tr>
+<td>压力检查与等待</td>
+<td style="text-align: right;">0.801 s，零压力事件</td>
+</tr>
+<tr>
+<td>各件活动时间之和</td>
+<td style="text-align: right;">15.243 s</td>
+</tr>
+<tr>
+<td>场状态和开路右端</td>
+<td style="text-align: right;">30 状态，540 列</td>
+</tr>
+<tr>
+<td>Green 应用列数、长重启状态、CPU 求解回退</td>
+<td style="text-align: right;">30,154 列、9 状态、0 列</td>
+</tr>
+<tr>
+<td>复双精度原方程审核</td>
+<td style="text-align: right;">540 列全部通过</td>
+</tr>
+<tr>
+<td>全域原方程相对残差峰值</td>
+<td style="text-align: right;">\(5.990119\times10^{-7}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐件活动时间从构造材料到写入离线数组止，扣除限速和内存压力等待。总账还含导入、提交全部文件和收尾。每个开路场 \(T_j\) 以 CPU 复双精度重新核算全域 \(\|T_j-G(\chi T_j)-B_j\|_2/\|B_j\|_2\)，要求不超过 \(10^{-5}\)。通过此检查只说明同一离散算子的场方程求解达标，不能推出材料恢复精度或盲测复波成绩。生成费用与训练、推理、精修和后续读出独立记账。本页未运行反演或评分。</p>
+<h2 id="_9">复算入口</h2>
+<p><a href="manifest.txt">数值清单</a>列出 20 项，合计 1,290,320 字节。路径均相对 <code>.artifacts/pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer_panel</code>。正式比较须复用既有观测。<a href="verify_generation.py">回执核验</a>按各频各列检查残差与文件头，逐字段对照第七轮。<a href="audit_figure.py">作图脚本</a>只读收据统计。自项目根执行以下命令复算解析界、表格与图。</p>
+<pre><code class="language-sh">name=pm_ext_p5_v2_physics_learning_breakthrough_20261212
+S=research/$name/transfer_panel
+G=.artifacts/$name/transfer_panel
+PY=Gaussian/.venv_nn/bin/python
+nice -n 19 &quot;$PY&quot; -B &quot;$S/bounds.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot;
+nice -n 19 &quot;$PY&quot; -B &quot;$S/audit_figure.py&quot;
+</code></pre>
+<p>若需重新合成，请从 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p5-v2-physics-learning-20261212">P5-v2 基础数值包</a>恢复名义设计，在支持 MPS 的机器上使用独立临时目录。重放时间和舍入可能受系统、设备及库版本影响。</p>
+<pre><code class="language-sh">work=$(mktemp -d &quot;$G/replay.XXXXXX&quot;)
+nice -n 19 &quot;$PY&quot; -B -u &quot;$S/synthesize.py&quot; --out &quot;$work&quot; --cpu-fraction 0.15 &gt; &quot;$work/synthesis.log&quot; 2&gt;&amp;1
+nice -n 19 &quot;$PY&quot; -B &quot;$S/verify_generation.py&quot; --out &quot;$work&quot; --tables &quot;$work/tables&quot;
+</code></pre>
+<p>端口物理署名来自本地工作区 <code>research/port_maxwell_v6_blueprint_20261209/RESEARCH_REPORT_V8_ZH.md</code> 第 3 行。</p></article><footer><a href="../../experiment_handbook/index.html">Maxwell 实验手册</a>　·　2026-12-13　·　<a href="DESIGN_ZH.md">Markdown 原文</a></footer></body></html>

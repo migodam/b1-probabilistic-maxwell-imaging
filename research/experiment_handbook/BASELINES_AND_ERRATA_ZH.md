@@ -465,3 +465,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 体素内可辨性与复波外推
 
 第七轮 X 只抹去分阶分辨率差异，仍然读取试探。V 是第六轮主法原样重放。正则分辨率、未加权切线能量和实际端口预测错误要分列。保矩先验在滤波和裁切后要重新检查矩偏差。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)
+
+<!-- PM_P5V2_TRANSFER_20261213 -->
+
+## 跨频训练与零样本相干导数
+
+第八轮的 4.20 GHz 属于训练与拟合，真正外推是 4.60 GHz。V 保持旧两步，A 的开发选择为三步，另读共同两步。实测 PP 下的相干正则并不保证未见 TP 原波改善。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)

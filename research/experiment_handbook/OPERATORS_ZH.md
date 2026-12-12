@@ -343,3 +343,9 @@ P5-v2 第六轮在训练材料上重放九次原波反演，用极化率受约�
 ## 体素内可辨性与复波外推
 
 P5-v2 第七轮用原始训练波构造四个分阶投影和白化后的分辨率。新增三轴斜率闭腔求解及固定前十矩的实测神经提议。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/moments/handoff.html)
+
+<!-- PM_P5V2_TRANSFER_20261213 -->
+
+## 跨频训练与零样本相干导数
+
+P5-v2 第八轮在带内三个低频和第四频间传递材料误差。闭腔与暗室另检验合法拟合波的非局部导数如何影响零样本坐标场。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)
