@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>材料谱与反演切片 · P6</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:3vw 5vw 7vw;color:#173852;font:16px/1.72 system-ui,sans-serif}
+a{color:#006c67}section{border-top:2px solid #155965;padding:1em 0;margin-top:2em}h1,h2{line-height:1.28}
+select,button,input{font:inherit;accent-color:#08726d;vertical-align:middle}select,button{padding:5px 8px;color:#174965;background:#f1f6f7;border:1px solid #9cb4be;border-radius:4px}input{width:clamp(145px,43vw,480px)}label{margin:6px 12px 8px 0;display:inline-block}
+#graph{display:block;width:100%;margin:12px 0}#keys,.row{display:flex;flex-wrap:wrap;gap:14px;font-variant-numeric:tabular-nums}
+#keys span{padding:0 9px;border-left:5px solid}figure{flex:1 1 25%;min-width:125px;margin:0}canvas{width:100%;aspect-ratio:1;image-rendering:pixelated}
+#scale{max-width:380px;height:12px;margin:.5em 0}small,p{color:#456072}button{cursor:pointer}
+</style>
+<a href="index.html">← 研究报告</a><h1>回波相似时还能看清哪些材料方向？</h1>
+<p>同一 3 GHz 频率，四个主动口、八个寄生口，20 码。以下数据均来自本次离散全波仿真。</p>
+<section><h2>改变仪器噪声</h2>
+<label>相对原热噪 <input id="noise" type="range" min="-24" max="24" step=".5" value="0"></label>
+<output id="ntext"></output>　<button id="reset">复位</button>
+<svg id="graph" viewBox="0 0 860 336" role="img" aria-label="五种装置的白化奇异值及噪声阈值"></svg><div id="keys"></div>
+<p>纵轴为奇异值的分贝值。黑色虚线对应当前可检测门槛。仅改变各实分量的噪声标准差，原值为 0.0002。相同白化尺度用于全部方案，图中计数不含开关容差和模型误差。</p></section>
+<section><h2>在同一位置查看三维材料</h2>
+<label>对象 <select id="obj"><option>01 斜椭球</option><option selected>02 双球</option><option>03 偏心核壳</option><option>04 交叉条</option><option>05 渐变胶囊</option><option>06 三叶体</option></select></label>
+<label>切面 <select id="plane"><option>XY</option><option>XZ</option><option>YZ</option></select></label>
+<label>位置 <input id="depth" type="range" min="-119" max="119" value="0"></label><output id="pos"></output>
+<div class="row" id="slices"></div><div id="scale"></div><small>0　　　　　　　　实对比度 χ　　　　　　　　3.2</small>
+<p>显示原噪声、30 次评估上限的封存重建。上方滑块只改变谱门槛，不触发反演。每格覆盖 0.24 λ × 0.24 λ，原图按所在体素直接着色，坐标落在边界时取正侧。材料参照为 12³，五种重建均为 5³。</p></section>
+<script>
+const P=P6DATA, $=id=>document.getElementById(id), arms=Object.values(P.data);
+function spectrum(){
+ const v=+$('noise').value, y=x=>18+(65-x)*2.3, xx=k=>53+6.28*k;
+ $('ntext').textContent=v.toFixed(1)+' dB';
+ let s='',key='';for(let n=-60;n<=60;n+=20)s+='<path d="M50 '+y(n)+' H838" stroke="#d5dddf"/><text x="40" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>';
+ for(let i=0;i<=125;i+=25)s+='<text x="'+xx(i)+'" y="320" text-anchor="middle">'+i+'</text>';
+ s+='<text x="12" y="16">dB</text><text x="440" y="333" text-anchor="middle">排序后的实材料方向</text>';
+ for(let a of arms){s+='<polyline points="'+a.v.map((q,i)=>[xx(i+1),y(Math.max(-63,20*Math.log10(q)))].join(',')).join(' ')+'" fill="none" stroke="'+a.color+'" stroke-width="2.5"/>';
+ key+='<span style="border-color:'+a.color+'">'+a.title+' <b>'+a.v.filter(q=>q>=10**(v/20)).length+'</b></span>'}
+ $('keys').innerHTML=key;$('graph').innerHTML=s+'<path d="M50 '+y(v)+' H838" stroke="#152635" stroke-width="2" stroke-dasharray="5 4"/>';
+}
+function slices(){
+ let idx=$('obj').selectedIndex, d=$('plane').selectedIndex, t=+$('depth').value/1000;
+ $('pos').textContent=t.toFixed(3)+' λ'; $('slices').replaceChildren();
+ for(let a of [{title:'材料参照',x:P.ref},...arms]){
+  let fig=document.createElement('figure'), cap=document.createElement('figcaption'),cv=document.createElement('canvas');
+  cap.textContent=a.title;fig.append(cap,cv);$('slices').append(fig);
+  let x=a.x[idx],n=Math.round(Math.cbrt(x.length)),k=Math.floor((t+.12)*n/.24);
+  cv.width=cv.height=n;let ctx=cv.getContext('2d');
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    let [u,v,w]=[[i,j,k],[i,k,j],[k,i,j]][d];
+    ctx.fillStyle=P.colors[Math.min(255,Math.max(0,Math.round(x[(u*n+v)*n+w]*255/3.2)))];ctx.fillRect(i,n-j-1,1,1);
+  }
+ }
+}
+$('scale').style.background='linear-gradient(90deg,'+P.colors.join(',')+')';
+$('noise').oninput=spectrum;$('reset').onclick=()=>{$('noise').value=0;spectrum()};
+for(let id of ['obj','plane','depth'])$(id).oninput=slices;
+spectrum();slices();
+</script></html>

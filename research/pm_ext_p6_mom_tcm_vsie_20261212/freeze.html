@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P6　先验问题与反证 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6</strong><a href="index.html">主报告</a><a href="theory.html">推导</a><a href="explore.html">交互图</a><a href="legacy/index.html">V8 复核</a><a href="pec.html">PEC 校验</a><a href="surface/index.html">介质球</a><a href="handoff.html">复现</a></nav><main><h1 id="p6">P6　先验问题与反证</h1>
+<p>同一发射能量、读出预算与绝对噪声下，检验能否通过改变馈电对本征子空间的投影，在不降低目标差分回波的条件下，提高独立实材料方向数，并降低留出波和材料误差。竞争解释包括一个亮模独占动态范围、成像区场乘积近共线、端口不可见、纯增益效应、离散误差及反演偏差。分别检验精确代数、外部解析解、网格稳定性、材料谱与非线性反演。检验校准后的点源是否足以代替强耦合的有限金属天线，检验贴体表示在同一连续目标上的误差与总成本。</p>
+<p>母稿为 research/port_maxwell_v6_blueprint_20261209/port_maxwell_report_v8.pdf，原证据目录为 research/port_maxwell_info_cavity_codesign_20261210。历史材料与结论已曝光，计入机制复核。新几何不能从旧波中补出。</p>
+<h2 id="rwg">RWG 主实验的预先决定</h2>
+<p>原手册的 pm_highq_parasitic_20261209_near、pm_highq_parasitic_20261209_closed_modal 下各 pmpc09_3d_01 至 06 的 p4_k15_s80_r2_l1 条件，以及旧 20 码 evidence/observations.csv，均缺少金属面电流、有限馈隙和相应加载场。故延用 Zheng Huijie 项目在 20261209 生成、20261210 已公开评过分的同六件连续材料及 20×8 三态码，另生成新装置的复波，不冒称独立盲测。旧数据冻结与球面支线各有单独说明。</p>
+<ul>
+<li>单频 3 GHz，长度单位 λ，成像盒为居中 0.24λ。正时谐。12 根 0.30λ × 0.024λ 的平面金属带，中心整宽馈缝。封闭基线的长宽高为 0.76、0.66、0.56λ，裸 PEC TM110 靠近工作点。表面实片阻 0.15 Ω/□，数值上保留暗模。对裸 PEC 单独查谐振位置。每个侧面三根，初始全竖直，半径 0.238，横向间隔 0.118，各中间一根主动。保留拆除墙的逐项对照。对照组以隔离带的公共串联电抗抵消自电抗，外部实阻 50 Ω，寄生负载 3 Ω 加三个电抗 −60、0、60 Ω。无源互易。新合同无匹配馈线损耗和会话误差。每码每激励 1 单位入射功率，读独立上三角，各实分量 σ=0.0002。</li>
+<li>候选改变到中心的距离、各面极化、轴向错位、每组三选一的主动口、寄生三态公共电抗偏置。固定体积、材料、采时、导体数。用空场选择，同一物理网格先搜索、后查加密。按母稿的首返回波 BΓBᵀ 全矩阵复数 RMS 在 ±0.30 dB 内最大化 0.1√p 尺度白化实材料方向数，平局先取 logdet 再按枚举顺序。空集则报告最接近者。另报告增益配平、真实目标差分回波，不以缩放过的数据冒充实验。预期有意义增量取至少 20%，按配对独立对象报告，阈值扫描检验脆弱性。物体不参与选点。</li>
+<li>三维全波 VSIE，5³ 分片常数求解对照 6³ 或更细参考，原 12³ 连续体平均网格作公共材料评分。用独立重算的空场作标定，分别检验粗／细 RWG。先重算所有空场和局部谱再生成带噪目标观测。在线只收装置、码表、空场和带噪上三角。共享高斯噪声方向（种子 6121206）。留出原 8 个寄生口改为主动收发、全口匹配时的 B-B 子块。三维材料从常数 0.12 出发，边界 [0,4]，六邻平滑和岭约束，有界非线性最小二乘，最多 30 次函数评估。记录终点、停止原因、留出、目标内外、体积、全量误差，报告反例。主要成功条件为等首返秩提高且六件材料 Rel-L2 与留出目标差分相对误差的中位数均下降。</li>
+<li>开域比较相同天线、相同测量的 RWG 与由孤立天线提取电流矩的点偶极。另给完全相同的仿真空场阻抗作为点源强校准。保留空场、总波、材料差分、互耦以及反演。若加密造成结论改变，结论受限于相应网格。各样本为配对设计，无数据拟合选型或交叉验证。</li>
+</ul>
+<h2 id="_1">空场选定后、生成带目标测量前</h2>
+<p>搜索在 6×6 墙、10×1 带、5³ 成像盒上完成。选中编号 20 的全竖直错高方案，三态共偏 +40 Ω。mixed 是程序键，意指不同馈电位置，未旋转极化。再取同方案拆墙 tight 以单独检查近场点源。主参考网格取每面 8×8，每带 14×2，材料 6³。主要对照用同一物理金属网格的 5³ 模型和完全相同的已知空场。另算 6×6 墙、10×1 带上的 5³ 模型，保留未校准与替换刚性空场阻抗后结果。若加密使首返超窗，保留原设计，加算只用加密空场把寄生公共偏置调至与原闭腔最近的等回波解（近 +40 Ω 优先，限 ±150 Ω）。同时报告不调的结果。任何条件均不许用目标决定布局或超参数。共享六邻尺度 0.55、岭尺度 0.75，等实轴噪声标准差，留出 8×8 上三角，指标材料体积分数门 0.30。额外 z 方向切片外，三个切面与整幅体积独立看。</p>
+<h2 id="_2">首次生成目标数据前的归一化修正</h2>
+<p>推导复查发现预扫的网络电流使用 10 倍逆阻抗而雅可比使用单位入射波的 1/2 系数，导致预扫奇异值低估一半。端口波本身无误。保存 data/pre_fix 的预扫，不作结论。按 v+Z₀i=2√Z₀a，统一为 2√50 倍逆阻抗和半系数。用中心差分核验再按完全相同的规则重扫，最终以 data/selection.json 和 data/fixtures.json 的物理端点为准。若编号变化，上节对 20 的说明只适用于预扫。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-mom-tcm-vsie-20261212/research/pm_ext_p6_mom_tcm_vsie_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-mom-tcm-vsie-20261212">复算包</a></footer></body></html>

@@ -342,3 +342,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 低频材料预测能否识别高频隐藏端符号
 
 查 pm_p3_rf_20261212、pm_p3_sign_20261212、pm_p3_joint_20261212。已曝光空心体只改高频一处方向并同步权重，材料 Rel-L2 从 0.900 降到 0.384。 [主报告](../pm_ext_p3_manifold_riemannian_20261212/index.html) · [校准](../pm_ext_p3_manifold_riemannian_20261212/calibration/index.html) · [复现](../pm_ext_p3_manifold_riemannian_20261212/handoff.html)
+
+
+<!-- PM_P6_RWG_20261212 -->
+
+## P6　加载特征模与近场材料可辨性
+
+查 pm_p6_rwg_20261212 的 96 个视图。六件已曝光材料、五套装置及加密参考。偏心球复用 pdni_mie3_20261206 的十二件。[中文报告](../pm_ext_p6_mom_tcm_vsie_20261212/index.html) · [交互谱](../pm_ext_p6_mom_tcm_vsie_20261212/explore.html) · [复现](../pm_ext_p6_mom_tcm_vsie_20261212/handoff.html)

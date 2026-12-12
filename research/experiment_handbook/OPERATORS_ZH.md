@@ -238,3 +238,10 @@ p4_bae、p4_switch、p4_code_irls、p4_frequency 分别处理网格误差、级�
 ## 低频材料预测能否识别高频隐藏端符号
 
 pm_p3_symplectic_20261212 校准，pm_p3_siegel_20261212 拟合，pm_p3_sign_20261212 跨频检验，pm_p3_joint_20261212 联合更新。 [主报告](../pm_ext_p3_manifold_riemannian_20261212/index.html) · [校准](../pm_ext_p3_manifold_riemannian_20261212/calibration/index.html) · [复现](../pm_ext_p3_manifold_riemannian_20261212/handoff.html)
+
+
+<!-- PM_P6_RWG_20261212 -->
+
+## P6　RWG–VIE、端口特征模和介质球表面双流
+
+三个主入口为 pm_p6_rwg_20261212、pm_p6_vsie_20261212 和 pm_p6_tcm_20261212。金属带用正时谐，旧腔与双流球沿用负时谐。模态正交按总实功率度量，材料谱按成像区同码收发场的非共轭乘积计算。[中文报告](../pm_ext_p6_mom_tcm_vsie_20261212/index.html) · [交互谱](../pm_ext_p6_mom_tcm_vsie_20261212/explore.html) · [复现](../pm_ext_p6_mom_tcm_vsie_20261212/handoff.html)

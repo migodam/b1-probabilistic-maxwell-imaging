@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>偏心强介质球上，贴体双流表面法减少了多少材料误差 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6</strong><a href="../index.html">主报告</a><a href="../theory.html">推导</a><a href="../explore.html">交互图</a><a href="../legacy/index.html">V8 复核</a><a href="../pec.html">PEC 校验</a><a aria-current="page" href="../surface/index.html">介质球</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">偏心强介质球上，贴体双流表面法减少了多少材料误差</h1>
+<p><a href="freeze.html">冻结条件</a> · <a href="post.html">事后归因</a> · <a href="reproduce.sh">复算脚本</a> · <a href="verify.py">复波重评分</a></p>
+<p>在同 12 件已曝光的偏心球上，<strong>矢量球谐 PMCHWT 同时拟合球心、半径和复介电率，连续材料相对 \(L^2\) 中位数为 0.0263</strong>。沿用同一均匀球先验的 \(16^3\) FFT–VIE 得到 0.5759。把表面法半径也限制到体素法的 14 个离散值，误差为 0.2359。连续半径和贴体场表示都影响了结果。</p>
+<p>本组只检验自由空间中的光滑单球。可分离几何使表面法能直接用解析的 Calderón 块。结果不提供任意曲面 RWG–PMCHWT 的近奇异积分精度保证，也没有把解出的球面电流耦合到主实验的金属腔。本组复波是偏振远场，不能当作天线实测 S 参数。</p>
+<p><img alt="固定真材料的网格误差、带噪反演、体积和独立波预测" src="figures/surface_vs_fft.png" /></p>
+<p>图 A 每点为十二件的中位活动自由度和中位全波相对误差，线段为误差极差。右上图和下排是逐对象配对。图 C 的蓝十字给出 FFT 体素掩码体积。图 D 虚线是留出波仅含测量噪声时的单侧 95% 参照。</p>
+<h2 id="_2">数据与观测</h2>
+<p>直接复用手册 <strong>pdni_mie3_20261206</strong> 的 <strong>mie_test_00_free 至 mie_test_11_free</strong>。原生成方为 Inv_SLAM 2026-12-06 PDNI。运行目录保留原 test 和 score 档，生成为该轮 pilot/prepare_data.py 的 Lorenz–Mie 展开，拟合未读评分档。12 件为独立材料，频率、网格、初值及不同求解器为配对条件。样本在旧研究中已评分，当前为复验。无训练、交叉验证或外场实测。</p>
+<p>每件为非磁性均匀球，外域为空气。长度单位 \(\lambda\)，\(k=2\pi\)，半径为 0.1269 至 0.2253，相对介电率实部 6.19 至 11.90，损耗项 0.0207 至 0.5222。按档案用 \(e^{-i\omega t}\) 和出射 \(h_\ell^{(1)}\)，正虚部为耗散。换到主文 \(e^{+i\omega t}\) 需<strong>整体共轭</strong>介电率、激励、传播核和复读数。</p>
+<p>每件保留 4 个双极化发射方向、10 个双极化接收方向，共 \(20\times8\) 个复数。只拟合原前 14 行、6 列中指定的 63 个复波。独立留出按不重计规则分成新发射全部 40 个、旧发射新接收 36 个、旧角度未用极化组合 21 个。原圆复高斯噪声的复 RMS 为 \(\sigma=2\times10^{-4}/0.65\)。噪声已经加在保存文件内，三臂没有重新抽样。</p>
+<h2 id="galerkin">从双流表面方程到逐阶 Galerkin 块</h2>
+<p>取外法向 \(\hat n\)。等效电、磁面流为 \(J=\hat n\times H\)、\(M=-\hat n\times E\)，用等价的两个切向迹 \(t=(E_t,\eta_0J)\) 表示，\(E_t=\hat n\times M\)。在单位球面取正交切向基</p>
+<p>\[
+X_{\ell m}=\frac{\hat n\times\nabla_S Y_{\ell m}}{\sqrt{\ell(\ell+1)}},
+\qquad T_{\ell m}=\hat n\times X_{\ell m}.
+\]</p>
+<p>令 \(s=\sqrt{\epsilon_r}\)，\(x=ksr\)，\(D f=f'(x)+f(x)/x\)。径向函数 \(f\) 分别取 \(j_\ell\) 和 \(h_\ell^{(1)}\)。由 \(E=fX\) 及其归一化旋度 \(E=(ks)^{-1}\nabla\times(fX)\) 两族的旋度关系，在 TE 的 \(X\) 方向和 TM 的 \(T\) 方向得到两列</p>
+<p>\[
+u_{\rm TE}(f)=\binom{f}{i s D f},\qquad
+u_{\rm TM}(f)=\binom{D f}{-i s f}.
+\]</p>
+<p>每族令 \(U_s=[u_s(j),u_s(h)]\)。出射投影 \(P_s=U_s\,{\rm diag}(0,1)\,U_s^{-1}\) 在正则子空间为零，在出射子空间为恒等。这正是球面上的外侧 Calderón 投影，内侧则为 \(I-P_s\)。球外的总迹去掉入射迹后必须出射，球内总迹须正则，即 \((I-P_1)t=t^{\rm inc}\) 与 \(P_s t=0\)。两式相减给出</p>
+<p>\[
+\underbrace{(I-P_1-P_s)}_{A_1+A_s}\,t=t^{\rm inc},
+\qquad A_s=\tfrac12 I-P_s.
+\]</p>
+<p>这是 PMCHWT 的总迹写法。与 <a href="https://arxiv.org/pdf/1808.10539#page=4">Kleanthous 等的式 (30)–(35)</a> 对照，若以散射迹为未知，右端移为 \((I/2-A_s)t^{\rm inc}\)。球谐正交把面积质量矩阵约掉。每个 \(\ell,m\)、每个极化实际解一个 \(2\times2\) 非自伴复系统，从 \(U_1^{-1}t\) 的第二分量取出射振幅，避免在 \(j_\ell\) 的零点单独除以正则径向函数。入射系数为 \(4\pi i^\ell(\overline X\cdot p,-i\overline T\cdot p)\)，出射读出为 \((-i)^{\ell+1}(X,iT)/k\) 在接收极化的投影。球心 \(c\) 带来相位 \(\exp[ik(d_{\rm tx}-d_{\rm rx})\cdot c]\)。</p>
+<p><a href="pmchwt.py">表面求解器</a> 按直角坐标的矢量球谐投射双极化，优化中复用同阶各 \(m\) 的径向块，端点重建所有 \(m\) 与完整双流。原归档生成器和<a href="check.py">独立自检</a>用散射平面标量角函数递推和两个 Mie 系数比。两者有相同的分离变量解析基础，计算路径不同。\(L\) 阶完整未知数为 \(4\sum_{\ell=1}^L(2\ell+1)=4L(L+2)\)。母球中心为相位参考面。</p>
+<p><img alt="00 号拟合球的等效电流和磁流" src="figures/surface_currents.png" /></p>
+<p>00 号第一束入射场。左图为 \(\eta_0|J|\)，右图为 \(|M|\)，相同单位与色标。<a href="data/surface_currents_00.npz">复数三分量电流</a> 与 <a href="data/pmchwt_waves.npz">全部拟合迹</a> 可单独读取。</p>
+<h2 id="_3">正演误差及自由度</h2>
+<p><a href="volume.py">体算子</a> 复用同轮 PDNI 的 Kernel3 三分量并矢卷积、立方体自项和收发矩阵。体素内极化 \(j=\chi E\) 满足 \((I-\chi G)j=\chi E^{\rm inc}\)。母盒边长 \(0.8\lambda\)。近区至两格用每轴 4 点高斯积分，自项用并矢迹及 Duffy 积分，其余为中心点。实际采用三维 FFT 零填充，在零电流区裁边，仍保留支撑内部空格。原位正演在固定母盒中对真实偏心球按胞心判内外。体积分数对照用每轴 8 个子胞的均匀采样，将标量 \(\chi\) 乘以填充比。GMRES 每列回验，最大相对状态残差小于 \(5.00\times10^{-9}\)。</p>
+<p>下表按完整 \(20\times8\) 清洁复波 Frobenius 相对差统计。时间为各真球装配和 8 列求解的墙钟中位数，含 VSH 完整迹检查或 VIE 迭代。活动数为每源复数个数，偶数个样本的中位数可为半整数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>离散</th>
+<th style="text-align: right;">活动数中位</th>
+<th style="text-align: right;">复波相对误差中位</th>
+<th style="text-align: right;">最差</th>
+<th style="text-align: right;">中位毫秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PMCHWT \(L=2\)</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3.98×10⁻³</td>
+<td style="text-align: right;">2.13×10⁻²</td>
+<td style="text-align: right;">0.76</td>
+</tr>
+<tr>
+<td>\(L=4\)</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">1.38×10⁻⁶</td>
+<td style="text-align: right;">1.16×10⁻⁵</td>
+<td style="text-align: right;">1.01</td>
+</tr>
+<tr>
+<td>\(L=6\)</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">1.19×10⁻¹⁰</td>
+<td style="text-align: right;">1.86×10⁻⁹</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr>
+<td>\(L=8\)</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">3.64×10⁻¹⁵</td>
+<td style="text-align: right;">1.01×10⁻¹³</td>
+<td style="text-align: right;">2.63</td>
+</tr>
+<tr>
+<td>\(L=12\)</td>
+<td style="text-align: right;">672</td>
+<td style="text-align: right;">1.05×10⁻¹⁵</td>
+<td style="text-align: right;">1.35×10⁻¹⁵</td>
+<td style="text-align: right;">17.62</td>
+</tr>
+<tr>
+<td>FFT \(12^3\)</td>
+<td style="text-align: right;">295.5</td>
+<td style="text-align: right;">0.4975</td>
+<td style="text-align: right;">1.6430</td>
+<td style="text-align: right;">375</td>
+</tr>
+<tr>
+<td>FFT \(16^3\)</td>
+<td style="text-align: right;">697.5</td>
+<td style="text-align: right;">0.3572</td>
+<td style="text-align: right;">1.6159</td>
+<td style="text-align: right;">726</td>
+</tr>
+<tr>
+<td>FFT \(16^3\) 体积分数</td>
+<td style="text-align: right;">1108.5</td>
+<td style="text-align: right;">0.2783</td>
+<td style="text-align: right;">1.6872</td>
+<td style="text-align: right;">1004</td>
+</tr>
+<tr>
+<td>FFT \(24^3\)</td>
+<td style="text-align: right;">2350.5</td>
+<td style="text-align: right;">0.2441</td>
+<td style="text-align: right;">1.5928</td>
+<td style="text-align: right;">2149</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/pmchwt_fixed.csv">表面原表</a> · <a href="data/fft_fixed.csv">FFT 原表</a> · <a href="data/control.json">自检记录</a></p>
+<ul>
+<li>\(L=8\) 与 \(L=12\) 的每一件全角复波误差均小于 \(10^{-12}\)。全部表面阶次中，未相减的内、外方程残差最大分别为 \(3.20\times10^{-16}\)、\(3.52\times10^{-16}\)。独立预设球的双极化互易误差为 \(5.11\times10^{-16}\)，FFT 裁边对全盒差 \(1.50\times10^{-15}\)。同一预设几何改成 \(\epsilon_r=1.0001+10^{-5}i\)，体积分数 FFT 对解析复波相对差为 1.20%。</li>
+<li>对 \(L=8\) 的 320 个复未知量，\(16^3\) 和 \(24^3\) 的活动数中位分别多至 2.18 倍和 7.35 倍。全盒三分量为 12288 和 41472，相应为 38.4 倍和 129.6 倍，含已知零区。这些是各自实际网格上的比值，<strong>不能视为同误差下的压缩倍数</strong>。最小球在 \(16^3\) 中只有 207 个复未知量，比 \(L=8\) 更少。</li>
+<li>最难的 01 号在 \(24^3\) 下仍有 1.593 的相对复波误差。\(16^3\) 体积分数改进 10/12 件，01 和 10 号反向。原位 FFT 每材料内波长的采样数近似为 \(n/(0.8\operatorname{Re}\sqrt{\epsilon_r})\)，\(24^3\) 仅约 8.7–12.0 格。界面阶梯、强散射、近区本构和体相离散同时作用，当前网格没有建立收敛阶。此前项目的<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/maxwell_interface_rank_20261208/">体相与界面独立诊断</a>也显示它们可以相干相消。</li>
+</ul>
+<h2 id="_4">六个实参数的带噪反演</h2>
+<p>半径 \([.08,.259]\)、介电实部 \([1.25,13]\)、虚部 \([0,.8]\)、三个中心坐标各 \([-.17,.17]\)。两法都用精确平移相位。FFT 让局部网格跟着球心平移，半径只有 14 种不同胞心支撑，每种用区间中点解码。表面法从相同 14 个半径出发再连续优化。每半径三个起始介电实部 3、7、11，虚部 .14，中心为零。有界最小二乘每起点至多 65 次主函数评估，含有限差分的额外求解实际计时。每个端点按完整系统残差 \(10^{-7}\) 限值核验，再用拟合复波最小残差选择，留出预测由独立进程重解。</p>
+<p>FFT 对每个阶梯支撑用 100 步全局 Arnoldi 将六源 RHS 作为一个块向量。对不同 \(\chi\) 解 \((\chi^{-1}I-H)y=\|F\|_F e_1\)，逐起点用原三维 FFT 重验 \(j=Vy\)。独立 GMRES 在已选端点重算旧收发块，与拟合时复波之差最大 \(3.17\times10^{-10}\)。两法均无标签训练。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>十二件中位，另列过门件数</th>
+<th style="text-align: right;">表面连续半径</th>
+<th style="text-align: right;">表面相同 14 档，事后</th>
+<th style="text-align: right;">FFT 14 档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连续 \(\chi\) 相对 \(L^2\)</td>
+<td style="text-align: right;">0.02625</td>
+<td style="text-align: right;">0.23591</td>
+<td style="text-align: right;">0.57592</td>
+</tr>
+<tr>
+<td>复介电率差的模</td>
+<td style="text-align: right;">0.00196</td>
+<td style="text-align: right;">0.32148</td>
+<td style="text-align: right;">1.52837</td>
+</tr>
+<tr>
+<td>球心误差，\(\lambda\)</td>
+<td style="text-align: right;">0.0000516</td>
+<td style="text-align: right;">0.000836</td>
+<td style="text-align: right;">0.002429</td>
+</tr>
+<tr>
+<td>半径绝对误差，\(\lambda\)</td>
+<td style="text-align: right;">0.0000148</td>
+<td style="text-align: right;">0.003939</td>
+<td style="text-align: right;">0.015160</td>
+</tr>
+<tr>
+<td>体积绝对相对误差</td>
+<td style="text-align: right;">0.000219</td>
+<td style="text-align: right;">0.0562</td>
+<td style="text-align: right;">0.2351</td>
+</tr>
+<tr>
+<td>97 个留出清洁波相对差</td>
+<td style="text-align: right;">0.000475</td>
+<td style="text-align: right;">0.02532</td>
+<td style="text-align: right;">0.10044</td>
+</tr>
+<tr>
+<td>97 个带噪留出 RMS/σ</td>
+<td style="text-align: right;">1.066</td>
+<td style="text-align: right;">10.990</td>
+<td style="text-align: right;">45.941</td>
+</tr>
+<tr>
+<td>留出通过单侧 95% 噪声参照</td>
+<td style="text-align: right;">8/12</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">0/12</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/pmchwt_scores.csv">连续表面</a> · <a href="data/fft_scores.csv">FFT</a> · <a href="data/quantized_scores.csv">离散半径表面</a> · <a href="data/post.csv">额外原位对照</a></p>
+<p>连续材料误差通过真、估两球交体积求积分，真球内按真对比度范数归一，背景在单位立方体减去真球后的区域取 RMS。表面与 FFT 连续球的内部相对误差分别为 0.0176、0.2541，背景 RMS 为 0.0211、0.3960，IoU 为 0.99931、0.80470。若直接读出 FFT 阶梯体素，按每轴 16 个子胞估算交体积，整体相对 \(L^2\) 为 0.6532，内部 0.3234，背景 0.5415，IoU 0.7471。</p>
+<p>新发射、新接收、旧角度极化留出的清洁波相对差中位分别为表面 0.000543、0.000482、0.000424 和 FFT 0.09683、0.09526、0.09616。全部 12 件中，连续表面和事后同档表面在材料与全留出相对差两项均低于 FFT。若只考虑测量热噪声，97 个独立圆高斯复数的 95% 上界为 \(\sqrt{\chi^2_{194,.95}/194}=1.08290\)。该参照忽略拟合参数的不确定性。00、03、05、06 四件的表面拟合仍超出该参照。</p>
+<p><strong>反例与归因。</strong> 10 号的 FFT 留出只有 8.12σ，在本臂最低，但估计体积是实际的 3.11 倍，介电实部偏低 4.10，材料误差 0.846。相同档位的表面拟合把整组留出从 45.94σ 降到 10.99σ，进一步开放半径得到 1.066σ。作为独立诊断，保持真介电率和中心，仅将半径改成所在区间中点、改为等体积球或直接跟随中心做阶梯 FFT，清洁波误差中位分别为 0.106、0.150、0.378。故几何连续性与同体积下传播差异均有影响。各项误差相位相关，不能按均方根相减求贡献率。</p>
+<p><img alt="十二件的三正交切面，均通过同一真球心" src="figures/sphere_slices.png" /></p>
+<p>每行依次为真值、表面拟合和 FFT 体素原图，各示 \(xy,xz,yz\)。窗口宽 \(0.60\lambda\)，使用同一实对比度范围。体积见首图 C 和逐件 CSV。</p>
+<h2 id="_5">费用、失败记录和复现</h2>
+<p>本机 Apple Silicon arm64，Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1，BLAS 单线程。拟合计费含角基或 FFT–Krylov 预建、全部起点、端点核验及写表，按臂分进程，独立评分另计。RSS 为各进程峰值，含解释器和库。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>运行范围</th>
+<th style="text-align: right;">墙钟秒</th>
+<th style="text-align: right;">CPU 秒</th>
+<th style="text-align: right;">峰值 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表面拟合 12 件</td>
+<td style="text-align: right;">30.55</td>
+<td style="text-align: right;">18.32</td>
+<td style="text-align: right;">72.42</td>
+</tr>
+<tr>
+<td>FFT 拟合 12 件，含 9.59 秒预建</td>
+<td style="text-align: right;">31.46</td>
+<td style="text-align: right;">19.87</td>
+<td style="text-align: right;">210.97</td>
+</tr>
+<tr>
+<td>表面离线复核和 5 个阶次</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">95.23</td>
+</tr>
+<tr>
+<td>FFT 离线复核和 4 个网格条件</td>
+<td style="text-align: right;">66.23</td>
+<td style="text-align: right;">25.61</td>
+<td style="text-align: right;">412.47</td>
+</tr>
+<tr>
+<td>事后同档表面拟合</td>
+<td style="text-align: right;">40.18</td>
+<td style="text-align: right;">17.14</td>
+<td style="text-align: right;">71.94</td>
+</tr>
+<tr>
+<td>事后同档表面离线</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">94.59</td>
+</tr>
+<tr>
+<td>事后 12 件真参移动网格等诊断合计</td>
+<td style="text-align: right;">5.30</td>
+<td style="text-align: right;">2.04</td>
+<td style="text-align: right;">104.67</td>
+</tr>
+</tbody>
+</table></div>
+<p>系统有其他作业，墙钟会受负载变化影响。FFT 固定支撑基可跨对象摊销，单件拟合墙钟中位为 1.61 秒，连续表面 2.43 秒。<strong>单次表面正演的优势没有按相同倍数转化为整批反演加速。</strong> 各 504 个起点中，表面连续、FFT、表面同档分别有 8、40、17 个达到 65 次主评估上限，选中端点全部按优化容差退出。无墙钟截停。<a href="data/pmchwt_trials.csv">表面逐起点</a> · <a href="data/fft_trials.csv">FFT 逐起点</a> · <a href="data/quantized_trials.csv">同档逐起点</a></p>
+<p>在本目录运行。第一行重核已保存原波、端点选择、分裂与 Mie 精度。第二行在单独目录从原带噪波重新拟合，包括事后对照。脚本接受环境变量 PYTHON 指定解释器。需要支持 sph_harm_y 的 SciPy。</p>
+<pre><code>./reproduce.sh --verify
+./reproduce.sh ./replay</code></pre>
+<p><a href="fit.py">拟合程序</a> · <a href="audit.py">评分与多网格对照</a> · <a href="post.py">归因</a> · <a href="figures.py">图件生成</a>。每臂 sealed.npz 保存在线拟合波和六个实参，waves.npz 保存全视角预测和固定真值正演。CSV 的 ID 与 archive/test、archive/score 中的文件名主体一致。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-mom-tcm-vsie-20261212/research/pm_ext_p6_mom_tcm_vsie_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-mom-tcm-vsie-20261212">复算包</a></footer></body></html>

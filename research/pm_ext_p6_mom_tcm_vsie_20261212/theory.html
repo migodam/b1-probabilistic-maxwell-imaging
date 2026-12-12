@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>由端口加载的电流模推到可测材料方向 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P6</strong><a href="index.html">主报告</a><a aria-current="page" href="theory.html">推导</a><a href="explore.html">交互图</a><a href="legacy/index.html">V8 复核</a><a href="pec.html">PEC 校验</a><a href="surface/index.html">介质球</a><a href="handoff.html">复现</a></nav><main><h1 id="_1">由端口加载的电流模推到可测材料方向</h1>
+<p><a href="index.html">主报告</a> · <a href="legacy/index.html">历史数值反证</a> · <a href="pec.html">RWG 正演</a> · <a href="surface/index.html">双流表面法</a></p>
+<p>设在自由空间波长为长度单位的坐标内 \(k=2\pi\)，\(\eta=\eta_0\)，\(q=j k/\eta\)。采用 \(e^{+j\omega t}\)、出射 \(e^{-jkr}\)，被动介质的虚部非正。母稿 V8 第 11 页式 (11)–(15) 用负时谐，比较时对所有波、阻抗、极化率与格林核一起取共轭。此处 \(\kappa=-q\)，若改用米则 \(q=j\omega\epsilon_0\)。互易反应使用普通转置，功率使用共轭转置。</p>
+<p><a href="https://capmimo.ece.wisc.edu/capmimo_papers/th_xmodes_conducting.pdf">Harrington 与 Mautz 的导体特征模</a>、<a href="https://summa.unm.edu/notes/In/0276.pdf">加载 N 端口分析</a>及<a href="https://doi.org/10.1002/mmce.23500">已有的元件加载微扰</a>已经处理了加载和模态变化。这里 PL-TCM 指下述有源读出和可切换寄生口共同加载的阻抗铅笔，以及由它预测材料谱的步骤。多端口加载、行列式引理与一阶扰动本身均属已有方法。</p>
+<h2 id="1">1　互易端口的加号从哪里来</h2>
+<p>令 \(a\) 为以跨边总电流计的实基 RWG 系数列，\(Z_s=R_s+jX_s\) 为短接理想馈缝时的表面算子。\(B\) 的第 \(p\) 列给缝隙单位电压的测试向量，按方向取跨缝边的正负号。离散虚功 \(a^TBv=i^Tv\) 对一切电压成立，故端口向结构内流入的电流 \(i=B^Ta\)。\(Z_sa=V_\text{inc}+Bv\)。对纯寄生端口，\(v_B=-Z_L i_B\)，代入即得</p>
+<p>\[
+ (Z_s+B_p Z_L B_p^T)a=V_\text{inc}+B_Av_A,\quad B_p=B[:,B].
+\]</p>
+<p>更新秩不超过 \(N_B\)，两码之间只需更换有变化的列。对互易网络 \(Z_L^T=Z_L\)。负载耗散增加 \(i_B^H\Re Z_L i_B/2\ge0\)（峰值相量），与符号相符。若主动端采用 Thevenin 馈源 \(v_A=v_g-Z_A i_A\)，还须把 \(B_A Z_A B_A^T\) 放到左端。无源性本身不保证互易性。无限阻抗开路应约束 \(B_p^Ta=0\)，不能把无穷大直接填入矩阵。机械移动金属或改变馈缝几何也会改变 \(Z_s\)，仅电路切换严格低秩。</p>
+<h3 id="_2">广义本征方程与简并</h3>
+<p>把不变的馈路吸收到 \(R,X\)。令负载增量为 \(D_R+jD_X\)。在固定实频率上，
+\[
+ (X+B_pD_XB_p^T)u_n=\lambda_n(R+B_pD_RB_p^T)u_n,\qquad U^TR_LU=I.
+\]
+下文 \(R_L\) 指含全部耗散的左述度量。模态因子 \(1/(1+j\lambda_n)\) 还须乘 \(u_n^TV\) 才是受激系数。实基、互易、对称且 \(R_L\succ0\) 时，这由 Cholesky 白化得到。此时 \(U^TR_LU=I\) 表示对辐射、片阻、端口吸收总和正交。不同损耗项、成像盒内场、接收波各有自己的内积，均不自动正交。<a href="https://arxiv.org/abs/2110.02106">有损特征模的正交性限制</a>也说明了直接从本征向量推断远场正交的风险。</p>
+<p>理想 PEC 或封闭暗流使 \(R\) 可能奇异。若在其零空间 \(N\) 上 \(X_{NN}\) 可逆，在有功子空间 \(P\) 上解 \((X_{PP}-X_{PN}X_{NN}^{-1}X_{NP},R_{PP})\) 并恢复 \(u_N\)。带源时同时消元右端，保留无功直接项。若该块奇异，须检查共同零空间、内谐振及有限和无限广义根，可采用 QZ 或合适的混合积分方程。直接删掉所有小辐射方向可能连带删除可观的近场。本文的线性代数测试给金属加入明示片阻，另对裸 PEC 球独立验证。</p>
+<p>令 \(A(z)=X-zR\)，\(D(z)=D_X-zD_R\)。对非原根
+\[
+\det(A+B_p D B_p^T)=\det A\ \det[I+D(z)B_p^T A^{-1}B_p].
+\]
+若原铅笔有完整功率归一基，\(B_p^T A^{-1}B_p=\sum_n g_ng_n^T/(\lambda_n-z)\)，\(g_n=B_p^Tu_n\)。小行列式的零点给出移动的特征值。原根处须先消去极点或回到原多项式，不能漏计不动根。在 \(R\) 正定、实对称且特征值简单的区间，左乘 \(u_n^T\) 后 \(du_n\) 项抵消，故
+\[
+\lambda'_n=g_n^T(D'_X-\lambda_nD'_R)g_n .
+\]
+固定几何下，单个纯电抗变化给出 \((b_p^Tu_n)^2\)。若改变的只是连续馈电权重，还要加入 \(2u_n^TB'_p(D_X-\lambda_nD_R)B_p^Tu_n\)。\(d\) 重根 \(\lambda_*\) 的一阶分裂为
+\[
+ \operatorname{eig}\!\left[(B_p^TU_*)^T(D'_X-\lambda_* D'_R)(B_p^TU_*)\right].
+\]
+因此最多 \(\operatorname{rank}(B_p^TU_*)\) 个独立组合在一阶移动。落在这一投影零空间的组合对固定位置的任意有限更新均保持原根。例子是双重根上一个端口的重叠向量 \((g_1,g_2)\)，两支斜率为 \(0\) 和 \(g_1^2+g_2^2\)，暗组合为 \((-g_2,g_1)\)。端口都在相同节点上时加码不能弥补空间零点。对简并簇应按子空间报告，单模排序取决于基的选择。</p>
+<h2 id="2">2　表面电流消元得到母稿的开路算子</h2>
+<p>令 \(F\) 是每个表面基辐射到体单元的电场乘 \(\sqrt{\Delta V}\)，\(E\) 是同样加权的总场，\(J=\mathcal X E\)，\(\mathcal X=\operatorname{diag}(\chi_m I_3)\)。\(J\) 为加权对比场，物理极化电流需乘 \(q\)。\(G_0\) 为含体积权重和自项的自由空间电场算子。用离散互易性，联立方程为
+\[
+ Z_s a=Bv+qF^TJ,\quad E=Fa+G_0J,\quad i=B^Ta.
+\]
+也可以直接把所有加载写在一个块中，令 \(L_k\) 含主动源阻抗、匹配和寄生负载，
+\[
+\begin{bmatrix}
+ Z_s+B L_k B^T&amp;-qF^T\mathcal X\\
+ -F&amp;I-G_0\mathcal X
+\end{bmatrix}
+\binom aE=\binom{B_Av_g}0 .
+\]
+定义 \(P=Z_s^{-1}, W=PB, Z_o=(B^TW)^{-1}, T=P-W Z_o W^T\)。逆号代表解方程。消去电压得
+\[
+ a=W Z_o i+qTF^TJ,\quad
+ B_e=F W Z_o,\quad C=-qB_e^T,\quad G_o=G_0+q FTF^T .
+\]
+由 \(B^T T=0\) 可知内部极化激发金属时，开路参考的净端口电流确为零。\(T\) 中保留了馈口以外的所有可感应电流。对任意 \(i\)，
+\[
+ E=B_e i+G_o J,\qquad v=Z_o i+C J.
+\]
+假定上述逆存在。若某参考图奇异可用带端口约束的增广块，不必强求所选开路坐标。这里 G 与 Z 均保持复对称，\(\mathcal X\) 不必可逆，零对比体素合法。</p>
+<p>令 \(i=i_s-Y_Lv\)。则 \(U_f=(I+Y_L Z_o)^{-1}Y_L\) 给出 \(G_L=G_o-B_e U_f C\)。对可逆 \(Y_L\) 有 \(U_f=(Z_o+Y_L^{-1})^{-1}\)。增量秩至多为所端接的口数，且在 \(\ker C\) 上为零。开路保持零导纳。对于固定材料，做一次多右端求解
+\[
+ E_o=(I-G_o\mathcal X)^{-1} B_e,\qquad Z_t=Z_o+C\mathcal X E_o .
+\]
+所有加载都通过 \(i_k=(Z_t+L_k)^{-1}P_Av_g\) 与 \(E_k=E_o i_k\) 获取。\(P_A\) 是把主动端列嵌入全端口的选择矩阵。Norton 激励同理。若电流/电压参考阻抗不同，先用对角 \(D=\sqrt{Z_0}\) 平衡。</p>
+<p><strong>一般 VSIE 或 PMCHWT。</strong> 在同一互易反应基下以 \(\mathcal A\) 取代 \(Z_s\)，将端口列扩成 \(\widehat B=[B^T,0,0]^T\) 的块列含义，即电流块为 \(B\)，其余块为零。有磁流时须对旋转切向迹以及符号作对偶配对，使矩阵在相应的反应测试下对称。只要电路耦合经同一电流／电压对，\(\mathcal A+\widehat B Z_L\widehat B^T\) 与多负载复用不变。对固定表面网格的参数变化，\(Y=\widehat B^T\mathcal A^{-1}\widehat B\) 给出 \(dY=-\widehat B^T\mathcal A^{-1}(d\mathcal A)\mathcal A^{-1}\widehat B\)。形变必须计入几何、雅可比、基函数及变动端口列的导数。双流块本身不能直接套用纯 PEC 的辐射度量。本文实际用 RWG–VIE 做金属与介质耦合，用<a href="surface/index.html">偏心球双流表面方程</a>单测连续几何。</p>
+<h2 id="3">3　从模式到材料秩，中间还隔着场乘积</h2>
+<p>由 \(G_o^T=G_o\) 和 resolvent 恒等式可得
+\[
+ dZ_t=-q B_e^T(I-\mathcal XG_o)^{-1}d\mathcal X(I-G_o\mathcal X)^{-1}B_e
+     =-q E_o^T d\mathcal X E_o .
+\]
+令 \(Z_0=50\,\Omega\)，单位入射功率波的 \(v_g=2\sqrt{Z_0}I\)。在调谐后参考面 \(S_k=I-\sqrt{Z_0}P_A^T i_k\)，从而
+\[
+ dS_k=\tfrac12 i_k^T dZ_t i_k=-\tfrac q2 E_k^T d\mathcal X E_k .
+\]
+这一步的 \(1/2\) 与入射波电压的 2 必须成套使用。\(E_k\) 在这里是每个入射端口的场。全码使用同一开路解，无单独伴随求解。</p>
+<h3 id="_3">低秩预测器</h3>
+<p>取码 0 的空场完全加载阻抗 \(Z_*=R_*+jX_*\)，功率归一模矩阵 \(U\)，\(D_\lambda=\operatorname{diag}(1+j\lambda_n)\)，\(T_p=U^TB\)。以 \(\Delta L_k\) 表示相对该码的全端口更新。定义
+\[
+ A_k=D_\lambda^{-1}T_p(I+\Delta L_k T_p^TD_\lambda^{-1}T_p)^{-1}P_A 2\sqrt{Z_0},
+ \qquad H_k=(FU)A_k.
+\]
+这是直接解模系数方程后的小矩阵形式。只更新八个寄生口时还可缩到相应八列。这里 \(H_k\) 是空场。对非零参考材料，可先把体消元到表面 \(Z_s-qF^T\mathcal X(I-G_0\mathcal X)^{-1}F\)，同时改用 \((I-G_0\mathcal X)^{-1}F\)，再在适用的功率度量下分解。主实验用开路体解给出非零材料的精确切线。</p>
+<p>每个材料单元的三行模场记为 \(F_m^U\)，构造 \(K_m=(F_m^U)^T F_m^U\)。只取同码的独立复上三角，
+\[
+ D_{(k,a,b),m}=-\frac q2(A_k^TK_mA_k)_{ab},\qquad
+ M=s_x C_n^{-1/2}\binom{\Re D}{\Im D},\qquad
+ r_{\rm det}=\#\{i:\lambda_i(M^TM)\ge 1\}.
+\]
+这里 \(s_x=0.10\sqrt p\)，\(C_n\) 在本轮主线为 \(\sigma^2 I\)。位置进入 \(T_p,FU\)，电抗进入 \(\Delta L_k\)，场型的空间相关进入 \(K_m\)，发收与噪声决定哪几条轴可测。这是一个有限矩阵判据。用完整模态是在换基验证物理关系，不能当成独立的未来成像预言。搜索用等价的 12 口消元计算以节省时间，选完再以模态展开核对。</p>
+<p><strong>秩上限及一个反例。</strong> 若所有实际激发场落在同一个 \(d\) 维复向量场子空间，所有列乘积只涉及 \(d(d+1)/2\) 个复对称积。设 \(N\) 为全部物理口数，则
+\[
+ r_{\rm det}\le\operatorname{rank}_{\mathbb R}M\le
+ \min\{p,\ K N_A(N_A+1),\ N(N+1),\ d(d+1)\}.
+\]
+最后一个界必须使用跨码共同子空间，逐码数模不可相加。实驻波单模 \(H_{ka}=c_{ka}h\) 时，\(D_{kab,m}\propto c_{ka}c_{kb}(h_m^T h_m)\)，无论增益多大，实材料秩至多 1。若 \(h\) 有空间相位，至多 2。两个在总功率内积正交的模式仍可在盒内成比例。反之一个极弱附加场与强主场的交叉项也可能跨过门槛。若近似 \(M_d\) 的残差谱范数为 \(\delta\)，Weyl 界给出
+\[
+ \#\{\sigma_i(M_d)\ge 1+\delta\}\le r_{\rm det}\le
+ \#\{\sigma_i(M_d)\ge 1-\delta\}.
+\]
+本轮从完整场事后算 \(\delta\)，不能在低阶截断时偷用完整解作免费证书。</p>
+<h3 id="_4">为什么谐振会放大首返，却不保证尾谱</h3>
+<p>在孤立极点近似中，写 \(S_{AB}\simeq D+c\,g_Ag_B^T\)，\(c\propto(\omega-\omega_0-j\gamma)^{-1}\)。忽略缓变直达项时，
+\[
+ F^{(1)}_k=S_{AB}\Gamma_kS_{BA}\simeq c^2(g_B^T\Gamma_kg_B)g_Ag_A^T .
+\]
+只要反馈投影未抵消，缩窄线宽能集中这一项。若成像盒同时由单个场型支配，材料导数的主项也随 \(c^2\) 变化，但仅乘同一个空间向量。更精确地令 \(H=cH_1+H_\perp\)，则 \(D=c^2D_{11}+cD_{1\perp}+D_{\perp\perp}\)。对每一项实化及白化后，超过主项维数的奇异值受后两项之和的谱范数控制。在固定绝对噪声下，交叉项也可随 \(|c|\) 增加。因此 <strong>Q 增大并不蕴含绝对可测秩下降</strong>。无源网络还限制残量与线宽的关系，不能让固定残量的无界极点当作无源 S 参数。旧模型中阻抗极点到功率波的饱和分母与删模结果见<a href="legacy/index.html">实证反例</a>。</p>
+<h2 id="4">4　数值核验覆盖的范围</h2>
+<ul>
+<li><a href="modes.py">求解器</a>逐个结构求码 0 全模，其他 19 码用上述更新。截断预排序用 \(\|Fu_n\|_2\|u_n^TB\|_2/\sqrt{1+\lambda_n^2}\)，仅依赖空场。保留投影后重新求小矩阵。主方案 12 模就能给出 67 维，但材料导数相对差为 24.7%。即使保留 192 模，差降至 0.15%，Weyl 区间仍很宽。<a href="data/trunc.csv">截断与界</a></li>
+<li><a href="data/modes.json">铅笔验证</a>在 \(z=0.37+0.72j\) 对照完整与小行列式比，在第二码的直接广义根复核小矩阵最小奇异值。沿八路 \(dX\in[-21,32]\) Ω 等距、\(dR=0.2\) Ω 的同时扰动做单根中心差分。解码比较用未投影的联合表面–体积块。该核验不宣称全极点追踪或非互易负载适用。</li>
+<li><a href="wall.py">裸腔脚本</a>以中心 z 偶极自反应拟合 \(b+at+c/(t-d)\)，\(t=f/f_{110}-1\)。正时谐下极点在上半平面。解析 \(f_{110}/f_0=\sqrt{a^{-2}+b^{-2}}/2\)。弱片阻近似 \(Q_s=k_{110}\eta\int_V|H|^2/(R_s\int_{\partial V}|H_t|^2)\)。单极点拟合残差不等于几何误差。</li>
+<li><a href="poles.py">带载极点脚本</a>对粗金属第一个码把各支在工作点为正的<strong>合计</strong>串联电抗实现成理想电感，电阻保持不变。这是指定的一种频率延拓。对 \(t=f/f_0-1\) 的 ±0.1 区间做九个 Chebyshev 点 RWG 矩阵插值，从 \(A(0)^{-1}A'(0)\) 的九个大模特征值给出初值，再做带归一约束的 Newton 修正。仅保留上半圆内互异根。验收用残差 \(\|Au\|/\|A'u\|&lt;10^{-8}\)、七点预测偏移小于虚部 1%，以及 \(100\|B_A^Tu\|^2/(|u^TA'u|\,\Im t)&gt;10^{-3}\)。最后一项衡量单极点留数相对半线宽的能量耦合，多个极点相干时可大于一。另在未入插值的 \(t=0.0127\) 重装表面阻抗。结果仅覆盖所找到的局部根，不能用作完整带宽或硬件 Q 保证。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p6-mom-tcm-vsie-20261212/research/pm_ext_p6_mom_tcm_vsie_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p6-mom-tcm-vsie-20261212">复算包</a></footer></body></html>

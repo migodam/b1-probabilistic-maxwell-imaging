@@ -360,3 +360,10 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 低频材料预测能否识别高频隐藏端符号
 
 P3 核实 V8 开关板 0.231% / 0.176% 是首件 Touchstone 跨三个外载，另三 DUT 重放为 0.237% / 0.188%。有限图表转成病态齐次矩阵会污染读出，保留 679 个直接复算和 C2 断图 SVD 的 99 个无效材料读出。SDP 对偶证书认证输入相关矩阵的最优解。 [主报告](../pm_ext_p3_manifold_riemannian_20261212/index.html) · [校准](../pm_ext_p3_manifold_riemannian_20261212/calibration/index.html) · [复现](../pm_ext_p3_manifold_riemannian_20261212/handoff.html)
+
+
+<!-- PM_P6_RWG_20261212 -->
+
+## P6　V8 第 5.2 节与加载场归一化
+
+增加 16.35 dB 来自 30 码空场的单 PEC 面对闭腔。86 到 53 来自 15 码开发件近场对闭腔，同条件回波增加 1.464 dB，秩还含开发件网格误差地板。P6 预扫的入射端电流归一化使导数少一半，已在生成观测前修正重扫。延长预算时，标定组留出分母须用同一主动补偿的空场，已从原预测重评。两份旧表保存在 data/pre_fix。原复电流矩点源有非无源情形，另列辐射电阻配平对照。[中文报告](../pm_ext_p6_mom_tcm_vsie_20261212/index.html) · [交互谱](../pm_ext_p6_mom_tcm_vsie_20261212/explore.html) · [复现](../pm_ext_p6_mom_tcm_vsie_20261212/handoff.html)
