@@ -1,0 +1,233 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>如何复核每次决策、反演与留出波 · P7-v2</title><link rel="stylesheet" href="paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="index.html">结论</a><a href="viewer.html">三维比较</a><a href="phase.html">延迟与净信息</a><a href="tables.html" aria-current="page">数据表</a><a href="field.html">场与方差</a><a href="theory.html">理论</a><a href="protocol.html">冻结合同</a><a href="cavity/index.html">高 Q 闭腔</a><a href="handoff.html">复现</a></nav></header>
+<main><h1 id="_1">如何复核每次决策、反演与留出波</h1>
+<p><a href="index.html">结论</a> · <a href="viewer.html">三维逐件比较</a> · <a href="phase.html">延迟计算器</a> · <a href="handoff.html">复算和数据包</a></p>
+<h2 id="_2">从一个样本查到一组对照</h2>
+<p>以 <code>p7v2o_sparse_05_s70_k12_serial_native</code> 为例。它是开域第 5 件稀疏双异常、70 dB、12 码、总计 24 秒、以原生控制器实时计费的串行扫描。用这个完整的 <code>observation_id</code> 联结开域表。在主附件 <code>.artifacts/pm_ext_p7_v2_realtime_adaptive_oed_20261212</code> 下读取 <code>native/legal/sparse_05_s70_k12_serial.npz</code>。同名预测在 <code>native/pred</code>，独立复核在 <code>native/audit</code>。评分标签在 <code>sparse_open/vault/sparse_05.npz</code>，在线和终局求解都不能读取。</p>
+<ul>
+<li><code>panel</code> 为 <code>classic</code> 或 <code>sparse</code>。各自恰有六个材料，频率、SNR、预算和重复实现不能增加样本数。条件集等权，同时列两档。旧六件以母研究 <code>pm_highres3d_20261211</code> 相同档位作源。新六件的几何、正演和共用热噪方向见<a href="fields/open_sources.csv">来源 ID</a>。</li>
+<li>开域主组 576 行。随机为 <code>random</code>，空场材料 D 为 <code>empty</code>，裸网 Fisher D 为 <code>network</code>。串行 <code>serial</code> 先买四码，流水 <code>pipe</code> 先买八码。24 码额外有母本归档 <code>archive</code>、取消覆盖的单点 <code>sharp</code>、镜像有保护 <code>biased</code>、镜像无保护 <code>hard</code>。8 码流水与空场 D 的输入完全相同，首次算出的解可供另一个标签引用。</li>
+<li>原生复算 192 行。<code>serial_native</code> 从收到复波到生成字节命令逐轮重计费，实际波形改变后独立求解。<code>pipe_native</code> 每次均在截止点前完成，输入与普通流水相同，指向主组同名去后缀预测。<code>wire</code> 是在 1,820 种接线中先选裸网 A 最小的一种，<code>uniform</code> 把每轮空间权重冻结为全域均匀。二者各 24 行，仅用于机制比较。总计 816 个会话，696 组实际独立训练输入。</li>
+<li>高 Q 闭腔独立 10 件。首组 540 行，扩大候选和优化重放 100 行，删反馈和粒子组 100 行。其 <code>async</code> 为流水，<code>fi</code> 为裸网 D。对于额外附表，和 <code>panel</code> 或者子目录一起检索原始行号。PEC 主、扩池、快速、粒子各自存储，请勿按名称直接拼表。</li>
+</ul>
+<h2 id="_3">每一列的单位</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>关注点</th>
+<th>定义与局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>材料</td>
+<td><code>rel_l2</code> 是反演网格材料相对独立细网投影的连续 L2。<code>fine_rel_l2</code> 把每个逆体素常值复制到细格计算。开域 <code>inside_rel_l2_30</code> 为 χ≥.30 的真阳区域相对误差，<code>bg_rms_30</code> 为其余区域的预测 RMS。<code>target_interior_rel_l2</code> 和 <code>background_rms</code> 保留母本内外区定义。</td>
+</tr>
+<tr>
+<td>结构</td>
+<td><code>iou_30</code> 用估计与参考各自 ≥.30 的区域求交并比。<code>volume_ratio_30</code> 为估计体积除以真体积。<code>fpr</code> 以全部背景为分母，<code>fdp</code> 以预测阳性为分母，<code>tpr</code> 以真实阳性为分母。开域主结构在 24³ 细格，PEC 主结构在 6³ 粗格，另列细格。</td>
+</tr>
+<tr>
+<td>核心与定位</td>
+<td>开域稀疏 <code>core_ratio</code> 为各分量中心区均值与真实平台对比度之比的平均。<code>centroid_error</code> 是正对比度质量质心偏差。<code>peak_error</code> 为全局峰到最近连续中心的距离。单位均为 3 GHz 波长。经典组峰误差参照真峰值 90% 以上区域。闭腔定位单位为 6³ 网格步长。</td>
+</tr>
+<tr>
+<td>检出</td>
+<td>开域在 26 邻域找 ≥.30 的局部峰，用半径 .15 波长的一对一匹配。闭腔半径是 1.5 个粗格。<code>missed</code> 为未匹配的真分量数，<code>unassigned_peaks</code> 为开域未匹配峰数。只有匹配项才有 <code>matched_error</code>。完整漏检和误报必须同时看。</td>
+</tr>
+<tr>
+<td>端口</td>
+<td>主列为 <code>h1_noisy_contrast_relative</code>、<code>h2_noisy_contrast_relative</code>，即预测减实收的复范数除以实收减空场的复范数。<code>*_clean_*</code> 改用无噪参考。<code>*_rms</code> 为单复数 RMS，<code>*_relative</code> 中去掉 <code>contrast</code> 时直接除以原波范数。<code>*_over_sigma</code> 为 RMS 除以复噪声 RMS。H2 调制误差还去除逐通道码间均值。</td>
+</tr>
+<tr>
+<td>时长</td>
+<td>无后缀换算的 <code>_s</code> 为秒，<code>_ms</code> 为毫秒。<code>wall_ms</code> 是从前缀可读至输出完整控制字的墙钟，<code>stall_s</code> 是未被在途批次遮蔽的决策时间，<code>dwell_per_source_s</code> 是一频一源的积分。实际超时保留。</td>
+</tr>
+<tr>
+<td>终止</td>
+<td><code>converged</code> 同时要求无阻尼局部模型的下降、步长、投影 KKT、原方程残差和独立审计。<code>nfev</code> 包括低频热身和阶段入口，<code>four_trials</code> 只数四频试步。早期步数列为同一 GN 轨迹上限，不能与旧求解器直接等同。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">开域的测量与计时</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>输入或记录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/acquisitions.csv">扫描账本</a> · <a href="evidence/codebooks.csv">逐时隙</a> · <a href="evidence/acquisition_audit.json">核对摘要</a></td>
+<td>固定接线、每次采集、码序、标准差和预算闭合。接线 A 另有<a href="wiring/observations.csv">扫码记录</a>。</td>
+</tr>
+<tr>
+<td><a href="evidence/decisions.csv">逐次决策</a> · <a href="evidence/timing.csv">分位数</a> · <a href="evidence/time_totals.csv">各档总时间</a></td>
+<td>包含镜像压力的首次计费及原生复采。空场设计时钟保存在附件 <code>static.json</code>、<code>uniform.json</code> 与<a href="wiring/design.json">接线设计</a>。</td>
+</tr>
+<tr>
+<td><a href="evidence/native_rounds.csv">原生逐轮</a> · <a href="evidence/native_sessions.csv">训练波比较</a> · <a href="evidence/native_load.csv">三遍负载重放</a> · <a href="evidence/host_clock.csv">真实主机节拍</a></td>
+<td>最后两项单独记录计算和调度，未替换首轮扣时。</td>
+</tr>
+<tr>
+<td><a href="wiring/wiring.html">接线选择</a> · <a href="feedback.html">无反馈</a> · <a href="refine.html">数值续算</a></td>
+<td>均为补充方案，不改变初始假设。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">全波终局和配对检验</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>表格</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/scores.csv">逐条原始评分</a> · <a href="evidence/medians.csv">全臂中位数</a> · <a href="evidence/component_hits.csv">稀疏分量</a> · <a href="evidence/sparse_summary.csv">定位汇总</a></td>
+<td>完整带噪和无噪 H1、H2，核心、位置、支撑和体积。每条开域 H1 有 768 个复数，H2 有 240 个。<code>both</code> 的分量计数是两次配对观察。</td>
+</tr>
+<tr>
+<td><a href="evidence/initial_scores.csv">初算分数</a> · <a href="evidence/first_precision_scores.csv">首次修正上限</a> · <a href="continuation.html">后续段</a> · <a href="evidence/corrections.csv">变动</a> · <a href="evidence/refinements.csv">高精度轨迹</a> · <a href="wiring/endpoints.csv">接线终点</a></td>
+<td>首次证书未过的结果与统一校正后的结果并列。接线组另存完整<a href="wiring/trajectory.csv">轨迹</a>。</td>
+</tr>
+<tr>
+<td><a href="evidence/solver_receipts.csv">逐项证书</a> · <a href="evidence/cost_totals.csv">独立计算成本</a></td>
+<td>按 <code>shared_input</code> 去重。初算硬件分组，校正 CPU 时间包含在求解总额中。旧复核和新复核分列。并行任务的各自墙钟相加不等于项目经过时长。</td>
+</tr>
+<tr>
+<td><a href="evidence/individual.csv">逐条件对比</a> · <a href="evidence/objects.csv">逐物体</a> · <a href="evidence/paired.csv">组比较</a> · <a href="evidence/delete_one.csv">实际删一件重算</a></td>
+<td>误差比为方案除以参考。差值为方案减参考。先对同件两档求均值，对数比再跨物件取均值并取指数。<code>p_lower</code> 为对物件对数比差枚举正负符号的单侧概率。</td>
+</tr>
+<tr>
+<td><a href="evidence/gate_detail.csv">5% 联合判据逐项</a> · <a href="evidence/gate_counts.csv">各档与两档合取</a> · <a href="evidence/curve_data.csv">曲线数据</a></td>
+<td>误差三个门、IoU 及收敛缺一不可。对照同物件的空场 24 码。<code>pass0</code> 不容许 IoU 损失，<code>pass5</code> 与 <code>pass10</code> 均容许 .02，<code>raw</code> 列忽略证书。</td>
+</tr>
+<tr>
+<td><a href="evidence/localizer.csv">粗定位全轨迹</a> · <a href="evidence/mislocalization.csv">镜像试验</a></td>
+<td>所在块、真支撑上的权重、方差和实际位移。误定位的严重程度由位置变动和终局退化共同判读。</td>
+</tr>
+<tr>
+<td><a href="basins.html">S03 初值与局部解</a> · <a href="evidence/feasible_points.csv">同训练波可行点</a> · <a href="evidence/restart.csv">四条补充试验</a></td>
+<td>主表固定后额外使用另一接线测量作为初值。原目标、材料、预测与计费分列。</td>
+</tr>
+<tr>
+<td><a href="evidence/historical.csv">母本双阶段评分</a> · <a href="evidence/historical_pairs.csv">跨版本差异</a></td>
+<td>读取原保存的 36 个 full 终点，复核原表后再算。历史终止规则不同，仅作背景。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">信息的来源</h2>
+<p><a href="field.html">逐件场、精度和上界</a>集中说明 544 池与 531,441 全三态、24³ 目标与 12³ 投影的区别。以下表使用同一 64 维 DCT 局部精度，不能用作在线定位输入。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>表格</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/truth_information.csv">逐路径</a> · <a href="evidence/information_summary.csv">汇总</a> · <a href="evidence/information_cost.json">计算费用</a></td>
+<td><code>nominal</code> 使用标称器件，<code>as_built</code> 使用真实合成误差。<code>net_delta</code> 是实际驻留下相对空场 D 的信息差，<code>path_delta</code> 给同一路径全额驻留，<code>time_loss</code> 为两者之差。</td>
+</tr>
+<tr>
+<td><a href="evidence/latency_margins.csv">临界时间</a> · <a href="evidence/phase_cases.csv">交互行</a> · <a href="evidence/phase_eigenvalues.npz">特征值</a></td>
+<td><code>end_to_end_threshold_ms</code> 含流水窗口，零表示即使免费也没有正增益。<code>hidden_*_delta</code> 已按真实窗口换算。流水的 <code>threshold_ms</code> 与 <code>at*_delta</code> 是仅看超出在途窗口的部分。</td>
+</tr>
+<tr>
+<td><a href="evidence/transferred_codes.csv">跨物件换码</a> · <a href="fields/feedback.csv">去掉位置反馈</a></td>
+<td>固定噪声档，比较同一物体在自身和同组其余物体码序下的免费信息。五种调换是诊断，不能当作五件额外样本。</td>
+</tr>
+<tr>
+<td><a href="evidence/pec_crosscheck.csv">高 Q 独立重算</a> · <a href="evidence/pec_crosscheck_pairs.csv">配对</a> · <a href="evidence/pec_audit.json">最大偏差</a></td>
+<td>从三维材料、全部预测和测量数组重算高 Q 主指标及预算，未用原评分函数。</td>
+</tr>
+<tr>
+<td><a href="cavity/index.html">PEC 主试验</a> · <a href="cavity/ensemble/index.html">删反馈及粒子</a> · <a href="cavity/expanded/index.html">全部可用码</a></td>
+<td>各自的预算、器件、网格和 KKT 数值处理在分项报告内。</td>
+</tr>
+<tr>
+<td><a href="router/summary.csv">Walsh 网络结果</a> · <a href="router/certificate.json">解析下界</a> · <a href="router/realizations.npz">逐实现</a></td>
+<td>一个可控制模式的解析网络。15 个扇区是同一台装置的未知位置，不能并入三维独立材料数。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">固定色标的三切面与体积</h2>
+<p><a href="viewer.html">交互全臂</a>与<a href="evidence/cuts.csv">切面坐标</a>。以下图板按目标几何固定切面，列出两档条件，避免只挑最好的一档。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>物体</th>
+<th>70 dB</th>
+<th>80 dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>four_cubes</td>
+<td><a href="figures/materials/four_cubes_70.png">图板</a></td>
+<td><a href="figures/materials/four_cubes_80.png">图板</a></td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td><a href="figures/materials/eccentric_core_shell_70.png">图板</a></td>
+<td><a href="figures/materials/eccentric_core_shell_80.png">图板</a></td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td><a href="figures/materials/hollow_cube_70.png">图板</a></td>
+<td><a href="figures/materials/hollow_cube_80.png">图板</a></td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td><a href="figures/materials/two_cubes_70.png">图板</a></td>
+<td><a href="figures/materials/two_cubes_80.png">图板</a></td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td><a href="figures/materials/crossed_bars_70.png">图板</a></td>
+<td><a href="figures/materials/crossed_bars_80.png">图板</a></td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td><a href="figures/materials/graded_shell_70.png">图板</a></td>
+<td><a href="figures/materials/graded_shell_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_01</td>
+<td><a href="figures/materials/sparse_01_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_01_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_02</td>
+<td><a href="figures/materials/sparse_02_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_02_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_03</td>
+<td><a href="figures/materials/sparse_03_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_03_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_04</td>
+<td><a href="figures/materials/sparse_04_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_04_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_05</td>
+<td><a href="figures/materials/sparse_05_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_05_80.png">图板</a></td>
+</tr>
+<tr>
+<td>sparse_06</td>
+<td><a href="figures/materials/sparse_06_70.png">图板</a></td>
+<td><a href="figures/materials/sparse_06_80.png">图板</a></td>
+</tr>
+</tbody>
+</table></div></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/TABLES_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">代码、数据和运行说明</a></footer></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S03 的错误解能否在同一批训练波上被排除 · P7-v2</title><link rel="stylesheet" href="paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="index.html">结论</a><a href="viewer.html">三维比较</a><a href="phase.html">延迟与净信息</a><a href="tables.html">数据表</a><a href="field.html">场与方差</a><a href="theory.html">理论</a><a href="protocol.html">冻结合同</a><a href="cavity/index.html">高 Q 闭腔</a><a href="handoff.html">复现</a></nav></header>
+<main><h1 id="s03">S03 的错误解能否在同一批训练波上被排除</h1>
+<p><a href="index.html">主结论</a> · <a href="basins.py">可行点试算</a> · <a href="evidence/feasible_points.csv">原始代价</a> · <a href="postfit.py">额外求解</a></p>
+<p>这是已看过主结果后的诊断。开域的 S03 是单偏心高对比物，原接线 K24 空场 D 和实时串行都出现大范围错误。独立审计说明这些终点满足局部停止条件。换接线的结果与目标更相似，仍不能说明原接线上存在训练目标更小的解。先固定已经封存的测量和逐码权重，按完全相同的目标函数重新计分。</p>
+<p>对每个原接线条件，分别计算原材料解、真值的 12³ 投影、同物体同噪声下另一次 24 码接线 A 测量所得材料的原训练目标。每个材料只求一次开路网络，不同码全部通过名义端接形成。后两种可行点不具备在线资格。原训练目标包括先验和全部实虚分量，未根据材料误差调正则化。</p>
+<p>S03 在 70 dB、24 码空场 D 下的原求解目标为 91.947。把真投影或另一次接线的解直接代入，得到约 979 和 247。两者都更高。由此追加一个固定对照。在 70 和 80 dB 对原接线 24 码的空场 D 及原生串行各试一次。仅把初始材料设成同档接线 A 终点，进入四频阶段用初始阻尼 .03 和同一盒 GN，最多两个 100 步分段。若证书未过，按相同 80 步高精度规则最多再算三段。报出全部四个终点和独立复核。重新求解期间没有引入新接线的观测项。</p>
+<p>若发现严格更小的目标，即构成原点非全局最优的数值反例。反之无法推断原解全局最优。初态已经使用另一整次扫描，合用至少花费两倍测量时间。不能把它替换进正式效果或压缩表，也不能用它证明单次采集就能稳定解决问题。</p>
+<h2 id="_1">同一训练波上确实有更好的解</h2>
+<p><a href="evidence/restart.csv">四条完整记录</a> · <a href="evidence/feasible_points.csv">可行点逐项</a> · <a href="figures/basins.pdf">矢量图</a></p>
+<p><img loading="lazy" decoding="async" alt="S03 原接线、替代接线与只用于诊断的初值" src="figures/basins.png" /></p>
+<p>共复算 792 个原接线会话，包含输入相同的复用会话。独立计算与存档目标值的最大相对差为 $1.27\times10^{-5}$ 以内。对任何一个会话，直接代入另一次接线的解或真投影，都没有得到更低的目标值。S03 的 24 码空场 D 中，真投影的标准化残差 RMS 分别为 44.22 和 139.67。细网与逆网、器件容差和名义模型之间的差异都在这一项中。噪声变小时，系统偏差的相对权重随之上升。</p>
+<p>逐条保留相同的训练波、权重、边界、正则项与四频原方程，使用额外初值后结果如下。箭头从已封存的常规流程指向补充流程。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>档位与原码本</th>
+<th style="text-align: right;">原训练目标</th>
+<th style="text-align: right;">材料 L2</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">新增评估数</th>
+<th style="text-align: right;">新增求解及复核墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70，空场 D</td>
+<td style="text-align: right;">91.95 → 15.46</td>
+<td style="text-align: right;">1.838 → .717</td>
+<td style="text-align: right;">1.514 → .483</td>
+<td style="text-align: right;">.929 → .545</td>
+<td style="text-align: right;">.085 → .542</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45.33</td>
+</tr>
+<tr>
+<td>70，原生串行</td>
+<td style="text-align: right;">84.55 → 15.29</td>
+<td style="text-align: right;">1.878 → .718</td>
+<td style="text-align: right;">1.545 → .478</td>
+<td style="text-align: right;">1.192 → .572</td>
+<td style="text-align: right;">.083 → .537</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">42.43</td>
+</tr>
+<tr>
+<td>80，空场 D</td>
+<td style="text-align: right;">814.96 → 96.08</td>
+<td style="text-align: right;">1.876 → .876</td>
+<td style="text-align: right;">1.440 → .580</td>
+<td style="text-align: right;">.968 → .372</td>
+<td style="text-align: right;">.100 → .547</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">54.00</td>
+</tr>
+<tr>
+<td>80，原生串行</td>
+<td style="text-align: right;">758.30 → 98.23</td>
+<td style="text-align: right;">1.912 → .852</td>
+<td style="text-align: right;">1.510 → .560</td>
+<td style="text-align: right;">1.006 → .556</td>
+<td style="text-align: right;">.091 → .555</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">196.44</td>
+</tr>
+</tbody>
+</table></div>
+<p>四条都通过同一复核门限。80 dB 串行经历两次低精度分段才转入残差修正段。表内秒数含本次各分段的预测和独立复核，不含接线 A 的 48 秒额外测量和其先前的完整重建。两档各自共享一份额外初值。四个新终点均给出严格更低的可行目标，差距远大于原方程复算误差。由此排除原终点是原四频目标全局最优的解释。这个试验改变了四频入口，也跳过了原来的低频热身，不能区分怎样从单次扫描可靠进入这个区域。</p>
+<p>额外初值在两档自身的材料误差为 .393 和 .532，迭代至更小的原训练目标后材料误差反而大于这两个数。能改善错误终点与能够回收全部真值信息仍是两件事。原始扫描排名、误报、漏检和压缩判定均使用原始终点。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/BASINS_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">代码、数据和运行说明</a></footer></html>

@@ -410,3 +410,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 跨网端口学习与独立坐标场
 
 粗格重复分割和子体素分割应分别评分。固定粗块数时，按每块真阳性体素数降序可得粗格 IoU 的可达上限。历史 CPU 与当前加速设备的时长比不能归因给网络。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)
+
+
+<!-- PM_P7_V2_REALTIME_20261212 -->
+## 实时选码与加载方向的证据
+
+首轮 27.7 ms 只对即使决策免费也有增益的九个条件求临界时间的中位数。S03 的合格终点仍可在相同训练目标下被额外扫描提供的初值改进。局部幅度 Fisher 增强仍可损伤位置、材料和双留出。控制器方差、真值全码上限和成像指标分列。Windows 首版移植错用旋转符号，随机卷积测试已在正式运行前拦截，修正后两频相对误差低于 1.48×10⁻⁷。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)

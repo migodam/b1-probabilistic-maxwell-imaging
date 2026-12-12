@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>时延会吃掉多少信息 · P7-v2</title>
+<style>
+:root{--teal:#006e6e;--ink:#163247;--blue:#22579b;--slate:#586f80;--soft:#dce4e6;--bg:#f4f6f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:26px}h1{font-size:clamp(22px,4vw,36px);margin:22px 0 4px;line-height:1.3}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}nav{font-size:14px}p{max-width:880px;margin:12px 0}section{background:white;border:1px solid var(--soft);margin:16px 0;padding:20px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}select,input,button{font:inherit;color:var(--ink);accent-color:var(--teal)}select,button{background:#fff;border:1px solid #b2c3ca;padding:.4rem .7rem;border-radius:3px}button{font-size:13px;cursor:pointer}button:hover,button:focus-visible{background:var(--bg)}#choose,#snaps{display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}#choose label{flex:1}#choose select{min-width:140px;width:100%}#delay{margin-top:19px;font-size:16px}output{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}#snaps{gap:7px;margin:12px 0}#hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}#hero div{min-width:128px}small{display:block;font-size:13px;color:var(--slate)}#net{font-weight:750;font-size:30px;color:var(--teal)}#details{font-size:14px;color:var(--slate);margin-top:8px}svg{display:block;width:100%;height:auto}svg text{font:13px system-ui;fill:var(--slate)}.scroll{overflow:auto}#chart{min-width:560px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--soft)}th:first-child,td:first-child{text-align:left}thead{background:var(--bg)}footer{font-size:14px;color:var(--slate)}@media(max-width:650px){main{padding:13px}section{padding:13px}#hero div{min-width:120px}#choose{gap:9px}}
+</style></head>
+<body><main><nav><a href="index.html">研究报告</a>　·　<a href="theory.html">推导</a>　·　<a href="viewer.html">三维材料</a>　·　<a href="handoff.html">复现</a></nav>
+<h1>固定已购码序，时延会吃掉多少信息？</h1>
+<p>同件、同噪声、同预算的空场材料 D 是零线。选定已完成的路径，再把每轮耗时设为相同数值。比较时保留目标加载状态与先验，只改变实际可用的积分时间。</p>
+<section><div id="choose">
+<label>目标<select id="obj"></select></label>
+<label>噪声档<select id="snr"><option value="70">70 dB</option><option value="80">80 dB</option></select></label>
+<label>码数与总时长<select id="k"><option value="24">24 码 · 48 s</option><option value="16">16 码 · 32 s</option><option value="12">12 码 · 24 s</option><option value="8">8 码 · 16 s</option></select></label>
+<label>工作点<select id="hardware"><option value="nominal">标称开关</option><option value="as_built">含器件偏差</option></select></label>
+<label>执行时序<select id="arm"><option value="serial_native">原生串行</option><option value="pipe">流水</option><option value="serial">主试验串行</option></select></label>
+</div>
+<div id="delay"><label>每轮决策时间 <output id="value"></output><input type="range" min="0" max="1000" step="1" id="speed" value="260"></label></div>
+<div id="snaps"><button data-ms="0">零延迟</button><button data-ms="15">15 ms</button><button data-ms="27.7">首轮条件中位 27.7 ms</button><button data-ms="492">492 ms</button><button id="boundary">在途窗口末端</button><button id="measured">本例平均耗时</button></div>
+<div id="hero" aria-live="polite"><div><small>相对静态的 ΔΦ</small><output id="net"></output></div><div><small>选择路径本身的 ΔΦ</small><output id="benefit"></output></div><div><small>被扣积分总量</small><output id="lost"></output></div><div><small>严格正增益的上限</small><output id="edge"></output></div></div>
+<div class="scroll"><div id="chart"></div></div>
+<div id="details"></div>
+</section>
+<section><div class="scroll"><table><thead><tr><th>路径</th><th>轮数</th><th>最慢 / ms</th><th>实测 ΔΦ</th><th>材料 L₂</th><th>H1</th><th>H2</th></tr></thead><tbody id="numbers"></tbody></table></div>
+<p>表中是各轮原始耗时扣款后的结果，滑块不会改变表内数值。Φ 使用 12³ 投影真值上的 64 维 DCT 材料切线，不能在线使用。实际器件偏差改变离线信息评价，成像统一用标称模型。</p>
+</section><footer>对数行列式用自然对数。H1 和 H2 均按带噪目标响应减空场的范数归一化。流水只能看已经采完的波，第一批和第二批在采集前就已确定。8 码流水等于静态。已选码不会按滑块重选，曲线不能预测新噪声下的重建结果。</footer></main>
+<script>
+const paths=__DATA__, names=__NAMES__, $=s=>document.getElementById(s);
+const arms={empty:'空场 D',serial_native:'原生串行',pipe:'流水',serial:'主试验串行'};
+const show=(x,n=3)=>Math.abs(x)<5e-12?'0':(Math.abs(x)<1e-3?x.toExponential(2):x.toFixed(n));
+let current=15;
+for(const [key,v] of Object.entries(names))$('obj').append(new Option(v,key));
+$('obj').value='sparse_05';
+function key(){return [$('obj').value,$('snr').value,$('k').value,$('hardware').value].join('|')}
+function delta(r,w){
+ const a=Math.max(0,w-r.hidden)/r.total;
+ if(a>=1)return null;
+ return r.zero+r.eig.reduce((acc,v)=>acc+Math.log1p(-a*v),0);
+}
+function chart(r,limit){
+ const W=950,H=276,l=78,t=20,b=234,rr=933;
+ const top=Math.max(1,r.zero*1.2),floor=Math.min(-.5,delta(r,limit)*1.06);
+ const X=w=>l+(rr-l)*w/limit, Y=d=>t+(b-t)*(top-d)/(top-floor);
+ let h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="决策时间对对数行列式信息差的影响">';
+ function line(x,y,u,v,color,dash=''){h+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'}
+ function txt(x,y,s,anchor='middle'){h+='<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>'}
+ for(let i=0;i<5;i++){let d=floor+(top-floor)*i/4;if(Math.abs(Y(d)-Y(0))<18)continue;line(l,Y(d),rr,Y(d),'#e3e9ec');txt(l-10,Y(d)+4,d.toFixed(1),'end')}
+ for(let i=0;i<=5;i++){let w=limit*i/5;txt(X(w),b+19,w.toFixed(0))}
+ if(r.hidden>0){h+='<rect x="'+l+'" y="'+t+'" width="'+(X(Math.min(limit,r.hidden))-l)+'" height="'+(b-t)+'" fill="#047c79" opacity="0.055"/>';txt(l+125,b-16,'决策可以和在途采集重叠')}
+ line(l,Y(0),rr,Y(0),'#354d5b','5 3');txt(l-10,Y(0)+4,'0','end');
+ let plot='';
+ for(let i=0;i<=420;i++){const w=limit*i/420;plot+=X(w)+','+Y(delta(r,w))+' '}
+ h+='<polyline fill="none" stroke="#007673" stroke-width="2.8" points="'+plot+'"/>';
+ let x=X(current),y=Y(delta(r,current));line(x,t,x,b,'#b84c2b','3 3');
+ h+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#b84c2b" stroke="white" stroke-width="1.5"/>';
+ txt(19,15,'ΔΦ','start');txt((l+rr)/2,274,'每轮决策时间 (ms)');h+='</svg>';
+ $('chart').innerHTML=h;
+}
+function update(from=0){
+ const rows=paths[key()], r=rows[$('arm').value];
+ let max=r.hidden+.93*r.total;
+ if(from===1)current=max*Math.pow(+$('speed').value/1000,3);
+ current=Math.max(0,Math.min(current,max));
+ $('speed').value=1000*Math.cbrt(current/max);
+ $('value').textContent=show(current,2)+' ms';
+ const res=delta(r,current), loss=Math.max(0,current-r.hidden)*(r.hidden>0?r.calls*(r.calls+1)/2:r.calls);
+ $('benefit').textContent=show(r.zero);$('net').textContent=show(res);
+ $('net').style.color=res>=-1e-11?'#006e6e':'#ae4322';
+ $('lost').textContent=show(loss,2)+' ms';
+ $('edge').textContent=r.edge>0?show(r.edge,2)+' ms':'无正增益';
+ $('boundary').disabled=!r.hidden;$('measured').disabled=!r.calls;
+ $('details').textContent='共 '+r.calls+' 次决策，单批可重叠 '+show(r.hidden,1)+' ms。实测平均 '+show(r.avg)+' ms，实际净信息差 '+show(r.actual)+'。';
+ $('numbers').innerHTML=Object.entries(arms).map(([k,v])=>{
+ const a=rows[k];return '<tr><td>'+v+'</td><td>'+a.calls+'</td><td>'+show(a.max)+'</td><td>'+show(a.actual)+'</td>'+a.metrics.map(n=>'<td>'+show(n)+'</td>').join('')+'</tr>'}).join('');
+ $('speed').disabled=!r.calls;
+ if(r.calls)chart(r,Math.min(max,Math.max(80+r.hidden,current*1.2,r.edge*1.45)));
+ else {
+   $('value').textContent='无需决策';
+   $('edge').textContent='等于静态';
+   $('chart').innerHTML='<p>8 码流水没有可以重新选择的下一批，码序和积分与空场 D 完全相同。</p>';
+ }
+}
+for(const el of document.querySelectorAll('select'))el.onchange=()=>update();
+$('speed').oninput=()=>update(1);
+for(const b of document.querySelectorAll('[data-ms]'))b.onclick=()=>{current=+b.dataset.ms;update()};
+$('boundary').onclick=()=>{current=paths[key()][$('arm').value].hidden;update()};
+$('measured').onclick=()=>{current=paths[key()][$('arm').value].avg;update()};
+update();
+</script></body></html>

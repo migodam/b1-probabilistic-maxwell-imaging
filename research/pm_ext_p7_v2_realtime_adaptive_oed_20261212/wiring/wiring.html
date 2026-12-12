@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>训练接线会改变什么 · P7-v2</title><link rel="stylesheet" href="../paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="../index.html">结论</a><a href="../viewer.html">三维比较</a><a href="../phase.html">延迟与净信息</a><a href="../tables.html">数据表</a><a href="../field.html">场与方差</a><a href="../theory.html">理论</a><a href="../protocol.html">冻结合同</a><a href="../cavity/index.html">高 Q 闭腔</a><a href="../handoff.html">复现</a></nav></header>
+<main><h1 id="_1">训练接线会改变什么</h1>
+<p><a href="../index.html">主报告</a> · <a href="protocol.html">预先冻结</a> · <a href="wire.py">实验脚本</a> · <a href="selection.pdf">接线图 PDF</a> · <a href="../field.html">局部灵敏度</a></p>
+<p>只换训练时接到四台收发通道上的端口，能否改善偏心目标定位和内部对比度？这项补充把原来的训练源配置也作为可设计变量。两种连接都采集四频、24 码、1 920 个独立实读数。每个加载状态轮流发射四个单位入射功率波，训练窗 48 s，包含 5.28 s 固定项和 384 个 111.25 ms 积分窗。选线在任何目标到场之前完成，扫描过程中保持固定。沿用同一名义开关、档位、容差序列和噪声方向，未模拟重新插接误差或新增转接件损耗。</p>
+<h2 id="_2">空场设计</h2>
+<p><img loading="lazy" decoding="async" alt="端口模式与空场四频后验迹在 1820 组连接中的排序" src="selection.png" /></p>
+<p>所有端口按零起算。每个站点有两种正交极化，偶编号对应方位方向，奇编号对应其正交方向。母接线采用四个方位向模式。两档独立排名均选择第 0、2、7、13 端口，含两个方位向和两个正交模式。由此同时改变训练源位置、偏振和接收子空间。其余 12 端按物理编号升序接到原 12 个开关。每个开关沿用原码序和该开关的器件误差。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>单实分量标称档</th>
+<th style="text-align: right;">母接线排名，共 1 820 组</th>
+<th style="text-align: right;">母接线后验迹</th>
+<th style="text-align: right;">新接线后验迹</th>
+<th style="text-align: right;">下一名</th>
+<th style="text-align: right;">迹降幅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 dB</td>
+<td style="text-align: right;">1 725</td>
+<td style="text-align: right;">0.629474</td>
+<td style="text-align: right;">0.291390</td>
+<td style="text-align: right;">0.296416</td>
+<td style="text-align: right;">53.71%</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td style="text-align: right;">1 726</td>
+<td style="text-align: right;">0.164671</td>
+<td style="text-align: right;">0.042933</td>
+<td style="text-align: right;">0.044649</td>
+<td style="text-align: right;">73.93%</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表计算的是空场下四个独立裸网可估参数的条件方差和。每频采用互易散射矩阵的 136 个复上三角坐标，每个实分量先验标准差 0.06。名义开关状态下直接用复 Jacobian 的 Gram 特征值计算总迹，另在 272 个实坐标上独立求逆核查。完整排名见<a href="connections.csv">逐频枚举表</a>。一次性枚举及校验用单线程 CPU 21.62 s，并发负载下壁钟 70.59 s，计入离线设计。表中降幅只反映空场裸网坐标。实际目标的多重散射、材料参数的非线性和留出预测需另验。</p>
+<h2 id="_3">端口与数据核查</h2>
+<p>训练侧保留开路场求解的物理端口顺序。仅在边界加载时，把新四有源端按升序放入原四个有源槽，十二寄生端按升序放入其余槽。将 $L^{T}(\delta S)L$ 对互易上三角的导数列按逆置换还原，再与原材料切线相乘。独立复核直接在物理编号上解十二寄生端的负载边界，以传递矩阵列向量外积及对称化得到导数，全程不换列。训练改线只在单独进程里作用于 <code>converge.coded</code>，留出预测始终使用母接线、原 24 码和原 H1、H2 几何。</p>
+<p>对原连接、选中连接和三组额外连接的四频<a href="checks.csv">独立核查</a>中，复波最大相对差 $1.61\times10^{-16}$，复对称方向切线最大相对差 $4.93\times10^{-16}$，与步长 $10^{-5}$ 的中心差分最大相对差 $1.45\times10^{-11}$，实坐标后验迹核对差 $8.03\times10^{-11}$ 以内。采集复用 <a href="../collect.py">Instrument</a> 的四频训练接口，核对母本带噪波逐值最大绝对差 $1.09\times10^{-19}$ 以内，新接线与母本标准噪声逐值最大绝对差 $2.09\times10^{-13}$ 以内。见<a href="observations.csv">采集表</a>。</p>
+<p>与母接线 archive 的配对只改变训练接线。与空场 D、自适应方法比较时，加载码本也随方法变化。该设计借鉴 Virtual VNA 的接线选择思路，采用共同的非线性 Port–Maxwell 材料反演。不能据此判定原版 Virtual VNA 4.0 在自身设备、校准、负载策略和估计器上的表现。也不能用固定发射端的开关信息上界限制本项接线变化。</p>
+<h2 id="_4">只改接线的合成盲评结果</h2>
+<p>24 码归档基线与新接线使用相同加载序列，由不同的端口模式负责训练发射与接收。下表取新接线误差除以母接线误差，先在每件物体内对 70 与 80 dB 取几何均值，再对六件等权汇总。H1 与 H2 均使用母接线的共同带噪目标减空场相对误差。IoU 列给出阈值 0.30 的平均增量。24³ 一列将 12³ 结果复制到细格后与独立参考比较。可查<a href="../evidence/scores.csv">逐案指标</a>和<a href="../evidence/paired.csv">成像配对表</a>。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>物体</th>
+<th style="text-align: right;">12³ 材料 L2 比</th>
+<th style="text-align: right;">改善件数</th>
+<th style="text-align: right;">24³ 材料 L2 比</th>
+<th style="text-align: right;">H1 比</th>
+<th style="text-align: right;">H2 比</th>
+<th style="text-align: right;">IoU 增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经典六件</td>
+<td style="text-align: right;">0.8899</td>
+<td style="text-align: right;">5/6</td>
+<td style="text-align: right;">0.9450</td>
+<td style="text-align: right;">0.9537</td>
+<td style="text-align: right;">1.1532</td>
+<td style="text-align: right;">+0.0184</td>
+</tr>
+<tr>
+<td>偏心稀疏六件</td>
+<td style="text-align: right;">0.6464</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.7208</td>
+<td style="text-align: right;">0.5750</td>
+<td style="text-align: right;">1.2813</td>
+<td style="text-align: right;">+0.1184</td>
+</tr>
+</tbody>
+</table></div>
+<p>稀疏组的 12³ 材料 L2 降低 35.4%，逐件删除后几何均值比在 0.596–0.782 之间。峰位误差平均缩短 0.134 个 3 GHz 波长，背景误报率下降 1.35 个百分点。按 0.15 波长邻域作一一峰值匹配时，全部检出的比例没有增加，每个条件平均多出 0.33 个未匹配峰。材料指标和双体可分辨性仍需分别判断。</p>
+<p>两组共同的反例是带外 4.6 GHz 预测变差。原接线的 H2 同时考查频率外推和对原发射接收端的迁移，新接线未直接测到其中三个原有源模式的主动驱动响应。不能把 H2 的变化单独归因于频率或接线，也不能仅由空场协方差迹推断跨频预测。按双留出均不退化的标准，本项未通过。</p>
+<h2 id="_5">为什么幅度和位置的局部信息不能解释全部成像变化</h2>
+<p>封存后以 24³ 参考材料和会话真实开关误差重放两种接线。下表仍取<strong>新接线除以母本归档接线</strong>，用与成像表相同的几何平均。前三项由 24³ 原方程及其切线给出。最后一项用 12³ 真实投影支撑上的独立体素方向，取白化材料 Jacobian 的 Frobenius 范数。四项都以较大为好。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">目标相对空场波距</th>
+<th style="text-align: right;">整体幅度微扰信噪比</th>
+<th style="text-align: right;">位置精度</th>
+<th style="text-align: right;">局部材料 Jacobian 范数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经典</td>
+<td style="text-align: right;">0.7037</td>
+<td style="text-align: right;">0.8965</td>
+<td style="text-align: right;">0.7429</td>
+<td style="text-align: right;">0.9909</td>
+</tr>
+<tr>
+<td>偏心稀疏</td>
+<td style="text-align: right;">0.7387</td>
+<td style="text-align: right;">0.8314</td>
+<td style="text-align: right;">0.8236</td>
+<td style="text-align: right;">0.9064</td>
+</tr>
+</tbody>
+</table></div>
+<p>稀疏六件的前三项均下降，材料 L2 却逐件改善。第 3 件的幅度和位置精度比为 0.878 与 0.884，材料 L2 比为 0.250。第 5 件的幅度接近持平，位置精度比为 0.698，材料 L2 比为 0.772，但 H2 误差比达到 1.803。局部线性模板假定除了各分量的相对幅度、三向平移外其余形状已知。实际反演独立估计 1 728 个体素，受到形状和背景自由度、先验、网格差异及多解的共同影响。改变模式能同时改变多维灵敏度分布和实际求解路径，仅靠这几条局部信号还不能确定成像改善的原因。</p>
+<p><a href="local_comparison.csv">相对新接线逐案表</a>按主试验习惯统一以新接线为分母，复算上表时取其中 archive 行的倒数。<a href="local_bounds.csv">固定接线的穷举界</a>也以新接线为分母，只约束原发射端上的开关。位置项比较完整矩阵、允许各方向同时达到谱上界，可能很松。例如经典组的最大值达到 3.71 倍，这不能证明对应位置收益可达。</p>
+<h2 id="_6">数值验收</h2>
+<p>24 次扫描的原始 GN 和独立 SciPy 审计都达到原合同证书。共记录 1 083 次目标和切线评估，每次扫描中位 41 次、范围 24–121 次。稀疏组第 2 件 80 dB 的四频阶段在第 100 次试步用完首段预算，按规则续算一段，在第 101 次四频试步通过。高精度继续条件触发 0 次。独立复核的最大曲率缩放投影梯度为 $9.78\times10^{-4}$，最大无阻尼相对步为 0.002471，最大模型相对降幅上界为 $9.54\times10^{-6}$。所有原方程复核残差小于 $2\times10^{-6}$。这些条件只表明数值上达到既定局部停止标准。</p>
+<p>M4 上使用单进程单线程，与其他独立试验并行。求解含设置、预测的 CPU 总计 768.99 s，独立复核另用 242.82 s。相应壁钟合计分别为 1 326.74 s 和 434.70 s，不含磁盘读写。这些步骤在采集结束后执行，不占每次 48 s 的读数预算。原求解与独立重算的目标值最大相对差小于 $1.06\times10^{-5}$，训练波、裸网及两类留出预测的最大相对差小于 $1.14\times10^{-6}$。</p>
+<h2 id="_7">封存与复算</h2>
+<p>原有 <a href="../solver.html">GN 终止条件</a>及<a href="../refine.html">统一高精度续算条件</a>同样用于本项。首次求解或独立复核未通过时，从上次接受点做一次最多 80 个四频试步的高精度续算，保留原预测、原审计、额外计算费用和最终独立复核。所有观测、预测及独立审计共 72 份文件按 SHA-256 单独登记。表中核查 H1 和 H2 的列描述两次求解器重算预测的偏差，实际留出误差在主报告中评分。</p>
+<p>从项目根目录运行。需要母本和新稀疏的仪器源、主实验 archive 扫描及对应编译的 SIMD 卷积库。Apple Silicon 上正式计算采用以下命令，Linux 等没有该库时可设 <code>P7_SIMD=0</code> 复查。前两步依次执行空场设计和仪器模拟。后续反演与审计进程只读取合法输入和名义几何。已封存时仅运行 <code>verify</code> 和图表脚本，完整独立复算请使用独立工作副本。</p>
+<pre><code class="language-sh">U=research/pm_ext_p7_v2_realtime_adaptive_oed_20261212
+export P7_SIMD=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for task in design collect solve refine seal verify
+do
+    python3 &quot;$U/wiring/wire.py&quot; &quot;$task&quot; || exit 1
+done
+python3 &quot;$U/wiring/connection_plot.py&quot;
+</code></pre>
+<p><a href="endpoints.csv">求解摘要</a> · <a href="trajectory.csv">逐次试步</a> · <a href="seal.json">封存摘要</a> · <a href="local_metrics.csv">新接线绝对量</a> · <a href="local_comparison.csv">相对新接线的增益</a> · <a href="local_bounds.csv">固定接线相对新接线的上界</a> · <a href="local_summary.csv">分组汇总</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/wiring/README_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">代码、数据和运行说明</a></footer></html>

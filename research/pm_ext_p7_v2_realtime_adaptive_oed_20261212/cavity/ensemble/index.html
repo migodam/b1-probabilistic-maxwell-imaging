@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>删反馈与非线性粒子审计 · P7-v2</title><link rel="stylesheet" href="../../paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../../../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="../../index.html">结论</a><a href="../../viewer.html">三维比较</a><a href="../../phase.html">延迟与净信息</a><a href="../../tables.html">数据表</a><a href="../../field.html">场与方差</a><a href="../../theory.html">理论</a><a href="../../protocol.html">冻结合同</a><a href="../../cavity/index.html">高 Q 闭腔</a><a href="../../handoff.html">复现</a></nav></header>
+<main><h1 id="_1">删反馈与非线性粒子审计</h1>
+<p><a href="../index.html">闭腔主结果</a> · <a href="protocol.html">新增检验前的设计</a> · <a href="objects.csv">100 条新采集</a> · <a href="pairs.csv">逐件配对</a> · <a href="contrasts.csv">配对汇总</a></p>
+<p><strong>原串行反馈删除后，静态序列仍获得空场材料 D 的 1.492 倍振幅 SNR。</strong> 换成独立全波粒子定位，前缀的估计误差变小，决策仍反复买到同一组高增益码。该审计使用已曝光的同十件，未把它们作为独立新验证。每臂仍是 24 码、12 秒、70 和 80 dB，沿用原有器件偏差、噪声方向与 6³ 全波终局。</p>
+<p><img loading="lazy" decoding="async" alt="删反馈、粒子定位与同池码本的比较" src="../feedback.png" /></p>
+<p><a href="../feedback.pdf">矢量图</a> · <a href="overlap.csv">重叠统计</a> · <a href="rounds.csv">当时可见前缀</a></p>
+<h2 id="_2">目标特异性的贡献</h2>
+<p>原 544 码的 24 码串行，每批保留的全局码除外，剩余 15 个聚焦码与其他对象同噪声档的集合重叠率平均为 99.33%。下面的三次配对把延迟损失和位置反馈分开。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>比较</th>
+<th style="text-align: right;">振幅 SNR 比</th>
+<th style="text-align: right;">L2 比</th>
+<th style="text-align: right;">H1 比</th>
+<th style="text-align: right;">H2 比</th>
+<th style="text-align: right;">IoU 差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均匀静态 / 空场 D</td>
+<td style="text-align: right;">1.49153</td>
+<td style="text-align: right;">1.04348</td>
+<td style="text-align: right;">1.08029</td>
+<td style="text-align: right;">1.07892</td>
+<td style="text-align: right;">−.03850</td>
+</tr>
+<tr>
+<td>原串行 / 均匀静态</td>
+<td style="text-align: right;">.99824</td>
+<td style="text-align: right;">1.00451</td>
+<td style="text-align: right;">.99640</td>
+<td style="text-align: right;">1.00342</td>
+<td style="text-align: right;">−.00203</td>
+</tr>
+<tr>
+<td>原路径足额积分 / 均匀静态</td>
+<td style="text-align: right;">.99987</td>
+<td style="text-align: right;">1.00436</td>
+<td style="text-align: right;">.99615</td>
+<td style="text-align: right;">1.00320</td>
+<td style="text-align: right;">−.00203</td>
+</tr>
+<tr>
+<td>原串行 / 原路径足额积分</td>
+<td style="text-align: right;">.99837</td>
+<td style="text-align: right;">1.00015</td>
+<td style="text-align: right;">1.00025</td>
+<td style="text-align: right;">1.00022</td>
+<td style="text-align: right;">.00000</td>
+</tr>
+</tbody>
+</table></div>
+<p>均匀静态保持空场先验、完整前缀协方差、每批保留码和贪心更新，仅把所有定位权重固定为 1/216。在前四码之后，它与原串行平均共享 19.55 个码，位置完全相同的平均有 10.75 个。原路径足额积分用已购买的顺序，把每个驻留恢复为足额，属于事后反事实。若真的改变热噪，重新决策可能选择不同码序。表中比值是逐件双档等权的几何均值。这里观察到的局域振幅增益主要来自通用码的选择。</p>
+<h2 id="_3">独立球形粒子能否打破瓶颈</h2>
+<p>分别生成 256 个单球和 256 个双球。体积分数、位置、相对大小和平台值按<a href="protocol.html">预设分布</a>独立抽取。每个材料先解一次 6³ Maxwell 方程，再用开路复用得到全部 544 码的波。对居中的 544×20 实数波向量做 POD，保留 16 个模式，占扣除总体均值后波动能量的 99.546%。没有使用正式椭球的位置、真材料或留出波。每粒子在控制器上保留完整波用于计算残差，低维近似仅用于选择。</p>
+<p>将截至本轮的带噪波与粒子波比较，按每实分量实际组合方差白化残差。权重与 exp(−α SSE / 2) 成正比，α 在 (0,1] 内尽量大，同时保持有效样本数至少 32，再混入 2% 的均匀先验。以 Z 表示归一化粒子波模式坐标，C 为 Z 的加权协方差，第 c 码波由平均值加 B_c Z 近似。每个已买码的精度增量为 H_c = B_cᵀ B_c / σ_c²。以 C 的逆加上 (1−α) 倍已观测精度及全部在途精度作起始精度 Q。批内逐码按 logdet(Q+H_c)−logdet(Q) 贪心增加，仍保留一个空场 D 码。混合加精度是一种去冗余近似。固定先验方案令 α=0、权重均匀、前缀精度全计，离线算完。静态与串行用同四码起步，流水前八码固定，因此流水与该静态的差异也包含探索长度的变化。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>比较</th>
+<th style="text-align: right;">振幅 SNR 比</th>
+<th style="text-align: right;">L2 比</th>
+<th style="text-align: right;">H1 比</th>
+<th style="text-align: right;">H2 比</th>
+<th style="text-align: right;">IoU 差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>粒子先验静态 / 空场 D</td>
+<td style="text-align: right;">1.39980</td>
+<td style="text-align: right;">1.02654</td>
+<td style="text-align: right;">1.13099</td>
+<td style="text-align: right;">1.03020</td>
+<td style="text-align: right;">−.01893</td>
+</tr>
+<tr>
+<td>粒子串行 / 空场 D</td>
+<td style="text-align: right;">1.39800</td>
+<td style="text-align: right;">1.02606</td>
+<td style="text-align: right;">1.13019</td>
+<td style="text-align: right;">1.03089</td>
+<td style="text-align: right;">−.01854</td>
+</tr>
+<tr>
+<td>粒子流水 / 空场 D</td>
+<td style="text-align: right;">1.37110</td>
+<td style="text-align: right;">1.04717</td>
+<td style="text-align: right;">1.09203</td>
+<td style="text-align: right;">1.05127</td>
+<td style="text-align: right;">−.01600</td>
+</tr>
+<tr>
+<td>粒子串行 / 粒子先验静态</td>
+<td style="text-align: right;">.99872</td>
+<td style="text-align: right;">.99954</td>
+<td style="text-align: right;">.99929</td>
+<td style="text-align: right;">1.00067</td>
+<td style="text-align: right;">+.00039</td>
+</tr>
+<tr>
+<td>粒子流水 / 粒子先验静态</td>
+<td style="text-align: right;">.97950</td>
+<td style="text-align: right;">1.02010</td>
+<td style="text-align: right;">.96555</td>
+<td style="text-align: right;">1.02046</td>
+<td style="text-align: right;">+.00292</td>
+</tr>
+</tbody>
+</table></div>
+<p>粒子串行的 100 个决策前缀，材料估计相对 L2 中位 .743，原 Born 取正为 2.633。峰位偏差从 3.160 个逆格降至 1.145。对两臂均取估计材料正部，在真支撑内的质量比例除以支撑占比，中位由 1.056 提高至 3.780。见<a href="localization.csv">同定义定位指标</a>。定位改善后，粒子串行与其静态参考每次仍共享全部 20 个后续码。13/20 条同顺序，余下 7 条各有两处次序变化。粒子串行、流水的非保留码在同噪声档跨物体集合重叠率均为 100%。相邻模式的分辨、投影坐标和温度化先验可能压低定位到选码的传导，不能据此排除所有后验或硬件的增益。</p>
+<h2 id="_4">实时性和失败</h2>
+<p>180 个决策中位 1.945 ms，P95 20.29 ms，最大 46.72 ms。14 个达到 15 ms，11 个在候选排序时达到 10 ms。流水 80 个全部掩蔽。CPU 计时最大 8.10 ms。每轮用完整粒子残差和独立实数 logdet 公式核实，最大权重差 4.17×10⁻¹⁷，最大收益差 5.69×10⁻¹⁴，选码一致。</p>
+<p>首表 100 个采集均满足预算，99 个通过完整一阶门限。唯一未达是 QSP03、80 dB、粒子流水，KKT 2.30×10⁻⁴。全步 1.123×10⁻⁶ 超出此前消去检查的 10⁻⁶ 规则，首表保留为未达。另用两端场的精确差分，首步回溯到一半，再重算第二步，两步都小于 10⁻⁶。原目标真实差的数值估计分别为 −2.2521×10⁻¹¹ 和 −7.5069×10⁻¹²，与九点梯度积分的相对差不超过 3.1×10⁻⁷，最终 KKT 为 2.03×10⁻⁹。材料、H1 和 H2 的相对误差改变分别为 −3.08×10⁻⁸、−6.54×10⁻¹⁰ 和 −5.43×10⁻⁹，IoU 不变，所有配对门限计数保持不变。该补充表单列，不能覆盖首次失败。</p>
+<p><a href="latency.csv">耗时</a> · <a href="library.json">粒子库与截断检查</a> · <a href="audit.json">端点验收</a> · <a href="stable.html">稳定差分推导</a> · <a href="stable_check.json">逐步下降</a> · <a href="stable_delta.csv">终局指标变化</a> · <a href="stable_contrasts.csv">补充配对</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/cavity/ensemble/REPORT_ZH.md">Markdown 原文</a>　·　<a href="../../handoff.html">代码、数据和运行说明</a></footer></html>

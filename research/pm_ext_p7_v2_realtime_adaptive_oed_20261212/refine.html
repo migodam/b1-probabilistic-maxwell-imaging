@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数值停滞时的统一高精度续算 · P7-v2</title><link rel="stylesheet" href="paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="index.html">结论</a><a href="viewer.html">三维比较</a><a href="phase.html">延迟与净信息</a><a href="tables.html">数据表</a><a href="field.html">场与方差</a><a href="theory.html">理论</a><a href="protocol.html">冻结合同</a><a href="cavity/index.html">高 Q 闭腔</a><a href="handoff.html">复现</a></nav></header>
+<main><h1 id="_1">数值停滞时的统一高精度续算</h1>
+<p>本补充针对 <a href="solver.html">初次求解</a> 的数值停滞。规则由两份已经算完的训练波和预测诊断制定。它们是同一新稀疏材料的两个条件，均未读取材料真值或 H1、H2 的实际测量。用于复核的两个例子须记为求解器开发暴露。这里没有按这些物体的成像成绩选择算法。</p>
+<h2 id="_2">触发与终止</h2>
+<p>触发条件是原终点未收敛、独立 SciPy 重算未收敛、或重算波形和目标验收失败三者之一。独立重算缺失时先补算。新旧预测分别保存，未触发的端点不变。用同一 1,728 维材料、四个频点、全部已购复波、实际逐码热噪、盒约束和六邻先验，从最后接受材料出发。每例最多增加 80 个四频试步，段入口重算一次。额外成本归入终局求解，不计作在线决策。</p>
+<p>高精度段从阻尼 $\mu=0.03$ 开始。计算预测与实际下降之比 $\rho$，要求原目标下降且 $\rho&gt;0.05$。成功时，$\rho&gt;0.8$ 则将阻尼乘以 0.70，$\rho&lt;0.50$ 则乘以 1.7，其余保持原值。拒绝时把阻尼乘以 3 并施加 0.001 下限。连续 12 次拒绝标记停滞。保持原无阻尼 GN 证书，计算达到原三项容差的 95% 以内时提前停机，首个接受步后才作此检查。最后由原门槛和原 SciPy 复核共同决定是否通过。保留没有达到目标的端点。</p>
+<h2 id="_3">物理算子和精度</h2>
+<p>首先把父程序已经采样的三维卷积模板转换为 complex128 重算 FFT。空间积分、网格、互易配对、源、端口和阻抗归一化均保持不变。对固定材料 $X$ 与开路场 $E$，按每个右端计算</p>
+<p>$$
+r=B-E+GXE,\qquad (I-GX)\delta E=r,\qquad E\gets E+\delta E.
+$$</p>
+<p>残差和场累积用双精度。对每个待修正右端，先按其相对残差归一化，再调用原 BiCGStab 及 GMRES 回退求解单精度修正，之后还原尺度。最多四次修正，要求所有右端的相对残差都不超过 $7\times10^{-9}$。每次试步都独立检查，包含未接受的步。投影梯度、小步与模型下降证书仍对全维未削弱的物理目标计算。</p>
+<p>对高精度终端反应采用互易修正。令 $E_*$ 为精确场，$e=E_*-E$。由于 $(I-GX)^\top X=X(I-GX)$，有</p>
+<p>$$
+B^\top XE_* = B^\top XE + E^\top Xr + e^\top Xr.
+$$</p>
+<p>因此将 $(B+r)^\top XE$ 作为端口反应可使剩余误差为状态误差与残差的乘积。端口切线仍按开路场的双线性配对求得。H1 探头不通电，直接从已验收四频极化电流计算两行接收反应，H2 独立在 4.6 GHz 重解 16 列。最终由未改动的 <a href="converge.py">converge.audit</a> 从零重做训练目标、KKT 与无阻尼模型以及各频 18 列的 H1/H2 预测。双精度实现和父程序单精度场解的偏差均保留。</p>
+<h2 id="_4">复算和计费</h2>
+<p>在 <a href="solver.html">原求解环境</a> 下执行。下例只读两个原始结果，输出分离，不写回原位置。每个命令支持 <code>--names</code> 后列多个条件。</p>
+<pre><code class="language-sh">V=research/pm_ext_p7_v2_realtime_adaptive_oed_20261212
+W=.artifacts/pm_ext_p7_v2_realtime_adaptive_oed_20261212
+python3 &quot;$V/refine.py&quot; --root &quot;$W&quot; --out &quot;$W/solverdev/refine_main&quot; \
+  --names sparse_01_s80_k24_pipe
+python3 &quot;$V/refine.py&quot; --root &quot;$W/native&quot; --out &quot;$W/solverdev/refine_native&quot; \
+  --names sparse_01_s80_k24_serial
+</code></pre>
+<p><code>refine.needed(old, check)</code> 判断触发。<code>refine.refine(codes, y, sigma, held_codes, old, max_trials=80)</code> 返回可保存的新字典。独立重算调用 <code>converge.audit(codes, y, sigma, held_codes, new)</code>。CLI 将首次复核写到 <code>before_audit</code>，新预测和新复核分别写到 <code>pred</code>、<code>audit</code>，摘要写到 <code>summary</code>。</p>
+<ul>
+<li><code>before_*</code> 是原材料和主要停机量。<code>refine_initial_objective</code> 指完全相同材料经新数值精度重算后的目标。计算本段实际降幅使用后者，避免把数值精度变化误当成优化进展。</li>
+<li><code>refine_history</code> 包含每次尝试的实际与预测下降、该次尝试后当前接受材料的三项证书。拒绝时当前材料不变。完整历史继续沿用 <code>trace_*</code>。入口只重算，不算新的试步。</li>
+<li><code>refine_*_s</code>、<code>refine_*_mvp</code>、<code>refine_*_rhs</code> 为本段增量。前向列数统计物理源列，<code>refine_corrector_rhs</code> 单列内层修正右端数。所有修正、重算、拒绝和预测的体卷积均记入实际调用列数。基础输出的时间和卷积数已累计原来所有求解段，初次与最终独立复核费用另计。</li>
+</ul>
+<h2 id="_5">两个停滞条件的开发复核</h2>
+<p><code>sparse_01</code> 的 80 dB、24 码管线与串行条件原来都因连续拒绝停机。原始目标评估数分别为 150、134，含低频热身和各段入口。两个条件各多算 1 次入口、2 次四频试步，全部试步接受。下表中的初值与末值均以相同双精度残差算法计算。两段的实际下降都为正，未使用导数线积分。末态材料相对原停滞材料改变约 0.215% 和 0.177%。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">同精度入口目标</th>
+<th style="text-align: right;">末目标</th>
+<th style="text-align: right;">第 1 步实际下降</th>
+<th style="text-align: right;">第 2 步实际下降</th>
+<th style="text-align: right;">本段最大相对方程残差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管线</td>
+<td style="text-align: right;">9.328966065</td>
+<td style="text-align: right;">9.328833516</td>
+<td style="text-align: right;">6.414e−5</td>
+<td style="text-align: right;">6.841e−5</td>
+<td style="text-align: right;">9.053e−10</td>
+</tr>
+<tr>
+<td>串行</td>
+<td style="text-align: right;">9.265035189</td>
+<td style="text-align: right;">9.264913012</td>
+<td style="text-align: right;">7.360e−5</td>
+<td style="text-align: right;">4.857e−5</td>
+<td style="text-align: right;">2.155e−9</td>
+</tr>
+</tbody>
+</table></div>
+<p>下表对首末材料都用原 SciPy 重算。两项超限的模型量均回到原门槛内。末次独立复算和高精度预测的目标相对差为 8.32e−6 与 1.06e−5。H1 和 H2 只比较两种算法对同一材料的预测，不是与实测留出波的误差。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">模型步长，原 → 末</th>
+<th style="text-align: right;">模型下降相对上界，原 → 末</th>
+<th style="text-align: right;">末缩放 KKT</th>
+<th style="text-align: right;">末 H1 复算相对差</th>
+<th style="text-align: right;">末 H2 复算相对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管线</td>
+<td style="text-align: right;">0.00324834 → 0.00269869</td>
+<td style="text-align: right;">1.14411e−5 → 8.04711e−6</td>
+<td style="text-align: right;">6.387e−5</td>
+<td style="text-align: right;">1.035e−6</td>
+<td style="text-align: right;">4.380e−7</td>
+</tr>
+<tr>
+<td>串行</td>
+<td style="text-align: right;">0.00500800 → 0.00243525</td>
+<td style="text-align: right;">2.48251e−5 → 6.46973e−6</td>
+<td style="text-align: right;">7.379e−5</td>
+<td style="text-align: right;">1.085e−6</td>
+<td style="text-align: right;">3.511e−7</td>
+</tr>
+</tbody>
+</table></div>
+<p>在本机 M4 单进程逐例运行时记录如下，墙钟与 CPU 均为秒。续算列分别给出新段装配、拟合和生成预测的墙钟，CPU 为三者合计。首次独立复核另列，以免在复用已有审计时重复计费。原终点求解仍按各自原记录收费。每个续算段拟合物理列数为 192，预测另计 16 列，内层修正共 288 个右端。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">首次复核墙钟 / CPU</th>
+<th style="text-align: right;">装配</th>
+<th style="text-align: right;">拟合</th>
+<th style="text-align: right;">预测</th>
+<th style="text-align: right;">续算 CPU</th>
+<th style="text-align: right;">续算体卷积列数</th>
+<th style="text-align: right;">末次复核墙钟 / CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管线</td>
+<td style="text-align: right;">23.98 / 6.38</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">14.51</td>
+<td style="text-align: right;">4.11</td>
+<td style="text-align: right;">4.80</td>
+<td style="text-align: right;">18,296</td>
+<td style="text-align: right;">25.17 / 6.67</td>
+</tr>
+<tr>
+<td>串行</td>
+<td style="text-align: right;">17.14 / 6.54</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">14.34</td>
+<td style="text-align: right;">4.27</td>
+<td style="text-align: right;">5.39</td>
+<td style="text-align: right;">18,179</td>
+<td style="text-align: right;">27.66 / 7.66</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些记录只核实两份训练数据的数值恢复，不能证明其他终点一定可恢复，也不能据此判断成像或采样增益。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/REFINE_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">代码、数据和运行说明</a></footer></html>

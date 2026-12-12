@@ -392,3 +392,9 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 跨网端口学习与独立坐标场
 
 查询 pm_p5v2_independent_24_20261212。独立训练、验证和压力样本与已曝光的开域、闭腔和实物分开记账。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)
+
+
+<!-- PM_P7_V2_REALTIME_20261212 -->
+## 实时闭环选码、局域信息与三维成像
+
+按 pm_p7v2_open_20261212、pm_p7v2_sparse_open_20261212、pm_p7v2_sparse_pec_20261212 和 pm_p7v2_walsh_20261212 查询。六件经典体、六件新偏心体、十件新高 Q 闭腔材料及一个解析正例分开统计。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)

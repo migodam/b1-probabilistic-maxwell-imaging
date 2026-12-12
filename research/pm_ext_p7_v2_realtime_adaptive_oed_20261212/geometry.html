@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未知位置局域异常的开域几何与观测 · P7-v2</title><link rel="stylesheet" href="paper.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<header><div><a href="../">B1　/　Maxwell 逆散射</a><span>2026.12.12　 ·　 P7-v2</span></div><nav><a href="index.html">结论</a><a href="viewer.html">三维比较</a><a href="phase.html">延迟与净信息</a><a href="tables.html">数据表</a><a href="field.html">场与方差</a><a href="theory.html">理论</a><a href="protocol.html">冻结合同</a><a href="cavity/index.html">高 Q 闭腔</a><a href="handoff.html">复现</a></nav></header>
+<main><h1 id="_1">未知位置局域异常的开域几何与观测</h1>
+<h2 id="_2">科学问题与登记缺口</h2>
+<p>本组材料检验同一 4 主动口、12 寄生口、四频和器件条件下，先定位、后选码能否提高稀疏异常区的材料信息并改善定位、核心对比度与双留出。手册中的 <code>pm_highres3d_20261211</code> 和 <code>pm_p7_open_20261212</code> 使用同六件已曝光几何，不能分辨收益有限来自这些几何，还是来自阵列缺乏对局部照射的控制。已有整物的位移、切片、阈值化也不能代替新物体位置改变后的多重散射波。本组新增六次独立材料生成，不把同一件的多个频率、加载策略、噪声档、预算或双体的两个分量视为独立材料。</p>
+<p>新登记号 <code>pm_p7v2_sparse_open_20261212</code>。参见<a href="fields/open_sources.csv">实验两档的 36 个观测及其父源 ID</a>。原始六件均在父工作评分。新组材料首次在本轮成像，不进入训练或调参。</p>
+<h2 id="_3">几何合同</h2>
+<p>Inv_SLAM P7-v2 生成，单体与双体的每件使用不同几何流。长度以 3 GHz 真空波长为单位。连续立方视场边长 1.25。材料参数为 $x=\Re(\varepsilon_r)-1$，保留母研究的弱损耗关系。下表给出连续真体积占整个视场的比例。多体的体积比为 56∶44，间隙是沿两中心连线的两个正交投影区间的距离，未假定为曲面最短距离。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>组成</th>
+<th style="text-align: right;">连续体积分数</th>
+<th>平台对比度</th>
+<th style="text-align: right;">投影间隙</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sparse_01</td>
+<td>偏心椭球</td>
+<td style="text-align: right;">3.25%</td>
+<td>3.6</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>sparse_02</td>
+<td>偏心椭球</td>
+<td style="text-align: right;">4.60%</td>
+<td>4.1</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>sparse_03</td>
+<td>偏心椭球</td>
+<td style="text-align: right;">6.20%</td>
+<td>4.4</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>sparse_04</td>
+<td>旋转双体</td>
+<td style="text-align: right;">3.40%</td>
+<td>4.0 与 3.1</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr>
+<td>sparse_05</td>
+<td>旋转双体</td>
+<td style="text-align: right;">4.20%</td>
+<td>3.8 与 3.3</td>
+<td style="text-align: right;">0.11</td>
+</tr>
+<tr>
+<td>sparse_06</td>
+<td>旋转双体</td>
+<td style="text-align: right;">5.10%</td>
+<td>4.3 与 3.5</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+</tbody>
+</table></div>
+<p>以编号减一记 $i$，几何种子为 $71212261+i$。每一分量的三轴比例在脚本中给出，按目标体积等比缩放。取单位四元数产生随机方向。双体再从球面独立抽取连线方向。按解析投影半径确定中心间距。每个初始位置从留有 0.02 边界间隔的可行长方体均匀抽取。单体中心到原点至少 0.24。双体中点到原点至少 0.16，各中心到原点至少 0.19。仅拒绝不满足上述几何约束的提案。几何抽样不查询场、端口、码本、重建或评分结果。</p>
+<h2 id="_4">正演与数据边界</h2>
+<p><a href="../port_maxwell_highres_3d_benchmark_20261211/FREEZE_ZH.md">母合同</a>采用独立 24³ 脉冲 Galerkin 和 12³ 胞心逆网格。细格以每轴四个子胞心估计真实体积分数。粗格真值由每八个细胞取平均。设计和最终反演均不得使用新的位置或支撑标签。成像频率 2.4、3.0、3.6、4.2 GHz，固定 24 组平衡三态端接，开关一程插损 1 dB、导通电阻 2 Ω。复用母研究同序号的器件容差和标准化热噪方向，以隔离物体差异。旧几何与新几何共享这部分随机性，分组报告。按父代码顺序新生成不同几何下的全波，随后按各臂驻留时间重标度训练热噪。H1 是四频两个开路探头，H2 是独立的 4.6 GHz。两组均保留母本 24 码，跨方案固定，原始波、空场和带噪波全部保存在评分侧。</p>
+<p><code>legal/design.npz</code> 复用既有空场设计。六个 <code>legal/sparse_*.npz</code> 与父源的训练接口兼容，保存原 24 码、固定四口和理想全阵列的带噪训练波。不同臂只可读取实际授权采集的观测，不能把完整母本训练波一起交给控制器。<code>vault/sparse_*.npz</code> 增加三维连续中心 <code>centers</code>、旋转矩阵 <code>rotations</code>、半轴 <code>radii</code>、各分量真实平台 <code>core_values</code> 和逆网格上分量的核心掩码 <code>core_masks</code>。核心由椭球归一化半径不超过 0.65 的胞心定义。<code>support_mask</code> 和 <code>support_fine</code> 分别在 12³ 及 24³ 用 0.30 阈值构造。位置参数按物体单独封存，求解程序不导入生成器，不根据物体编号选择先验。</p>
+<h2 id="_5">复算</h2>
+<p>本研究沿用母研究的 <code>physics.py</code>、<code>acquire.py</code> 及 <code>contract.py</code>。从项目根运行，默认输出到本轮任务数据的 <code>sparse_open</code> 子目录。已完成物体可跳过，若需独立重算请提供新的 <code>--out</code>。</p>
+<pre><code class="language-sh">OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+python3 research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/sparse_open.py
+</code></pre></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p7_v2_realtime_adaptive_oed_20261212/OPEN_SPARSE_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">代码、数据和运行说明</a></footer></html>

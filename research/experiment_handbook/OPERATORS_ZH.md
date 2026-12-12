@@ -288,3 +288,9 @@ p4v2_em 与 p4v2_grid 做全波细分与体积投影，p4v2_resolve 按噪声能
 ## 跨网端口学习与独立坐标场
 
 多尺度立方对称网络与原波审计，体均值守恒的子体素延拓。共享坐标网络在闭腔和暗室逐候选独立拟合。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/index.html) · [复现](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/handoff.html)
+
+
+<!-- PM_P7_V2_REALTIME_20261212 -->
+## 实时闭环选码、局域信息与三维成像
+
+pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并另行验证留出预测。pm_p7v2_ternary 只做物理上界。 [中文报告](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/index.html) · [时延曲线](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/phase.html) · [三维材料](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/viewer.html) · [复算](../pm_ext_p7_v2_realtime_adaptive_oed_20261212/handoff.html)
