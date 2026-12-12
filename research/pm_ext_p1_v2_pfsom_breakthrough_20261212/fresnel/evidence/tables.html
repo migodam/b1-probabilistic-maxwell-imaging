@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测三维逐臂结果 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../../index.html">研究结果</a><a href="../../theory.html">推导与反例</a><a href="../../explore.html">交互切片</a><a href="../../codebook.html">选码实验</a><a href="../../highres/index.html">多频</a><a href="../../cavity/index.html">开闭腔</a><a href="../../fresnel/index.html">实测</a><a href="../../handoff.html">复现与数据</a></nav><main><h1 id="_1">实测三维逐臂结果</h1>
+<h2 id="_2">主合同名义材料</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">内部相对误差</th>
+<th style="text-align: right;">内部 RMSE</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">网格上限</th>
+<th style="text-align: right;">峰值 χ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">27.414%</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+<td style="text-align: right;">0.7405</td>
+<td style="text-align: right;">2.0929</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">27.414%</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+<td style="text-align: right;">0.7405</td>
+<td style="text-align: right;">2.0929</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">45.239%</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+<td style="text-align: right;">0.5863</td>
+<td style="text-align: right;">1.6916</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">45.239%</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+<td style="text-align: right;">0.5863</td>
+<td style="text-align: right;">1.6916</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">主合同复波相对误差</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">同频 TP</th>
+<th style="text-align: right;">5.25 PP</th>
+<th style="text-align: right;">5.25 TP</th>
+<th style="text-align: right;">带外 PP</th>
+<th style="text-align: right;">带外 TP</th>
+<th style="text-align: right;">带外 TP 48³</th>
+<th style="text-align: right;">粗细波差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">59.007%</td>
+<td style="text-align: right;">17.864%</td>
+<td style="text-align: right;">64.428%</td>
+<td style="text-align: right;">34.035%</td>
+<td style="text-align: right;">54.791%</td>
+<td style="text-align: right;">55.836%</td>
+<td style="text-align: right;">15.535%</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">59.007%</td>
+<td style="text-align: right;">17.864%</td>
+<td style="text-align: right;">64.428%</td>
+<td style="text-align: right;">34.035%</td>
+<td style="text-align: right;">54.791%</td>
+<td style="text-align: right;">55.836%</td>
+<td style="text-align: right;">15.535%</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">49.399%</td>
+<td style="text-align: right;">10.406%</td>
+<td style="text-align: right;">52.862%</td>
+<td style="text-align: right;">17.953%</td>
+<td style="text-align: right;">54.739%</td>
+<td style="text-align: right;">53.594%</td>
+<td style="text-align: right;">11.295%</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">49.399%</td>
+<td style="text-align: right;">10.406%</td>
+<td style="text-align: right;">52.862%</td>
+<td style="text-align: right;">17.953%</td>
+<td style="text-align: right;">54.739%</td>
+<td style="text-align: right;">53.594%</td>
+<td style="text-align: right;">11.295%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">主合同正交分量除以各自参考能量</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">强</th>
+<th style="text-align: right;">弱</th>
+<th style="text-align: right;">未分辨</th>
+<th style="text-align: right;">块外</th>
+<th style="text-align: right;">弱占材料误差</th>
+<th style="text-align: right;">接收主块</th>
+<th style="text-align: right;">接收弱块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.013801</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.157781</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0.047288</td>
+<td style="text-align: right;">0.003596</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.013801</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.157781</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0.047288</td>
+<td style="text-align: right;">0.003596</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.078831</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.313294</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0.012318</td>
+<td style="text-align: right;">0.001170</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.078831</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.313294</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0.012318</td>
+<td style="text-align: right;">0.001170</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-ghz">4 GHz 独立角度留出</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">未见接收</th>
+<th style="text-align: right;">未见发射</th>
+<th style="text-align: right;">同时留出</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">弱量</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">拟合 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">17.761%</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">48.960%</td>
+<td style="text-align: right;">0.021986</td>
+<td style="text-align: right;">0.6520</td>
+<td style="text-align: right;">20.62</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">17.761%</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">48.960%</td>
+<td style="text-align: right;">0.021986</td>
+<td style="text-align: right;">0.6520</td>
+<td style="text-align: right;">20.17</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">10.976%</td>
+<td style="text-align: right;">11.235%</td>
+<td style="text-align: right;">10.000%</td>
+<td style="text-align: right;">11.931%</td>
+<td style="text-align: right;">64.708%</td>
+<td style="text-align: right;">0.011031</td>
+<td style="text-align: right;">0.3971</td>
+<td style="text-align: right;">21.48</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">11.073%</td>
+<td style="text-align: right;">11.428%</td>
+<td style="text-align: right;">10.162%</td>
+<td style="text-align: right;">11.937%</td>
+<td style="text-align: right;">65.236%</td>
+<td style="text-align: right;">0.012260</td>
+<td style="text-align: right;">0.3883</td>
+<td style="text-align: right;">20.27</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">主合同实测时钟</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">共享 s</th>
+<th style="text-align: right;">门计算 s</th>
+<th style="text-align: right;">最后接纳步</th>
+<th style="text-align: right;">接纳时刻 s</th>
+<th style="text-align: right;">拟合 s</th>
+<th style="text-align: right;">24³ 读出 s</th>
+<th style="text-align: right;">48³ 读出 s</th>
+<th style="text-align: right;">总计 s</th>
+<th style="text-align: right;">拟合卷积列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">45.40</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">189.07</td>
+<td style="text-align: right;">211.20</td>
+<td style="text-align: right;">19.84</td>
+<td style="text-align: right;">24.32</td>
+<td style="text-align: right;">255.35</td>
+<td style="text-align: right;">765207</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">45.40</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">190.36</td>
+<td style="text-align: right;">210.82</td>
+<td style="text-align: right;">19.95</td>
+<td style="text-align: right;">23.01</td>
+<td style="text-align: right;">253.77</td>
+<td style="text-align: right;">761724</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">45.51</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">188.47</td>
+<td style="text-align: right;">210.60</td>
+<td style="text-align: right;">19.87</td>
+<td style="text-align: right;">23.84</td>
+<td style="text-align: right;">254.31</td>
+<td style="text-align: right;">773505</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">45.51</td>
+<td style="text-align: right;">1.24</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">190.32</td>
+<td style="text-align: right;">210.77</td>
+<td style="text-align: right;">19.72</td>
+<td style="text-align: right;">24.39</td>
+<td style="text-align: right;">254.89</td>
+<td style="text-align: right;">770022</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">统一到各臂均完成的第 4 步</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">接纳时刻 s</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">弱量</th>
+<th style="text-align: right;">内部 RMSE</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">189.07</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">190.36</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">188.47</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">190.32</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">主合同材料的惩罚变化上限</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">数据项</th>
+<th style="text-align: right;">原二次项</th>
+<th style="text-align: right;">根号项</th>
+<th style="text-align: right;">相对原罚降低</th>
+<th style="text-align: right;">低频无限增益上限</th>
+<th style="text-align: right;">减少量 / 数据项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.0254419</td>
+<td style="text-align: right;">1.09773e-05</td>
+<td style="text-align: right;">1.0969e-05</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">3.243e-07</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.0254419</td>
+<td style="text-align: right;">1.09773e-05</td>
+<td style="text-align: right;">1.0969e-05</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">3.243e-07</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.0067439</td>
+<td style="text-align: right;">9.76102e-06</td>
+<td style="text-align: right;">9.75391e-06</td>
+<td style="text-align: right;">0.072879%</td>
+<td style="text-align: right;">0.072879%</td>
+<td style="text-align: right;">1.055e-06</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.0067439</td>
+<td style="text-align: right;">9.76103e-06</td>
+<td style="text-align: right;">9.75392e-06</td>
+<td style="text-align: right;">0.072879%</td>
+<td style="text-align: right;">0.072880%</td>
+<td style="text-align: right;">1.055e-06</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-ghz_1">4 GHz 专项材料的惩罚变化上限</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">数据项</th>
+<th style="text-align: right;">原二次项</th>
+<th style="text-align: right;">根号项</th>
+<th style="text-align: right;">相对原罚降低</th>
+<th style="text-align: right;">低频无限增益上限</th>
+<th style="text-align: right;">减少量 / 数据项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.0157719</td>
+<td style="text-align: right;">4.842e-06</td>
+<td style="text-align: right;">4.84198e-06</td>
+<td style="text-align: right;">0.000292%</td>
+<td style="text-align: right;">0.000292%</td>
+<td style="text-align: right;">8.964e-10</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.0157719</td>
+<td style="text-align: right;">4.842e-06</td>
+<td style="text-align: right;">4.84198e-06</td>
+<td style="text-align: right;">0.000292%</td>
+<td style="text-align: right;">0.000292%</td>
+<td style="text-align: right;">8.964e-10</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">0.00602344</td>
+<td style="text-align: right;">5.35319e-06</td>
+<td style="text-align: right;">5.35288e-06</td>
+<td style="text-align: right;">0.005796%</td>
+<td style="text-align: right;">0.005796%</td>
+<td style="text-align: right;">5.151e-08</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">0.00613033</td>
+<td style="text-align: right;">5.22063e-06</td>
+<td style="text-align: right;">5.22032e-06</td>
+<td style="text-align: right;">0.005787%</td>
+<td style="text-align: right;">0.005787%</td>
+<td style="text-align: right;">4.928e-08</td>
+</tr>
+</tbody>
+</table></div></main>
+<footer><a href="../../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

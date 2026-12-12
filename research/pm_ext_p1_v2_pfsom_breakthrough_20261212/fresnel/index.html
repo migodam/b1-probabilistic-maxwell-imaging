@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实测三维外推中，Root 与强 DBIM–LM 几乎重合 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a href="../highres/index.html">多频</a><a href="../cavity/index.html">开闭腔</a><a aria-current="page" href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="root-dbimlm">实测三维外推中，Root 与强 DBIM–LM 几乎重合</h1>
+<p><strong>两件实物都没有显示 Root 优于低频延拓 DBIM–LM。</strong> 在相同的 210 秒接纳时限内，两臂都完成 4 次 24³ 更新。两张材料图之间的距离除以名义材料范数至多为 4.34×10⁻⁷。带外跨极化相对误差在 24³、48³ 上的两臂绝对差都不到 1.13×10⁻⁷。独立角度专项的 CubeSpheres 出现反例，Root 少完成一次迭代，未见接收误差从 11.235% 上升到 11.428%。</p>
+<p>这里有一条可验证的原因。低维切线已经把 216 个受限模式几乎都看清了，剩余的细尺度差分方向仍保留原先验。<strong>即便给这 216 个模式无限大的灵敏度，在已封存的主实验材料上也只能把原二次惩罚降低不到 0.076%。</strong> 该上限约束同一材料处的目标改变量，不保证两条非凸优化轨迹必然接近。此次轨迹接近由保存的材料和复数预测另外核实。</p>
+<p><a href="method.html">方法与上限证明</a> · <a href="freeze.html">预先约定</a> · <a href="reproduce.html">复算入口</a> · <a href="evidence/main.csv">主表</a> · <a href="evidence/angles.csv">角度专项</a> · <a href="evidence/paired.csv">逐件差值</a></p>
+<h2 id="1">1　如何分离仪器、算法与已知外形</h2>
+<p>复用 Geffrin 与 Sabouroux 发布的 Institut Fresnel 三维测量，沿用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_full_audit_remediation_20261211/D_FRESNEL_ZH.md">母轮数据与评分器</a>。TwoCubes 与 CubeSpheres 是两件独立实物。原 3D 数据、公开几何和旧分数已有暴露，盲性限于这次算法未读入的实测复波。仪器标准件是独立的 TwoSpheres。装置没有寄生开关，不能据此验证三态反馈的额外可辨性。</p>
+<p>算法在 <a href="../cavity/design.html">B 组第三轮开发</a> 后选定。两臂从空气在 12³ 上拟合同一批低频 PP，统一插值到 24³。原 DBIM–LM 与 Root 共用同一个数值初值、实材料盒 χ∈[0,7]、物理核、LM 试探和严格壁钟接纳门。Root 仅替换振幅和相邻差分的二次惩罚，分辨率由首个细网候选处的原方程收发总场决定。材料仍有 13,824 个自由度，只有代价计算中的数据切线投影到三轴各前 6 个 DCT-II 模式。所有合法候选都用原 Maxwell 方程重解，以各自真实训练目标下降为条件。</p>
+<p>先完成 4 GHz 角度专项的全部预测，再在另一独立目录接收主合同的 13 频训练包。两轮在同一 Tesla T4 上串行，两件实物交换算法先后顺序。完成两个协议、全部实物与全部方法的预测封存后，离线评分才加载实测留出和名义几何。实物没有真实逐体素材料与感应电流测量。下文的目标内部、背景、IoU、材料弱误差均为相对于公开摆位、尺寸及介电常数的代理量。</p>
+<h2 id="2-h2">2　H2 与其他留出复波</h2>
+<p>主合同用 4.00–7.25 GHz 除去 5.25 GHz 的 13 个同极化 PP 频点。维持实际接收掩码及饱和剔除，训练复数分别 28,107 与 28,081 个。TP 表示跨极化。H2 合并 7.50、7.75、8.00 GHz 的 6,561 个 TP 复数，按合并后的复二范数比评分。48³ 只把已封存材料每格平分八份后重新正演。下表除最后一列均为 24³。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">算法</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">同频 TP</th>
+<th style="text-align: right;">5.25 PP</th>
+<th style="text-align: right;">5.25 TP</th>
+<th style="text-align: right;">带外 PP</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">H2，48³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">59.007%</td>
+<td style="text-align: right;">17.864%</td>
+<td style="text-align: right;">64.428%</td>
+<td style="text-align: right;">34.035%</td>
+<td style="text-align: right;">54.791%</td>
+<td style="text-align: right;">55.836%</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">59.007%</td>
+<td style="text-align: right;">17.864%</td>
+<td style="text-align: right;">64.428%</td>
+<td style="text-align: right;">34.035%</td>
+<td style="text-align: right;">54.791%</td>
+<td style="text-align: right;">55.836%</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">49.399%</td>
+<td style="text-align: right;">10.406%</td>
+<td style="text-align: right;">52.862%</td>
+<td style="text-align: right;">17.953%</td>
+<td style="text-align: right;">54.739%</td>
+<td style="text-align: right;">53.594%</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">49.399%</td>
+<td style="text-align: right;">10.406%</td>
+<td style="text-align: right;">52.862%</td>
+<td style="text-align: right;">17.953%</td>
+<td style="text-align: right;">54.739%</td>
+<td style="text-align: right;">53.594%</td>
+</tr>
+</tbody>
+</table></div>
+<p>两臂直接相减所得的带外 TP 复波差除以实测范数，四个配对均不超过 5.25×10⁻⁷。相同算法从 24³ 改到 48³ 的波差却达到 15.535% 与 11.295%。网格变化比方法差大很多，不能依据末位小数给方法排序。<a href="evidence/waves.csv">原始五列键对应的分组与逐频分数</a> · <a href="evidence/paired.csv">两臂直接相减</a></p>
+<p><img alt="未见角度、同频跨极化与带外误差" src="figures/held_fields.svg" /></p>
+<h2 id="3-h1">3　H1 的损失来自哪一步</h2>
+<p>原 13 频合同没有完整角度留出。另以 4 GHz PP 独立训练，在拟合前删去发射方位 0° 与接收方位为 60° 整数倍的并集。每件训练 1,604 条，纯未见接收 300 条、纯未见发射 196 条、同时未见 42 条。全程使用相同的 20 秒截止和训练子集，先用其中至多 5 秒求 12³ 初值。官方预处理先于本次角度划分。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">算法</th>
+<th style="text-align: right;">更新数</th>
+<th style="text-align: right;">H1 未见接收</th>
+<th style="text-align: right;">未见发射</th>
+<th style="text-align: right;">同时留出</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">弱量</th>
+<th style="text-align: right;">拟合 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">48.960%</td>
+<td style="text-align: right;">0.021986</td>
+<td style="text-align: right;">20.625</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">48.960%</td>
+<td style="text-align: right;">0.021986</td>
+<td style="text-align: right;">20.171</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">11.235%</td>
+<td style="text-align: right;">10.000%</td>
+<td style="text-align: right;">11.931%</td>
+<td style="text-align: right;">64.708%</td>
+<td style="text-align: right;">0.011031</td>
+<td style="text-align: right;">21.478</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">11.428%</td>
+<td style="text-align: right;">10.162%</td>
+<td style="text-align: right;">11.937%</td>
+<td style="text-align: right;">65.236%</td>
+<td style="text-align: right;">0.012260</td>
+<td style="text-align: right;">20.273</td>
+</tr>
+</tbody>
+</table></div>
+<p>TwoCubes 第一次调用冷启动，12³ 在截止内未接纳新材料，两臂细网都从空气开始。CubeSpheres 的前缀接纳了 12 次更新。后者细网第 5 步，DBIM–LM 与 Root 的全图误差分别为 65.23624% 与 65.23598%，弱量为 0.0122595 与 0.0122603，两材料之差除以名义范数为 2.77×10⁻⁵。DBIM–LM 在第 19.973 秒又完成一步，同样口径的两端点距离变为 3.953%。因此差异主要出现在两臂到达不同步数时。额外门值装配耗时约 0.30 秒，但一次实跑不能把少走一步全部归因于这项开销。没有给中途材料补测 H1，也没有按标签择优。<a href="evidence/trajectory.csv">逐步材料记录</a> · <a href="evidence/events.csv">试探和停机</a></p>
+<h2 id="4">4　哪些方向的误差可以判读</h2>
+<p>冻结的离线代理在 24³ 上取 6³ 个单位范数常数块，求<strong>空气锚点</strong>实际 PP 训练切线在这 216 列上的实奇异谱。强门为相对首值大于 0.10，数值未分辨门为不超过 10⁻⁶。弱量为中间部分投影误差平方除以整件名义对比度平方。该评分基与在线 DCT 基不同。</p>
+<ul>
+<li><strong>13 频主合同的弱量不可判读。</strong> 两件的最小相对奇异值分别为 0.11942、0.12022，216 个方向全部超过强门。表中弱平方和为零只反映该组为空。名义材料误差平方除参考能量，落在强块的部分分别约 0.01380、0.07883，落在 216 维块外的约 0.15778、0.31329。不能把块外统称为盲空间。另在真实接收矩阵左奇异向量上分解 PP 残差，弱接收能量除以实测能量约为 0.003596、0.001170，方法间近乎相同。它和闭腔真锚材料弱量的含义不同。</li>
+<li><strong>4 GHz 专项有 42 个弱方向和 174 个强方向。</strong> 第三节弱量、下图下排轨迹使用该专项自身的训练与误差。作为事后诊断，将主合同最终材料也投到此独立角度划分的 42 个弱方向。两臂在 TwoCubes 上为 0.003723513 和 0.003723520，在 CubeSpheres 上为 0.016957069 和 0.016957083。保持原阈值，交叉投影不用作主合同胜负判断。</li>
+</ul>
+<p><a href="evidence/spectrum.csv">各奇异值</a> · <a href="evidence/receiver_partition.csv">接收空间闭合</a> · <a href="evidence/cross_projection.csv">主材料交叉投影</a></p>
+<p><img alt="全图误差与弱量演化" src="figures/trajectory.svg" /></p>
+<p>TwoCubes 还给出训练目标与材料误差失配的反例。Root 从第 3 步到第 4 步时，训练 PP 误差由 23.850% 降至 22.557%，名义全图误差由 36.599% 升至 41.422%。末次接纳依然有效，不能依据名义形状回退。</p>
+<h2 id="5">5　灵敏度已经饱和，惩罚仍然很小</h2>
+<p>对每条振幅或差分行 \(a\)，令 \(v_0=a^TQ^{-1}a\) 是原先验方差，\(b_a\) 是其中 216 个低阶 DCT 模式的贡献。令 \(\eta^2\) 为共同初值的归一化训练残差平方和除以实观测分量数，它包含模型误差和未收敛误差。低阶数据切线再强，补集仍保留 \(v_0-b_a\)。由 <a href="method.html">Schur 消去和谱界</a>，固定经验尺度下</p>
+<p>\[
+g_a\le \bar g_a=\frac{b_a}{\eta^2 v_0(v_0-b_a)},\qquad
+\frac{k(1-b_a/v_0)}{1+k(1-b_a/v_0)}\le\frac{g_a}{\bar g_a}.
+\]</p>
+<p>\(k\) 是受限数据 Gram 相对于受限先验的最小广义特征值。实际 \(g_a/\bar g_a\) 几乎为一。分子只剩很小空间进一步增长，根号惩罚能修改原先验的程度也很有限。下表把各主臂 Root 封存材料分别代入原先验、Root 和无限灵敏度极限，比较固定材料处的惩罚变化。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: right;">k</th>
+<th style="text-align: right;">最小门值饱和比</th>
+<th style="text-align: right;">实际降低</th>
+<th style="text-align: right;">理论最大降低</th>
+<th style="text-align: right;">降低量 / 数据项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: right;">42,292</td>
+<td style="text-align: right;">0.9999904</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">0.075157%</td>
+<td style="text-align: right;">3.24×10⁻⁷</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: right;">15,389</td>
+<td style="text-align: right;">0.9999744</td>
+<td style="text-align: right;">0.072879%</td>
+<td style="text-align: right;">0.072880%</td>
+<td style="text-align: right;">1.06×10⁻⁶</td>
+</tr>
+</tbody>
+</table></div>
+<p>每件有 13,824 条振幅行与 39,744 条差分行。在两个主实验 Root 材料上，\(g_a(a^Tx)^2\) 的最大值仅 0.0792 和 0.0987，没有一行达到 1。逐行检查理论上限，另在每类行取 41 个固定位置，以直接求逆交叉验证门值，最大相对差不到 6.2×10⁻¹⁶。以保存的 47 个材料点重构训练总目标，最大绝对偏差不到 7.5×10⁻¹³。<a href="evidence/gate_bounds.csv">门值及独立核验</a> · <a href="evidence/gate_path.csv">逐步惩罚极限</a></p>
+<p><img alt="受限灵敏度与理论极限的差距" src="figures/precision_limit.svg" /></p>
+<p>这里的失败条件是共同的 216 模式截断、经验尺度和原先验强度。在这个条件下继续增强低阶数据灵敏度，仍受同一上限约束。全维切线、不同先验尺度及开关端口几何都可能改变条件。没有对它们作不可能性判断。</p>
+<h2 id="6">6　名义材料、内部与背景</h2>
+<p>视场边长 160 mm。沿用 TwoCubes 的名义 εᵣ′=2.35 和 CubeSpheres 的 2.60。全图误差相对单元平均名义对比度，内部和背景分别统计纯内部体素的介电常数 RMSE 与纯空气体素的伪影 RMS。预测支撑用 χ≥0.50，IoU 按公开几何的相交体积计算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">算法</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">内部相对误差</th>
+<th style="text-align: right;">内部 RMSE</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">网格上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">27.414%</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+<td style="text-align: right;">0.7405</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">27.414%</td>
+<td style="text-align: right;">0.3701</td>
+<td style="text-align: right;">0.01693</td>
+<td style="text-align: right;">0.7148</td>
+<td style="text-align: right;">0.7405</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">45.239%</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+<td style="text-align: right;">0.5863</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">45.239%</td>
+<td style="text-align: right;">0.7238</td>
+<td style="text-align: right;">0.01919</td>
+<td style="text-align: right;">0.4076</td>
+<td style="text-align: right;">0.5863</td>
+</tr>
+</tbody>
+</table></div>
+<p>两法均能分离两个立方体，CubeSpheres 主要恢复整体包络，对单个球之间的间隙分辨不足。三切面统一使用 εᵣ′∈[1,4]，虚线为公开摆位，第四列显示同一支撑阈值下的三维体积。</p>
+<p><img alt="TwoCubes 统一色标三切面与体积" src="figures/twocubes.svg" /></p>
+<p><img alt="CubeSpheres 统一色标三切面与体积" src="figures/cubespheres.svg" /></p>
+<p><a href="figures/twocubes.pdf">TwoCubes PDF</a> · <a href="figures/cubespheres.pdf">CubeSpheres PDF</a> · <a href="figures/trajectory.pdf">弱方向轨迹 PDF</a> · <a href="figures/held_fields.pdf">未见复波 PDF</a> · <a href="figures/precision_limit.pdf">门值极限 PDF</a></p>
+<h2 id="7">7　同机实际费用与恢复记录</h2>
+<p>接纳时限包括共享的 12³ 训练、独立细网装配、优化、候选重解。每臂都按共享步骤的全部时间计费。两臂做同样的物理复核，只有时限内通过者能入选。各臂均因时间预算停止，返回时刻计入晚到的试探。下表以秒为单位，拟合时间已包含前两项，读出在封存后独立计费。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">实物</th>
+<th style="text-align: left;">算法</th>
+<th style="text-align: right;">共享</th>
+<th style="text-align: right;">门装配</th>
+<th style="text-align: right;">最后接纳</th>
+<th style="text-align: right;">拟合</th>
+<th style="text-align: right;">24³ 读出</th>
+<th style="text-align: right;">48³ 读出</th>
+<th style="text-align: right;">合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">45.40</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">189.07</td>
+<td style="text-align: right;">211.20</td>
+<td style="text-align: right;">19.84</td>
+<td style="text-align: right;">24.32</td>
+<td style="text-align: right;">255.35</td>
+</tr>
+<tr>
+<td style="text-align: left;">TwoCubes</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">45.40</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">190.36</td>
+<td style="text-align: right;">210.82</td>
+<td style="text-align: right;">19.95</td>
+<td style="text-align: right;">23.01</td>
+<td style="text-align: right;">253.77</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">DBIM–LM</td>
+<td style="text-align: right;">45.51</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">188.47</td>
+<td style="text-align: right;">210.60</td>
+<td style="text-align: right;">19.87</td>
+<td style="text-align: right;">23.84</td>
+<td style="text-align: right;">254.31</td>
+</tr>
+<tr>
+<td style="text-align: left;">CubeSpheres</td>
+<td style="text-align: left;">Root</td>
+<td style="text-align: right;">45.51</td>
+<td style="text-align: right;">1.24</td>
+<td style="text-align: right;">190.32</td>
+<td style="text-align: right;">210.77</td>
+<td style="text-align: right;">19.72</td>
+<td style="text-align: right;">24.39</td>
+<td style="text-align: right;">254.89</td>
+</tr>
+</tbody>
+</table></div>
+<p>实际串行运行只有一次共享前缀。主合同第一段 TwoCubes 的训练 376.619 秒，24³ 与 48³ 读出分别 39.787 和 47.324 秒，合计 463.729 秒。第二段 CubeSpheres 的训练 375.864 秒，两种读出 39.591 和 48.234 秒，合计 463.689 秒。两段账本相加 927.419 秒，未计进程启动、压缩、传输、附加单元测试与恢复等待。H1 的两件训练和读出实际合计 75.886 秒，完整远端进程 78.892 秒。</p>
+<p><strong>测试程序的停机和恢复。</strong> 第一件主合同全部拟合与预测封存后，附加的 4³ 单频自检取了混合频率的前 73 行，原算子拒绝执行。<a href="resume_main.py">恢复脚本</a> 仅将这项自检改成先选首频再取 73 行，保留第一件的训练和预测，随后按原合同跑第二件。主实验完成收据中的 474.784 秒只覆盖恢复进程，含两件附加自检及第二件运行。全部入选材料和预测的最大 FP64 原方程相对残差低于 4.0×10⁻⁶，满足 10⁻⁵ 门槛。</p>
+<p><a href="evidence/cost.csv">分段实际费用</a> · <a href="evidence/accounting.csv">各阶段卷积账本</a> · <a href="evidence/operators.csv">算子测试</a> · <a href="evidence/online.json">设备记录</a> · <a href="evidence/reference.csv">历史 T4 参考</a></p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

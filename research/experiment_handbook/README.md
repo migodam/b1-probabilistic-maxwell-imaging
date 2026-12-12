@@ -410,3 +410,10 @@ P3V2CAV8 八件闭腔，pm_p3v2_edge_20261212 近边界与实测腔，pm_p3v2_rf
 ## 子体素学习和独立确认
 
 预注册确认组 pm_p5v2_confirmation_20261212 六件与已曝光六件分开。闭腔开发组 pm_p5v2_pec_detail_dev_20261212 仅用于先验和均值更新选择。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/handoff.html)
+
+
+<!-- PM_P1V2_20261212 -->
+
+## P1-v2　端口能分辨什么材料界面
+
+复用 pmjac10_216、pm_highres3d_20261211、P2-v2 高对比三族、Fresnel 固定天线与角度留出。[报告](../pm_ext_p1_v2_pfsom_breakthrough_20261212/index.html) · [推导与界限](../pm_ext_p1_v2_pfsom_breakthrough_20261212/theory.html) · [复现](../pm_ext_p1_v2_pfsom_breakthrough_20261212/handoff.html)

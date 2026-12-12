@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端口能分辨哪些材料界面？从本构可行电流到三维全波反演 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a aria-current="page" href="index.html">研究结果</a><a href="theory.html">推导与反例</a><a href="explore.html">交互切片</a><a href="codebook.html">选码实验</a><a href="highres/index.html">多频</a><a href="cavity/index.html">开闭腔</a><a href="fresnel/index.html">实测</a><a href="handoff.html">复现与数据</a></nav><main><h1 id="_1">端口能分辨哪些材料界面？从本构可行电流到三维全波反演</h1>
+<p><strong>P1-v2 · 研究结论</strong>　3 GHz 闭腔的六件开发材料上，按原 12 秒、最多 45 次原物理评估，归一化弱方向平方误差 \(W\) 的中位数从同机 DBIM 的 <strong>0.1433 降至 0.0753</strong>，隐藏接收误差从 <strong>1.96% 降至 1.84%</strong>，带外误差从 <strong>3.64% 降至 3.18%</strong>。六件中四件同时改善三项，改用开腔几何时六件都改善。把评估上限放宽十倍仍给 12 秒，闭腔参照改善到 0.0942，新法仍为 0.0753。<strong>有限预算下的改善成立。逐位置的端口权重是否必要，归因对照给出了反例。</strong> 同一求解器用统一尺度已能达到 0.0732。</p>
+<p><strong>推广结论为否。</strong> 四频 12³ 反演中，带根号罚的活动集在 18 个配对条件上都降低了训练复波误差，却只在 2 个条件降低了弱方向平方误差。峰值介电常数 9 的九臂到 300 秒都未正常停止。两件 Fresnel 实物的主试验没有可辨增益。现有证据支持保留原生一步式 DBIM 作为跨场景参照。</p>
+<p><strong>第三档负载带来的信息可以定量。</strong> 在满秩等条件下，第三档解除 16 个实材料方向的二态歧义，但母文闭腔历史弱误差落在这 16 维内的比例中位数仅为 <strong>12.77%</strong>。在一个有限材料反例上，即使预先给出两个可能的真相、允许自适应选择 20 个三态码，最优判别正确率也只有 <strong>50.54%</strong>。第 5 节给出证明条件和全部码的实算。</p>
+<p><a href="explore.html">交互查看 372 个材料端点</a> · <a href="codebook.html">试选 6,561 个开关码</a> · <a href="theory.html">逐行推导与反例</a> · <a href="handoff.html">研究交接和复现</a> · <a href="cavity/design.html">实验顺序</a> · <a href="cavity/index.html">闭腔及开腔</a> · <a href="highres/index.html">多频及高对比</a> · <a href="fresnel/index.html">实测</a></p>
+<h2 id="1">1　从第一轮的失败出发</h2>
+<p>母文的 82.3% 指原重建的误差平方中，有多少比例落在局部微分的弱非零方向。把其他方向做坏也会让这个比例下降。这里逐件固定真材料能量为分母，令</p>
+<p>\[
+W_{\rm abs}=\|P_w(\hat x-x_*)\|^2,\qquad W=W_{\rm abs}/\|x_*\|^2 .
+\]</p>
+<p>同时报告原始平方量、\(W\) 和误差占比。全图取对比度相对 L2。开闭腔内部取真对比度至少 0.35 的体素，背景报其余体素估计值 RMS，IoU 为相同阈值支撑交并比。H1 为 3 GHz 两个未参与求解的接收站，H2 为 3.36 GHz 八个新码，二者都比较复数波，分母是清洁目标与空场的差。各项逐件评分后才归纳。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_pfsom_20261212/REPORT_ZH.md">P1 首轮</a>表明，加入寄生电流组合优于只锁主动口，然而 PF-SOM 在闭腔的 \(W\) 为 0.5599，同机 DBIM 为 0.1628。辅助电流拟合到约 \(0.60\sigma\)，按材料重解却有 \(4.87\sigma\)。其中本构缺陷约 11.51%。本次首先要切断这条误差路径。前次设备、软件和负载不同，0.1628 只作历史目标，本轮全部判读同时与重跑的原生对照比较。</p>
+<h3 id="_2">一次收缩就知道辅助电流错了多少</h3>
+<p>在匹配功率波参考上，\(C_w=bB^T\)、\(G=G^T\)、\(E_x=(I-GX)^{-1}B\)。对任意辅助电流 \(J_u\)，令 \(h=J_u-X(B+GJ_u)\)。有</p>
+<p>\[
+C_w(J_u-J_x)=bE_x^Th,\qquad
+F_k(y)-F_k(x)=b(E_xW_{xk})^T(Y-X)(E_yW_{yk}).
+\]</p>
+<p>左式只需缓存场和普通转置。右式给出两材料之间的精确全波差，包含两端各自的寄生加载响应 \(W\)。在相同材料上完整消除缺陷，所有辅助自由度都会消失。若随后在原材料空间作相同的 GN 子问题，就退回原 DBIM 型更新。两个夹具上独立重建体状态、阻抗、功率波和码字，加载缺陷波及两点恒等式相对误差分别不超过 \(5.61\times10^{-13}\) 与 \(4.13\times10^{-12}\)。<a href="cavity/evidence/identities.csv">数值校核</a></p>
+<h3 id="_3">把一条界面从其他材料中分离出来</h3>
+<p>设 \(a=e_i\) 或 \(e_i-e_j\)，分别代表单格振幅或相邻格材料跃变。\(d\) 是整个实材料增量。令 \(K\) 是式中发射场、互易接收场相乘后按真实掩码和噪声尺度实化的矩阵，\(Q=L^TL\) 为原先验。强行令该界面有单位变化，允许所有其他格联动补偿。只看材料先验要付一次代价，要求端口波也吻合要再算一次。两者之差是</p>
+<p>\[
+g_a=\min_{a^Td=1}(\|Kd\|^2+\|Ld\|^2)-\min_{a^Td=1}\|Ld\|^2
+=\frac1{a^T(Q+K^TK)^{-1}a}-\frac1{a^TQ^{-1}a}.
+\]</p>
+<p>\(g_a\) 为零表示先验代价最小的延拓已在端口切线核内。\(g_a\) 大表示即使优化其他材料仍很难隐藏该变化。对 \(L\) 的一行 \(ca^T\)，把平方平滑 \(c^2t^2\) 换成 \(2c^2t^2/(1+\sqrt{1+g_at^2})\)，其中 \(t=a^Tx\)。这样小幅变化仍近似平方惩罚，大且可辨的界面接近绝对值惩罚。保留母文实材料盒，不引入支撑真值。小腔 root 在每次实际更新后重算局部二次权重，并在活动面的自由体素上解约束二次问题。可行电流按材料同步改变。原训练波加本臂先验必须下降，所有被接纳的材料都经过原物理计算。</p>
+<p>这里<strong>物理推导决定 \(g_a\)，从 \(g_a\) 到惩罚函数是可检验的假设</strong>。精确子问题的更新相对于条件先验中心落在 \(S_F^{-1}K_F^T\) 的值域，\(F\) 为自由格，\(S_F\) 是带界面权重与阻尼的材料度量。对应电流提升、与经典 SOM/FFT-TSOM 的关系、截断步的限制见<a href="theory.html">理论第 3–5 节</a>。同一等式可用密集正规方程、小型端口系统或迭代算子计算。改变线性代数实现不独立构成科学贡献。</p>
+<h3 id="_4">怎样从带噪波得到一张材料图</h3>
+<p>下面给出最终在小腔上运行的 <a href="cavity/physical.py">root 求解循环</a>。端口微分只需每频的全端口场，不必为每个码再求一次体场。</p>
+<ol>
+<li>在共同初值 \(x_0=0.12\) 解本构方程，保留全网络、每码四个加载列和真实已测上三角。训练残差按热噪声和模型误差标准差的平方和开方白化。只用一份四主动口、八寄生口、二十码训练波。</li>
+<li>用初值切线 \(K_0\) 和母方法幅度、差分尺度 0.75、0.55 构造 \(Q\)。各分解 \(Q\) 和 \(Q+K_0^TK_0\) 一次。读取逆的对角与相邻元素即得到所有 \(g_a\)，整次反演不再估计它们。</li>
+<li>每个已接纳点重算原场及材料微分 \(K_x\)，更新 \(w_a=(1+g_a(a^Tx)^2)^{-1/2}\)。在 \([0,4]\) 上用活动集求带阻尼的材料最小二乘，加权平方项为 \(L^T\operatorname{diag}(w)L\)。</li>
+<li>对试点重新求解全波。若真实训练残差平方加根号惩罚下降且在时限内，才可替换当前材料。否则保留原材料、提高阻尼后再试。相对步长、目标变化、阻尼上限、评估数或时限均可停机。H1、H2、材料标签和真锚微分不进入此循环。</li>
+</ol>
+<p><a href="cavity/design.html">小腔计时和完整参数</a>中逐轮列出改变项。四频主检验与实测保留各自母方法的求解器，分别以四频入池点与首次细网点构造 \(g\)。四频另有与上述活动集相近的求解臂，因此下文分别标明优化器。</p>
+<h2 id="2">2　三轮重构和两轮反证</h2>
+<p>六个物体在两种几何、多个算法与预算中反复使用。读过一轮的评分再改下一轮，故整个 B 组是已曝光的开发集。每轮先写<a href="cavity/design.html">要检验的命题</a>，求解进程只装入名义夹具和训练波，先封存该轮所有材料和训练预测，再离线读取母文投影及隐藏观测。真锚可检方向按热噪声取闭腔 54–56、开腔 89–90 个。其后的非零方向截到 156，余 60 个为材料微分核。该划分与复电流的主动、寄生及盲区投影不同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>新增问题</th>
+<th>闭腔结果和后续选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="cavity/evidence/L1/summary.csv">L1</a></td>
+<td>精确回拉、单格补偿、极化率坐标三条路线</td>
+<td>原先验配活动集 \(W=0.0856\)，H1 恶化到 2.14%。单格补偿 0.0841，变化很小。极化率法 H1/H2 为 1.51% / 2.72%，但 \(W=0.1431\)，未归一弱平方从 5.35 增至 8.13。</td>
+</tr>
+<tr>
+<td><a href="cavity/evidence/L2/summary.csv">L2</a></td>
+<td>按整个材料场的端口可见谱分配两种正则</td>
+<td>强方向用极化率、弱方向用材料值，\(W=0.0808\)，H1 仍为 2.12%。抹去方向仅留平均强度可到 0.0788。改查单格及界面的补偿能力。</td>
+</tr>
+<tr>
+<td><a href="cavity/evidence/L3/summary.csv">L3</a></td>
+<td>在界面方向上剔除原先验代价</td>
+<td>预设对数版 edge 的三个中位数均改善，闭腔同件三项同胜 2/6。根号版 root 闭腔 4/6、开腔 6/6，故冻结它做跨场景检验。</td>
+</tr>
+<tr>
+<td><a href="cavity/evidence/L4/summary.csv">L4</a></td>
+<td>改回原优化器，去寄生，打乱位置，禁止补偿</td>
+<td>只对原 TRF 换惩罚使 \(W\) 升至 0.1830。保留活动集、禁补偿升至 0.2052。去寄生构造权重为 0.0775，组内常值权重可低至 0.0718。</td>
+</tr>
+<tr>
+<td><a href="cavity/evidence/L5/summary.csv">L5</a></td>
+<td>原 12 秒不变，评估保护上限从 45 提到 450</td>
+<td>原生改善到 0.0942，root 为 0.0753。统一 \(g=1\) 可到 0.0732，且 H1/H2 也略低于 root。外推臂保持 L3 决定。</td>
+</tr>
+</tbody>
+</table></div>
+<p>从 L1 的<a href="cavity/evidence/L1/residual.csv">残差投影</a>可以看到病因。回拉与极化率两臂在强方向的每维白化残差平方从 2.16 降至 1.20，弱方向几乎不动，从 0.684 变为 0.685。物理解的电流误差约 99.5% 落在接收盲区。改善强波数据项就能让总残差明显下降，却未必恢复弱材料。这促成了从整场极化到分谱、再到局部跃变的两次改动。</p>
+<h3 id="_5">同机主比较</h3>
+<p>取 L3，表内是六个独立物体中位数。\(W_{\rm abs}\) 用原格点欧氏平方，不乘格体积。每次 12 秒采集，另给每臂 12 秒单线程 Colab CPU，最多 45 次物理评估。隐藏读出另计。exact 用原平方先验和同一活动集求解器。edge、root 采用两种不同的界面罚。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">\(W\)</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>DBIM</td>
+<td style="text-align: right;">.4013</td>
+<td style="text-align: right;">.3528</td>
+<td style="text-align: right;">.0915</td>
+<td style="text-align: right;">.7350</td>
+<td style="text-align: right;">5.353</td>
+<td style="text-align: right;">.1433</td>
+<td style="text-align: right;">1.96%</td>
+<td style="text-align: right;">3.64%</td>
+<td style="text-align: right;">7.807</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">.3187</td>
+<td style="text-align: right;">.2910</td>
+<td style="text-align: right;">.0910</td>
+<td style="text-align: right;">.7936</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">.0856</td>
+<td style="text-align: right;">2.14%</td>
+<td style="text-align: right;">3.59%</td>
+<td style="text-align: right;">.672</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>edge</td>
+<td style="text-align: right;">.3413</td>
+<td style="text-align: right;">.3293</td>
+<td style="text-align: right;">.0649</td>
+<td style="text-align: right;">.8114</td>
+<td style="text-align: right;">4.164</td>
+<td style="text-align: right;">.0980</td>
+<td style="text-align: right;">1.58%</td>
+<td style="text-align: right;">2.81%</td>
+<td style="text-align: right;">.596</td>
+</tr>
+<tr class="pf">
+<td>闭</td>
+<td>root</td>
+<td style="text-align: right;">.3048</td>
+<td style="text-align: right;">.2825</td>
+<td style="text-align: right;">.0785</td>
+<td style="text-align: right;">.8254</td>
+<td style="text-align: right;">3.624</td>
+<td style="text-align: right;">.0753</td>
+<td style="text-align: right;">1.84%</td>
+<td style="text-align: right;">3.18%</td>
+<td style="text-align: right;">.686</td>
+</tr>
+<tr>
+<td>开</td>
+<td>DBIM</td>
+<td style="text-align: right;">.3620</td>
+<td style="text-align: right;">.3076</td>
+<td style="text-align: right;">.0894</td>
+<td style="text-align: right;">.7862</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">.0640</td>
+<td style="text-align: right;">8.15%</td>
+<td style="text-align: right;">3.71%</td>
+<td style="text-align: right;">7.598</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">.3620</td>
+<td style="text-align: right;">.3076</td>
+<td style="text-align: right;">.0894</td>
+<td style="text-align: right;">.7942</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">.0640</td>
+<td style="text-align: right;">8.00%</td>
+<td style="text-align: right;">3.71%</td>
+<td style="text-align: right;">.417</td>
+</tr>
+<tr>
+<td>开</td>
+<td>edge</td>
+<td style="text-align: right;">.3150</td>
+<td style="text-align: right;">.2695</td>
+<td style="text-align: right;">.0800</td>
+<td style="text-align: right;">.7725</td>
+<td style="text-align: right;">3.098</td>
+<td style="text-align: right;">.0471</td>
+<td style="text-align: right;">7.21%</td>
+<td style="text-align: right;">3.07%</td>
+<td style="text-align: right;">.589</td>
+</tr>
+<tr class="pf">
+<td>开</td>
+<td>root</td>
+<td style="text-align: right;">.3170</td>
+<td style="text-align: right;">.2665</td>
+<td style="text-align: right;">.0794</td>
+<td style="text-align: right;">.7760</td>
+<td style="text-align: right;">2.514</td>
+<td style="text-align: right;">.0547</td>
+<td style="text-align: right;">7.29%</td>
+<td style="text-align: right;">3.15%</td>
+<td style="text-align: right;">.484</td>
+</tr>
+</tbody>
+</table></div>
+<p>闭腔 \(W\) 的两个中位数相差 47.4%，逐件配对差的中位数是 <strong>−0.00713</strong>，五件变好。逐件 H1、H2 分别五件、六件变好。开腔三个指标全改善，但 IoU 的中位数略降。闭腔弱误差在总误差中仍占 80.89%，原生为 82.11%。<strong>能减少绝对误差，剩余误差仍主要在弱方向。</strong> <a href="cavity/evidence/L3/paired.csv">全体配对差</a>与<a href="cavity/evidence/L3/by_object.csv">逐件未校正波、校正后波及电流分解</a>同时保留。</p>
+<p><img alt="归因对照" src="figures/attribution.svg" /></p>
+<p><strong>算时归因。</strong> 原生 TRF 的内点轨迹通常保留 216 个非零格。原物理代码只组装精确非零支撑上的三分量方程。活动集能把许多体素恰好置零，减少单次线性求解成本，也改变总步数。两版根号罚还分别使用残差精确切线和逐次二次上界，二者的曲率不同。不能把墙钟差全归给端口子空间。放宽评估数后七次越时返回均只计截止前已验的最优候选，另做的端口序列化重放不参与选择。<a href="cavity/evidence/L5/saved_replay.json">时限复核</a></p>
+<p><strong>正反例。</strong> 闭腔 03 偏心壳的全图、弱量和两种留出同时改善。05 渐变胶囊的弱量约 .1914 → .0651，H1 却从 3.74% 升至 4.14%。06 三叶体弱量从 .1998 升到 .2037，H1、H2 与 IoU 反而改善。逐件删除一个已封存结果时，root 保住两套夹具的三项中位数优势。它是敏感性检查，未作重训或交叉验证。<a href="cavity/evidence/L3/omit_one.csv">删件记录</a></p>
+<p><img alt="材料弱方向与训练波的迭代相图" src="cavity/figures/L3/phase.svg" /></p>
+<p><img alt="闭腔偏心壳的同色标三切面与体积" src="cavity/figures/L3/closed_modal_03.svg" /></p>
+<p><a href="cavity/figures/L3/material_atlas.pdf">12 页材料图册</a> · <a href="cavity/figures/L3/phase_atlas.pdf">每件迭代相图</a> · <a href="cavity/figures/L3/closed_modal_05.svg">闭腔 05</a> · <a href="cavity/figures/L3/closed_modal_06.svg">闭腔 06</a></p>
+<h2 id="3-216">3　从 216 格转到四频三维全波</h2>
+<h3 id="_6">配对合同</h3>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">母基准</a>保留六种几何各 70、80 dB。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition/FREEZE_ZH.md">高对比采集</a>另取 70 dB 核壳、空心体、双球，峰值相对介电常数分别为 6、9。核壳和空心几何与常规组重叠。同一几何不同信噪比、峰值、起点和预算都算配对条件。历史报告已有部分案例曝光。所有在线求解只读冻结的训练复数和标称仪器信息。</p>
+<ul>
+<li>四个频率为 2.4、3.0、3.6、4.2 GHz，四主动、十二寄生、24 个三态码，共 960 个复上三角。采集固定 48 秒。24³ 参考投影到 12³，三分量矢量体积分方程求解。每个初值均匀，主实验对比度为 0.025，常规盒 [0,5.5]、强散射盒 [0,10]。H1 为四频两个隐藏接收的 768 个复数，H2 为 4.6 GHz 的 240 个上三角复数。</li>
+<li>闭腔只是开发入口。四频主比较的 DBIM 和 root 均用原频率延拓与 TRF-LSMR，区别只有在首个合格四频点引入的根号罚及其精确切线。另设 actroot 把小腔的二次上界和活动集也移过来。每个方法全额承担公共前缀。一频、两频、四频三阶段分别最多评估 7、9、40 次，后续原有界精修每段最多 65 次，未正常结束时最多三段。活动集臂四频最多 235 次。所有驻留、拟合、重算、失败和超时按<a href="highres/index.html">分项记录</a>解释。</li>
+<li>在 48 秒采集之外，取 48 秒计算时间内已经通过原算子验收的材料、300 秒内的材料和原合同完整停止三个端点。54 条主初值轨迹在 300 秒前结束，所以主组的后两栏完全一样。原评估上限使 14 条提前停止，对它们另用同机剩余预算继续，保留原时钟并计入重建缓存和增益的时间。只在各自截止前选择已接纳点。</li>
+<li>评分按细网全占据、全空体素分别计算内部相对误差和背景 RMS，IoU 将重建复制回 24³ 后按 0.30 阈值计算。弱块按投影参考和该次实际负载处的材料微分划分，剔除可检和数值零方向。本节表内 H1、H2 为小数，用清洁目标扣空场的复范数归一，另列带噪、总波、绝对噪声倍数和细网误差。完整表见<a href="highres/tables.html">逐组材料与复波</a>。</li>
+</ul>
+<h3 id="_7">多频上没有稳定的弱方向收益</h3>
+<p>主实验有 18 个观测条件，按几何去重为七种。下表用母合同实际停机时的组中位数，墙钟含各臂完整公共前缀。达到评估上限同样在表中，正常停止数另列。每个条件内相同主机、相同单线程 CPU 和 Tesla T4，相同频率延拓到首个四频点。第一张表中的数值与组内某两个具体物体的差值应分开理解。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">\(W\)</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">正常停止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 dB</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3209</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">32.83</td>
+<td style="text-align: right;">0.0338</td>
+<td style="text-align: right;">0.2096</td>
+<td style="text-align: right;">0.2127</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr class="pf">
+<td>70 dB</td>
+<td>root</td>
+<td style="text-align: right;">0.3370</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6754</td>
+<td style="text-align: right;">44.66</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.1967</td>
+<td style="text-align: right;">0.2341</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>70 dB</td>
+<td>actroot</td>
+<td style="text-align: right;">0.3371</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6749</td>
+<td style="text-align: right;">44.70</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">0.2339</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4088</td>
+<td style="text-align: right;">0.3476</td>
+<td style="text-align: right;">0.0893</td>
+<td style="text-align: right;">0.6504</td>
+<td style="text-align: right;">70.24</td>
+<td style="text-align: right;">0.0559</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">0.2357</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr class="pf">
+<td>80 dB</td>
+<td>root</td>
+<td style="text-align: right;">0.5208</td>
+<td style="text-align: right;">0.4529</td>
+<td style="text-align: right;">0.0705</td>
+<td style="text-align: right;">0.6419</td>
+<td style="text-align: right;">123.00</td>
+<td style="text-align: right;">0.1176</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">0.2132</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">4/6</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>actroot</td>
+<td style="text-align: right;">0.5232</td>
+<td style="text-align: right;">0.4528</td>
+<td style="text-align: right;">0.0704</td>
+<td style="text-align: right;">0.6461</td>
+<td style="text-align: right;">123.01</td>
+<td style="text-align: right;">0.1212</td>
+<td style="text-align: right;">0.1815</td>
+<td style="text-align: right;">0.2283</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.6719</td>
+<td style="text-align: right;">0.5056</td>
+<td style="text-align: right;">1.0286</td>
+<td style="text-align: right;">0.4684</td>
+<td style="text-align: right;">542.16</td>
+<td style="text-align: right;">0.0706</td>
+<td style="text-align: right;">1.0315</td>
+<td style="text-align: right;">1.1323</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr class="pf">
+<td>峰值 6</td>
+<td>root</td>
+<td style="text-align: right;">0.6816</td>
+<td style="text-align: right;">0.4496</td>
+<td style="text-align: right;">1.0553</td>
+<td style="text-align: right;">0.4962</td>
+<td style="text-align: right;">809.09</td>
+<td style="text-align: right;">0.1053</td>
+<td style="text-align: right;">0.8011</td>
+<td style="text-align: right;">1.0886</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">1/3</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>actroot</td>
+<td style="text-align: right;">0.6796</td>
+<td style="text-align: right;">0.4324</td>
+<td style="text-align: right;">0.2543</td>
+<td style="text-align: right;">0.5011</td>
+<td style="text-align: right;">658.75</td>
+<td style="text-align: right;">0.0977</td>
+<td style="text-align: right;">0.5764</td>
+<td style="text-align: right;">0.5122</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">2/3</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.8546</td>
+<td style="text-align: right;">0.7022</td>
+<td style="text-align: right;">1.8976</td>
+<td style="text-align: right;">0.3761</td>
+<td style="text-align: right;">1908.44</td>
+<td style="text-align: right;">0.0981</td>
+<td style="text-align: right;">1.3374</td>
+<td style="text-align: right;">1.1888</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr class="pf">
+<td>峰值 9</td>
+<td>root</td>
+<td style="text-align: right;">1.4119</td>
+<td style="text-align: right;">0.7807</td>
+<td style="text-align: right;">2.8869</td>
+<td style="text-align: right;">0.2859</td>
+<td style="text-align: right;">4195.29</td>
+<td style="text-align: right;">0.3941</td>
+<td style="text-align: right;">1.5187</td>
+<td style="text-align: right;">0.9466</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>actroot</td>
+<td style="text-align: right;">1.1692</td>
+<td style="text-align: right;">0.7575</td>
+<td style="text-align: right;">2.7005</td>
+<td style="text-align: right;">0.2533</td>
+<td style="text-align: right;">3924.44</td>
+<td style="text-align: right;">0.3152</td>
+<td style="text-align: right;">1.5428</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>短预算和补时。</strong> 下表每栏依次写 DBIM、root、actroot。短档严格取 48 秒内的接纳点。补时列保持原正停止点，对先触顶的臂在原时钟上续算到 300 秒或提前停止。它与直接提高上限不间断求解存在重启差别。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>48 s 全图</th>
+<th>48 s 的 \(W\)</th>
+<th>补时后全图</th>
+<th>补时后 \(W\)</th>
+<th>补时后正常停止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 dB</td>
+<td>0.3209 / 0.3360 / 0.3371</td>
+<td>0.0338 / 0.0390 / 0.0408</td>
+<td>0.3209 / 0.3370 / 0.3371</td>
+<td>0.0338 / 0.0408 / 0.0408</td>
+<td>6 / 6 / 6（各 6）</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>0.4117 / 0.5218 / 0.5232</td>
+<td>0.0574 / 0.1344 / 0.1255</td>
+<td>0.4088 / 0.5227 / 0.5232</td>
+<td>0.0559 / 0.1203 / 0.1212</td>
+<td>6 / 6 / 6（各 6）</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>0.8239 / 1.2012 / 0.8700</td>
+<td>0.1634 / 0.3687 / 0.1600</td>
+<td>0.6719 / 0.6730 / 0.6644</td>
+<td>0.0706 / 0.0971 / 0.0973</td>
+<td>3 / 2 / 2（各 3）</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>1.2896 / 1.5620 / 1.6296</td>
+<td>0.2405 / 0.4383 / 0.5111</td>
+<td>0.8439 / 1.3580 / 1.1678</td>
+<td>0.0996 / 0.3652 / 0.2418</td>
+<td>0 / 0 / 0（各 3）</td>
+</tr>
+</tbody>
+</table></div>
+<p>按相同观测逐件比较，要求全图、弱平方、H1、H2 四项同胜。48 秒内 root 为 <strong>1/18</strong>，actroot 为 <strong>3/18</strong>。原停机和补时后两法分别为 <strong>1/18、2/18</strong>。这些计数用于核对每次实际改善，不对重复条件做显著性检验。峰值 9 的九臂到 300 秒均未按收敛准则停止。它们能比较同一限时内交出的解，不能代表无限时极限。</p>
+<p><img alt="四频原停止和时限内各指标的配对差" src="highres/figs/paired.svg" /></p>
+<h3 id="_8">最有解释力的配对</h3>
+<ul>
+<li><strong>同一几何、不同噪声。</strong> 四立方体在 70 dB 下，原停止的 DBIM → root 全图 .2885 → .2768、弱平方 32.27 → 31.38，H1 18.59% → 13.63%、H2 15.48% → 10.10%。改成 80 dB，同一组四个比较全部反向，依次为 .3316 → .3800、33.73 → 48.63、11.84% → 12.42%、11.18% → 16.48%。两档两臂均按相对目标变化停止。80 dB 时训练差波却从 1.32σ 进一步降到 1.19σ。70 dB 的六件常规材料，两种根号臂均六件背景更干净，也均六件内部更差。80 dB 的六件，两种根号臂的全图和弱平方均无一件胜过原生。</li>
+<li><strong>同一目标函数、不同求解。</strong> 峰值 6 双球的 actroot 把全图误差 1.704 降到 .944，\(W\) 从 .664 降到 .433，H1/H2 从 131%/113% 降到 45%/51%，但内部 .632 升至 .849。相同根号罚交给 TRF，全图达 2.324，\(W\) 达 1.627。峰值 9 的双球在补时后，原生、root、actroot 的全图分别为 1.702、2.091、1.979，三者都未恢复出可靠材料。</li>
+<li><strong>固定训练模型的剩余误差。</strong> 18 个原停止条件上，root 训练误差优于原生 17 次，弱平方只优于 1 次。活动集对应 18 次和 2 次。以各法自己的估计材料为参照，root 的先验值相对原平方罚减小的比例中位数，在常规 70、80 dB 和峰值 6、9 四组分别为 42%、55%、60%、76%。允许更大的跃变确实能让求解器更贴合带噪训练波。这不能排除网格、器件和先验不匹配。80 dB 放大训练拟合权重，同时也换了噪声和起始切线，现有数据不能把失利单独归给噪声。</li>
+<li><strong>初值敏感性。</strong> 另取核壳的两档峰值、两个额外共同起点，各做 DBIM 和 root。峰值 9、起点 0.50 时，全图 .432 对 1.454，起点 1.50 时为 1.168 对 1.360。四组附加起点 root 全图均输。附加八臂仅一臂正常停止。图上三种初值是预设的离散探针，不足以测量整个收敛域的体积。</li>
+</ul>
+<p><img alt="核壳高对比离散起点与终点" src="highres/figs/basin.svg" /></p>
+<p><a href="highres/figs/slices_N70.pdf">70 dB 三切面</a> · <a href="highres/figs/volumes_N70.pdf">70 dB 体积</a> · <a href="highres/figs/slices_N80.pdf">80 dB 三切面</a> · <a href="highres/figs/volumes_N80.pdf">80 dB 体积</a> · <a href="highres/figs/slices_HC.pdf">高对比三切面</a> · <a href="highres/figs/volumes_HC.pdf">高对比体积</a> · <a href="highres/figs/weak_phase.svg">训练波和弱误差相图</a></p>
+<h3 id="_9">用最有利的混合能否挽回失利</h3>
+<p>在评分完成后，对 DBIM 到新解的<strong>终点连线</strong>作几何分析。取原生弱误差向量 \(e\)，新解相对原生的弱投影位移 \(d\)，定义 \(\eta=-\langle e,d\rangle/\|d\|^2\)。从 DBIM 沿该方向走比例 \(t\)，弱平方的变化严格等于 \(\|d\|^2 t(t-2\eta)\)。\(\eta\) 用真锚和真材料计算，不能用来选解。它解释的是整段位移，与每一轮的迭代步长不同。</p>
+<p>对原停止的 root，18 个条件中 <strong>7 个方向不利，10 个端点过远，1 个确有改善</strong>。actroot 依次为 7、9、2。两法方向不利的七个条件完全重合，包括两档双立方体、交叉条、渐变壳和 80 dB 空心体。两个位移都和弱误差向量正相关，任意非零非负组合的内积仍为正。因此即使能看真值，这七个条件也无法通过三种已交付材料的凸组合进一步降低弱误差。补时后这七个条件不变。</p>
+<p>另一个极端也很清楚。三种强散射几何的两个峰值上，原停止的 root 都有 \(0.172\le\eta\le0.270\)。沿那六段直线走小步能改善，走完整段却全部恶化。仅靠调混合比例无法处理前述七个方向不利的条件。完整的二次式、非负组合判据以及即使全局求解仍会加重幅度高估的射线反例见<a href="theory.html">理论第 8 节</a>。</p>
+<p><img alt="从 DBIM 到两种新解的弱方向投影" src="figures/chords.svg" /></p>
+<p><a href="highres/evidence/chords.csv">432 项端点分解</a> · <a href="highres/tables.html">原始与补时结果</a> · <a href="highres/handoff.html">时钟与中断记录</a> · <a href="highres/evidence/ranks.csv">逐组正交划分</a></p>
+<h3 id="_10">算时、修正与复核</h3>
+<p>三次 Colab 实例中断，保留每组在同一机器上完成的所有臂和必要续算。半组单列并整组重做。最终数据来自四个实例，额外起点与主起点可能跨实例。主 54 臂加起点 8 臂，原求解按臂全额收费合计 6,338.07 秒，14 条续算增加 1,134.40 秒，含越时 4.55 秒。公共延拓实际只执行一次，按臂之和高于机器串行总消耗。原 102 个独立读出共 111.37 秒，续算读出 25.88 秒。中断的非入表计算和 CPU 计时另见分账。</p>
+<p>封存前发现原程序用字典键名查找秒数，使短档误取末点。按原逐步时戳校正 37 个短档和其中 3 个附加初值长档，在独立同型 T4 上重新正演缺失读出，用时 43.72 秒，已含在上述 111.37 秒内。原训练时钟、材料轨迹与完整停机的预测没有改动。原始错误版本单存，不计分。主读出最大原方程列相对残差 \(1.79\times10^{-6}\)，要求 \(10^{-5}\)。主与补时两套签封后离线评分。独立脚本从 62 条主轨迹与 14 条续算、原始参考和清洁与带噪留出重算 240 行，时间差为零，材料、复波指标绝对差低于 \(10^{-15}\)，正交三项归一平方和与全图误差平方之差不超过 \(8.0\times10^{-15}\)。重复同一端点的多个预算仍只算一份物体。</p>
+<p><a href="verify_highres.py">独立复算</a> · <a href="highres/evidence/independent_replay.json">复算误差</a> · <a href="highres/evidence/clock_repair.csv">校正清单</a> · <a href="highres/evidence/wall_metrics.csv">补时收费</a></p>
+<h2 id="4">4　固定接收的实物检验</h2>
+<p>J.-M. Geffrin 与 P. Sabouroux 在 Institut Fresnel 采集的两件实物没有寄生开关。可检验的部分是<strong>由发射与接收场乘积选择材料跃变代价</strong>。使用父轮的独立校准、饱和掩码和原矢量方程。两种方法都从空气开始，同一 12³ 前缀升到 24³，以相同 LM 更新完整的实材料盒。为避免直接求 13,824 阶密集逆，root 仅在估计 \(g\) 时使用每轴前 6 个 DCT 模式。每件每臂给 210 秒，在同一块 Tesla T4 上交换两件的求解次序。</p>
+<p><strong>主试验。</strong> 用 4–7.25 GHz 中除 5.25 GHz 外 13 个同极化频点训练，H2 为 7.5、7.75、8 GHz 共 6,561 个跨极化复数。48³ 将同一份 24³ 材料每格平分成八格重新正演。实物只有名义摆位和材料，图像量均为代理。两法每件在时限内各接纳四步，下表中两臂在所示精度相同，时间按 DBIM / root 分列。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景 RMS</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">训练 PP</th>
+<th style="text-align: right;">H2 24³</th>
+<th style="text-align: right;">H2 48³</th>
+<th style="text-align: right;">训练返回 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td style="text-align: right;">41.422%</td>
+<td style="text-align: right;">27.414%</td>
+<td style="text-align: right;">.01693</td>
+<td style="text-align: right;">.7148</td>
+<td style="text-align: right;">22.557%</td>
+<td style="text-align: right;">54.791%</td>
+<td style="text-align: right;">55.836%</td>
+<td style="text-align: right;">211.20 / 210.82</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td style="text-align: right;">62.620%</td>
+<td style="text-align: right;">45.239%</td>
+<td style="text-align: right;">.01919</td>
+<td style="text-align: right;">.4076</td>
+<td style="text-align: right;">11.614%</td>
+<td style="text-align: right;">54.739%</td>
+<td style="text-align: right;">53.594%</td>
+<td style="text-align: right;">210.60 / 210.77</td>
+</tr>
+</tbody>
+</table></div>
+<p>两法材料差除以名义材料范数最多 \(4.34\times10^{-7}\)，H2 误差值之差不超过 \(1.13\times10^{-7}\)。粗、细网预测波之差相对实测波却达到 15.54% 和 11.30%。13 频训练切线在预设 216 个常数块上最小相对奇异值为 0.1194、0.1202，高于强方向门 0.1。<strong>弱块为空，主合同对弱误差无判别力。</strong> 块外误差平方除以名义材料能量为 .1578、.3133，块外包含没有做谱分解的其余细节。</p>
+<p><strong>差别为什么这么小？</strong> 设 \(P\) 是低频 DCT 基。把 \(K\) 限制为 \(KPP^T\) 后，\(a^T(Q+K^TK)^{-1}a\) 中位于 DCT 补空间的先验方差永远无法被低频测量消掉。即使把低频灵敏度增至无穷，在最终材料及冻结的残差尺度下，原惩罚最多分别减少 0.07516%、0.07288%，只相当于训练数据项的约 \(3.24\times10^{-7}\) 和 \(1.06\times10^{-6}\)。两件在此逼近下已接近上限。这个上限控制同一点的惩罚改变量，不能替任意非凸迭代给出轨迹距离上界。<a href="fresnel/method.html">推导与逐行实测</a></p>
+<p><strong>另行封存的 H1。</strong> 单独从 4 GHz 撤去整个发射方位和接收方位组后，重新用 1,604 个复数训练 20 秒，接收、发射、两者均未见的数目分别为 300、196、42。此专项的材料弱块有 42 个方向。H1 与多频主试验分别求解。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>实物</th>
+<th>方法</th>
+<th style="text-align: right;">未见接收</th>
+<th style="text-align: right;">未见发射</th>
+<th style="text-align: right;">均未见</th>
+<th style="text-align: right;">弱平方 / 名义能量</th>
+<th style="text-align: right;">训练返回 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TwoCubes</td>
+<td>DBIM</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">.021986</td>
+<td style="text-align: right;">20.62</td>
+</tr>
+<tr class="pf">
+<td>TwoCubes</td>
+<td>root</td>
+<td style="text-align: right;">18.487%</td>
+<td style="text-align: right;">17.098%</td>
+<td style="text-align: right;">21.370%</td>
+<td style="text-align: right;">.021986</td>
+<td style="text-align: right;">20.17</td>
+</tr>
+<tr>
+<td>CubeSpheres</td>
+<td>DBIM</td>
+<td style="text-align: right;">11.235%</td>
+<td style="text-align: right;">10.000%</td>
+<td style="text-align: right;">11.931%</td>
+<td style="text-align: right;">.011031</td>
+<td style="text-align: right;">21.48</td>
+</tr>
+<tr class="pf">
+<td>CubeSpheres</td>
+<td>root</td>
+<td style="text-align: right;">11.428%</td>
+<td style="text-align: right;">10.162%</td>
+<td style="text-align: right;">11.937%</td>
+<td style="text-align: right;">.012260</td>
+<td style="text-align: right;">20.27</td>
+</tr>
+</tbody>
+</table></div>
+<p>CubeSpheres 的原生在时限内完成第六步，root 只完成第五步。同到第五步时材料差仅为名义范数的 \(2.77\times10^{-5}\)，各自截止时已达 3.95%。同一个墙钟上限内，算权重的时间也会影响能走到哪一步。主协议训练和读出按实际串行、前缀只算一次，合计 927.42 秒，H1 另用 75.89 秒。主试验第一件封存后，附加的 4³ 单频验证误传混频行，原算子拒绝。修正选频后保留第一件的预测，继续第二件。全部入选材料和预测的原方程最大列相对残差低于 \(4.0\times10^{-6}\)。</p>
+<p><img alt="实物的复波外推" src="fresnel/figures/held_fields.svg" /></p>
+<p><a href="fresnel/index.html">实测全表和费用</a> · <a href="fresnel/figures/twocubes.svg">TwoCubes 三切面与体积</a> · <a href="fresnel/figures/cubespheres.svg">CubeSpheres 三切面与体积</a> · <a href="fresnel/figures/precision_limit.svg">惩罚上限</a></p>
+<h2 id="5">5　原理上的失败边界</h2>
+<h3 id="_11">同一频率上，任意多码都可能留下材料自由度</h3>
+<p>任一收发加载在材料和读数之间只通过一个复对称的全网络。若全网映射在盒内邻域常秩 \(r&lt;n\)，隐函数定理给出一族维数 \(n-r\) 的不同材料，对<strong>所有可解的同频加载</strong>产生完全相同的波。只看到单点的导数接近零，还不足以断言存在该材料族。</p>
+<p>为把定理和数值分开检验，在两种 216 格夹具上另取均匀对比度 0.45，没有读取六件标签。全网实化导数数值秩均为 156。沿核移动再校正完整网络，闭腔得到材料距离 0.06172、全网差约 \(2.00\times10^{-15}\) 的一对。另一对沿弱非零方向构造，20 码训练差波合范数仅 \(1.451\sigma\)，3.36 GHz 相差 \(19.145\sigma\)。取训练波中点，两个解释都能落在白化半径 1 以内，任何估计器至少有一侧的相对材料误差达到 2.256% 或更多。任何带外预测至少有一侧错 \(9.57\sigma\)。这里 \(\sigma\) 是训练每实轴噪声尺度，取整条复波范数。带外使用同一 20 个名义码，而且构造方向时已用带外导数，故与留出八个新码的 H2 分列。</p>
+<p><img alt="同一个带噪波的两个解释" src="figures/two_point.svg" /></p>
+<h3 id="_12">第三档负载解除的歧义，未必能在噪声下读出来</h3>
+<p>在原仓<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highq_parasitic_20261209/THEORY_ZH.md">二态网络变换</a>基础上，可直接识别每口的歧义方向。令 \(e_i\) 是第 \(i\) 个寄生口单位向量，\(s_i=Se_i\)，两档反射为 \(\alpha,\beta\)。把 \((e_i-\alpha s_i)(e_i-\beta s_i)^T\) 作普通转置对称化，所得网络扰动经任一码读出时必带因子 \((\gamma_i-\alpha)(\gamma_i-\beta)\)。二态时恒为零。进一步把保持两个终端条件的有限变换经全网材料方程拉回，可得到下面两个可以检验的预言。</p>
+<ul>
+<li>若全网材料微分满行秩，口间的二态变换独立，且两类网络微分各自达到上限，12 个口中 8 个寄生时，二态局部等波材料有 <strong>76 个</strong>实自由度，三态有 <strong>60 个</strong>。多出的 16 个方向可用网络变换的最小范数原像或材料零空间的差求出。</li>
+<li>只把原 20 码中的两档合并会混入选码损失。名义夹具的三种合并只到实秩 138、138、96。补充用二态基准加所有单口与双口切换共 37 码定义其盲区，三组才都达到 140。原三态 20 码达到 156。开腔若仅保留第 2、3 档并用原 20 码合并，缺失的 60 个方向中有 7 个未经补偿就能过门。不能把选码不足的影响并到仅由档数带来的 16 维里。此处 37 码只求基，不当作等采时反演。两种求基法的最大主角正弦低于 \(3.03\times10^{-9}\)。</li>
+</ul>
+<p>按每格 RMS 0.10 的切向幅度，保持二态不变时，三组新增方向在闭腔最大的线性信号也不超过 \(0.01243\sigma\)，在开腔不超过 \(0.31474\sigma\)。允许重新拟合其他方向只会更低。<strong>新增 16 个方向，在这两个锚点都没有一个单独跨过检测门。</strong></p>
+<p>这是码表不够好，还是信号本身太小？保留第 1、3 档定义的 16 维子空间 \(V\)，把每一三态负载的材料微分记为 \(K_g\)。任意 20 码的叠加微分在 \(V\) 上的最大奇异值，至多为 \(\sqrt{20}\max_g\|K_g V\|_2\)。每个码单独有这个上界，重复最强码就取等。<a href="cavity/evidence/peak_ternary.csv">穷举单码</a>后，同一幅度下闭腔只能达到 <strong>0.0158σ</strong>、开腔 <strong>0.3954σ</strong>。所以在这两个点，改换任何 20 码都不足以让新增块过门。这个结论没有限制三态加载增强原有其他方向的能力。</p>
+<p>还可以把问题放宽。先告诉它两个可能的材料，再允许它看完前面的数据后选择下一码。在同驻留、独立等方差高斯热噪声下，令 \(D\) 为所有 6,561 码中单码的最大白化差波范数，\(N\) 次读出的最优等先验判别正确率恰为 \(\Phi(\sqrt{N}D/2)\)。因为把两种均值相距 \(D\) 的标量高斯观测沿任一码的差波方向缩放，再加足够的独立噪声，就可以模拟该码及其任意自适应策略。反过来，重复最佳码并投影即可达到上界。</p>
+<p>开腔实际构造的两件材料距离为均匀锚范数的 1.54%。全部 256 个二态码合差仅 \(1.11\times10^{-14}\)，三态原 20 码分离 \(0.01534\sigma\)。逐一计算所有三态码后 \(D=0.006067\)，最优 20 次也只有 <strong>50.54%</strong> 判别正确率。闭腔构造只得到很小的有限位移，见下方明细。一次读出包括 4 个主动激励，每个激励驻留 0.1341 秒。这个反例排除了在这类细微差别上的普遍保证，未给六件开发材料的平均误差设定下限。</p>
+<p><a href="codebook.html">交互选一个码，改变重复次数，查看二选一正确率</a></p>
+<p><img alt="从增加秩到真实可检出的距离" src="figures/third_state.svg" /></p>
+<p><a href="theory.html">完整定理和条件</a> · <a href="cavity/evidence/witness.csv">全部反例</a> · <a href="cavity/evidence/third_state.csv">三态与二态谱</a> · <a href="cavity/evidence/third_state_materials.csv">有限材料对</a> · <a href="cavity/evidence/optimal_code.csv">最优选码判别</a></p>
+<h3 id="823">回到六件材料，82.3% 当中能修掉多少</h3>
+<p>在 B 组五轮全封存后，用母文的实际负载、真锚全网络微分及第 1、3 档二态规约，重复上述计算。结果见<a href="cavity/evidence/anchors.csv">逐件表</a>。以同一局部尺度衡量，新 16 维取最有利的单方向及任意 20 码，闭腔六件的界为 <strong>0.0520–0.0657σ</strong>，开腔 <strong>0.6218–0.7103σ</strong>。都低于一倍热噪声门。真材料含盒边界点，故这里只作线性算子检验。</p>
+<p>对母文原重建，闭腔六件的弱方向占总误差平方中位数复算为 <strong>82.31%</strong>。把每件的弱误差再正交投影到新增 16 维，逐件占比的中位数为 <strong>12.77%</strong>。再做一个有意偏袒该子空间的反事实检验。允许知道真值、解除盒约束、在 DBIM 解上任加这 16 维的线性组合。最优弱误差可用一次最小二乘求出。L3 闭腔起点 \(W=.1433\)，逐件理想修正下界的中位数为 <strong>.1193</strong>，实际 root 达 <strong>.0753</strong>。逐件看，只有 01 和 05 的实际结果低过各自下界。L5 的相应下界为 .0783。这个下界限定于<strong>固定的二态盲区内、全网核之外的最小范数材料方向</strong>。动态重组全体可行材料的算法不受该限制。</p>
+<p><img alt="原始弱误差与仅修正新增 16 维的下界" src="figures/oracle.svg" /></p>
+<p><a href="theory.html">理论第 7.6–7.8 节</a> · <a href="cavity/evidence/weak_blocks.csv">能量分解与下界</a> · <a href="cavity/attribution.py">复算程序</a></p>
+<h2 id="6">6　哪些主张经得住检验</h2>
+<p><strong>本构一致性成立。</strong> 把发射和接收加载场相乘，在材料切线上决定能补偿的方向，再按材料重求电流，消除了首轮辅助波与物理波分离的自由度。这个推导给出了可检验的单格与界面代价。精确回拉本身就会消去辅助自由度，因而单靠回拉没有独立的最优化优势。</p>
+<p><strong>小腔结果达到预设目标，机制归因要收窄。</strong> 闭腔弱误差、H1、H2 的中位数都越过同机基线，开腔六件也同时改善。仅换根号惩罚会输，统一尺度配活动集能达到相当甚至更低的误差。当前实验不能把优势单独授予寄生端口生成的逐位置权重。六件材料已用于方法开发，无法据此推断新物体胜率。</p>
+<p><strong>强散射下，优先修哪一块也发生了变化。</strong> 对给定真锚弱投影，若只许沿它修正，放开盒并允许知道真值，由正交性可得最优全图误差 \(\sqrt{\mathrm{RelL2}^2-W}\)。对原停止的四频 DBIM 逐件计算后再取中位数，峰值 6 只能从 .6719 降到 .6171，峰值 9 从 .8546 降到 .7958。后一组可检方向已经占总误差平方的 <strong>84.1%</strong>，弱方向只占 <strong>13.9%</strong>。与第 5.4 节的闭腔结论并不冲突。可检性刻画真材料附近的小扰动，无法保证粗网求解器会走进这个邻域。</p>
+<p><strong>现有结论不足以用新法替换母文主求解器。</strong> 目前能独立复用的是本构差波公式、二态到三态的维数增量、最优选码仍不可检的条件界，以及对结果混合的判据。四频应保留原生算法作为基线。后续若检验强散射中的新机制，应先在相同材料表示下区分离散误差与远离真解的非线性误差，再用新几何同时检查强弱两块和留出波。对两件实物，本试验只检验固定天线下的材料度量，无法推断加装开关后的实物收益。</p>
+<p><a href="theory.html">完整证明与相关工作</a> · <a href="handoff.html">输入与复算说明</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">原始预测、失败记录及代码包</a></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

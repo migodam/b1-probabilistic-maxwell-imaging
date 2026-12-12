@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四频三维复现实验 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a href="../highres/index.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="_1">四频三维复现实验</h1>
+<p><a href="index.html">多频三维报告</a> · <a href="tables.html">完整计分表</a> · <a href="freeze.html">物理主张与冻结口径</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">母基准</a> · <a href="../../pm_ext_p2_fixedpoint_spectral_20261212/acquisition/grid_effect.csv">P2 网格敏感性实数表</a> · <a href="../transfer.py">转移罚项</a></p>
+<h2 id="1">1　数据边界</h2>
+<p>在线复算优先直接使用本研究发布包的 <code>highres/legal.zip</code>。其 18 份带噪条件已经包含训练所需的四频编码波、标称负载与各实轴噪声标准差。解压到空工作目录后，按下节的在线命令运行。原始采集目录只在重建此包或从头装配离线评分材料时需要。原始评分材料来自<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-highres-3d-20261211">母高分辨率发布包</a>及<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-p2-v2-highcontrast-20261212">P2-v2 发布包</a>。已有发布版预测和两套签封时，不要重新签封或覆盖预测。装入相应评分库后直接用 pack_offline.py --include-predictions 制作离线包。</p>
+<p>母轮 Inv_SLAM 三维高分辨率基准位于 <code>.artifacts/port_maxwell_highres_3d_benchmark_20261211/</code>。高对比输入由 Inv_SLAM P2 与 P2-v2 的独立细网程序生成，冻结说明原路径为 <code>research/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition/FREEZE_ZH.md</code>，数据路径为 <code>.artifacts/pm_ext_p2_v2_highcontrast_fixedpoint_20261212/acquisition/</code>。每个几何沿用对应采集条件的器件容差及热噪。母六体模与两种峰值 9 的测量已有结果公开史，其余同族扫描不增加独立几何数。</p>
+<ul>
+<li>偏心椭球核壳的核峰值 εᵣ 为 6 或 9，壳的对比度取核的 5/8，对应壳 εᵣ 为 4.125 或 6。带通孔的空心立方体采用同两档实壁介电常数，空腔保持空气。峰值 9 的两组条件原样来自 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p2_fixedpoint_spectral_20261212/acquisition/README.md">P2 第一轮采集</a>。</li>
+<li>另有两枚半径不同的球。以 3 GHz 真空波长为单位，半径为 0.246 和 0.188，间隙为 0.036，仅相当于 24³ 参考格的 0.69 格。不能据此判定重建在连续几何上真正分开了两球。</li>
+<li>P2 的<a href="../../pm_ext_p2_fixedpoint_spectral_20261212/acquisition/grid_effect.csv">独立 24³ 与 32³ 网格比较</a>已提供定量反例。峰值 9 的核壳与空心体分别投到 12³ 后，实材料相对差为 2.37% 与 6.60%。扣空场后，清洁训练波网格差为 51.03% 与 54.28%，H1 为 70.60% 与 52.76%，H2 为 97.17% 与 56.28%。分母均采用 32³ 结果。上述数字是两份原采集的网格敏感性，不能作为本轮算法误差、误差下界或其余条件的估计。本轮在同一 24³ 参考下进行配对，未检验连续介质极限。</li>
+</ul>
+<p><code>pack.py</code> 仅复制同期程序、标称加载以及各条件的带噪 coded 波与每实分量标准差到 <code>legal.zip</code>。包中没有材料、留出、真实容差、其他视图、虚拟网络重建或旧反演答案。在线求解只接收前四频标称加载和训练波。标称第五频加载只供带外预测。程序不按物体或信噪比选方法和超参数。</p>
+<h2 id="2">2　运行顺序</h2>
+<p>重新打包时从仓库根目录执行。已有发布版 <code>legal.zip</code> 时跳过 <code>pack.py</code>。需要 Python、NumPy、SciPy 1.16 及以上，CUDA 在线端安装 PyTorch，制图端安装 Matplotlib。在线与离线使用不同工作目录。压缩包中所有文件保留相对仓库根目录的路径。</p>
+<pre><code>D=research/pm_ext_p1_v2_pfsom_breakthrough_20261212/highres
+W=.artifacts/pm_ext_p1_v2_pfsom_breakthrough_20261212/highres
+python -B &quot;$D/pack.py&quot;</code></pre>
+<p>把生成的 <code>$W/legal.zip</code> 放到独立在线机器的空目录中，解压后重新设置同样的 D 与 W。每件轮换方法次序，合用同一前缀并全额计入各自预算。下述一次运行包括 18 个主条件各三臂与 4 个额外初值条件各两臂。</p>
+<pre><code>python -u &quot;$D/run.py&quot; --device cuda --methods dbim root actroot --with-basin --save-prefix --tag final</code></pre>
+<p>若在同一设备分时启动，先运行 <code>--methods dbim --with-basin --tag base</code>，随后运行 <code>--methods dbim root actroot --with-basin --from-prefix --tag final</code>。前缀恢复使用同机已有的四频原状态缓存，保留原实付时钟。可用 <code>--cases</code> 列出单个或多个训练条件进行分批，跨设备不得拆散一对方法。中断后重新执行同一命令会跳过已完成的完整配对。只运行 <code>--check-only</code> 可检查解析切线和原状态精度。CUDA Graph 不可用时，各比较臂统一用 <code>--eager</code>。CPU 的 <code>--device cpu</code> 可用于接口测试，墙钟和端点会随设备改变。</p>
+<p>将回传的 <code>$W/final.zip</code> 按相对路径解压到本地仓库。先签封，再允许读取参考。离线评分既可本机单线程调用 <code>analyse.py</code>，也可单独打包给 CPU 工作目录。</p>
+<pre><code>python -B &quot;$D/seal.py&quot; --methods dbim root actroot
+# 在同一在线设备执行
+python -u &quot;$D/extend.py&quot; run
+# 在本地取回 $W/extend.zip 并解压，完成补充预测签封
+python -B &quot;$D/extend.py&quot; seal
+python -B &quot;$D/pack_offline.py&quot;</code></pre>
+<p>解压 <code>$W/offline.zip</code>、<code>$W/final.zip</code>、<code>$W/extend.zip</code> 到独立离线评分目录，保留相同 D 与 W，运行下述脚本。若以 <code>pack_offline.py --include-predictions</code> 装包，只需解压 <code>offline.zip</code>。母数据与评分端均不用再次执行材料优化。</p>
+<pre><code>python -u &quot;$D/analyse.py&quot;
+python -u &quot;$D/chords.py&quot;</code></pre>
+<p>在有独立参考和封存材料的离线目录中继续运行下两行。若在远端评分，收回 <code>$W/scores.zip</code>，另取 <code>$D/evidence/chords.csv</code>、<code>$D/figs/</code> 和 <code>$D/TABLES_ZH.md</code>。矢量 PDF 由体素网格、可见多边形和数字曲线直接绘制，PNG 供网页预览。</p>
+<pre><code>python -B &quot;$D/plot.py&quot;
+python -B &quot;$D/tables.py&quot;</code></pre>
+<h2 id="3">3　比较方法</h2>
+<p><a href="device.py">device.py</a> 复用母 Fixture 的三分量核、场采样、背景阻抗、加载端口和开路探头。CUDA 只改变原场的数值线性求解，以对角预条件的独立批量 BiCGStab 加速，必要时用同一离散矩阵的主元 LU 和残差改进。所有右端均以复双精度重新代入同一场方程。原核和入射的离散精度保持母约定。运行开始还用无秘密的弱散射材料与原 MaterialObjective 核对双边切线与伴随，并由 CPU 重新评估原残差。共用设备准备时间另计。</p>
+<p><a href="online.py">online.py</a> 采用原母测量上三角、实虚拼接和固定 1920 个实自由度的归一化。若 R = (I + Z)⁻¹，开路场逐端口排列为 E，原端口 Z 对实材料的导数为逐体素的双线性积。将端口变换先乘入两侧得到 (R E) 与 (Rᵀ E) 的逐体素双线性积，再乘 2 倍原端口常数和色散因子即可形成 ∂S/∂x。此式不把数值上的 Z 强行对称化。之后严格使用原加载转移切线。第一次四频通过后，root 对母罚项每一行使用精确平方根轮廓及其精确导数；算法选取只参考先前的小腔开发轮。</p>
+<p>dbim 与 root 使用同一材料空间、投影盒、延拓、TRF-LSMR 及有界 Gauss–Newton 的 Armijo 检验。时间前缀只允许选取已完成原场审计的四频接受点。每个不同输出材料重新解算全部训练端口和留出预测，相同材料跨预算合并重解，预测费用逐端点列示。完整预算同时给出每轮实际停止码，目标值、步长或投影梯度触发停止均不意味着得到全局极小点。</p>
+<p>附加 actroot 与 root 用完全相同的根号罚、相同频率延拓和相同初值。actroot 在每个已接受的 x 上令 wᵢ = 1/√(1+gᵢ(aᵢx)²)，构造 H = KᵀK + Dᵀdiag(w)D，并以 H 加对角阻尼构造盒内二次步。活动集内迭代到上限时，保留二次下降的可行点，在原方程审计后只接受真实目标下降的更新。求解器调用的 QP 和阻尼试探计入全部在线开销。完整停机遵循 235 次四频候选上限，正停止码与用尽预算分别计数。额外初值不重复该附加臂。</p>
+<h2 id="4">4　表中口径</h2>
+<ul>
+<li><code>metrics.csv</code> 含每件每预算端点。Rel-L2 以 12³ 投影为分母，fine 版与原 24³ 参考比较。内部为所含细格全部非零的粗格，背景为所含细格全空的粗格。IoU 在 24³ 上以相同阈值 0.30 二值化，完整附表另有 0.20 至 0.50 的扫描。</li>
+<li>H1 统计 768 个新探头复波，H2 统计 240 个新频上三角复波。<code>contrast_relative</code> 扣同一空场、以带噪目标散射为分母。<code>clean_contrast_relative</code> 改以无噪散射为分母并使用无噪参考。另列原始总波 <code>raw_relative</code> 和绝对误差折成的噪声倍数 <code>sigma</code>。器件容差只在离线参考中使用。</li>
+<li><code>trajectory.csv</code> 保留四频入池及所有接受点。<code>x_weak_square</code> 是欧氏正交弱方向绝对平方和，<code>x_weak_over_truth</code> 除以投影真材能量，<code>x_weak_share</code> 除以本次总误差能量。数字与单位一并解读。参考导数在真材非零支撑上精确消元，再回填全域场。弱区按原 P1 的噪声判据和相对秩阈值固定。原 6 件的 2 档信噪比复用同一材料奇异向量，各档依据自己的已知测量噪声划分阈值。</li>
+<li><code>seconds</code> 表示被选材料首次完成该次审计的时刻，<code>realized_wall</code> 表示本预算内已用的在线时间，<code>wall_total</code> 表示整条路径实际结束时间。<code>prediction_seconds</code> 是独立重解耗时，<code>charged_seconds</code> 等于预算内在线时间加独立预测耗时。重放的短预算时间来自完整运行的已付前缀。真实采集时间另计。</li>
+<li>
+<p><code>summary.csv</code> 按同信噪比或相同峰值取方法中位数及均值。<code>paired.csv</code> 的差值方向为 root 或 actroot 减 dbim。<code>paired_summary.csv</code> 先做同件差再取中位数，并给各指标改善件数。<code>joint_win</code> 同时要求整图、弱平方量、扣空场带噪 H1、H2 改善，<code>joint_clean_win</code> 使用无噪留出。额外两档初值独立呈现，均不并入主队列。</p>
+</li>
+<li>
+<p><code>solver_pairs.csv</code> 与 <code>solver_summary.csv</code> 单独以 root 为参照，比较相同轮廓下的优化器差异。<code>active_steps.csv</code> 保留每次阻尼试探、盒内求解的迭代数与 KKT 标志及真实接受情况。</p>
+</li>
+</ul>
+<p><code>trajectory.csv</code> 的 <code>prior_reduction</code> 在每个已接受的材料上用同一材料的母罚平方作分母。由原本记录的总目标与白化数据项之差还原实际罚平方，计算 1 减实际罚平方与母罚平方之比。共享的首个四频材料使用根号度量构造完成后的诊断值，时间仍按原首次接受记录。该量只描述同一 x 上惩罚放宽了多少，不能替代误差和新波改善。</p>
+<p><a href="evidence/pilot_timing.csv">单线程 CPU 先导计时</a>只覆盖 70 dB 四立方体。三臂共用同机 10.135 s 四频前缀，DBIM、Root-TRF、Root-活动集完整停止分别用 142.843、163.574、82.700 s。先导仅用于估计机器需求，不加入正式三臂结果。</p>
+<p><code>wall_metrics.csv</code> 保存单独的 300 s 延续试验 54 个主端点。<code>wall_summary.csv</code>、<code>wall_paired_summary.csv</code> 和 <code>wall_solver_summary.csv</code> 依次给出方法分层统计、相对母法和相对相同根号轮廓的配对变化。该试验从原末点重启，按剩余实付墙钟限制新候选；<code>wall_trajectory.csv</code> 单独列出从旧端点开始的增量轨迹。</p>
+<h2 id="5">5　中断后的实际调度</h2>
+<p>设备回收使部分已完成的主轨迹无法在原实例进行延续。实际路径详见<a href="handoff.html">交接清单</a>及<a href="grouped.py">按组调度脚本</a>。在保留原协议全部计算参数的前提下，一个完整条件是同机分配单位。前一设备中无需续算的完整组继续计入；没有完成全部比较或无法同机续算的组按原初值整组三臂重放，绝不把不同设备上的臂拼为同一对。重复运行的计时另列。独立工作目录中保留 <code>legal.zip</code> 的原路径，并复制 <code>extend.py</code>、<code>grouped.py</code> 至同一源目录。复现按组调度的 12 组时可直接执行下行。</p>
+<pre><code>python -u &quot;$D/grouped.py&quot;</code></pre>
+<p><code>--groups</code> 可列出需重放的完整组名，附加初值以例如 <code>shell_e06_70_init050</code> 标识。归档路径仍为 <code>predictions/</code> 和 <code>extend/</code>。汇总后分别用 <code>seal.py</code> 及 <code>extend.py seal</code> 签封。如跨机器合并，使用 <code>pack_offline.py --include-predictions</code> 生成独立评分包。</p>
+<h2 id="6">6　截止索引勘误</h2>
+<p>原在线读出函数遍历预算字典本身，取得了 short、long、full 三个字符串。NumPy 对升序数值时钟和这些字符串的隐式比较会误选末点。这影响预算读出，不影响逐频延拓、材料轨迹、物理审计和已付时钟。归档中的原材料与逐点时序可据实际墙钟重新选择。签封前先对每个预算 B 取所有满足 t ≤ B 的接受点数量减一。<code>run.py</code> 已改用数值数组并对照该计数，不再依赖字符串比较。</p>
+<p><a href="replay_clocks.py">读出修复程序</a> 在完全隔离的训练环境中，仅对缺的预算材料用同一离散原方程重新求训练、H1 和 H2 复波。仪器与训练测量保持不变，反演器未读取任何回放结果。所有从原轨迹产生的新增预测都按实际外推时钟列示。同机在线成本由原始按件轨迹承担。<code>metrics.csv</code> 中 <code>prediction_origin</code> 区分原端点、补齐的预算读出及补时端点。受影响的旧选点索引、原选点时间和更正后的对应项见<a href="evidence/clock_repair.csv">时钟勘误表</a>。新增读出设备、初始化、对应物理试算及总费用见<a href="evidence/clock_receipt.json">独立计费</a>。不把未经修复的末点误当短预算成果。</p>
+<p>修复前的原输入包保存在 <code>legal_original.zip</code>，被替换的旧读出保存在 <code>budget_v0/</code>。如果从旧结果复现这一勘误，只在未签封的训练副本中执行 <code>replay_clocks.py plan</code>，独立训练机器上执行 <code>replay_clocks.py run</code>，然后在收集端执行 <code>replay_clocks.py merge</code>。修正版输入包直接按数值时钟生成预算端点，不需要这一步。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

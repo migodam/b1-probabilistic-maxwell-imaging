@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先验设计与曝光顺序 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a href="../highres/index.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="_1">先验设计与曝光顺序</h1>
+<h2 id="l1">L1，首次密封前</h2>
+<p>延用 P1 的 pmpc09_3d_01 至 06，各接 /closed_modal/ 或 /near/ 与 p4_k20_s70_r2_l1。每材料两环境不作 12 个样本。在线 Colab CPU，单线程，每臂每件 12 s，45 次原物理评估，原始训练复波、空场、实轴热噪与模型噪合成、共同 0.12 初值和 [0,4] 盒，平滑与幅度尺度 0.55、0.75。主对照调用原 native。每个方案的正则化属于方法本身，分离检验。所有评分在本轮封存之后进行，六件是已曝光开发集。主量为母文真锚弱非零平方误差除真材能量、H1 与 H2 清洁差波相对误差的六件中位数。闭腔三项需同时小于同机基线，弱量还须小于 0.1628。另看配对胜负和内部、背景、IoU。</p>
+<p>用参考阻抗波的记号写 B,C,G，C=b Bᵀ，G=Gᵀ。E=(I−GX)⁻¹B，J=X E。任意辅助电流的本构缺陷 h=Ju−X(B+GJu)=(I−XG)(Ju−J)。因此 C(Ju−J)=b Eᵀh，在原点固定材料时，消去缺陷后所有辅助自由度同时消失。两个材料间 J'−J=(I−XG)⁻¹(X'−X)E'。在已加载电路上再施加两点 Schur 差分即得 ΔF=b(EW)ᵀΔX(E'W')。故白化、上三角并实化后的物理一阶方向为 K 的列，单列由各发收端口场三分量无共轭双线性配对构成。以下三臂均在此处作空间选择，每个试点以原算子重算，不接受基于辅助波的下降。</p>
+<ul>
+<li>exact 从上述回拉得到全空间约束 GN，解二次子问题的自由集正定系统，负体素按盒处理。与原方法同目标，优化器对照。</li>
+<li>profile 把材料坐标换成单个体素变化在其余体素最优补偿后的可分辨幅度。冻结初始 H=KᵀK+LᵀL，L 为原正则矩阵，V=H⁻¹。约束 eᵢᵀd=1 下 dᵀHd 最小值 1/Vᵢᵢ，唯一极小方向为 Veᵢ/Vᵢᵢ，由 H 内积下 Cauchy 不等式直接得到。它显式区分多码强度相同但列冗余不同的材料原子。增加 Σ log(1+xᵢ²/Vᵢᵢ)，切线权重 1/(Vᵢᵢ+xᵢ²)，由 log 凹性给出上界。仅增强小分量的收缩，端口不可分辨时阈值大，动机是阻止弱分量背景扩散。其先验与 exact 不同。</li>
+<li>polar 以 p=x/(1+x/3) 表示局部极化，x=p/(1−p/3)，在 p 空间解同样盒子映射下的 GN，正则 Lp。dp/dx=(1+x/3)⁻²&gt;0，方向矩阵 K diag((1+x/3)²)，不改变真实状态方程，不假设格林自项刚好 −1/3。检验高振幅偏差。当前单频不能单独检验跨频共享。</li>
+</ul>
+<p>各新臂以真实目标严格下降接受，拒绝增加阻尼，保留截止前最佳点。所保证的单调性针对含各自先验的目标，噪声、材料及留出误差没有单调保证。L1 失败或代价归因不清均进入新的机制与消融检验。</p>
+<h2 id="l2-l1">L2，读取 L1 全部开发分数后、第二次密封前</h2>
+<p>L1 闭腔原生、回拉、单元补偿、极化的弱量依次 0.14327、0.08556、0.08407、0.14308，H1 依次 .01960、.02144、.02115、.01511。极化臂只以 0.00019 的中位数差通过弱量线，单件有显著反例。按真锚左向量分解实训练残差，回拉到极化，可检块每维由 2.16 降至 1.20，弱块每维 0.684 到 0.685，块外每维约 0.486。电流平方误差约 99.5% 在接收盲区。单体素代价改动很小，忽略了成组体素的互补。</p>
+<p>令 Q=LᵀL，H=Q+KᵀK。把整个材料场的度量切为 Q₀=QH⁻¹Q，Q₁=Q−Q₀。两项分别是单位先验材料坐标中增益 1/(1+s²)、s²/(1+s²) 的子空间，s 为 K Q⁻¹ᐟ² 的奇异值。Q₁ 的能量等于 min_z ||Kz||²+||L(x−z)||²，求导得 z=H⁻¹Qx，代回即证。因此它给出整个材料改变中，即使允许以先验代价支付任意伴随改变仍不能消去的部分。K 在共同 x₀ 用真实名义开关冻结。用 x 约束盲部分，释放强部分至较低代价的极化图 p(x)=x/(1+x/3)。目标 R=xᵀQ₀x+pᵀQ₁p，所有迭代在 x 上，罚的 GN 矩阵为 Q₀+p'Q₁p'，梯度一半为 Q₀x+p'Q₁p。只接纳原方程总目标下降。</p>
+<p>预设原生、exact、split、flip（交换两块）、isotropic（Q₁ 换成广义迹分数乘 Q）、matched（将所有负载置零构造 Q₁，但实际原波相同）六臂。对比 split 能否同时保住弱方向和留出，比相同迹的先验和不使用寄生的方向更强。若失败，检验全局模式能否分离空间界面，考察条件补偿的方向是否应从振幅换到相邻差分。</p>
+<h2 id="l3-l2">L3，读取 L2 全部开发分数后、第三次密封前</h2>
+<p>split 在闭腔弱量、H2 同机均胜 6/6，H1 只胜 3/6，弱量 .08083 还略高于不看方向的等迹对照 .07879。反转两个子空间改善 H1/H2，但在闭腔弱量上仅胜 3/6。两者的弱块训练残差每维仍为约 .684。整体谱图不能表达空气界面，需重新确定真正应该软化的材料方向。</p>
+<p>设 a=eᵢ 或 a=eᵢ−eⱼ，L 的对应行是 c aᵀ。两个受约束问题分别使用 Q、H 作为度量，计算单位跃变 aᵀd=1 的最小代价。定义</p>
+<p>\[
+g_a=1/(a^TH^{-1}a)-1/(a^T Q^{-1}a).
+\]</p>
+<p>它非负，准确扣除不看端口时就存在的材料代价。取 d₀=Q⁻¹a/(aᵀQ⁻¹a)，N 为 ker(aᵀ) 的基，d=d₀+Nu。交叉项为零，故 gₐ=minᵤ ||K(d₀+Nu)||²+||LNu||²。端口看不到该最小延拓时 g=0，否则严格正。该定义保留其他振幅和边界的最优补偿。把原 c²d² 中 d=aᵀx 变成 c²ρ(d²)，令 ρ'(u)=1/(1+gₐu) 后积分，得到 log1p(gₐd²)/gₐ。此时数据能分辨的跃变减轻惩罚，不可分辨的严格回到母先验。取根号权重得到平滑绝对值替代 2d²/(1+√(1+gₐd²))。稀疏方向不预先指定，局部上界的权重按每次实际 x 更新。在线只使用初始物理 K。</p>
+<p>主臂 edge 取对数，消融 avg 对幅度行和差分行分别取 g 的均值，air 用无反射寄生口重算 g，root 用根号。另跑原生、exact 两臂。按原三量判读，分开看全机制与去方向、去寄生及同优化器的收益。迁移优先满足闭腔三项的版本，再看开腔和同件共同胜数；明确记录该选择用过 B 开发评分。若不满足，继续新的物理机制并保留所有轮次。</p>
+<h2 id="l4">L4，外推冻结后的归因反证</h2>
+<p>L3 对数版闭腔 W/H1/H2 = 0.09797/1.581%/2.811%，三项同胜 2/6，开腔 3/6。根号版 0.07533/1.843%/3.179%，三项同胜 4/6，开腔 6/6。选用后者外推，因它满足原三项且两种几何的同件胜数更高，惩罚也是凸的。主检验 edge 原样公开。A 组在共同前缀后首个四频锚冻结 g，沿用原 TRF 和 polish。C 用 6³ DCT 子空间投影切线，以首个训练残差均方作每实轴噪声尺度，原 LM，独立原角度留出与全频两空目录。真实仪器没有加载口。外推不随以下检验调整。</p>
+<p>L4 专查收益由谁提供。重复 dbim、exact 和 root，增加 trf-root（保持原 native 的有界 TRF、列缩放和 LSMR，只改变惩罚的平方根残差及其精确切线）、root-air（同根号、置零反射构造先验）、root-avg 与 root-med（振幅、边分别以均值或中位数替代）、root-perm（两组独立打乱，固定生成器 20261212）、root-diag（不准其他体素补偿，最小欧氏延拓 a/||a||² 的直接波能量）。所有方法仍求解相同训练波。与 root 比较检验同分布不同位置、同空间先验、求解器与寄生可辨性作用。该轮只为归因。</p>
+<h2 id="l5">时限复验 L5，四轮之后锁定的对照</h2>
+<p>L4 闭腔仅替换 TRF 的正则残差时，W 高于原生，且逐位置增益的必要性未获支持。为排除原 45 次上限特有的排名，单独将所有方法的评估保护上限提到 450，仍只给每件 12 秒。对比 dbim、exact、root、trf-root、root-med 和 root-unit。最后一臂不计算端口度量，直接取所有 g=1，即以单位相对介电常数差为平滑绝对值的尺度。四轮原主结果保持不变。只认截止前完成原物理试算的最小目标候选，记录真实越时与前缀。无新独立样本，未改变 A 和 C 的选型。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

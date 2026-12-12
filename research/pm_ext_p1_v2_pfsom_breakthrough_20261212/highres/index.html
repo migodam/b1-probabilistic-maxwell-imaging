@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多频三维压力测试下的弱方向误差 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a aria-current="page" href="../highres/index.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="_1">多频三维压力测试下的弱方向误差</h1>
+<p><a href="../index.html">总报告</a> · <a href="../theory.html">理论</a> · <a href="freeze.html">预先冻结的比较</a> · <a href="tables.html">分层和逐件表</a> · <a href="readme.html">复算</a> · <a href="handoff.html">交接记录</a></p>
+<p><strong>把根号罚从小腔移到四频三维，没有稳定压低弱方向误差。</strong> 在 18 个配对条件的原合同终点，沿用母求解器的 Root-TRF 有 17 个条件的训练复波误差更小，弱方向绝对平方误差只在 1 个条件下降。改用活动集后，训练误差在 18 个条件都下降，弱平方只在 2 个条件下降。这个分离在所有输出都由原材料方程重求电流的条件下仍然存在。</p>
+<p>最清楚的一组反例来自同一个四立方体。70 dB 时，两种根号法同时改善全图、弱平方和两项留出。改用原有 80 dB 测量后，这四项同时变差。六次优化都满足相对目标停止条件，远在 48 s 截止前完成。这个反转不能靠增加原评价上限解释。</p>
+<h2 id="1">1　比较如何进行</h2>
+<p>沿用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highres_3d_benchmark_20261211/REPORT_ZH.md">母基准</a>的 24³ 细网参考和 12³ 实对比度反演。每件给定相同的 2.4、3.0、3.6、4.2 GHz 测量，4 个有源口、12 个三态寄生口和 24 个加载码。每频每码用对称上三角的 10 个复数，合计 960 个。采集按原合同另计 48 s。H1 是四频两个隐藏开路探头的 768 个复电压，H2 是新频 4.6 GHz 下 240 个上三角复波。</p>
+<p>原六个几何各有 70、80 dB 两档。强散射另取偏心核壳、通孔空心体、近接双球各两档峰值介电常数 6 与 9，均为 70 dB。核壳的壳层对比度为核的 5/8。两种几何与常规组重叠，噪声、对比度、初值和时限都属于配对因素。18 是观测条件数，不能用作独立样本量。母基准和部分高对比结果有历史公开记录。本次隔离针对求解进程，不能恢复未曾接触相应研究结果的盲态。<a href="evidence/ranks.csv">完整测量 ID</a>与<a href="readme.html">来源及网格限制</a>给出各项对应关系。</p>
+<p>三臂都从逐体素常数 \(x_0=0.025\) 开始，常规盒为 \([0,5.5]\)，高对比盒为 \([0,10]\)。同件、同初值的各臂在同一 Tesla T4 和单 CPU 线程上串行，轮换次序。1 频和 2 频分别最多评价 7、9 次。共用首个四频原状态通过的材料，实测前缀全额计入每臂。训练只给带噪波、噪声尺度与标称器件。每个不同的预算端点重新求训练波和两类外推。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>完整四频求解</th>
+<th>所检验的改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM</td>
+<td>一步式 Port–Maxwell，原 TRF-LSMR 40 次上限，再作有界 Gauss–Newton 与 Armijo 检验，每轮 65 次，至多三轮</td>
+<td>母二次罚 \(0.15\|x\|^2+3\|\nabla x\|^2\)</td>
+</tr>
+<tr>
+<td>Root-TRF</td>
+<td>上述优化器、容差、盒和评价上限保持相同</td>
+<td>替换为端口切线决定的根号罚及其精确导数</td>
+</tr>
+<tr>
+<td>Root-活动集</td>
+<td>四频上限 235 次，二次上界、活动集、对角阻尼和原目标验证</td>
+<td>根号罚与转移尺度不变，同时改变二次近似及步长控制</td>
+</tr>
+</tbody>
+</table></div>
+<p>根号法在四频入池点用实轴白化切线 \(K\) 确定幅度和相邻差分行的尺度。记 \(D=\operatorname{diag}(c)A\)，\(Q=D^\top D\)。对于 \(A\) 中的一行 \(a_i\)，</p>
+<p>\[
+g_i=\max\left(0,\frac{1}{a_i(Q+K^\top K)^{-1}a_i^\top}
+-\frac{1}{a_i Q^{-1}a_i^\top}\right),\qquad
+r_i(x)=c_i(a_ix)\sqrt{\frac{2}{1+\sqrt{1+g_i(a_ix)^2}}}.
+\]</p>
+<p>\(g_i\) 之后不再更新。局部可分辨性越强，在同一幅值下越放松二次罚。实际构造耗时计入各臂。三个方法均在材料空间更新，原场解决定本构电流，拒绝的试算也计费。参见<a href="../transfer.py">尺度与活动集</a>、<a href="device.py">原物理复核</a>和<a href="online.py">共同延拓</a>。</p>
+<h2 id="2">2　短预算和完整停止</h2>
+<p>下表给出各层内逐列中位数。斜线左右分别为严格 48 s 与原合同完整停止。弱平方是材料误差在弱非零方向的绝对平方和。H1、H2 以无噪参考的扣空场散射范数归一化。超过 1 表示该项误差范数大于目标散射范数。总波、含噪差波、细网误差、训练噪声倍数及各列均值见<a href="tables.html">全表</a>与<a href="evidence/summary.csv">汇总 CSV</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>方法</th>
+<th style="text-align: right;">全图 Rel-L2</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">正停止数</th>
+<th style="text-align: right;">完整墙钟 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70 dB</td>
+<td>DBIM</td>
+<td style="text-align: right;">.321 / .321</td>
+<td style="text-align: right;">32.8 / 32.8</td>
+<td style="text-align: right;">.210 / .210</td>
+<td style="text-align: right;">.213 / .213</td>
+<td style="text-align: right;">6 / 6</td>
+<td style="text-align: right;">26.31</td>
+</tr>
+<tr>
+<td>70 dB</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">.336 / .337</td>
+<td style="text-align: right;">44.7 / 44.7</td>
+<td style="text-align: right;">.197 / .197</td>
+<td style="text-align: right;">.235 / .234</td>
+<td style="text-align: right;">4 / 6</td>
+<td style="text-align: right;">26.35</td>
+</tr>
+<tr>
+<td>70 dB</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">.337 / .337</td>
+<td style="text-align: right;">44.7 / 44.7</td>
+<td style="text-align: right;">.196 / .196</td>
+<td style="text-align: right;">.234 / .234</td>
+<td style="text-align: right;">6 / 6</td>
+<td style="text-align: right;">13.82</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>DBIM</td>
+<td style="text-align: right;">.412 / .409</td>
+<td style="text-align: right;">69.5 / 70.2</td>
+<td style="text-align: right;">.170 / .168</td>
+<td style="text-align: right;">.237 / .236</td>
+<td style="text-align: right;">3 / 6</td>
+<td style="text-align: right;">48.27</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">.522 / .521</td>
+<td style="text-align: right;">121.6 / 123.0</td>
+<td style="text-align: right;">.170 / .178</td>
+<td style="text-align: right;">.249 / .213</td>
+<td style="text-align: right;">2 / 4</td>
+<td style="text-align: right;">70.30</td>
+</tr>
+<tr>
+<td>80 dB</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">.523 / .523</td>
+<td style="text-align: right;">123.5 / 123.0</td>
+<td style="text-align: right;">.181 / .181</td>
+<td style="text-align: right;">.218 / .228</td>
+<td style="text-align: right;">4 / 6</td>
+<td style="text-align: right;">34.89</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>DBIM</td>
+<td style="text-align: right;">.824 / .672</td>
+<td style="text-align: right;">580.6 / 542.2</td>
+<td style="text-align: right;">1.109 / 1.031</td>
+<td style="text-align: right;">1.226 / 1.132</td>
+<td style="text-align: right;">0 / 3</td>
+<td style="text-align: right;">98.42</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.201 / .682</td>
+<td style="text-align: right;">1287.1 / 809.1</td>
+<td style="text-align: right;">1.123 / .801</td>
+<td style="text-align: right;">1.277 / 1.089</td>
+<td style="text-align: right;">0 / 1</td>
+<td style="text-align: right;">177.53</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">.870 / .680</td>
+<td style="text-align: right;">1229.4 / 658.7</td>
+<td style="text-align: right;">1.027 / .576</td>
+<td style="text-align: right;">.771 / .512</td>
+<td style="text-align: right;">0 / 2</td>
+<td style="text-align: right;">103.97</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.290 / .855</td>
+<td style="text-align: right;">2153.4 / 1908.4</td>
+<td style="text-align: right;">1.577 / 1.337</td>
+<td style="text-align: right;">1.239 / 1.189</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">214.92</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.562 / 1.412</td>
+<td style="text-align: right;">3916.9 / 4195.3</td>
+<td style="text-align: right;">1.602 / 1.519</td>
+<td style="text-align: right;">1.267 / .947</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">214.83</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">1.630 / 1.169</td>
+<td style="text-align: right;">4459.3 / 3924.4</td>
+<td style="text-align: right;">1.422 / 1.543</td>
+<td style="text-align: right;">.961 / 1.118</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">205.56</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个主条件在 2.25 s 内已取得四频候选。48 s 时 25/54 满足正停止，29/54 取截止前最后接受的材料。原合同共 40/54 正停止，14/54 触及评价上限。常规 80 dB 的偏心核壳、双立方体各有 Root-TRF 触顶。峰值 6 的核壳 Root-TRF、空心体两种根号臂也触顶。峰值 9 九臂全部触顶。<strong>主条件最长只运行 228.09 s，原次数合同下的 300 s 端点全部等于完整停止。</strong> 这不代表全部收敛。</p>
+<p><img alt="各层相对同件 DBIM 的全图、内部、背景、IoU、弱平方和双留出改善率" src="figs/paired.png" /></p>
+<p><a href="figs/paired.pdf">矢量 PDF</a> · <a href="figs/paired.svg">SVG</a> · <a href="evidence/paired.csv">同件原始差值</a></p>
+<p>图中先算同件误差减少百分比，再取中位数，绿为改善。IoU 用百分点。该统计量与上表两列中位数的比值不同。以 70 dB 为例，Root-TRF 在 6 件上均降低纯背景 RMS，5 件的 IoU 上升，6 件内部相对误差却全部上升。内部中位数从 .2462 增至 .2757。背景从 .0924 降至 .0737。80 dB 两根号臂在所有六件上的完整全图和弱平方都更差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>严格低于同件 DBIM 的条件数</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">四项同胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 s Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>48 s Root-活动集</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>完整 Root-TRF</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>完整 Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>单列续算 Root-TRF</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>单列续算 Root-活动集</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>每行分母都是同一批 18 个条件。改用带噪散射波时，四项同胜的条件集合在这六行均不变。只比较求解器时，活动集在峰值 6 三件上的完整全图与弱平方都小于 Root-TRF。在 80 dB 六件上，完整全图却都不及 Root-TRF。<a href="evidence/solver_summary.csv">固定轮廓的配对表</a>将这项求解器作用与主检验分开。</p>
+<h2 id="3">3　弱误差从何而来</h2>
+<p>在全部预测签封后才使用 12³ 投影参考和实际器件容差。对每频 240 行的复加载切线作薄 QR。保留 16 口互易上三角的 136 个复方向即可等距压缩材料切线，四频实虚堆叠给 \(1088\times1728\) 的实矩阵。它的右奇异方向属于<strong>材料空间</strong>，与电流算子的端口盲空间有不同的定义。定义可检区为 \(0.10\sqrt{1728}\,s_i\geq\sigma\)，数值零区为 \(s_i\leq10^{-10}s_1\) 及剩余正交补，二者之间为弱区。18 个条件的可检维数为 364 至 545，弱区 543 至 724，数值零区均为 640。按同一几何的本档噪声重新分区，跨噪声不能把这两个弱投影视为相同。</p>
+<p><img alt="18 个主条件从四频入口到完整停止的训练噪声倍数和弱平方相图" src="figs/weak_phase.png" /></p>
+<p><a href="figs/weak_phase.pdf">完整矢量相图</a> · <a href="evidence/trajectory.csv">6,864 个接受点</a> · <a href="evidence/ranks.csv">参考谱</a> · <a href="tables.html">三分量表</a></p>
+<p>相图向右表示训练残差减小。每条曲线沿实际接受次序连接，纵轴仅在同一小图内共用。所有主试验和额外初值接受点在各自的四频<strong>总目标</strong>上均未出现正增量，逐点正交分解的最大相对闭合差低于 \(3.1\times10^{-15}\)。总目标下降并不对弱平方施加同向约束。</p>
+<p>按各自终点，在同一点用母二次罚作分母，Root-TRF 的罚平方中位放宽幅度由 70 dB 的 41.8% 增至 80 dB 的 55.2%，在峰值 6 和 9 分别为 59.9% 和 76.0%。这项统计描述方法实际允许的幅度，不能据此单独分离噪声、网格失配和非线性路径的作用。峰值 9 时，DBIM 的可检方向平方误差占本次材料总平方误差的中位数为 84.1%，弱区占 13.9%。即使能完全消除弱区，也仍须处理可检方向的大误差。闭腔的弱区比例不能平移到此组。</p>
+<h3 id="_2">方向偏离还是步幅过大</h3>
+<p>用已封存答案做事后分解。令 \(P_w\) 为弱投影，\(e=P_w(x_{\rm DBIM}-x_\star)\)，\(d=P_w(x_{\rm Root}-x_{\rm DBIM})\)。若 \(d\ne0\)，取 \(\eta=-\langle e,d\rangle/\|d\|^2\)。则</p>
+<p>\[
+\|e+t d\|^2-\|e\|^2=t(t-2\eta)\|d\|^2 .
+\]</p>
+<p>当 \(\eta\leq0\) 时，沿此方向任意正步长都无益。当 \(0&lt;\eta&lt;1/2\) 时，短步有可能改善，但走到根号解反而更差。完整 Root-TRF 相对 DBIM 在 18 个条件中有 7 个方向不利、10 个步幅过大、1 个真正下降。活动集为 7、9、2。强散射六个条件的 Root-TRF 全部落在第二类。\(\eta\) 依赖真值，不能用于在线选步。沿两张材料图的连线插值，也不能替代非线性新波重解。<a href="chords.py">诊断脚本</a>和<a href="evidence/chords.csv">逐件分解</a>独立于求解与端点选择。</p>
+<h3 id="_3">已封存的正例和反例</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件与方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">训练 σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四立方体 70 dB · DBIM</td>
+<td style="text-align: right;">.2885</td>
+<td style="text-align: right;">32.27</td>
+<td style="text-align: right;">.1859</td>
+<td style="text-align: right;">.1548</td>
+<td style="text-align: right;">.2025</td>
+<td style="text-align: right;">.0876</td>
+<td style="text-align: right;">.5742</td>
+<td style="text-align: right;">1.1860</td>
+</tr>
+<tr>
+<td>四立方体 70 dB · Root-TRF</td>
+<td style="text-align: right;">.2768</td>
+<td style="text-align: right;">31.38</td>
+<td style="text-align: right;">.1363</td>
+<td style="text-align: right;">.1010</td>
+<td style="text-align: right;">.2218</td>
+<td style="text-align: right;">.0675</td>
+<td style="text-align: right;">.5967</td>
+<td style="text-align: right;">1.0395</td>
+</tr>
+<tr>
+<td>四立方体 80 dB · DBIM</td>
+<td style="text-align: right;">.3316</td>
+<td style="text-align: right;">33.73</td>
+<td style="text-align: right;">.1184</td>
+<td style="text-align: right;">.1118</td>
+<td style="text-align: right;">.2518</td>
+<td style="text-align: right;">.0889</td>
+<td style="text-align: right;">.5728</td>
+<td style="text-align: right;">1.3205</td>
+</tr>
+<tr>
+<td>四立方体 80 dB · Root-TRF</td>
+<td style="text-align: right;">.3800</td>
+<td style="text-align: right;">48.63</td>
+<td style="text-align: right;">.1242</td>
+<td style="text-align: right;">.1648</td>
+<td style="text-align: right;">.3169</td>
+<td style="text-align: right;">.0733</td>
+<td style="text-align: right;">.5726</td>
+<td style="text-align: right;">1.1866</td>
+</tr>
+<tr>
+<td>双球峰值 6 · DBIM</td>
+<td style="text-align: right;">1.7036</td>
+<td style="text-align: right;">1011.91</td>
+<td style="text-align: right;">1.3128</td>
+<td style="text-align: right;">1.1323</td>
+<td style="text-align: right;">.6316</td>
+<td style="text-align: right;">1.4545</td>
+<td style="text-align: right;">.2230</td>
+<td style="text-align: right;">5.4693</td>
+</tr>
+<tr>
+<td>双球峰值 6 · Root-TRF</td>
+<td style="text-align: right;">2.3238</td>
+<td style="text-align: right;">2478.93</td>
+<td style="text-align: right;">1.4840</td>
+<td style="text-align: right;">1.0886</td>
+<td style="text-align: right;">.9033</td>
+<td style="text-align: right;">1.9683</td>
+<td style="text-align: right;">.2097</td>
+<td style="text-align: right;">5.1335</td>
+</tr>
+<tr>
+<td>双球峰值 6 · Root-活动集</td>
+<td style="text-align: right;">.9439</td>
+<td style="text-align: right;">658.75</td>
+<td style="text-align: right;">.4545</td>
+<td style="text-align: right;">.5122</td>
+<td style="text-align: right;">.8490</td>
+<td style="text-align: right;">.2333</td>
+<td style="text-align: right;">.5011</td>
+<td style="text-align: right;">1.7826</td>
+</tr>
+</tbody>
+</table></div>
+<p>四立方体的弱区 \(\eta\) 从 70 dB 的 .518 降至 80 dB 的 .185。两档进入各自四频原目标的相对停止，训练和背景都改善，只有第一档保留四项同胜。双球峰值 6 的三臂也都正停止。加入活动集后，弱区 \(\eta\) 从 .217 变为 .595，完整读数四项同胜，内部仍变差。该例来自事后逐件解释，不能用作按几何切换方法的规则。</p>
+<h2 id="4">4　放宽评价数能否挽救结论</h2>
+<p>首次完整主队列出现 14 个未正停止轨迹时，仅看训练停止记录，另行登记分段续算。对正式主条件中同样触顶且尚有余额的 14 臂，保持原四频锚、器件、材料罚、初值和求解器。恢复缓存、重建权重、从原末点重解和拒绝的试算全部计入 300 s 总上限，过界候选不得入选。其余 40 臂沿用原正停止点。这是分段重启，和未中断的一次运行有区别。</p>
+<p><img alt="单列分段重启试验相对同件 DBIM 的变化" src="figs/paired_extended.png" /></p>
+<p><a href="figs/paired_extended.pdf">续算矢量 PDF</a> · <a href="evidence/wall_metrics.csv">54 个主端点</a> · <a href="evidence/wall_trajectory.csv">增量轨迹</a> · <a href="evidence/wall_paired_summary.csv">续算配对</a></p>
+<p>续算实际增加 1,134.40 个按臂计费秒，含 11 次过界返回共 4.55 s。最终 43/54 满足正停止条件，峰值 6 的两条空心体根号臂和峰值 9 的全部九臂仍耗尽时间。峰值 6 活动集法全图中位数从 .6796 改为 .6644，略低于 DBIM 的 .6719，弱平方中位数 658.75 仍高于 542.16。峰值 9 续算后的全图中位数为 .8439、1.3580、1.1678，弱平方中位数为 1684.67、3979.39、4493.94。这里能否定原次数上限是失败的唯一原因，无法声称拿到了强散射问题的渐近极限。</p>
+<h2 id="5">5　核壳体的离散初值试验</h2>
+<p><img alt="同一核壳体两档介电峰值、三档均匀初值、两种求解法的离散收敛盆" src="figs/basin.png" /></p>
+<p><a href="figs/basin.pdf">矢量 PDF</a> · <a href="figs/basin.svg">SVG</a> · <a href="tables.html">逐初值停止记录</a></p>
+<p>原两臂增加均匀初值 0.5、1.5，与主初值 0.025 共同形成六组配对。在峰值 9，DBIM 按三个初值顺序的完整全图误差为 .8406、.4317、1.1677，Root-TRF 为 1.4119、1.4544、1.3596。六次均触及次数上限。峰值 6 时，DBIM 前两个起点得到 .4393、.4375，而 Root-TRF 从 .4977 变为 1.3518。额外八臂只有峰值 6、初值 0.5 的 DBIM 正停，三条完整时钟超过 300 s，故<a href="evidence/metrics.csv">端点表</a>单列其 300 s 截止读数。图上展示实际 48 s 与原合同停止，不据此画连续吸引域边界，也不拿事后最好的初值替换主队列。</p>
+<h2 id="6">6　同色标切面和体积</h2>
+<p>每件的三切面按母评分脚本定位，使用 12³ 粗格与对应 24³ 细格。四立方体和交叉条在中心切面漏掉大部分目标时采用母规则平移，所有方法同位置。常规组色标固定在 0 至 5.5，强散射组为 0 至 10。体积阈值统一取实对比度 0.30，核壳和空心体仅为显示剖去前方一角，IoU 仍算完整体积。每页左列是真实细网，后三列是原合同终点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>三个正交切面</th>
+<th>体积</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td><a href="figs/slices_N70.pdf">矢量 PDF</a> · <a href="figs/slices_N70.png">预览</a></td>
+<td><a href="figs/volumes_N70.pdf">矢量 PDF</a> · <a href="figs/volumes_N70.png">预览</a></td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td><a href="figs/slices_N80.pdf">矢量 PDF</a> · <a href="figs/slices_N80.png">预览</a></td>
+<td><a href="figs/volumes_N80.pdf">矢量 PDF</a> · <a href="figs/volumes_N80.png">预览</a></td>
+</tr>
+<tr>
+<td>峰值 6 和 9</td>
+<td><a href="figs/slices_HC.pdf">矢量 PDF</a> · <a href="figs/slices_HC.png">预览</a></td>
+<td><a href="figs/volumes_HC.pdf">矢量 PDF</a> · <a href="figs/volumes_HC.png">预览</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="偏心核壳、空心体与近接双球从峰值 6 到 9 的三切面" src="figs/slices_HC.png" /></p>
+<p><img alt="同一批高对比材料的三维支撑与 IoU" src="figs/volumes_HC.png" /></p>
+<p>双球的参考间隙只有 0.69 个细格。活动集法改善部分重建外形，不足以判断其在连续介质中确实分开两球。<a href="../../pm_ext_p2_fixedpoint_spectral_20261212/acquisition/grid_effect.csv">上游 P2 独立网格检查</a>还表明，峰值 9 核壳与空心体的 24³ 和 32³ 参考投到 12³ 后材料差为 2.37% 与 6.60%，无噪扣空场 H2 差却达 97.17% 与 56.28%，分母均用 32³。该检查只涉及两件旧采集，不能据此确定本轮算法的误差下界。</p>
+<h2 id="7">7　时钟、物理审计与更正</h2>
+<p><img alt="三法逐条件四频接受时间和终止状态" src="figs/timing.png" /></p>
+<p><a href="figs/timing.pdf">矢量时序图</a> · <a href="evidence/timing.csv">各臂费用</a> · <a href="evidence/stages.csv">阶段时钟</a> · <a href="evidence/active_steps.csv">活动集试探</a></p>
+<ul>
+<li>原 54 条主轨迹的按臂计费秒数合计为 DBIM 1,319.55、Root-TRF 1,654.51、Root-活动集 1,362.02。计入 8 个附加起点分臂后合计 6,338.07 s。起点前缀在每臂全额计算，以上不能当成单机总历时。去重后的 102 个独立读出另用 111.37 s，14 个增量读出另用 25.88 s。设备准备和中断耗时分列，归档不计入求解。T4 实例三次中断后，按同一观测、同一起点、全部方法及所需续算整组保留或重做。不同组和附加起点跨实例，不能从这些数字推断跨机器速度比。<a href="handoff.html">中断条件和已付费用</a>逐次记录。</li>
+<li><strong>预算读出勘误。</strong> 初版程序把预算字典的字符串键传给时间搜索，三个预算都误读末点。发现时尚未评分。保留原轨迹及错误读出，改用数值秒数，并对照合格接受点数。37 个短档和其中 3 个长档缺少对应复波，在独立 T4 上只用原合法输入补算，增加 43.716 s 预测费，已计入 111.37 s。材料、全部训练试算、原始时钟及完整停机波没有更换。正式短档只用截止前已付材料。详见<a href="evidence/clock_repair.csv">更正明细</a>和<a href="evidence/clock_receipt.json">独立费用</a>。</li>
+<li>新加坡时间 22:23:06 完成<a href="evidence/sealed_predictions.json">62 条主路径及初值签封</a>，22:25:43 完成<a href="evidence/extend_seal.json">14 条增量路径签封</a>。之后才在独立目录打开参考。186 个原预算端点和 54 个续算对照端点均可评分。原场试算最大相对残差低于 \(2.00\times 10^{-6}\)，预算波重解低于 \(1.80\times 10^{-6}\)，训练噪声倍数最大复算差低于 \(1.59\times 10^{-5}\)。<a href="evidence/independent_replay.json">独立回放</a>对照材料、两类外推、时间和正交平方合计。</li>
+</ul>
+<p><strong>结论的适用范围。</strong> 同一输入、同一材料空间和原物理验收可以排除辅助电流脱离本构造成的假拟合，仍挡不住弱方向走偏或过冲。活动集法缩短了常规组的中位停止时间，并在峰值 6 双球上得到局部正例。常规 80 dB 的一致退化、峰值 9 的未收敛以及参考网格敏感性共同限制了结论。现有四频三维证据不支持把该罚项作为母一步式的普遍替代。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

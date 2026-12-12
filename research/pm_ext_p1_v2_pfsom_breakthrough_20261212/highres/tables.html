@@ -1,0 +1,4104 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四频三维逐层结果 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a href="../highres/index.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="_1">四频三维逐层结果</h1>
+<p>主试验有六件常规几何各两种信噪比，另有三种强散射几何各两个峰值。汇总行对同一条件内各物体的读数逐列取中位数。相同物体跨信噪比、峰值、初值和预算都按配对解释。原停止同时保留按相对目标停止和达到评价上限两类结果。</p>
+<p><a href="readme.html">计分口径</a> · <a href="evidence/metrics.csv">全部端点</a> · <a href="evidence/paired.csv">配对差值</a> · <a href="evidence/summary.csv">平均数与中位数</a> · <a href="evidence/trajectory.csv">逐步轨迹</a></p>
+<h2 id="_2">一　材料与正交误差</h2>
+<p>全图和内部为相对 L2。背景为均方根，IoU 取 0.30 阈值。弱平方是弱非零方向的绝对平方和，弱比使用真材平方范数作分母。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">可用</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">弱比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3209</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">32.8279</td>
+<td style="text-align: right;">0.0338</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3360</td>
+<td style="text-align: right;">0.2745</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6754</td>
+<td style="text-align: right;">44.6625</td>
+<td style="text-align: right;">0.0390</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3371</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6749</td>
+<td style="text-align: right;">44.7018</td>
+<td style="text-align: right;">0.0408</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3209</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">32.8279</td>
+<td style="text-align: right;">0.0338</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3370</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6754</td>
+<td style="text-align: right;">44.6625</td>
+<td style="text-align: right;">0.0408</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3371</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6749</td>
+<td style="text-align: right;">44.7018</td>
+<td style="text-align: right;">0.0408</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3209</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">32.8279</td>
+<td style="text-align: right;">0.0338</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3370</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6754</td>
+<td style="text-align: right;">44.6625</td>
+<td style="text-align: right;">0.0408</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.3371</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6749</td>
+<td style="text-align: right;">44.7018</td>
+<td style="text-align: right;">0.0408</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.4117</td>
+<td style="text-align: right;">0.3473</td>
+<td style="text-align: right;">0.0965</td>
+<td style="text-align: right;">0.6375</td>
+<td style="text-align: right;">69.4823</td>
+<td style="text-align: right;">0.0574</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5218</td>
+<td style="text-align: right;">0.4510</td>
+<td style="text-align: right;">0.1064</td>
+<td style="text-align: right;">0.6197</td>
+<td style="text-align: right;">121.6474</td>
+<td style="text-align: right;">0.1344</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5232</td>
+<td style="text-align: right;">0.4528</td>
+<td style="text-align: right;">0.0679</td>
+<td style="text-align: right;">0.6427</td>
+<td style="text-align: right;">123.4880</td>
+<td style="text-align: right;">0.1255</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.4088</td>
+<td style="text-align: right;">0.3476</td>
+<td style="text-align: right;">0.0893</td>
+<td style="text-align: right;">0.6504</td>
+<td style="text-align: right;">70.2440</td>
+<td style="text-align: right;">0.0559</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5208</td>
+<td style="text-align: right;">0.4529</td>
+<td style="text-align: right;">0.0705</td>
+<td style="text-align: right;">0.6419</td>
+<td style="text-align: right;">123.0049</td>
+<td style="text-align: right;">0.1176</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5232</td>
+<td style="text-align: right;">0.4528</td>
+<td style="text-align: right;">0.0704</td>
+<td style="text-align: right;">0.6461</td>
+<td style="text-align: right;">123.0080</td>
+<td style="text-align: right;">0.1212</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.4088</td>
+<td style="text-align: right;">0.3476</td>
+<td style="text-align: right;">0.0893</td>
+<td style="text-align: right;">0.6504</td>
+<td style="text-align: right;">70.2440</td>
+<td style="text-align: right;">0.0559</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5208</td>
+<td style="text-align: right;">0.4529</td>
+<td style="text-align: right;">0.0705</td>
+<td style="text-align: right;">0.6419</td>
+<td style="text-align: right;">123.0049</td>
+<td style="text-align: right;">0.1176</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0.5232</td>
+<td style="text-align: right;">0.4528</td>
+<td style="text-align: right;">0.0704</td>
+<td style="text-align: right;">0.6461</td>
+<td style="text-align: right;">123.0080</td>
+<td style="text-align: right;">0.1212</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.8239</td>
+<td style="text-align: right;">0.5387</td>
+<td style="text-align: right;">1.1062</td>
+<td style="text-align: right;">0.4444</td>
+<td style="text-align: right;">580.6004</td>
+<td style="text-align: right;">0.1634</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.2012</td>
+<td style="text-align: right;">0.7786</td>
+<td style="text-align: right;">1.3114</td>
+<td style="text-align: right;">0.4414</td>
+<td style="text-align: right;">1287.1289</td>
+<td style="text-align: right;">0.3687</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.8700</td>
+<td style="text-align: right;">0.6039</td>
+<td style="text-align: right;">1.0406</td>
+<td style="text-align: right;">0.4134</td>
+<td style="text-align: right;">1229.3683</td>
+<td style="text-align: right;">0.1600</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6719</td>
+<td style="text-align: right;">0.5056</td>
+<td style="text-align: right;">1.0286</td>
+<td style="text-align: right;">0.4684</td>
+<td style="text-align: right;">542.1553</td>
+<td style="text-align: right;">0.0706</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6816</td>
+<td style="text-align: right;">0.4496</td>
+<td style="text-align: right;">1.0553</td>
+<td style="text-align: right;">0.4962</td>
+<td style="text-align: right;">809.0939</td>
+<td style="text-align: right;">0.1053</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6796</td>
+<td style="text-align: right;">0.4324</td>
+<td style="text-align: right;">0.2543</td>
+<td style="text-align: right;">0.5011</td>
+<td style="text-align: right;">658.7456</td>
+<td style="text-align: right;">0.0977</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6719</td>
+<td style="text-align: right;">0.5056</td>
+<td style="text-align: right;">1.0286</td>
+<td style="text-align: right;">0.4684</td>
+<td style="text-align: right;">542.1553</td>
+<td style="text-align: right;">0.0706</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6816</td>
+<td style="text-align: right;">0.4496</td>
+<td style="text-align: right;">1.0553</td>
+<td style="text-align: right;">0.4962</td>
+<td style="text-align: right;">809.0939</td>
+<td style="text-align: right;">0.1053</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.6796</td>
+<td style="text-align: right;">0.4324</td>
+<td style="text-align: right;">0.2543</td>
+<td style="text-align: right;">0.5011</td>
+<td style="text-align: right;">658.7456</td>
+<td style="text-align: right;">0.0977</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.2896</td>
+<td style="text-align: right;">0.7856</td>
+<td style="text-align: right;">2.3192</td>
+<td style="text-align: right;">0.2351</td>
+<td style="text-align: right;">2153.4252</td>
+<td style="text-align: right;">0.2405</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.5620</td>
+<td style="text-align: right;">0.8626</td>
+<td style="text-align: right;">2.9953</td>
+<td style="text-align: right;">0.1882</td>
+<td style="text-align: right;">3916.9374</td>
+<td style="text-align: right;">0.4383</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.6296</td>
+<td style="text-align: right;">0.8430</td>
+<td style="text-align: right;">2.9673</td>
+<td style="text-align: right;">0.1300</td>
+<td style="text-align: right;">4459.2915</td>
+<td style="text-align: right;">0.5111</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.8546</td>
+<td style="text-align: right;">0.7022</td>
+<td style="text-align: right;">1.8976</td>
+<td style="text-align: right;">0.3761</td>
+<td style="text-align: right;">1908.4407</td>
+<td style="text-align: right;">0.0981</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.4119</td>
+<td style="text-align: right;">0.7807</td>
+<td style="text-align: right;">2.8869</td>
+<td style="text-align: right;">0.2859</td>
+<td style="text-align: right;">4195.2882</td>
+<td style="text-align: right;">0.3941</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.1692</td>
+<td style="text-align: right;">0.7575</td>
+<td style="text-align: right;">2.7005</td>
+<td style="text-align: right;">0.2533</td>
+<td style="text-align: right;">3924.4430</td>
+<td style="text-align: right;">0.3152</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0.8546</td>
+<td style="text-align: right;">0.7022</td>
+<td style="text-align: right;">1.8976</td>
+<td style="text-align: right;">0.3761</td>
+<td style="text-align: right;">1908.4407</td>
+<td style="text-align: right;">0.0981</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.4119</td>
+<td style="text-align: right;">0.7807</td>
+<td style="text-align: right;">2.8869</td>
+<td style="text-align: right;">0.2859</td>
+<td style="text-align: right;">4195.2882</td>
+<td style="text-align: right;">0.3941</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.1692</td>
+<td style="text-align: right;">0.7575</td>
+<td style="text-align: right;">2.7005</td>
+<td style="text-align: right;">0.2533</td>
+<td style="text-align: right;">3924.4430</td>
+<td style="text-align: right;">0.3152</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">二　复波外推</h2>
+<p>H1 是两个未参与反演的无电流开路探头。H2 是 4.6 GHz 新频率的上三角。总波及差波以带噪测量为参考，净差波以无噪散射为参考，三者均为相对 L2。训练和留出的 σ 读数按原噪声折算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">可用</th>
+<th style="text-align: right;">训练 σ</th>
+<th style="text-align: right;">H1 总波</th>
+<th style="text-align: right;">H1 差波</th>
+<th style="text-align: right;">H1 净差波</th>
+<th style="text-align: right;">H1 σ</th>
+<th style="text-align: right;">H2 总波</th>
+<th style="text-align: right;">H2 差波</th>
+<th style="text-align: right;">H2 净差波</th>
+<th style="text-align: right;">H2 σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.2315</td>
+<td style="text-align: right;">0.0588</td>
+<td style="text-align: right;">0.2109</td>
+<td style="text-align: right;">0.2096</td>
+<td style="text-align: right;">8.8917</td>
+<td style="text-align: right;">0.0493</td>
+<td style="text-align: right;">0.2155</td>
+<td style="text-align: right;">0.2127</td>
+<td style="text-align: right;">11.9500</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1980</td>
+<td style="text-align: right;">0.1967</td>
+<td style="text-align: right;">8.2318</td>
+<td style="text-align: right;">0.0594</td>
+<td style="text-align: right;">0.2369</td>
+<td style="text-align: right;">0.2345</td>
+<td style="text-align: right;">14.3844</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1978</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">8.2221</td>
+<td style="text-align: right;">0.0598</td>
+<td style="text-align: right;">0.2363</td>
+<td style="text-align: right;">0.2339</td>
+<td style="text-align: right;">14.4984</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.2315</td>
+<td style="text-align: right;">0.0588</td>
+<td style="text-align: right;">0.2109</td>
+<td style="text-align: right;">0.2096</td>
+<td style="text-align: right;">8.8917</td>
+<td style="text-align: right;">0.0493</td>
+<td style="text-align: right;">0.2155</td>
+<td style="text-align: right;">0.2127</td>
+<td style="text-align: right;">11.9500</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1981</td>
+<td style="text-align: right;">0.1967</td>
+<td style="text-align: right;">8.2344</td>
+<td style="text-align: right;">0.0599</td>
+<td style="text-align: right;">0.2365</td>
+<td style="text-align: right;">0.2341</td>
+<td style="text-align: right;">14.5182</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1978</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">8.2221</td>
+<td style="text-align: right;">0.0598</td>
+<td style="text-align: right;">0.2363</td>
+<td style="text-align: right;">0.2339</td>
+<td style="text-align: right;">14.4984</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.2315</td>
+<td style="text-align: right;">0.0588</td>
+<td style="text-align: right;">0.2109</td>
+<td style="text-align: right;">0.2096</td>
+<td style="text-align: right;">8.8917</td>
+<td style="text-align: right;">0.0493</td>
+<td style="text-align: right;">0.2155</td>
+<td style="text-align: right;">0.2127</td>
+<td style="text-align: right;">11.9500</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1981</td>
+<td style="text-align: right;">0.1967</td>
+<td style="text-align: right;">8.2344</td>
+<td style="text-align: right;">0.0599</td>
+<td style="text-align: right;">0.2365</td>
+<td style="text-align: right;">0.2341</td>
+<td style="text-align: right;">14.5182</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.1416</td>
+<td style="text-align: right;">0.0536</td>
+<td style="text-align: right;">0.1978</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">8.2221</td>
+<td style="text-align: right;">0.0598</td>
+<td style="text-align: right;">0.2363</td>
+<td style="text-align: right;">0.2339</td>
+<td style="text-align: right;">14.4984</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.5374</td>
+<td style="text-align: right;">0.0763</td>
+<td style="text-align: right;">0.1702</td>
+<td style="text-align: right;">0.1701</td>
+<td style="text-align: right;">32.3715</td>
+<td style="text-align: right;">0.0612</td>
+<td style="text-align: right;">0.2376</td>
+<td style="text-align: right;">0.2370</td>
+<td style="text-align: right;">47.0297</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3248</td>
+<td style="text-align: right;">0.0743</td>
+<td style="text-align: right;">0.1699</td>
+<td style="text-align: right;">0.1699</td>
+<td style="text-align: right;">32.1164</td>
+<td style="text-align: right;">0.0692</td>
+<td style="text-align: right;">0.2495</td>
+<td style="text-align: right;">0.2493</td>
+<td style="text-align: right;">55.5028</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3206</td>
+<td style="text-align: right;">0.0513</td>
+<td style="text-align: right;">0.1814</td>
+<td style="text-align: right;">0.1815</td>
+<td style="text-align: right;">24.9171</td>
+<td style="text-align: right;">0.0630</td>
+<td style="text-align: right;">0.2178</td>
+<td style="text-align: right;">0.2176</td>
+<td style="text-align: right;">49.1783</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.5341</td>
+<td style="text-align: right;">0.0503</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">24.4264</td>
+<td style="text-align: right;">0.0583</td>
+<td style="text-align: right;">0.2360</td>
+<td style="text-align: right;">0.2357</td>
+<td style="text-align: right;">44.7605</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3211</td>
+<td style="text-align: right;">0.0521</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">25.2781</td>
+<td style="text-align: right;">0.0517</td>
+<td style="text-align: right;">0.2134</td>
+<td style="text-align: right;">0.2132</td>
+<td style="text-align: right;">39.7016</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3206</td>
+<td style="text-align: right;">0.0528</td>
+<td style="text-align: right;">0.1814</td>
+<td style="text-align: right;">0.1815</td>
+<td style="text-align: right;">25.6081</td>
+<td style="text-align: right;">0.0637</td>
+<td style="text-align: right;">0.2284</td>
+<td style="text-align: right;">0.2283</td>
+<td style="text-align: right;">48.8151</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.5341</td>
+<td style="text-align: right;">0.0503</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">24.4264</td>
+<td style="text-align: right;">0.0583</td>
+<td style="text-align: right;">0.2360</td>
+<td style="text-align: right;">0.2357</td>
+<td style="text-align: right;">44.7605</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3211</td>
+<td style="text-align: right;">0.0521</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">25.2781</td>
+<td style="text-align: right;">0.0517</td>
+<td style="text-align: right;">0.2134</td>
+<td style="text-align: right;">0.2132</td>
+<td style="text-align: right;">39.7016</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">1.3206</td>
+<td style="text-align: right;">0.0528</td>
+<td style="text-align: right;">0.1814</td>
+<td style="text-align: right;">0.1815</td>
+<td style="text-align: right;">25.6081</td>
+<td style="text-align: right;">0.0637</td>
+<td style="text-align: right;">0.2284</td>
+<td style="text-align: right;">0.2283</td>
+<td style="text-align: right;">48.8151</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">5.5709</td>
+<td style="text-align: right;">0.2987</td>
+<td style="text-align: right;">1.1091</td>
+<td style="text-align: right;">1.1090</td>
+<td style="text-align: right;">48.4262</td>
+<td style="text-align: right;">0.3092</td>
+<td style="text-align: right;">1.2263</td>
+<td style="text-align: right;">1.2262</td>
+<td style="text-align: right;">77.9494</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">5.6806</td>
+<td style="text-align: right;">0.3967</td>
+<td style="text-align: right;">1.1232</td>
+<td style="text-align: right;">1.1227</td>
+<td style="text-align: right;">56.4973</td>
+<td style="text-align: right;">0.3004</td>
+<td style="text-align: right;">1.2769</td>
+<td style="text-align: right;">1.2769</td>
+<td style="text-align: right;">78.1005</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2.0118</td>
+<td style="text-align: right;">0.2236</td>
+<td style="text-align: right;">1.0279</td>
+<td style="text-align: right;">1.0267</td>
+<td style="text-align: right;">36.7253</td>
+<td style="text-align: right;">0.2210</td>
+<td style="text-align: right;">0.7721</td>
+<td style="text-align: right;">0.7715</td>
+<td style="text-align: right;">55.7028</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2.6847</td>
+<td style="text-align: right;">0.2855</td>
+<td style="text-align: right;">1.0317</td>
+<td style="text-align: right;">1.0315</td>
+<td style="text-align: right;">46.9075</td>
+<td style="text-align: right;">0.1959</td>
+<td style="text-align: right;">1.1328</td>
+<td style="text-align: right;">1.1323</td>
+<td style="text-align: right;">50.0621</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.8194</td>
+<td style="text-align: right;">0.3229</td>
+<td style="text-align: right;">0.8015</td>
+<td style="text-align: right;">0.8011</td>
+<td style="text-align: right;">53.0441</td>
+<td style="text-align: right;">0.2353</td>
+<td style="text-align: right;">1.0903</td>
+<td style="text-align: right;">1.0886</td>
+<td style="text-align: right;">59.3211</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.6954</td>
+<td style="text-align: right;">0.2038</td>
+<td style="text-align: right;">0.5769</td>
+<td style="text-align: right;">0.5764</td>
+<td style="text-align: right;">29.0181</td>
+<td style="text-align: right;">0.1658</td>
+<td style="text-align: right;">0.5142</td>
+<td style="text-align: right;">0.5122</td>
+<td style="text-align: right;">41.7826</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2.6847</td>
+<td style="text-align: right;">0.2855</td>
+<td style="text-align: right;">1.0317</td>
+<td style="text-align: right;">1.0315</td>
+<td style="text-align: right;">46.9075</td>
+<td style="text-align: right;">0.1959</td>
+<td style="text-align: right;">1.1328</td>
+<td style="text-align: right;">1.1323</td>
+<td style="text-align: right;">50.0621</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.8194</td>
+<td style="text-align: right;">0.3229</td>
+<td style="text-align: right;">0.8015</td>
+<td style="text-align: right;">0.8011</td>
+<td style="text-align: right;">53.0441</td>
+<td style="text-align: right;">0.2353</td>
+<td style="text-align: right;">1.0903</td>
+<td style="text-align: right;">1.0886</td>
+<td style="text-align: right;">59.3211</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1.6954</td>
+<td style="text-align: right;">0.2038</td>
+<td style="text-align: right;">0.5769</td>
+<td style="text-align: right;">0.5764</td>
+<td style="text-align: right;">29.0181</td>
+<td style="text-align: right;">0.1658</td>
+<td style="text-align: right;">0.5142</td>
+<td style="text-align: right;">0.5122</td>
+<td style="text-align: right;">41.7826</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">8.5208</td>
+<td style="text-align: right;">0.4925</td>
+<td style="text-align: right;">1.5779</td>
+<td style="text-align: right;">1.5768</td>
+<td style="text-align: right;">77.8418</td>
+<td style="text-align: right;">0.3491</td>
+<td style="text-align: right;">1.2398</td>
+<td style="text-align: right;">1.2394</td>
+<td style="text-align: right;">93.4850</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">8.5669</td>
+<td style="text-align: right;">0.5482</td>
+<td style="text-align: right;">1.6021</td>
+<td style="text-align: right;">1.6019</td>
+<td style="text-align: right;">86.6521</td>
+<td style="text-align: right;">0.3304</td>
+<td style="text-align: right;">1.2667</td>
+<td style="text-align: right;">1.2669</td>
+<td style="text-align: right;">88.4799</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">8.6333</td>
+<td style="text-align: right;">0.4012</td>
+<td style="text-align: right;">1.4218</td>
+<td style="text-align: right;">1.4219</td>
+<td style="text-align: right;">63.4183</td>
+<td style="text-align: right;">0.3350</td>
+<td style="text-align: right;">0.9630</td>
+<td style="text-align: right;">0.9614</td>
+<td style="text-align: right;">93.4733</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">4.1297</td>
+<td style="text-align: right;">0.3961</td>
+<td style="text-align: right;">1.3375</td>
+<td style="text-align: right;">1.3374</td>
+<td style="text-align: right;">65.6218</td>
+<td style="text-align: right;">0.3339</td>
+<td style="text-align: right;">1.1897</td>
+<td style="text-align: right;">1.1888</td>
+<td style="text-align: right;">93.1807</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">5.2165</td>
+<td style="text-align: right;">0.4805</td>
+<td style="text-align: right;">1.5201</td>
+<td style="text-align: right;">1.5187</td>
+<td style="text-align: right;">75.9437</td>
+<td style="text-align: right;">0.3433</td>
+<td style="text-align: right;">0.9471</td>
+<td style="text-align: right;">0.9466</td>
+<td style="text-align: right;">95.7966</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3.8082</td>
+<td style="text-align: right;">0.5382</td>
+<td style="text-align: right;">1.5445</td>
+<td style="text-align: right;">1.5428</td>
+<td style="text-align: right;">85.0647</td>
+<td style="text-align: right;">0.3792</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">101.5539</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">4.1297</td>
+<td style="text-align: right;">0.3961</td>
+<td style="text-align: right;">1.3375</td>
+<td style="text-align: right;">1.3374</td>
+<td style="text-align: right;">65.6218</td>
+<td style="text-align: right;">0.3339</td>
+<td style="text-align: right;">1.1897</td>
+<td style="text-align: right;">1.1888</td>
+<td style="text-align: right;">93.1807</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">5.2165</td>
+<td style="text-align: right;">0.4805</td>
+<td style="text-align: right;">1.5201</td>
+<td style="text-align: right;">1.5187</td>
+<td style="text-align: right;">75.9437</td>
+<td style="text-align: right;">0.3433</td>
+<td style="text-align: right;">0.9471</td>
+<td style="text-align: right;">0.9466</td>
+<td style="text-align: right;">95.7966</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3.8082</td>
+<td style="text-align: right;">0.5382</td>
+<td style="text-align: right;">1.5445</td>
+<td style="text-align: right;">1.5428</td>
+<td style="text-align: right;">85.0647</td>
+<td style="text-align: right;">0.3792</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">101.5539</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">三　同件变化与改善件数</h2>
+<p>每格列各 Root 臂减 DBIM 的同件差值中位数及改善件数。IoU 增大为好，其余指标降低为好。H1、H2 取无噪净差波。同胜要求全图、弱平方、H1 和 H2 同时严格下降。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">成对</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">同胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0341 (0)</td>
+<td style="text-align: right;">-0.0183 (6)</td>
+<td style="text-align: right;">+0.0139 (5)</td>
+<td style="text-align: right;">+8.5941 (1)</td>
+<td style="text-align: right;">-0.0130 (4)</td>
+<td style="text-align: right;">-0.0103 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0339 (0)</td>
+<td style="text-align: right;">-0.0180 (6)</td>
+<td style="text-align: right;">+0.0131 (5)</td>
+<td style="text-align: right;">+8.5540 (1)</td>
+<td style="text-align: right;">-0.0133 (4)</td>
+<td style="text-align: right;">-0.0100 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0340 (0)</td>
+<td style="text-align: right;">-0.0179 (6)</td>
+<td style="text-align: right;">+0.0140 (5)</td>
+<td style="text-align: right;">+8.5941 (1)</td>
+<td style="text-align: right;">-0.0129 (4)</td>
+<td style="text-align: right;">-0.0103 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0339 (0)</td>
+<td style="text-align: right;">-0.0180 (6)</td>
+<td style="text-align: right;">+0.0131 (5)</td>
+<td style="text-align: right;">+8.5540 (1)</td>
+<td style="text-align: right;">-0.0133 (4)</td>
+<td style="text-align: right;">-0.0100 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0340 (0)</td>
+<td style="text-align: right;">-0.0179 (6)</td>
+<td style="text-align: right;">+0.0140 (5)</td>
+<td style="text-align: right;">+8.5941 (1)</td>
+<td style="text-align: right;">-0.0129 (4)</td>
+<td style="text-align: right;">-0.0103 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0233 (2)</td>
+<td style="text-align: right;">+0.0339 (0)</td>
+<td style="text-align: right;">-0.0180 (6)</td>
+<td style="text-align: right;">+0.0131 (5)</td>
+<td style="text-align: right;">+8.5540 (1)</td>
+<td style="text-align: right;">-0.0133 (4)</td>
+<td style="text-align: right;">-0.0100 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0825 (1)</td>
+<td style="text-align: right;">+0.0870 (0)</td>
+<td style="text-align: right;">-0.0115 (4)</td>
+<td style="text-align: right;">-0.0101 (1)</td>
+<td style="text-align: right;">+42.4931 (0)</td>
+<td style="text-align: right;">+0.0029 (3)</td>
+<td style="text-align: right;">-0.0072 (4)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0837 (1)</td>
+<td style="text-align: right;">+0.0878 (1)</td>
+<td style="text-align: right;">-0.0180 (5)</td>
+<td style="text-align: right;">-0.0122 (2)</td>
+<td style="text-align: right;">+42.9886 (1)</td>
+<td style="text-align: right;">+0.0014 (3)</td>
+<td style="text-align: right;">-0.0094 (4)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0931 (0)</td>
+<td style="text-align: right;">+0.0869 (0)</td>
+<td style="text-align: right;">-0.0084 (4)</td>
+<td style="text-align: right;">-0.0118 (0)</td>
+<td style="text-align: right;">+48.7319 (0)</td>
+<td style="text-align: right;">+0.0017 (3)</td>
+<td style="text-align: right;">-0.0088 (5)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0956 (0)</td>
+<td style="text-align: right;">+0.0928 (0)</td>
+<td style="text-align: right;">-0.0083 (4)</td>
+<td style="text-align: right;">-0.0129 (2)</td>
+<td style="text-align: right;">+48.1468 (0)</td>
+<td style="text-align: right;">+0.0014 (3)</td>
+<td style="text-align: right;">-0.0056 (4)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0931 (0)</td>
+<td style="text-align: right;">+0.0869 (0)</td>
+<td style="text-align: right;">-0.0084 (4)</td>
+<td style="text-align: right;">-0.0118 (0)</td>
+<td style="text-align: right;">+48.7319 (0)</td>
+<td style="text-align: right;">+0.0017 (3)</td>
+<td style="text-align: right;">-0.0088 (5)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0956 (0)</td>
+<td style="text-align: right;">+0.0928 (0)</td>
+<td style="text-align: right;">-0.0083 (4)</td>
+<td style="text-align: right;">-0.0129 (2)</td>
+<td style="text-align: right;">+48.1468 (0)</td>
+<td style="text-align: right;">+0.0014 (3)</td>
+<td style="text-align: right;">-0.0056 (4)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.3773 (0)</td>
+<td style="text-align: right;">+0.2584 (0)</td>
+<td style="text-align: right;">+0.4124 (0)</td>
+<td style="text-align: right;">-0.0359 (1)</td>
+<td style="text-align: right;">+716.5969 (0)</td>
+<td style="text-align: right;">+0.0531 (1)</td>
+<td style="text-align: right;">+0.0507 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.1314 (2)</td>
+<td style="text-align: right;">+0.0652 (1)</td>
+<td style="text-align: right;">-0.4173 (2)</td>
+<td style="text-align: right;">+0.0525 (2)</td>
+<td style="text-align: right;">+413.8469 (1)</td>
+<td style="text-align: right;">-0.3069 (2)</td>
+<td style="text-align: right;">-0.2678 (3)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.0584 (0)</td>
+<td style="text-align: right;">+0.0759 (1)</td>
+<td style="text-align: right;">+0.0267 (1)</td>
+<td style="text-align: right;">-0.0073 (1)</td>
+<td style="text-align: right;">+266.9386 (0)</td>
+<td style="text-align: right;">-0.1109 (2)</td>
+<td style="text-align: right;">+0.2762 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.0077 (1)</td>
+<td style="text-align: right;">+0.0666 (1)</td>
+<td style="text-align: right;">-0.0548 (2)</td>
+<td style="text-align: right;">+0.0296 (2)</td>
+<td style="text-align: right;">+79.2497 (1)</td>
+<td style="text-align: right;">-0.1011 (3)</td>
+<td style="text-align: right;">-0.2151 (2)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.0584 (0)</td>
+<td style="text-align: right;">+0.0759 (1)</td>
+<td style="text-align: right;">+0.0267 (1)</td>
+<td style="text-align: right;">-0.0073 (1)</td>
+<td style="text-align: right;">+266.9386 (0)</td>
+<td style="text-align: right;">-0.1109 (2)</td>
+<td style="text-align: right;">+0.2762 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.0077 (1)</td>
+<td style="text-align: right;">+0.0666 (1)</td>
+<td style="text-align: right;">-0.0548 (2)</td>
+<td style="text-align: right;">+0.0296 (2)</td>
+<td style="text-align: right;">+79.2497 (1)</td>
+<td style="text-align: right;">-0.1011 (3)</td>
+<td style="text-align: right;">-0.2151 (2)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.2724 (0)</td>
+<td style="text-align: right;">+0.0566 (0)</td>
+<td style="text-align: right;">+0.5904 (0)</td>
+<td style="text-align: right;">-0.0312 (0)</td>
+<td style="text-align: right;">+1767.7379 (0)</td>
+<td style="text-align: right;">+0.0250 (1)</td>
+<td style="text-align: right;">+0.0274 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.3400 (0)</td>
+<td style="text-align: right;">+0.0933 (0)</td>
+<td style="text-align: right;">+0.7718 (0)</td>
+<td style="text-align: right;">-0.0671 (1)</td>
+<td style="text-align: right;">+2305.8663 (0)</td>
+<td style="text-align: right;">-0.0763 (3)</td>
+<td style="text-align: right;">-0.1666 (2)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.4037 (0)</td>
+<td style="text-align: right;">+0.0790 (0)</td>
+<td style="text-align: right;">+0.9893 (0)</td>
+<td style="text-align: right;">-0.0901 (1)</td>
+<td style="text-align: right;">+2286.8474 (0)</td>
+<td style="text-align: right;">+0.0974 (1)</td>
+<td style="text-align: right;">+0.0383 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.3146 (0)</td>
+<td style="text-align: right;">+0.1317 (1)</td>
+<td style="text-align: right;">+0.5913 (0)</td>
+<td style="text-align: right;">-0.0623 (1)</td>
+<td style="text-align: right;">+1940.2942 (0)</td>
+<td style="text-align: right;">+0.2191 (1)</td>
+<td style="text-align: right;">-0.0014 (2)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.4037 (0)</td>
+<td style="text-align: right;">+0.0790 (0)</td>
+<td style="text-align: right;">+0.9893 (0)</td>
+<td style="text-align: right;">-0.0901 (1)</td>
+<td style="text-align: right;">+2286.8474 (0)</td>
+<td style="text-align: right;">+0.0974 (1)</td>
+<td style="text-align: right;">+0.0383 (1)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.3146 (0)</td>
+<td style="text-align: right;">+0.1317 (1)</td>
+<td style="text-align: right;">+0.5913 (0)</td>
+<td style="text-align: right;">-0.0623 (1)</td>
+<td style="text-align: right;">+1940.2942 (0)</td>
+<td style="text-align: right;">+0.2191 (1)</td>
+<td style="text-align: right;">-0.0014 (2)</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">四　计算代价与收敛</h2>
+<p>墙钟、CPU 和预测均以秒计。入池是首个可用四频材料的时刻。列中的实际耗时指本预算消耗的在线墙钟，完整总时计至整条轨迹结束。训练采集另计 48 s。收敛按各优化器的正停止码计数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">可用</th>
+<th style="text-align: right;">已收敛</th>
+<th style="text-align: right;">入池</th>
+<th style="text-align: right;">选点墙钟</th>
+<th style="text-align: right;">选点 CPU</th>
+<th style="text-align: right;">实际耗时</th>
+<th style="text-align: right;">重解</th>
+<th style="text-align: right;">完整总时</th>
+<th style="text-align: right;">完整 CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">26.31</td>
+<td style="text-align: right;">26.32</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">26.35</td>
+<td style="text-align: right;">26.36</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">13.82</td>
+<td style="text-align: right;">13.82</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">44.91</td>
+<td style="text-align: right;">44.93</td>
+<td style="text-align: right;">45.18</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">48.28</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">47.37</td>
+<td style="text-align: right;">47.37</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">70.32</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">48.28</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">48.28</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">70.32</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">70.32</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">48.28</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">48.27</td>
+<td style="text-align: right;">48.28</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">70.32</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">70.30</td>
+<td style="text-align: right;">70.32</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">34.89</td>
+<td style="text-align: right;">34.90</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">47.83</td>
+<td style="text-align: right;">47.83</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">98.35</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">47.07</td>
+<td style="text-align: right;">47.08</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">177.59</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">47.60</td>
+<td style="text-align: right;">47.37</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">104.01</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">98.35</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">98.35</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">177.59</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">177.59</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">104.01</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">104.01</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">98.35</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">98.35</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">177.59</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">177.59</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">104.01</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">104.01</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">47.13</td>
+<td style="text-align: right;">47.14</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">214.98</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">47.49</td>
+<td style="text-align: right;">47.51</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">214.89</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">47.21</td>
+<td style="text-align: right;">47.22</td>
+<td style="text-align: right;">48.00</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">205.62</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">213.59</td>
+<td style="text-align: right;">213.65</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">214.98</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">213.67</td>
+<td style="text-align: right;">213.73</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">214.89</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">205.62</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">205.62</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">213.59</td>
+<td style="text-align: right;">213.65</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">214.98</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">213.67</td>
+<td style="text-align: right;">213.73</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">214.89</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">205.62</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">1.51</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">205.62</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">五　完整停止的逐件结果</h2>
+<p>本表包含额外两档壳体起点，按实际初值排列。弱平方为绝对能量。H1、H2 为净差波。末列为完整优化器的实际停止原因。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>dB</th>
+<th>初值</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">耗时</th>
+<th style="text-align: right;">停止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>four_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.2885</td>
+<td style="text-align: right;">32.2739</td>
+<td style="text-align: right;">0.1859</td>
+<td style="text-align: right;">0.1548</td>
+<td style="text-align: right;">12.97</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>four_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.2768</td>
+<td style="text-align: right;">31.3792</td>
+<td style="text-align: right;">0.1363</td>
+<td style="text-align: right;">0.1010</td>
+<td style="text-align: right;">15.28</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>four_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.2766</td>
+<td style="text-align: right;">31.3384</td>
+<td style="text-align: right;">0.1363</td>
+<td style="text-align: right;">0.1009</td>
+<td style="text-align: right;">7.75</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>four_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3316</td>
+<td style="text-align: right;">33.7282</td>
+<td style="text-align: right;">0.1184</td>
+<td style="text-align: right;">0.1118</td>
+<td style="text-align: right;">17.20</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>four_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.3800</td>
+<td style="text-align: right;">48.6334</td>
+<td style="text-align: right;">0.1242</td>
+<td style="text-align: right;">0.1648</td>
+<td style="text-align: right;">27.32</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>four_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.3818</td>
+<td style="text-align: right;">51.8025</td>
+<td style="text-align: right;">0.1213</td>
+<td style="text-align: right;">0.1555</td>
+<td style="text-align: right;">13.45</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3051</td>
+<td style="text-align: right;">33.3820</td>
+<td style="text-align: right;">0.3343</td>
+<td style="text-align: right;">0.2885</td>
+<td style="text-align: right;">29.72</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.3492</td>
+<td style="text-align: right;">65.0021</td>
+<td style="text-align: right;">0.3760</td>
+<td style="text-align: right;">0.3548</td>
+<td style="text-align: right;">56.48</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.3491</td>
+<td style="text-align: right;">64.9494</td>
+<td style="text-align: right;">0.3760</td>
+<td style="text-align: right;">0.3546</td>
+<td style="text-align: right;">25.11</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4300</td>
+<td style="text-align: right;">84.5257</td>
+<td style="text-align: right;">0.4319</td>
+<td style="text-align: right;">0.3123</td>
+<td style="text-align: right;">71.56</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.5814</td>
+<td style="text-align: right;">198.8323</td>
+<td style="text-align: right;">0.4217</td>
+<td style="text-align: right;">0.2562</td>
+<td style="text-align: right;">93.06</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>eccentric_core_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.6008</td>
+<td style="text-align: right;">209.3364</td>
+<td style="text-align: right;">0.4055</td>
+<td style="text-align: right;">0.3665</td>
+<td style="text-align: right;">76.08</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3367</td>
+<td style="text-align: right;">48.4198</td>
+<td style="text-align: right;">0.2400</td>
+<td style="text-align: right;">0.2118</td>
+<td style="text-align: right;">28.84</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.3249</td>
+<td style="text-align: right;">50.7404</td>
+<td style="text-align: right;">0.2188</td>
+<td style="text-align: right;">0.1909</td>
+<td style="text-align: right;">28.40</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.3251</td>
+<td style="text-align: right;">50.7776</td>
+<td style="text-align: right;">0.2192</td>
+<td style="text-align: right;">0.1909</td>
+<td style="text-align: right;">14.78</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3876</td>
+<td style="text-align: right;">80.3206</td>
+<td style="text-align: right;">0.1712</td>
+<td style="text-align: right;">0.1526</td>
+<td style="text-align: right;">42.37</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.4576</td>
+<td style="text-align: right;">129.2465</td>
+<td style="text-align: right;">0.1748</td>
+<td style="text-align: right;">0.1460</td>
+<td style="text-align: right;">65.16</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_cube</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.4591</td>
+<td style="text-align: right;">130.5899</td>
+<td style="text-align: right;">0.1802</td>
+<td style="text-align: right;">0.1450</td>
+<td style="text-align: right;">26.62</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3767</td>
+<td style="text-align: right;">38.8453</td>
+<td style="text-align: right;">0.2169</td>
+<td style="text-align: right;">0.2130</td>
+<td style="text-align: right;">31.62</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.4123</td>
+<td style="text-align: right;">54.1805</td>
+<td style="text-align: right;">0.2110</td>
+<td style="text-align: right;">0.2557</td>
+<td style="text-align: right;">48.71</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.4122</td>
+<td style="text-align: right;">54.3345</td>
+<td style="text-align: right;">0.2104</td>
+<td style="text-align: right;">0.2550</td>
+<td style="text-align: right;">25.90</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.5209</td>
+<td style="text-align: right;">83.5329</td>
+<td style="text-align: right;">0.2107</td>
+<td style="text-align: right;">0.2914</td>
+<td style="text-align: right;">73.19</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.6118</td>
+<td style="text-align: right;">132.0709</td>
+<td style="text-align: right;">0.1992</td>
+<td style="text-align: right;">0.2834</td>
+<td style="text-align: right;">79.15</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.6162</td>
+<td style="text-align: right;">129.5573</td>
+<td style="text-align: right;">0.2051</td>
+<td style="text-align: right;">0.2879</td>
+<td style="text-align: right;">71.44</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3986</td>
+<td style="text-align: right;">30.1753</td>
+<td style="text-align: right;">0.1464</td>
+<td style="text-align: right;">0.2124</td>
+<td style="text-align: right;">13.81</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.4315</td>
+<td style="text-align: right;">38.5846</td>
+<td style="text-align: right;">0.1491</td>
+<td style="text-align: right;">0.2125</td>
+<td style="text-align: right;">15.72</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.4317</td>
+<td style="text-align: right;">38.6260</td>
+<td style="text-align: right;">0.1492</td>
+<td style="text-align: right;">0.2129</td>
+<td style="text-align: right;">6.42</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4898</td>
+<td style="text-align: right;">36.2344</td>
+<td style="text-align: right;">0.1399</td>
+<td style="text-align: right;">0.1799</td>
+<td style="text-align: right;">17.26</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.5851</td>
+<td style="text-align: right;">71.8580</td>
+<td style="text-align: right;">0.1399</td>
+<td style="text-align: right;">0.1702</td>
+<td style="text-align: right;">24.67</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>crossed_bars</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.5857</td>
+<td style="text-align: right;">71.9424</td>
+<td style="text-align: right;">0.1397</td>
+<td style="text-align: right;">0.1687</td>
+<td style="text-align: right;">9.48</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.2574</td>
+<td style="text-align: right;">26.3253</td>
+<td style="text-align: right;">0.2024</td>
+<td style="text-align: right;">0.6178</td>
+<td style="text-align: right;">23.77</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.2711</td>
+<td style="text-align: right;">35.1042</td>
+<td style="text-align: right;">0.1825</td>
+<td style="text-align: right;">0.5970</td>
+<td style="text-align: right;">24.31</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.2708</td>
+<td style="text-align: right;">34.9826</td>
+<td style="text-align: right;">0.1824</td>
+<td style="text-align: right;">0.5974</td>
+<td style="text-align: right;">12.86</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.3565</td>
+<td style="text-align: right;">60.1674</td>
+<td style="text-align: right;">0.1654</td>
+<td style="text-align: right;">0.5156</td>
+<td style="text-align: right;">54.17</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.4603</td>
+<td style="text-align: right;">116.7632</td>
+<td style="text-align: right;">0.1822</td>
+<td style="text-align: right;">0.4118</td>
+<td style="text-align: right;">75.44</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>graded_shell</td>
+<td>80</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.4607</td>
+<td style="text-align: right;">116.4588</td>
+<td style="text-align: right;">0.1827</td>
+<td style="text-align: right;">0.4190</td>
+<td style="text-align: right;">43.15</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4393</td>
+<td style="text-align: right;">103.7947</td>
+<td style="text-align: right;">0.6327</td>
+<td style="text-align: right;">0.4374</td>
+<td style="text-align: right;">98.42</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.4977</td>
+<td style="text-align: right;">205.8861</td>
+<td style="text-align: right;">0.5217</td>
+<td style="text-align: right;">0.7137</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.4964</td>
+<td style="text-align: right;">183.0444</td>
+<td style="text-align: right;">0.5764</td>
+<td style="text-align: right;">0.5028</td>
+<td style="text-align: right;">103.97</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>0.5</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4375</td>
+<td style="text-align: right;">105.3971</td>
+<td style="text-align: right;">0.6357</td>
+<td style="text-align: right;">0.4415</td>
+<td style="text-align: right;">127.79</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>0.5</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.3518</td>
+<td style="text-align: right;">1873.3303</td>
+<td style="text-align: right;">1.3128</td>
+<td style="text-align: right;">1.6337</td>
+<td style="text-align: right;">190.48</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>1.5</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.8031</td>
+<td style="text-align: right;">862.8494</td>
+<td style="text-align: right;">1.4887</td>
+<td style="text-align: right;">1.0611</td>
+<td style="text-align: right;">309.57</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>1.5</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">2.2832</td>
+<td style="text-align: right;">2248.1787</td>
+<td style="text-align: right;">1.7865</td>
+<td style="text-align: right;">1.2543</td>
+<td style="text-align: right;">307.92</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.8406</td>
+<td style="text-align: right;">876.7438</td>
+<td style="text-align: right;">1.3374</td>
+<td style="text-align: right;">1.3601</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.4119</td>
+<td style="text-align: right;">3522.3459</td>
+<td style="text-align: right;">1.6410</td>
+<td style="text-align: right;">1.3984</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">1.1645</td>
+<td style="text-align: right;">2817.0380</td>
+<td style="text-align: right;">1.8383</td>
+<td style="text-align: right;">1.5532</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>0.5</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.4317</td>
+<td style="text-align: right;">282.9395</td>
+<td style="text-align: right;">0.8710</td>
+<td style="text-align: right;">0.7094</td>
+<td style="text-align: right;">240.60</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>0.5</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.4544</td>
+<td style="text-align: right;">3764.8164</td>
+<td style="text-align: right;">1.6228</td>
+<td style="text-align: right;">1.4936</td>
+<td style="text-align: right;">233.71</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>1.5</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.1677</td>
+<td style="text-align: right;">1437.4118</td>
+<td style="text-align: right;">2.0867</td>
+<td style="text-align: right;">1.4475</td>
+<td style="text-align: right;">291.86</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>1.5</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.3596</td>
+<td style="text-align: right;">2736.4383</td>
+<td style="text-align: right;">2.1224</td>
+<td style="text-align: right;">1.6544</td>
+<td style="text-align: right;">300.06</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.6719</td>
+<td style="text-align: right;">542.1553</td>
+<td style="text-align: right;">1.0315</td>
+<td style="text-align: right;">1.2515</td>
+<td style="text-align: right;">121.75</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">0.6816</td>
+<td style="text-align: right;">809.0939</td>
+<td style="text-align: right;">0.8011</td>
+<td style="text-align: right;">1.6377</td>
+<td style="text-align: right;">202.55</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.6796</td>
+<td style="text-align: right;">750.8945</td>
+<td style="text-align: right;">0.9304</td>
+<td style="text-align: right;">1.0364</td>
+<td style="text-align: right;">213.21</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">0.8546</td>
+<td style="text-align: right;">1908.4407</td>
+<td style="text-align: right;">1.1522</td>
+<td style="text-align: right;">0.8719</td>
+<td style="text-align: right;">220.07</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">1.0796</td>
+<td style="text-align: right;">4195.2882</td>
+<td style="text-align: right;">1.2496</td>
+<td style="text-align: right;">0.9466</td>
+<td style="text-align: right;">223.71</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">1.1692</td>
+<td style="text-align: right;">4606.8838</td>
+<td style="text-align: right;">1.3713</td>
+<td style="text-align: right;">0.8705</td>
+<td style="text-align: right;">228.09</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.7036</td>
+<td style="text-align: right;">1011.9054</td>
+<td style="text-align: right;">1.3128</td>
+<td style="text-align: right;">1.1323</td>
+<td style="text-align: right;">72.25</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">2.3238</td>
+<td style="text-align: right;">2478.9273</td>
+<td style="text-align: right;">1.4840</td>
+<td style="text-align: right;">1.0886</td>
+<td style="text-align: right;">107.18</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">0.9439</td>
+<td style="text-align: right;">658.7456</td>
+<td style="text-align: right;">0.4545</td>
+<td style="text-align: right;">0.5122</td>
+<td style="text-align: right;">98.98</td>
+<td style="text-align: right;">relative_objective</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.7373</td>
+<td style="text-align: right;">2250.5055</td>
+<td style="text-align: right;">1.5743</td>
+<td style="text-align: right;">1.1888</td>
+<td style="text-align: right;">175.62</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">2.1410</td>
+<td style="text-align: right;">4415.5222</td>
+<td style="text-align: right;">1.5187</td>
+<td style="text-align: right;">0.8638</td>
+<td style="text-align: right;">175.01</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">1.9562</td>
+<td style="text-align: right;">3924.4430</td>
+<td style="text-align: right;">1.5428</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">179.16</td>
+<td style="text-align: right;">evaluation_limit</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">六　固定轮廓，改变二次步求解器</h2>
+<p>下表单列 Root-活动集 减 Root-TRF 的配对中位差。负值对应误差下降。该对照同时改变步长全局化和局部二次近似，不能只归因于活动集的界处理。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th style="text-align: right;">成对</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">完整总时差</th>
+<th style="text-align: right;">同胜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0000</td>
+<td style="text-align: right;">+0.0393</td>
+<td style="text-align: right;">-0.0001</td>
+<td style="text-align: right;">+0.0002</td>
+<td style="text-align: right;">-12.5324</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">-0.0001</td>
+<td style="text-align: right;">-0.0018</td>
+<td style="text-align: right;">-0.0000</td>
+<td style="text-align: right;">-0.0001</td>
+<td style="text-align: right;">-12.5324</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">-0.0001</td>
+<td style="text-align: right;">-0.0018</td>
+<td style="text-align: right;">-0.0000</td>
+<td style="text-align: right;">-0.0001</td>
+<td style="text-align: right;">-12.5324</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0012</td>
+<td style="text-align: right;">+0.4955</td>
+<td style="text-align: right;">+0.0021</td>
+<td style="text-align: right;">-0.0142</td>
+<td style="text-align: right;">-16.0850</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0017</td>
+<td style="text-align: right;">+0.7139</td>
+<td style="text-align: right;">+0.0001</td>
+<td style="text-align: right;">+0.0017</td>
+<td style="text-align: right;">-16.0850</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+0.0017</td>
+<td style="text-align: right;">+0.7139</td>
+<td style="text-align: right;">+0.0001</td>
+<td style="text-align: right;">+0.0017</td>
+<td style="text-align: right;">-16.0850</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.7026</td>
+<td style="text-align: right;">-847.1223</td>
+<td style="text-align: right;">-0.3815</td>
+<td style="text-align: right;">-0.5054</td>
+<td style="text-align: right;">-8.2086</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.0021</td>
+<td style="text-align: right;">-58.1994</td>
+<td style="text-align: right;">+0.0546</td>
+<td style="text-align: right;">-0.5764</td>
+<td style="text-align: right;">-8.2086</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.0021</td>
+<td style="text-align: right;">-58.1994</td>
+<td style="text-align: right;">+0.0546</td>
+<td style="text-align: right;">-0.5764</td>
+<td style="text-align: right;">-8.2086</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">+0.0676</td>
+<td style="text-align: right;">+650.4604</td>
+<td style="text-align: right;">-0.1013</td>
+<td style="text-align: right;">-0.2185</td>
+<td style="text-align: right;">+4.1452</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.1848</td>
+<td style="text-align: right;">-491.0791</td>
+<td style="text-align: right;">+0.1217</td>
+<td style="text-align: right;">+0.1548</td>
+<td style="text-align: right;">+4.1452</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-0.1848</td>
+<td style="text-align: right;">-491.0791</td>
+<td style="text-align: right;">+0.1217</td>
+<td style="text-align: right;">+0.1548</td>
+<td style="text-align: right;">+4.1452</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_8">七　高对比逐件停止情况</h2>
+<p>墙钟截断时只取截止前已接受的四频材料。若尚无可用材料，标记未入池。相对目标、相对步长与投影梯度为正停止码。评价触顶、线搜索失败和阻尼触顶均保留为未收敛。试算次数含低频延拓。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>初值</th>
+<th>方法</th>
+<th>48 s 状态</th>
+<th style="text-align: right;">48 s 选点时刻</th>
+<th style="text-align: right;">300 s 状态</th>
+<th style="text-align: right;">完整停止</th>
+<th style="text-align: right;">试算数</th>
+<th style="text-align: right;">完整用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shell_e06</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.62</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">98.42</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">45.74</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">177.53</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.34</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">103.97</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>0.5</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.56</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">127.79</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>0.5</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">45.65</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">190.48</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>1.5</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">45.30</td>
+<td style="text-align: right;">墙钟截断</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">309.57</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>1.5</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.15</td>
+<td style="text-align: right;">墙钟截断</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">307.92</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.75</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">214.92</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.56</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">214.83</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.60</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">205.56</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>0.5</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.23</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">240.60</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>0.5</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.64</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">233.71</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>1.5</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.81</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">291.86</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>1.5</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.30</td>
+<td style="text-align: right;">墙钟截断</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">300.06</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.83</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">121.75</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.20</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">202.55</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.60</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">213.21</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.13</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">220.07</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">46.79</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">223.71</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.36</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">228.09</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.90</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">72.25</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.07</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: right;">107.18</td>
+</tr>
+<tr>
+<td>gap_e06</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.66</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">相对目标</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">98.98</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>0.025</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.58</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">175.62</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>0.025</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.49</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">175.01</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>0.025</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">47.21</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">评价触顶</td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">179.16</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="300-s">八　独立的 300 s 延续试验</h2>
+<p>此表保留原先各臂的实付时间与四频基准点。在 300 s 内按正停止码结束的解保持不变。未正停且尚有余额的主条件继续求原物理目标，按原实付时间加延续的总时钟截断。该结果单列，不替换原预算比较。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">可用</th>
+<th style="text-align: right;">延续数</th>
+<th style="text-align: right;">收敛数</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">弱比</th>
+<th style="text-align: right;">H1 净差波</th>
+<th style="text-align: right;">H2 净差波</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.3209</td>
+<td style="text-align: right;">0.2462</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.6742</td>
+<td style="text-align: right;">32.8279</td>
+<td style="text-align: right;">0.0338</td>
+<td style="text-align: right;">0.2096</td>
+<td style="text-align: right;">0.2127</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.3370</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6754</td>
+<td style="text-align: right;">44.6625</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.1967</td>
+<td style="text-align: right;">0.2341</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.3371</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">0.0737</td>
+<td style="text-align: right;">0.6749</td>
+<td style="text-align: right;">44.7018</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.1964</td>
+<td style="text-align: right;">0.2339</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.4088</td>
+<td style="text-align: right;">0.3476</td>
+<td style="text-align: right;">0.0893</td>
+<td style="text-align: right;">0.6504</td>
+<td style="text-align: right;">70.2440</td>
+<td style="text-align: right;">0.0559</td>
+<td style="text-align: right;">0.1683</td>
+<td style="text-align: right;">0.2357</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.5227</td>
+<td style="text-align: right;">0.4529</td>
+<td style="text-align: right;">0.0703</td>
+<td style="text-align: right;">0.6386</td>
+<td style="text-align: right;">123.0049</td>
+<td style="text-align: right;">0.1203</td>
+<td style="text-align: right;">0.1785</td>
+<td style="text-align: right;">0.1981</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.5232</td>
+<td style="text-align: right;">0.4528</td>
+<td style="text-align: right;">0.0704</td>
+<td style="text-align: right;">0.6461</td>
+<td style="text-align: right;">123.0080</td>
+<td style="text-align: right;">0.1212</td>
+<td style="text-align: right;">0.1815</td>
+<td style="text-align: right;">0.2283</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.6719</td>
+<td style="text-align: right;">0.5056</td>
+<td style="text-align: right;">1.0286</td>
+<td style="text-align: right;">0.4684</td>
+<td style="text-align: right;">542.1553</td>
+<td style="text-align: right;">0.0706</td>
+<td style="text-align: right;">1.0315</td>
+<td style="text-align: right;">1.1323</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.6730</td>
+<td style="text-align: right;">0.4552</td>
+<td style="text-align: right;">0.9925</td>
+<td style="text-align: right;">0.4906</td>
+<td style="text-align: right;">746.3220</td>
+<td style="text-align: right;">0.0971</td>
+<td style="text-align: right;">0.8368</td>
+<td style="text-align: right;">1.0886</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.6644</td>
+<td style="text-align: right;">0.4291</td>
+<td style="text-align: right;">0.2543</td>
+<td style="text-align: right;">0.5011</td>
+<td style="text-align: right;">658.7456</td>
+<td style="text-align: right;">0.0973</td>
+<td style="text-align: right;">0.5764</td>
+<td style="text-align: right;">0.5122</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.8439</td>
+<td style="text-align: right;">0.6659</td>
+<td style="text-align: right;">1.9805</td>
+<td style="text-align: right;">0.3863</td>
+<td style="text-align: right;">1684.6679</td>
+<td style="text-align: right;">0.0996</td>
+<td style="text-align: right;">1.2235</td>
+<td style="text-align: right;">1.0268</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.3580</td>
+<td style="text-align: right;">0.7223</td>
+<td style="text-align: right;">2.7980</td>
+<td style="text-align: right;">0.3298</td>
+<td style="text-align: right;">3979.3944</td>
+<td style="text-align: right;">0.3652</td>
+<td style="text-align: right;">1.6036</td>
+<td style="text-align: right;">1.0588</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.1678</td>
+<td style="text-align: right;">0.7095</td>
+<td style="text-align: right;">2.7017</td>
+<td style="text-align: right;">0.2553</td>
+<td style="text-align: right;">4493.9367</td>
+<td style="text-align: right;">0.2418</td>
+<td style="text-align: right;">1.2904</td>
+<td style="text-align: right;">1.3146</td>
+</tr>
+</tbody>
+</table></div>
+<p>下表只列实际续算的轨迹。时钟均为秒。返回时间含已经发出而在时限后返回的试算，逾时材料不能入选。各差值均为本次选中点减本臂在原次数上限处的读数。目标下降并不保证材料误差或外推同时改善。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>dB</th>
+<th>方法</th>
+<th>状态</th>
+<th style="text-align: right;">原用时</th>
+<th style="text-align: right;">增量</th>
+<th style="text-align: right;">返回</th>
+<th style="text-align: right;">选点</th>
+<th style="text-align: right;">新增点序号</th>
+<th style="text-align: right;">Δ目标</th>
+<th style="text-align: right;">Δ全图</th>
+<th style="text-align: right;">Δ弱平方</th>
+<th style="text-align: right;">ΔH1</th>
+<th style="text-align: right;">ΔH2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>eccentric_core_shell</td>
+<td>80</td>
+<td>Root-TRF</td>
+<td>相对目标</td>
+<td style="text-align: right;">93.06</td>
+<td style="text-align: right;">50.00</td>
+<td style="text-align: right;">143.07</td>
+<td style="text-align: right;">143.06</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">-0.01507</td>
+<td style="text-align: right;">+0.00651</td>
+<td style="text-align: right;">+7.72001</td>
+<td style="text-align: right;">-0.03253</td>
+<td style="text-align: right;">-0.03021</td>
+</tr>
+<tr>
+<td>two_cubes</td>
+<td>80</td>
+<td>Root-TRF</td>
+<td>相对目标</td>
+<td style="text-align: right;">79.15</td>
+<td style="text-align: right;">8.72</td>
+<td style="text-align: right;">87.87</td>
+<td style="text-align: right;">87.87</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">-0.00097</td>
+<td style="text-align: right;">+0.00022</td>
+<td style="text-align: right;">-0.65461</td>
+<td style="text-align: right;">+0.00418</td>
+<td style="text-align: right;">+0.00185</td>
+</tr>
+<tr>
+<td>shell_e06</td>
+<td>70</td>
+<td>Root-TRF</td>
+<td>相对目标</td>
+<td style="text-align: right;">177.53</td>
+<td style="text-align: right;">23.87</td>
+<td style="text-align: right;">201.40</td>
+<td style="text-align: right;">201.40</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">-0.00667</td>
+<td style="text-align: right;">-0.00520</td>
+<td style="text-align: right;">-4.24365</td>
+<td style="text-align: right;">+0.00394</td>
+<td style="text-align: right;">-0.03698</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">214.92</td>
+<td style="text-align: right;">85.56</td>
+<td style="text-align: right;">300.48</td>
+<td style="text-align: right;">297.93</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">-6.50316</td>
+<td style="text-align: right;">-0.31216</td>
+<td style="text-align: right;">-393.43215</td>
+<td style="text-align: right;">-0.30353</td>
+<td style="text-align: right;">-0.20604</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">214.83</td>
+<td style="text-align: right;">85.95</td>
+<td style="text-align: right;">300.78</td>
+<td style="text-align: right;">299.60</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">-6.22645</td>
+<td style="text-align: right;">-0.05395</td>
+<td style="text-align: right;">-258.63604</td>
+<td style="text-align: right;">-0.03735</td>
+<td style="text-align: right;">-0.26028</td>
+</tr>
+<tr>
+<td>shell_e09</td>
+<td>70</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">205.56</td>
+<td style="text-align: right;">94.84</td>
+<td style="text-align: right;">300.40</td>
+<td style="text-align: right;">299.35</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">-5.49752</td>
+<td style="text-align: right;">-0.32417</td>
+<td style="text-align: right;">-1438.18000</td>
+<td style="text-align: right;">-0.54787</td>
+<td style="text-align: right;">-0.23867</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>70</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">202.55</td>
+<td style="text-align: right;">97.55</td>
+<td style="text-align: right;">300.10</td>
+<td style="text-align: right;">299.11</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">-0.15909</td>
+<td style="text-align: right;">-0.00867</td>
+<td style="text-align: right;">-62.77186</td>
+<td style="text-align: right;">+0.03578</td>
+<td style="text-align: right;">+0.11828</td>
+</tr>
+<tr>
+<td>hollow_e06</td>
+<td>70</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">213.21</td>
+<td style="text-align: right;">87.27</td>
+<td style="text-align: right;">300.49</td>
+<td style="text-align: right;">299.68</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">-0.07077</td>
+<td style="text-align: right;">-0.01516</td>
+<td style="text-align: right;">-3.68323</td>
+<td style="text-align: right;">-0.01871</td>
+<td style="text-align: right;">-0.09002</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">220.07</td>
+<td style="text-align: right;">80.28</td>
+<td style="text-align: right;">300.35</td>
+<td style="text-align: right;">299.13</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">-2.09881</td>
+<td style="text-align: right;">-0.01067</td>
+<td style="text-align: right;">+50.18884</td>
+<td style="text-align: right;">+0.07125</td>
+<td style="text-align: right;">-0.01887</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">223.71</td>
+<td style="text-align: right;">76.32</td>
+<td style="text-align: right;">300.03</td>
+<td style="text-align: right;">298.84</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">-1.00378</td>
+<td style="text-align: right;">-0.03514</td>
+<td style="text-align: right;">-215.89375</td>
+<td style="text-align: right;">-0.07043</td>
+<td style="text-align: right;">-0.09014</td>
+</tr>
+<tr>
+<td>hollow_e09</td>
+<td>70</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">228.09</td>
+<td style="text-align: right;">72.53</td>
+<td style="text-align: right;">300.63</td>
+<td style="text-align: right;">299.65</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-0.29038</td>
+<td style="text-align: right;">-0.00137</td>
+<td style="text-align: right;">+148.27187</td>
+<td style="text-align: right;">+0.03669</td>
+<td style="text-align: right;">+0.16480</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>DBIM</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">175.62</td>
+<td style="text-align: right;">125.06</td>
+<td style="text-align: right;">300.69</td>
+<td style="text-align: right;">299.63</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">-10.97530</td>
+<td style="text-align: right;">-0.03496</td>
+<td style="text-align: right;">-565.83760</td>
+<td style="text-align: right;">-0.04883</td>
+<td style="text-align: right;">-0.16201</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>Root-TRF</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">175.01</td>
+<td style="text-align: right;">125.50</td>
+<td style="text-align: right;">300.51</td>
+<td style="text-align: right;">298.30</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">-3.25068</td>
+<td style="text-align: right;">-0.05042</td>
+<td style="text-align: right;">-343.85144</td>
+<td style="text-align: right;">+0.19259</td>
+<td style="text-align: right;">+0.19499</td>
+</tr>
+<tr>
+<td>gap_e09</td>
+<td>70</td>
+<td>Root-活动集</td>
+<td>墙钟截断</td>
+<td style="text-align: right;">179.16</td>
+<td style="text-align: right;">120.94</td>
+<td style="text-align: right;">300.09</td>
+<td style="text-align: right;">299.36</td>
+<td style="text-align: right;">137</td>
+<td style="text-align: right;">-4.08626</td>
+<td style="text-align: right;">+0.02236</td>
+<td style="text-align: right;">+569.49367</td>
+<td style="text-align: right;">-0.30284</td>
+<td style="text-align: right;">+0.52260</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_9">九　实材料正交分量与罚项放宽幅度</h2>
+<p>可检、弱和零均为各子空间绝对平方和的中位数。后三列分量以同一投影真材的平方范数归一化。逐件分量满足加法，分别取中位数后不再有加法关系。罚项放宽指在各自端点上相对母二次罚减少的百分数。各臂位置不同，不能把两个罚量直接相减。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料条件</th>
+<th>预算</th>
+<th>方法</th>
+<th style="text-align: right;">可用</th>
+<th style="text-align: right;">可检</th>
+<th style="text-align: right;">弱</th>
+<th style="text-align: right;">零</th>
+<th style="text-align: right;">可检比</th>
+<th style="text-align: right;">弱比</th>
+<th style="text-align: right;">零比</th>
+<th style="text-align: right;">罚项放宽 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">54.52</td>
+<td style="text-align: right;">32.83</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">0.0738</td>
+<td style="text-align: right;">0.0338</td>
+<td style="text-align: right;">0.0021</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.98</td>
+<td style="text-align: right;">44.66</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0731</td>
+<td style="text-align: right;">0.0390</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.3</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.82</td>
+<td style="text-align: right;">44.70</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0719</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.8</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">54.52</td>
+<td style="text-align: right;">32.83</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">0.0738</td>
+<td style="text-align: right;">0.0338</td>
+<td style="text-align: right;">0.0021</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.97</td>
+<td style="text-align: right;">44.66</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0718</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.8</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.82</td>
+<td style="text-align: right;">44.70</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0719</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.8</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">114.83</td>
+<td style="text-align: right;">69.48</td>
+<td style="text-align: right;">9.74</td>
+<td style="text-align: right;">0.1039</td>
+<td style="text-align: right;">0.0574</td>
+<td style="text-align: right;">0.0073</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">145.04</td>
+<td style="text-align: right;">121.65</td>
+<td style="text-align: right;">27.10</td>
+<td style="text-align: right;">0.1284</td>
+<td style="text-align: right;">0.1344</td>
+<td style="text-align: right;">0.0195</td>
+<td style="text-align: right;">55.5</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">120.52</td>
+<td style="text-align: right;">123.49</td>
+<td style="text-align: right;">19.27</td>
+<td style="text-align: right;">0.1291</td>
+<td style="text-align: right;">0.1255</td>
+<td style="text-align: right;">0.0174</td>
+<td style="text-align: right;">55.5</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">91.21</td>
+<td style="text-align: right;">70.24</td>
+<td style="text-align: right;">6.90</td>
+<td style="text-align: right;">0.1030</td>
+<td style="text-align: right;">0.0559</td>
+<td style="text-align: right;">0.0073</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">114.34</td>
+<td style="text-align: right;">123.00</td>
+<td style="text-align: right;">18.51</td>
+<td style="text-align: right;">0.1286</td>
+<td style="text-align: right;">0.1176</td>
+<td style="text-align: right;">0.0168</td>
+<td style="text-align: right;">55.2</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">117.47</td>
+<td style="text-align: right;">123.01</td>
+<td style="text-align: right;">18.87</td>
+<td style="text-align: right;">0.1291</td>
+<td style="text-align: right;">0.1212</td>
+<td style="text-align: right;">0.0169</td>
+<td style="text-align: right;">55.1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3118.15</td>
+<td style="text-align: right;">580.60</td>
+<td style="text-align: right;">136.68</td>
+<td style="text-align: right;">0.4763</td>
+<td style="text-align: right;">0.1634</td>
+<td style="text-align: right;">0.0392</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">4029.61</td>
+<td style="text-align: right;">1287.13</td>
+<td style="text-align: right;">356.91</td>
+<td style="text-align: right;">0.9720</td>
+<td style="text-align: right;">0.3687</td>
+<td style="text-align: right;">0.1022</td>
+<td style="text-align: right;">67.1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2144.58</td>
+<td style="text-align: right;">1229.37</td>
+<td style="text-align: right;">162.94</td>
+<td style="text-align: right;">0.5756</td>
+<td style="text-align: right;">0.1600</td>
+<td style="text-align: right;">0.0212</td>
+<td style="text-align: right;">59.3</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2873.22</td>
+<td style="text-align: right;">542.16</td>
+<td style="text-align: right;">52.77</td>
+<td style="text-align: right;">0.3740</td>
+<td style="text-align: right;">0.0706</td>
+<td style="text-align: right;">0.0069</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2602.83</td>
+<td style="text-align: right;">809.09</td>
+<td style="text-align: right;">158.03</td>
+<td style="text-align: right;">0.3388</td>
+<td style="text-align: right;">0.1053</td>
+<td style="text-align: right;">0.0206</td>
+<td style="text-align: right;">59.9</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">657.03</td>
+<td style="text-align: right;">658.75</td>
+<td style="text-align: right;">41.26</td>
+<td style="text-align: right;">0.3505</td>
+<td style="text-align: right;">0.0977</td>
+<td style="text-align: right;">0.0136</td>
+<td style="text-align: right;">60.7</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">12186.17</td>
+<td style="text-align: right;">2153.43</td>
+<td style="text-align: right;">527.79</td>
+<td style="text-align: right;">1.3636</td>
+<td style="text-align: right;">0.2405</td>
+<td style="text-align: right;">0.0591</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">16213.01</td>
+<td style="text-align: right;">3916.94</td>
+<td style="text-align: right;">1644.83</td>
+<td style="text-align: right;">1.8142</td>
+<td style="text-align: right;">0.4383</td>
+<td style="text-align: right;">0.1874</td>
+<td style="text-align: right;">77.3</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>48 s</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">16667.69</td>
+<td style="text-align: right;">4459.29</td>
+<td style="text-align: right;">1553.22</td>
+<td style="text-align: right;">1.8650</td>
+<td style="text-align: right;">0.5111</td>
+<td style="text-align: right;">0.2796</td>
+<td style="text-align: right;">80.8</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">8927.45</td>
+<td style="text-align: right;">1908.44</td>
+<td style="text-align: right;">217.94</td>
+<td style="text-align: right;">0.6223</td>
+<td style="text-align: right;">0.0981</td>
+<td style="text-align: right;">0.0145</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">13024.63</td>
+<td style="text-align: right;">4195.29</td>
+<td style="text-align: right;">1268.97</td>
+<td style="text-align: right;">1.4574</td>
+<td style="text-align: right;">0.3941</td>
+<td style="text-align: right;">0.1420</td>
+<td style="text-align: right;">76.0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>原停止</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">9555.80</td>
+<td style="text-align: right;">3924.44</td>
+<td style="text-align: right;">1192.46</td>
+<td style="text-align: right;">1.0722</td>
+<td style="text-align: right;">0.3152</td>
+<td style="text-align: right;">0.0641</td>
+<td style="text-align: right;">77.4</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">54.52</td>
+<td style="text-align: right;">32.83</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">0.0738</td>
+<td style="text-align: right;">0.0338</td>
+<td style="text-align: right;">0.0021</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.97</td>
+<td style="text-align: right;">44.66</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0718</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.8</td>
+</tr>
+<tr>
+<td>常规 70 dB</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">55.82</td>
+<td style="text-align: right;">44.70</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.0719</td>
+<td style="text-align: right;">0.0408</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">41.8</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">91.21</td>
+<td style="text-align: right;">70.24</td>
+<td style="text-align: right;">6.90</td>
+<td style="text-align: right;">0.1030</td>
+<td style="text-align: right;">0.0559</td>
+<td style="text-align: right;">0.0073</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">114.74</td>
+<td style="text-align: right;">123.00</td>
+<td style="text-align: right;">18.54</td>
+<td style="text-align: right;">0.1286</td>
+<td style="text-align: right;">0.1203</td>
+<td style="text-align: right;">0.0168</td>
+<td style="text-align: right;">55.2</td>
+</tr>
+<tr>
+<td>常规 80 dB</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">6/6</td>
+<td style="text-align: right;">117.47</td>
+<td style="text-align: right;">123.01</td>
+<td style="text-align: right;">18.87</td>
+<td style="text-align: right;">0.1291</td>
+<td style="text-align: right;">0.1212</td>
+<td style="text-align: right;">0.0169</td>
+<td style="text-align: right;">55.1</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2873.22</td>
+<td style="text-align: right;">542.16</td>
+<td style="text-align: right;">52.77</td>
+<td style="text-align: right;">0.3740</td>
+<td style="text-align: right;">0.0706</td>
+<td style="text-align: right;">0.0069</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2618.31</td>
+<td style="text-align: right;">746.32</td>
+<td style="text-align: right;">115.10</td>
+<td style="text-align: right;">0.3408</td>
+<td style="text-align: right;">0.0971</td>
+<td style="text-align: right;">0.0150</td>
+<td style="text-align: right;">59.9</td>
+</tr>
+<tr>
+<td>峰值 6</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">657.03</td>
+<td style="text-align: right;">658.75</td>
+<td style="text-align: right;">41.26</td>
+<td style="text-align: right;">0.3292</td>
+<td style="text-align: right;">0.0973</td>
+<td style="text-align: right;">0.0150</td>
+<td style="text-align: right;">60.5</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>DBIM</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">9221.77</td>
+<td style="text-align: right;">1684.67</td>
+<td style="text-align: right;">212.06</td>
+<td style="text-align: right;">0.6019</td>
+<td style="text-align: right;">0.0996</td>
+<td style="text-align: right;">0.0108</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>Root-TRF</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">12052.42</td>
+<td style="text-align: right;">3979.39</td>
+<td style="text-align: right;">1164.36</td>
+<td style="text-align: right;">1.3486</td>
+<td style="text-align: right;">0.3652</td>
+<td style="text-align: right;">0.1303</td>
+<td style="text-align: right;">76.1</td>
+</tr>
+<tr>
+<td>峰值 9</td>
+<td>300 s 续算</td>
+<td>Root-活动集</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">9103.19</td>
+<td style="text-align: right;">4493.94</td>
+<td style="text-align: right;">1173.12</td>
+<td style="text-align: right;">1.0624</td>
+<td style="text-align: right;">0.2418</td>
+<td style="text-align: right;">0.0596</td>
+<td style="text-align: right;">78.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>主条件的 300 s 选点与原停止相同。逐件绝对量、占本次误差比和归一化量见<a href="evidence/metrics.csv">原端点</a>及<a href="evidence/wall_metrics.csv">续算端点</a>。各条件的奇异值分区见<a href="evidence/ranks.csv">秩表</a>。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

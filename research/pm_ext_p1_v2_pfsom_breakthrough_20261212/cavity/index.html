@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 GHz 单频复验中的弱方向与留出波 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1 · v2</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../explore.html">交互切片</a><a href="../codebook.html">选码实验</a><a href="../highres/index.html">多频</a><a aria-current="page" href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="3-ghz">3 GHz 单频复验中的弱方向与留出波</h1>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_sensitivity_and_nullspace_20261210/REPORT_ZH.md">母论文第 5.4 节的原始分解</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_pfsom_20261212/cavity/REPORT_ZH.md">P1 的首次配对</a> · <a href="design.html">各轮冻结设计和曝光顺序</a></p>
+<p>在主实验同机 12 秒和 45 次评估的共同上限下，L3 根号惩罚 root 的闭腔归一化弱误差平方 W 中位数为 <strong>0.07533</strong>，原生为 <strong>0.14327</strong>。新站 H1 和带外 H2 也下降。六件中有四件三项都改善。原先指定的对数惩罚 edge 通过三个中位数条件，三项共同改善仅两件。这里比较的是已曝光的六个合成介质。外推候选是在 L3 评分后确定的。L4 显示组内中位增益也有很强的表现，L5 延长评估后原生的闭腔 W 降至 <strong>0.09425</strong>，root 仍为 <strong>0.07533</strong>，不用端口度量构造先验的 root-unit 达到 <strong>0.07316</strong>。这组数据尚不能证明必须保留逐位置增益。</p>
+<h2 id="_1">哪些量可以用来选择材料</h2>
+<p>六个连续介质出自<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_parasitic_ceiling_break_20261209/HANDOFF_ZH.md">原体模生成实验</a>，训练波和留出波来自<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highq_parasitic_20261209/HANDOFF_ZH.md">双频夹具的冻结采集</a>。完整观测编号为 <code>pmpc09_3d_01</code> 至 <code>pmpc09_3d_06</code> 依次接 <code>/closed_modal/p4_k20_s70_r2_l1</code> 与 <code>/near/p4_k20_s70_r2_l1</code>。同一物体、同一几何下的两个留出条件为 <code>h1</code> 与 <code>h2</code>。每轮方法再多，独立材料仍只有六件。六件在本次开发前均已曝光。每轮封存后的诊断可以启发下一轮设计，故跨轮表现只用于开发和机理分析。</p>
+<p>母实验提供 3.00 GHz、70 dB 的带噪上三角复波。四个主动口与八个三态寄生口、20 个码字给出 200 个复观测，采集合同为 12 秒。闭腔和开放半空间的细网参考分别为 12³ 和 9³。求解采用 6³ 实对比度、逐体素初值 0.12 和盒约束 [0,4]。训练白化尺度取实轴热噪声和模型误差标准差的平方和开方。在线输入限于名义负载、原带噪训练观测、空场校准和夹具合同。每臂每件单线程限 12 秒。L1–L4 另限 45 次材料物理评估，L5 单独检验将此上限放宽到 450 次的结果。墙钟计从进入求解到返回。两夹具共用同一生成流程，各自建立一次固定模型，另记装配秒数。训练端点在时限内按含先验的原物理目标选择，拒绝步、已返回的超时步与提前停止记录保留。不同正则目标的数值不跨方法排序。</p>
+<p>给定材料，在匹配参考面以 \(J=X(B+GJ)\) 解出全部十二列共同电流，求 \(S=S_0+CJ\) 后加载名义码字。逐端点比对这份物理重算和求解器交付的复波，记录电流本构相对残差。独立复核另以原阻抗 \(Z\) 求 \(S=(I+Z)^{-1}(Z-I)\)，在完整端口空间解 \((I-SD)b=Sa_{\rm ext}\)。这里 \(D\) 在主动口为零，在寄生口为本码反射系数。该路径直接给出全部输出波。这条独立路径用于 L3 的复波复核。</p>
+<h2 id="_2">怎样读取每件的误差</h2>
+<ul>
+<li><strong>材料。</strong> 全图与目标内部均为对比度相对 L2。内部由真值 \(x_\star\geq0.35\) 划定。背景报其余体素上估计值的 RMS。IoU 比较真值和估计在同阈值的支撑。</li>
+<li><strong>实材料的三个分量。</strong> 用母论文保存的真材料和真实会话负载处实雅可比的右奇异向量。设 \(k\) 为满足 \(0.10\sqrt{216}\,s_i\geq\sigma_{\rm thermal,real}\) 的方向数。可检、弱非零、局部核对应列号 \(1{:}k\)、\(k+1{:}156\)、\(157{:}216\)。同一物体的所有试点与方法共用这组基。离线分析还以背景锚做对照。这里的核只属于该点的材料微分。</li>
+<li><strong>弱量。</strong> 若 \(e=x-x_\star\)，弱投影为 \(P_w\)，主量 \(W=\lVert P_we\rVert^2/\lVert x_\star\rVert^2\) 在逐件表中为 <code>error_weak_over_truth</code>。另报未归一平方和 <code>error_weak_energy</code> 以及占总误差平方的百分比 <code>error_weak_pct_total</code>。母文的 82.3% 使用最后一种分母。三块归一平方逐件相加等于全图相对 L2 的平方，分列中位数相加通常不满足此式。</li>
+<li><strong>复电流的三个分量。</strong> 同网真材和估计的共同电流之差，按 \(C_A^H\) 的列空间、残差化的 \(C_B^H\) 列空间及 \(\ker C\) 分块。每列有 4、8、636 个复维度。各块报平方 Frobenius 范数除以真材电流平方范数，也给各占总电流误差的份额。材料核有 60 个实维度，不能用盲电流占比代替材料弱方向的判据。</li>
+<li><strong>留出复波。</strong> H1 为 3.00 GHz 未参与求解的新站两个接收通道和四个发射。H2 为 3.36 GHz、八个新码的上三角。主表取 \(\lVert y_{\rm pred}-y_{\rm clean}\rVert/\lVert y_{\rm clean}-y_{\rm empty}\rVert\)，另给带噪差异、复噪声单位误差以及关闭固定空场阻抗修正的结果。两项干净参考均来自封存的合成波。</li>
+<li><strong>相图。</strong> 每一步只使用该步结束前可选的训练最优材料。左图按物理评估次数对齐，可检误差与弱误差分别取六件中位数。右图按各物体实际墙钟对齐，从六件都有合格候选的时刻开始，提前结束者保持最后材料，显示到最迟选中点。L3 另给逐件相图册。原生 DBIM-LM 和 trf-root 只保存目标改善点的材料，活动集各臂还保存被拒试点。时序表中的 <code>step</code> 是从零开始的真实物理评估序号，<code>trace_index</code> 是保存下来的材料索引。H1 和 H2 只计算最终选中点，未拿来选择步数。</li>
+</ul>
+<h2 id="l1">L1　把辅助电流拉回本构可行集</h2>
+<p>下表各数值列是六件中位数，弱平方为未归一的平方和。“三胜”一列单独给出同一件的 W、H1 和 H2 都严格小于本轮原生 DBIM-LM 的件数。闭腔判据要求 W 中位数低于 0.1628 且三项中位数均优于同机原生。0.1628 是 P1 用另一台机器重跑原生的归一化弱量，本轮使用同机原生作更严格的对照。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">三胜</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.092</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.14327</td>
+<td style="text-align: right;">5.353</td>
+<td style="text-align: right;">1.960%</td>
+<td style="text-align: right;">3.640%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.311</td>
+<td style="text-align: right;">6.332</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">2.144%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.659</td>
+<td style="text-align: right;">0.651</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>profile</td>
+<td style="text-align: right;">0.318</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08407</td>
+<td style="text-align: right;">4.225</td>
+<td style="text-align: right;">2.115%</td>
+<td style="text-align: right;">3.557%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.620</td>
+<td style="text-align: right;">0.607</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>polar</td>
+<td style="text-align: right;">0.428</td>
+<td style="text-align: right;">0.394</td>
+<td style="text-align: right;">0.055</td>
+<td style="text-align: right;">0.805</td>
+<td style="text-align: right;">0.14308</td>
+<td style="text-align: right;">8.131</td>
+<td style="text-align: right;">1.511%</td>
+<td style="text-align: right;">2.720%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.671</td>
+<td style="text-align: right;">0.597</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.151%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.435</td>
+<td style="text-align: right;">6.941</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.000%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">0.362</td>
+</tr>
+<tr>
+<td>开</td>
+<td>profile</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.06074</td>
+<td style="text-align: right;">2.658</td>
+<td style="text-align: right;">7.841%</td>
+<td style="text-align: right;">3.665%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">0.325</td>
+</tr>
+<tr>
+<td>开</td>
+<td>polar</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.321</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">0.808</td>
+<td style="text-align: right;">0.05216</td>
+<td style="text-align: right;">2.728</td>
+<td style="text-align: right;">5.717%</td>
+<td style="text-align: right;">2.618%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.330</td>
+</tr>
+</tbody>
+</table></div>
+<p>exact 保留原先验，用完整物理导数和盒约束活动集求步。profile 另按每个体素允许全场补偿后的条件方差收缩幅度。polar 将局部极化当作优化和正则化坐标。在闭腔中，exact 的 W 已从 0.14327 降至 0.08556，H1 却从 1.960% 升至 2.144%。polar 同时越过三条中位数线，但 W 只比同机基线低 0.000185，未归一弱平方反而从 5.353 升至 8.131。该臂在闭腔只有 02 号物体三项共同改善。04 号交叉条提供反例，H1 从 3.549% 降至 1.624%，H2 从 4.316% 降至 3.434%，W 从 0.09509 增至 0.26956。原波拟合和两项留出同时变好，仍不足以推出材料弱方向改善。</p>
+<p><a href="evidence/L1/by_object.csv">逐件端点</a> · <a href="evidence/L1/summary.csv">六件中位</a> · <a href="evidence/L1/paired.csv">配对差</a> · <a href="evidence/L1/trace.csv">演化轨迹</a> · <a href="evidence/L1/state_work.csv">状态开销与先验复算</a> · <a href="evidence/L1/saved_replay.json">封存复核</a> · <a href="evidence/L1/residual.csv">真锚左奇异方向的训练残差</a></p>
+<p><img alt="L1 弱量的相图和实际用时" src="figures/L1/phase.svg" /></p>
+<h2 id="l2">L2　可分辨与弱方向施加不同的极化先验</h2>
+<p>split 在可分辨方向减轻大幅值惩罚，flip 交换两个度量。isotropic 以相同广义迹均匀混合两个先验。matched 仅在构造度量时把寄生反射系数置零，训练仍给足原始 20 码。精确定义见<a href="design.html">冻结设计</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">三胜</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.092</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.14327</td>
+<td style="text-align: right;">5.353</td>
+<td style="text-align: right;">1.960%</td>
+<td style="text-align: right;">3.640%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.512</td>
+<td style="text-align: right;">6.324</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">2.144%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">0.643</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>split</td>
+<td style="text-align: right;">0.310</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.08083</td>
+<td style="text-align: right;">3.927</td>
+<td style="text-align: right;">2.117%</td>
+<td style="text-align: right;">3.473%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.534</td>
+<td style="text-align: right;">0.524</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>flip</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.13797</td>
+<td style="text-align: right;">6.649</td>
+<td style="text-align: right;">1.498%</td>
+<td style="text-align: right;">2.746%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.563</td>
+<td style="text-align: right;">0.551</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>isotropic</td>
+<td style="text-align: right;">0.311</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.088</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.07879</td>
+<td style="text-align: right;">3.946</td>
+<td style="text-align: right;">2.064%</td>
+<td style="text-align: right;">3.461%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.627</td>
+<td style="text-align: right;">0.610</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>matched</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08433</td>
+<td style="text-align: right;">4.182</td>
+<td style="text-align: right;">2.137%</td>
+<td style="text-align: right;">3.558%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">0.625</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.151%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.066</td>
+<td style="text-align: right;">6.966</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.000%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.499</td>
+<td style="text-align: right;">0.360</td>
+</tr>
+<tr>
+<td>开</td>
+<td>split</td>
+<td style="text-align: right;">0.334</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.082</td>
+<td style="text-align: right;">0.809</td>
+<td style="text-align: right;">0.05502</td>
+<td style="text-align: right;">2.351</td>
+<td style="text-align: right;">7.314%</td>
+<td style="text-align: right;">3.387%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.462</td>
+<td style="text-align: right;">0.324</td>
+</tr>
+<tr>
+<td>开</td>
+<td>flip</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.808</td>
+<td style="text-align: right;">0.04185</td>
+<td style="text-align: right;">1.989</td>
+<td style="text-align: right;">6.766%</td>
+<td style="text-align: right;">3.070%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.602</td>
+</tr>
+<tr>
+<td>开</td>
+<td>isotropic</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">0.809</td>
+<td style="text-align: right;">0.05572</td>
+<td style="text-align: right;">2.462</td>
+<td style="text-align: right;">7.499%</td>
+<td style="text-align: right;">3.455%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.383</td>
+<td style="text-align: right;">0.362</td>
+</tr>
+<tr>
+<td>开</td>
+<td>matched</td>
+<td style="text-align: right;">0.355</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: right;">0.088</td>
+<td style="text-align: right;">0.795</td>
+<td style="text-align: right;">0.06189</td>
+<td style="text-align: right;">2.693</td>
+<td style="text-align: right;">7.785%</td>
+<td style="text-align: right;">3.623%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.378</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+</tbody>
+</table></div>
+<p>闭腔中 split 相对原生在全图、W、H2 均胜六件，H1 只胜三件且中位数变差。相对相同优化器的 exact，split 在全图、W、H2 也均胜六件。加入等迹消融后，split 相对 isotropic 的全图、W、H1 各只胜两件，三项核心指标共同改善只有一件。flip 在闭腔同时通过三项中位数线，W 只胜三件，连续材料全图和内部中位误差均增大。开腔 split、flip、isotropic 三臂相对原生均有六件三胜。</p>
+<p>闭腔从 matched 转为 split，单位先验坐标下可分辨度量的平均特征值从 0.0882 升至 0.1757，开腔从 0.0925 升至 0.2803。寄生调制造成的度量变化同时含有方向变化和总权重变化。仅凭相对 matched 的胜负无法隔离方向选择的贡献。</p>
+<p><a href="evidence/L2/by_object.csv">逐件端点</a> · <a href="evidence/L2/summary.csv">六件中位</a> · <a href="evidence/L2/paired.csv">配对差</a> · <a href="evidence/L2/trace.csv">演化轨迹</a> · <a href="evidence/L2/state_work.csv">状态开销与先验复算</a> · <a href="evidence/L2/saved_replay.json">封存复核</a> · <a href="evidence/L2/residual.csv">真锚左奇异方向的训练残差</a></p>
+<p><img alt="L2 弱量的相图和实际用时" src="figures/L2/phase.svg" /></p>
+<h2 id="l3">L3　允许全场补偿后的体素幅度与相邻跳变</h2>
+<p>edge 为事前指定的主检验。令 \(a\) 表示单体素或两个相邻体素的差，\(d=a^Tx\)。实际名义码字和初始材料产生 \(K\)，原正则给出 \(Q\)。允许其他体素最优补偿以后，单位 \(d\) 受到的新增代价为</p>
+<p>\[
+g_a=\frac{1}{a^T(Q+K^TK)^{-1}a}-\frac{1}{a^TQ^{-1}a}.
+\]</p>
+<p>对这一增益，edge 将原来的 \(d^2\) 替换成 \(\log(1+g_ad^2)/g_a\)，在 \(g_a=0\) 取连续极限。avg 在幅度和相邻差两组内分别平均增益，air 只以匹配寄生端接估计增益。root 改用 \(2d^2/(1+\sqrt{1+g_ad^2})\)，其关于 \(d\) 的二阶导数为 \(2(1+g_ad^2)^{-3/2}\)。单项正则对跳变是凸的，全波数据项仍允许多个局部极小。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">三胜</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.092</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.14327</td>
+<td style="text-align: right;">5.353</td>
+<td style="text-align: right;">1.960%</td>
+<td style="text-align: right;">3.640%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.807</td>
+<td style="text-align: right;">6.249</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">2.144%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.672</td>
+<td style="text-align: right;">0.644</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>edge</td>
+<td style="text-align: right;">0.341</td>
+<td style="text-align: right;">0.329</td>
+<td style="text-align: right;">0.065</td>
+<td style="text-align: right;">0.811</td>
+<td style="text-align: right;">0.09796</td>
+<td style="text-align: right;">4.164</td>
+<td style="text-align: right;">1.581%</td>
+<td style="text-align: right;">2.810%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.596</td>
+<td style="text-align: right;">0.564</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>avg</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">0.499</td>
+<td style="text-align: right;">0.060</td>
+<td style="text-align: right;">0.661</td>
+<td style="text-align: right;">0.26568</td>
+<td style="text-align: right;">12.285</td>
+<td style="text-align: right;">1.759%</td>
+<td style="text-align: right;">2.173%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.903</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>air</td>
+<td style="text-align: right;">0.312</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.077</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07877</td>
+<td style="text-align: right;">3.725</td>
+<td style="text-align: right;">1.817%</td>
+<td style="text-align: right;">3.104%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">0.579</td>
+</tr>
+<tr class="pf">
+<td>闭</td>
+<td>root</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07533</td>
+<td style="text-align: right;">3.624</td>
+<td style="text-align: right;">1.843%</td>
+<td style="text-align: right;">3.179%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.686</td>
+<td style="text-align: right;">0.663</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.151%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.598</td>
+<td style="text-align: right;">6.984</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.000%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.417</td>
+<td style="text-align: right;">0.363</td>
+</tr>
+<tr>
+<td>开</td>
+<td>edge</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.269</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.772</td>
+<td style="text-align: right;">0.04709</td>
+<td style="text-align: right;">3.098</td>
+<td style="text-align: right;">7.210%</td>
+<td style="text-align: right;">3.070%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.589</td>
+<td style="text-align: right;">0.470</td>
+</tr>
+<tr>
+<td>开</td>
+<td>avg</td>
+<td style="text-align: right;">0.533</td>
+<td style="text-align: right;">0.528</td>
+<td style="text-align: right;">0.054</td>
+<td style="text-align: right;">0.695</td>
+<td style="text-align: right;">0.14362</td>
+<td style="text-align: right;">5.675</td>
+<td style="text-align: right;">6.202%</td>
+<td style="text-align: right;">2.626%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.684</td>
+<td style="text-align: right;">0.629</td>
+</tr>
+<tr>
+<td>开</td>
+<td>air</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">0.05792</td>
+<td style="text-align: right;">2.609</td>
+<td style="text-align: right;">7.228%</td>
+<td style="text-align: right;">3.218%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.520</td>
+<td style="text-align: right;">0.329</td>
+</tr>
+<tr class="pf">
+<td>开</td>
+<td>root</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.267</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.05465</td>
+<td style="text-align: right;">2.514</td>
+<td style="text-align: right;">7.290%</td>
+<td style="text-align: right;">3.155%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.484</td>
+<td style="text-align: right;">0.336</td>
+</tr>
+</tbody>
+</table></div>
+<p>edge 达到了闭腔的三个中位数目标，但在闭腔只有两件三胜，开腔三件。闭腔 W 的逐件差值中位数为 +0.00082，开腔为 +0.00603，均与两组各自中位数的比较方向相反。root 的闭腔 W 逐件差值中位数为 −0.00713，开腔为 −0.00273。相对同机原生，它在闭腔四件、开腔六件的 W、H1、H2、全图均共同改善。因此在看到 L3 开发分数后，将 root 固定为外推候选。它也有代价。相对 edge，root 在两套夹具各有六件 H2 更差，在开腔六件 H1 都更差。</p>
+<p>同一优化器下，闭腔 root 相对 exact 的 W 与全图分别胜五件，H1 胜五件，H2 胜六件。相对 air，闭腔 W 只胜三件，H2 没有一件改善。该对比同时换了增益和惩罚形状，单独的寄生调制归因留给 L4。开腔 root 的带噪 H2 差异仍约为清洁目标差波的 61%，该夹具的 H2 清洁预测改进不宜外推到实物仪器的分辨能力。</p>
+<p><a href="evidence/L3/by_object.csv">逐件端点</a> · <a href="evidence/L3/summary.csv">六件中位</a> · <a href="evidence/L3/paired.csv">配对差</a> · <a href="evidence/L3/trace.csv">演化轨迹</a> · <a href="evidence/L3/state_work.csv">状态开销与先验复算</a> · <a href="evidence/L3/physics_replay.json">直接波复核</a> · <a href="evidence/L3/residual.csv">左奇异方向残差</a></p>
+<p><img alt="L3 六臂的误差演化" src="figures/L3/phase.svg" /></p>
+<p><a href="figures/L3/phase_atlas.pdf">六页逐件相图</a> · <a href="figures/L3/material_atlas.pdf">十二页同色标三切面与体积</a></p>
+<h3 id="_3">三种误差方向和两种失败</h3>
+<p>各块给出按自身空间真值平方归一的平方能量。只有“弱占比”列分母为总材料误差平方。背景锚仍用同一真材误差进行投影，只换雅可比所在的位置。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">可检</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">材料核</th>
+<th style="text-align: right;">弱占比</th>
+<th style="text-align: right;">背景锚 W</th>
+<th style="text-align: right;">电流 A</th>
+<th style="text-align: right;">电流 B</th>
+<th style="text-align: right;">电流盲块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.01314</td>
+<td style="text-align: right;">0.14327</td>
+<td style="text-align: right;">0.01580</td>
+<td style="text-align: right;">82.11%</td>
+<td style="text-align: right;">0.11707</td>
+<td style="text-align: right;">0.00027</td>
+<td style="text-align: right;">0.00025</td>
+<td style="text-align: right;">0.15476</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.00768</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">0.01481</td>
+<td style="text-align: right;">80.35%</td>
+<td style="text-align: right;">0.07538</td>
+<td style="text-align: right;">0.00027</td>
+<td style="text-align: right;">0.00025</td>
+<td style="text-align: right;">0.10350</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>edge</td>
+<td style="text-align: right;">0.01207</td>
+<td style="text-align: right;">0.09796</td>
+<td style="text-align: right;">0.01719</td>
+<td style="text-align: right;">81.49%</td>
+<td style="text-align: right;">0.08724</td>
+<td style="text-align: right;">0.00027</td>
+<td style="text-align: right;">0.00024</td>
+<td style="text-align: right;">0.10400</td>
+</tr>
+<tr class="pf">
+<td>闭</td>
+<td>root</td>
+<td style="text-align: right;">0.00836</td>
+<td style="text-align: right;">0.07533</td>
+<td style="text-align: right;">0.01489</td>
+<td style="text-align: right;">80.89%</td>
+<td style="text-align: right;">0.06593</td>
+<td style="text-align: right;">0.00027</td>
+<td style="text-align: right;">0.00025</td>
+<td style="text-align: right;">0.09838</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.02836</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">0.02622</td>
+<td style="text-align: right;">48.02%</td>
+<td style="text-align: right;">0.06198</td>
+<td style="text-align: right;">0.00015</td>
+<td style="text-align: right;">0.00033</td>
+<td style="text-align: right;">0.08722</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.02836</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">0.02623</td>
+<td style="text-align: right;">48.31%</td>
+<td style="text-align: right;">0.06197</td>
+<td style="text-align: right;">0.00015</td>
+<td style="text-align: right;">0.00033</td>
+<td style="text-align: right;">0.08722</td>
+</tr>
+<tr>
+<td>开</td>
+<td>edge</td>
+<td style="text-align: right;">0.02032</td>
+<td style="text-align: right;">0.04709</td>
+<td style="text-align: right;">0.02835</td>
+<td style="text-align: right;">50.54%</td>
+<td style="text-align: right;">0.04235</td>
+<td style="text-align: right;">0.00014</td>
+<td style="text-align: right;">0.00027</td>
+<td style="text-align: right;">0.09471</td>
+</tr>
+<tr class="pf">
+<td>开</td>
+<td>root</td>
+<td style="text-align: right;">0.02024</td>
+<td style="text-align: right;">0.05465</td>
+<td style="text-align: right;">0.02292</td>
+<td style="text-align: right;">49.07%</td>
+<td style="text-align: right;">0.04703</td>
+<td style="text-align: right;">0.00015</td>
+<td style="text-align: right;">0.00029</td>
+<td style="text-align: right;">0.09454</td>
+</tr>
+</tbody>
+</table></div>
+<p>闭腔原生的弱占比为 82.11%，root 为 80.89%。可检、弱非零、结构核的平方量中，下降最多的是弱块。改用背景锚，W 的中位数比较仍同向。复电流误差仍大部分在端口盲块。该结论仅针对匹配参考面的十二列物理电流。</p>
+<ul>
+<li><a href="figures/L3/closed_modal_03.svg">闭腔 03，偏心壳</a> 的 W 从 0.0389 降至 0.0349，H1 从 0.85% 降至 0.66%，H2 从 2.96% 降至 2.14%。内部、背景和 IoU 也同时改善。</li>
+<li><a href="figures/L3/closed_modal_05.svg">闭腔 05，渐变胶囊</a> 的 W 从 0.1914 降至 0.0651，IoU 从 0.577 升至 0.900，H1 从 3.74% 增至 4.14%。材料的显著改善没有带来更准确的新站复波。</li>
+<li><a href="figures/L3/closed_modal_06.svg">闭腔 06，三叶体</a> 的 W 从 0.1998 升至 0.2037，全图从 0.4854 升至 0.4929。H1、H2 和 IoU 都改善。仅观察留出波或支撑会漏掉这件材料退步。</li>
+</ul>
+<p>固定已封存的预测，依次删去同一个物体在所有方法下的记录，再比较剩余五件的中位数。两套几何各六种删法中，root 的 W、H1、H2 中位数均仍低于原生。edge 在闭腔去掉 05 号后，W 比原生高 0.03301。开腔分别去掉 02、04 或 06 号，edge 的 W 也会高于原生。这是评分后描述性敏感度检查，未进行重训、模型重选或交叉验证。<a href="evidence/L3/omit_one.csv">逐次删件结果</a></p>
+<h2 id="l4">L4　优化方法、寄生调制与增益位置</h2>
+<p>外推候选已冻结。L4 只查收益来自哪一部分。保持根号形式，root-air 改用匹配寄生口计算先验，root-avg 和 root-med 在幅度与跳变各组内取均值或中位数。root-perm 分别打乱两组增益的位置，随机种子为 20261212。root-diag 使用不允许其他体素自由补偿的最小欧氏延拓，增益为 \(\lVert Ka\rVert^2/\lVert a\rVert^4\)。trf-root 采用与 root 相同的标量训练目标，改用原生 TRF 求解器和正则残差的精确导数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">三胜</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.092</td>
+<td style="text-align: right;">0.735</td>
+<td style="text-align: right;">0.14327</td>
+<td style="text-align: right;">5.353</td>
+<td style="text-align: right;">1.960%</td>
+<td style="text-align: right;">3.640%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.240</td>
+<td style="text-align: right;">6.359</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">2.144%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.686</td>
+<td style="text-align: right;">0.661</td>
+</tr>
+<tr class="pf">
+<td>闭</td>
+<td>root</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07533</td>
+<td style="text-align: right;">3.624</td>
+<td style="text-align: right;">1.843%</td>
+<td style="text-align: right;">3.179%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">0.671</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>trf-root</td>
+<td style="text-align: right;">0.453</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">0.088</td>
+<td style="text-align: right;">0.705</td>
+<td style="text-align: right;">0.18298</td>
+<td style="text-align: right;">6.252</td>
+<td style="text-align: right;">1.771%</td>
+<td style="text-align: right;">3.358%</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.017</td>
+<td style="text-align: right;">6.312</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-air</td>
+<td style="text-align: right;">0.309</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.820</td>
+<td style="text-align: right;">0.07747</td>
+<td style="text-align: right;">3.829</td>
+<td style="text-align: right;">1.949%</td>
+<td style="text-align: right;">3.338%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">0.547</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-avg</td>
+<td style="text-align: right;">0.322</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.064</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.07964</td>
+<td style="text-align: right;">3.697</td>
+<td style="text-align: right;">1.619%</td>
+<td style="text-align: right;">2.858%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.616</td>
+<td style="text-align: right;">0.556</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-med</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07183</td>
+<td style="text-align: right;">3.362</td>
+<td style="text-align: right;">1.753%</td>
+<td style="text-align: right;">3.031%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.603</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-perm</td>
+<td style="text-align: right;">0.310</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">0.811</td>
+<td style="text-align: right;">0.07993</td>
+<td style="text-align: right;">3.485</td>
+<td style="text-align: right;">1.760%</td>
+<td style="text-align: right;">2.998%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.693</td>
+<td style="text-align: right;">0.592</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-diag</td>
+<td style="text-align: right;">0.512</td>
+<td style="text-align: right;">0.463</td>
+<td style="text-align: right;">0.048</td>
+<td style="text-align: right;">0.712</td>
+<td style="text-align: right;">0.20522</td>
+<td style="text-align: right;">9.041</td>
+<td style="text-align: right;">1.461%</td>
+<td style="text-align: right;">1.917%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.857</td>
+<td style="text-align: right;">0.818</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.786</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.151%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.977</td>
+<td style="text-align: right;">6.927</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.000%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.488</td>
+<td style="text-align: right;">0.373</td>
+</tr>
+<tr class="pf">
+<td>开</td>
+<td>root</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.267</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.05465</td>
+<td style="text-align: right;">2.514</td>
+<td style="text-align: right;">7.290%</td>
+<td style="text-align: right;">3.155%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">0.340</td>
+</tr>
+<tr>
+<td>开</td>
+<td>trf-root</td>
+<td style="text-align: right;">0.320</td>
+<td style="text-align: right;">0.268</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.783</td>
+<td style="text-align: right;">0.05561</td>
+<td style="text-align: right;">2.549</td>
+<td style="text-align: right;">7.625%</td>
+<td style="text-align: right;">3.155%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7.361</td>
+<td style="text-align: right;">6.918</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-air</td>
+<td style="text-align: right;">0.339</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.793</td>
+<td style="text-align: right;">0.05844</td>
+<td style="text-align: right;">2.590</td>
+<td style="text-align: right;">7.483%</td>
+<td style="text-align: right;">3.383%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.378</td>
+<td style="text-align: right;">0.354</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-avg</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">0.227</td>
+<td style="text-align: right;">0.066</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;">0.03485</td>
+<td style="text-align: right;">1.701</td>
+<td style="text-align: right;">6.575%</td>
+<td style="text-align: right;">2.901%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.598</td>
+<td style="text-align: right;">0.405</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-med</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.071</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.04176</td>
+<td style="text-align: right;">1.913</td>
+<td style="text-align: right;">6.853%</td>
+<td style="text-align: right;">3.014%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.461</td>
+<td style="text-align: right;">0.371</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-perm</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.240</td>
+<td style="text-align: right;">0.069</td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.04148</td>
+<td style="text-align: right;">1.886</td>
+<td style="text-align: right;">7.110%</td>
+<td style="text-align: right;">3.057%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.422</td>
+<td style="text-align: right;">0.374</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-diag</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">0.066</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">0.07606</td>
+<td style="text-align: right;">3.748</td>
+<td style="text-align: right;">6.528%</td>
+<td style="text-align: right;">2.764%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0.608</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>更换原生正则本身并不足够。</strong> 闭腔 trf-root 相对原生的 W 中位数从 0.14327 上升到 0.18298。它和原生均在闭腔六件用满 45 次，不能据此判断充分收敛后的差异。root 相比同目标的 trf-root 在闭腔有五件 W 更低。记 \(t=\sqrt{1+g_ad^2}\)，去掉原先验行系数平方后，root 的二次上界权重为 \(1/t\)，trf-root 对残差 \(d\sqrt{2/(1+t)}\) 微分得到的 GN 权重为 \((1+t)/(2t^2)\)。两臂还改变了局部曲率，无法只把收益归给处理约束的方式。</p>
+<p><strong>增益与物理位置逐一绑定的必要性没有得到支持。</strong> root-med 相对 root 在两套几何的 W、H1、H2 三项中位数都更小。闭腔三项各胜四件，同件三项共同改善两件，开腔则有五件三项共同改善。开腔的 root-perm 相对 root 同样有五件三项共同改善。这里只有一次固定置换，不能当作随机置换检验。组内常量仍含有全局端口信息。</p>
+<p><strong>去掉调制只改变构造先验的方式。</strong> 训练保留全部 20 码。相对 root-air，root 在闭腔和开腔的三项中位数均较低，逐件三项共同改善各三件。root-diag 在闭腔 H2 明显降低，W 升至 0.20522，说明直接使用未经补偿的响应强度在这里有材料代价。该消融同时改变增益的量级和相对分布。</p>
+<p><a href="evidence/L4/by_object.csv">逐件端点</a> · <a href="evidence/L4/summary.csv">六件中位</a> · <a href="evidence/L4/paired.csv">配对差</a> · <a href="evidence/L4/trace.csv">演化轨迹</a> · <a href="evidence/L4/state_work.csv">状态开销与先验复算</a> · <a href="evidence/L4/saved_replay.json">封存复核</a> · <a href="evidence/L4/residual.csv">左奇异方向残差</a></p>
+<h2 id="l5-45">L5　取消 45 次评估的提前截断</h2>
+<p>在四轮结束且已锁定外推方案后，给六臂同样的 12 秒墙钟与 450 次评估上限。最多实际评估 89 次，所有求解都先达到目标变化或时间停止条件。新增的 root-unit 在每个幅度和差分行固定 \(g_a=1\)，构造先验时完全不使用端口雅可比。训练仍使用同一套原波和原物理算子。表中“评估”为六件实际评估次数的中位数，包含已完成但越时的评估。“越时”为求解器越时返回的件数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>夹具</th>
+<th>方法</th>
+<th style="text-align: right;">全图</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">弱平方</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">三胜</th>
+<th style="text-align: right;">墙钟 s</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">评估</th>
+<th style="text-align: right;">越时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>闭</td>
+<td>dbim</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">0.303</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.09425</td>
+<td style="text-align: right;">4.293</td>
+<td style="text-align: right;">2.135%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">9.273</td>
+<td style="text-align: right;">7.757</td>
+<td style="text-align: right;">61.5</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>exact</td>
+<td style="text-align: right;">0.319</td>
+<td style="text-align: right;">0.291</td>
+<td style="text-align: right;">0.091</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.08556</td>
+<td style="text-align: right;">4.282</td>
+<td style="text-align: right;">2.144%</td>
+<td style="text-align: right;">3.592%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.685</td>
+<td style="text-align: right;">0.649</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="pf">
+<td>闭</td>
+<td>root</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07533</td>
+<td style="text-align: right;">3.624</td>
+<td style="text-align: right;">1.843%</td>
+<td style="text-align: right;">3.179%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.653</td>
+<td style="text-align: right;">0.637</td>
+<td style="text-align: right;">22.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>trf-root</td>
+<td style="text-align: right;">0.358</td>
+<td style="text-align: right;">0.336</td>
+<td style="text-align: right;">0.078</td>
+<td style="text-align: right;">0.761</td>
+<td style="text-align: right;">0.11090</td>
+<td style="text-align: right;">3.830</td>
+<td style="text-align: right;">1.810%</td>
+<td style="text-align: right;">3.178%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11.051</td>
+<td style="text-align: right;">9.588</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-med</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07183</td>
+<td style="text-align: right;">3.362</td>
+<td style="text-align: right;">1.753%</td>
+<td style="text-align: right;">3.031%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.649</td>
+<td style="text-align: right;">0.538</td>
+<td style="text-align: right;">20.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>闭</td>
+<td>root-unit</td>
+<td style="text-align: right;">0.302</td>
+<td style="text-align: right;">0.280</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;">0.07316</td>
+<td style="text-align: right;">3.400</td>
+<td style="text-align: right;">1.772%</td>
+<td style="text-align: right;">3.068%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.618</td>
+<td style="text-align: right;">0.530</td>
+<td style="text-align: right;">20.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>开</td>
+<td>dbim</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06402</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.001%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.428</td>
+<td style="text-align: right;">7.302</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>开</td>
+<td>exact</td>
+<td style="text-align: right;">0.362</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.06401</td>
+<td style="text-align: right;">2.823</td>
+<td style="text-align: right;">8.000%</td>
+<td style="text-align: right;">3.714%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.368</td>
+<td style="text-align: right;">0.358</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="pf">
+<td>开</td>
+<td>root</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.267</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.05465</td>
+<td style="text-align: right;">2.514</td>
+<td style="text-align: right;">7.290%</td>
+<td style="text-align: right;">3.155%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.344</td>
+<td style="text-align: right;">0.340</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>开</td>
+<td>trf-root</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.267</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.05467</td>
+<td style="text-align: right;">2.514</td>
+<td style="text-align: right;">7.288%</td>
+<td style="text-align: right;">3.155%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">10.237</td>
+<td style="text-align: right;">8.383</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-med</td>
+<td style="text-align: right;">0.285</td>
+<td style="text-align: right;">0.238</td>
+<td style="text-align: right;">0.071</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.04176</td>
+<td style="text-align: right;">1.913</td>
+<td style="text-align: right;">6.853%</td>
+<td style="text-align: right;">3.014%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.518</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: right;">9.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>开</td>
+<td>root-unit</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">0.264</td>
+<td style="text-align: right;">0.078</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.05372</td>
+<td style="text-align: right;">2.371</td>
+<td style="text-align: right;">7.271%</td>
+<td style="text-align: right;">3.233%</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.434</td>
+<td style="text-align: right;">0.329</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>闭腔原生的 W 从 L4 的 0.14327 降至 0.09425，root 的 0.07533 保持不变。相对于本轮原生，root 闭腔五件 W 下降、六件 H1 下降、五件 H2 下降，四件共同改善。开腔这三项共同改善五件。以两臂六件中位数作比较，闭腔 W 的相对降幅从约 47% 缩至约 20%。同样的观测条件下，原评估上限放大了差距。</p>
+<p>在相同目标函数下，闭腔 trf-root 的 W 中位数为 0.11090，root 为 0.07533。逐件以 root 减去 trf-root，差值中位数仅为 −0.000053，且 root 没有一件在三项上同时优于 trf-root。05 号的 W 分别为 0.13618 和 0.06511。该件 trf-root 在第 67 次以 11.97145 秒完成合格评估，目标为 417.023。第 68 次目标虽进一步降至 416.856，试算在 12.05658 秒才完成，已被剔除。这一部分差距仍需按有限时限解释。</p>
+<p>root-unit 在闭腔三项中位数均低于 root，三项同件优于原生有三件，开腔六件。固定单位尺度也可达到强结果。因此在本开发窗内，既不能把收益全归于 45 次截断，也缺少逐位置端口度量必不可少的证据。L5 不改变外推候选。</p>
+<p><strong>前缀审计。</strong> L5 和 L4 的五个共有方法共 60 次配对运行。每一条 L4 已评估目标序列都与相应 L5 前缀逐值相等，L4 选中材料与 L5 同步材料也逐值相等。exact、root、root-med 的 36 个端点全部不变。原生和 trf-root 分别有 3、4 次越时，实际返回墙钟为 12.019–12.106 秒。六次各有一个超时试点。另一次为开腔 03 号 trf-root，最后一次物理评估在 11.99227 秒已完成，求解器至 12.05257 秒才返回。只保留各臂已完成的最小训练目标点。即使把内外层计时差全算在选中点之前，七个选中点的完成时间上界也均小于 11.994 秒。</p>
+<p><a href="../../port_maxwell_vvna_strong_controls_20261210/campaign.py">原始前缀处理代码</a> 在求解计时停止后对这七个选定材料各重算一次复波，用于补全归档。此步骤不改变选点，未计入逐臂墙钟、CPU 和评估次数，包含在整轮经过时间中。七次重算的波残差平方和均与截止前原轨迹一致。新臂 trf-root 计入轨迹整理，L5 内外层差为 0.78–3.74 毫秒。</p>
+<p><a href="evidence/L5/by_object.csv">逐件端点</a> · <a href="evidence/L5/summary.csv">六件中位</a> · <a href="evidence/L5/paired.csv">配对差</a> · <a href="evidence/L5/trace.csv">演化轨迹</a> · <a href="evidence/L5/state_work.csv">状态开销与先验复算</a> · <a href="evidence/L5/saved_replay.json">超时明细和跨轮数组核对</a> · <a href="evidence/L5/residual.csv">左奇异方向残差</a></p>
+<h2 id="_4">单频数据仍允许不同的材料</h2>
+<p><a href="witness.py">两点构造</a> 使用均匀对比度 0.45 附近的合成材料。在闭腔的弱非零方向上，一对材料的 L2 距离为 0.29859，3 GHz 训练复波差的堆叠范数为 1.45076 个实轴热噪声标准差。两组预测的中点同时落入以各自预测为中心、半径为 0.72538 个实轴标准差的闭球。若仪器误差允许这整个球，在共同观测上，任何单值估计至少对其中一件产生不低于 2.256% 的相对材料误差。该下界来自三角不等式，约束确定性最坏情形，对噪声平均误差没有相同保证。</p>
+<p><a href="evidence/witness.csv">构造记录</a> 的带外试算沿用 20 个名义码、3.36 GHz 粗网和原始阻抗。其差波量以训练实轴热噪声标准差为单位，取整条向量的范数。上文 H2 的八个独立码和清洁差波归一化用于评分，两者分开判读。</p>
+<p><a href="identities.py">独立恒等式校核</a> 在这两个弱方向反例上由匹配波共同电流与原阻抗导数两条路径重建物理量。<a href="evidence/identities.csv">两套夹具的误差</a>中，精确两点差波公式与有限全波差的最大相对误差低于 \(4.2\times10^{-12}\)，微分公式低于 \(2.2\times10^{-15}\)，注入辅助电流缺陷后的加载波校正低于 \(5.7\times10^{-13}\)，单条相邻跃变的最优补偿恒等式低于 \(7.8\times10^{-13}\)。相反，直接把初始切线当作这两步有限全波差，闭腔和开腔的相对误差分别为 0.9959 与 0.9974。该项检验用热噪声尺度，并且只涉及自建反例。</p>
+<h2 id="_5">同一求解预算下为何会有显著算时差</h2>
+<p>历史方法沿用 DBIM-LM 名称。此次直接调用原 <code>native</code>。按原代码，带盒约束的 216 维问题使用 SciPy 信赖域反射法和 LSMR。除 trf-root 外，其余新臂用活动集处理阻尼二次步。局部二次子问题若 24 次迭代仍未满足投影停止条件，代码返回截断到盒内的候选，再按原波和完整正则目标检查。因此 <code>exact</code> 描述的是物理本构与导数，不保证每个子问题精确求解，也不保证全局最优。</p>
+<p>原 <a href="../../port_maxwell_highq_parasitic_20261209/geometry.py">geometry.py</a> 的体域求解在 <code>np.flatnonzero(x)</code> 上组装线性系统。若估计中有 \(n\) 个严格非零体素，体域矩阵为 \(3n\times 3n\)。这是数值计算量，与阈值 0.35 的 IoU 支撑不同。L1 闭腔原生保存的所有试点都含 216 个非零体素，exact、profile 和 polar 的最终非零体素数中位数为 47、51.5、52。按每件返回墙钟除以评估次数，再取六件中位数，原生每次 0.1625 秒，另三臂分别为 0.0276、0.0302、0.0339 秒。该比值还含线性子问题和优化器管理开销。时间差中同时有支撑大小、步数和子问题求解方式的作用。</p>
+<p>五轮在线均在 Colab x86-64 CPU 上运行，Python 3.13.18、NumPy 2.4.6、SciPy 1.16.3。按几何分两个进程，每个进程 OpenBLAS 单线程。各轮物体内轮换方法次序。L1、L2、L3、L4、L5 的两夹具合计运行经过 66.56、73.74、76.69、128.80、147.41 秒，含公共装配和封存前核对。L1–L4 中，原生每轮 12 个端点中的 10 个用满 45 次评估，另两个开放半空间端点因目标变化量小而提前停止。L1、L2 新方法都在相对目标变化停止，L3 的 avg 有四件用满评估次数。L4 的 trf-root 有十件、root-diag 有一件用满评估次数。前四轮均无端点超过 12 秒。L4 的 trf-root 外层墙钟额外计入轨迹整理，其外层与求解器内层的时间差为 0.91–3.21 毫秒。此项按实测原值保留。各表墙钟与 CPU 为每件求解器实耗。时限和评估上限一致，收敛判据与实际消耗可不同。</p>
+<h2 id="_6">复核和复算</h2>
+<p><a href="verify_saved.py">verify_saved.py</a> 直接读取原始数组、训练回执和真锚，不导入评分器和指标函数，检查逐件封存、投影、成对差、各时序点及返回点的训练选择。L1 和 L2 共复核 120 个端点、2,582 个已存试点，最大 W 差异 \(5.6\times10^{-16}\)，H1 和 H2 清洁相对误差差异均低于 \(2.8\times10^{-17}\)。L3 从 72 个封存端点和 1,644 个已存试点复查，并独立导出原阻抗，再解完整网络。校正后的训练、H1、H2 复波与评分器的最大绝对差依次低于 \(7.1\times10^{-13}\)、\(1.8\times10^{-15}\)、\(7.9\times10^{-16}\)。用行 Gram 矩阵直接投影电流后，分块平方占比相差至多 \(2.4\times10^{-15}\)。L4 另核实 108 个端点与 2,441 个已存试点。L5 核实 72 个端点与 2,132 个已存试点。五轮总计 372 个端点、8,799 个已存试点，所有选中点都实现了各自截止前的最小训练目标。</p>
+<p>同一材料关闭空场阻抗修正后，五轮训练 RMS 的最大绝对变化低于 \(5.2\times10^{-17}\)，H1 与 H2 清洁相对误差的最大绝对变化均低于 \(1.1\times10^{-12}\)。逐件未修正结果见各表带有 <code>_uncorrected</code> 的列。</p>
+<p><a href="check_methods.py">check_methods.py</a> 只需按夹具重算一次初始材料切线。直接微分完整端口波系统得到</p>
+<p>\[
+(I-SD)\,\delta b=(I+Z)^{-1}\delta Z(I-S)(a_{\rm ext}+Db).
+\]</p>
+<p>然后从并合实虚轴的白化导数 \(K\) 与独立组装的幅度、差分正则 \(Q=MM^T\) 出发，对 \(KM^{-T}\) 做 SVD。用所得奇异值、右向量重建每一臂的先验，逐试点比对训练回执中总目标和波残差平方之差。<code>state_work.csv</code> 的差异列取 \(|u-v|/\max(1,|v|)\)，支撑列只统计确实保存下来的试点。五轮增益或方差参数最大偏差低于 6.8×10⁻¹⁰，正则目标最大偏差低于 1.7×10⁻¹⁰。</p>
+<p>需保留<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_highq_parasitic_20261209/HANDOFF_ZH.md">父实验的采集归档</a>与<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/port_maxwell_sensitivity_and_nullspace_20261210/HANDOFF_ZH.md">奇异分解归档</a>原有根目录。在线输入为 <code>.artifacts/port_maxwell_highq_parasitic_20261209/{closed_modal,near}/</code> 下的 <code>contract.json</code> 和 <code>legal.npz</code>。评分还需同目录的 <code>sealed.npz</code>，以及 <code>.artifacts/port_maxwell_sensitivity_and_nullspace_20261210/jacobian_nullspace/</code> 下这六件的 <code>__truth__switch.npz</code> 和 <code>__background__switch.npz</code>。其他依赖为原仓中的物理与审计代码、threadpoolctl、Matplotlib。每轮的新归档位于 <code>.artifacts/pm_ext_p1_v2_pfsom_breakthrough_20261212/cavity/&lt;轮次&gt;/</code>。其中 <code>fits/</code> 与 <code>seal.json</code> 是重算分数的最少新输入，<code>scored/</code> 是离线材料重解波、投影和电流。</p>
+<p>从项目根运行即可。完整重跑请使用仅含原冻结输入和代码的新工作副本。已有封存时跳过 <code>run.py</code>，若还有 <code>scored/</code> 与 CSV 可直接运行复核。</p>
+<pre><code>D=research/pm_ext_p1_v2_pfsom_breakthrough_20261212/cavity
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+for L in L1 L2 L3 L4 L5
+do
+    python3 -B &quot;$D/run.py&quot; --loop &quot;$L&quot; --workers 2
+    python3 -B &quot;$D/score.py&quot; --loop &quot;$L&quot; --workers 2
+    python3 -B &quot;$D/residual.py&quot; &quot;$L&quot;
+done
+python3 -B &quot;$D/verify_saved.py&quot; --loop L1 L2 L4 L5
+python3 -B &quot;$D/verify_saved.py&quot; --loop L3 --physics
+python3 -B &quot;$D/check_methods.py&quot; --loop L1 L2 L3 L4 L5
+python3 -B &quot;$D/omit_one.py&quot;
+python3 -B &quot;$D/witness.py&quot;
+python3 -B &quot;$D/identities.py&quot;
+python3 -B &quot;$D/plots.py&quot; --loop L1 L2 --phase-only
+python3 -B &quot;$D/plots.py&quot; --loop L3 --atlas-methods dbim exact edge root</code></pre>
+<p>复算时可给 <code>score.py</code> 传 <code>--workers 1</code>。如要复现在线隔离，可用 <a href="pack_online.py">pack_online.py</a> 只打包求解代码、合同和合法输入，封存后另用 <a href="pack_offline.py">pack_offline.py</a> 准备评分。独立复核使用完整原归档，多读出真实会话反射系数和原始奇异值，精简评分包不能替代它。离线复算时间不计入在线墙钟。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-v2-pfsom-breakthrough-20261212/research/pm_ext_p1_v2_pfsom_breakthrough_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-v2-pfsom-breakthrough-20261212">复算包</a></footer></body></html>

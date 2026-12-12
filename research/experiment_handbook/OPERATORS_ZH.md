@@ -306,3 +306,10 @@ pm_p7v2_native 只接收已放行复波。pm_p7v2_fit 按真实积分计权并�
 ## 子体素学习和独立确认
 
 在 1,728 个粗格变量上使用守恒映射和 24³ 原波物理切线，单列去除学习残差的同结构对照。高 Q 闭腔用均值约束的细格对偶求解。 [结果](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/index.html) · [复算](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/refinement/handoff.html)
+
+
+<!-- PM_P1V2_20261212 -->
+
+## 材料界面与本构可行电流
+
+用两次带约束的最小代价之差估计单格和相邻跳变的分辨率。原 Maxwell 场重算后才可进入候选池。查 pfsom_v2_cavity_20261212、pfsom_v2_ternary_20261212、pfsom_v2_multifreq_20261212 和 pfsom_v2_fresnel_20261212。[报告](../pm_ext_p1_v2_pfsom_breakthrough_20261212/index.html) · [推导与界限](../pm_ext_p1_v2_pfsom_breakthrough_20261212/theory.html) · [复现](../pm_ext_p1_v2_pfsom_breakthrough_20261212/handoff.html)
