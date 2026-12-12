@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从原始线性算子与合法观测复跑 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../highres/scoring.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="_1">从原始线性算子与合法观测复跑</h1>
+<p>见 <a href="freeze.html">冻结约定</a>。原采集、独立标准校准、盲键生成方法见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_gpu_fresnel_20261207/refine/PACKETS_ZH.md">Geffrin–Sabouroux 数据集分包文档</a>。原解算器和评分脚本分别位于 <code>research/port_maxwell_gpu_fresnel_20261207/refine/</code> 及 <code>research/port_maxwell_full_audit_remediation_20261211/</code>。需要 NumPy、SciPy、Matplotlib，C99 编译器可选。建议使用仓库的 <code>Gaussian/.venv_nn</code> Python 环境。</p>
+<p>将原任务的 <code>online_verified/iop_processed</code> 放在 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/</code> 下。在线只允许这套训练数据、标准件校准、预测几何键，以及从训练键再切出的单频角度训练包。原始 <code>raw</code> 中的 TwoCubes 与 CubeSpheres 四个官方 .exp 文件只由评分进程加载。画图时另外需要该原任务下 <code>colab_t4/fresnel_verified_sealed/iop_processed/{target-01,target-03}/dbim_continuation/material.npz</code>，以展示历史 T4 续推。不要清理父任务的目录。</p>
+<p>在保持仓库相对路径的计算环境中启动。建议远端计算，仅把封存件带回评分端。任务输出位于 <code>.artifacts/pm_ext_p1_pfsom_20261212/fresnel/</code>。已经封存的同名训练任务会跳过，预测按频点续接。如需从头运行，使用独立空输出目录，保持原封存目录不变。</p>
+<pre><code>export PATH=&quot;$PWD/Gaussian/.venv_nn/bin:$PATH&quot;
+export PYTHONDONTWRITEBYTECODE=1
+D=research/pm_ext_p1_pfsom_20261212/fresnel
+python3 &quot;$D/verify.py&quot;
+python3 &quot;$D/contract.py&quot;
+bash &quot;$D/run.sh&quot; target-01
+bash &quot;$D/run.sh&quot; target-03
+python3 &quot;$D/first_step_audit.py&quot;</code></pre>
+<p>启动这两件实物的脚本不需要 <code>raw</code> 或历史材料。已有所有封存件时，直接在评分端复算。</p>
+<pre><code>export PATH=&quot;$PWD/Gaussian/.venv_nn/bin:$PATH&quot;
+export PYTHONDONTWRITEBYTECODE=1
+D=research/pm_ext_p1_pfsom_20261212/fresnel
+python3 &quot;$D/score.py&quot;
+python3 &quot;$D/receiver_components.py&quot;
+python3 &quot;$D/tables.py&quot;
+python3 &quot;$D/figures.py&quot;</code></pre>
+<p><code>verify.py</code> 用公开训练的三个源和 8³ 小网核对显式 SVD、投影、伴随、互易和原方程。它不产生实物性能分数。<code>first_step_audit.py</code> 只用公开的 CubeSpheres 7.25 GHz 训练波，以双精度接收 Gram 直接解检验首次辅助电流，不参与选取实物材料。<code>contract.py</code> 的命令行入口只做单独角度诊断分包。<code>fit.py</code> 通过原 <code>FresnelDBIM.fit</code> 或固定投影交替求解，把材料和同频 PP 训练预测保存到 <code>{main,angles}/target-*/{dbim,som,tsom}/training.npz</code>。同目录 <code>fit.json</code> 记录截止内选中的训练候选、调用次数、阶段轨迹和墙钟。求解时间从读取已准备的训练包起算，到优化器返回为止，包含未被采用的晚到试探。新进程装载库与写出收据在此范围之外。首次实跑是两件各占一个 CPU 进程，每进程一线程。不同设备与负载可能改变到达的迭代数和选中的候选。</p>
+<p><code>readout.py</code> 只用已封存的材料和预测键。频点分片 <code>p{24,48}_*.npz</code> 原子写入后再合并。最终 <code>prediction{24,48}.npz</code> 对应五列物理键与逐个复波，<code>readout{24,48}.json</code> 记录各频的原状态残差、用时和卷积数。24³ 用原 <code>FresnelDBIM.predict</code>，48³ 以相同 <code>FresnelPorts</code> 求解 36 个虚拟接收模式，分段构造原发射列并分别计算 TP 与校准所需的 PP 泄漏。带外之外没有 48³ 数据。预测时间按实际成功正演频点的墙钟之和统计，含装配与物理复核，频点文件读写和最后封装不计入该和。</p>
+<p>内解的 BiCGSTAB 使用父轮原核和对角预条件，逐右端停止。原 FP64 卷积独立审计每一列，必要时调用父轮 CPU 复核求解器。为减小读出临时数组，<code>streamed.py</code> 的内迭代在各轴 FFT 前才补零、逆变换后马上截掉填充，<code>dyadic.c</code> 原地完成同一六分量张量乘法。每频首列与原 FP32 卷积直接对比，偏差超过 2×10⁻⁶ 或没有可用 C 编译器即沿用原实现。FP64 审计始终使用父轮 <code>AuditedCpuState.green</code>。临时 PR 历史由 Python 的任务专用临时目录自动回收。</p>
+<p><code>score.py</code> 必须先看到两件实物全部主对照和角度对照材料及复波的封存文件，才打开实测评分数据和名义几何。评分输出在本目录 <code>evidence/</code>，主结果为 <code>main.csv</code>，分组和逐频为 <code>waves.csv</code>，角度留出为 <code>angles.csv</code>，训练和停机为 <code>trajectory.csv</code>，旧 GPU 两种视图为 <code>reference_T4.csv</code>。额外的数据空间分解仅在全封存后运行，生成 <code>receiver_partition.csv</code> 与 <code>receiver_by_tone.csv</code>。</p>
+<h3 id="483">只续算 48³</h3>
+<p>有该臂的 <code>training.npz</code>、<code>fit.json</code> 和原校准及预测键即可启动。可按单件单方法迁移，模型输入无需任何留出复波。</p>
+<pre><code>D=research/pm_ext_p1_pfsom_20261212/fresnel
+python3 -B &quot;$D/readout.py&quot; main target-01 dbim 48
+python3 -B &quot;$D/readout.py&quot; main target-03 dbim 48</code></pre>
+<p>全部方法均在同一工作端封存时，也可调用 <code>bash &quot;$D/resume48.sh&quot;</code>，以一个低优先级线程逐件继续。<code>PAUSE48</code> 是任务输出根目录的本地暂停标志。在下一未完成频点开始前发现该标志，程序返回 75 并保留已有结果。迁移时不带暂停标志、本机编译件和临时目录。封存完成后，评分只需要各臂的训练材料、复波合并文件和对应 JSON。频点分片无需长期保留。</p>
+<h3 id="colab-t4">Colab 迁移与独立 T4 重放</h3>
+<p>主表的 24³ 训练和粗网格读出在同一台 Apple M4 完成。48³ 读出的 SOM、FFT-TSOM 两组在该机完成，DBIM–LM 的两件固定材料在 Colab CPU 上正演。三种方法全部 18 个频点另用 Colab T4 的双精度卷积和独立批量迭代复算，逐个键与原 CPU 预测比较。设备复算不重新选择材料。</p>
+<p>在已有合法预测键与训练封存的根目录执行 <code>python3 &quot;$D/remote_readout.py&quot; pack inputs.zip</code>。只在新的空工作目录解开此包，以保留原分数。包中不含测试实测复波或标称材料，包含允许的训练波、标尺、几何键和已封存预测材料。CPU 环境用 NumPy、SciPy，T4 另用与 CUDA 匹配的 CuPy。</p>
+<pre><code>D=research/pm_ext_p1_pfsom_20261212/fresnel
+python3 -B &quot;$D/remote_readout.py&quot; run results.zip
+python3 -B &quot;$D/t4_readout.py&quot; t4.zip</code></pre>
+<p>将 results.zip 内产生的收据和预测按相对路径带回评分端，保留历史 M4 小网证书。t4.zip 的 18 个按频率保存的复波放在评分端 <code>.artifacts/pm_ext_p1_pfsom_20261212/fresnel/t4/</code>，用 <code>python3 -B &quot;$D/check_t4.py&quot;</code> 核对所有预测。在 <code>score.py</code> 和 <code>check_t4.py</code> 均完成后执行 <code>python3 -B &quot;$D/replay_tp.py&quot;</code>，按官方 TP 文件的物理键独立重算 CPU 与 T4 带外分数，结果写入 <a href="evidence/t4_scores.csv">t4_scores.csv</a>。T4 对各正演计时前后都同步设备，另记共享装配。CPU 的混合精度初解与 T4 的双精度直接重放都单独检查原方程。两种受检实现可能存在迭代误差。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-pfsom-20261212/research/pm_ext_p1_pfsom_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-pfsom-20261212">复算包</a></footer></body></html>

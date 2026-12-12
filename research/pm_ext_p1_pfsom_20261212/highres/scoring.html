@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A 组四频测量的计时、复波与体积评分 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a aria-current="page" href="../highres/scoring.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="a">A 组四频测量的计时、复波与体积评分</h1>
+<p><a href="freeze.html">在线合同</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_highres_3d_benchmark_20261211/HANDOFF_ZH.md">父轮数据与复算包</a> · <a href="evidence/archive_prefixes.csv">母论文运行轨迹的 48 秒前缀</a></p>
+<h2 id="_1">先看配对结果</h2>
+<p>在 70 与 80 dB，PF-SOM 相对于逐码 SOM、FFT-TSOM 的全图误差、内部相对误差、IoU 和 H2 各改善 6/6 件。两条逐码臂每次只完成包含初值在内的三个四频合格点，所有估计在 0.30 阈值下支持为空。PF-SOM 能完成 6–9 个合格点。这个预算下的结果混合了电流空间和到达迭代阶段的差异。</p>
+<p>对同轮重跑的 DBIM–LM 和无源 Fisher，PF-SOM 两档全图和 IoU 都只改善 2/6 件。背景全部改善，内部全部恶化。交叉棒 70 dB 的全图误差从 DBIM–LM 的 0.9631 降至 0.8537，IoU 从 0.1684 升至 0.3973，内部误差却从 0.6555 升至 0.8519。空心立方体同档的 H2 从 57.92σ 增至 97.74σ。局部材料和波预测须分开判断。</p>
+<p>PF-SOM 相对本轮 DBIM–LM 的 H1、H2 在 70 dB 各改善 4/6 件，80 dB 各改善 5/6 件。若换成同机归档 48 秒前缀，H2 两档都只改善 1/6 件。70 dB 入选点的 DBIM–LM CPU 时间中位为本轮 9.74 秒、归档 41.45 秒。原归档长预算按停止条件计，70 dB 中位 265.25 秒，DBIM–LM 的全图误差为 0.3210。当前数据不足以把短预算的波优势归于稳定的跨频恢复。70 dB 下按热噪归一的 H2 中位数较低，同时按各件扣空后信号归一的 H2 中位数较高。不同分母会改变跨样本的中位数顺序，每件内的排序保持。</p>
+<p>60 个新端点的已入池原方程残差最大 4.34×10⁻⁷，缓存的匹配电流重构端口相对误差最大约 1.09×10⁻⁸。合并历史前缀后的 84 份独立预测重解最大缺陷约 1.98×10⁻⁶。入选都在 48 秒以内，算子调用返回比截止最多晚 6.39 秒。空心体在串行重放后，两档、两条基线均有合格点。另有五次失败重放记录，单臂实付时间相加 256.24 秒，首轮缺失时间另计。仅看首轮齐备五件，PF 对两条重跑基线的全图和 IoU 两档各胜 2/5，内部 0/5，背景 5/5。</p>
+<h2 id="_2">三种预算分开读</h2>
+<p>主表采用本轮 M4 重跑的共同 <strong>48 秒在线墙钟</strong>。每臂另有同一份 <strong>48 秒采集</strong>，包括 2.4、3.0、3.6、4.2 GHz 四个训练频点。24 个码在每频采 4 种激励，每个互易对只取上三角记录的固定方向。训练严格使用原 <code>coded</code> 波和名义端接，保留母论文真实器件误差、粗细网差异和热噪。数据由 Inv_SLAM 生成，六件体模早已用于母论文。70、80 dB 沿用每件同一噪声方向，独立样本数始终为六。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>读数</th>
+<th>数据来源</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 秒重跑</td>
+<td>在线 <code>fit/</code> 记录的全波候选、状态缺陷、已付费时间和实际停机时间</td>
+<td>五个主要算法的同机配对</td>
+</tr>
+<tr>
+<td>48 秒历史前缀</td>
+<td>父轮 <code>trajectories/</code> 的原 <code>pm_one_stage</code>、<code>vvna_passive_cov</code>，表中改记 <code>pm_archive</code>、<code>vvna_archive</code></td>
+<td>检查同机不同并发条件对截止点的影响</td>
+</tr>
+<tr>
+<td>父轮 fast 和 full</td>
+<td>按原封存预测独立重算</td>
+<td>区分原论文的 40 次试点评估与后续盒约束 GN 等运行阶段。两者均无本轮 48 秒墙钟限制</td>
+</tr>
+</tbody>
+</table></div>
+<p>历史前缀从首个四频候选开始记录，父轮 <code>reconstruct.py</code> 的 <code>record</code> 先完成材料全波求解及原方程复核，随后记录时间。轨迹计时含前两个低频阶段和适用的网络拟合。取最后一个时间不超过 48 秒的已接纳候选，保留下个候选的时间。全部 24 条都有完整括区，最晚首点为 37.327 秒，按时点数为 2 至 37 个。历史前缀没有每一步单独的残差或恰在超时时的调用记录，这两列留为 NaN。所有前缀均重新完成原全波复算。历史轨迹的计算负载变化很大，单凭这些读数不能推断单核提速。</p>
+<p><code>seconds</code> 和 <code>cpu_seconds</code> 对应入选点。新运行的 <code>wall_total</code>、<code>cpu_total</code> 计至实际返回，包含落选点和跨截止调用，<code>overshoot_seconds</code> 给出超时。网络在线拟合时间 <code>stage1_seconds</code> 已在计时内。无源网络逐频外折只用其余五件已实际运行的留一码交叉验证，离线分摊另记 <code>stage1_wall_s_allocated_cv</code>。夹具装配 <code>fixture_shared_setup_seconds</code> 可供多件复用。独立五频再求解的 <code>prediction_seconds</code> 在算法截止之后，<code>charged_seconds</code> 将其与入选时间相加，<code>wall_with_forecast</code> 则与整段实际返回时间相加。不同阶段的 CPU 和墙钟应分列。</p>
+<h2 id="_3">评分如何保护留出</h2>
+<p><code>forecast_a.py</code> 读取入选材料、合法设计和名义端接，调用父轮 <code>reconstruct.estimate</code>。每份重新存入 4 频 × 16 × 16 训练端口全阵预测、4 频 × 24 码 × 2 新探头 × 4 源的 H1，以及 4.6 GHz 下 24 码 × 4 × 4 的 H2。H2 只计上三角。预测阶段不读留出实测、真实开关偏差或真材。所有方法都通过原物理缺陷上限 10⁻⁵，并核对时间、材料盒和选点记录后才写封存清单。评分和绘图均在核验完整清单后读取 <code>vault/</code>。这些是公开材料上的留出复波复测。</p>
+<p>连续材料误差用 24³ 真材按 2×2×2 体积平均后在 12³ 算相对 L2，另报粗材料分段常数延拓至 24³ 的相对误差。目标内部要求对应 8 个细体素全为正，纯背景要求全为零。内部相对 L2 排除混合边界，背景列为绝对对比度 RMS。IoU 用 24³ 上的对比度 ≥0.30，另列 0.20 至 0.50 每隔 0.05 的阈值。按原评分器保留全部细网比例与内部、背景体素数。</p>
+<p>设预测、测量、清洁波、空场分别为 p、y、c、b，σ 为单实轴标准差。H1 每件计 768 个复数，H2 计 240 个。以下每项在复数域直接求差，没有事后增益或相位拟合。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>逐件表后缀</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigma</code>、<code>clean_sigma</code></td>
+<td>RMS(p−y) 或 RMS(p−c) 除以 √2 σ</td>
+</tr>
+<tr>
+<td><code>raw_relative</code>、<code>raw_clean_relative</code></td>
+<td>‖p−y‖/‖y‖ 或 ‖p−c‖/‖c‖</td>
+</tr>
+<tr>
+<td><code>contrast_relative</code>、<code>clean_contrast_relative</code></td>
+<td>‖p−y‖/‖y−b‖ 或 ‖p−c‖/‖c−b‖</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>replayed_raw_objective</code> 用留出预测流程一并重算的四频原波上三角和原材料正则，除以 2×1920。两阶段优化器的 <code>objective</code> 使用其网络目标，可单独查看。每档噪声分别汇总六件的中位数、均值和有效数，另列同物体配对差的中位数。增益正值统一表示 PF-SOM 更好，容差 10⁻¹⁰ 内为平。体积比不作单调胜负比较。</p>
+<h2 id="_4">复现</h2>
+<p>将父轮 CPU 复算包按原层级放到 <code>.artifacts/port_maxwell_highres_3d_benchmark_20261211/</code>，从仓库根目录运行。已有本轮封存预测时直接执行最后两行。完整重跑采用独立空任务目录或独立副本，以免混用已封存文件。原计算机的并发情况会影响墙钟截止时的候选。</p>
+<pre><code>D=research/pm_ext_p1_pfsom_20261212/highres
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 &quot;$D/baseline_a.py&quot;
+python3 &quot;$D/run_a.py&quot; --workers 4 --methods pm_one_stage vvna_passive_cov
+python3 &quot;$D/run_a.py&quot; --workers 4 --methods pf som tsom
+# 只续接首轮没有任何合格点的基线，已有候选会自动跳过
+python3 &quot;$D/run_a.py&quot; --workers 1 --methods pm_one_stage vvna_passive_cov
+python3 &quot;$D/forecast_a.py&quot;
+python3 &quot;$D/forecast_a.py&quot; --seal
+python3 &quot;$D/score_a.py&quot;
+python3 &quot;$D/plot_a.py&quot;</code></pre>
+<h2 id="_5">表和图</h2>
+<ul>
+<li><a href="evidence/scores.csv">逐件记录</a>、<a href="evidence/summary.csv">六件汇总</a>、<a href="evidence/pairs.csv">逐件配对增益</a>、<a href="evidence/paired_summary.csv">配对汇总</a>和<a href="evidence/timings.csv">时间分解</a>使用同一份<a href="evidence/sealed_predictions.json">预测清单</a>。训练电流缓存只取独立预测时 16 个实际训练驱动的开路列，再以同一材料的阻抗矩阵转至匹配波参考。保存前要求相对端口重构差 <code>matched_current_max_relative_gap</code> 不超过 2×10⁻⁶。缓存供离线投影复用，可从入选材料和父算子重建。</li>
+<li><a href="evidence/archive_sensitivity.csv">历史前缀敏感性</a>对比重跑和归档前缀，差值方向统一为重跑减归档，并记录主指标相对 PF 的排序是否翻转。<a href="evidence/parent_fast_full.csv">父轮 fast/full 逐件结果</a>及<a href="evidence/parent_fast_full_summary.csv">汇总</a>只供历史对照。</li>
+<li><a href="figs/outcomes.pdf">连续材料和留出复波</a>、<a href="figs/timing.pdf">合格候选时间轴</a>。每个时间刻度是原方程复核后的入池时间。菱形对应最终选择，叉号为求解器返回时刻。</li>
+<li><a href="figs/slices_70.pdf">70 dB 三切面</a>及<a href="figs/volumes_70.pdf">体积</a>，<a href="figs/slices_80.pdf">80 dB 三切面</a>及<a href="figs/volumes_80.pdf">体积</a>。所有切片共用 0–5.5 的连续色标，切面沿用父轮规则。若四立方体或交叉棒的中心切面几乎没有支撑，则统一移至相邻有效层，图中列出每轴的粗格层号。体积图对两层壳和空心体统一剖开朝向视点的一角，完整体积用于 IoU。三种面色只区分朝向。</li>
+</ul>
+<h2 id="_6">空心立方体的超时</h2>
+<p>首轮该件的两条基线在两档噪声下均未留下四频合格点。首轮异常退出时没有逐端点完整计时，<a href="evidence/recovery.csv">恢复表</a>中保留空白。随后的双进程重放保存了计时和停止阶段。只有新的独立 48 秒运行按时到达四频后，材料及波才可进入六件主表。重放没有复用失败点，先前尝试是实际额外计算开销。为隔离不同并发条件造成的影响，另列<a href="evidence/first_pass_paired_summary.csv">首轮齐备五件的配对差</a>，保留相同的六件主比较方法和计分规则。复算这两张表需同时保留 <code>first_round_files.txt</code>、<code>failures/</code> 及 <code>baselines.log</code>、<code>replay.log</code>、<code>serial*.log</code>。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-pfsom-20261212/research/pm_ext_p1_pfsom_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-pfsom-20261212">复算包</a></footer></body></html>

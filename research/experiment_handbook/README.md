@@ -311,3 +311,10 @@ SRAP 的 24 件标准半环在 30 秒 raw 口径下有 21 胜、1 平、2 负，
 ## 端口加载与固定点收敛
 
 用 pm_p2_3d_20261212 查八件三维材料，pm_p2_modal_20261212 查亮暗模。复用 fresnel3d_iop2009_pp13_tp5_20261208 的 TwoCubes 与 CubeSpheres 官方处理版。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)
+
+
+<!-- PM_P1_PFSOM_20261212 -->
+
+## P1　开关寄生口与共同电流反演
+
+六件多频、六件开闭腔和两件 Fresnel 实物。依次查找 pm_highres3d_20261211、pmjac10_216、fresnel3d_iop2009_pp13_tp5_20261208 和补充角度视图 pfsom_fresnel_angles_20261212。[中文报告](../pm_ext_p1_pfsom_20261212/index.html) · [理论](../pm_ext_p1_pfsom_20261212/theory.html) · [复算](../pm_ext_p1_pfsom_20261212/handoff.html)

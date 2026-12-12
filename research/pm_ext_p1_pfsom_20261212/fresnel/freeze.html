@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C 组预先约定 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../highres/scoring.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="c">C 组预先约定</h1>
+<p>检验开放域的端口电流重参数化能否改进未见复波。这里没有开关和寄生口，PF 接收子空间退化为逐源 SOM，限制其 Fourier 空间得到 TSOM。它们分别计为一臂。把这种开放域表现外推到三态反馈或被动 Virtual VNA 没有可比观测。</p>
+<h2 id="_1">数据、曝光与划分</h2>
+<p>严格复用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_full_audit_remediation_20261211/D_FRESNEL_ZH.md">父轮数据</a> 和 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_gpu_fresnel_20261207/refine/FREEZE_ZH.md">接收合同</a>。由 Geffrin 与 Sabouroux 发布，原实验室扫描，由项目打包的 <code>fresnel3d_iop2009_pp13_tp5_20261208</code>，两件实物分别是 <code>fresnel3d_TwoCubes_iop_processed</code>、<code>fresnel3d_CubeSpheres_iop_processed</code>。物体、历史公开指标与几何都已曝光。此次方法使用固定仪器和独立 TwoSpheres 标尺，只读取 <code>online_verified/iop_processed</code>。原始差波视图采用既有的对照档案，和官方视图区分。每件实物一次计数。</p>
+<p>主合同取 4–7.25 GHz 中除 5.25 外 13 个 PP 频点，逐源保持实际接收及饱和掩码。训练后封存 24³ 材料，计算冻结预测键，封存后再按同频 TP、5.25 GHz 的 PP/TP、7.50/7.75/8.00 GHz 的 PP/TP 分组打分。48³ 只做带外 TP 正演，每个固定材料单元平分为八个子格。盲性仅指本次算法隔离的复波。主合同没有整源整接收留出。</p>
+<p>补充诊断从原 PP 的 4 GHz 独立划出 Tx 方位 0° 的所有极角、Rx 方位为 60° 整数倍的列。训练排除两者并集，评分将纯发射、纯接收和交集拆开。只用于检验角度，不与主合同混分。不用真实几何、留出复波或旧反演确定超参数。</p>
+<h2 id="_2">算法与时间</h2>
+<ul>
+<li>同一 160 mm 中心盒、24³、空气起点、共享无耗实材料 χ∈[0,7]，沿用平面入射、有限距离接收、立方自项和近邻积分的原矢量 Maxwell VIE。主合同每件每臂 210 s 训练接纳截止，含装配和原状态审计。真实费用另记，包括迟到试探及留出重解。最多两个 CPU 工作进程，每进程一线程。旧 T4 续推和直跑单列。台阶先做原频物理重解，未移位 FP64 状态残差必须 ≤10⁻⁵，取截止前完成复核的最低训练原波目标，未产生改进则留空气。只用线上训练算子，以互易虚拟接收重解复波。</li>
+<li>原版 <code>FresnelDBIM.fit</code>，18 步保护限，10 CG，ridge 5×10⁻⁵，平滑 10⁻³。历史低频续推分列。原同机对照从空气直接拟合 13 频。</li>
+<li>SOM 和 TSOM 保留原逐源掩码的确定性奇异值门 σ&gt;0.10σ₁。优化电流为 Jᵈ+(I−VVᴴ)Fγ。SOM 取 F=I，TSOM 取原三轴 [−6,6) 正交归一化 Fourier 列。状态项使用原本构 J−χ(Einc+GJ)，含接收残差，逐源按入射和数据二范数平方归一。固定材料做一次逐源投影共轭梯度与二次线步，固定电流作共享实标量最小二乘和盒投影。用原受限电流的辅助目标产生候选。适配到实材料、非共用接收、多频和相同状态审计，不作原文逐项复现承诺。最多八个电流台阶，第 1、2、4、8 步完工后审计。无新开关可据以设置独立 PF 和两阶段网络臂。</li>
+<li>补充诊断使用单个 4 GHz 频点、相同算法和网格，20 s 截止，每臂最多两步。无带外或细网附加推断。</li>
+<li>保存原波相对 L2、复 RMS、零预测能量差，按原评分器统计名义对比度 Rel-L2、纯内部介电 RMSE、纯背景伪影 RMS、χ≥0.5 体积 IoU 及上限。名义几何不是体素实测真值。不存在实测电流真值，仅检查确定性锁和互补投影。原作者的频率和校准处理先于这次留出。</li>
+</ul>
+<h2 id="_3">并发负载预案</h2>
+<p>15:11（新加坡时间）。此时两件首轮直接 LM 尚未封存，同机外部任务使 10 核负载均值超过 40，页面交换已超过 8 GB。保留初始 210 s 主对照和 20 s 角度对照。若截止前任一方法没有完成第一轮 13 频原物理审计，另列严格相同首个外迭代的诊断，实际用时包含重放，不能倒填主结果。SOM 和 TSOM 每频历史写入任务专属临时目录，逐频处理。首步的空气本构残差就是 J，仅线步完成的电流需要施加 G。该等式省去一次重复场传播。</p>
+<h2 id="_4">读出设备变更，未见实测留出评分</h2>
+<p>用户要求将后续 CPU、内存与 GPU 重负载移到 Colab。两件实物的全部主与角度训练已在 M4 完成，24³ 主留出预测均已封存。48³ 的 SOM、TSOM 共 12 个频次在 M4 结束。两条 DBIM 剩余六个频次用相同脚本在 Colab 的 CPU 完成。逐频环境随表记录，训练比较保持同机。为隔离设备变化的影响，用同一台 Colab T4 对三臂两件全部 18 个带外 TP 频次重复 48³ 预测。使用同一物理核、映射、双精度残差审核，独立成批求解。只核验物理残差与相对复波差，CPU 已封存预测仍用于评分。无测试观测与目标形状传入 Colab，读出不得再改材料。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-pfsom-20261212/research/pm_ext_p1_pfsom_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-pfsom-20261212">复算包</a></footer></body></html>

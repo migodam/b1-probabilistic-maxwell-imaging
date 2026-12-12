@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 GHz 闭腔和开放半空间复验 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}tr.pf td{font-weight:620;background:#e4f4f0;color:#005e56}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　P1</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与反例</a><a href="../highres/scoring.html">多频</a><a href="../cavity/index.html">开闭腔</a><a href="../fresnel/index.html">实测</a><a href="../handoff.html">复现与数据</a></nav><main><h1 id="3-ghz">3 GHz 闭腔和开放半空间复验</h1>
+<p>任务是对母论文 5.4 节的 82.3% 做逐件配对重算。理论先见上级 <a href="../theory.html">证明</a>，之后冻结了本目录的 <a href="freeze.html">合同</a>。所有运算都在项目根启动。父窗口使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_highq_parasitic_20261209/HANDOFF_ZH.md">highq 获得数据的脚本与复算包</a>，原奇异向量使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/pm-ext-p1-pfsom-20261212/research/port_maxwell_sensitivity_and_nullspace_20261210/HANDOFF_ZH.md">sensitivity_and_nullspace 的复算包</a>。沿用父目录结构。归档所需路径如下。</p>
+<ul>
+<li>.artifacts/port_maxwell_highq_parasitic_20261209/{closed_modal,near}/ 中需要 contract.json、legal.npz、sealed.npz 以及 fits/p4_k20_s70_r2_l1__native__00.npz 至 __05.npz。前两项为合法输入。</li>
+<li>.artifacts/port_maxwell_sensitivity_and_nullspace_20261210/jacobian_nullspace/ 中需要两组几何的 __truth__switch.npz 和 __background__switch.npz。只用于封存后的离线评分。</li>
+<li>原代码依赖 research/port_maxwell_parasitic_ceiling_break_20261209、port_maxwell_vector_20261206、port_maxwell_highq_parasitic_20261209、port_maxwell_vvna_strong_controls_20261210 和 port_maxwell_sensitivity_and_nullspace_20261210。脚本从当前文件位置找到项目根。使用 Python 3.13、NumPy 2.5.5、SciPy 1.18.1、threadpoolctl、Matplotlib 3.11.2。</li>
+</ul>
+<pre><code>D=research/pm_ext_p1_pfsom_20261212/cavity
+R=.artifacts/pm_ext_p1_pfsom_20261212/cavity
+mkdir -p &quot;$D/evidence&quot; &quot;$D/figures&quot; &quot;$R&quot;
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 MPLCONFIGDIR=&quot;$R/mpl&quot;
+python3 &quot;$D/verify_operators.py&quot;
+python3 &quot;$D/run.py&quot; --workers 2
+python3 &quot;$D/score.py&quot;
+python3 &quot;$D/verify_saved.py&quot;
+python3 &quot;$D/plots.py&quot;</code></pre>
+<p>若在本机运行，可把上述 python3 换成 .artifacts/z_alg_diag_python/bin/python。common.py 只读该条件的名义空场与带噪复波。current.py 实现逐码电流与共同电流两种算法。求解阶段按夹具分两个单线程工作进程，两个几何内分别按物体轮转方法次序，已写完整的 fits/<em>.npz 会跳过。空目录可完整重跑，在已有 fits 上重复命令会从尚未完成的物体继续。每个端点含 x、S、训练预测、回执和适用的辅助电流、全轨迹、锁的谱或无源 Fisher 因子。84 个端点完成后创建 seal.json。离线 score.py 还计算原归档 12 个参考，写入 scored/</em>.npz 的材料、复波、电流、投影结果，以及 spectra/*.npz 的真锚和初值导数。手工复算时从已保存的 84 个端点和 seal.json 直接运行后三行。原前向不随评分拟合。分组依据是六个物体，两个几何分别列出。</p>
+<p><a href="evidence/operator_check.json">算子检查</a> · <a href="evidence/by_object.csv">逐件主表</a> · <a href="evidence/summary.csv">六件中位</a> · <a href="evidence/paired.csv">同件配对</a> · <a href="evidence/current_ranks.csv">电流谱</a> · <a href="evidence/equal_steps.csv">物理复验次数相同的前缀</a> · <a href="evidence/audit.json">投影和复波核验</a> · <a href="evidence/saved_replay.json">独立复算</a> · <a href="figures/material_atlas.pdf">完整材料图册</a></p>
+<h2 id="_1">本轮运行记录</h2>
+<p>新实验前已按上级证明和本目录合同冻结。两夹具已通过原算子等价、加载电流自洽、复伴随内积和中心差分检查。首轮两个基线的四个完整回执在 serialization.log，另两条未写出的 SOM 回执因 NumPy 布尔值不能写入 JSON 中断。已将 accepted 显式转为 Python bool，从已写出的四个文件接续，不使用未写出候选。后续 run.log 保存其余任务。总计时以逐件真实台账为准，seal.json 中 run_wall_s 只指最后一次进程启动后到封存的经过时间。</p>
+<p>本轮已完成 84 个新端点、12 个归档参考、48 个等次数前缀，按数组复验 720 个标量。29 个求解器越时返回，保留了当时已经合格的候选，未丢弃物体。PF 降低了相对 DBIM 的闭腔弱误差占比，但同一真材分母下的弱误差增大。在两种夹具各自六件上，同一真材分母下的弱误差均增大。详见 <a href="index.html">全部结论和反例</a>。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/pm-ext-p1-pfsom-20261212/research/pm_ext_p1_pfsom_20261212">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/pm-ext-p1-pfsom-20261212">复算包</a></footer></body></html>

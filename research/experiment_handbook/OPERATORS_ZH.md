@@ -207,3 +207,10 @@ phaseflow_vie_port_metric 在共享掩码上提供实线性 JVP 和 VJP，原频
 ## 端口加载与固定点收敛
 
 pm_p2_cie_dr_20261212 与 pm_p2_fresnel_20261212 将参考加载、有限步内场和原物理审计分开。pm_p2_block3d_20261212 为共享 18 个右端的细网采集。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)
+
+
+<!-- PM_P1_PFSOM_20261212 -->
+
+## PF-SOM 多码电流坐标
+
+由匹配波共同电流重算加载切线，按实际码和掩码锁定局部谱，余部以本构方程消差。消除主动方向后的条件秩单独报告。查 pfsom_highres_20261212、pfsom_cavity_20261212、pfsom_fresnel_20261212。[中文报告](../pm_ext_p1_pfsom_20261212/index.html) · [理论](../pm_ext_p1_pfsom_20261212/theory.html) · [复算](../pm_ext_p1_pfsom_20261212/handoff.html)

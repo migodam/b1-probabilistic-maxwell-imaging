@@ -335,3 +335,10 @@ DIR2 的开发回放修正了把传统末频图和空浴用全带目标重新选
 ## 端口加载与固定点收敛
 
 母 T4 的两件官方 3D FFT-CIE-I 在第 10 步的原频审计已迟到，预算内最佳为第 5 步。阶段逾期不证明固定材料迭代发散。附原 24³ 材料的独立谱界和同支撑、共同步数的 PS-CIE-I 重放。 [研究报告](../pm_ext_p2_fixedpoint_spectral_20261212/index.html) · [证明](../pm_ext_p2_fixedpoint_spectral_20261212/theory.html) · [复算](../pm_ext_p2_fixedpoint_spectral_20261212/handoff.html)
+
+
+<!-- PM_P1_PFSOM_20261212 -->
+
+## 端口盲电流与材料弱方向
+
+寄生增量空间须先投影到主动空间的正交补。复互易反馈在盲输入上消失，输出落在共轭空间。3 GHz 闭腔的 82.3% 指真锚材料切线的旧终点误差份额。检验压制须同时看弱方向平方误差除整件真材平方范数、内部与未见复波。[中文报告](../pm_ext_p1_pfsom_20261212/index.html) · [理论](../pm_ext_p1_pfsom_20261212/theory.html) · [复算](../pm_ext_p1_pfsom_20261212/handoff.html)
