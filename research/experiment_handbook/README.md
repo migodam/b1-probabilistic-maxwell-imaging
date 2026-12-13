@@ -465,3 +465,10 @@ Pillar 1 新 12 件网表、历史六类跳相错频、公开实测 DUT 的数�
 ## 全波金属腔的端口阻尼与体素恢复
 
 p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和单列开发数据。Q、SNR 与时隙是件内条件。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)
+
+
+<!-- TAP_TCM_20261213 -->
+
+## Pillar 2　静态天线几何与可检材料秩
+
+查 tap_tcm_ 前缀及 20261213 后缀。四组材料分列，498 条观测视图。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空场已经完全匹配，点源近似还可能错多少 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PILLAR 2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../hardware.html">硬件</a><a href="../ceilings/index.html">上限</a><a href="../shape/index.html">界面</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">空场已经完全匹配，点源近似还可能错多少</h1>
+<p><a href="index.html">曲面实验</a> · <a href="calibration.py">计算程序</a> · <a href="verify.py">独立复核</a></p>
+<h2 id="1">1　物理对象和允许的校准</h2>
+<p>在同一角频率，令 \(Z_0=R+iX\) 为有限金属阵列的空场阻抗，\(Z\) 为有目标阻抗。点源的对应量为 \(P_0\) 和 \(P\)。两套原始天线互易，空场实部正定，目标被动。取每套系统自身的中心化功率波。这里用有效值电压电流，电流指向天线。</p>
+<p>\[
+a=\tfrac12 R^{-1/2}(V-iXI+RI),\qquad
+b=\tfrac12 R^{-1/2}(V-iXI-RI).
+\]</p>
+<p>实功率满足 \(\|a\|^2-\|b\|^2=\Re(I^\dagger V)\)，空场 \(b=0\)。可先串入 \(-iX\)，再用一个实变压器消去 \(R\)。以下式子来自上述定义，不要求 \(R\) 与 \(X\) 可交换。</p>
+<p>\[
+B=R^{-1/2}(Z-Z_0)R^{-1/2},\qquad
+C(Z;Z_0)=B(B+2I_n)^{-1}
+       =I_n-2R^{1/2}(Z+Z_0^\dagger)^{-1}R^{1/2}.
+\]</p>
+<p>这里 \(I_n\) 为单位阵。\(b=C a\)，\(C\) 无量纲，算子范数不超过 1。定义 \(C_f=C(Z;Z_0)\)，\(C_p=C(P;P_0)\)。这种中心化沿用 <a href="https://doi.org/10.1109/TMTT.1965.1125964">Kurokawa 功率波</a>的实功率定义，标量版本与<a href="https://rfic.eecs.berkeley.edu/courses/ee217sp05/mason.pdf">无损嵌入下的双曲距离</a>有关。下文给出它在本实验中的完整多口推导。</p>
+<h2 id="2">2　固定无损校准无法改变归一目标反射奇异谱</h2>
+<p><strong>命题。</strong> 允许任意固定、线性、无损、两侧各 \(n\) 个通道的校准网络，所有内部支路已消元，没有额外耗能、辐射或未测出口。该网络接在点源与外部参考面之间，把空场的完整 \(P_0\) 变成 \(Z_0\)。设校准后有目标阻抗为 \(\widehat Z\)。则某两个与材料无关的酉矩阵 \(U,V\) 满足</p>
+<p>\[
+C(\widehat Z;Z_0)=U C_p V,\qquad
+\|C(\widehat Z;Z_0)-C_f\|_F\ge
+g=\|s(C_p)-s(C_f)\|_2 .
+\]</p>
+<p>\(s\) 按降序取全部奇异值。在 \(n=12\) 的验证中完整波包括所有收发、对角与非对角元。上式不要求校准网络互易。</p>
+<p><strong>证明。</strong> 点源侧用 \(P_0\) 中心化，网络外侧用 \(Z_0\) 中心化。把网络从外侧入射波和内侧回来的波映射到外侧反射波及向内射出的波。由于两侧都保持实功率差，该双侧散射矩阵为酉阵。空场内侧回波恒为零，外侧反射波也须对任意激励为零，因此左上块为零。该行和该列的正交归一迫使两个方的传输块都是酉阵，余下的右下块只能为零。接入目标后外侧相对反射就是 \(U C_p V\)。再用<a href="https://users.math.msu.edu/users/iwenmark/Teaching/MTH995/Papers/SVD_Stewart.pdf">奇异值的 Mirsky 界</a>即得。对任一信号集合，同样的 \(U,V\) 要同时服务每个目标，逐件允许不同的奇异向量对齐只会放宽下界。</p>
+<p><strong>限制。</strong> 对可耗散的嵌入、用已知目标训练的传播模型、只标定部分散射参数、改变物理阵列的位置或永久加载，此证明没有给出同一结论。在复数单侧 \(S\) 上直接加一项数值补偿也未必能解释为无损网络。允许用错误的材料参数去补偿错误的天线时，这个界也不直接限制训练残差。</p>
+<h2 id="3">3　换回仪器的全口功率波</h2>
+<p>实际全口读出为 \(S(Y)=I_n-2Z_r(Y+D)^{-1}\)，其中 \(Z_r=50\,\Omega\)，\(D=(Z_r+z_{\rm tune})I_n\)，\(z_{\rm tune}\) 包括有限 ESR。这个调谐支路放在校准网络的外面，两套仪器共用。令 \(C_Y=C(Y;Z_0)\)，定义</p>
+<p>\[
+L(Y)=R^{1/2}(Y+Z_0^\dagger)^{-1}(Y+D),\qquad
+H(Z)=(Z+D)(Z+Z_0^\dagger)^{-1}R^{1/2}.
+\]</p>
+<p>两次使用逆矩阵差恒等式，直接得到</p>
+<p>\[
+C_{\widehat Z}-C_f
+=Z_r^{-1}L(\widehat Z)[S(\widehat Z)-S(Z)]H(Z).
+\]</p>
+<p>由 \(L(Y)=\tfrac12[R^{-1/2}(Z_0+D)-C_YR^{-1/2}(D-Z_0^\dagger)]\) 和酉不变性，</p>
+<p>\[
+\begin{aligned}
+\ell &amp;= \tfrac12\left[\|R^{-1/2}(Z_0+D)\|_2+
+             s_1(C_p)\|R^{-1/2}(D-Z_0^\dagger)\|_2\right],\\
+\frac{\|S(\widehat Z)-S(Z)\|_F}{\|S(Z)-S(Z_0)\|_F}
+&amp;\ge \frac{Z_r\,g}{\ell\|H(Z)\|_2\|S(Z)-S(Z_0)\|_F}.
+\end{aligned}
+\]</p>
+<p>\(\ell\) 与 \(\|H\|_2\) 单位均为 \(\sqrt{\Omega}\)，两边均为无量纲相对误差。这个物理波界通常偏松。因空场逐元一致，分子也就是差分波误差。任何四主动口加载或八口掩码都可能删除失配，不能把这个全口下界当作四口、八口、任意重建器材料误差或成像秩的下界。</p>
+<h2 id="4">4　一个确实保持被动性的可行校准</h2>
+<p>记 \(R_p=\Re P_0\)。取</p>
+<p>\[
+A=R_p^{-1/2}(R_p^{1/2}R R_p^{1/2})^{1/2}R_p^{-1/2},\qquad
+\widehat Z=Z_0+A^T(P-P_0)A .
+\]</p>
+<p>\(A\) 实正定且 \(A^TR_p A=R\)，所以该式等于一个无损理想变压器加固定纯电抗。它完整匹配空场并对每个被动目标保持被动性。数值求解时先把源列右乘 \(A\)，再以同一变换的转置读出。这里将它称为 T6，6 是介质表面阶数。它改变端口混合，非单口校准，也未在多个频率上合成实体网络。</p>
+<p>C6 仅加 \(Z_0-P_0\)，它保持点源的 \(\Delta Z\)，却可能破坏总阻抗的被动性。C6 和 T6 是两项独立的实际计算，无法代表所有校准器的最优性能。程序另用八阶点源及八阶金属参照计算上面的界，并替换为内外场独立匹配解检查敏感性。数值用 \(Z_0^\dagger=\overline{Z_0}\) 的互易恒等式，有限精度下空场非对称误差随金属矩阵保存。所证下界针对给定离散模型，不是连续 Maxwell 算子的严格余项估计。</p>
+<h2 id="5">5　同一校准服务六个目标</h2>
+<p>逐件允许重新选择传输块对每件最有利。再把六个 \(C_f\) 分别按行和按列拼起来，点源同样处理。拼接后左、右分别作用 \(U\) 或分块对角阵 \(I_6\otimes U\)，另一侧相同。因此两种拼接的奇异谱差也是六件误差平方和开根后的下界。</p>
+<p>若 \(F,P_c\) 为各件 \(C_f,C_p\) 分别按列向量化并排所得 \(144\times6\) 矩阵，固定校准只会使点源矩阵左乘 \(V^T\otimes U\)。将之放宽到任意 \(144\) 维酉阵 \(W\) 后，有</p>
+<p>\[
+\min_W\|F-WP_c\|_F^2=\|F\|_F^2+\|P_c\|_F^2-2\|FP_c^\dagger\|_* .
+\]</p>
+<p>这是展开平方后将交叉迹在奇异向量基上最大化的结果。最后一项的核范数只需两次薄 QR 和一次 \(6\times6\) 奇异值分解。以上三种与逐件平方和取最大，除以 \(\|F\|_F\)。该量按波能量加权，与逐件相对误差中位数分别报告。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/tap-tcm-hardware-codesign-20261213/research/tap_tcm_hardware_codesign_flagship_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-tcm-hardware-codesign-20261213">复算包</a></footer></body></html>

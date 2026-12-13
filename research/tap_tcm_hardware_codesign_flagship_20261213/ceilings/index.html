@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固定接线的精确上限与静态改装能跨过的部分 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PILLAR 2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../hardware.html">硬件</a><a aria-current="page" href="../ceilings/index.html">上限</a><a href="../shape/index.html">界面</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">固定接线的精确上限与静态改装能跨过的部分</h1>
+<p><a href="../index.html">主报告</a>　<a href="freeze.html">试验顺序</a>　<a href="reproduce.sh">数据与命令</a></p>
+<p><strong>结果。</strong> 在十二根有耗带状偶极子构成的原始金属腔内，三态增加的 16 个局部自由度全部低于一次实轴热噪声门限。逐频配平首返与球后，S1 在六件历史材料上把幅度灵敏度继续提高的余地只有 1.8%–7.2%。S3 的冻结计划在其中五件上超过 S1 的全状态上限。这里逐件使用 12³ 原材料的完整电磁场，02 号的比值是 <strong>0.99710</strong>。把材料先投到 8³ 会把这件误判为同样成功。</p>
+<p><strong>两种容易混淆的增益。</strong> 静态改装后，问新计划能否超越旧腔的任意自适应策略，分母是 S1 的上限。要问同一装置根据前缀选码能否获益，分母必须是该装置上对同一任务最好的固定采样。八个备选位置中的单球在 S3 上能被准确定位，但按第二个分母，四倍平均 Fisher 信息连无代价先知都做不到。有明确背景标识的人工目录能给出相反的例子。</p>
+<p><img alt="完整三态切线、历史十二格六件与八个校准位置" src="figures/ceiling_bridge.png" /></p>
+<p><strong>图 A</strong>　(a) 双档各选哪一对，决定三档增量的材料子空间。线为历史 20 码，横虚线为所有 20 次选择中的最大上界。(b) 每套预定采样相对 S1 在两个校准矩约束下的幅度灵敏度上限。(c) 同一物体改用 8³ 投影，02 号 S3 点落在右下方，05 号 S2 在左上方。(d) 已知小球大小与对比度，位置候选互斥且等概。实心列含实际受噪声影响的前缀判断，白心列为允许预知位置和任意分配时间的上限。<a href="figures/ceiling_bridge.pdf">矢量 PDF</a> · <a href="figures/ceiling_bridge.svg">SVG</a></p>
+<h2 id="1">1　用同一物理网络检查二态和三态</h2>
+<p>此处只用母项目中 20261209 生成的六件旧材料、均匀锚点和已知校准体。八个位置为同一小球的候选位置，16 个背景为人工构造的局部反例。未使用本轮新体模或它们的任何读数。具体对应的室内场、金属和电路见 <a href="../design.py">RWG 装配</a> 及<a href="../hardware.py">实际的串联损耗</a>。四驱动、八被动，端接字母表为三个电感档，索引 0、1、2 按 4.7、8.2、10 nH 排列。含自谐振近似和串联损耗，主合同 \(Q=50\)。S3 的单程幅度 \(t=10^{-0.45/20}\)，其余 \(t=1\)。</p>
+<p>实材料向量为 \(x\)，显式消去金属和矢量体电流后得到开路端口阻抗 \(Z(x)\)。接线选择矩阵为 \(P_c\)，终端对角阵 \(L_c\) 含主动参考阻抗和匹配元件。取</p>
+<p>\[
+I_c=2\sqrt{50}\,t(Z+L_c)^{-1}P_c,\qquad
+S_c=t^2I_4-\sqrt{50}\,tP_c^T I_c .
+\]</p>
+<p>令 \(E\) 为单位端口电流在材料点的三分量全场，按体元体积平方根加权，\(q=jk/\eta\)。微分的两层因子为</p>
+<p>\[
+dZ[v]=-qE^T(\operatorname{diag}v\otimes I_3)E,\qquad
+dS_c[v]=\tfrac12 I_c^T dZ[v] I_c.
+\]</p>
+<p>接收端也经过同一条路，\(t\) 在 \(I_c\) 两侧已各出现一次。以上都是普通转置。每码四激励测 10 个互易上三角复读数，实部、虚部各用独立噪声 \(\sigma=4\times10^{-4}\)。用驻留 \(w\) 时标准差为 \(\sigma/\sqrt w\)。频率 2.70、3.00、3.15、3.50 GHz 各分配 20 单位驻留，读数前不去码均值。</p>
+<h3 id="11">1.1　每个二档端口的一个复歧义</h3>
+<p>令 \(e_i\) 取第 \(i\) 个寄生口，若两档实际端接为 \(\ell_a,\ell_b\)，在<strong>阻抗坐标</strong>中写</p>
+<p>\[
+H_i=\operatorname{sym}\left[(Ze_i+\ell_a e_i)(Ze_i+\ell_b e_i)^T\right].
+\]</p>
+<p>因 \(e_i^T(Z+L_c)I_c=0\)，有</p>
+<p>\[
+I_c^T H_i I_c=(\ell_a-\ell_{ci})(\ell_b-\ell_{ci})(e_i^TI_c)^T(e_i^TI_c).
+\]</p>
+<p>二档任一码必为零。为说明八个 \(H_i\) 独立，用 \(M=Z+L_a\) 同时将左右乘 \(M^{-1}\) 和 \(M^{-T}\)。变换后的对角只有第 \(i\) 项有机会非零，数值是 \(1+(\ell_b-\ell_a)e_i^TM^{-1}e_i\)，即该口换档前后的行列式比。各端接有正实部且两次加载可逆，故非零。</p>
+<p>单频十二口复对称网络最多 78 个复坐标。按这个核，二态最多 70 个。所有 256 个二态码及旧 20 个三态码的实际网络复秩分别达到 70 和 78。均匀 \(\chi=.45\) 的 512 格全网络材料微分实秩为 156。取实化上三角，数值秩门为最大奇异值的 \(10^{-12}\)。足秩成立时，局部二态、三态等波材料族分别有 \(512-140=372\)、\(512-156=356\) 个实维度。连续结论取决于非奇异子式在邻域内保持以及全域上界。数值秩是验证条件的证据，有限误差仍需全码重放。</p>
+<p>在全网微分行空间里，取所有 \(H_i,\mathrm{i}H_i\) 的最小范数材料原像再正交化，得到 \(V\in\mathbb R^{512\times16}\)。三档加载切线为 \(K_c\)，只问让二档波不变的新增方向。令 \(s=.10\sqrt{512}/\sigma\)，则允许预先知道方向、任意重复的 20 次最强信号满足</p>
+<p>\[
+s\max_{\sum w_c=20}\left\|\begin{bmatrix}\sqrt{w_1}K_1V\\ \vdots\\\sqrt{w_C}K_CV\end{bmatrix}\right\|_2
+=s\sqrt{20}\max_c\|K_cV\|_2 .
+\]</p>
+<p>任一单位材料方向的平方值逐项有界，重复最佳码及其最佳右奇异向量可取等。归一化采用每格 RMS 0.1，只是切线尺度，不保证该长度的有限位移仍等波。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>S1 预留双档</th>
+<th style="text-align: right;">二态实秩</th>
+<th style="text-align: right;">旧 20 码直接信号 / σ</th>
+<th style="text-align: right;">允许其他可见材料补偿后 / σ</th>
+<th style="text-align: right;">全 6561 码任选 20 次 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 与 1</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0.0000505</td>
+<td style="text-align: right;">0.000000690</td>
+<td style="text-align: right;">0.0005403</td>
+</tr>
+<tr>
+<td>0 与 2</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0.0008653</td>
+<td style="text-align: right;">0.000000698</td>
+<td style="text-align: right;">0.0046074</td>
+</tr>
+<tr>
+<td>1 与 2</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0.0000781</td>
+<td style="text-align: right;">0.000000696</td>
+<td style="text-align: right;">0.0013001</td>
+</tr>
+</tbody>
+</table></div>
+<p>补偿列先把 \(K_3V\) 投影到原有 140 个材料方向经 \(K_3\) 映射后的正交补。原始全网切线的条件数约 \(3.13\times10^{10}\)，因此另测所有二态码上的新增块泄漏，最坏合范数不到 \(1.7\times10^{-12}\sigma\)。链式导数与直接场积相对差 \(2.45\times10^{-15}\)，数值中心差分与波导数相对差 \(1.06\times10^{-7}\) 以下。<a href="data/increment.csv">增量表</a> · <a href="data/increment.npz">全部谱和材料</a> · <a href="data/anchor.json">数值检查</a></p>
+<h3 id="12-16">1.2　冻结计划能否穿透原来那 16 维</h3>
+<p>三档并不保证任意一个 20 码方案都达到 156 维。以下按实际预定码、驻留和额外插损重算，锚点仍为 3 GHz 的均匀背景。为保持同频八口读出独立，S3 在本频不允许调换馈电口。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>设计</th>
+<th style="text-align: right;">材料实秩</th>
+<th style="text-align: right;">可检方向</th>
+<th style="text-align: right;">其中单独限制到镜像奇子空间时可检</th>
+<th style="text-align: right;">S1 原增量经本计划 / σ</th>
+<th style="text-align: right;">S1 原增量在本装置的任意 20 次上限 / σ</th>
+<th style="text-align: right;">本装置自己的二态增量上限 / σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td style="text-align: right;">152</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.00150</td>
+<td style="text-align: right;">.00461</td>
+<td style="text-align: right;">.00461</td>
+</tr>
+<tr>
+<td>S2</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1.01846</td>
+<td style="text-align: right;">3.35128</td>
+<td style="text-align: right;">.20207</td>
+</tr>
+<tr>
+<td>S3</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">.84347</td>
+<td style="text-align: right;">3.02141</td>
+<td style="text-align: right;">.18218</td>
+</tr>
+</tbody>
+</table></div>
+<p>列中的新增块均指档 0、2 之外的增量。S2 在旧块上仅有一个模式刚过门。改用自己的二态歧义方向，全码峰值依然不足。几何变化让原来测不到的方向进入新的场积空间，新的接线也有自己的弱方向。镜像奇子空间单独取列后重作 SVD，所得秩不得与偶子空间的秩直接相加。<a href="data/anchor_plans.csv">计划及两种增量</a></p>
+<h3 id="13">1.3　全波两点判别的限制</h3>
+<p>等先验两材料 \(x,y\)，用同一码读出的白化差距为 \(D_c\)。一次实高斯向量观测可以由更强的标量观测 \(N(\pm D_{\max}/2,1)\) 生成，沿两点差方向缩放，再补独立协方差 \(I-vv^T\) 的噪声，其中 \(v=(F_c(y)-F_c(x))/(\sigma D_{\max})\)。允许根据已模拟前缀选下一码仍成立。总驻留 \(T\) 时，该强标量实验可按高斯独立增量分段，任意可预测驻留也不能增加总信息。重复最佳码等号可达，正确率为 \(\Phi(\sqrt{T}D_{\max}/2)\)。四频各有自己的预算和最优码，距离平方相加。这个上限放开了双等式。</p>
+<ul>
+<li>沿首末档新增块在旧 20 码的最强右奇异向量试步，并在其余 140 维回拉。步长 0.1 逐次减半到 .00625，256 个二态读数的全波合差为 \(6.39\times10^{-12}\)。有限材料差仅相当于均匀锚范数的 <strong>0.0614%</strong>。S1 单频 20 次最优正确率 50.00025%。改用全部四频，S1、S2、S3 的上限也只有 50.0048%、50.2242%、50.2098%。这是一个极小有限位移，不能给任意典型形状设同样的错误率。</li>
+<li>另一对是位于 \((−.075,−.075,\pm.075)\lambda_0\) 的同一球。对原腔做上下镜像，四周竖直天线的参考方向一同反号，互阻抗不变。连续物理模型在所有负载上等波。数值装配的奇子空间相对泄漏为 \(2.64\times10^{-10}\)。两件材料的相对距离为 \(\sqrt 2\)。四频冻结计划的白化距离由 S1 的 \(3.50\times10^{-7}\) 提高到 S2 的 164.09 和 S3 的 186.23。单频 3 GHz 最佳单码从 \(5.97\times10^{-8}\) 提高到 S2 的 43.87。</li>
+</ul>
+<p><a href="data/binary_all.csv">二态材料对逐频分解</a> · <a href="data/mirror_all.csv">镜像球逐频分解</a> · <a href="data/pairs_S1.csv">单频原腔</a> · <a href="data/pairs_S2.csv">单频改装腔</a></p>
+<h2 id="2">2　把等回波直接放进可控性上限</h2>
+<p>每频枚举同一接线下全部 \(3^8=6561\) 个端接。S3 的四组可切换驱动给出 \(2^4=16\) 条路线，在 3 GHz 只保留原接线，其余每频有 104,976 种操作。四频共 321,489 种单频操作。上限遍历完整集合。预定 S3 的设计筛选只用其子集，任何装置不得根据未知物选设计计划。</p>
+<h3 id="21">2.1　允许免费反馈也不能越过的对偶平面</h3>
+<p>假设除真实对比度的整体缩放 \(x\mapsto\alpha x\) 之外都已知。在 \(\alpha=1\) 处，一单位驻留的热噪声 Fisher 信息为</p>
+<p>\[
+b_{fc}(x)=\|\operatorname{triu}\, DS_{fc}(x)[x]\|_2^2/\sigma^2.
+\]</p>
+<p>它是无量纲的局部幅度精度。用 \(p_{fc}\in\mathbb R^2\) 表示该频该码的空场一次寄生首返平均功率与已知球差分功率。前者按全 \(4\times4\)，后者按上三角计算。\(p_f^\star\) 为三台共用的目标。两者均按<strong>功率</strong>取驻留加权均值，先合成后换 dB。已知球用父实验 16³ 校准。置 \(a_{fc}=p_{fc}/p_f^\star-\mathbf1\)，按分量除。</p>
+<p>在逐频总积分 20 和双等式下，若控制器可随已收到的数据改选下一码，每一步条件对数似然得分对过去的条件期望为零。不同步得分交叉项在期望中消失。因此 Fisher 信息是各次条件信息的期望和。任一允许路径的归一驻留 \(\pi_{fc}\) 都满足两个回波约束，逐频求和得到</p>
+<p>\[
+\mathcal I_{\rm adaptive}(x)\le 20\sum_f B_f(x),\qquad
+B_f=\max_{\pi\ge0,\,\sum\pi=1,\,\sum\pi a_{fc}=0}\sum_c\pi_c b_{fc}
+=\min_{u,v}\{u:\ u+v^Ta_{fc}\ge b_{fc}\ \forall c\}.
+\]</p>
+<p>对偶上限只需把各不等式乘以驻留相加。线性规划对偶在可行紧集上取等。基础解每频至多有三个正驻留，因为等式共有三行。已知目标时可按这三个操作分配积分。放松最短时隙、去除决策开销只抬高上限。未假定所有目标同时由同一策略达到自己的上限。若只要求按策略平均配平，同样可用期望驻留作上界。</p>
+<p>计算时先在预定计划的可行支点上取一个候选平面，将最大违反量对应的状态加入，再扫描所有状态。最终使截距上移全域最大正违反量和舍入余量，保留每个原始支点、驻留、对偶截距和斜率。以 8³ 锚点、位置和目录合计 600 个规划，最坏相对间隙 \(9.31\times10^{-11}\) 以下。另 72 个 12³ 原材料规划的最坏间隙 \(6.89\times10^{-11}\) 以下，校准相对矩误差至多 \(1.54\times10^{-14}\)。这是对给定离散网络的浮点核对，不能消除金属离散或实际器件的偏差。<a href="constrained.py">上限程序</a> · <a href="data/matched_certificates.csv">600 个证书概览</a> · <a href="data/old_S1_matched.json">旧件 S1 证书</a> · <a href="data/old_S2_matched.json">S2</a> · <a href="data/old_S3_matched.json">S3</a></p>
+<p><strong>放宽到实际校准容差。</strong> 父合同允许每个平均功率对目标偏差不超过 \(10^{-5}\) dB。因此 \(|\sum_c\pi_c a_{fci}|\le\delta=10^{10^{-5}/10}-1\)，把对偶截距从 \(u\) 增至 \(u+\delta\|v\|_1\) 即得保守上限。对原始 12³ 六件，S1 总信息上限最多增加 \(2.300\times10^{-6}\) 的相对量。S2、S3 仍各有 5/6 件超过放宽后的 S1 上限。<a href="data/old_gate.csv">逐件重算</a></p>
+<h3 id="22">2.2　历史原材料与反演网格的方向翻转</h3>
+<p>在 12³ 的原始体元上重新组装所有非零三分量状态，与父实验的 48 份历史复阻抗核对，相对差小于 \(5.31\times10^{-16}\)。幅度切线的中心差分相对差小于 \(2.93\times10^{-9}\)。比值按信息之比开平方。\(P_i\) 指第 \(i\) 台的实际冻结计划，\(U_i\) 指预先知道材料且能用本台全部状态的等回波上限，\(U_{1,\rm free}\) 去掉两条回波约束。表中比值均为<strong>幅度 SNR</strong>，同一个格子内分子和分母使用同一物体、同一材料分辨率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>历史件</th>
+<th style="text-align: right;">\(U_1/P_1\)</th>
+<th style="text-align: right;">\(P_2/U_1\)</th>
+<th style="text-align: right;">\(P_3/U_1\)</th>
+<th style="text-align: right;">\(P_3/P_2\)</th>
+<th style="text-align: right;">\(U_3/U_2\)</th>
+<th style="text-align: right;">\(P_3/U_{1,\rm free}\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td style="text-align: right;">1.06470</td>
+<td style="text-align: right;">1.03281</td>
+<td style="text-align: right;">1.06652</td>
+<td style="text-align: right;">1.03265</td>
+<td style="text-align: right;">1.50977</td>
+<td style="text-align: right;">.54923</td>
+</tr>
+<tr>
+<td>02</td>
+<td style="text-align: right;">1.01792</td>
+<td style="text-align: right;">.97849</td>
+<td style="text-align: right;">.99710</td>
+<td style="text-align: right;">1.01902</td>
+<td style="text-align: right;">1.60744</td>
+<td style="text-align: right;">.48508</td>
+</tr>
+<tr>
+<td>03</td>
+<td style="text-align: right;">1.05699</td>
+<td style="text-align: right;">1.16472</td>
+<td style="text-align: right;">1.24087</td>
+<td style="text-align: right;">1.06538</td>
+<td style="text-align: right;">1.10759</td>
+<td style="text-align: right;">.64860</td>
+</tr>
+<tr>
+<td>04</td>
+<td style="text-align: right;">1.03757</td>
+<td style="text-align: right;">1.14779</td>
+<td style="text-align: right;">1.26848</td>
+<td style="text-align: right;">1.10515</td>
+<td style="text-align: right;">1.80719</td>
+<td style="text-align: right;">.62913</td>
+</tr>
+<tr>
+<td>05</td>
+<td style="text-align: right;">1.07244</td>
+<td style="text-align: right;">1.01498</td>
+<td style="text-align: right;">1.04720</td>
+<td style="text-align: right;">1.03175</td>
+<td style="text-align: right;">1.28801</td>
+<td style="text-align: right;">.52858</td>
+</tr>
+<tr>
+<td>06</td>
+<td style="text-align: right;">1.03795</td>
+<td style="text-align: right;">1.01311</td>
+<td style="text-align: right;">1.08266</td>
+<td style="text-align: right;">1.06866</td>
+<td style="text-align: right;">2.45967</td>
+<td style="text-align: right;">.53832</td>
+</tr>
+</tbody>
+</table></div>
+<p>\(U_3/U_2\) 的分子取原始支点，分母取对偶证书，已含 S3 的双程插损。12³ 规划的最短非零驻留为 .02638。这些可重复支点允许按主合同 .01 时隙下界分拆。S2 和 S3 在 5/6 件上进入固定接线与三态控制无法达到的范围。06 号的潜在路由比最高，预定 S3 相对 S2 只取得 1.069 倍。每件上限所用的最佳码并不相同。</p>
+<p>先把 12³ 分片常值材料按精确重叠体积投到 8³，再求相同上限，S3 对 S1 六个比值变为 1.059、1.017、1.267、1.156、1.018、1.117。S2 是 4/6。02 号 S3 和 05 号 S2 都变更判定。给定同一 1968 边金属网格，主结论采用原始 12³，8³ 只作对照。<a href="data/old_ratios.csv">12³ 比值</a> · <a href="data/old_costs.csv">12³ 网络核对</a> · <a href="data/matched.csv">8³ 信息量</a></p>
+<h3 id="23">2.3　哪些比较会给出不同结论</h3>
+<ol>
+<li>去掉校准要求时，S1 可以将驻留全部压到少数高响应码，冻结 S3 的六件幅度灵敏度只有 S1 此项上限的 .485–.649 倍。不能把带约束的超越扩大成无约束上限被打破。</li>
+<li>换用空场材料 D 作静态参考，允许各频各选自己的最强码。D 在每频抽取 544 个互异候选，对 4³ 常值材料块、标准差 .1、热噪白化的对数行列式贪心取 20 码。四频分别选。用 8³ 投影，旧件无约束先知相对该 D 的幅度比为 S1 的 1.404–1.427、S2 的 1.694–2.291、S3 的 1.575–3.578。这个 D 没有双配平约束。P7 的 1.049 是另一个 4+12 开域装置，不能拿来替代上述任何一个上界。<a href="data/oracle_S1.csv">S1 无约束</a> · <a href="data/oracle_S2.csv">S2</a> · <a href="data/oracle_S3.csv">S3</a></li>
+<li>最佳码只对目标已知时的整体幅度负责。它不控制未知位置、多分量形状、相互补偿的材料扰动或隐藏口均方误差。1.268 倍的 SNR 不能等同于 26.8% 的图像改善。不同频率与不同噪声不扩大材料计数。</li>
+</ol>
+<h2 id="3">3　真正需要反馈时，怎样检验四倍信息条件</h2>
+<p>固定一个包含 \(M\) 个等概位置的集合，记各位置的局部信息为 \(b_{jfc}\)。上节的线性规划值作为函数记为 \(B_f(b)\)。任何不看前缀数据的静态策略均受 \(\sum_f B_f(M^{-1}\sum_j b_{jf})\) 限制。任意可读前缀的自适应策略，其平均信息相对最佳静态的增益至多</p>
+<p>\[
+G_{\rm oracle}=
+\frac{\sum_f M^{-1}\sum_j B_f(b_{jf})}
+{\sum_f B_f(M^{-1}\sum_j b_{jf})}.
+\]</p>
+<p>为确保数值方向，先知上界用分子的对偶上界和分母的可行下界。实际策略用可行积分和静态对偶上界。给定先探测后选路的策略，设前缀在第 \(j\) 类的信息为 \(h_j\)，前缀把它判为 \(k\) 的概率为 \(C_{jk}\)，该后缀在真类 \(j\) 的信息为 \(T_{jk}\)。等效 SNR 增至两倍的精确条件为</p>
+<p>\[
+M^{-1}\sum_j\left(h_j+\sum_k C_{jk}T_{jk}\right)\ge 4\mathcal I_{\rm static} .
+\]</p>
+<p>此式允许实际电磁模式间串扰、同一靶点不同连接的响应差别，以及同一接线照亮多个区域。若所有区域完全互斥等强且误投到任何错误位置都一样，才可化成单一命中率与漏能比例的形式。</p>
+<h3 id="31">3.1　没有背景标签的八个小球位置</h3>
+<p>中心为 \((\pm.075,\pm.075,\pm.075)\lambda_0\)，半径 \(.036\lambda_0\)，对比度 1.5，每个体元按 \(7^3\) 子采样取平均。对每个位置、每个频率全波计算真实波及幅度切线。归一探测按等式静态极点先用总积分的 1/5，以白化差波对各位置已知模板作正实系数投影，按最大匹配选位置，再按对应的等式极点聚焦剩余 4/5。每个位置 256 次配对噪声，未读位置真值。S1 中一对镜像位置有相同最佳操作，所以即使命中率约为一半，幅度信息仍可提高。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>硬件</th>
+<th style="text-align: right;">同台静态平均信息</th>
+<th style="text-align: right;">名义定位命中率</th>
+<th style="text-align: right;">先知最高 \(G\)</th>
+<th style="text-align: right;">探测后 \(G\)</th>
+<th style="text-align: right;">等效 SNR 比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td style="text-align: right;">19,221</td>
+<td style="text-align: right;">50.15%</td>
+<td style="text-align: right;">2.028</td>
+<td style="text-align: right;">1.822</td>
+<td style="text-align: right;">1.350</td>
+</tr>
+<tr>
+<td>S2</td>
+<td style="text-align: right;">46,791</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.646</td>
+<td style="text-align: right;">1.517</td>
+<td style="text-align: right;">1.232</td>
+</tr>
+<tr>
+<td>S3</td>
+<td style="text-align: right;">60,488</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.536</td>
+<td style="text-align: right;">1.429</td>
+<td style="text-align: right;">1.195</td>
+</tr>
+</tbody>
+</table></div>
+<p>S3 固定平均信息已较 S1 高 3.15 倍，反馈的相对余地反而更小。对三个装置，即使在做任何前缀探测之前就知道位置，均不能达到 \(G=4\)。去掉回波要求，允许最优静态也使用所有状态，S3 的先知比进一步降至 1.037，空场 D 的前四码加聚焦为 .937。能定位和需要定位来选码是两个不同条件。<a href="data/matched_probe.csv">双等式与五档噪声</a> · <a href="data/probe_S3.csv">无约束 S3</a> · <a href="data/matched_probe_S3.npz">准确传递矩阵和混淆计数</a></p>
+<p><strong>有限重复与定位概率。</strong> 表中命中率取自 2,048 次热噪声模拟。令 \(y_j\) 为模板乘以各时隙驻留平方根拼接成的实向量，\(c_j=y_j/\|y_j\|\)。比较两个正相关得分，错误竞争者 \(k\) 取胜的概率为 \(\Phi(-\|y_j\|\|c_j-c_k\|/(2\sigma))\)，因为均值差为 \(\|y_j\|\|c_j-c_k\|^2/2\)，噪声方差为 \(\sigma^2\|c_j-c_k\|^2\)。合并所有竞争者，再加上真类得分非正的概率，得到 S2 和 S3 平均误投上界分别小于 \(1.54\times10^{-34}\)、\(1.13\times10^{-65}\)。这两个概率在浮点显示的命中率上会舍入到 1。</p>
+<p>对 S1 只合并镜像对之外的竞争者，错到不同镜像对的概率小于 \(5.48\times10^{-28}\)。即使额外给出正确镜像对，区分上下两点的最高成功率也是 \(\Phi(\|y_j-y_{j'}\|/(2\sigma))\)。把定位器给出的上下判断互换，也受相同上界。两者命中率之和为选对镜像对的概率。由此知 S1 名义平均命中率在 \(0.5\pm3.25\times10^{-8}\) 内。保守取同一镜像对两条后缀中较弱的一条，误投到别的组则将后续信息置零。放宽校准容差后，三台实际 \(G\) 仍分别至少 1.82231、1.51696、1.42869，先知各至多 2.02790、1.64622、1.53588。<a href="data/probe_gate.csv">定位解析校核</a></p>
+<h3 id="32">3.2　可选择模式的校准目录</h3>
+<p>这是<strong>用已知 S3 路由切线构造的存在性试验</strong>，会偏向被设计装置。它不使用新盲件，也不给未知物体自然附加模式地址。只取 3.15 GHz、16 个等概率背景 \(\mu_j=.25+.025j\)，\(j=0,\ldots,15\)。已知第 \(j\) 种均匀背景会沿其特定的有符号变化 \(v_j\) 发生小幅扰动。每条馈电路线对应 8 个随机端接，在 128 个公开候选上用真实导数 \(J_{jc}\) 构造</p>
+<p>\[
+\max_{c\text{ 的驱动字}=j,\,v\ne0}
+\frac{\|J_{jc}v\|^2}{128^{-1}\sum_\ell\|J_{j\ell}v\|^2+\lambda^2\|v\|^2}.
+\]</p>
+<p>实化后将分母白化，再求主奇异向量。单位尺度取 \(\|v_j\|_2=1\)，峰值平衡尺度再将每个向量按 S3 全状态最强单码的灵敏度等比缩小到 16 类中的最小值。两种选择对 S1、S2、S3 交付相同材料。全状态评分重新遍历实际电路和对应背景，不把设计用的 128 个候选当作装置上限。</p>
+<p>四个时隙按最高平均信息的双配平极点探测，均匀背景在这一频率已产生可辨标签。取最近的白化模板作判定，按所选背景的极点执行后 16 个时隙。设背景间白化距离为 \(D_{jk}\)，由两点高斯判别和并合界得到分类错误概率不超过 \(\sum_{k\ne j}\Phi(-D_{jk}/2)\)。将误投后的全部信息都置零可得保守下界。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方向惩罚 λ</th>
+<th style="text-align: right;">S1 单位方向 \(G\) 下界</th>
+<th style="text-align: right;">S2 单位方向</th>
+<th style="text-align: right;">S3 单位方向</th>
+<th style="text-align: right;">S3 峰值平衡</th>
+<th style="text-align: right;">S3 单位方向实际平均 FI 下界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">1.698</td>
+<td style="text-align: right;">1.635</td>
+<td style="text-align: right;">2.109</td>
+<td style="text-align: right;">3.367</td>
+<td style="text-align: right;">2417.2</td>
+</tr>
+<tr>
+<td>.3</td>
+<td style="text-align: right;">1.760</td>
+<td style="text-align: right;">1.909</td>
+<td style="text-align: right;">2.515</td>
+<td style="text-align: right;">4.008</td>
+<td style="text-align: right;">382.97</td>
+</tr>
+<tr>
+<td>.1</td>
+<td style="text-align: right;">1.892</td>
+<td style="text-align: right;">2.365</td>
+<td style="text-align: right;">2.860</td>
+<td style="text-align: right;">4.900</td>
+<td style="text-align: right;">72.95</td>
+</tr>
+<tr>
+<td>.03</td>
+<td style="text-align: right;">2.106</td>
+<td style="text-align: right;">3.603</td>
+<td style="text-align: right;">4.543</td>
+<td style="text-align: right;">6.624</td>
+<td style="text-align: right;">8.81</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>比值高也可能很弱。</strong> 在四档单位方向中，S3 于 λ=.03 的相对增益最大，平均信息却只有 λ=1 的约 0.36%。平衡 .3 时 S3 的平均 FI 下界为 135.22，同台静态上界约 33.74。若没有任何背景地址，所有 \(x_j(0)\) 相同，局部零振幅的码序分布也相同，平均 Fisher 信息恰为若干静态设计的凸组合，无法超过其中最好的固定方案。这正是该构造依赖的额外条件。少数对照的单个极点驻留小于 .01，表中这类条目是连续时间松弛比较。下一节重新检查有限判别路径。<a href="data/matched_modes.csv">完整表含最短驻留</a> · <a href="data/catalog.npz">设计方向和真实目标</a> · <a href="data/catalog_gain.csv">分开量化无配平条件和低信噪声</a></p>
+<p><strong>对照固定馈电的同一几何。</strong> S2 在单位 .03、平衡 .3 的同台静态最优平均信息分别为 1.6662、25.3535。依次换为 S3 同台静态则为 1.9380、33.7381。S3 反馈相对允许实际校准容差的 S2 静态上限分别至少 5.2845 和 5.3334 倍。这两个数同时含接线与选码收益。相对放宽后的 S3 自身静态上限分别至少 4.54337 和 4.00797 倍。S2 虽然不能改变馈电位置，平衡 .1 和 .03 的反馈也能超过四倍，但它们在 S2 的平均信息下界仅为 17.97 和 2.37 左右。</p>
+<p><strong>反馈需要多快。</strong> 固定墙钟和瞬时入射功率，把实际选择后缀的额外时延折算为后 16 码积分的损失比例 \(\varepsilon\)。前缀照旧，后缀等比缩短。每段都单独配平，故单位有效采时的两项平均功率仍等同，仪器总能量相应变少。设 \(h,t\) 分别为前缀和保守后缀信息对静态上限的比，则 \(G_\varepsilon\ge h+(1-\varepsilon)t\)。平衡 .3 给 \(h\simeq.2,t\simeq3.80798\)。放宽校准容差后，损失比例超过 <strong>0.2094%</strong> 时这条四倍证书不再成立。单位 .03 的余量约 12.51%。此项是积分时间敏感性分析，未测量实际控制器的绝对时延。<a href="data/mode_gate.csv">各方向敏感性，负余量指理想条件也未取得证书</a></p>
+<h2 id="4">4　从局部信息到可判别的两个真实材料</h2>
+<p>对每类取 \(x_{j,\pm}=\mu_j\mathbf1\pm a v_j\)，两个符号先验各半。每个波都按完整非线性方程重算。目标变为只判正负，两种策略在采集前都知道 32 个候选模板及先验，都不知道实际类别 \(j\) 和符号。静态策略必须在看到数据前确定全部开关和驻留，<strong>允许在采完以后额外告知其真实类别</strong>。若在采集前就告知 \(j\)，对手可以为该类单独选码，此时下述静态下界不适用。</p>
+<p>令 \(d_{jc}=\|F_c(x_{j,+})-F_c(x_{j,-})\|/\sigma\)。给定类别和静态方案，最佳判别错误率为 \(\Phi(-\sqrt{D_j^2}/2)\)，其中 \(D_j^2=\sum_c w_c d_{jc}^2\)。给定 \(u\ge0\)，函数 \(\Phi(-\sqrt u/2)\) 递减且凸。用第 2 节全态线性规划给平均平方距离作上界，再用 Jensen 不等式，</p>
+<p>\[
+\overline p_{\rm static}\ \ge\
+\Phi\left(-\tfrac12\sqrt{20 B(\operatorname{avg}_j d_{jc}^2)}\right).
+\]</p>
+<p>即便静态方案在采集前随机选取，这个下界仍成立。给定类后再选最优判则已经偏袒了静态对手。</p>
+<p>自适应方案不能读取类别。前四个时隙只用于把带噪复波归到最近的未扰动背景，随后按该类的第 3.2 节固定极点采 16 次。时隙由等效驻留按重复测量展开，每一步都计热噪。S2 的单位方向另用平衡 .3 的已定探测极点，处理原始极点有一项短于 .01 的情况。每种实际选择都满足相同首返、球功率与总积分。判正负完全舍弃前四码，只用这 16 次中的新噪声。</p>
+<p><img alt="物理变化的正交切面和前缀、后缀的实际路由" src="figures/witness_modes.png" /></p>
+<p><strong>图 B</strong>　同一 S3 室内电磁模型上的平衡 .3、幅度 .10。左侧按每类最大绝对变化单元取三个切面，色条为对比度相对均匀背景的增减。右侧 P 列为共同前四码，各类为后续十六码的路由时间占比，按列分别归一。四位选择字从最低位起依次对应四面墙，1 表示该面从中央带切换到指定侧带。每条路线的离散端接和积分仍可不同。图中类号从 1 起，公式背景下标从 0 起。<a href="figures/witness_modes.pdf">矢量图</a> · <a href="data/finite_S3_balanced_0.1.npz">实际电路编号、驻留、读数与判断</a></p>
+<p>前缀的名义白化均值为 \(m_j\)，真值为 \(m_j+\delta_{j,\pm}\)。设 \(u_{jk}\) 是从 \(m_j\) 指向 \(m_k\) 的单位向量。按实化的高斯投影，分类错率不超过</p>
+<p>\[
+\epsilon_{j,\pm}=\min\left(1,\sum_{k\ne j}
+\Phi\left(\delta_{j,\pm}^Tu_{jk}-\tfrac12\|m_j-m_k\|\right)\right).
+\]</p>
+<p>分类正确时，设后段两点距离平方为 \(T_{jj}\)，精确错误率是 \(p_j=\Phi(-\sqrt{T_{jj}}/2)\)。以错误分类后必判错放宽，得到可实施判别器的上界 \(\operatorname{avg}_{j,\pm}[\epsilon_{j,\pm}+(1-\epsilon_{j,\pm})p_j]\)。实际风险与 \(\operatorname{avg}_j p_j\) 相差至多 \(\operatorname{avg}_{j,\pm}\epsilon_{j,\pm}\)。各类的前缀两点距离平方记为 \(h_j\)，则两种符号方向各自的<strong>类别条件 KL 散度再平均</strong>至少为 \(\operatorname{avg}_j[h_j+(1-\epsilon_{j,\pm})T_{jj}]/2\)。表中 KL 比取两个方向中较小者，再除以同台任一静态策略的平均 KL 上界。未把混合分布的散度替换为条件散度。</p>
+<p><img alt="真实接线与背景变化模式的可控性、解析误判率和模拟" src="figures/catalogue.png" /></p>
+<p><strong>图 C</strong>　(a) 对应单位方向 λ=.03。真类在行，列为前缀决定的后段策略。按对角正确聚焦的信息归一化，色标下限 −25 dB。(b) 真实三态与插损下的局部信息比，三台使用同一物理变化。(c,d) S3 有限幅度判正负。深色为给静态对手的错误率下界，橙线是可实施动态策略的错误率上界。圆点为独立热噪声模拟的频率，受抽样误差影响。<a href="figures/catalogue.pdf">矢量 PDF</a> · <a href="figures/catalogue.svg">SVG</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>S3 方向</th>
+<th style="text-align: right;">扰动幅度 \(a\)</th>
+<th style="text-align: right;">条件 KL 比下界</th>
+<th style="text-align: right;">任意静态错误率下界</th>
+<th style="text-align: right;">自适应解析上界</th>
+<th style="text-align: right;">自适应模拟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单位 .03</td>
+<td style="text-align: right;">.05</td>
+<td style="text-align: right;">4.5433</td>
+<td style="text-align: right;">47.23%</td>
+<td style="text-align: right;">44.51%</td>
+<td style="text-align: right;">44.74%</td>
+</tr>
+<tr>
+<td>单位 .03</td>
+<td style="text-align: right;">.10</td>
+<td style="text-align: right;">4.5432</td>
+<td style="text-align: right;">44.46%</td>
+<td style="text-align: right;">39.16%</td>
+<td style="text-align: right;">39.59%</td>
+</tr>
+<tr>
+<td>单位 .03</td>
+<td style="text-align: right;">.20</td>
+<td style="text-align: right;">4.5428</td>
+<td style="text-align: right;">39.03%</td>
+<td style="text-align: right;">29.32%</td>
+<td style="text-align: right;">29.68%</td>
+</tr>
+<tr>
+<td>平衡 .3</td>
+<td style="text-align: right;">.02</td>
+<td style="text-align: right;">4.0080</td>
+<td style="text-align: right;">45.38%</td>
+<td style="text-align: right;">41.04%</td>
+<td style="text-align: right;">41.30%</td>
+</tr>
+<tr>
+<td>平衡 .3</td>
+<td style="text-align: right;">.05</td>
+<td style="text-align: right;">4.0080</td>
+<td style="text-align: right;">38.57%</td>
+<td style="text-align: right;">28.56%</td>
+<td style="text-align: right;">28.84%</td>
+</tr>
+<tr>
+<td>平衡 .3</td>
+<td style="text-align: right;">.10</td>
+<td style="text-align: right;">4.0080</td>
+<td style="text-align: right;">28.07%</td>
+<td style="text-align: right;">12.88%</td>
+<td style="text-align: right;">12.77%</td>
+</tr>
+</tbody>
+</table></div>
+<p>表值四舍五入。<strong>平衡 .3、幅度 .10</strong> 的 S3 静态错误率至少 28.0673%，动态错误率至多 12.8800%，S1、S2 动态分别为 32.2393%、21.1767% 左右。S3 的目标材料值均在盒内，前缀分类误差概率小于 \(10^{-534}\)。因此即使不直接使用概率极小的事件，闭式尾概率已足以区分设计。无已知背景地址时，不能据上述结果推断反馈收益。</p>
+<p><strong>模拟比解析上界高是否矛盾。</strong> 单位 .03、幅度 .20 时，平均背景分类错误率小于 \(10^{-574}\)。正负判决的闭式期望为 29.32329808%，保留位数内与总风险相同。每个背景各模拟正、负 1024 次，给定前缀判断正确，后段热噪声全部独立。故错误总数是 16 个不同成功率的 \(\operatorname{Binom}(2048,p_j)\) 之和。数值卷积给出的中央 95% 预测区间为 9449–9769 次，即 28.8361%–29.8126%。实际 9726/32768 为 29.6814%，与闭式期望相差 1.44 个标准差，等尾双侧概率约 .153。另由独立有界指示变量的 Hoeffding 不等式，模拟样本对平均风险的 95% 保守置信区间为 28.9311%–30.4316%。概率上界约束的是期望风险。一次有限抽样的频率可以越过它。信号强度、正负和背景都不增加独立材料数。<a href="data/finite.csv">全部 18 组结果</a> · <a href="data/finite_risk.csv">闭式概率与抽样不确定度</a> · <a href="data/finite_S3_balanced_0.1.npz">3D 完整有限波、驻留与逐次判别</a></p>
+<h2 id="5">5　如何复核</h2>
+<p>装置、采时与噪声见<a href="../freeze.html">父级冻结协议</a>。本目录内 <code>bash reproduce.sh --verify</code> 从已有数值重新求解有源口与寄生口的 Schur 补。它先消去八个寄生电流，独立于全矩阵批量求解。三组全态新增信号曲线复算相对差最大 \(1.16\times10^{-14}\)。72 个 12³ 线性规划的全状态不等式复算未发现正违反量。96 条 S3 有限判别路径重算的两点平方距离最大相对差 \(7.16\times10^{-11}\)，最大双功率相对差 \(1.47\times10^{-14}\)。<a href="data/verification.json">独立复核</a> · <a href="verify.py">关键脚本</a></p>
+<p>独立 Schur 实现还按 16 个背景、两种符号遍历全部电路，重算 18 组静态判别约束。最大的相对对偶违反为 \(3.37\times10^{-11}\) 以下，外移截距后最坏相对间隙小于 \(1.78\times10^{-11}\)，平均功率相对差小于 \(2.11\times10^{-15}\)。额外计入 \(2\times10^{-10}\) 的相对计算余量和 \(10^{-5}\) dB 校准容差，平衡 .3、幅度 .10 的 S3 静态错误率仍至少 28.06736%，条件 KL 比至少 4.008017。可用 <code>python verify.py --secants</code> 单独核对。该步墙钟 163.27 秒，CPU 65.91 秒，峰值约 158 MiB。<a href="data/secants_check.csv">全态数值复核</a> · <a href="data/finite_gate.csv">放宽后逐组数值</a> · <a href="sensitivity.py">计算容差与时延</a></p>
+<ul>
+<li><code>bash reproduce.sh --figures</code> 从已存数据重画。<code>bash reproduce.sh --full</code> 供新复制的研究目录使用，先按父级重建装置、16³ 标定球、预定码、旧件 12³ 的波。该命令按原规定调用各脚本，重算数据会覆盖本目录生成件。实际实验分支逐一执行，追加检验使用同一组冻结参数。<code>oracle.py</code> 产生逐码局部信息暂存，<code>constrained.py</code> 求支持平面，<code>old.py</code> 单独处理历史原始 12³。<code>finite.py</code> 和 <code>risk.py</code> 分别复现含噪路径、闭式错误率与分层精确卷积。<code>synthesis.py</code> 仅复现早期粗筛低维可控性的数值探索，不参与论文主表。</li>
+<li>M4 CPU，单线程 BLAS。复用父级 RWG 缓存时，S1 增量约 5.61 秒、S2 同材料对约 1.12 秒。三个装置在 8³ 的四频扫描约 30.56 秒，跨硬件等波对与计划约 20.25 秒。600 个规划和前缀复算约 10.74 秒。重新装配旧件 12³ 和 72 个全状态规划墙钟 164.64 秒，CPU 60.44 秒，峰值约 373 MiB。18 组有限幅度判别墙钟 259.96 秒，CPU 183.75 秒，峰值约 316 MiB。背景目录设计与局部扫描进程峰值约 431 MiB。所报分支计时单独保存在 <code>data/*_cost.json</code>，父级金属预建成本另算。多任务同时运行时墙钟与 CPU 时间不能等同。</li>
+<li>原探索保留强弱对照。校准目录开发时用原腔加假想换接粗看方向可选择性，首次试运行将工作数组和小型摘要写到同名暂存文件，读取前缀字段失败。正式算例将两者放在不同目录，三台逐一重算。没有从该次失败取任何上表端点。<a href="data/exploration.txt">第一轮方向粗筛</a> · <a href="data/dev_timing.txt">失败前的开发进程用时</a></li>
+<li>上界中去掉了控制器时延、器件瞬态、校准估计不确定性和额外开关噪声。指定电抗档、金属网格、已知标定、独立高斯热噪声和材料方向共同决定数值。反馈存在性见证不声称达到实物相同时延或分辨率。把一种已知局部目标的精度替换成一般形状的成像质量会超出证据范围。</li>
+</ul></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/tap-tcm-hardware-codesign-20261213/research/tap_tcm_hardware_codesign_flagship_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-tcm-hardware-codesign-20261213">复算包</a></footer></body></html>

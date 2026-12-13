@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三维重建逐件对照 · Port–Maxwell</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7f8;color:#153149;font:15px/1.62 system-ui;margin:0}main{max-width:1240px;margin:auto;padding:24px}a{color:#056661}nav{display:flex;gap:24px;flex-wrap:wrap}nav b{margin-right:auto;letter-spacing:.09em}h1{font-size:clamp(23px,4vw,39px);margin-bottom:0}select,input,button{font:inherit;accent-color:#00796e;color:inherit}select,button{border:1px solid #92b7bd;padding:6px 8px;background:white;border-radius:4px}label{display:inline-block;padding-right:15px;margin-block:5px}input{vertical-align:middle}output{font-variant-numeric:tabular-nums}#controls,article{border:1px solid #dfe8eb;background:white;border-radius:7px;padding:13px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px}article h2{display:flex;justify-content:space-between;margin:0 0 10px;font-size:17px}canvas{width:100%;display:block;image-rendering:pixelated}table{width:100%;font-variant-numeric:tabular-nums}td{padding-top:.4em}td:nth-child(2n){text-align:right;font-weight:620}td:nth-child(3){text-align:right}small{color:#496375}#bar{height:13px;max-width:320px;display:inline-block}#f{font-size:17px;color:#006e63}span{font-weight:500;font-size:14px}button{cursor:pointer}
+</style><main><nav><b>PORT–MAXWELL　 /　 PILLAR 2</b><a href="index.html">主文</a><a href="hardware.html">硬件</a><a href="handoff.html">复现</a></nav>
+<h1>移动切面，检查遗漏的材料与孔洞</h1><p>全波体积重建采用共同物理范围和色阶。左下角为两坐标的负端。图中数值来自离线评分，切换读出只改变复波比较任务。</p>
+<div id="controls">
+<label>批次 <select id="key"><option value="new">首批盲测</option><option value="confirm">独立确认</option><option value="old">历史六件</option></select></label>
+<label>材料 <select id="spec"></select></label><label>截面 <select id="axis"><option value="2">XY</option><option value="1">XZ</option><option value="0">YZ</option></select></label>
+<label>读出 <select id="read"><option value="">共同 S1 清洁波</option><option value="_own">自身清洁波</option><option value="_obs">共同 S1 含噪波</option></select></label><br>
+<label>位置 <input type="range" min="0" max="239" value="119" id="slice"><output id="dist"></output></label><button id="reset">回到中面</button>　<label><input type="checkbox" id="mask"> 仅显示 χ ≥ 0.30</label>　
+<span>0 <canvas width="256" height="1" id="bar"></canvas> 2.4+　χ</span><div id="f"></div></div>
+<div id="grid"></div>
+<p>H 是 3 GHz 的八口扣空复波，O 是 3.60 GHz 十二口扣空复波。体积比是 χ ≥ .30 的估计体积与参考体积之比。材料指标按两个原网格的公共细分计算，网页色阶封顶及显示取整不影响评分。结构先验只在独立确认批另作验证，首批是已曝光后的探索。S3 的 10³ 解从 8³ 主解启动。</p>
+<div id="links"></div></main>
+<script>
+const db=@@PAYLOAD@@, cmap=@@COLOR@@, $=s=>document.getElementById(s);
+const names={truth:'真值',S1:'S1 原腔',S2:'S2 固定错位',S3:'S3 稀疏换接',VV:'VV 两步估网',VVstrong:'VV 无源与一阶项',shapeS2:'S2 结构先验',shapeS3:'S3 结构先验',S3fine:'S3 加密'};
+const families={'Hollow':'空心体','Core / shell':'偏心核壳','Separated':'分离多体','Warped':'不规则体','Historical':'历史材料'};
+const clr=v=>'rgb('+cmap[Math.min(255,Math.max(0,Math.round(255*v/2.4)))].join(',')+')';
+function draw(){
+ const key=$('key').value, j=Number($('spec').value), p=db[key][j], t=(.5+Number($('slice').value))/240, axis=Number($('axis').value), display=$('read').value;
+ $('dist').value=' '+(23.9834*(t-.5)).toFixed(2)+' mm';
+ $('f').textContent=p.id+'　'+families[p.type];
+ $('links').innerHTML='<a href="figures/atlas_'+key+'.pdf#page='+(j+1)+'">该件三切面和等值面矢量图</a>　·　<a href="data/samples.csv">完整逐件评分</a>';
+ let grid=$('grid');grid.replaceChildren();
+ for (let [id,v] of Object.entries(p.sets)){
+  let a=document.createElement('article'),n=v.n,m=v.m, k=Math.floor(t*n);
+  a.innerHTML='<h2>'+names[id]+'<span>'+n+'³</span></h2><canvas width="'+n+'" height="'+n+'"></canvas>';
+  let ctx=a.querySelector('canvas').getContext('2d');
+  for(let x=0;x<n;x++)for(let y=0;y<n;y++){
+   let q=[x,y];q.splice(axis,0,k);let z=v.a[(q[0]*n+q[1])*n+q[2]]/10000;
+   ctx.fillStyle=$('mask').checked?(z>=.30?'#08695e':'#eef4f7'):clr(z);ctx.fillRect(x,n-1-y,1,1)
+  }
+  const f=u=>u.toFixed(3), pct=u=>(100*u).toFixed(2)+'%';
+  a.insertAdjacentHTML('beforeend',id==='truth'?'<p>分片常值参考场<br>当前第 '+(k+1)+' 层</p><small>8³ 最小相对 L²　'+f(p.sets.S1.m.projection)+'</small>':'<table><tr><td>相对 L²</td><td>'+f(m.rel)+'</td><td>IoU</td><td>'+f(m.IoU)+'</td></tr><tr><td>H</td><td>'+pct(m['H'+display])+'</td><td>O</td><td>'+pct(m['O'+display])+'</td></tr><tr><td>内区</td><td>'+f(m.inside)+'</td><td>体积比</td><td>'+f(m.volume)+'</td></tr></table>');
+  grid.appendChild(a);
+ }
+}
+function init(){let el=$('spec');el.replaceChildren();db[$('key').value].forEach((p,k)=>el.add(new Option(p.id,k)));draw()}
+$('key').onchange=init;for(let x of ['read','spec','axis','slice','mask'])$(x).oninput=draw;$('reset').onclick=()=>{$('slice').value=119;draw()};
+const ctx=$('bar').getContext('2d');for(let k=0;k<256;k++){ctx.fillStyle=clr(2.4*k/255);ctx.fillRect(k,0,1,1)}init()
+</script></html>

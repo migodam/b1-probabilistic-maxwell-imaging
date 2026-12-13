@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>静态十二带阵列、三态端接与稀疏换接 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PILLAR 2</strong><a href="index.html">主报告</a><a href="theory.html">理论</a><a href="explore.html">逐件切片</a><a aria-current="page" href="hardware.html">硬件</a><a href="ceilings/index.html">上限</a><a href="shape/index.html">界面</a><a href="modal/index.html">特征模</a><a href="surface/index.html">非球反演</a><a href="handoff.html">复现</a></nav><main><h1 id="_1">静态十二带阵列、三态端接与稀疏换接</h1>
+<p><a href="index.html">主文</a> · <a href="data/geometry.json">设计几何</a> · <a href="hardware/ports.csv">毫米坐标</a> · <a href="hardware/commands.csv">全控制字</a> · <a href="hardware/branches.csv">分频阻抗表</a></p>
+<p><strong>工程选择。</strong> 优先评估固定四驱动的错高、倾斜带阵。S3 是需八个物理驱动候选时的选件。三档机构都固定不动。直接把三颗电感分别串接 PIN 的初稿在关断电容下严重失谐。公共电感前置的改版挽回了大部分性能。证据截至电磁与等效电路联合模拟，未达到样机或可量产认证。</p>
+<p><img alt="固定布局、选择器与预测代价" src="figures/hardware.png" /></p>
+<p><strong>图 H1</strong>　<a href="figures/hardware.pdf">矢量图</a>。上排将四个侧面的带投影分别画在各自墙面坐标内。沿 +x、−x 面横轴为 +y，沿 +y、−y 面横轴为 +x，纵向均为 +z。金色是常规驱动，绿色是可被 S3 换接的副口，蓝色始终作寄生。投影重叠处的真实径向位置不同。下左给出 S3 四个选择器在各频接副口的驻留比例。下右为材料误差与共同任务迁移范数的两目标比较，朝左下改善。点面积随可检秩变化，S3 对 S2 没有同时改善所有指标。</p>
+<h2 id="1">1　坐标、截面与制造图</h2>
+<ul>
+<li>腔体内尺寸 \(0.76\times0.66\times0.56\,\lambda_0^3\)，即约 75.95 × 65.95 × 55.96 mm。原点为未折顶盒中心。成像体域边长 23.98 mm。十二根带均长 29.98 mm、宽 2.40 mm。分组沿 +x、+y、−x、−y 面排列。S2、S3 共享完整几何。顶面中心向内 0.899 mm，四条边保持原位。转角为相对 +z 朝该面正横轴的有符号角。S2 的包围盒最小裕度约 3.46 mm，严格扣除折顶最大深度仍有正余量。未为连接器、螺丝或走线做间隙验证。</li>
+<li><a href="hardware/S1_inside_mm.csv">S1 腔内顶点</a>与<a href="hardware/S2_inside_mm.csv">S2 腔内顶点</a>给内表面八角及顶心。每根带在 <a href="hardware/ports.csv">ports.csv</a> 给出中心、长轴、宽轴及端点。局部点为 \(c+u\hat l+v\hat w\)。供装配预览的 <a href="hardware/S1.scad">S1.scad</a> 与 <a href="hardware/S2.scad">S2.scad</a> 用透明体标腔内边界，示意 0.20 mm 馈缝与 0.05 mm 金属厚度。数值解采用零厚薄片及中心边 delta 馈隙，没有把这些预览厚度计入正演。不得把预览文件作为已验过的 PCB 或加工图下单。</li>
+<li>片阻统一为 0.15 Ω/□，代表有损边界。馈源尺寸、平衡变换、支架介质、偏置、电缆、焊盘、金属接缝与壁厚均会改变实际端口算子。原三角网和 <a href="figures/pec_sphere.pdf">Mie 复核</a>可查各自离散范围。</li>
+</ul>
+<h2 id="2">2　连接表与元件量级</h2>
+<p>每个采集时隙用四个时分激励，保留十个独立互易读数。S1 和 S2 的四通道始终为物理口 1、4、7、10，全部编号从零起。S3 的四个二选一逻辑组为 \((1,0),(4,5),(7,8),(10,9)\)。掩码第 \(j\) 位为一选右端。该组未选口接入寄生终端。可用一组联动双刀换接将 RF 输入与寄生母端同时送往这对带，或用联动选择器加互锁端接。四个逻辑比特不代表整机只有四个单刀器件。S3 每码仍有四个主动端，八个寄生端。3 GHz 禁止换接，防止直接把隐藏子块当作输入。</p>
+<p><a href="hardware/commands.csv">commands.csv</a> 含主线及改版各 240 条。<code>slot</code> 是频内顺序，<code>src0…3</code> 是驱动带编号，<code>P0…11</code> 为各带实际三态编号，<code>dwell</code> 为相对驻留。每频总和 20，主方案范围 0.035 至 5.0674。天线固定，编码器随频率和时隙选支路。四个常规调谐状态依次为 2、2、1、0。主方案每带预留 4.7、8.2、10 nH 三个档位，十二带共 36 颗候选电感及各自开关。设计无需机械调谐。</p>
+<p>采用 <a href="https://www.coilcraft.com/en-us/products/rf/ceramic-core-chip-inductors/0402-%281005%29/0402dc/">Coilcraft 0402DC 型录</a> 中相应自谐振频率典型值 12.7、8.3、7.4 GHz。建模为</p>
+<p>\[
+X(f)=\frac{2\pi fL}{1-(f/f_{\rm SRF})^2},\qquad
+Z_{\rm on}=1.5+X(f)/Q+jX(f).
+\]</p>
+<p>训练频率内主线 \(X\) 约 83.5 至 283.3 Ω。\(Q=30,50,80\) 为电抗支路假设，含开关后的总 Q 还要低。\(1.5\,\Omega\) 和 \(0.15\) pF 取自 <a href="https://www.skyworksinc.com/-/media/FB11B5131DC84F2BA277057427922AF1.pdf">Skyworks SMP1345 数据表</a> 的导通与关断参数量级。它们不等于装配后各频实测。S3 主方案单程 0.45 dB，改版按分频 0.40/0.50 dB，用 <a href="https://www.psemi.com/pdf/datasheets/pe42422ds.pdf">pSemi PE42422 数据表</a> 中相应频带的典型插损估计单条通路。实际穿过多级器件时须叠加级联损耗，隔离泄漏和切换瞬态也须实测。以上不是元件选型的全带保证。</p>
+<h2 id="3">3　两条回波约束</h2>
+<p>以空腔物理网络为参考，将所有口统一无耗平移 \(jX_t\)，驱动口包含各自 ESR。\(S^0_{AB}\) 为此参考的主动至寄生传输，\(\Gamma_B=(L_B-jX_t-Z_0)(L_B-jX_t+Z_0)^{-1}\)。首返只算寄生反射一次，\(D\) 为仿真测量所用的全往返目标差分波。以频内驻留 \(w_c\) 求平均，</p>
+<p>\[
+p_c=\left(\frac{\|g^2S^0_{AB}\Gamma_B S^0_{BA}\|_F^2}{16},
+\frac{\|\operatorname{ut}(D_{\rm ball})\|_2^2}{10}\right),\qquad
+\sum_c w_cp_c=20\bar p,\quad\sum_c w_c=20.
+\]</p>
+<p><code>ut</code> 只取上三角。标定球半径 \(0.075\lambda_0\)、\(\chi=1.5\)，在独立 16³ 网格每胞 7³ 点积分。三台同频可实现的功率对为三个凸包交集。以 S1 平均值归一两个坐标，最大化交集内切圆半径。S3 选型每个寄生码配一个循环掩码，3 GHz 例外。设计用子集，先知上限另用完整路由集。驻留用正下界线性可行解启动，最小化相对等驻留的平方偏差。两条功率匹配在选定参考面上成立，改变参考阻抗或换一颗球需重算。未知体模绝不二次缩放。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>GHz</th>
+<th style="text-align: right;">主线首返 dB</th>
+<th style="text-align: right;">主线标定球 dB</th>
+<th style="text-align: right;">S3 物理路由数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.70</td>
+<td style="text-align: right;">−17.4341</td>
+<td style="text-align: right;">−46.3226</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>3.00</td>
+<td style="text-align: right;">−22.8622</td>
+<td style="text-align: right;">−41.5265</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>3.15</td>
+<td style="text-align: right;">−22.3901</td>
+<td style="text-align: right;">−29.9417</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>3.50</td>
+<td style="text-align: right;">−14.6300</td>
+<td style="text-align: right;">−33.6257</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/echo.csv">驻留和两种回波</a> · <a href="data/audit_physics.csv">独立 Schur 复核</a>。独立消去被动电流得到的最大配平偏差 \(1.62\times10^{-13}\) dB。制造、Q 或网格扰动时冻结命令，不对事后真实场强追平。</p>
+<h2 id="4">4　关断支路的反证与电路改版</h2>
+<p>三支路并联，一个导通，另两个各经 \(C_{\rm off}\) 残余耦合。设选中路径串联阻抗为 \(\ell\)，含驱动源阻或寄生短接，关断电感与电容串联的并联总导纳为 \(Y\)。节点电压 \(v\) 和流入金属的 \(i\) 满足 \((v_g-v)/\ell=i+Yv\)。记 \(u=1/(1+\ell Y)\)，则 \(v=u v_g-u\ell i\)。若在母线和带之间加入固定公共阻抗 \(z_c\)，天线电压为 \(v-z_ci\)。故等效串阻为 \(z_c+u\ell\)，馈源幅度乘 \(u\)，接收端也乘 \(u\)，还有直接项 \(1-2Z_0Yu\)。这给出 <a href="pin.py">pin.py</a> 与 <a href="split.py">split.py</a> 两种电路。KCL 在独立节点电流上复核，改版最大相对残差 \(6.03\times10^{-16}\)。</p>
+<p>原三档直接并联，\(C_{\rm off}=0.15\) pF 使 S2 在 3.15 GHz 标定球响应从 −29.94 dB 变为 −70.75 dB，单频仅余 2 个方向。<a href="data/pin_sweep.csv">关态扫描</a>给出中间电容的结果。即使对反演公开这个电路，首批 S3 材料误差仍为 .825。</p>
+<p>改版每个带前共用 4.7 nH，在其后选短接、3.3 或 3.9 nH，相应非零分支自谐振 14.2 和 12.7 GHz。短接仍计入 PIN 导通电阻。每带三颗电感，三条开关路径。公共电感不再串入两个关断回路。固定原 S2/S3 金属，重做四频计划和驻留。改版三台间通过独立的双功率配平，<strong>与主线的功率目标不同</strong>，禁止把跨表变化全部归给某一颗器件。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>改版</th>
+<th style="text-align: right;">四频可检秩</th>
+<th style="text-align: right;">首批材料 L²</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">四门通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">.609</td>
+<td style="text-align: right;">.606</td>
+<td style="text-align: right;">1/8</td>
+</tr>
+<tr>
+<td>S2</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">.517</td>
+<td style="text-align: right;">.656</td>
+<td style="text-align: right;">2/8</td>
+</tr>
+<tr>
+<td>S3</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">.515</td>
+<td style="text-align: right;">.668</td>
+<td style="text-align: right;">2/8</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/split_plans.json">改版计划</a> · <a href="data/split_echo.csv">各频验算</a>。改版是在主盲测暴露后提出，未动用未知对象选择驻留。全态上界只对原终端集合给出，不能移用到这个电路。H、O 留出仍以统一匹配测量夹具定义，未把 PIN 开关接在留出测量通路上。</p>
+<h2 id="5">5　装配误差</h2>
+<p>每根带的三个局部位置坐标各服从 ±0.30 mm 的均匀扰动，带内转角 ±1°，12×3 个支路 ESR 比例误差 ±10%，被动反射相位或主动单程相位 ±1°。相位角不定义电阻公差，因而 ESR 另定比例。对同一器件跨频保留同一误差方向。半量和全量沿相同方向。12 组独立装配种子逐次重装配金属，比较 8³ 空场雅可比。只有第一组额外为八件物体重算 16³ 全波及完整反演。其余 11 组没有提供成像胜率。</p>
+<p>台架补偿使用测得的完整空场 12 口阻抗和理想已知的开关载荷、相位。几何复测在空网络锚定下进一步重装配金属，位置残差 ±20 μm、角度 ±0.05°、主动相位残差 ±0.05°、端接有效电阻 ±0.5%，被动复电抗相位由已知负载给出。这一有利情形约束说明需要什么标定能力，未以真实工装验证。若只能取得四个端口，完整空阻抗还需要额外工序，不能免费假定。</p>
+<p><a href="acquire.py">误差生成</a> · <a href="instrument.py">终端和接收</a> · <a href="metrology.py">台架与几何复测</a> · <a href="data/lots.csv">装配序列</a> · <a href="data/drift.csv">响应漂移</a></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/tap-tcm-hardware-codesign-20261213/research/tap_tcm_hardware_codesign_flagship_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-tcm-hardware-codesign-20261213">复算包</a></footer></body></html>

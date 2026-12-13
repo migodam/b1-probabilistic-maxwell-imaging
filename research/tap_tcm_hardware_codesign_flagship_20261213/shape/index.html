@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从自由体素到连续界面能否减少几何歧义 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PILLAR 2</strong><a href="../index.html">主报告</a><a href="../theory.html">理论</a><a href="../explore.html">逐件切片</a><a href="../hardware.html">硬件</a><a href="../ceilings/index.html">上限</a><a aria-current="page" href="../shape/index.html">界面</a><a href="../modal/index.html">特征模</a><a href="../surface/index.html">非球反演</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">从自由体素到连续界面能否减少几何歧义</h1>
+<h2 id="_2">结论和证据范围</h2>
+<p><strong>主要发现。</strong> 首批与确认批共 16 件材料，三臂配对的 48 个拟合中有 45 个降低了主动残差平方。确认批 24 个输出均未选择内外层模型。独立合成反例也显示，最小选择分数可以对应一个丢失孔洞的实心解。因此，主动波的一致性无法单独确认内部拓扑。</p>
+<p><strong>物理问题。</strong> 主动口的材料雅可比存在大量弱方向。若界面可由少量几何参数描述，切线只需在这些允许的形变方向上可观测。相同边界近似也可能把空腔填平、把多个物体合并。我们检验在固定硬件与预算下，减少外形自由度能否改善带噪观测的一致性，并将图像与留出波交给独立评分环节。</p>
+<p><strong>数据隔离。</strong> <code>new</code> 是首批八件的事后补充。实现人预先获知其自由体素主结果的 S3 汇总水平、通过数和两个难例编号，未查看分件结论。第二批 <code>confirm</code> 在<a href="freeze.html">流程锁定</a>后才交给求解程序。两批的每件物体分别用 S1、S2、S3 做配对观测。只有下列两个输入数组与物体有关。</p>
+<ul>
+<li><code>../data/legal/{arm}_main_{cohort}.npz</code> 的 <code>y</code> 提供 4 频 × 20 码 × 10 个互易上三角复通道。</li>
+<li><code>../data/fits/{arm}_main_{cohort}_primary_empty/{01..08}.npz</code> 的 <code>x</code> 提供同臂、同物体的主反演初值。</li>
+</ul>
+<p>不读类别、几何真值、留出波和独立评分。每臂使用同一冻结流程和固定调用数。所有结论限于给定采样、噪声与先验。本页只报道主动波和数值自检。完整图像、隐藏端口及带外判决见<a href="../index.html">主报告</a>。下文的 8 件始终按不同材料计数。</p>
+<h2 id="_3">主动观测结果</h2>
+<p>指标 \(r=\sqrt{\operatorname{median}_{i=1}^8\|v_i\|^2/1600}\) 以实轴噪声标准差为单位。\(d\) 表示局部复杂度惩罚的八件中位数。类别计数按自由体素、单体、内外层、两体、三体排列，描述求解器选中的几何族，不代表体模真实类型。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>硬件</th>
+<th style="text-align: right;">\(r\) 初值 → 终值</th>
+<th style="text-align: right;">\(d\) 初值 → 终值</th>
+<th style="text-align: right;">残差平方下降</th>
+<th style="text-align: right;">类别计数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new</td>
+<td>S1</td>
+<td style="text-align: right;">1.0112 → 1.0064</td>
+<td style="text-align: right;">23.5 → 7.3</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0 / 6 / 1 / 0 / 1</td>
+</tr>
+<tr>
+<td>new</td>
+<td>S2</td>
+<td style="text-align: right;">1.0123 → 1.0029</td>
+<td style="text-align: right;">49.0 → 13.9</td>
+<td style="text-align: right;">7/8</td>
+<td style="text-align: right;">0 / 4 / 0 / 2 / 2</td>
+</tr>
+<tr>
+<td>new</td>
+<td>S3</td>
+<td style="text-align: right;">1.0140 → 1.0044</td>
+<td style="text-align: right;">48.7 → 13.4</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0 / 4 / 0 / 3 / 1</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S1</td>
+<td style="text-align: right;">0.9915 → 0.9831</td>
+<td style="text-align: right;">23.3 → 8.8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0 / 3 / 0 / 3 / 2</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S2</td>
+<td style="text-align: right;">0.9886 → 0.9855</td>
+<td style="text-align: right;">48.6 → 17.1</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0 / 2 / 0 / 5 / 1</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S3</td>
+<td style="text-align: right;">0.9858 → 0.9807</td>
+<td style="text-align: right;">48.3 → 14.6</td>
+<td style="text-align: right;">6/8</td>
+<td style="text-align: right;">0 / 4 / 0 / 0 / 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>主动波择优会产生选择偏差，且复杂度惩罚允许付出小量残差换取更简单的模型。即使 \(r\) 接近 1，仍可能出现几何误判。不能用本表证明材料方向数增加，也不能仅凭残差给硬件排名。</p>
+<h2 id="_4">参数化与材料导数</h2>
+<p>用 8³ 体素步长 \(h=0.24\lambda_0/8=0.03\lambda_0\) 作长度单位，\(\lambda_0\) 取 3 GHz 自由空间波长。每个超椭球有中心 \(c\)、半轴 \(r_i\)、旋转向量 \(\omega\)、幂次 \(p\) 与对比度 \(a\)，共 11 个参数。以加权主轴 \(U\) 为方向初值，令 \(R=U\exp([\omega]_\times)\)。对一点 \(q\) 定义</p>
+<p>\[
+v=R^\mathsf{T}(q-c),\qquad y_i=v_i/r_i,\qquad
+\rho=\left(\sum_i |y_i|^p\right)^{1/p},\qquad
+u=\tfrac12+\tfrac34 t-\tfrac14 t^3,\quad
+t=\operatorname{clip}\big[(1-\rho)\bar r/b,-1,1\big].
+\]</p>
+<p>\(\bar r\) 为三半轴均值。先在粗格中心取 \(b=0.585\)，后在每粗格的 \(2^3\) 个子格中心取 \(b=0.30\)，子格材料的算术均值送入原来的 8³ 全波模型。\(b\) 控制归一化界面的平滑宽度。子格中心求积仅近似区域平均。对高度扁长的体元，水平集不能给出精确欧氏距离。</p>
+<ul>
+<li>单体给出 \(x=a_0u_0\)。内外层给出 \(x=u_0[(1-u_1)a_0+u_1a_1]\)，内层可偏心、转动并穿出外界面，\(a_1=0\) 可表示孔洞。</li>
+<li>两体和三体从 \(x=0\) 开始按固定顺序递推 \(x\gets(1-u_j)x+u_ja_j\)。重叠区域受顺序影响。此模型能近似部分非凸体，无法保证拓扑。</li>
+<li>中心每轴限制在 \([-3.65,3.65]\)，半轴取 \([0.42,4.25]\)，每个转角分量在 \([-1.4,1.4]\) rad，\(p\in[1.55,5.4]\)，对比度在 \([0.18,4]\)，内层下界放宽到 0。只在 ROI 内积分，允许界面被边界截断。</li>
+</ul>
+<p><a href="geometry.py">几何脚本</a>逐点求导。记 \(s=\sum_i |y_i|^p\)，在过渡带中</p>
+<p>\[
+\mathrm d \log\rho =
+\frac{\sum_i |y_i|^{p-1}\operatorname{sgn}(y_i)\mathrm d y_i}{s}
++\left(\frac{\sum_i |y_i|^p\log |y_i|}{p s}-\frac{\log s}{p^2}\right)\mathrm dp,
+\qquad
+\mathrm d u= \frac{3(1-t^2)}{4b}\{(1-\rho)\mathrm d\bar r-\bar r\,\mathrm d\rho\}.
+\]</p>
+<p>零坐标取连续极限。旋转使用 SO(3) 右雅可比 \(J_r\)，从 \(\mathrm dR=R[J_r(\omega)\mathrm d\omega]_\times\) 得 \(\mathrm dv=-R^\mathsf T\mathrm dc+[v]_\times J_r(\omega)\mathrm d\omega\)。代入 \(\mathrm dy_i=\mathrm dv_i/r_i-y_i\,\mathrm dr_i/r_i\)，按模型组合并对子格求均值即可得到 \(P=\partial x/\partial\theta\)。<a href="data/gradient_test.txt">中心差分自检</a>使用 \(10^{-6}\) 步长，在六种起点及两种采样密度共 12 组中，最大相对方向导数误差为 \(6.93\times10^{-10}\) 以内。</p>
+<h2 id="_5">极化率切线与全波择优</h2>
+<p>以 \(F(x)\) 表示原<a href="../invert.py">电磁求解器</a>返回的减空场主动波，含开关阻抗及路由插损。每个频码实轴按 \(\sqrt{w_{fk}}/0.0004\) 加权。白化实向量 \(v\) 由复残差 \(F(x)-y\) 的实部与虚部上下堆叠得到。同一初值的 \(B=D_xv\) 是原全波雅可比。几何推导中的点坐标 \(v\) 与本节残差符号分别使用。</p>
+<p>在参数内点且一阶近似有效时，\(D_\theta v=BP\)。取 \(Q\) 为 \(\operatorname{range}(P)\) 的标准正交基。在同一材料单位下，允许形变的最弱响应满足</p>
+<p>\[
+\min_{\delta x\in \operatorname{range}(P),\ \|\delta x\|=1}\|B\delta x\|
+= \sigma_{\min}(BQ)\ \ge\ \min_{\|\delta x\|=1}\|B\delta x\|.
+\]</p>
+<p>等号左侧来自代入 \(\delta x=Qz\) 并利用 \(\|Qz\|=\|z\|\)，右侧不等号来自可行集缩小。与此同时 \(\operatorname{rank}(BQ)\le\operatorname{rank}(B)\)。若真实形变具有切线外分量 \((I-QQ^\mathsf T)\delta x\)，即使无噪声，该分量的范数也是本次一阶材料拟合误差的下界。这组关系解释了几何先验可改善局部条件，同时也限制了可以声称的硬件增益。</p>
+<p>局部坐标 \(\alpha=x/(1+x/3)\) 的导数为 \((1+x/3)^{-2}\)。在材料锚点 \(x_*\) 上令 \(C=B\operatorname{diag}(1/\alpha'(x_*))\)，\(K=C^\mathsf TC\)，\(g=C^\mathsf Tv\)。这一步是可逆的参数变换。固定 \(z=\alpha(x_\theta)-\alpha(x_*)\)，未截断时</p>
+<p>\[
+\tfrac12\|v+Cz\|^2-\tfrac12\|v\|^2
+=\tfrac12 z^\mathsf TKz+g^\mathsf Tz.
+\]</p>
+<p>在自由体素初值上分解 \(K=V\operatorname{diag}(\lambda_i)V^\mathsf T\)。令 \(W=V\operatorname{diag}[L/(L+\lambda_i)]V^\mathsf T\)，将上式的 \(K,g\) 分别换为 \(H=WK+\tau I,b=Wg\)，用 \(\lambda_iL/(L+\lambda_i)\) 限制大曲率方向对初始几何拟合的影响。于是</p>
+<p>\[
+\psi(\theta)=\tfrac12 z^\mathsf TH z+b^\mathsf T z+
+\tfrac{\gamma}{2}\|D^{-1}(\theta-\theta_\text{start})\|^2.
+\]</p>
+<p>记 \(A=\operatorname{diag}(\alpha'(x_\theta))P\)。梯度为 \(A^\mathsf T(Hz+b)+\gamma D^{-2}(\theta-\theta_\text{start})\)。阻尼 Gauss–Newton 正规阵取 \(A^\mathsf THA+(\gamma+\mu)D^{-2}\)，尺度 \(D\) 见 <code>DAMP_STEP</code>。边界外向分量先固定再重算其余分量。按目标实际下降接受或增加阻尼，连续 5 次拒绝、尺度化步长小于 \(10^{-4}\) 或接受后下降小于 \(10^{-7}(1+|\psi_\text{old}|)\) 即结束本段。</p>
+<ol>
+<li>用 \((x_0-0.06\max x_0)_+^{1.35}\) 的一、二阶矩和加权聚类给出六个起点。单体一个，内外层两个，沿第一和第二主轴二分各一个，沿第一主轴三分一个。无分件分支。</li>
+<li>第一段取 \(H=I,b=0\)，后两段取 \((L,\tau)=(90,4),(3000,5)\)，分别最多 11、14、11 步，\(\gamma=0.002,0.03,0.04\)。前两段用粗格中心，第三段用子格平均。每族保留末段代理目标最小的起点。</li>
+<li>四个起点各用原全波重解，再以自身解为锚点，取 \(H=K,b=g\)，最多 10 步，\(\gamma=0.18\)，提出一次更新并重解。族内较优者参与排序。前两族各再提出两次更新，\(\gamma\) 先为 0.06，若接受则下一次为 0.025，否则为 1.1。所有可输出候选均经过全波复核。每臂每件恰好 \(1+4\times2+2\times2=13\) 次四频全波及雅可比，包含一次自由体素初值。</li>
+<li>令 \(M=BP\operatorname{diag}(\sigma_\theta)\)，每个体元的尺度向量是 \((1,1,1,0.8,0.8,0.8,0.48,0.48,0.48,1.4,0.9)\)。自由体素取 \(M=0.5B\)。候选按下式从小到大选择，平分时保留最早候选。</li>
+</ol>
+<p>\[
+d=\sum_i\frac{\sigma_i(M)^2}{1+\sigma_i(M)^2},
+\qquad \mathcal C=\tfrac12\|v\|^2+d .
+\]</p>
+<p>该 \(d\) 来自标准化切线岭回归的平滑矩阵迹，依赖人为选定的参数尺度。它没有计入多起点搜索、边界截断或自由体素的不均匀平滑先验，只是复杂度近似。它与硬件材料可检秩的定义不同。该规则没有利用留出波调参，仍存在对简单几何的偏好。</p>
+<h2 id="_6">反例、自检与计算成本</h2>
+<p><a href="data/synthetic_pilot.txt">独立合成检查</a>用 S2 的同网格偏心空腔考察程序。16 步自由体素初值的相对误差为 0.487，选中单体的误差为 0.307。末次内外层候选的主动残差平方为 1613.94，小于单体的 1627.13，但后者复杂度小，选解分数 824.25 胜过 824.61，孔洞随之丢失。此例说明连续材料误差和拓扑可以给出不同判断。该检查不计入两个八件批次。</p>
+<p><a href="verify.py">独立重放</a>重新计算了每个正式输出的四频主动波，最大绝对复波差为 0。用保存的几何参数及自由体素初值重建 624 个候选时，最大材料差为 0，对子格平均得到的正式解差异最大为 4.441e-16。所有候选的最大体积分方程相对残差为 3.445e-14，用保存的原波重算白化残差平方及选择准则时，差值除以 1 加原数值后的最大绝对值为 2.991e-16。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>硬件</th>
+<th style="text-align: right;">拟合墙钟 s</th>
+<th style="text-align: right;">拟合 CPU s</th>
+<th style="text-align: right;">重放墙钟 s</th>
+<th style="text-align: right;">重放 CPU s</th>
+<th style="text-align: right;">峰值 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new</td>
+<td>S1</td>
+<td style="text-align: right;">16.41</td>
+<td style="text-align: right;">15.75</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">439.3</td>
+</tr>
+<tr>
+<td>new</td>
+<td>S2</td>
+<td style="text-align: right;">15.91</td>
+<td style="text-align: right;">14.07</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">0.74</td>
+<td style="text-align: right;">439.3</td>
+</tr>
+<tr>
+<td>new</td>
+<td>S3</td>
+<td style="text-align: right;">12.70</td>
+<td style="text-align: right;">12.44</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">439.3</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S1</td>
+<td style="text-align: right;">7.85</td>
+<td style="text-align: right;">7.78</td>
+<td style="text-align: right;">0.53</td>
+<td style="text-align: right;">0.52</td>
+<td style="text-align: right;">362.0</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S2</td>
+<td style="text-align: right;">7.28</td>
+<td style="text-align: right;">7.16</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">368.9</td>
+</tr>
+<tr>
+<td>confirm</td>
+<td>S3</td>
+<td style="text-align: right;">7.68</td>
+<td style="text-align: right;">7.62</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">374.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Apple M4、macOS 26.6.2、Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1，BLAS 单线程。以上为每臂八件的增量，含装载缓存、13 候选几何搜索与重解、写出预测。不含初值反演、离线硬件建模及独立留出评分。两批拟合分项合计 67.83 墙钟秒、64.82 CPU 秒，独立重放另计 4.62 墙钟秒、3.60 CPU 秒。峰值读取进程的累计最高常驻集，多臂连续运行时后行可能继承前臂的峰值。各臂 CPU 与墙钟按调用分别计，重叠运行的墙钟不可视为总历时。</p>
+<h2 id="_7">文件与复算</h2>
+<ul>
+<li><a href="data/train_new.csv">首批训练摘要</a>与<a href="data/train_confirm.csv">确认批训练摘要</a>由 <a href="summarize.py">summarize.py</a> 生成。<code>fit_*.csv</code> 记录每件选择，<code>history_*.csv</code> 记录候选全波历史，<code>cost_*.csv</code> 给出拟合总成本，<code>verify_*.csv</code> 与 <code>audit_*.csv</code> 给出独立重放审计。</li>
+<li><code>data/{arm}_{cohort}/{01..08}.npz</code> 包含正式 <code>x</code>、子格 <code>x16</code>、减空场主动波 <code>s</code> 及 13 个候选的 <code>all_x</code>、<code>all_s</code>、<code>kinds</code>、<code>theta</code>、<code>frame</code>、<code>chi</code>、<code>complexity</code>、<code>score</code>。<code>winner</code> 从 0 编号。少于三体时参数及方向数组用零补齐。自由体素的 <code>x16</code> 仅逐轴复制。几何解的 <code>x16</code> 是子格界面采样，不构成 16³ 电磁重构证据。</li>
+<li>在主流程已经生成合法观测与自由体素初值后，从仓库根执行下列命令。<a href="reproduce.sh">复现入口</a>默认写入任务暂存目录下带时间戳的新目录，拒绝覆盖预测。可用环境变量 <code>PYTHON</code> 指定解释器。单独运行 <a href="sieve.py">sieve.py</a> 可重做独立合成检查。</li>
+</ul>
+<pre><code>cd research/tap_tcm_hardware_codesign_flagship_20261213/shape
+./reproduce.sh both</code></pre></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/tap-tcm-hardware-codesign-20261213/research/tap_tcm_hardware_codesign_flagship_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-tcm-hardware-codesign-20261213">复算包</a></footer></body></html>

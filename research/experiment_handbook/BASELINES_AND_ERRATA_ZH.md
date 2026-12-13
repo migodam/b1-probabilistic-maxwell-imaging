@@ -483,3 +483,10 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 全波金属腔的端口阻尼与体素恢复
 
 首个 PEC 模以下可有局域受迫波。馈线截止与腔本征频率分开。数据切线余弦、材料梯度余弦和非线性联合恢复需各自验证。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)
+
+
+<!-- TAP_TCM_20261213 -->
+
+## Pillar 2　校准与验证条件
+
+S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清洁双波各 3/8。换接增益不能从旧开域倍率外推。VV 初版校准干预的估网和反演空网络不一致，五组重算，留档 data/errata。主盲测无此问题。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)

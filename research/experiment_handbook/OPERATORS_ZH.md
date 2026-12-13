@@ -361,3 +361,10 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## 全波金属腔的端口阻尼与体素恢复
 
 矩形腔并矢须含纵向场和分布自项。开路电流后匹配生成细网格真值，加载场方程反演。四口逐隙变换与满矩阵拼接后变换分列。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)
+
+
+<!-- TAP_TCM_20261213 -->
+
+## Pillar 2　有耗三态、特征模与端口换接
+
+可检秩用指定材料尺度及噪声白化。离散三支路、反馈上界、几何先验及表面复核均有独立入口。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)
