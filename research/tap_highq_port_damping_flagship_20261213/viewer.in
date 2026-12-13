@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全波金属腔 · 逐件切片与相图</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;margin:0;background:#f0f5f6;color:#122e44}main{max-width:1120px;margin:auto;padding:23px}h1,h2{letter-spacing:.01em}a{color:#007c73}nav{display:flex;gap:18px}section{background:white;padding:clamp(12px,2.6vw,29px);margin:20px 0;border-radius:14px}p{color:#465d70}select,input{font:inherit;max-width:100%;accent-color:#007c73;color:#173855}select{padding:6px;border:1px solid #b8cbd1;border-radius:6px;background:white}.form{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}#slices{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:17px 0}.case{text-align:center;font-weight:600;font-size:14px}canvas{width:100%;height:auto;image-rendering:pixelated;display:block;margin:6px 0}table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th,td{padding:8px;border-bottom:1px solid #dce7eb}th{font-weight:600;color:#475e71}#phase td:not(:first-child){text-align:center;min-width:45px;border:2px solid #fff;font-weight:650}#phase th{text-align:center}.scale{display:flex;gap:10px;align-items:center;color:#475e71;font-size:.9em}.scale i{width:30%;height:11px;background:linear-gradient(to right,#f5f7f8,#b6dcd7,#4aa2ad,#18668e,#34366c,#8f2545,#ee9434)}@media(max-width:780px){#slices{grid-template-columns:repeat(3,1fr)}td,th{padding:5px;font-size:13px}main{padding:12px}}
+</style>
+<main><nav><a href="index.html">实验报告</a><a href="theory.html">定理与反例</a><a href="handoff.html">复算与交接</a></nav>
+<h1>金属腔内的 12 件独立材料</h1>
+<p>所有方法使用相同测量和起点。按实际网格显示，边界处取正半轴一侧的格元。每组的最左列或第一格是细网格参考。</p>
+<section><div class="form"><select id="obj" aria-label="选择材料"></select><select id="axis" aria-label="切片"><option value="2">XY</option><option value="1">XZ</option><option value="0">YZ</option></select><label>位置 <input type="range" min="0" max="15" step="1" value="8" id="offset"></label><output id="at"></output></div>
+<div id="slices"></div><div class="scale">对比度 0<i></i>12</div><p>连续误差和 IoU 在整个体积上积分。H1 评估两个未用接收口，H2 评估高频留出波。</p>
+<div style="overflow:auto"><table><thead><tr><th>方法</th><th>误差</th><th>IoU</th><th>H1</th><th>H2</th><th>联合</th></tr></thead><tbody id="scores"></tbody></table></div></section>
+<h2>独立相图组的通过件数</h2><section><div class="form">
+<select id="arm" aria-label="算法"><option>Split</option><option>Port</option><option>DBIM</option><option>Hop</option><option value="CIE">CIE-I</option></select>
+<select id="snr" aria-label="信噪比"></select><select id="gate" aria-label="评分规则"><option value="4">联合四门</option><option value="5">仅盲波两门</option></select></div>
+<p>每格是同四件独立形状的配对条件，按通过件数着色。真值 12³，反演 6³，与上方主组单列。</p><table id="phase"></table></section></main>
+<script>
+const [buckets,cm,cells]=VOLUME_DATA;
+const el=id=>document.getElementById(id);
+buckets.forEach((o,j)=>el('obj').add(new Option(o.title,j)));el('obj').value='6';
+function draw(){
+ const b=buckets[+el('obj').value],a=+el('axis').value,pos=+el('offset').value;
+ el('at').value=(pos+1)+' / 16';el('slices').innerHTML='';
+ b.v.forEach((v,j)=>{
+ const n=j?8:16,div=document.createElement('div'),can=document.createElement('canvas');div.className='case';
+ div.textContent=j?b.table[j-1][0]:'参考';can.width=n;can.height=n;div.append(can);el('slices').append(div);
+ const ctx=can.getContext('2d');for(let i=0;i<n;i++)for(let k=0;k<n;k++){let xyz=[i,k];xyz.splice(a,0,Math.floor(pos*n/16));
+ let x=v[xyz[0]*n*n+xyz[1]*n+xyz[2]];ctx.fillStyle=cm[Math.min(255,Math.round(x*255/12))];ctx.fillRect(i,n-1-k,1,1)}
+ });
+ el('scores').innerHTML=b.table.map(r=>'<tr><td>'+r[0]+'</td>'+r.slice(1,5).map(w=>'<td>'+w.toFixed(3)+'</td>').join('')+(r[5]?'<td style="color:#007c73;font-weight:bold">通过</td>':'<td>未过</td>')+'</tr>').join('')
+}
+for(let s of ['40','50','60','70','inf'])el('snr').add(new Option(s==='inf'?'无噪':s+' dB',s));el('snr').value='60';
+function map(){
+ let body='<tr><th>Q / εᵣ</th><th>4</th><th>6</th><th>9</th><th>12</th></tr>';
+ for(let q of [30,100,300,1000]){body+='<tr><td>'+q+'</td>';for(let e of [4,6,9,12]){
+ const count=+cells.find(r=>+r[0]===q&&+r[1]===e&&r[2]===el('snr').value&&r[3]===el('arm').value)[+el('gate').value];
+ body+='<td style="background:'+['#f3f5f6','#c4e5db','#84c7bd','#228b84','#173555'][count]+';color:'+(count>2?'white':'#153752')+'">'+count+' / 4</td>'}body+='</tr>'}
+ el('phase').innerHTML=body
+}
+for(let k of ['obj','offset','axis'])el(k).oninput=draw; for(let k of ['snr','arm','gate'])el(k).oninput=map; draw();map();
+</script></html>

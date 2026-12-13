@@ -459,3 +459,9 @@ pm_p5v2_transfer_panel_20261213 和 pm_p5_v2_closed_transfer_confirmation_202612
 ## 不断开待测网络时，哪些误差仍能校准？
 
 Pillar 1 新 12 件网表、历史六类跳相错频、公开实测 DUT 的数值级联与 16/64 口阵列。检索 tmtt_active_。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)
+
+
+<!-- PILLAR3_PEC_20261213 -->
+## 全波金属腔的端口阻尼与体素恢复
+
+p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和单列开发数据。Q、SNR 与时隙是件内条件。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)

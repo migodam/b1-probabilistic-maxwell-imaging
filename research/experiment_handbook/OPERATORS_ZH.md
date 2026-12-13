@@ -355,3 +355,9 @@ P5-v2 第八轮在带内三个低频和第四频间传递材料误差。闭腔�
 ## 不断开待测网络时，哪些误差仍能校准？
 
 tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目标 OFF、独立串联还是三臂。保留上游非互易与真实原生双向读数。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)
+
+
+<!-- PILLAR3_PEC_20261213 -->
+## 全波金属腔的端口阻尼与体素恢复
+
+矩形腔并矢须含纵向场和分布自项。开路电流后匹配生成细网格真值，加载场方程反演。四口逐隙变换与满矩阵拼接后变换分列。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)

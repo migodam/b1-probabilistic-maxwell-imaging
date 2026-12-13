@@ -477,3 +477,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 不断开待测网络时，哪些误差仍能校准？
 
 旧 f05 在 5.00 和 5.02 间跳变。固定候选权重可消除该开关。正常故障效率 1 仍可有 1.602% 误差。公开实测 DUT 级联的是仿真开关。16 项可换接参照和一般 5+1 有不同物理权限。SDP 最优不能证明桥声明或实际方向正确。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)
+
+
+<!-- PILLAR3_PEC_20261213 -->
+## 全波金属腔的端口阻尼与体素恢复
+
+首个 PEC 模以下可有局域受迫波。馈线截止与腔本征频率分开。数据切线余弦、材料梯度余弦和非线性联合恢复需各自验证。 [论文](../tap_highq_port_damping_flagship_20261213/index.html) · [证明](../tap_highq_port_damping_flagship_20261213/theory.html) · [数据](../tap_highq_port_damping_flagship_20261213/handoff.html)

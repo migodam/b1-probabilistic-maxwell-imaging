@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金属腔全波核 · Pillar 3 · 全波金属腔与虚拟端口阻尼</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 Maxwell</a>　/　Port–Maxwell　/　Pillar 3　/　2026-12-13</div><nav><a href="index.html">实验结论</a><a href="theory.html">定理与反例</a><a href="dyad.html" aria-current="page">金属腔全波核</a><a href="currents.html">电流基线</a><a href="objects.html">材料和评分</a><a href="formal.html">预定规则</a><a href="handoff.html">复现包与交接</a><a href="design.html">研究动机</a><a href="followup.html">把频率顺序反过来的反证</a><a href="./viewer.html">交互图册</a></nav></header>
+<main><h1 id="_1">矩形金属闭腔全波并矢与体积积分</h1>
+<p><a href="design.html">研究设计</a> · <a href="dyad.py">并矢实现</a> · <a href="dyad_check.py">小型独立验算</a> · <a href="field.py">体电流与端口</a></p>
+<p>这里把散射积分方程的两种误差分开。第一种来自计算<strong>空腔并矢</strong>，可以独立控制谱和镜像尾项。第二种来自用有限格元表示<strong>未知体电流和材料</strong>，要用不同网格的全波求解检验。两者在高 Q、强散射下可能有很不同的传播因子。矩形腔内镜像与谱的 Ewald 求和已有文献依据，见 <a href="https://www.jpier.org/ac_api/preview.php?id=0006291&amp;t=ab">Marliani 与 Ciccolella，PIER 31，195–223，2001</a>。以下给出本实验直接用于源和测试体积双积分的构造。</p>
+<h2 id="1">1　物理问题、空腔首模与端口</h2>
+<p>在 \(\Omega=\prod_{d=1}^3(0,L_d)\) 中使用 \(e^{-i\omega t}\)、相对磁导率 1 和六面理想导体边界 \(\nu\times E=0\)。\(k\) 为真空波数，均匀背景相对介电常数为 \(\epsilon_b\)。令 \(K=k^2\epsilon_b\)。定义
+\[
+ \mathcal G=\left(k^{-2}\nabla\times\nabla\times-\epsilon_bI\right)^{-1}.
+\]
+取 \(\operatorname{Im}\epsilon_b&gt;0\) 或取避开横模本征值的正实 \(\epsilon_b\)。这里将空腔损耗写为 \(\epsilon_b=1+i/Q\)。该 \(Q\) 等于背景损耗角正切的倒数，描述均匀介质损耗等效的窄带空腔品质因数。把这一模型局部延拓到复频率，单一横模极点为 \(\tilde\omega=\omega_0/\sqrt{1+i/Q}\)，因此 \(\operatorname{Re}\tilde\omega/(-2\operatorname{Im}\tilde\omega)=Q(1+\sqrt{1+Q^{-2}})/2\)。材料与匹配端口会继续改变加载后的极点。这一参数化没有求铜壁趋肤损耗或频变表面阻抗。</p>
+<p>格元或局域源 \(a\) 取
+\[
+ b_a(x)=h_a^{-3/2}1_{C_a}(x)e_{i_a},\qquad
+ G_{ab}=\langle b_a,\mathcal G b_b\rangle_{L^2},
+\]
+\(C_a\) 是边长 \(h_a\) 的轴对齐立方体，\(e_{i_a}\) 为单位方向。三个方向均保留。端口的有限体积电流与接收测试用同一归一化。由此得到全部体体、体端和端端块。端口耦合、反射和互耦直接取自这些块与外接电路。端口模型有空间位置、取向和有限孔径，采用规定电流分布，不解析馈线、接头或附加金属探针上的未知表面电流。实物与电路校准误差仍需另外检验。</p>
+<p>对 \(p_d=n_d\pi/L_d\)，\(n_d\in\mathbb N_0\)，第 \(j\) 个电场分量使用
+\[
+ \phi_{j,p}(x)=c_{n_j}(x_j)\prod_{d\ne j}s_{n_d}(x_d),\quad
+ c_n(x)=\sqrt{(2-1_{n=0})/L}\cos(p x),\quad
+ s_n(x)=\sqrt{2/L}\sin(p x).
+\]
+每轴取相应边长。若某基函数恒零即删去。至少两个 \(n_d\) 非零才有电场基。三个均非零时，给定 \(p\) 的旋度平方矩阵为 \(|p|^2 I-pp^T\)，包含两个横向方向与一个零本征值的纵向方向。恰有一个零指标时只保留相应的单一横向方向。由逐轴正弦、余弦完备性，这些向量基在电场 \(L^2\) 中完备。双旋度的矩阵由逐项微分或相应弱式得出。以有限三角和为起点再取有界预解式的强极限，得到
+\[
+ \mathcal G_{ij}(x,y)=
+ \sum_p \phi_{i,p}(x)\phi_{j,p}(y)\,
+ \frac{k^2\delta_{ij}-p_i p_j/\epsilon_b}{|p|^2-K}.
+\]
+确实，在横向空间上右边的乘子是 \(k^2/(|p|^2-K)\)，在纵向空间上恰为 \(-1/\epsilon_b\)。最后一项<strong>不会</strong>随空间波数增长而衰减，直接保留少数共振模会失去静电自作用与近场。</p>
+<p>以物理长度降序中的前两边构成的横模给出最低非零空腔本征频率。以本轮 \(L=(1,1.075,.95)\) 和 0.10 m 长度单位，空载无损时是仅 \(z\) 分量非零的 TM\(_{110}\)。对无损 \(0&lt;k&lt;|p_{110}|\)，预解式在横向空间仍有正乘子，纵向乘子也保留。在有限局域源下，低于首模的受迫响应可以非零。一个直接反例是第 5 节 \(0.7f_{110}\) 的非对角互耦。闭腔首模和馈电波导传播截止属于不同问题。可用最低测量频率应由端口激励、接收信噪比和可工作频带给出。</p>
+<h2 id="2">2　短程与长程的精确分裂</h2>
+<p>取长度参数 \(a&gt;0\)，使用恒等式
+\[
+ \frac1{|p|^2-K}=\int_0^{a^2}e^{(K-|p|^2)t}\,dt
+        +\frac{e^{-(|p|^2-K)a^2}}{|p|^2-K}.
+\]
+长程项在上式谱表示中逐项乘 \(e^{-(|p|^2-K)a^2}\)。立方体每轴长度 \(h\) 的归一化积分把中心的 \(c_n\) 或 \(s_n\) 乘上 \(\sqrt h\,\operatorname{sinc}(ph/2)\)，其中 \(\operatorname{sinc}z=\sin(z)/z\)。</p>
+<p>短程用一维高斯 \(g_t(z)=(4\pi t)^{-1/2}\exp[-z^2/(4t)]\)。对源方向 \(j\) 设置 \(s_{dj}=+1\) 当 \(d=j\)，其余为 \(-1\)。一维热核为
+\[
+ H_{dj}(x,y;t)=\sum_{r\in\mathbb Z}
+ \left[g_t(x-y+2rL_d)+s_{dj}g_t(x+y+2rL_d)\right].
+\]
+在长为 \(2L_d\) 的周期上展开高斯，再按奇偶合并，分别得到 Neumann 和 Dirichlet 的热谱。故短程项为
+\[
+ \int_0^{a^2}e^{Kt}
+ \left(k^2\delta_{ij}+\epsilon_b^{-1}\partial_{x_i}\partial_{x_j}\right)
+ \prod_d H_{dj}(x_d,y_d;t)\,dt .
+\]
+当 \(i\ne j\)，先在 \(j\) 轴对余弦求导产生负号，再在 \(i\) 轴对正弦求导产生正号，合起来是 \(-p_i p_j\)。在 \(i=j\) 时同轴二阶导数给 \(-p_j^2\)。先从 \(t=\delta&gt;0\) 起积分，逐项微分得到上述乘子。再令 \(\delta\downarrow0\)，乘子一致有界且逐指标收敛，故在 \(L^2\) 强收敛，保留分布意义的自项。</p>
+<p><strong>体积分。</strong> 令源和测试的一个轴向长度为 \(h,g\)，镜像后的轴向中心差为 \(z\)，\(A=(h+g)/2\)、\(B=(h-g)/2\)。对一维热核的 \(m=0,1,2\) 阶导数，取
+\[
+ F_0(z)=\frac z2\operatorname{erf}\frac{z}{2\sqrt t}
+           +\sqrt{t/\pi}\,e^{-z^2/(4t)},\quad
+ F_1(z)=\tfrac12\operatorname{erf}\frac{z}{2\sqrt t},\quad F_2(z)=g_t(z).
+\]
+有 \(F_m''=\partial_z^m g_t\)。两次积分后，每个镜像对应精确表达式
+\[
+ J_m(z)=\frac{F_m(z+A)+F_m(z-A)-F_m(z+B)-F_m(z-B)}{\sqrt{hg}} .
+\]
+数值上把 \(F_0\) 中的 \(|z|/2\) 单独取出，它的差分恰好是两区间交叠长度，余项用 \(\operatorname{erfc}\) 计算。对角元与接触面在 \(t\downarrow0\) 最多出现 \(t^{-1/2}\) 型奇性，因为 \(J_0\)、\(J_1\) 有界，\(J_2=O(t^{-1/2})\)。令 \(t=u^2\)，对 \(u\) 逐段用 Gauss–Legendre 求积。因此主值和自项均由相同的体积算子给出，无需另外加减经验自项。</p>
+<h2 id="3">3　误差控制与可验证的代数性质</h2>
+<h3 id="_2">谱和镜像的尾项</h3>
+<p>设无量纲截尾参数 \(c&gt;1\)，\(r=\max(0,\operatorname{Re}K)a^2&lt;c\)。长程每轴保留到 \(\lceil\sqrt c L_d/(\pi a)\rceil\)。所有遗失指标满足 \(|p|^2 a^2\ge c\)。由横向、纵向两个正交投影的乘子直接得到
+\[
+ \|\mathcal E_{\rm spec}\|_2\le
+ e^{r-c}\max\left\{\frac{k^2a^2}{c-r},\frac1{|\epsilon_b|}\right\}.
+\]
+短程略去在某个轴上整个源区间和测试区间距离至少为 \(2a\sqrt c\) 的镜像。对 \(|m|&gt;\lceil a\sqrt c/L_d\rceil+1\) 的镜像平移 \(2mL_d\)，此条件自动成立。对任一遗漏项，置 \(z=(x-y_{\rm image})/(2\sqrt t)\)，则 \(|z|^2\ge ca^2/t\) 且
+\[
+ e^{-|z|^2}\le e^{-(c-1)a^2/t}e^{-|z|^2/c}.
+\]
+相应的高斯 Hessian 绝对值由高斯乘 \((|z_i z_j|+\delta_{ij}/2)/t\) 控制。全部镜像平铺空间，故对任一固定测试点，把遗漏项的绝对值对源坐标积分至多为
+\[
+ c^{3/2}e^{-(c-1)a^2/t}
+ \left(k^2+\frac{c+1}{2|\epsilon_b|t}\right).
+\]
+这里用了高斯二阶矩和 Cauchy 不等式。交换源、测试同样成立。对轴向各分量用 Schur 积分界并合并三分量，利用
+\(\int_0^{a^2}e^{-(c-1)a^2/t}dt/t\le e^{-(c-1)}/(c-1)\)，得到
+\[
+ \|\mathcal E_{\rm image}\|_2\le
+ 3c^{3/2}\frac{e^{r-c+1}}{c-1}
+ \left(k^2a^2+\frac{c+1}{2|\epsilon_b|}\right).
+\]
+该界也控制按格元对裁剪的脉冲矩阵。逐项取绝对值后，由同一正积分核控制其双线性型，非负脉冲在每个分量上正交归一，所以压缩不增范数。若同一方向使用重叠的非正交脉冲，需要再乘以合成映射的范数平方。</p>
+<p>程序先把几何长度除以最短腔边并相应缩放 \(k\)。表中 \(R=\max(1,\max_f\operatorname{Re}K_f)\)。\(a\) 是前两列给出的最小值。以最小非零单轴端面距离 \(\delta\) 决定首段长度 \(u_0=\min(a,b\delta)\)，再按比例增长到 \(a\)。小于或等于 \(5\times10^{-14}\) 的端面差在分段选择时按舍入重合处理。三个级别同时改变分裂长度、截尾、分段和求积阶数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>级别</th>
+<th style="text-align: right;">几何上限</th>
+<th style="text-align: right;">频率上限</th>
+<th style="text-align: right;">\(c\)</th>
+<th style="text-align: right;">\(b\)</th>
+<th style="text-align: right;">增长比例</th>
+<th style="text-align: right;">每段节点</th>
+<th style="text-align: right;">谱尾界</th>
+<th style="text-align: right;">镜像尾界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">.190</td>
+<td style="text-align: right;">\(1.93/\sqrt R\)</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">.085</td>
+<td style="text-align: right;">2.70</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">\(7.11\,10^{-14}\)</td>
+<td style="text-align: right;">\(7.40\,10^{-11}\)</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">.152</td>
+<td style="text-align: right;">\(1.64/\sqrt R\)</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">.077</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">\(2.31\,10^{-17}\)</td>
+<td style="text-align: right;">\(2.92\,10^{-14}\)</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">.215</td>
+<td style="text-align: right;">\(2.08/\sqrt R\)</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">.069</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">\(1.08\,10^{-19}\)</td>
+<td style="text-align: right;">\(1.80\,10^{-16}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>尾界取 \(\epsilon_b=1+i/Q\)。它们只控制两项解析截尾，<strong>不包含</strong>高斯求积、浮点舍入、材料离散和近极点时反演的放大。后两种级别的谱尾界小于机器精度仍不意味着有相应数量的有效数字。</p>
+<h3 id="_3">互易、无源与量纲</h3>
+<p>以 \(U\) 表示从脉冲系数到物理向量场的等距合成。\(G=U^*\mathcal G U\)，实基和互易性给出 \(G^T=G\)。若 \(\epsilon_b''=\operatorname{Im}\epsilon_b&gt;0\)，预解式恒等式给出
+\[
+ \operatorname{Im}\mathcal G=\epsilon_b''\mathcal G^*\mathcal G,\qquad
+ \operatorname{Im}G-\epsilon_b''G^*G
+ =\epsilon_b'' U^*\mathcal G^*(I-UU^*)\mathcal G U\succeq0 .
+\]
+此处 \(\operatorname{Im}G=(G-G^*)/(2i)\)。这给出比只检查最小虚部更强的检验，近场纵向项也包含在内。改变长度单位时，若所有长度同时乘 \(\lambda\)，\(k\) 除以 \(\lambda\)，归一化矩阵保持不变。</p>
+<h2 id="4">4　与散射体、端口模型的衔接</h2>
+<p>主质量矩阵因归一化脉冲而为单位阵。散射域体块记作 \(G_{vv}\)，体到端口与端口到体块分别为 \(B^T\) 和 \(B\)。材料对比度 \(X\) 每格逐方向重复。开路总场满足
+\[
+ E=B+G_{vv}J,\qquad J=XE,\qquad
+ T=T_{\rm air}+B^TJ .
+\]
+这里 \(T_{\rm air}\) 取端口块加外电路自反应补偿。若加入实数对角补偿，它不改变端口虚部，不能修改 \(G_{vv}\) 内的反应自项。虚拟加载的低秩反馈只作用于这些有限的端口方向，无法逐一调节全部内部谱。独立细格允许在已知真值的离线前向中消去 \(X=0\) 的电流行，等式由 \(J=XE\) 立即得到。在线反演不据此使用真实支撑。</p>
+<p><a href="dyad.py">dyad.py</a> 的 <code>operators</code> 接收按输入顺序排列的局域脉冲。同一主宽度先分组，按坐标对共享一维积分，再做三轴张量收缩。稀疏不规则的细网格子集超过张量开销上限时使用直接谱基和配对热核积分。后一种路径按块计算，避免同时存放全部格元对与全部时间节点的笛卡尔积。对象与端口用相同算子，多频共用几何。高斯节点位置允许随频率组变化，因而单频独算和整组计算的舍入次序可能不同。</p>
+<h2 id="5">5　独立小型核验</h2>
+<p>运行以下命令，默认只打印核验值，可选 <code>--csv 文件名</code> 保存。测试用 NumPy 和 SciPy，双精度且不需要大网格。</p>
+<pre><code class="language-sh">OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python dyad_check.py
+</code></pre>
+<p><strong>独立的强损耗镜像校验。</strong> 把 \(k=8,\epsilon_b=.63+2.16i\) 代入，\(\kappa=k\sqrt{\epsilon_b}\) 取正虚部支路。此时出射镜像和绝对收敛。测试程序直接计算每个分离源点的
+\[
+ \frac{e^{i\kappa R}}{4\pi R\epsilon_b}
+ \left[\kappa^2(I-\hat R\hat R^T)
+ +\left(\frac{i\kappa}{R}-\frac1{R^2}\right)(I-3\hat R\hat R^T)\right].
+\]
+将每个源镜像位置取为 \(s\odot y+2m\odot L\)，\(s_d=\pm1\)，第 \(j\) 个电流分量方向因子为 \(s_j\prod_d s_d\)。同边长立方体的双积分以三轴三角密度卷积化简，再分象限 Gauss 积分。对直接自项，立方对称性加上 \(\Delta g=-\kappa^2g-\delta\) 给出每个对角分量为
+\((2k^2\langle 1_C/\sqrt{|C|},g\ast1_C/\sqrt{|C|}\rangle-1/\epsilon_b)/3\)，弱奇性以 Duffy 变换积分。对自块用 \(|m_d|\le1\) 和每半轴六点，对互块用 \(|m_d|\le2\) 和每半轴五点。这个附加参考不依赖热核或空腔本征展开。它的收敛性依赖所选强损耗，只用作特定条件的独立核验。</p>
+<p><strong>从积分到极点。</strong> 若把同一恒值母格分为 \(n^3\) 个子格，母脉冲等于各子脉冲之和乘 \(n^{-3/2}\)，故 \(G_{\rm mother}=n^{-3}\sum_{a,b}G_{{\rm child},ab}\)。这直接检查接触格对与奇异自项。另在无其他简并的首模频率取 \(k=|p_{110}|\)。设 \(v=U^*(e_z\phi_{z,p_{110}})\)，则
+\[
+ Q^{-1}\operatorname{Im}G\ \longrightarrow\ vv^T .
+\]
+这是因为首模乘子恰为 \(iQ\)，所有其他横模与纵模经该缩放后虚部为 \(O(Q^{-2})\)。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>检查项目</th>
+<th style="text-align: right;">量值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>强损耗出射镜像与 Ewald，自块最大绝对差</td>
+<td style="text-align: right;">\(4.26\times10^{-13}\) 以下</td>
+</tr>
+<tr>
+<td>强损耗出射镜像与 Ewald，互块最大绝对差</td>
+<td style="text-align: right;">\(7.1\times10^{-16}\) 以下</td>
+</tr>
+<tr>
+<td>变化脉冲的 0、2 级最大差</td>
+<td style="text-align: right;">\(1.17\times10^{-14}\) 以下</td>
+</tr>
+<tr>
+<td>互易最大绝对差</td>
+<td style="text-align: right;">\(1.74\times10^{-18}\) 以下</td>
+</tr>
+<tr>
+<td>独立换轴重排最大差</td>
+<td style="text-align: right;">\(2.83\times10^{-17}\) 以下</td>
+</tr>
+<tr>
+<td>\(\operatorname{Im}G-\epsilon_b'' G^*G\) 最小特征值</td>
+<td style="text-align: right;">\(6.6549\times10^{-4}\)</td>
+</tr>
+<tr>
+<td>\(0.7f_{110}\) 下两体积源的 \(3\times3\) 互耦块范数</td>
+<td style="text-align: right;">\(1.4981\times10^{-3}\)</td>
+</tr>
+<tr>
+<td>\(2^3\)、\(3^3\) 细分重组最大绝对差</td>
+<td style="text-align: right;">\(1.17\times10^{-14}\)、\(6.94\times10^{-15}\) 以下</td>
+</tr>
+<tr>
+<td>小脉冲静电自项到 \(-I/(3\epsilon_b)\) 的最大差</td>
+<td style="text-align: right;">\(8.81\times10^{-13}\) 以下</td>
+</tr>
+<tr>
+<td>\(Q=300,1000,10^5\) 的首模留数相对 Frobenius 差</td>
+<td style="text-align: right;">\(0.00615,\ 0.000554,\ 5.54\times10^{-8}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中只给出这些固定小矩阵、几何与软件环境下的实测值，各平台舍入可略有变化。它们检验了并矢实现，不保证未知物体在给定反演网格可表示，也不证明任何算法能恢复所有高对比材料。</p>
+<h2 id="6-114">6　在同一空间端口上删减至 114 个状态</h2>
+<p>单独运行 <code>python dyad_check.py --contrast</code>。以 <code>field.basis(2,roi=.30,p=.094)</code> 的 \(2^3\) 个体积格元和 18 个局域源作双积分。取 \(Q=300\)、\(f=1.022 f_{110}\)。每次比较保留同一组 42 个脉冲、相同的体积归一化和同一参考频率。只改变计算空腔核时保留的空间谱。参考为 Ewald 完整核。这个对照沿用早先 114 模的状态数，端口与材料盒均使用本轮几何，不能用于判断先前不同观测设计中某个反演的误差。</p>
+<p>对轴向指标按 \(|p|\) 从小到大排序。64 个横向极化的最后一组为 \((2,3,2)\)，每个三轴非零的横向组整对保留。50 个纵向梯度方向的最后一组为 \((3,1,4)\)。程序对每个分量做精确区间平均，以第 1 节乘子合成。为分别估计纵向和横向缺项，在相同 \(\epsilon_b\) 下再求 \(k_s=10^{-5}\) 的全波核。低波数极限为 \(-\Pi_L/\epsilon_b\)，其中 \(\Pi_L\) 是整个纵向空间的正交投影。有限 \(k_s\) 的横向剩余算子范数由
+\[
+ k_s^2/(|p_{110}|^2-k_s^2|\epsilon_b|)&lt;6\times10^{-12}
+\]
+控制，另有第 3 节的数值积分误差。记这个近似纵向块为 \(G_s\)，全波核减去它作为高精度横向块。</p>
+<p>取体体块 \(G_{vv}\)、体端块 \(B\) 和端端块 \(P\)。\(P_{\rm off}\) 去掉对角。\(P+I/3\) 显示与本轮串联自反应补偿一致时的差。均匀实对比度 \(x\) 的开路端口块为 \(P+xB^T(I-xG_{vv})^{-1}B\)，因此 \(x=0\) 的切线为 \(B^TB\)。以下均为相对 Frobenius 差，以各自完整核下的量作分母。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>保留的场</th>
+<th style="text-align: right;">\(G_{vv}\)</th>
+<th style="text-align: right;">\(B\)</th>
+<th style="text-align: right;">\(P\)</th>
+<th style="text-align: right;">\(P_{\rm off}\)</th>
+<th style="text-align: right;">\(P+I/3\)</th>
+<th style="text-align: right;">\(B^TB\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64 横、50 纵</td>
+<td style="text-align: right;">.199351</td>
+<td style="text-align: right;">.146441</td>
+<td style="text-align: right;">.731274</td>
+<td style="text-align: right;">.050981</td>
+<td style="text-align: right;">.906308</td>
+<td style="text-align: right;">.060269</td>
+</tr>
+<tr>
+<td>64 横、\(G_s\)</td>
+<td style="text-align: right;">.014398</td>
+<td style="text-align: right;">.007777</td>
+<td style="text-align: right;">.027107</td>
+<td style="text-align: right;">.006256</td>
+<td style="text-align: right;">.033596</td>
+<td style="text-align: right;">.001962</td>
+</tr>
+<tr>
+<td>全横近似、50 纵</td>
+<td style="text-align: right;">.208017</td>
+<td style="text-align: right;">.139398</td>
+<td style="text-align: right;">.757910</td>
+<td style="text-align: right;">.049491</td>
+<td style="text-align: right;">.939320</td>
+<td style="text-align: right;">.058993</td>
+</tr>
+</tbody>
+</table></div>
+<p>在这个频率与这组脉冲上，保留高阶纵向场直接减小了体体和体端误差。原始端端差有一大部分来自有限源的近场反应自项。去掉自项后仍有约 5.10% 的互耦误差。单独补横向模时，部分块误差反而上升，因为不同谱块的误差可以相互抵消。这组诊断只依赖已知空腔和端口，未使用正式样本、材料标签或留出波。所有正式正演和反演均使用完整核。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tap_highq_port_damping_flagship_20261213/DYAD_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>
