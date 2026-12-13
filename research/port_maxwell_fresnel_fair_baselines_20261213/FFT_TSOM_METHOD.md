@@ -1,0 +1,9 @@
+# FFT-TSOM on the Fresnel acquisition
+
+This run measures how the unshifted twofold subspace method predicts unseen cross-polarized fields. The instrument transfer, PP measurements, 24³ material grid and vector VIE are shared with the other Fresnel baselines.
+
+For each frequency and source, let \(H\) contain the observed receiver rows. A truncated pseudoinverse gives \(J^d=H_L^\dagger y\) and \(P=I-H_L^\dagger H\). Use \(J=J^d+P\mathcal F^{-1}c\) with a low-frequency Fourier support for \(c\). The singular-value cutoff is \(0.10\sigma_{\max}\) with the same numerical floor as the FFT-CIE-I implementation. This cutoff applies to both objects. [Zhong and Chen, IEEE TAP, 2011](https://doi.org/10.1109/TAP.2010.2103027)
+
+The objective sums the normalized observed-wave error \(\|HJ-y\|^2/\|y\|^2\) and unshifted state error \(\|J-\chi(E^{\mathrm{inc}}+GJ)\|^2/\|E^{\mathrm{inc}}\|^2\) over sources and frequencies. Each iteration takes a Polak–Ribière coefficient step with a quadratic line minimizer, then updates one real shared contrast with bounded voxelwise least squares. The lowest PP frequency supplies the deterministic current for the Born back-propagation initial material. The second stage retains the preceding coefficients on a larger Fourier support. This initialization, material box and two-stage schedule specify the common-grid adaptation. [Chen, Zhong and Agarwal, Sections 3.1 and 3.3](https://archive.intlpress.com/site/pub/files/_fulltext/journals/maa/2010/0017/0004/MAA-2010-0017-0004-a006.pdf)
+
+Both the source-averaged relative Fourier coefficient change and relative material change must fall below \(10^{-3}\) to stop a stage before the iteration cap. The numerical implementation reuses exact linear images of the auxiliary current and periodically refreshes them with one application of \(G\). The physical readout solves the original VIE from the sealed material after fitting.

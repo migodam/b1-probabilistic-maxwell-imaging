@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresnel 3D 复现</title><style>
+:root{color-scheme:light;--ink:#172439;--blue:#215f93;--muted:#526277;--rule:#dce4eb;--pale:#f2f7fa}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.73 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+main{max-width:1150px;margin:auto;padding:2.4rem 1.3rem 4rem}h1,h2,h3{line-height:1.32}
+h1{font-size:clamp(1.7rem,5vw,2.65rem)}h2{margin-top:2.2rem;border-top:1px solid var(--rule);padding-top:1rem}
+a{color:var(--blue);text-underline-offset:.15em}p{margin:.65rem 0 1rem}li{margin:.32rem 0}
+.table-wrap{overflow:auto;margin:.8rem 0 1.3rem;border:1px solid var(--rule);border-radius:5px}
+table{border-collapse:collapse;width:100%;min-width:670px;font-size:.875rem;line-height:1.45}
+th,td{text-align:left;padding:.54rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:#e8f1f7}tbody tr:nth-child(even){background:#f7f9fb}tr:last-child td{border-bottom:0}
+code{font: .86em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--pale);padding:.08em .25em}
+pre{overflow:auto;background:var(--pale);padding:.9rem}pre code{padding:0}
+img{max-width:100%;height:auto;display:block;margin:1rem auto}
+@media(max-width:700px){main{padding-top:1.35rem}table{font-size:.82rem}}
+@media print{main{max-width:none;padding:0}table{min-width:0;font-size:8pt}.table-wrap{overflow:visible}img,tr{break-inside:avoid}}
+</style>
+</head><body><main><h1>Fresnel 3D 复现</h1>
+<p>母报告 §4.3 的 TwoCubes 与 CubeSpheres 使用已存在的 IOP 处理观测。原 <a href="https://doi.org/10.1088/0266-5611/25/2/024001">Institut Fresnel 数据采集论文</a>和 <a href="../port_maxwell_full_audit_remediation_20261211/D_FRESNEL_ZH.md">此前独立复核的数据说明</a>给出来源、端口及标定。这里复用归档的独立 TwoSpheres 多极标准转移。</p>
+<h2>运行</h2>
+<p>从 Inv_SLAM 根目录运行。CUDA 环境需要 Python、NumPy、SciPy、CuPy 和原 <code>refine/</code> 源码。传给 GPU 计算机的观测只需要 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/online_verified/iop_processed/</code> 下的 <code>calibration.json</code>、<code>fit_observation.txt</code>、两件材料各自的 <code>*_fit.npz</code> 和只含键的 <code>*_predict_keys.npz</code>。</p>
+<pre><code class="language-bash">study=research/port_maxwell_fresnel_fair_baselines_20261213
+bash &quot;$study/run_t4_queue.sh&quot;
+</code></pre>
+<p>队列把每种方法放在独立进程中顺序运行。各方法的 <code>fit.json</code> 列出设备、软件版本、阶段迭代、判停和原算子计数。每个预算、阶段或停机材料有 <code>checkpoint.json</code>，其中 <code>elapsed_s</code> 是主机持有该材料的时刻。<code>fit_wall_seconds</code> 是拟合结束时间。<code>audit.json</code> 记录另计的 PP 和 TP 原方程重算时间及逐频残差。已完成的拟合可保留并续跑读出。</p>
+<p>单独重跑一条指定方法，或对已有端点再运行读出，分别使用 <code>run_fair.py</code> 和 <code>audit_fair.py</code>。两者接收同一组 <code>--target</code>、<code>--method</code>、<code>--refine</code>、<code>--online</code> 和 <code>--out</code>。合法拟合阶段不读取原始带外 TP 测量和名义几何。</p>
+<h2>评分及出图</h2>
+<p>评分在包含下列历史数据的工作区进行。放入母轮 <code>.artifacts/port_maxwell_gpu_fresnel_20261207/raw/</code> 的官方 <code>.exp</code> 文件、<code>online_verified/</code> 的冻结包、<code>colab_t4/fresnel_verified_sealed/</code> 的历史材料和 <code>colab_t4/fresnel_verified_readout/</code> 的 48³ 预测。评分器从实际波形键对齐每一个复数，核对 24³ 的材料和体积标尺。CPU 归档的独立 PP 重算可从上轮审计的读出目录搜索。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/port-maxwell-fresnel-fair-baselines-20261213">复现包</a>保留上述相对路径，包含校准、历史材料与预测，以及本轮新证据。另从 <a href="https://iopscience.iop.org/article/10.1088/0266-5611/25/2/024001/data">IOP 数据页</a>获得四件目标的原始 PP/TP 文件。在新工作区沿用已有冻结校准，用原程序重建在线分包。</p>
+<pre><code class="language-bash">project=research/port_maxwell_gpu_fresnel_20261207
+archive=.artifacts/port_maxwell_gpu_fresnel_20261207
+python -B &quot;$project/fresnel_split.py&quot; --raw &quot;$archive/raw&quot; --fetch \
+  --observation iop_processed --online &quot;$archive/online_verified/iop_processed&quot; \
+  --vault &quot;$archive/scorer_iop&quot; --audit &quot;$archive/file_audit_iop.json&quot;
+</code></pre>
+<pre><code class="language-bash">python -B &quot;$study/score_fair.py&quot;
+python -B &quot;$study/plot_fair.py&quot;
+python -B &quot;$study/format_tables.py&quot;
+</code></pre>
+<p><code>scores.csv</code> 为总体端点表。各频点的逐项分数在 <code>wave_scores.csv</code>，原状态残差在 <code>state_audits.csv</code>，两阶段交接材料的独立预测在 <code>stage_audits.csv</code>。同机 DBIM 计时复查列于 <code>dbim_timing.csv</code>。旧 CIE-I 的审计计时在 <code>historical_cie_audit_clock.csv</code>。48³ 数字来自同一 24³ 材料的细分前向，三切面沿用实际反演网格。</p></main></body></html>
