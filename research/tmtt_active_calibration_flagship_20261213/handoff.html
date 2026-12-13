@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算与交接 · Pillar 1 · 连续连接多端口校准</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-13</div><nav><a href="index.html">主文</a><a href="theory.html">定理与反例</a><a href="arrays/index.html">阵列结果</a><a href="protocol.html">盲测合同</a><a href="stress.html">压力设计</a><a href="handoff.html" aria-current="page">复算与交接</a></nav></header>
+<main><h1 id="_1">主动校准复算与交接</h1>
+<p><a href="index.html">中文主文</a> · <a href="theory.html">推导</a> · <a href="arrays/index.html">大阵列</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/tmtt_active_calibration_flagship_20261213">源码目录</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tmtt-active-calibration-20261213">版本附件</a></p>
+<p><strong>可复算的结论。</strong> 12 个新合成 DUT 的逐件最大密格误差均低于 0.692%，固定候选集下复杂度惩罚的闭区间上界也通过。实测级联的固定宽带模型在五组公开实物记录上均未通过，独立测量的前端和开关板仍缺。报告没有现场放行授权。</p>
+<h2 id="1">1　下载与运行</h2>
+<p>在空工作目录解压<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/tmtt-active-calibration-20261213/tmtt-rf-20261213.zip">主包 tmtt-rf-20261213.zip</a>和<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/tmtt-active-calibration-20261213/tmtt-arrays-20261213.zip">阵列包 tmtt-arrays-20261213.zip</a>。两包共用同一根目录，解压后有 <code>research/</code> 与隐藏的 <code>.artifacts/</code>。只复算小端口、历史、实测、全波和直接模态臂时只需主包，1.15 GB 的阵列包另存 1,180 个阵列条件的原波、解和消融。</p>
+<p>使用 Python 3.13。实跑环境为 Apple M4、Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1、scikit-rf 2.3.0、Markdown 3.11.4。默认取工作区已有解释器或 python3。缺少数值依赖时脚本使用该解释器的 pip 写到本任务下的 deps。可预先在独立环境安装<a href="requirements.txt">锁定依赖</a>，以 <code>TMTT_PYTHON</code> 指定解释器的绝对路径。主程序固定单 BLAS 线程。</p>
+<pre><code class="language-sh">p=research/tmtt_active_calibration_flagship_20261213
+sh &quot;$p/reproduce.sh&quot;
+</code></pre>
+<p>此为已经从隔离的主包文件树和指定阵列存储实际跑通的默认流程。读取封存预测，重新执行评分、留数重建、密格、PR 核验、参数界、故障定位统计、接点失配、代表元检查、同符号对照、外部原波和作图。主结果保留，复算副本写入 <code>.artifacts/tmtt_active_calibration_flagship_20261213/replay/</code> 下的 tables、array_src 和 figures。日志中出现三个条件协方差分解失败是预期的历史故障复核，随后自动接口重试，两个扫频都拒绝。</p>
+<pre><code class="language-sh"># 只有主包时
+sh &quot;$p/reproduce.sh&quot; rf
+
+# 全流程重新生成、估计、评分和作图
+TMTT_OUT=&quot;$PWD/.artifacts/tmtt-replicate-01&quot; sh &quot;$p/reproduce.sh&quot; fresh
+</code></pre>
+<p><code>fresh</code> 需指向新的输出目录。依次重造同种子电路、封存三批结果、运行外部和工程试验、重建阵列。旧 P4 与 P8 原波从主包读取。二次运行同一网表是重复性检查，不能重新获得未曝光盲测。各计算模块已实跑，最后统一脚本的独立验收使用默认 replay 模式，未另开第二次完整 fresh 优化。跨平台根次序、并列符号和病态端点允许有差异。若单独放置阵列档，给 <code>TMTT_ARRAY_STORE</code> 设置含 legal、truth、predictions、ablation 的目录。运行 fresh 时不要把此变量指向原档。</p>
+<h2 id="2">2　接口与故障状态</h2>
+<p><a href="engine.py">engine.py</a> 是公开入口。下例在解压根运行，输入只读封存的合法波。新的分布板需把按相同口序和参考面表征的板传给 <code>characterize</code>。默认板只适配原 141 点频率。输出导纳均以 50 Ω 归一，除以 50 得西门子。</p>
+<pre><code class="language-python">import sys
+from pathlib import Path
+root = Path.cwd()
+p = root / &quot;research/tmtt_active_calibration_flagship_20261213&quot;
+sys.path[:0] = [str(p), str(root / &quot;.artifacts&quot; / p.name / &quot;deps&quot;)]
+from engine import calibrate, evaluate, O, np
+
+with np.load(O / &quot;blind/legal/b01.npz&quot;) as z:
+    result, log = calibrate(wave=z[&quot;wave&quot;], controls=False)
+if result[&quot;issue&quot;]:
+    Y_SI = evaluate(result, np.linspace(.5, 4, 14001)) / 50
+
+with np.load(O / &quot;kits/input/VAT6_reciprocal.npz&quot;) as z:
+    j = 20
+    rel = calibrate(loads=z[&quot;loads&quot;], waves=z[&quot;bg&quot;][:, j],
+                    target=z[&quot;w&quot;][j], heldloads=z[&quot;hold&quot;][j])
+    absolute = calibrate(loads=z[&quot;loads&quot;], waves=z[&quot;absolute_w&quot;][:, j],
+                         series_wave=z[&quot;v&quot;][j], r=.65)
+    delta_Y_SI = rel[&quot;delta_y&quot;] / 50
+    Y_SI = absolute[&quot;y&quot;] / 50
+</code></pre>
+<ul>
+<li><code>calibrate("additive", waves=w, g=.58)</code> 对应 2、3、4 态加性合同。<code>waves</code> 第一维是状态，二维方阵维度统一为端口数。该分支只适用于固定串联误差。</li>
+<li><code>calibrate(loads=..., waves=..., target=...)</code> 逐频选择共享图表。小端一般法是齐次 SVD。大端一般法要求准确的五态结构。显式 <code>reciprocal=False</code> 可覆盖对称性检验。<code>series_wave</code> 与正数 <code>r</code> 选择直接串联读出。<code>M</code> 是复合图表，不能将其每个块解释为独立仪器真值。</li>
+<li><code>wave</code> 为八态数组，形状为 \(8\times F\times n\times n\)，依次 OFF、g、2g、标号、桥、重复 A、B、C。正式小板实验为二口与四口。<code>calibrate("downstream", ...)</code> 保留冻结算法的原读出与原错误。<code>auto</code> 额外保留 <code>repeat_alarm</code>、<code>issue</code> 和失败重试。<code>status=ok</code> 表示已得数值拟合，<code>issue</code> 只检查重复和拟合诊断。已知 q 面共模、分数错频均可能绕过它。<code>reject</code> 表示剩余格数不足，<code>numerical_reject</code> 表示计算失败。复查粒度见 <code>jump,phase,shift,drop,absent,keep</code> 和 log 中每个锚与候选记录。</li>
+<li><code>policy=Policy(penalty=...)</code> 改复杂度惩罚。重新读出时将同一参数传给 <code>evaluate</code>。<code>sensitivity</code> 仅改变两类 Hankel 强度下限与相位检验的卡方判线。<code>pre=True</code> 是固定最终权重下的修正前读出。</li>
+<li><code>wave,loads,series_arms=(r,s),f_ghz</code> 一起给出时，走 <a href="scalable.py">scalable.resolve</a>。臂必须是归一化直接标量臂，<code>s</code> 随频率变化。<code>basis</code> 可省略，给出实正交基才启用逐模正实拟合。大端口的分布板共享校准采用 <a href="arrays/replay.html">arrays.fit</a>。其支路与标量臂的附加信息不同。</li>
+</ul>
+<h2 id="3">3　数据、生成史和计数</h2>
+<p><a href="evidence/observations.csv">1,466 条观测索引</a>按数据族给出 object_id、observation_id、版本和相对路径。样品数按物理网络计，读数、噪声版本、配对前端、故障和求解方法都不独立。下文路径以 <code>.artifacts/tmtt_active_calibration_flagship_20261213/</code> 为基准，历史文件另有目录。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>族</th>
+<th style="text-align: right;">视图数</th>
+<th>合法输入与离线判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>blind</td>
+<td style="text-align: right;">12</td>
+<td><code>blind/legal</code> 的匿名 wave。全部预测落盘后才配 <code>blind/vault/key.json</code>、网表与外载</td>
+</tr>
+<tr>
+<td>history</td>
+<td style="text-align: right;">123</td>
+<td>P4-v2 120 条与 P8-v2 3 条反例。历史输入根为 <code>.artifacts/</code>。只取 C 文件和对应 ab 文件的 prefix，或 legal_raw_wave</td>
+</tr>
+<tr>
+<td>array</td>
+<td style="text-align: right;">1,180</td>
+<td><code>arrays/legal/index.csv</code> 指向 540 包。每口数 15 个既有电路。truth 仅评分可见</td>
+</tr>
+<tr>
+<td>transfer</td>
+<td style="text-align: right;">85</td>
+<td>7 组三臂、18 组标准及方向条件、60 组短序列。实测 4 份双口、1 份单口。两种 EM 前端连接同一滤波器</td>
+</tr>
+<tr>
+<td>stress</td>
+<td style="text-align: right;">64</td>
+<td><code>multi/legal</code> 的 38 份和 <code>mems/legal</code> 的 26 份，均源于 T01 与 T07。后者生成 50 条声明条件</td>
+</tr>
+<tr>
+<td>direct</td>
+<td style="text-align: right;">2</td>
+<td><code>large/wave16.npz</code>、<code>wave64.npz</code> 的九态、已知臂与模态设计。真值单独保存</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pillar 1 新增。</strong> Astra 负责物理合同、反证、盲波与小端口、全波、实测、标准、压力研究和裁决。Sol 实施 16、64 口阵列、成对消融和反事实验证。主线程另直接从复矩阵重算 64 口 6 GHz 双标号三组中位值。独立留数程序复查 135 份封存预测，采样点元素最大差 \(7.31\times10^{-12}\) 以内。16 和 64 口逐模留数重建的最大差 \(6.67\times10^{-16}\) 以内。</p>
+<p><strong>继承资料。</strong> 母稿 <code>port_maxwell_v6_blueprint_20261209/port_maxwell_report_v81.tex</code> 第 2、3 节提供参考面、图表与分布臂。P3-v2 的辛切向、BM 和近边界历史来自 <code>pm_ext_p3_v2_siegel_symplectic_flagship_20261212</code>。P8-v2 Part A 的极点筛选、P8 首轮 VF、P4-v2 §6 的条件检测分别来自 <code>pm_ext_p8_v2_causal_loewner_debye_breakthrough_20261212</code>、<code>pm_ext_p8_causal_loewner_debye_20261212</code>、<code>pm_ext_p4_v2_adaptive_norm_bae_20261212</code>。母电路来自 hardware_bench、regime3_dispersive_closure 和 full_audit_remediation。主包保持内核原相对路径，<a href="package.py">package.py</a>列出所需文件。首轮的扩阶端点、.995 模态子表及 600 条桥结果是历史资料，未重新运行原研究全部任务。</p>
+<p><strong>公开测量。</strong> <a href="https://github.com/jankae/LibreVNA/tree/e21e2fe218b7cc61dca85f3897a945711118389d/Documentation/Measurements">LibreVNA 测量说明与原始 Touchstone</a> 按该版本读取，原始三文件、说明和项目 GPL v3 许可在 raw。Andrew P. Gregory 的 <a href="https://eprintspublications.npl.co.uk/9304/">NPL MAT 58</a> 配套 <a href="https://github.com/scikit-rf/scikit-rf/tree/9c615782a0489d0fdff28cf083d0dc99b9f64217/skrf/tests/qfactor_data">Table6c27 与 CC0 说明</a> 在 P3-v2 的 edge/raw。NIST 的 <a href="https://doi.org/10.18434/mds2-4091">Richard Candell、Mohamed Kashef Hany、Karl Montgomery 数据集</a> 取一次原始 T0_S0 扫描。只附该次 s2p。所有板、寄生和线缆级联均以附带函数数值生成。第三方资产沿用各自来源的许可和引用要求。</p>
+<h2 id="4">4　快速证据索引</h2>
+<ul>
+<li><a href="protocol.html">预注册合同</a>、<a href="evidence/blind.csv">盲测主表</a>、<a href="evidence/blind_models.csv">权重与候选</a>、<a href="evidence/blind_penalty.csv">闭区间和端点</a>、<a href="evidence/sensitivity.csv">同时扰动</a>、<a href="evidence/old_f05.csv">原 f05 两端</a>、<a href="evidence/replay.csv">独立复读</a>。</li>
+<li><a href="evidence/classical.csv">标准套件</a>、<a href="evidence/auto.csv">自动判别</a>、<a href="evidence/additive_replay.csv">加性序列</a>、<a href="evidence/external.csv">原生实测与全波</a>、<a href="evidence/roots.csv">逐元素极零根</a>、<a href="evidence/transfer_replay.csv">修正前后</a>、<a href="evidence/mesh.csv">网格误差</a>。</li>
+<li><a href="evidence/fault_dense.csv">三臂故障</a>、<a href="evidence/multi.csv">多臂和分数格</a>、<a href="evidence/mems.csv">板公差</a>、<a href="evidence/badcov.csv">误差协方差定位</a>、<a href="evidence/recovered.csv">重试</a>。</li>
+<li><a href="arrays/results.csv">阵列逐例</a>、<a href="arrays/faults.csv">开路组</a>、<a href="arrays/crosstalk.csv">串扰组</a>、<a href="arrays/aliases.csv">无噪替代解</a>、<a href="arrays/ablation_summary.csv">同符号消融</a>、<a href="arrays/time.csv">费用</a>、<a href="evidence/large.csv">规模扩展</a>。</li>
+</ul>
+<p>外部条件的 <code>external/*.npz</code> 同时保存原始和互易代理记录、采样索引、夹具与预测。仅 wave、已知频率和板进入恢复。<code>physical_dense</code> 和 <code>mapped_dense</code> 是模型推断，<code>roots.csv</code> 的零点是相应导纳元素的零，不能视作整个二端口的传输零点。腔体图采用单独的反射模型，参数见 <code>external/npl_fit.json</code>。阵列主档的数值证明文件见<a href="arrays/replay.html">阵列复算</a>。</p>
+<h2 id="5">5　尚未跨过的门槛</h2>
+<p>此版本可用于比较校准序列、算法和已知板的几何设计。未经独立台架计量，不能承诺 MEMS 公差、频偏容限、64 口板长上限或实物的通用密格精度。若转入实物确认，应先确定 p 和 q 的边界、桥的实际声明、非互易上游与三臂联用的额外标定量，并在取得任何 DUT 参考曲线前冻结新器件的模型选择和拒发规则。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tmtt_active_calibration_flagship_20261213/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

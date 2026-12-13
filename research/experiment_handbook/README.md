@@ -453,3 +453,9 @@ pm_p5v2_moment_panel_20261213 及 pm_p5_v2_closed_moments_confirmation_20261213 
 ## 跨频训练与零样本相干导数
 
 pm_p5v2_transfer_panel_20261213 和 pm_p5_v2_closed_transfer_confirmation_20261213 各新增六件。开域三件分支或折弯腔及三件复合高核，各有两档噪声。闭腔每件有五种配对方法。均已曝光。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)
+
+<!-- TMTT_ACTIVE_20261213 -->
+
+## 不断开待测网络时，哪些误差仍能校准？
+
+Pillar 1 新 12 件网表、历史六类跳相错频、公开实测 DUT 的数值级联与 16/64 口阵列。检索 tmtt_active_。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)

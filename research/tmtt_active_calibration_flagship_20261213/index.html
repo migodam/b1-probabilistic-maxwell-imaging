@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主文 · Pillar 1 · 连续连接多端口校准</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-13</div><nav><a href="index.html" aria-current="page">主文</a><a href="theory.html">定理与反例</a><a href="arrays/index.html">阵列结果</a><a href="protocol.html">盲测合同</a><a href="stress.html">压力设计</a><a href="handoff.html">复算与交接</a></nav></header>
+<main><h1 id="_1">连续连接耦合网络的主动多端口校准</h1>
+<p><strong>Active Multiport Calibration for Continuously Connected Coupled Networks</strong><br />
+Pillar 1 · 2026 年 12 月 13 日 · IEEE TMTT 研究稿</p>
+<p><a href="theory.html">定理与反例</a> · <a href="arrays/index.html">阵列分报告</a> · <a href="handoff.html">复算与交接</a> · <a href="evidence/observations.csv">观测目录</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tmtt-active-calibration-20261213">代码及波数据</a></p>
+<h2 id="_2">摘要</h2>
+<p><strong>只要上游在各状态间共享，五组并联增量足以辨识连续接入 DUT 所见的复合校准映射。</strong> 再测目标 OFF 得差分导纳，换作一个已知下游正电阻态则能确定严格被动 DUT 的绝对导纳。两个合同对第六次测量的要求不同。当寄生在并联参考面跳变时，只有控制寄生之后的 DUT 支路才提供额外区分信息。若变化与 DUT 同在末端，则整个扫描仍然存在严格等价解。</p>
+<p>我们在同一射频接口中结合一般线性分式图表、互易辛 Gauss–Newton、桥接图符号同步、三臂条件故障检测和正实有理拟合。用完整固定候选集和连续信息权重取代白化残差 \(5\sigma\) 的扩阶开关。<strong>新生成且首轮估计前封存真值的 12 个二口、四口合成网络，逐件 14,001 点最大相对误差均低于 1.5%，最坏 0.69154%。</strong> 对同一批数据，信息惩罚在 \([0.8,1.2]\) 内的全区间误差上界也低于 0.692%。六类既有第三臂故障全部正确定位，72 条配对记录的密格最坏误差为 0.834%。</p>
+<p><strong>外部验证划出了更窄的范围。</strong> 将五组公开实测记录作为 DUT 并数值级联已知开关与未知弯缆，互易共享前端的在位差分误差中位为 0.265%，可断接的带噪 16 项校准为 0.067%。冻结的宽带导纳有理模型在这五组实测记录上全部失配。腔体专用模型把 NPL 的 100 个原生留出点最大反射误差降至 0.00278。64 口、6 GHz 双标号短桥的差分中位为 5.73%，桥长翻倍后升至 18.66%，外载波误差仍约 0.46%。<strong>当前证据支持在明确参考面和模型族下的校准方法，尚不足以宣称通用实机精度或替代可换接的完整耦合校准。</strong></p>
+<p>关键词　连续连接 DUT，矢量网络分析仪，耦合误差盒，互易性，开关寄生，向量拟合，正实网络。</p>
+<h2 id="i">I　问题与贡献</h2>
+<p>允许换接时，独立标准给出了已知的绝对端口条件。已有 <a href="https://doi.org/10.1109/TMTT.2005.857100">Teppati 与 Ferrero 的部分泄漏多端口校准</a> 明确利用泄漏分块结构。<a href="https://www.keysight.com/mu/en/assets/9018-03930/user-manuals/9018-03930.pdf">Keysight CalPod 操作手册</a> 描述在位刷新这一类仪器方案。这里的物理限制是 DUT 端子持续连接，准许切换并联标准或插入下游串联臂。若标准只能叠加在未知 DUT 上，前端含任意耦合，测量到底确定了哪一个量？</p>
+<p>我们将母稿 V8.1 §2–§3、P3-v2 的互易约束和大阵列算法、P8-v2 Part A 的极点组筛选以及 P4-v2 §6 的条件残差放到同一参考面定义下。各项沿用和新增证据见<a href="handoff.html">交接表</a>。本轮的主要增量有三项。</p>
+<ol>
+<li>对同一组原波，分清并联图表可辨识性、辛约束、离散同步证书和导纳逆读条件。给出严格对偶成立而工程读出越限的电路实例。</li>
+<li>固定可试阶数，按实维白化残差和连续复杂度惩罚混合合格正实网络。给出整个参数闭区间的逐件界，检验旧扩阶开关是否被消除。</li>
+<li>在原生实测频点、全波级联、独立网表和已知历史故障上分列结果。通过改变误差位置、同一失效桥的声明以及已知板参数，区分可校准漂移、可告警失配和无法检测的等价负载。</li>
+</ol>
+<h2 id="ii">II　参考面、开关与接口</h2>
+<p><img alt="图 1　仪器 a、并联 p、裸端 q 和三种测量序列" src="figures/reference.svg" /></p>
+<p><a href="figures/reference.pdf">图 1 PDF</a> · <a href="figures/reference.svg">SVG</a>。上图把多导体网络简写成单条线。A、B、C 互斥选通，未选臂仍通过有限关断电容加载。目标期并联寄生 \(P_t\) 位于 p，三臂以后才是 q。</p>
+<p>采用 \(e^{+j\omega t}\)、实 \(50\,\Omega\) 参考。\(U=50Y_{\rm SI}\)，\(Z=U^{-1}\)。互易用转置，功率与耗散用共轭转置。仪器波为 \(W=\Phi_N(Y)=(AY+B)(CY+E)^{-1}\)。记 \(N\) 为包含当前固定平移的复合图表。上游在一次状态序列中须保持相同。自动入口 <a href="engine.py">engine.calibrate</a> 根据已知开关设计与读数选择合同，不从拟合好坏猜测寄生所在节点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>采集合同</th>
+<th>可辨识输出</th>
+<th>需要的物理条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OFF 与一至三组并联，2/3/4 态</td>
+<td>绝对导纳</td>
+<td>未知误差仅为固定串联阻抗，四态要求合闸可加</td>
+</tr>
+<tr>
+<td>背景 5 并联 + 目标 OFF</td>
+<td>\(\Delta U\)，各目标可复用背景图表</td>
+<td>从背景到目标上游与同节点偏置固定</td>
+</tr>
+<tr>
+<td>当前 DUT 5 并联 + 已知串联电阻</td>
+<td>裸 \(U\)</td>
+<td>正电阻只改变 DUT 支路，严格被动，直接标量臂</td>
+</tr>
+<tr>
+<td>5 并联 + A 重复 + B + C</td>
+<td>裸 \(U(f)\)、三项外载波预报、C 异常</td>
+<td>互易，板已表征，p 端跳变在本次扫描内固定</td>
+</tr>
+<tr>
+<td>6 并联 + 目标 OFF 或三臂</td>
+<td>双标号大阵列差分或直接臂裸导纳</td>
+<td>标号元组可分，桥互导已知。大阵列宽带拟合另需模态先验</td>
+</tr>
+</tbody>
+</table></div>
+<p>共享的含义是当前序列看到同一上游。相对于旧校准该上游可有任意变化。一般五并联也不能从一个目标 OFF 猜到其时刻新增的串扰。若 A 和 DUT 之间是已知分布网络，纯差分读出属于 <strong>p 面</strong>，求 q 面裸导纳须另行解嵌。</p>
+<p><strong>模型选择。</strong> 对原始未平均复波，仪器元数据允许显式指定一般法或互易法。自动模式以各标准连同目标的反对称能量检验，名义每次 \(\alpha=10^{-3}\)。互易分支先转置平均。若接收机已经平均，应采用已知物理信息。低噪声阈值不赋予该检验证明硬件互易的能力。三臂分布板当前假定互易，遇到未知非互易上游叠加未知下游跳变需补充建模。</p>
+<h3 id="a">A　加性谱系为什么不够</h3>
+<p>\(A_t=Z_e+(U+tY)^{-1}\)，记 \(H_t=A_0-A_t\)，直接逆差给 \(H_t^{-1}=U+t^{-1}UY^{-1}U\)。两态用主平方根，三态用斜率，四态用一对相反的一阶偏差消去奇次项。<a href="theory.html">推导与边界反例</a> 给出完整条件。</p>
+<p>对下文同五个公开记录的互易代理，附加已知数值误差盒。每组取频率中位，再取组间中位，单位为裸导纳相对误差 %。\(g=0.58\)，四态两支对角偏差为 \(\pm2\%\)。该追加实验在公开数据已曝光后设计，60 个结果共用五个 DUT 记录。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>上游</th>
+<th style="text-align: right;">噪声复 RMS</th>
+<th style="text-align: right;">两态</th>
+<th style="text-align: right;">三态</th>
+<th style="text-align: right;">四态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加性 \(0.12+0.07j\) 倍单位阵</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">&lt; 0.00001</td>
+<td style="text-align: right;">&lt; 0.00001</td>
+<td style="text-align: right;">0.0965</td>
+</tr>
+<tr>
+<td>同一加性</td>
+<td style="text-align: right;">\(10^{-4}\)</td>
+<td style="text-align: right;">0.0556</td>
+<td style="text-align: right;">0.2562</td>
+<td style="text-align: right;">0.2326</td>
+</tr>
+<tr>
+<td>分布弯缆耦合</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">74.855</td>
+<td style="text-align: right;">71.118</td>
+<td style="text-align: right;">71.055</td>
+</tr>
+<tr>
+<td>分布弯缆耦合</td>
+<td style="text-align: right;">\(10^{-4}\)</td>
+<td style="text-align: right;">74.849</td>
+<td style="text-align: right;">71.322</td>
+<td style="text-align: right;">71.182</td>
+</tr>
+</tbody>
+</table></div>
+<p>无噪加性下两态在全部严格收缩的采样点最坏 \(2.04\times10^{-11}\%\)。保留 Murata 代理中两处采样的非收缩数据时，最大值达 <strong>241.79%</strong>。三态在纯加性无噪时最坏 \(2.03\times10^{-9}\%\)，加噪后可达 1626.58%。两次接近的矩阵相减再求逆会放大噪声。<a href="evidence/additive.csv">逐件表</a> · <a href="evidence/additive_replay.csv">严格收缩点与全集</a></p>
+<h3 id="b">B　一般图表与互易图表的分工</h3>
+<p>五并联依次为 OFF、\(gI\)、\(2gI\)、分离标号和连通桥。即使允许奇异候选，由三角分块可证 \(A-WC\) 可逆。任一候选 \(\widetilde N=NH\) 的核方程依次消去 \(H\) 的两块非对角、令对角块相同、使其对角化并沿桥统一列比例。最终仅余一个整体非零标量。小规模一般法用齐次 SVD。大规模一般法在精确单标号设计上以两标量消元、特征列和边比例解代替稠密 SVD。</p>
+<p>互易时 \(N^TJN=-2J\)。这是固定倍率的陪集。由 \(L=A-W_0C\) 得 \(EL^{-1}=-EE^T/2\)，每列模与复相位平方由本地数据确定，只余 \(n-1\) 个相对正负。以未定向桥和已知桥的逐边实内积为权，做秩二、四 Burer–Monteiro 同步，再检查接地有符号拉普拉斯。将 \(N\) 右乘保辛 Cayley 因子，按原复波目标作最多三步 GN。二口、四口用稠密切向最小二乘，16、64 口用矩阵算子。小端口沿用结构化初值与枚举或桥配向，大阵列才运行低秩同步。<a href="theory.html">理论第 3–4 节</a> 给出切空间、伴随、精确 Hessian、平方割界和谱隙条件。</p>
+<h3 id="c-05-pf">C　0.5 pF 第三臂与原波条件检查</h3>
+<p>臂 \(j\) 放在 p 与 q 之间，互易导纳块给 \(F_j(U)=A_j-B_j(D_j+U)^{-1}B_j^T\)。固定 p 面偏置在差 \(F_j-F_A\) 中消失。令 \(T_j=B_j(D_j+U)^{-1}\)，\(Q=T_A^{-1}T_B\)。若某对 \(\lambda_i(Q)\lambda_j(Q)=1\)，两臂差在复对称子空间降秩。即使没有精确降秩，高频线相位仍可能带来多个被动根。母稿 V8.1 §3 的同板对照在 3.5–4 GHz 给出 0.5 pF 串联臂 53°–55° 的相位差，68.1 Ω 电阻臂只有约 8°–10°。本轮固定 A 直通、B 为 24.9 Ω、C 为 0.5 pF 串 3.3 Ω。</p>
+<p>用五锚和 B 臂生成候选，C 在此阶段保持独立。对每个根用 \(T=[-J_CJ_B^+,I]\) 将 B 校正的不确定性和共同锚的不确定性传播到 C。全扫先比较 \(0,\pm1\) 格，再用残差水平、单角度改善、校正后残差三项判定跳相。隔离或缺失合计超过三分之一就拒绝。其余格在修正后做联合 GLS。主判线、重复 A 诊断和追加拒发规则分开记录，见<a href="stress.html">工程设计</a>与<a href="witness.py">检测器</a>。</p>
+<h2 id="iii">III　用固定候选集解除扩阶开关</h2>
+<p>采用 <a href="https://www.sintef.no/en/software/vector-fitting/">Vector Fitting</a> 共享分母，按局部 GLS 的 QR 因子精修实对称留数与极点。在 \(s=j f_{\rm GHz}\) 上要求稳定共轭对及正实性。使用 <a href="https://iris.polito.it/handle/11583/1401334">Hamiltonian 轴穿越原理</a> 核验适当部分，另检 \(sE,K/s\) 的半正定性。各极点组以归一化首 Hankel 奇异值、阻尼和 \(Q\) 过筛。</p>
+<p>旧规则先拟合小阶模型，再看是否值得扩阶。新规则一开始试算 0–16 阶，必要时对 AICc 最优的违规组剔除后重拟合一次。最终权重为</p>
+<p>\[
+w_i(\lambda)=\frac{\exp[-(S_i+\lambda k_i\log N)/2]}
+{\sum_l\exp[-(S_l+\lambda k_l\log N)/2]},\qquad
+\widehat U_\lambda(f)=\sum_i w_i(\lambda)U_i(f).
+\]</p>
+<p>\(S_i\) 为回到两臂原波的白化平方和，\(N\) 为有效实观测维数，\(k_i\) 为名义参数数。权重在整个频带共用，故凸组合仍为正实有理矩阵。导数为 \(-\operatorname{Cov}_w(U_i,k_i\log N)/2\)。固定候选集上消除了原 5σ 开关，Hankel 准入和硬件拒绝仍为离散规则。区间证书逐段下界每个 logit 差并上界每个权重，最后用三角不等式覆盖整个闭区间。证明见<a href="theory.html">定理 4</a>。上界使用离线真值，无法在线为未知器件承诺精度。</p>
+<p><strong>原失败点。</strong> 在已曝光的 f05，旧阶 8 失配分为 5.0124。触发线从 5.00 改到 5.02，旧结果从 0.48878% 跳至 1.69424%。新方案主导阶数为 9，全区间界为 0.48879% 以内。另两件开发反例 n04t1 与 n10 为 0.71558%、0.41744%。<a href="evidence/old_f05.csv">原 P8 端点摘录</a> · <a href="evidence/legacy.csv">本轮重放</a> · <a href="evidence/legacy_penalty.csv">三档读出</a></p>
+<h2 id="iv-12">IV　预先冻结的 12 件新网络</h2>
+<h3 id="a_1">A　数据、预算和计分</h3>
+<p>同团队生成 12 份新网表。每种口数有两件非对称多陷波、两件带内部节点的耦合滤波器和两件谐振交叉耦合网络。参数、元件与噪声独立抽取，拓扑族共享，独立统计单位是网表。冻结后生成匿名观测，在线估计器只得复波、频率和已知板，全部预测封存后再由独立评分程序打开网表与裸导纳。代码未训练，也未按真值选择候选。这里的盲测是程序隔离的同团队首测，尚无外部持有样品的验证。<a href="protocol.html">冻结合同</a> · <a href="acquire.py">生成器</a> · <a href="predict.py">封存程序</a> · <a href="score.py">评分</a></p>
+<p>弯缆使用分布同轴、频变损耗和成对匹配串扰块。0.5–4.0 GHz，141 个接收频点，步长 25 MHz。五并联、重复 A、B、C 共八态。每端口每频点每态积分 1 ms，每态切换 5 ms，二口 2.296 s、四口 4.552 s，共 41.088 s。它们是采集预算。复高斯 RMS \(10^{-4}\) 后转置平均。密格每步 0.25 MHz，共 14,001 点。主误差为</p>
+<p>\[
+e_{\max}=\max_f100\frac{\|\widehat U(f)-U(f)\|_F}{\|U(f)-U_b(f)\|_F}.
+\]</p>
+<p>分母是目标变化，最小 0.33241，未设分母地板。X1–X3 为不参与估计的三个额外外载，按原生 141 点最大相对波误差计。普通逐频 GLS 和二阶差分平滑 GLS 使用同一辛五锚，平滑尺度保持母法 0.0006，最多八轮，复线性插值到密格。该对照同时考验是否具备频带模型。它不能单独量出几何更新的贡献。</p>
+<h3 id="b_1">B　逐件结果</h3>
+<p>单位均为 %。区间界列对信息惩罚 \(0.8\le\lambda\le1.2\) 取上界并向上保留四位小数。阶数列只报权重最大的候选。计分使用整个混合模型。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>DUT</th>
+<th style="text-align: right;">口数</th>
+<th>类型</th>
+<th style="text-align: right;">逐频插值</th>
+<th style="text-align: right;">平滑插值</th>
+<th style="text-align: right;">新法采样点</th>
+<th style="text-align: right;">新法密格</th>
+<th style="text-align: right;">区间界</th>
+<th style="text-align: right;">X 最大</th>
+<th style="text-align: right;">阶数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01</td>
+<td style="text-align: right;">2</td>
+<td>多陷波</td>
+<td style="text-align: right;">36.3646</td>
+<td style="text-align: right;">67.0062</td>
+<td style="text-align: right;">0.1315</td>
+<td style="text-align: right;">0.1321</td>
+<td style="text-align: right;">0.1352</td>
+<td style="text-align: right;">0.1921</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>T02</td>
+<td style="text-align: right;">2</td>
+<td>滤波器</td>
+<td style="text-align: right;">11.2097</td>
+<td style="text-align: right;">74.5282</td>
+<td style="text-align: right;">0.1883</td>
+<td style="text-align: right;">0.1991</td>
+<td style="text-align: right;">0.1991</td>
+<td style="text-align: right;">0.1207</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>T03</td>
+<td style="text-align: right;">2</td>
+<td>交叉耦合</td>
+<td style="text-align: right;">24.4846</td>
+<td style="text-align: right;">65.2186</td>
+<td style="text-align: right;">0.1849</td>
+<td style="text-align: right;">0.1849</td>
+<td style="text-align: right;">0.1850</td>
+<td style="text-align: right;">0.1330</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>T04</td>
+<td style="text-align: right;">2</td>
+<td>多陷波</td>
+<td style="text-align: right;">65.6620</td>
+<td style="text-align: right;">79.3117</td>
+<td style="text-align: right;">0.4171</td>
+<td style="text-align: right;">0.4392</td>
+<td style="text-align: right;">0.4393</td>
+<td style="text-align: right;">0.0941</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>T05</td>
+<td style="text-align: right;">2</td>
+<td>滤波器</td>
+<td style="text-align: right;">3.2405</td>
+<td style="text-align: right;">21.7473</td>
+<td style="text-align: right;">0.3152</td>
+<td style="text-align: right;">0.3153</td>
+<td style="text-align: right;">0.3154</td>
+<td style="text-align: right;">0.0969</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>T06</td>
+<td style="text-align: right;">2</td>
+<td>交叉耦合</td>
+<td style="text-align: right;">34.6283</td>
+<td style="text-align: right;">73.9865</td>
+<td style="text-align: right;">0.5336</td>
+<td style="text-align: right;">0.5336</td>
+<td style="text-align: right;">0.5337</td>
+<td style="text-align: right;">0.1137</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>T07</td>
+<td style="text-align: right;">4</td>
+<td>多陷波</td>
+<td style="text-align: right;">31.7942</td>
+<td style="text-align: right;">63.6974</td>
+<td style="text-align: right;">0.1869</td>
+<td style="text-align: right;">0.1873</td>
+<td style="text-align: right;">0.1874</td>
+<td style="text-align: right;">0.1629</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>T08</td>
+<td style="text-align: right;">4</td>
+<td>滤波器</td>
+<td style="text-align: right;">2.3420</td>
+<td style="text-align: right;">1.8616</td>
+<td style="text-align: right;">0.3795</td>
+<td style="text-align: right;">0.3795</td>
+<td style="text-align: right;">0.3795</td>
+<td style="text-align: right;">0.1830</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>T09</td>
+<td style="text-align: right;">4</td>
+<td>交叉耦合</td>
+<td style="text-align: right;">25.1024</td>
+<td style="text-align: right;">77.8435</td>
+<td style="text-align: right;">0.6895</td>
+<td style="text-align: right;">0.6911</td>
+<td style="text-align: right;">0.6911</td>
+<td style="text-align: right;">0.1454</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>T10</td>
+<td style="text-align: right;">4</td>
+<td>多陷波</td>
+<td style="text-align: right;">56.3371</td>
+<td style="text-align: right;">80.8123</td>
+<td style="text-align: right;">0.2280</td>
+<td style="text-align: right;">0.2280</td>
+<td style="text-align: right;">0.2280</td>
+<td style="text-align: right;">0.1674</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>T11</td>
+<td style="text-align: right;">4</td>
+<td>滤波器</td>
+<td style="text-align: right;">3.2703</td>
+<td style="text-align: right;">9.6388</td>
+<td style="text-align: right;">0.3311</td>
+<td style="text-align: right;">0.3313</td>
+<td style="text-align: right;">0.3314</td>
+<td style="text-align: right;">0.1293</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>T12</td>
+<td style="text-align: right;">4</td>
+<td>交叉耦合</td>
+<td style="text-align: right;">34.4297</td>
+<td style="text-align: right;">79.8494</td>
+<td style="text-align: right;">0.6915</td>
+<td style="text-align: right;">0.6915</td>
+<td style="text-align: right;">0.6916</td>
+<td style="text-align: right;">0.1207</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="图 2　逐件密格误差和信息惩罚的全区间上界" src="figures/blind.svg" /></p>
+<p><a href="figures/blind.pdf">图 2 PDF</a> · <a href="figures/blind.svg">SVG</a> · <a href="evidence/blind.csv">逐件数表</a> · <a href="evidence/blind_models.csv">合格候选</a> · <a href="evidence/sensitivity.csv">同时改门端点</a>。图右的红线横轴乘在旧阈值 5 上，绿线乘在新复杂度惩罚上，蓝线为新 12 件的全区间界。旧曲线由原触发分数与两套历史端点重建。</p>
+<ul>
+<li><strong>精度。</strong> 局部、平滑、正实混合的逐件密格最大误差中位为 28.448%、70.496%、0.32332%，严格通过数为 0、0、12。单看采样点，局部 GLS 的中位降至 1.926%。新法格间最坏 T09 为 0.69106%，全格最坏 T12 在 0.5 GHz。外载波最坏 0.19214%，重构散射矩阵的绝对 Frobenius 差最坏 0.001645。</li>
+<li><strong>门限。</strong> 固定模型集上相对主值的变化界最大 0.02040 个百分点。另一次已曝光重算同时把信息惩罚、两类 Hankel 强度门和相位卡方判线乘 0.8 或 1.2，24 条端点全过，最坏 0.69154%，无删点与跳相。\(Q\)、阻尼和数值容差未改。同步改门的区间内部没有连续保证。</li>
+<li><strong>峰与正实性。</strong> 由独立改进节点分析矩阵铅笔求内部有限极点，并复核 141 点 Schur 补。以带内 \(Q\ge20\) 为窄模、四分之一阻尼为匹配线。主导模型找回 21/21，额外窄模 0，最大偏差为 0.00621 个阻尼。混合模型可能保留低权重极点，密格通过不证明所有连续频率无隐峰。固定最终权重回放修正前系数，中位 0.32977%、最坏 0.71656%。12 个主导候选修正前都未获正实证书。</li>
+<li><strong>计算代价。</strong> Apple M4，单进程内单 BLAS 线程，两进程批处理。12 件在线流水线含计算对照与外载预报，CPU 合计 93.29 s，批墙钟 59.03 s，单件 CPU 中位 4.37 s、最慢 27.12 s。VF 用 62.83 CPU 秒。207 个模型试算中 8 个数值或证书失败、63 个被筛、136 个可用，72 个用尽 20 次精修，其中一个为主导。1,692 次锚拟合中 1,226 次达到三步预算。辛缺陷最大 \(1.53\times10^{-15}\)。所有预算端点保留。<a href="evidence/replay.csv">独立复算记录</a></li>
+</ul>
+<h2 id="v">V　公开仪器记录与全波级联</h2>
+<p><strong>所有实际测量都来自公开的 DUT 或腔体端口记录。</strong> 接收机热噪声、弯缆、开关、标准和寄生均为后加的数值级联。本研究没有制作或实测自有开关板。原始校准、线缆和连接器残差随记录保留，不能另行分离为连接器真值。不同干预在同一组公开记录上配对。数据已经曝光，不增加第 IV 节的样本数。</p>
+<h3 id="a_2">A　原数据、频率和方向</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>记录与来源</th>
+<th>原生评价带，GHz</th>
+<th style="text-align: right;">频点总数</th>
+<th style="text-align: right;">采样 / 留出</th>
+<th style="text-align: right;">方向差上限</th>
+<th style="text-align: right;">互易代理最大奇异值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/jankae/LibreVNA/blob/e21e2fe218b7cc61dca85f3897a945711118389d/Documentation/Measurements/Measurements.md">LibreVNA VAT-6+</a></td>
+<td>0.504916–3.996334</td>
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">141 / 151</td>
+<td style="text-align: right;">0.04971</td>
+<td style="text-align: right;">0.5425</td>
+</tr>
+<tr>
+<td>同源 VAT-10+</td>
+<td>0.504916–3.996334</td>
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">141 / 151</td>
+<td style="text-align: right;">0.02157</td>
+<td style="text-align: right;">0.3549</td>
+</tr>
+<tr>
+<td>同源 Murata RF1419D 带通</td>
+<td>0.303–0.503</td>
+<td style="text-align: right;">1,001</td>
+<td style="text-align: right;">141 / 860</td>
+<td style="text-align: right;">0.01414</td>
+<td style="text-align: right;">1.0532</td>
+</tr>
+<tr>
+<td><a href="https://eprintspublications.npl.co.uk/9304/">Gregory，NPL MAT 58</a> 反射腔</td>
+<td>3.639545–3.666415</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">101 / 100</td>
+<td style="text-align: right;">单口</td>
+<td style="text-align: right;">0.9818</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.18434/mds2-4091">Candell 等，NIST 混响室</a></td>
+<td>3.9–4.0</td>
+<td style="text-align: right;">10,001</td>
+<td style="text-align: right;">141 / 9,860</td>
+<td style="text-align: right;">0.00261</td>
+<td style="text-align: right;">0.6026</td>
+</tr>
+</tbody>
+</table></div>
+<p>方向差为 \(\max\|S-S^T\|_F\)。LibreVNA 文档注明默认经 SOLT 校准，三份实测 Touchstone 涵盖两只衰减器和小板上的 403 MHz 滤波器。Murata 部分频率超出开关板原先验证的 0.5–4 GHz，且互易代理 10 个频点的 \(\sigma_1&gt;1\)，保留原数据。NPL 取 <a href="https://github.com/scikit-rf/scikit-rf/tree/9c615782a0489d0fdff28cf083d0dc99b9f64217/skrf/tests/qfactor_data">Table6c27 及许可</a>，增补一个独立 50 Ω 匹配口，仅作为单口实物。NIST 取<a href="https://data.nist.gov/od/ds/ark:/88434/mds2-4091/uncertainty/repeatability.zip">重复扫描</a> 的 T0_S0、Iter 0，仪器文件头为 Keysight P5006A。各原生采样索引和原文件见<a href="sources.py">数据读取器</a>。</p>
+<p>一般图表另用四份未对称化的双向矩阵。互易对照和三臂级联用 \((S+S^T)/2\)，给出对原矩阵的波差。原生留出点只验证频带预测，不作标准或调参输入。没有实测 14,001 点的真值。实测图中的密格是模型输出，极点与零点都属于估计模型。</p>
+<h3 id="b_2">B　同一上游和目标波的经典方法对照</h3>
+<p>各方法看到同一组目标波和背景 OFF，比较差分与另加 X3 后的波预报。并联增量为直接 p 面设计，前端有反射、频变延时和匹配混合块，前端真实矩阵不供一般图表和辛法读取。各实物先取频率中位，再在五条记录间取中位。表中 CPU 是同机单组中位，采集为 141 点双口的名义预算，每态 0.287 s，不计人工换接。NPL 是 101 点，每态 0.207 s。绝对串联法在同一 DUT 上另采五锚和串联态，只报绝对量。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>可使用的标准</th>
+<th style="text-align: right;">总态数</th>
+<th style="text-align: right;">差分 %</th>
+<th style="text-align: right;">X3 %</th>
+<th style="text-align: right;">CPU ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stale SOLT</td>
+<td>旧 4 标准</td>
+<td style="text-align: right;">4 旧 + 2</td>
+<td style="text-align: right;">128.268</td>
+<td style="text-align: right;">85.027</td>
+<td style="text-align: right;">14.45</td>
+</tr>
+<tr>
+<td>Stale TRL</td>
+<td>旧 3 标准</td>
+<td style="text-align: right;">3 旧 + 2</td>
+<td style="text-align: right;">128.265</td>
+<td style="text-align: right;">85.035</td>
+<td style="text-align: right;">14.93</td>
+</tr>
+<tr>
+<td>Fresh SOLT</td>
+<td>当前可换接</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">24.466</td>
+<td style="text-align: right;">9.823</td>
+<td style="text-align: right;">8.80</td>
+</tr>
+<tr>
+<td>Fresh TRL</td>
+<td>当前可换接</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">38.848</td>
+<td style="text-align: right;">8.682</td>
+<td style="text-align: right;">12.67</td>
+</tr>
+<tr>
+<td>8-term</td>
+<td>当前 SOL 与直通</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">22.648</td>
+<td style="text-align: right;">9.688</td>
+<td style="text-align: right;">6.68</td>
+</tr>
+<tr>
+<td>16-term</td>
+<td>7 组当前含非对称已知标准</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.0671</td>
+<td style="text-align: right;">0.0494</td>
+<td style="text-align: right;">15.28</td>
+</tr>
+<tr>
+<td>Leaky SOLT 理想参照</td>
+<td>7 组无噪可换标准，目标读数带噪</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.0604</td>
+<td style="text-align: right;">0.0472</td>
+<td style="text-align: right;">22.11</td>
+</tr>
+<tr>
+<td>CalPod 式逐口刷新</td>
+<td>各口当前 SOL 自反射与旧传播符号</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">24.659</td>
+<td style="text-align: right;">10.231</td>
+<td style="text-align: right;">1.77</td>
+</tr>
+<tr>
+<td>共享五锚 GLS</td>
+<td>连续连接</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.2652</td>
+<td style="text-align: right;">0.1376</td>
+<td style="text-align: right;">300.95</td>
+</tr>
+<tr>
+<td>一般 5+1</td>
+<td>连续连接</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.3581</td>
+<td style="text-align: right;">0.1803</td>
+<td style="text-align: right;">57.07</td>
+</tr>
+<tr>
+<td>互易辛 5+1</td>
+<td>连续连接</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.2652</td>
+<td style="text-align: right;">0.1376</td>
+<td style="text-align: right;">160.08</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/classical.csv">完整 234 条方法记录与耗时</a> · <a href="classical.py">实际标准与实现</a>。采用 scikit-rf 的 <a href="https://scikit-rf.readthedocs.io/en/latest/api/calibration/generated/skrf.calibration.calibration.SixteenTerm.html">SixteenTerm</a>、EightTerm、SOLT 和 TRL。八项及 SOLT 使用匹配件的隔离读数，模拟的开关项为零。TRL 按带宽取一条相移在 \((0,\pi)\) 的理想延迟线。七组标准由双短、双开、双匹配、直通和三组不对称终端构成。Leaky SOLT 以完整 16 项解无噪标准，作为理想参照，未复刻特定商业算法。逐口参照忽略动态串扰并额外取得旧前端的传播符号，属于有利的简化。交换标准的物理条件比连续接入宽松。</p>
+<p>在这一互易二口组上，辛法与共享 GLS 的中位精度相同，均落后于完整可换接法。NPL、NIST 与滤波器带宽和采样数量相差很大，不能用频点拼池。按相同的两级汇总，串联绝对一般法与辛法的中位分别为 <strong>0.2878% 与 0.2317%</strong>。</p>
+<p><strong>非互易分工。</strong> 在前端朝向 p 的输出侧加入各口幅度 0.65 至 0.94、相移 +26° 至 −13° 的方向相关传输。它模拟单频线性非互易盒，不包含放大器压缩、变频边带或有源器件噪声波。一般 5+1 差分与 X3 为 <strong>0.4814% / 0.2266%</strong>，错误施加互易约束变为 <strong>7.688% / 13.014%</strong>。绝对误差从一般法 0.3802% 升至辛法 18.260%。当前带噪 16 项仍达 0.0864% / 0.0588%。保留四个双口原始方向时，一般法差分中位 0.3244%，强制互易为 0.3739%。</p>
+<p>追加的<a href="evidence/auto.csv">自动判别</a>在七个互易代理含两项全波条件的 947 个采样点全部走辛法，七个方向性条件全部走一般法。原始双向组在 VAT-6+、VAT-10+、Murata、NIST 分别有 4、9、131、138 个点走辛法。只检查五锚会漏掉目标的反对称性，<a href="evidence/auto_background.csv">原判别</a>已保留。已知非互易设备应显式指定一般法。</p>
+<h3 id="c">C　三臂与有理模型的外推</h3>
+<p>固定开关板、相同带噪三臂。下表为<strong>原生未采点</strong>的最大裸导纳相对误差 \(100\|\widehat U-U\|_F/\|U\|_F\)，与盲测的变化量分母不同。物理坐标列保持真实 GHz，映射列只替换拟合变量，板仍在真实频率计算。末列为物理坐标混合模型在采样点的实维平均白化代价。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">局部线性 %</th>
+<th style="text-align: right;">平滑线性 %</th>
+<th style="text-align: right;">正实 VF %</th>
+<th style="text-align: right;">带通映射 VF %</th>
+<th style="text-align: right;">\(S_{\rm raw}/N\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VAT-6+</td>
+<td style="text-align: right;">1.595</td>
+<td style="text-align: right;">4.577</td>
+<td style="text-align: right;">10.243</td>
+<td style="text-align: right;">8.137</td>
+<td style="text-align: right;">409</td>
+</tr>
+<tr>
+<td>VAT-10+</td>
+<td style="text-align: right;">0.459</td>
+<td style="text-align: right;">2.828</td>
+<td style="text-align: right;">10.767</td>
+<td style="text-align: right;">10.757</td>
+<td style="text-align: right;">449</td>
+</tr>
+<tr>
+<td>Murata</td>
+<td style="text-align: right;">104.07</td>
+<td style="text-align: right;">104.07</td>
+<td style="text-align: right;">238.73</td>
+<td style="text-align: right;">135.69</td>
+<td style="text-align: right;">28,536</td>
+</tr>
+<tr>
+<td>NPL</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: right;">0.777</td>
+<td style="text-align: right;">16.20</td>
+<td style="text-align: right;">50.78</td>
+<td style="text-align: right;">524</td>
+</tr>
+<tr>
+<td>NIST</td>
+<td style="text-align: right;">5.756</td>
+<td style="text-align: right;">17.914</td>
+<td style="text-align: right;">27.27</td>
+<td style="text-align: right;">24.33</td>
+<td style="text-align: right;">3,588</td>
+</tr>
+<tr>
+<td>全波滤波器，弯缆前端</td>
+<td style="text-align: right;">119.70</td>
+<td style="text-align: right;">119.70</td>
+<td style="text-align: right;">83.62</td>
+<td style="text-align: right;">83.62</td>
+<td style="text-align: right;">75.3</td>
+</tr>
+<tr>
+<td>同一全波滤波器，弯折开窗前端</td>
+<td style="text-align: right;">2,283.95</td>
+<td style="text-align: right;">2,283.95</td>
+<td style="text-align: right;">637.95</td>
+<td style="text-align: right;">637.95</td>
+<td style="text-align: right;">188,974</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence/external.csv">采样、留出、方向误差、X 与时间</a> · <a href="evidence/transfer_replay.csv">修正前后独立读出</a> · <a href="evidence/roots.csv">主导导纳候选的逐通道根</a>。原坐标五组测量的 X 波最坏依次为 2.88%、1.69%、8.30%、1.13%、8.42%。追加规则 \(S_{\rm raw}/N&gt;2\) 会拒发全部七组宽带结果。这里仍展示拟合值，以免把拒绝误计为正确。即使固定权重回放正实修正前的系数，五组留出最坏仍为 8.53%、10.21%、226.44%、11.84%、27.37%。不能把问题全部归给正实修正。高 Q 真实模式也可能被 \(Q&gt;400\) 门剔除。</p>
+<p><img alt="图 3　实测腔体、谐振极零对、实测滤波器与 T09 的密格响应" src="figures/poles.svg" /></p>
+<p><a href="figures/poles.pdf">图 3 PDF</a> · <a href="figures/poles.svg">SVG</a>。A、C 在各器件实有频段内计算 14,001 点模型曲线。B 只标出专用腔体模型的谐振因子正频极点与零点，未把全通延迟的根画入。D 以已知 T09 电路的独立逐频求解作真值。</p>
+<p><strong>事后机制试验。</strong> 在单模腔体上，采用两个全通因子与一个有耗谐振因子，输入为同一三臂恢复的采样反射。得到 \(f_0=3.652935\) GHz，\(Q_L=708.33\)，100 个原生留出点最大复反射差 \(|\widehat S_{11}-S_{11}|\) 0.002783，普通投影弦步线性插值为 0.003471。对应的导纳误差反而是 0.2744% 与 0.2628%。模型选择应同时看波与导纳。该专用模型有单模先验，不能计入冻结验证。</p>
+<p>另一组对照改在 S 域拟合稳定分母，用解析的分段 resolvent 范数界做全轴收缩，阶数和延时只按已采频点的奇偶互预测选取。VAT 两组导纳误差降至 5.58%、5.12%，仍输给局部估计。Murata、NPL 与 NIST 分别为 434.87%、160.24%、32.73%。对全波弯折前端，整体收缩因子只有 0.0851。过大的带外响应牵连带内精度。<a href="evidence/scattering.csv">追加散射域对照</a> · <a href="theory.html">构造与界</a>。这是一项频率插值诊断，未以频点评估跨器件泛化。</p>
+<h3 id="d-formula66zz">D　全波模型与 \(\sigma_1=0.995\) 近边界对照</h3>
+<p><img alt="图 4　弯折馈线、介质滤波器与原波拟合" src="figures/em.svg" /></p>
+<p><a href="figures/em.pdf">图 4 PDF</a> · <a href="figures/em.svg">SVG</a> · <a href="evidence/mesh.csv">网格与守恒</a> · <a href="guide.py">全波求解器</a>。二维平行板 H 极化 Maxwell 方程，PEC 侧壁，两条 8 mm 馈线向中心弯折并开窗耦合，48 mm 结构内放置介质。72 mm 滤波器含介电常数 5.8 的加载体，损耗角正切 0.012。保留每个离散端口的全部倏逝模，对外只级联传播基模。2 与 1 mm 网格各 281 点，0.5 mm 细化 29 点。无损抽查功率缺陷小于 \(2.4\times10^{-14}\)。1 mm 直线传输与连续解最大差 0.00118，1 至 0.5 mm 的滤波器最大相对网格差 1.72%，前端 1.80%。1 mm 开窗前端的交叉通道中位 −6.42 dB，最弱直通块奇异值 0.0934。结果反映相同数值参考的级联误差，不能视作实体微带计量精度。</p>
+<p>在 \(S=-0.995\) 的标量方向，导纳变换导数模为 80,000。重读 P3-v2 的 12 个已曝光 80 dB 模态网络，该相位组 Cayley 的轨道误差中位 0.001034、58 步，缩放弦步 0.000558、6 步，投影欧氏同为 0.000558、6 步，未调整的内蕴 LM 为 0.5085、80 步。<a href="evidence/edge995.csv">历史子表</a></p>
+<p>本次全波滤波器最大奇异值 0.999979。共用局部初值、零点、前频外推与相同预算，缩放弦步和投影欧氏在弯缆下的留出最大 \(\|\widehat S-S\|_F\) 同为 0.02490，在全波弯折前端分别为 <strong>0.8019 与 0.2284</strong>。图 4B 为采样点曲线，留出值由两者各自复线性插值取得。<a href="evidence/chord.csv">弦步全表</a>。保持可行可以避免非被动迭代，不能保证正确根或带外推断。</p>
+<h2 id="vi-1664">VI　16、64 口与桥接电长度</h2>
+<p>两种尺寸各 15 个已曝光合成电路。每个电路在标号、频率、桥长、串扰和开路条件间配对。共 1,180 个观测视图，母代数和 BM 加辛 GN 共 2,360 个端点。六单位总积分预算下 5+1 单态复 RMS 为 \(10^{-4}\)，6+1 为 \(10^{-4}\sqrt{7/6}\)。桥含两段有损 61 Ω 线、82 Ω 负载、有限接点和焊盘。下面每格为 15 件的差分中位 %，顺序为单标号 / 双标号。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">口数</th>
+<th style="text-align: right;">GHz</th>
+<th style="text-align: right;">4 mm</th>
+<th style="text-align: right;">8 mm</th>
+<th style="text-align: right;">12 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.07 / 1.66</td>
+<td style="text-align: right;">2.71 / 2.17</td>
+<td style="text-align: right;">6.31 / 4.25</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.48 / 2.02</td>
+<td style="text-align: right;">4.66 / 3.64</td>
+<td style="text-align: right;">35.00 / 19.84</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.19 / 2.75</td>
+<td style="text-align: right;">12.13 / 8.69</td>
+<td style="text-align: right;">659 / 1,059</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8.06 / 3.54</td>
+<td style="text-align: right;">10.89 / 4.52</td>
+<td style="text-align: right;">27.52 / 8.85</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">9.86 / 4.36</td>
+<td style="text-align: right;">20.60 / 7.72</td>
+<td style="text-align: right;">183.9 / 48.82</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">11.70 / 5.73</td>
+<td style="text-align: right;">72.41 / 18.66</td>
+<td style="text-align: right;">5,260 / 4,767</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="图 5　64 口图表条件数与 6 GHz 开路故障" src="figures/sync64.svg" /></p>
+<p><a href="figures/sync64.pdf">图 5 PDF</a> · <a href="figures/sync64.svg">SVG</a> · <a href="arrays/paired.csv">逐件配对</a> · <a href="arrays/nominal.csv">主扫描</a> · <a href="arrays/index.html">全部阵列模型和曲线</a></p>
+<p><strong>读出、方向、优化是三种不同风险。</strong></p>
+<ul>
+<li>64 口、6 GHz、6+1，4、8、12 mm 的图表条件数中位为 18.1、56.4、789,431。配对差波 SNR 为 26.95、17.07、−13.30 dB。即便提供真图表，直接逆读误差中位仍为 4.68%、14.89%、2261%。8 mm 的方向全部正确，外载波误差 0.456%，15 件的联合工程门全部失败。12 mm 有 10 件通过严格 SDP 证书，却没有一件把 64 列全部标对。</li>
+<li>同一符号、同一初始化、相同 3×15 预算，4 mm 双标号的差分中位依次为初值 7.314%、加性坐标 GN 6.158%、辛 GN 5.733%。15/15 同时改善差分和两种外载波。换作 5 GHz、8 mm 单标号，后两法分别为 18.07% 与 20.60%。预算用尽时的轨迹依赖坐标。<a href="arrays/ablation.csv">540 次同初值消融</a></li>
+<li>环和森林上的 1,180 个 BM 端点全达可独立核对的二元最优，1,059 个有严格证书。所有 GN 均用满预算。历史 P3-v2 带弦 120 条仅 116 条达到离散最优。严格对偶认证输入权重下的离散解，不能替代接线或物理标号核查。<a href="arrays/p3v2_summary.csv">历史分组</a></li>
+<li>单进程 64 口每个条件母代数 / 新法在线墙钟中位 18.99 / 134.94 ms，16 口 1.76 / 15.57 ms。64 口新法中位符号与证书占 23.35 ms，辛更新占 92.20 ms。全批含读写 129.18 s，另做消融 48.81 s。<a href="arrays/time.csv">计时</a></li>
+</ul>
+<p><strong>串扰位置与开路。</strong> 6 GHz、4 mm、双标号五件子集，按差分不超过 10% 且两路外载各不超过 1% 判。若所有状态共享邻线间新增电容，16、64 口直到每边 100 fF 均通过。仅目标期改变时每边 0.3 fF 全过、1 fF 全败，64 口 1 fF 的差分中位 11.61%，两路外载仍约 0.65%。可构造另一个严格被动目标精确复现相同标准与目标 OFF 波，差分相距 10.02%。每边双支独立桥在已更新声明时，先同边两断再异边一断仍连通。两支同边开路若继续使用旧桥，5/5 严格证书成立而 0/5 过工程门。两整边消失后存在分量符号自由度。跨断口外载能揭示这个例子。<a href="arrays/crosstalk.csv">串扰表</a> · <a href="arrays/faults.csv">开路表</a> · <a href="arrays/aliases.csv">220 个反事实</a></p>
+<p><strong>大阵列三臂附加测试。</strong> 16 和 64 口各一个新合成模态网络，六并联加三臂，141 点，端口经正交混合。用直接标量电阻的主平方根读裸导纳，第三臂独立检查。16/64 口的采样点最大裸导纳误差为 0.540% / 1.140%，两差线性解为 0.638% / 1.356%，C 波预报最坏为 1.33% / 2.81%。已知正交模态基并逐模正实拟合时降至 0.0647% / 0.0607%。64 口读出与附加拟合分别花 24.44 和 3.73 CPU 秒。三点无噪非互易五锚结构解的最坏相对误差 \(7.07\times10^{-14}\)。这些额外先验和直接标量臂与小板有区别，未验证 64 口任意分布板的全矩阵宽带 GLS。<a href="large.html">附加合同</a> · <a href="evidence/large.csv">端点</a> · <a href="evidence/modal_replay.csv">逐模留数重算</a></p>
+<h2 id="vii">VII　故障、器件失配与静默失效</h2>
+<h3 id="a_3">A　第三臂的六种历史故障</h3>
+<p>沿用 P4-v2 已冻结的 12 件负载和 120 条接收记录。每件有四个正常热噪声条件和六种基于第一重复的配对干预，分别施加 1 至 4 个随机 \(\pm15^\circ\) 跳相、单格错档、错档加两次跳相。相同前缀只缓存五锚与 A/B 的重新拟合，未读旧方法解出的根。定位要求移位量与所有跳变索引完全相同。数值为组内最坏 %，未修局部与平滑按采样点计，新法另报密格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>故障</th>
+<th style="text-align: right;">正确定位</th>
+<th style="text-align: right;">未修局部</th>
+<th style="text-align: right;">未修平滑</th>
+<th style="text-align: right;">新法采样点</th>
+<th style="text-align: right;">新法密格</th>
+<th style="text-align: right;">X 最大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一跳</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">709.1</td>
+<td style="text-align: right;">256.4</td>
+<td style="text-align: right;">0.7399</td>
+<td style="text-align: right;">0.7725</td>
+<td style="text-align: right;">0.1780</td>
+</tr>
+<tr>
+<td>二跳</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">709.1</td>
+<td style="text-align: right;">256.4</td>
+<td style="text-align: right;">0.7474</td>
+<td style="text-align: right;">0.7735</td>
+<td style="text-align: right;">0.1784</td>
+</tr>
+<tr>
+<td>三跳</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">1126.0</td>
+<td style="text-align: right;">256.4</td>
+<td style="text-align: right;">0.7462</td>
+<td style="text-align: right;">0.7758</td>
+<td style="text-align: right;">0.1784</td>
+</tr>
+<tr>
+<td>四跳</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">2604.3</td>
+<td style="text-align: right;">252.4</td>
+<td style="text-align: right;">0.7458</td>
+<td style="text-align: right;">0.7699</td>
+<td style="text-align: right;">0.1784</td>
+</tr>
+<tr>
+<td>一格</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">52,173.2</td>
+<td style="text-align: right;">52,173.2</td>
+<td style="text-align: right;">0.8337</td>
+<td style="text-align: right;">0.8337</td>
+<td style="text-align: right;">0.1783</td>
+</tr>
+<tr>
+<td>错档加二跳</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">52,173.2</td>
+<td style="text-align: right;">52,173.2</td>
+<td style="text-align: right;">0.8228</td>
+<td style="text-align: right;">0.8228</td>
+<td style="text-align: right;">0.1785</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="图 6　故障热图与正常读数的效率" src="figures/witness.svg" /></p>
+<p><a href="figures/witness.pdf">图 6 PDF</a> · <a href="figures/witness.svg">SVG</a> · <a href="evidence/fault.csv">采样点记录</a> · <a href="evidence/fault_dense.csv">同分母密格复查</a></p>
+<p>72 个故障中共定位 144 个跳相点。48 条正常记录均未移位、未跳相修正、未删除，因此检测开启和关闭时送入同一估计器的数据逐项相同。以关闭时平方风险除以开启时风险，导纳和 X 的效率都精确为 1.000。<strong>其中仍有一条正常记录超过 1.5%。</strong> 第 10 件第四次热噪声的密格误差为 1.60227%，\(S_{\rm raw}/N=0.973\)。正常效率描述算法有无额外损失，无法保证绝对误差。</p>
+<p>48 个独立前缀 CPU 104.83 s，后续 120 条 CPU 471.20 s，其中 VF 343.90 s、检测本身 0.171 s。两进程批墙钟 306.39 s。检测统计只占很小一部分，完整估计依然受有理拟合开销限制。强故障下未修局部解可趋于奇异，表中大误差均按原值计入。这里同时改变了修正与网络建模，不能将全部改善归因于见证器。</p>
+<h3 id="b-mems">B　MEMS 等效参数和表征成本</h3>
+<p>以已曝光的 T01、T07 配对。每个接点标称 \(R_{\rm on}=1.6\,\Omega\)、\(C_{\rm off}=40\) fF，引线 0.55 nH，焊盘 100 fF，邻通路隔离按 4 GHz 的 42 dB 等效。两标量并联标准另加 0.5 和 1 pF，与 C 臂的串联 0.5 pF 分开改变。接触弛豫以 A 和 B 两端的导通接点均减 0.25 Ω 表示稳定后差异。这里没有测量 MEMS 时间常数或切换瞬态。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>工况</th>
+<th>继续用旧板参数</th>
+<th>按实际安装值表征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标称</td>
+<td>T01 0.1401%，T07 0.1881%</td>
+<td>同一观测</td>
+</tr>
+<tr>
+<td>接触 −0.25 Ω</td>
+<td>10.31% / 11.90%，两件代价均超限</td>
+<td>两件均低于 0.20%</td>
+</tr>
+<tr>
+<td>隔离 35 dB</td>
+<td>1.176% / 1.963%，后者仍通过代价门</td>
+<td>两件均低于 0.20%</td>
+</tr>
+<tr>
+<td>隔离 50 dB</td>
+<td>0.649% / 0.797%</td>
+<td>两件均低于 0.20%</td>
+</tr>
+<tr>
+<td>串联电容 \(\pm2,\pm5\%\)</td>
+<td>8/8 整扫拒绝</td>
+<td>8/8 通过</td>
+</tr>
+<tr>
+<td>并联电容 \(\pm2,\pm5\%\)</td>
+<td>6 次拒绝，2 次协方差分解失败</td>
+<td>8/8 通过</td>
+</tr>
+<tr>
+<td>接触、隔离、两电容组合</td>
+<td>两件均拒绝</td>
+<td>两件均通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>24 条非标称观测改用对应的已知网络后最坏为 0.19591%。校准器没有从 DUT 波中估计出这些实际元件值，取得这些信息的独立计量费用未知。四口并联 \(\pm5\%\) 的两次失败来自三处条件协方差在双精度下失去对称性，最大条件数 \(3.61\times10^{10}\)。自动接口重试转置平均后两次均完成分解，但 141 点都被隔离，按规则拒发。原错误仍在主表内。<a href="evidence/mems.csv">50 条输出</a> · <a href="evidence/badcov.csv">数值定位</a> · <a href="evidence/recovered.csv">追加重试</a></p>
+<h3 id="c_1">C　多臂与非整数错频的失效线</h3>
+<p>保持 T01、T07 噪声方向，按实际偏移位置重算 DUT、线、开关与上游，频带两端钳位。每格 25 MHz。以下是追加的 38 条机制试验。<a href="evidence/multi.csv">全部记录</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>干预</th>
+<th>条件残差的行为</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C 单点 15°</td>
+<td>正确旋回</td>
+<td>两件密格均 &lt; 0.19%</td>
+</tr>
+<tr>
+<td>B/C 同时单点 15°</td>
+<td>隔离该点</td>
+<td>两件均 &lt; 0.19%，不能唯一指出故障臂</td>
+</tr>
+<tr>
+<td>重复 A、B、C 同一格 15°</td>
+<td>隔离且重复 A 不一致</td>
+<td>追加规则拒发，未修订的拟合值仍保留</td>
+</tr>
+<tr>
+<td>重复 A、B、C 整扫 15°</td>
+<td>141 格全隔离</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td>八态同一格共同旋转</td>
+<td>无警报</td>
+<td>负载仍准，图表把相位吸收</td>
+</tr>
+<tr>
+<td>C 偏 \(\pm0.02\) 格，即 0.5 MHz</td>
+<td>每扫至少 138 点被判跳相</td>
+<td>T01 为 0.648%–0.670%，T07 为 2.114%–2.192%，四次均仍获准输出</td>
+</tr>
+<tr>
+<td>C 偏 \(\pm0.1,\pm0.25,\pm0.5,\pm0.75\) 格</td>
+<td>大片隔离</td>
+<td>16/16 拒绝</td>
+</tr>
+<tr>
+<td>C 偏 +1 格</td>
+<td>恢复整数移位</td>
+<td>0.1345% / 0.1885%</td>
+</tr>
+<tr>
+<td>八态共同偏 +0.25 格</td>
+<td>错误拟合并伴随代价升高</td>
+<td>38.20% / 36.99%，追加规则拒发</td>
+</tr>
+<tr>
+<td>q 端各口增加 0.2 pF</td>
+<td>无警报，代价正常</td>
+<td><strong>30.71% / 58.29%，两次仍获准输出</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行是同节点歧义的直接实现。若以接入后的总网络为目标，测到的电容属于该网络。若要报告裸 DUT，需把开关放到寄生与 DUT 之间，或单独观测寄生。对分数格故障，重复 A 和全局代价也会漏检。大面积跳相是值得另行考察的诊断量，本轮未按已知标签加门。</p>
+<h2 id="viii">VIII　工程判读与投稿边界</h2>
+<p><strong>建议按三层结果读稿。</strong> 无噪图表唯一性、可控支路及同节点反例属于可证明结论。12 件小网络的误差与信息惩罚闭区间界属于冻结电路与本次噪声的确认性证据。公共记录级联、失配、公差、近边界与大阵列各自有独立的物理条件，均不能扩大这 12 件的统计分母。</p>
+<ol>
+<li><strong>现场要能交代参考面。</strong> 已知前端非互易就用一般五锚。未知 p 面寄生变化时启用下游调制。若寄生与负载始终共节点，应合并报告或拒绝分离。</li>
+<li><strong>证书要说明对象。</strong> SDP 最优、双精度正实核验、模型内部残差、外载预报和实际裸导纳误差互不替代。4 mm 的短桥设计只在本电路和本频带内得到支持。8 mm 的例子说明真实差波信噪比尤为重要。</li>
+<li><strong>真实器件仍缺少统一的宽带模型。</strong> 已证明消除 5σ 扩阶开关，未证明所有候选门连续、所有高 Q 模式可恢复或任意实物都能过 1.5%。目前实测迁移支持局部校准与有特定先验的窄带拟合，冻结的通用 VF 不能作为量产放行依据。</li>
+<li><strong>台架仍是下一阶段。</strong> 应在同一块实体板测出每个开关态、夹具、桥、温度和接触循环的互易性及协方差。用可换接的完整校准建立同参考面的独立 DUT 与外载读数，预留未参与拟合的原生频点和跨断口标准，锁定源与接收频率基准后再比较重复性和时间。该项尚未实施。</li>
+</ol>
+<h2 id="_3">资料与复核入口</h2>
+<p><a href="engine.py">主接口</a> · <a href="reproduce.sh">复现脚本</a> · <a href="handoff.html">复算手册与文件索引</a> · <a href="claims.html">预先物理主张</a> · <a href="external.html">外部效度设计</a> · <a href="arrays/protocol.html">阵列冻结</a> · <a href="stress.html">压力设计</a></p>
+<p>本文沿用的数值内核和文献均按相应章节链接。所有图都有 SVG 和 PDF，原始复波、隐藏标签、端点系数、候选记录和历史摘录由<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tmtt-active-calibration-20261213">同一版本的两个压缩包</a>提供。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tmtt_active_calibration_flagship_20261213/REPORT_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

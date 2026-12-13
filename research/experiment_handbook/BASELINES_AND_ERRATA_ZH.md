@@ -471,3 +471,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## 跨频训练与零样本相干导数
 
 第八轮的 4.20 GHz 属于训练与拟合，真正外推是 4.60 GHz。V 保持旧两步，A 的开发选择为三步，另读共同两步。实测 PP 下的相干正则并不保证未见 TP 原波改善。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)
+
+<!-- TMTT_ACTIVE_20261213 -->
+
+## 不断开待测网络时，哪些误差仍能校准？
+
+旧 f05 在 5.00 和 5.02 间跳变。固定候选权重可消除该开关。正常故障效率 1 仍可有 1.602% 误差。公开实测 DUT 级联的是仿真开关。16 项可换接参照和一般 5+1 有不同物理权限。SDP 最优不能证明桥声明或实际方向正确。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)

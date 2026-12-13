@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定理与反例 · Pillar 1 · 连续连接多端口校准</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-13</div><nav><a href="index.html">主文</a><a href="theory.html" aria-current="page">定理与反例</a><a href="arrays/index.html">阵列结果</a><a href="protocol.html">盲测合同</a><a href="stress.html">压力设计</a><a href="handoff.html">复算与交接</a></nav></header>
+<main><h1 id="_1">连续连接耦合网络的可辨识性、辛更新与宽带证书</h1>
+<p><a href="index.html">主文</a> · <a href="protocol.html">设计冻结</a> · <a href="arrays/index.html">大阵列推导及数表</a> · <a href="handoff.html">复算</a></p>
+<p>本文重推母稿 V8.1 第 2、3 节的校准链，给出实现中的归一化、可证范围和反例。新增部分集中在固定模型集的信息权重、区间界、不同臂的矩阵判据和共享漂移的失效边界。所有无噪命题只在所用分母可逆时成立。实验给出浮点证据。</p>
+<h2 id="1">1　参考面与观测等价</h2>
+<p>相量取 \(e^{+j\omega t}\)，电容导纳 \(j\omega C\)，传播因子 \(e^{-\gamma l}\)。实参考 \(Z_0=50\,\Omega\)。下文的 \(U=Z_0Y_{\rm SI}\)、\(Z=Z_{\rm SI}/Z_0\) 都无量纲，\(Z=U^{-1}\)。\(X^T\) 为转置，\(X^H\) 为共轭转置，\(\operatorname{Herm}X=(X+X^H)/2\)，\(\operatorname{sym}X=(X+X^T)/2\)。在互易子空间中 \(X^T=X\)，耗散由 Hermitian 部分判定。记</p>
+<p>\[
+\Phi_M(Y)=(AY+B)(CY+D)^{-1},\qquad
+M=\begin{bmatrix}A&amp;B\\ C&amp;D\end{bmatrix},\qquad
+T_V=\begin{bmatrix}I&amp;V\\0&amp;I\end{bmatrix}.
+\]</p>
+<p>把 \([Y^T,I]^T\) 理解为竖直堆叠的 \(Y,I\)。直接乘块矩阵给出 \(M\binom YI=\binom{\Phi_M(Y)}I(CY+D)\)，故图表复合就是矩阵相乘，\(T_V\) 是并联平移。\(C_y=[-I,I;I,I]\) 表示从导纳到波的 Cayley 变换，\(\Phi_{C_y}(U)=2(I+U)^{-1}-I\)，它是对合。上游未知时，\((M,U)\) 与 \((MH^{-1},\Phi_H(U))\) 给同一输出。对连续接入的 DUT 做任意多次同节点并联，仍有</p>
+<p>\[
+\Phi_M(U+Y_k)=\Phi_{MT_{-V}}(U+V+Y_k).
+\]</p>
+<p>当原解严格被动时充分小的对称 \(V\) 可以保持耗散。若另有同节点寄生 \(P\)，即使已知 \(M\)，把 \(U\) 加 \(V\) 同时把 \(P\) 减 \(V\) 仍是精确歧义。白化后的参数雅可比为 \(J_U,J_P\)，消去寄生的线性最小二乘给 \(J_U^H(I-J_PJ_P^+)J_U\)（实参数用实嵌入）。沿两列空间的主向量，相对于原波能量保留 \(1-\cos^2\theta\)。同节点无约束时投影为零。若寄生在所有受控臂之后的 q 面，任何臂都只看到 \(U+P_q\)，这一证明仍然成立。</p>
+<h2 id="2">2　加性误差盒允许的短序列</h2>
+<p>限定 \(A_t=Z_e+(U+tY)^{-1}\)，\(H_t=A_0-A_t\)。两次逆之差为 \(U^{-1}tY(U+tY)^{-1}\)。逆转乘积次序立即得到</p>
+<p>\[H_t^{-1}=U+t^{-1}UY^{-1}U.\]</p>
+<ol>
+<li><strong>两态。</strong> 令 \(Y=gI,\ g&gt;0\)。\(H_1=gZ^2(I+gZ)^{-1}\)。它与 \(Z\) 交换，配方得 \((Z-H_1/2)^2=H_1^2/4+H_1/g\)。\(Z-H_1/2=[Z+(Z^{-1}+gI)^{-1}]/2\) 的 Hermitian 部分正定，因为 \(\operatorname{Herm}(X^{-1})=X^{-H}(\operatorname{Herm} X)X^{-1}\)。它的谱严格在右半平面，故唯一选择主平方根。放宽到无耗并用 \(g=j\)，\((Z,Z_e)=(j/2,0),(-j,3j/2)\) 均给 \((A_0,A_1)=(j/2,j)\)。</li>
+<li><strong>三态。</strong> \(tH_t^{-1}=tU+UY^{-1}U\) 的斜率就是 \(U\)。两个非零比例 1 和 2 给 \(2H_2^{-1}-H_1^{-1}\)，不需知道 \(Y\) 的值。</li>
+<li><strong>四态。</strong> \(Y_{A,B}=Y\pm D\) 且两支合闸为 \(2Y\)。在 \(\|Y^{-1}D\|&lt;1\) 时，将 \((I\pm Y^{-1}D)^{-1}Y^{-1}\) 展为 Neumann 级数。两式平均消去奇次项，于是 \(2H_{AB}^{-1}-(H_A^{-1}+H_B^{-1})/2=U-UY^{-1}DY^{-1}DY^{-1}U+O(\|D\|^4)\)。剩余偏差从二阶开始。合闸改变共用引线或发生耦合时，和式条件须重验。</li>
+</ol>
+<p>这三式都要求同一 \(Z_e\)。对简单变比 \(A_t=k(U+tY)^{-1}\)，三态即输出 \(U/k\)。强耦合、波延迟和串扰需要更一般的观测合同。</p>
+<h2 id="3">3　五并联图表及两种第六读数</h2>
+<p><strong>定理 1。</strong> 实际可逆图表 \(N=[A,B;C,E]\) 含所有固定平移。测 \(Y=0,gI,2gI,\Lambda,B_r\)，其中 \(g\ne0\)，\(\Lambda\) 为互异对角标号，\(B_r\) 的非零互导支撑连通。则线性齐次方程</p>
+<p>\[
+\widetilde A Y+\widetilde B-W(\widetilde C Y+\widetilde E)=0
+\]</p>
+<p>的整个核恰为 \(\{\alpha N\}\)，包含零。这里没有假设候选的分母可逆。</p>
+<p><strong>证明。</strong> 左乘、右乘两个可逆三角块得</p>
+<p>\[
+\begin{bmatrix}I&amp;-W\\0&amp;I\end{bmatrix}N
+\begin{bmatrix}I&amp;Y\\0&amp;I\end{bmatrix}
+=\begin{bmatrix}A-WC&amp;0\\ C&amp;CY+E\end{bmatrix}.
+\]</p>
+<p>因此 \(A-WC\) 可逆，包括 \(Y=0\) 情形。写 \(\widetilde N=NH\)，\(H=[a,b;c,d]\) 可以奇异。左乘 \([I,-W]\) 后，利用 \(B-WE=-(A-WC)Y\)，核方程化为 \(aY+b-Y(cY+d)=0\)。零态给 \(b=0\)，两个标量态给 \(a-d=gc=2gc\)，故 \(c=0,a=d\)。标号态给 \([a,\Lambda]=0\)，于是 \((\lambda_i-\lambda_j)a_{ij}=0\)，仅余对角。桥接态给 \((a_{ii}-a_{jj})(B_r)_{ij}=0\)，沿连通边传递得 \(a=\alpha I\)。双标号只需每列标号元组互异。证毕。</p>
+<p><strong>计算。</strong> 行优先展开时每一块系数为 \([I\otimes Y^T,I,-W\otimes Y^T,-W\otimes I]\)，第二块为 \(n^2\) 阶单位阵。小端口一般解取末右奇异向量。记录次小奇异值与最大值之比，以及最小和次小之比。令 \(L=A-W_0C\)，\(b_Y=W_Y-W_0\)。从 \(b_Y=LY(CY+E)^{-1}\) 可得</p>
+<p>\[
+ b_Y^{-1}=E Y^{-1} L^{-1}+T,\quad T=CL^{-1},\quad
+ P=EL^{-1}=2g(b_g^{-1}-b_{2g}^{-1}),\quad
+ P b_Y(I-T b_Y)^{-1}=EYE^{-1}.
+\]</p>
+<p>最后一式由 \(I-T b_Y=E(CY+E)^{-1}\) 得出，对奇异桥也适用。一般非互易大阵列由标号特征列 \(V\) 得 \(E=V D\)，\(D\) 对角。解 \([V^{-1}(E B_r E^{-1})V]D=D B_r\) 的边方程恢复列比例，再取 \(L=P^{-1}E,C=TL,A=L+W_0C,B=W_0E\)。本实现大阵列一般法要求五态、分离的单标号、稀疏桥。环上边方程的精确比例在噪声下受图谱隙限制。均匀环拉普拉斯特征值 \(2-2\cos(2\pi k/n)\) 给出 \(O(n^{-2})\) 首个非零隙。稠密全图表 SVD 的时间为 \(O(n^6)\)，稀疏环的结构化分解和矩阵乘法为 \(O(n^3)\)。一般图稠密边方程另计。</p>
+<p><strong>差分第六态。</strong> 同一个上游与固定寄生，背景图表 \(N_b\) 吸收背景负载。目标 OFF 为 \(\Phi_{N_b}(\Delta U)\)，逆读 \(Y=(A-WC)^{-1}(WE-B)\)，实际减去背景 OFF 的逆读以抵消拟合截距。若目标期前端变为 \(N'\)，替代负载 \(\Phi_N^{-1}\Phi_{N'}(\Delta U)\) 精确复现原读数。严格被动解集是开集，在原映射分母安全时充分小扰动仍有被动替代。额外外载必须改变这对变换不交换的方向才可能辨别。</p>
+<p><strong>串联第六态。</strong> 这次五锚均在同一 DUT 上。串联 \(rI\) 得到逆读负差
+\[h_r=U-(U^{-1}+rI)^{-1}=r U^2(I+rU)^{-1}.\]
+第 2 节平方根证明中以 \(U,r\) 代 \(Z,g\)，直接得 \(U=h_r/2+(h_r^2/4+h_r/r)_{\rm pr}^{1/2}\)。任意未知同节点固定寄生能被平移吸收，串联必须只作用于 DUT。撤回已知平移才能恢复物理前端。含噪主根可能病态，故回代残差及分支另查。</p>
+<p><strong>已知非标量串联。</strong> 正定实对称 \(R\) 给 \(h_R=Z^{-1}-(Z+R)^{-1}\)，\(h_R^{-1}=Z+ZR^{-1}Z\)。两支比例给 \(2h_{2R}^{-1}-h_R^{-1}=Z\)。若为两个不同非零标量 \(r,s\)，各自满足 \(h_t/t+h_tU=U^2\)，相减给
+\[(h_s-h_r)U=h_r/r-h_s/s.\]
+由有理函数交换，\(h_s-h_r=(s-r)U^2(I+sU)^{-1}(I+rU)^{-1}\)。分母或左端病态时最小二乘会放大误差。此式只用于直接标量臂。</p>
+<p><strong>稳定界。</strong> 令 \(X=R^{1/2}UR^{1/2}\)。归一化差 \(h(X)=X-I+(I+X)^{-1}\)。若两个自变量的耗散下界均为 \(m&gt;0\)，由 Cauchy 不等式得 \(\|(I+X)^{-1}\|_2\le(1+m)^{-1}\)。用逆差公式和三角不等式，
+\[
+[1-(1+m)^{-2}]\|X-Y\|_F\le\|h(X)-h(Y)\|_F\le[1+(1+m)^{-2}]\|X-Y\|_F.
+\]
+下界在 \(m\downarrow0\) 消失。加重并联导纳也有代价，写 \(\Phi_N(U+gI)=AC^{-1}+(B-AC^{-1}E)(CU+gC+E)^{-1}\)。若 \(C\) 可逆，对 \(U\) 求导给 \(-g^{-2}(B-AC^{-1}E)H C^{-1}+O(g^{-3})\)。不能单靠压低反射改善信噪比。</p>
+<h2 id="4">4　互易约束、矩阵微分和桥的符号</h2>
+<p>令 \(J=[0,I;-I,0]\)。互易链满足 \(M^TJM=J\)，对称平移亦满足该式。阻抗到波矩阵 \([I,-I;I,I]\) 的倍率为 2，交换电流与电压的 \([0,I;I,0]\) 倍率为 \(-1\)。直接相乘得复合图表 \(N^TJN=-2J\)。固定倍率是复共形辛群中的一个陪集。存在可乘的自由标量时归一化将其降为整体正负。</p>
+<p>由 \(W_0=BE^{-1}=W_0^T\) 和 \(A^TE-C^TB=-2I\) 得 \(L^TE=-2I\)，继而 \(P=-EE^T/2\)。取 \(E=V\operatorname{diag}(\xi)\)，则 \(\xi_i^2=(-2V^{-1}PV^{-T})_{ii}\)。两个复根只差正负，所有端口共同翻号不变，留下 \(\mathbb Z_2^{n-1}\)。若非互易，平方关系不成立。独立复圆噪声下，一组 \(K\) 个 \(n\) 口矩阵的 \(\sum_k\|W_k-W_k^T\|_F^2/(2\sigma^2)\) 在对称均值下服从 \(\chi^2_{Kn(n-1)}\)，因为每对上、下三角的差是方差 \(2\sigma^2\) 的复高斯。已转置平均的记录失去这一检验能力。即使原始读数对称，也只说明当前激励没有拒绝对称假设。</p>
+<h3 id="41">4.1　辛切向和梯度</h3>
+<p>对约束微分得 \(\dot N=N\Omega,\ \Omega^TJ+J\Omega=0\)。等价地 \(H=J\Omega\) 复对称，\(\Omega=-JH\)，共 \(n(2n+1)\) 个复数。使用实度量 \(g_N(NX,NY)=\Re\operatorname{tr}(X^HY)\)。\(J\) 是酉矩阵，故 \(H\) 坐标同样正交。每个非对角复对称基两处填 \(1/\sqrt2\)。任意环境梯度 \(G\) 满足
+\[
+\operatorname{grad}f=N\Pi(N^HG),\quad \Pi(A)=-J\operatorname{sym}(JA).
+\]
+因为 \(\operatorname{sym}\) 是复对称子空间的实正交投影。令 \(Z=\binom YI\)，\(D=CY+E\)，则 \(NZ=\binom WI D\)。辛条件这里仅用转置，\(Z^TN^TJN=-2Z^TJ\)，而左侧为 \(-D^T[I,-W]N\)。商法则给
+\[
+\dot W=[I,-W]N\Omega ZD^{-1}=F^THF,\qquad F=\sqrt2 ZD^{-1}.
+\]
+对上三角残差 \(r\) 先将未用的下三角补零成 \(R\)，伴随为 \(\operatorname{sym}\sum_k\bar F_k R_k\bar F_k^T\)。它来自 \(\Re\operatorname{tr}(R^HF^THF)\) 的循环换位。故平方和一半的梯度在 \(H\) 坐标是 \(\mathcal J^*r\)，GN 方程以 \(\mathcal J^*\mathcal J\) 代替精确 Hessian。若有白化，正向与伴随分别乘白化器及其共轭转置。</p>
+<p><strong>精确 Hessian。</strong> 写 \(\operatorname{grad}f=N\eta(N)\)。在辛代数中 \(X^H\) 仍属代数，循环迹给 \(\operatorname{ad}_X^*Y=[X^H,Y]\)。对三个常左平移场应用 Koszul 公式，度量的三个导数全为零，余项为 \(\langle[X,Y],Z\rangle-\langle[Y,Z],X\rangle+\langle[Z,X],Y\rangle\)。于是
+\[
+\operatorname{Hess} f[NX]=N\{D\eta[NX]+\tfrac12([X,\eta]-[X^H,\eta]-[\eta^H,X])\}.
+\]
+环境表达下 \(D\eta[NX]=\Pi(X^HN^HG+N^HDG[NX])\)。实现用 GN，未把它当成精确 Hessian。更新 \(N\exp(\alpha\Omega)\) 或 \(N(I-\alpha\Omega/2)^{-1}(I+\alpha\Omega/2)\)。前者由对 \(\exp(t\Omega)^TJ\exp(t\Omega)\) 微分得保辛，后者由正负两因子的 \(J\) 合同展开相等及因子交换得保辛。零点导数均为 \(N\Omega\)。最多三轮回溯，只接受下降，64 口内层 LSMR 上限 15 步。</p>
+<h3 id="42">4.2　平方割、半定松弛与不可能性</h3>
+<p>令桥为对角加 \(\epsilon L_w\)，边权 \(w_{ij}\ge0\)，每节点 \(\sum_jw_{ij}\le b\)。一个非平凡端口翻号集合 \(S\) 使跨割的两个元素各变化 \(2\epsilon w\)，故距离平方为 \(8|\epsilon|^2\sum_{\partial S}w^2\)。</p>
+<p><strong>定理 2。</strong> \(n\ge3,\ b&gt;0\) 时，最大最小平方割为 \(b^2/2\)，在合并并行边后仅等权环取等。若有边 \(w&gt;b/2\)，取这条边的两个端点为一侧，跨割平方和至多 \(2(b-w)^2&lt;b^2/2\)。否则每个单点割都至多 \((b/2)\sum w\le b^2/2\)。要达到上界每个单点都必须饱和且所有正边恰为 \(b/2\)。图必须连通且二正则，故为环。环的非平凡割至少跨两边，达到上界。把每边分成两个隔离等效副本仍有四条物理支路跨越最小割，任意三支开路仍连通，四支可能断开。这个结论只关乎支撑，且假设故障后的标准已知，损耗与电长度要在整板网络另算。</p>
+<p>从未定向桥的反演结果 \(\widehat B\) 构造 \(C_{ij}=\Re(\widehat B_{ij}\overline{B_{r,ij}})\)，对角置零。相位噪声引起权重可能为负。最大化 \(s^TCs\)，松弛为 \(\max\langle C,X\rangle,\ X\succeq0,\ X_{ii}=1\)。Burer–Monteiro 取 \(X=VV^T\)，行在实单位球上，梯度行是 \(2[(CV)_i-\langle(CV)_i,V_i\rangle V_i]\)。秩二、四双起点，超平面取整再局部翻号。环图二元最优可独立计算，若边偏好积为负就牺牲最弱边，其余边全部满足。森林无环约束。带弦图没有这一简化。</p>
+<p>对候选 \(s\)，取 \(d_i=s_i(Cs)_i\)。\(D=\operatorname{diag}(d)-C\) 满足 \(Ds=0\)，且任一可行 \(X\) 的目标差为 \(\operatorname{tr}(DX)\)。若 \(D\) 在 \(s^\perp\) 正定，等号迫使 \(\operatorname{range}(X)\subseteq\operatorname{span}(s)\)，对角约束再给 \(X=ss^T\)。用 \(\operatorname{diag}(s)\) 做合同得到行和零的有符号拉普拉斯，接地正定等价于上述条件，因为每个向量可减去首分量乘全一向量。若真号规范下干净拉普拉斯为 \(L_0\)，权重扰动诱导 \(\Delta L\)，只要 \(\|\Delta L\|_2&lt;\lambda_2(L_0)\)，Rayleigh 商即保证精确恢复。真号和无噪间隙通常未知。<strong>严格对偶只认证输入权重的最优性。</strong> 误报的桥或错误特征列都能改变该权重。断成 \(c\) 个连通分量则有至少 \(2^{c-1}\) 个相对代表。将 \(N\) 右乘 \(\operatorname{diag}(D_s,D_s)\) 并对目标作 \(D_s\Delta U D_s\)，每个已知标准及目标波都不变。跨分量辅助标准可打破该歧义。</p>
+<h2 id="5">5　分布臂、条件残差与多臂反例</h2>
+<p><strong>定理 3。</strong> 对互易臂 \(j\) 以导纳块 \([A_j,B_j;B_j^T,D_j]\) 接裸 DUT，在 q 节点写净电流为零，
+\(B_j^Tv_p+(D_j+U)v_q=0\)。消去 \(v_q\) 得
+\[
+F_j(U)=A_j-B_j(D_j+U)^{-1}B_j^T,\qquad
+dF_j[H]=T_jHT_j^T,\quad T_j=B_j(D_j+U)^{-1}.
+\]
+五并联图表吸收固定 \(F_A(U)+P\)，另两臂提供 \(F_j-F_A\)。\(T_A\) 可逆时，令 \(Q=T_A^{-1}T_B\)，两臂差的微分为 \(T_A(QHQ^T-H)T_A^T\)。对复数域作 \(Q=VLV^{-1}\) 三角化，换坐标 \(H=VKV^T\)。\(K\mapsto LKL^T\) 在对称矩阵基上为三角算子，对角为所有 \(\lambda_i\lambda_j,\ i\le j\)。因此当且仅当某乘积等于 1，差的雅可比降秩。该证明不要求特征向量完备。第三臂增加另一组行，白化后堆叠的零空间为两个零空间之交。若两臂存在相距有限的可行根 \(U_1,U_2\)，C 臂预测的白化距离为 \(d\)，噪声与建模残差范数之和小于 \(d/2\) 时最近者正确，直接由三角不等式得出。满秩只保证局部可分。</p>
+<p>在 \(3.5\)–\(4\) GHz，\(0.5\) pF 串 \(3.3\,\Omega\) 的物理阻抗为 \(3.3-j/(2\pi f C)\)，容抗量值约 \(91\) 至 \(80\,\Omega\)。已表征的线段、焊盘与开关都进入上式，不能将该阻抗直接代入无走线公式。若换臂也改变了未知 \(P\)，增量成为 \(F_j-F_A+P_j-P_A\)，任意另一个 \(U'\) 都能用 \(P'_j-P'_A\) 逐臂补足。</p>
+<p><strong>条件见证。</strong> 用独立上三角元素的实部再虚部组成向量，维数 \(d=n(n+1)\)。A 以五锚的 OFF 为基准，独立重复 A 用于一致性检查。对各个 B 臂候选根写白化前的波残差 \(r=(r_B,r_C)\)，导数为 \((J_B,J_C)\)。B 的一阶校正为 \(-J_B^+r_B\)，传播到 C 得</p>
+<p>\[
+T=[-J_CJ_B^+,I],\qquad z=Tr,\qquad
+\Sigma_z=T(\Sigma_{\rm rx}+J_{\rm chart}\Sigma_{\rm chart}J_{\rm chart}^T)T^T.
+\]</p>
+<p>各根相关，比较 \(z^T\Sigma_z^{-1}z\) 的最小值。\(\Sigma_{\rm chart}\) 由五锚处的加权线性化给出。平方根因子用于三角白化，独立对称噪声模型的实分量方差在对角为 \(\sigma^2/2\)、非对角为 \(\sigma^2/4\)。主批使用原双精度 Cholesky。工程接口仅在分解失败时对 \(\Sigma_z\) 取转置平均重试，仍失败则拒绝。该修复只消除数值反对称分量。</p>
+<ol>
+<li>用 C 的移位 \(0,-1,1\)，取内点最小得分中位数 \(m_s\)。最好的非零移位 \(s\) 只有在 \(m_0&gt;2d\) 且 \(m_0&gt;4m_s\) 时生效，不许用首尾回绕数据。</li>
+<li>以复内积相位初始化，约束旋角在 \(\pm45^\circ\)，八次一维 GN 更新。记修正前后最小分为 \(q_0,q_1\)，\(t_l=\chi^2_l(1-\alpha/F)\)，\(F\) 是频点数，\(\alpha=10^{-3}\)。仅当 \(q_0&gt;t_d,q_0-q_1&gt;t_1,q_1\le t_d\) 同时成立才旋回。初始超标却不满足三条件的频点隔离。隔离与缺失超过三分之一时全扫拒绝。根选择、估计协方差与裁剪使卡方仅是标称刻度。</li>
+<li>直接复查重复 A 与原 OFF。\( \|W_A-W_0\|_F^2/\sigma^2\) 在独立热噪声且转置平均的假设下服从 \(\chi^2_d\)。任何频点超过 \(t_d\) 或校正后混合模型 \(S_{\rm raw}/N&gt;2\) 则工程接口拒发。后两项属于追加诊断。它们不能发现所有共模故障。</li>
+</ol>
+<p><strong>反例。</strong> 乘所有读数以 \(e^{j\theta}\) 等价于在最左侧复合 \([\exp(j\theta)I,0;0,I]\)。其射影代表可用全局缩放恢复辛倍率。因此共同相位可被图表完全吸收。裸负载可能仍然正确，但若故障消失，历史图表预测新的接收波会失准。分数格 \(\delta\) 则给 \(y(f+\delta)=y(f)+\delta y'(f)+O(\delta^2)\)。导数主要平行于 \(jy\) 时相位拟合消去大部分残差，沿 DUT 灵敏度方向的剩余分量照样可偏置估计。故小条件残差不能证明频率标签正确。</p>
+<h2 id="6">6　正实矩阵有理族和连续选阶</h2>
+<p>频率变量用 \(s=j f_{\rm GHz}\)，物理 Laplace 变量为 \(2\pi10^9 s\)。每个候选的实系数形式为
+\[
+U(s)=D+sE+K/s+\sum_{\ell}\frac{R_\ell}{s-p_\ell},\qquad \Re p_\ell&lt;0.
+\]
+非实极点和留数成共轭对，矩阵转置对称。 \(D,E,K\) 为实对称矩阵。分母重定位用共用极点的实向量拟合，随后在对数阻尼和正频率参数上作可分离最小二乘精修。每频局部白化雅可比 QR 的上三角因子给导纳线性化权。最终在原波重算 \(S_i=\sum_f\|W_f(g_f(U_i)-w_f)\|^2\)，两臂各有 \(m=n(n+1)/2\) 个复通道，保留 \(F_v\) 格时 \(N=4mF_v\)。这里 \(W_f\) 表示白化器。\(k_i\) 是实系数个数加分母阶数，未扣除正实活动约束。它是名义复杂度。输入经过剔点和估计权重，本研究不赋予 BIC 权重精确后验概率。</p>
+<h3 id="61-hankel">6.1　正实核验与 Hankel 筛查</h3>
+<p>写适当部分 \(U_0=D+C(sI-A)^{-1}B\)。对 \(d=2(D-\eta I)\succ0\) 构造
+\[
+\mathcal H=\operatorname{diag}(A,-A^T)-
+ \begin{bmatrix}B\\C^T\end{bmatrix}d^{-1}
+ \begin{bmatrix}C&amp;-B^T\end{bmatrix}.
+\]
+对 \(sI-\mathcal H\) 用行列式引理，除以 \(\det(sI-A)\det(sI+A^T)\)，得到 \(\det(U_0(s)+U_0(-s)^T-2\eta I)/\det d\)。虚轴上分母没有极点，实系数给 \(U_0(-j\omega)^T=U_0(j\omega)^H\)。若无轴上特征值，Hermitian 部分不穿越 \(\eta\)，由无穷远值正定知全轴都大于 \(\eta I\)。对任意向量，二次型实部是右半平面调和函数，适当部分含有限无穷远值，最小值原理将下界延入内部。若 \(E,K\succeq0\)，再加 \(sE,K/s\) 保持正实。实现取 \(\eta=10^{-6}\)，要求 \(D\succ2\eta I\)，以 \(|\Re z|/(1+|\Im z|)\le10^{-7}\) 标记疑似穿越，另查数值探针。用违反耗散方向的线性约束修复留数，必要时作对角平移。接近多重根或极端尺度时浮点核验不等于区间算术证明。</p>
+<p>每个实根或共轭对独自形成严格适当实现 \((A_g,B_g,C_g)\)。解 \(A_gP+PA_g^T=-B_gB_g^T\) 与 \(A_g^TQ+QA_g=-C_g^TC_g\)。稳定性允许用指数积分解，\(P,Q\) 分别是从过去输入到状态、从状态到未来输出两个算子的 Gram 矩阵。乘积算子非零奇异值的平方为 \(P^{1/2}QP^{1/2}\) 的非零谱。因此以两 Gram 根乘积的最大奇异值除以局部导纳 Frobenius 范数中位数得到 \(h_g\)。整组删除保持实性与互易，随后重新精修和检查正实。</p>
+<ul>
+<li>固定试算阶数 0–16。不稳定或正实检查失败者出池。\(Q_g=|p|/(-2\Re p)&gt;400\) 或 \(h_g&lt;2.5\times10^{-4}\) 为违规组。中心在 \([0.45,4.05]\) GHz，且 \(Q_g&gt;80\) 或阻尼小于 \(0.0125\) 时另要求 \(h_g\ge0.005\)。</li>
+<li>从正实候选中取 \(S_i+2k_i+2k_i(k_i+1)/(N-k_i-1)\) 最小者。若它有违规组且还留有极点，删除后重拟合一次并重新过门。只在最终合格集合上混合。所有候选失败则无输出。该流程并未删除所有离散门。</li>
+</ul>
+<h3 id="62">6.2　固定候选集上的全区间界</h3>
+<p><strong>定理 4。</strong> 令 \(\ell_i(\lambda)=-(S_i+\lambda a_i)/2\)，\(a_i=k_i\log N\)。定义
+\[
+w_i(\lambda)=\frac{e^{\ell_i(\lambda)}}{\sum_j e^{\ell_j(\lambda)}},\qquad
+U_\lambda(s)=\sum_i w_i(\lambda) U_i(s).
+\]
+只要合格集合非空且不随 \(\lambda\) 改变，\(U_\lambda\) 是实解析的参数曲线，每个成员均为正实有理矩阵。输出阶数可达并集的阶数。对每一子区间 \(I=[l,r]\)，有
+\[
+w_i\le b_i(I)=\left[\sum_j\exp\min\{\ell_j(l)-\ell_i(l),\ell_j(r)-\ell_i(r)\}\right]^{-1}.
+\]
+若 \(d_f&gt;0\)，任取参考矩阵序列 \(Z_f\)，
+\[
+\sup_{\lambda\in[0.8,1.2]}\max_{f\in\mathcal F}\frac{100\|U_\lambda(f)-Z_f\|_F}{d_f}
+\le\max_I\sum_i b_i(I)\max_{f\in\mathcal F}\frac{100\|U_i(f)-Z_f\|_F}{d_f}.
+\]</p>
+<p><strong>证明。</strong> 分母处处正。权重非负、和为一，且与频率无关，所以有理性、稳定极点及正实性逐项传递。求导得 \(w_i'=-w_i(a_i-\sum_jw_ja_j)/2\)，从而 \(U_\lambda'=-\operatorname{Cov}_{w}(U_i,a_i)/2\)。两模型的 logit 差为仿射函数，闭区间极小值位于端点。把 \(w_i^{-1}\) 中各项分别以下界代替再取倒数即得 \(b_i\)。将差写成 \(\sum_iw_i(U_i-Z_f)\)，用三角不等式，最后取区间最大值得证。权重可能很集中，解析性不保证任意数据上的导数都小。</p>
+<p>数值将区间等分 200 段，以 log-sum-exp 算界。\(\mathcal F\) 是 14,001 个频率，\(d_f=\|U-U_b\|_F\)。取 \(Z=U\) 核验离线误差，取 \(Z=U_1\) 核验离线变化。两式均使用离线分母，在线可改为物理单位的绝对变化界。它们不涉及 200 个参数点之间的插值假设。若同时改变隔离规则或 Hankel 门，模型集可变，端点实验只能代表端点。</p>
+<p><strong>有限采样的反例。</strong> 在任意两采样频率之间选 \(\omega_0\)，叠加 \(G_\epsilon(s)=a\epsilon s\,vv^T/(s^2+\epsilon s+\omega_0^2)\)，\(v\) 为实单位向量，\(a,\epsilon&gt;0\)。它等于 \(a\epsilon vv^T/(s+\epsilon+\omega_0^2/s)\)，在右半平面正实。固定离峰点的增量为 \(O(\epsilon)\)，峰上恰为 \(a vv^T\)。因此有限噪声采样和正实性无法排除任意窄的真实峰。限制 \(Q\) 排除了部分合法 DUT。单个极点组的 Hankel 值也不能保证分解唯一，邻近组可以相消。</p>
+<h2 id="7">7　近边界读出与实测迁移对照</h2>
+<p>对 \(U(S)=2(I+S)^{-1}-I\)，\(dU[H]=-2(I+S)^{-1}H(I+S)^{-1}\)。标量 \(S=-0.995\) 的前向增益为 \(80\,000\)，\(S=+0.995\) 则约为 \(0.503\)。仅报最大奇异值会漏掉相位效应。令 \(P=I-SS^H\)，\(G=P^{1/2}\)，互易时 \(I-S^HS=P^T\)。圆盘度量
+\[
+g_S(H,H)=\Re\operatorname{tr}[(I-S^HS)^{-1}H^HP^{-1}H]=\|G^{-1}HG^{-T}\|_F^2.
+\]
+故白坐标方向为 \(H=GKG^T\)。代码将相对阻尼乘 \((1-\|S\|_2^2)^2\)，试弦 \(S+H\)，用奇异值裁至 \(1-10^{-6}\) 并取转置平均。凸性使平均保持收缩性。在裁剪不活跃的内点它是一阶回缩，裁剪处不宣称光滑，也不等价于圆盘指数。两法用相同三类起点和残差。若线性最小二乘满列秩且无阻尼，换可逆坐标不改变物理 GN 方向。</p>
+<p><strong>专用反射腔。</strong> 以 \(g=f_0/Q\)，拟合
+\[
+\Gamma(s)=a\,\frac{b-s}{b+s}
+\left(\frac{1-s\tau/128}{1+s\tau/128}\right)^{64}
+\frac{s^2+(1-d)gs+f_0^2}{s^2+gs+f_0^2}.
+\]
+\(b,f_0,Q&gt;0,\tau\ge0,|a|&lt;1,0\le d\le2\)。前两个因子虚轴全通，最后一项在虚轴模平方分子与分母之差为 \([(1-d)^2-1]g^2\omega^2\le0\)。所有极点稳定，由最大模原理和 Cayley 恒等式 \(\operatorname{Herm}U=(I+S)^{-H}(I-S^HS)(I+S)^{-1}\) 得正实。图中只绘谐振二次项的正频极点和零点。全通项有另外的零极点。</p>
+<p><strong>追加的散射参数有理控制。</strong> 同一弦估计，经估计传输相位斜率得到非负 \(t\) 或取零，剥离 \([(1-st/256)/(1+st/256)]^{128}\) 后拟合 \(A+\sum R_k/(s-p_k)\)，再乘回全通。给定实频子区间中心 \(c\)、半宽 \(h\)，记 \(z_k=jc-p_k\)，\(m_k=\min_{\omega\in I}|j\omega-p_k|\)。将 \(1/(z+jx)\) 精确展开为 \(1/z-jx/z^2+(jx)^2/[z^2(z+jx)]\)，故区间上范数不超过
+\[
+\|S(c)\|_2+h\|S'(c)\|_2+h^2\sum_k\frac{\|R_k\|_2}{|z_k|^2m_k}.
+\]
+尾部取 \(x=1/\omega\)，核变为 \(x/(j-p_k x)\)，一阶导为 \(j/(j-p_kx)^2\)，二阶余项界多一因子 \(|p_k|\)，\(m_k\ge1-|p_k|x_{\max}\)。在 \([0,\max(8,2\max|p|)]\) 和尾部各自二分，保留所有终止区间上界的最大值 \(B\)。收缩因子 \(\min(1,(1-10^{-6})/B)\) 保证精确算术下严格有界实，数值未作向外舍入。全轴外推过大时整带一起缩小，能显著损伤带内准确率。带通变量替换 \(s'=as+b/s\) 在 \(a,b\ge0\) 时保持右半平面，不能弥补模型族过窄。</p>
+<h2 id="8">8　全波级联的离散定义</h2>
+<p>二维 H 极化平行板，PEC 侧壁，\(e^{+j\omega t}\) 下 \(\epsilon_r=\epsilon'(1-j\tan\delta)\)。消去电场得 \(\nabla\cdot(\epsilon_r^{-1}\nabla H_z)+k_0^2H_z=0\)，PEC 对应零法向通量。方格宽 \(h\)，公共边的有限体积权 \(2/(\epsilon_i+\epsilon_j)\)，离散方程是图拉普拉斯减 \((k_0h)^2I\)。空气端口横向离散余弦基 \(V\) 的本征值为 \(\mu_m=4\sin^2(m\pi/(2w))\)，\(w\) 是口宽的格数。轴向递推给 \(z+z^{-1}=2+\mu_m-(k_0h)^2\)，取 \(z=u-\sqrt{u^2-1}\)，\(u=1+(\mu_m-(k_0h)^2)/2\)。传播模虚部为负，倏逝模取衰减根。所有离散模的出射边界矩阵为 \(V\operatorname{diag}(1-z)V^T\)，基模入射右端为 \(z_0^{-1}-z_0\) 乘横向基向量。减去入射波、按左右端口法向转换磁场波并补两端各半格相位得到电压波。直线的离散传输为 \(z_0^{L/h}\)，用此核对符号。只级联基模端口的散射矩阵，器件间不存在额外未建模的倏逝近场耦合。<a href="evidence/mesh.csv">网格核查</a> 同时给出无损功率守恒与细化差。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tmtt_active_calibration_flagship_20261213/THEORY_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

@@ -349,3 +349,9 @@ P5-v2 第七轮用原始训练波构造四个分阶投影和白化后的分辨�
 ## 跨频训练与零样本相干导数
 
 P5-v2 第八轮在带内三个低频和第四频间传递材料误差。闭腔与暗室另检验合法拟合波的非局部导数如何影响零样本坐标场。 [报告](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/index.html) · [交接](../pm_ext_p5_v2_physics_learning_breakthrough_20261212/transfer/handoff.html)
+
+<!-- TMTT_ACTIVE_20261213 -->
+
+## 不断开待测网络时，哪些误差仍能校准？
+
+tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目标 OFF、独立串联还是三臂。保留上游非互易与真实原生双向读数。 [主文](../tmtt_active_calibration_flagship_20261213/index.html) · [理论](../tmtt_active_calibration_flagship_20261213/theory.html) · [复算](../tmtt_active_calibration_flagship_20261213/handoff.html)
