@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>点评与设计 · Paper C · 在位测量的最少干预</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-15</div><nav><a href="index.html">主文</a><a href="theory.html">定理与反例</a><a href="protocol.html" aria-current="page">点评与设计</a><a href="em3d/index.html">三维场</a><a href="paper.html">论文修改</a><a href="handoff.html">数据与复现</a></nav></header>
+<main><h1 id="_1">从论文点评到可证伪的实验</h1>
+<h2 id="_2">如何取舍</h2>
+<p>本轮对应《Active Multiport Calibration for Continuously Connected Coupled Networks》14 页送评稿，重点核查第 3 页的物理参考面、第 4 页定理 1 及第 13–14 页的实测限制。A 和 B 是另外两篇。采用讨论中的研究方法，把每条物理主张分别写成能推翻它的实验，安排最有可能推翻它的同预算对照，并报告持平、退化和失败。有关期刊档次、导师可能偏好与首创性的评价均没有作为实验证据。</p>
+<ol>
+<li>主文只回答保持连接时的图表、漂移与可辨识量。先写观测合同及反例，再给干预，最后检查跨模型迁移。原宽带拟合、三臂故障与大阵列同步保留在<a href="../tmtt_active_calibration_flagship_20261213/index.html">原研究</a>。</li>
+<li>送评稿证明了一套五态的充分性。一般图表与互易图表、一般位置与特殊加载、图表与裸 DUT 是不同命题。若四态可行就给构造，若有歧义就给完全一致的波及不同的预测。不能凭数值条件数宣布信息量下界。</li>
+<li>漂移指六次读数之间的变化。区分缓慢时间变化和切换时固定复现的误差。控制总时长、采样噪声、读数顺序和额外硬件。误差、留出波及耗时各自计费。</li>
+<li><a href="https://arxiv.org/abs/2612.08415">Virtual VNA 4.0</a> 已有参考漂移校正、方差加权、信息设计和实测。测试其观测模型能否吸收未知耦合，保留强对照的误差补偿。只把在本合同实际实现的步骤写成结果。</li>
+<li><a href="https://mtt.org/publications/t-mtt/information-for-authors/">T-MTT 作者要求</a>要求独立验证并优先测量。已测器件数值级联、独立三维场求解与开关实板分开写。不能用前两项替代最后一项。</li>
+</ol>
+<h2 id="_3">计算前的设计</h2>
+<p>统一 \(e^{+j\omega t}\)，实参考阻抗 50 Ω，导纳乘 50。无训练。同一器件的频点、噪声及加载为配对条件。来源为已曝光的 Pillar 1 第一次发布，本轮为机制复验。不得按误差删频点。所有求解只给带噪读数、标准、时序和已知电路参数。真值仅用于合成与独立评分。记录计算机真实耗时，采集时长另按示例节拍折算。</p>
+<h3 id="c1">C1 最少并联态</h3>
+<p>对 1、2、3、4、8 口逐项核对无噪线性零度和互易切空间，含一般稠密加载、连通与断桥。检验互易二口第四态 \(Y_*=0.95I+0.47 K\)，\(K_{11}=i,K_{22}=-i,K_{12}=K_{21}=-1\)。考察一个端口残余失配 0、0.1%、1%、5%，及已知偏离对全局分支的影响。比较原五态与此四态在相同曝光下的差分输出和独立负载。四态和五态均另收一次目标 OFF。四态为每频重调的理想标准，附固定 LC 偏频反例。</p>
+<h3 id="c2">C2 六次读数之间的漂移</h3>
+<p>复用 tmtt_active_transfer_20261213 的 tmtt13_kit_{VAT6,VAT10,Murata,NIST,NPL}_reciprocal 全部频点。NPL 单口补匹配口，其余双口，测得 DUT 互易化后数值级联。保留原波噪声。新增原因是原波没有扫描内时间轴。绝对合同采用原 0.65 标幺串臂，第七个校验态是另加 0.34 串臂与已知并联，禁入拟合。扫描长度用相邻两次整矩阵读数的间隔表示。一端到另一端五个间隔的单程相位或混合角取 0、0.003、0.01、0.03、0.1、0.3、1、3、10 度，另列状态锁定误差。比较原顺序、交错、重复开路参考加逐通道校正、局部滑窗插值、同预算顺扫重复和正反扫中点平均。额外用主动状态重排检验时间奇偶性。报告每件频率中位相对误差、95 分位和最大值。示例工作限为该件频率中位导纳误差 ≤ 1.5% 且留出波中位误差 ≤ 1%，给从零连续扫描到首次违反的采样区间，零漂移不合格单列。采集节拍为示例，不能外推至其他板卡。</p>
+<h3 id="c3">C3 四通道测十六口</h3>
+<p>复用 tmtt_active_array_20261213 的 15 件 array16_dut0 至 14，按 tma_n16_dXX_f4_l04_k1__base 的原种子重建裸 DUT。原存的是十六口全波及差分，缺四口负载读数，新增单频可表征的负载和前端。三口固定，第四口能借给单个隐藏口以定号。共同实现加权阻尼 GN、已知负载闭式初始化、参考监测与四口信息设计。对照理想校准、对角漂移、静态稠密误差、时变耦合和状态相关误差。将测量索引、留出负载、监测和前端标准分开。比较监测校正、加做一次或分时重复四口校准，以及同读数预算对照。用全部十六口散射矩阵和未见负载的四口复波评分，检查封闭分支和连续平移反例。只检验所述切换硬件，不把单频适配当原论文实物复现。</p>
+<h3 id="c4">C4 独立电磁学</h3>
+<p>原研究在网络层拼接前端，不含穿过标准参考面的场旁路。新增含两条相邻馈线、连接针等效、寄生开关和耦合标准的全矢量三维几何。正控隔离参考面，反控通过开窗或焊盘位移引入耦合。对每个状态单独解场，裸 DUT 另解，附两个网格。详见<a href="em3d/index.html">三维实验</a>。</p>
+<h2 id="_4">补充设计</h2>
+<p>C1 的固定无源元件实验在看到每频重调及 0.1%–5% 未声明失配后追加。两组电感电容中心为 1.1 GHz（所有频带共用）及频带两端几何平均（分器件）。按已知色散计算两个互易候选的复合前端散射范数。无噪以严格收缩判断能否定支，含噪用较小范数作启发式，同时保留无解和双解，不将其当成带噪保证。</p>
+<p>C3 在生成前固定。每件 4 GHz，在六个接线排列中以单独生成的三个名义样本做逆 Fisher 迹设计，不读被测矩阵。结构化 103 态，包括匹配、正负单负载、双负载与 12 次第四口换接。另设 120 随机拟合、12 验证、32 未见负载测试。读数噪声复 RMS \(10^{-4}\)。五个检查点的监测每次 16 态，或 10 个监测加六个已知干预。监测与校准读数用同一检查点时标，主序列均匀插入。另列只在首时刻做一次的较低预算。设置无误差、逐端口增益、固定耦合、慢变耦合、加载相关耦合五种情形。原文式 (9)–(17) 用十六监测，逐对估计、时域展开、内点留一和限幅加权。七个初始点、两阶段各最多四次更新，以验证误差选取，若耗时过长先给统一双初值再补七初值。定号所用换接结构强于不可接近的隐藏口，按此报告成本。</p>
+<h2 id="_5">看到第一组结果后的诊断</h2>
+<p>固定 LC 无噪在五组器件只剩一个收缩候选。追加精确双无源反例及带噪半径检查，区分数据上的筛选与普遍定理。C3 无约束 GN 在状态相关扰动下出现不收缩终点，慢变组有小留出波和大完整矩阵误差。追加相同七初值、同样验证、相同全部输入下的每步奇异值封顶；三种方法均重算。第四个诊断仅将五检查点的已知串臂绝对原点取平均，在每个主读数用五点二次拟合其相对载荷。另取给定理想校准的原始未纠正读数，量化估计监测噪声的代价。此处为已曝光诊断，不另算独立例。</p>
+<h2 id="_6">交叉验证四态和独立场模型</h2>
+<p>在已看过 C4 粗网格五态和网络级固定 LC 后追加一次跨求解器验证。沿用粗网格和细网格封墙、开窗、整组位移，在同一并联位置另接理想已知的中心 2 GHz 固定 LC 与电阻网络，独立重解新增第四个状态。沿用其余三态及已知有限开关串臂、未参与估计的 p 和 q 负载与独立裸 DUT。沿用五态的前四行噪声与串联态噪声。每频比较原五态和四态能否分支、能否跨面，不根据裸值改标准。该控制不计新器件，板上 LC 额外开关未独立建模。</p>
+<h2 id="_7">对新增机制做一次前瞻核对</h2>
+<p>五种已曝光器件中 VAT6、VAT10 的背景与前端相同，665 个频点不足以验证跨前端规律。看过这些结果后，固定一组新的 12 个独立合成前端和 DUT 配对，均为本团队生成的射频电路。随机种子 610121 至 610132。每件在同一 0.5–4 GHz 81 点分别叠加 0、6、15 dB 单程匹配衰减，作为同件配对压力。采用两条不同电长度和阻抗的有损线、桥电容与耗散、接地支路以及不同端口谐振，显式解网络节点。读数误差独立复高斯，每个矩阵元 RMS \(10^{-4}\)。未知量为差分导纳。固定 LC 中心取频带几何平均。四态候选以复合散射最大奇异值较小者为首选。严格拒绝条件为另一支的范数下界未超过一，或首选名义散射范数超过一。每态谱范数半径 \(6\times10^{-4}\)。若拒绝，补一对角标签，保留已测 LC，继续五态估计。原五态与直接四态同时保留。以全部频点的允许发布率、每件中位与最差差分、未见波、读数开销、仿真噪声界覆盖、与干净同负载的符号对照判读。首测不改选支和拒绝规则。前端与 DUT 一一配对，不能拆成 24 个，更不能把三档衰减算成 36 个。</p>
+<h2 id="c3_1">进一步挑战 C3 的解释</h2>
+<p>看到上一次分时估计能修复部分耦合后，增加允许监测算法拟合全矩阵的强对照。用固定 16 监测估计相对于起始时刻的稠密仿射合同变换，额外检验只在起始时刻给六个已知干预、其余 10 监测的版本。与当前受约束七初值相同，检查用相同起始参考能否解释全部结果。加做一次不经监测修正的原始读数估计以定位迭代是否带来退化。</p>
+<h2 id="_8">相同顺扫预算内估计漂移速度</h2>
+<p>在顺扫重复和局部插值结果可见后追加。假设单频矩阵扫描的漂移由同一常速、跨记录共用的二口无损混合描述。仅从两轮同态复波估计四实参数的酉矩阵，在六拍间隔内做共轭方向以外的普通转置合同，按时间对齐。与相同两轮观测的均值和线性插值配对。开发性告警按其估计的五拍变化是否超过单次扫描最差共同通过档 0.1°，只评价潜在单次顺扫失效，区分状态锁定的漏报。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/paper_c_interventions_20261215/PROTOCOL_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

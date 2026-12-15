@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主文 · Paper C · 在位测量的最少干预</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="./../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-15</div><nav><a href="index.html" aria-current="page">主文</a><a href="theory.html">定理与反例</a><a href="protocol.html">点评与设计</a><a href="em3d/index.html">三维场</a><a href="paper.html">论文修改</a><a href="handoff.html">数据与复现</a></nav></header>
+<main><h1 id="dut">不断开 DUT，最少需要几次校准读数？</h1>
+<p><a href="paper_c_addendum.pdf">三页英文补充稿</a> · <a href="paper_c_addendum.tex">LaTeX 源文件</a></p>
+<p><strong>一般耦合的多端口前端需要五个并联态。若事先确定互易，精心设计的四态可以做到。两者都无法仅凭同一侧的好拟合，证明拿到的是裸器件。</strong> 这个区别决定了哪些测量可以省，哪些必须移到器件侧。</p>
+<p>本研究补充 Paper C《Active Multiport Calibration for Continuously Connected Coupled Networks》。以二口为主，独立检验最少干预、扫描内漂移、四通道测十六口和三维板级参考面。新结果来自解析推导、数值电路与独立三维电磁计算。五份公开 VNA 记录仅提供 DUT，前端和切换为模拟。<strong>尚无自制开关板的实测。</strong></p>
+<p><a href="protocol.html">设计与点评取舍</a> · <a href="theory.html">完整推导</a> · <a href="em3d/index.html">三维场与功率</a> · <a href="handoff.html">复现及数据</a> · <a href="../tmtt_active_calibration_flagship_20261213/index.html">前一轮研究</a></p>
+<h2 id="1">1　先说明要识别什么</h2>
+<p>在仪器面 a 读取完整散射矩阵，在固定并联面 p 施加已知导纳增量 \(Y\)，器件面 q 在可切换串联臂之后。用 \(e^{+j\omega t}\) 和 50 Ω 归一化，固定前端和不随标准变化的背景进入同一个图表</p>
+<p>\[
+ W=\Phi_N(Y)=(AY+B)(CY+E)^{-1}.
+\]</p>
+<ol>
+<li><strong>并联态辨识图表。</strong> 在 p 同点把一段未知并联导纳从前端移到器件，所有并联波不变。增加同类标准也不能分开这两项。</li>
+<li><strong>多读一次要选对位置。</strong> 若五态在背景期测量，在同一前端下多读目标 OFF，解得差分导纳 \(\Delta U\)。若标准测量期间 DUT 已经在位，另将已知正电阻 \(rI\) 串入 DUT 支路，读数之差给出 \(h=U-U(I+rU)^{-1}\)，严格耗散时能解出绝对导纳 \(U\)。</li>
+<li><strong>多读一次仍有盲区。</strong> 若有电磁场绕过串臂，五态图表可能完全正确，第六态解出的导纳却不再代表孤立器件。第 5 节把这件事放在三维场中检验。</li>
+</ol>
+<p>原稿第 4 页定理 1 给出了五态充分性。这里补必要性，指出互易例外，并让每个对照只改变一项物理信息。图表的最小数不等于所有目标量的最小数。下文的“态”指单频的一个完整矩阵读数，不等于一次标量采样。</p>
+<h2 id="2">2　一般要五态，互易可将标签和桥合成一态</h2>
+<h3 id="_1">为什么任意四个并联态都不够</h3>
+<p>把 \(Y\) 表成图子空间 \((Yv,v)\)。两个产生相同波的图表相差一个保持各图子空间的变换。把前三个横截的图化为两个坐标平面和对角图，保持它们的变换必为 \(\operatorname{diag}(D,D)\)。第四个图只要求 \(D\) 与一个矩阵交换，线性解空间至少有 \(n\) 维。其余退化情形通过多项式子式延拓，也不能降到一维。\(n\ge2\) 时四态必定留有可逆非标量解。五态 \(0,gI,2gI,\Lambda,B_r\) 中，简单标签迫使 \(D\) 对角，连通桥迫使各个对角元相同。单端口例外为三态。</p>
+<p><strong>实算反证。</strong> 8 口一般稠密四态的齐次核维数为 8，五态为 1。标量三态后加重复态仍为 64，标签后接断成两片的桥为 2。二口只翻一个端口符号，前四个常规态逐项相同，第五态波差的 Frobenius 范数为 0.39445。四态的互易切空间零度已经为零，仍然有这个错误离散分支。<a href="evidence/rank.csv">核维数</a> · <a href="evidence/twins.csv">读数相同的两组解</a></p>
+<h3 id="_2">为什么知道互易性后可以少一次</h3>
+<p>此时 \(D^T D=I\)。通常的实对角标签仍留 \(2^{n-1}\) 个射影符号。但如果第四态为复对称单 Jordan 块，所有可交换矩阵都是它的多项式，既对称又正交的只能是 \(\pm I\)。三态至少还有 \(n(n-1)/2\) 个连续自由度，所以四态达到互易代数下界。以二口为例，令 \(s=f/f_0\)，用下面一个混合标准取代独立标签和桥</p>
+<p>\[
+ Y_*(s)=0.95I+0.47
+ \begin{pmatrix}is &amp; -1\\-1 &amp;-i/s\end{pmatrix}.
+\]</p>
+<p>在 \(s=1\) 时，去掉标量后的矩阵非零，平方却为零。用 106.38 Ω 跨接、两只 104.17 Ω 对地电阻和一端电容、一端电感即可在理想电路中实现。2 GHz 时约为 0.748 pF、8.47 nH。此标准可耗散，互易用普通转置。固定 LC 偏频时，另一支的复正交变换范数为 \((s+1)/|s-1|\)。<strong>中心唯一不意味着整带代数唯一。</strong></p>
+<p><img alt="混合标准、误差半径与独立前端对照" src="figures/four_states.svg" /></p>
+<p><a href="figures/four_states.pdf">图 1 矢量版</a>　左图为第四态的增量网络。中图按相同的五份历史器件记录算覆盖，横轴是各态转置平均后波矩阵的谱范数误差上限。右图每个点代表一套新前端和 DUT，分母是 12×81 个频点。</p>
+<h3 id="_3">怎样知道可以省掉第五态</h3>
+<p>候选满足 \(N^T JN=-2J\) 时可还原一个包含背景的互易散射网络。若该网络物理上无源，最大奇异值不得超过一。我们从四个波的误差半径出发，依次界定两个复对称秩一矩阵的因子、传输块和整个散射矩阵。<strong>只有另一号类的范数下界超过一且首选名义解收缩时，才用四态。</strong> 否则多测一组标签，沿用第四态的桥。该判据排除离散支，不保证导纳连续误差或参考面正确。主动有增益前端、未表征元件和状态依赖变化不适用。<a href="theory.html">推导与双无源反例</a> · <a href="certificate.py">判据实现</a></p>
+<p><strong>历史样本。</strong> 复用 LibreVNA 两个衰减器、Murata 滤波器、NIST 混响室和 NPL 单口加匹配虚拟端，均为互易化代理。665 个频点中前两个器件共用相同的背景、前端和标准噪声。它们不能当作 665 套独立校准装置。使用原带噪波的共同状态，计算百分误差 \(100\|\widehat{\Delta U}-\Delta U\|_F/\|\Delta U\|_F\)。先按器件取频率中位数，再取五件中位数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>干预</th>
+<th style="text-align: right;">含目标的读数</th>
+<th style="text-align: right;">五件中位误差</th>
+<th style="text-align: right;">最差单频</th>
+<th>判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原五态，统一辛拟合</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.2585%</td>
+<td style="text-align: right;">3.809%</td>
+<td>固定主对照</td>
+</tr>
+<tr>
+<td>每频重调四态</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.3007%</td>
+<td style="text-align: right;">4.253%</td>
+<td>五件中位误差均增加</td>
+</tr>
+<tr>
+<td>四态同总积分时间</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2745%</td>
+<td style="text-align: right;">3.879%</td>
+<td>噪声幅度乘 \(\sqrt{5/6}\)，未计换挡</td>
+</tr>
+<tr>
+<td>全频带共用 1.1 GHz 固定 LC</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2669%</td>
+<td style="text-align: right;">4.587%</td>
+<td>仅取名义范数较小支</td>
+</tr>
+<tr>
+<td>各器件按频带几何中心固定 LC</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2876%</td>
+<td style="text-align: right;">4.306%</td>
+<td>事后设计</td>
+</tr>
+</tbody>
+</table></div>
+<p>原稿的 0.265% 属于上一版求解实现。本轮共用同一按完整对称波加权的三步辛 GN，重算五态对照，保留两版口径。每频重调且未声明第一端电纳 5% 偏差时，Murata 单频最差达到 37.33%。无噪理想四态的极小误差不能外推到开关板。<a href="evidence/minimum.csv">每件结果</a> · <a href="evidence/lc.csv">固定 LC</a></p>
+<p>在 \(4\times10^{-4}\) 半径下，1.1 GHz 共用标准排除另一支 365/665，按频带选定 LC 后为 665/665。后者在 \(6\times10^{-4}\) 仍为 665/665。这是看到结果后的设计。用六个精确衰减网络可构造两支都严格无源的反例。<a href="evidence/cert_frequency.csv">逐频下界</a> · <a href="evidence/cert.csv">半径扫描</a> · <a href="evidence/branch_audit.csv">离线核对</a> · <a href="evidence/passive_pair.csv">反例</a></p>
+<h3 id="_4">换成未用来选设计的前端</h3>
+<p>冻结后新生成 12 套有损双线与不同端口谐振器配对，0.5–4 GHz，81 点。用四节点端口电压方程生成数据，三档附加衰减为同一套硬件的条件。复波每元噪声 RMS \(10^{-4}\)，排除半径统一取 \(6\times10^{-4}\)。预先指定按频带几何中心选固定 LC。三列误差均为先按频率、再按器件的中位数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>额外单程衰减</th>
+<th style="text-align: right;">准用四态</th>
+<th style="text-align: right;">原五态误差</th>
+<th style="text-align: right;">硬选四态误差</th>
+<th style="text-align: right;">拒绝后补标签</th>
+<th style="text-align: right;">补测策略平均读数</th>
+<th style="text-align: right;">未见波误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 dB</td>
+<td style="text-align: right;">835/972</td>
+<td style="text-align: right;">0.245%</td>
+<td style="text-align: right;">0.317%</td>
+<td style="text-align: right;">0.310%</td>
+<td style="text-align: right;">5.141</td>
+<td style="text-align: right;">0.090%</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td style="text-align: right;">271/972</td>
+<td style="text-align: right;">0.972%</td>
+<td style="text-align: right;">1.265%</td>
+<td style="text-align: right;">1.072%</td>
+<td style="text-align: right;">5.721</td>
+<td style="text-align: right;">0.304%</td>
+</tr>
+<tr>
+<td>15 dB</td>
+<td style="text-align: right;">0/972</td>
+<td style="text-align: right;">7.650%</td>
+<td style="text-align: right;">9.955%</td>
+<td style="text-align: right;">8.241%</td>
+<td style="text-align: right;">6.000</td>
+<td style="text-align: right;">2.097%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>结论是按条件节省读数。</strong> 无额外衰减时含目标的平均读数少 14.3%，中位差分误差增加约 0.066 个百分点。12 件的准用频点各有 41–81 个。准用的 1,106 个频点在离线标签核对中未发现错支。15 dB 下有 325/972 个无噪频点两支都可无源，硬选误判 5 次。此时补测也救不回信噪比，最差频点误差仍为 109.46%。若仪器只能按整段扫频切换，读数节约不能直接换算成台时节约。<a href="evidence/new.csv">每个端点</a> · <a href="evidence/new_audit.csv">真值核对</a></p>
+<h2 id="3">3　切换期间前端在动，什么时候要重新校准</h2>
+<p>五份器件改做绝对合同。下游串臂用前一轮的标幺 0.65，额外以 0.34 串臂加另一并联负载生成未见波。它不参加拟合。每个状态复用首次带噪读数的噪声，再读时另取独立噪声。每一拍为一次完整波矩阵。拟合的两轮顺扫、均值和局部插值逐项共用同一批输入。</p>
+<p><img alt="两次顺扫的时序和误差" src="figures/scan.svg" /></p>
+<p><a href="figures/scan.pdf">图 2 矢量版</a>　横轴为五拍间隔内的单程变化，最右图为状态误差幅度。虚线只表示裸导纳 1.5% 这一条，判定还要求未见端口波中位误差不超过 1%。读数相同的两条曲线可能重合。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">读数</th>
+<th style="text-align: right;">共相位</th>
+<th style="text-align: right;">分通道相位</th>
+<th style="text-align: right;">时变串扰</th>
+<th style="text-align: right;">状态锁定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顺扫 5+1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>交错重排</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>重复 OFF，逐端口校相</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">≥10°</td>
+<td style="text-align: right;">≥10°</td>
+<td style="text-align: right;">0.03°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>顺扫两次取均值</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.1°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>正反扫中点均值</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1°</td>
+<td style="text-align: right;">3°</td>
+<td style="text-align: right;">1°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>相邻轮次局部线性插值</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3°</td>
+<td style="text-align: right;">3°</td>
+<td style="text-align: right;">3°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+<tr>
+<td>估计常速酉混合再对齐，追加诊断</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">≥10°</td>
+<td style="text-align: right;">≥10°</td>
+<td style="text-align: right;">≥10°</td>
+<td style="text-align: right;">0.03°</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上是从零起五件<strong>均通过</strong>的最高实测档位。0.1° 的下一档是 0.3°，3° 的下一档是 10°，并非连续域精确上限。各档的中位指标不能替代逐频验收。1° 时变串扰下，重复均值的裸导纳误差 4.619%，逐端口校相反增至 14.860%，同一批顺扫做局部插值降到 0.179%。线性插值抵消时间一阶项。若每次切换都重现相同误差，插值权重和为一，偏差原样保留。<a href="evidence/drift.csv">全表及最差频点</a> · <a href="evidence/limits.csv">首次失败档位</a></p>
+<p><strong>换成时长。</strong> 设每拍间隔 \(\Delta t\) 秒，变化率 \(\omega\) 度/秒。上述动态横轴为 \(5\omega\Delta t\)。例如 \(\Delta t=7\) ms，初次六读数从首至尾为 35 ms。单次顺扫的共同通过档相当于 2.86°/s，局部插值为 85.7°/s，后者需要 77 ms 首尾跨度。若变化率为 1°/s，保守使用单次顺扫的六态首尾跨度为 100 ms。以上只换算时序，未测板卡切换速度。</p>
+<p><strong>能从读数自己发现吗。</strong> 追加算法用两轮同态 \(W_j^{(2)}\simeq Z W_j^{(1)}Z^T\) 拟合共同的四实参数酉矩阵 \(Z\)，用其生成元把十二个波搬到中点。拟合模型与三种常速生成模型匹配，135 个配对条件均通过。用估计五拍变化超过 0.1° 来提示单扫需要更新，51 次单扫失效全报出，另误报 18/84 次。状态锁定组 20 次失效全部漏报。阈值取自这些已曝光样本，未做独立告警确认。此时应另查已知器件侧负载或检查开关，单纯加快刷新无效。<a href="evidence/speed.csv">逐件估计速度、误差与告警</a></p>
+<h2 id="4">4　四通道能否校准十六口</h2>
+<p><a href="https://arxiv.org/abs/2612.08415">Räsänen 等的 Virtual VNA 4.0</a> 已使用四口 VNA 和可调负载网络表征真实 16、20 口阵列。其第 III 节包含信息设计、周期参考校正、误差方差加权、结构化初值和阻尼 GN。这里复现其式 (9)–(17) 的四口监测和加权部分，改用同一套 4 GHz 合成切换硬件做机制比较。未用该文样机或原始实测，不声称复现该文性能。</p>
+<p><strong>先给不可辨识反例。</strong> 把对地导纳移过前三个始终直连的端口，改变 DUT 的十六口散射矩阵 10.263%，两个 DUT 仍严格无源。267 种负载和路由下，最大四口波差仅 \(1.63\times10^{-15}\)。故如果从起点就有未知静态偏置，只监测之后的变化不能分离这个偏置。<a href="evidence/twin16.csv">两套 DUT</a></p>
+<p><strong>再给有额外权限的正例。</strong> 复用 15 个已曝光的十六口母网络，按原种子重建。三口固定，第四口可依次换到十二个隐藏端口，未读口匹配。其余配置允许成对耦合负载。四个外端共用一套可切并联标准和串臂。先估计当前负载下的等效四口，再由一系列已表征负载求完整十六口。这里没有识别任意未知的十六口误差盒。</p>
+<ul>
+<li>从六个接线方案中按三个独立名义网络的逆 Fisher 迹平均与最差值等权选择。103 个结构化态、120 个随机态进训练，12 个只选解，32 个只评价未见波。七初值均用相同两阶段、每阶段四次更新。结构化初值利用第四口换接直接定号。单频无法做邻频初值。</li>
+<li>五个时刻，每次 16 种监测，或 10 种监测加 6 个四口校准态。只在初始时刻加 6 态的版本合计 291 次。表内不计各组共同的 32 次外测。每个检查点内前端冻结，检查点之间按时间变化。时变耦合是匹配混合段和并联项缓变的模型，另加随负载固定复现的故障。</li>
+<li>原无约束迭代 225 个端点中 39 个不收缩，28 次病态线性方程告警。保留<a href="evidence/access.csv">原结果</a>。以下为看到退化后，对所有对照统一施加每步散射奇异值上限的开发诊断，保留会失败的端点。</li>
+</ul>
+<p><img alt="成本及完整散射矩阵和留出波的配对结果" src="figures/access.svg" /></p>
+<p><a href="figures/access.pdf">图 3 矢量版</a>　完整十六口复矩阵相对 Frobenius 误差的逐件中位数，单位为 %。右图每点一件。留出量按 32 个未见负载堆叠的校准面四口复波评分。低留出误差并不保证测到隐藏端口之间的微弱耦合。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">读数</th>
+<th style="text-align: right;">无误差前端</th>
+<th style="text-align: right;">逐通道相位</th>
+<th style="text-align: right;">静态耦合</th>
+<th style="text-align: right;">慢变耦合</th>
+<th style="text-align: right;">慢变组留出波</th>
+<th style="text-align: right;">状态锁定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不校正</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">6.31</td>
+<td style="text-align: right;">182.34</td>
+<td style="text-align: right;">21.49</td>
+<td style="text-align: right;">375.73</td>
+<td style="text-align: right;">34.55</td>
+<td style="text-align: right;">388.03</td>
+</tr>
+<tr>
+<td>对角监测，原文公式适配</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">6.54</td>
+<td style="text-align: right;">6.51</td>
+<td style="text-align: right;">21.77</td>
+<td style="text-align: right;">60.46</td>
+<td style="text-align: right;">19.26</td>
+<td style="text-align: right;">397.21</td>
+</tr>
+<tr>
+<td>允许稠密混合的监测</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">7.44</td>
+<td style="text-align: right;">7.36</td>
+<td style="text-align: right;">21.93</td>
+<td style="text-align: right;">23.06</td>
+<td style="text-align: right;">17.22</td>
+<td style="text-align: right;">411.39</td>
+</tr>
+<tr>
+<td>一次 5+1 加对角监测</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">6.92</td>
+<td style="text-align: right;">6.99</td>
+<td style="text-align: right;">7.10</td>
+<td style="text-align: right;">58.55</td>
+<td style="text-align: right;">5.69</td>
+<td style="text-align: right;">397.04</td>
+</tr>
+<tr>
+<td>一次 5+1 加稠密监测</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">7.91</td>
+<td style="text-align: right;">7.74</td>
+<td style="text-align: right;">7.89</td>
+<td style="text-align: right;">12.57</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">392.49</td>
+</tr>
+<tr>
+<td>五次 5+1 分别估计</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">18.54</td>
+<td style="text-align: right;">18.36</td>
+<td style="text-align: right;">18.31</td>
+<td style="text-align: right;">34.53</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">413.06</td>
+</tr>
+<tr>
+<td>五次 5+1 共享绝对原点</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">7.43</td>
+<td style="text-align: right;">7.45</td>
+<td style="text-align: right;">7.47</td>
+<td style="text-align: right;">11.91</td>
+<td style="text-align: right;">0.39</td>
+<td style="text-align: right;">427.02</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>何时值得多校准。</strong> 逐通道漂移时，简单对角监测足够。静态耦合时一次在位校准加对角监测表现最好。慢变耦合时，把五次串臂得到的同一参考负载导纳取平均，只对相对变化做时间二次拟合，完整矩阵误差由 34.53% 降到 11.91%。与更强的“一次校准加稠密监测”相比，15 件中赢 12 件，代价多 24 次读数。没有证据表明多次校准总划算。状态锁定时七种方法全都失效。</p>
+<p>这里的稠密对照把监测模型扩展为 \(P_h\simeq G_hP_0G_h^T+B_h\)，以中心化后的重复监测解完整 \(G_h\)，再拟合对称 \(B_h\)。它也能吸收部分混合。换接定号、合成负载、四步上限和理想检查点都是相对原论文的适配。单频结论不外推至大阵列实物或全频连续运动。<a href="evidence/design.csv">设计</a> · <a href="evidence/projected.csv">受约束逐件结果</a> · <a href="evidence/dense_monitor.csv">稠密强对照</a></p>
+<h2 id="5">5　独立三维验证，检查串联臂是否真能截断通路</h2>
+<p>用另一套三维 Yee 频域 Maxwell 方程求两条相邻微带、有损基板、等效垂直针、开关接触和引线阻抗、关断电容、并联标准与下游耦合负载。每个状态重新装配场系统，DUT 单独激励求真值，额外 p 和 q 负载的波不参与拟合。324 个常规场、27 个环境与约束验证场，另为新四态解了 18 次。三套网格、三个频点，按同一个合成装置计。</p>
+<p><img alt="屏蔽微带与跨截面的场" src="em3d/field_sections.svg" /></p>
+<p><a href="em3d/field_sections.pdf">图 4 矢量版</a>　断开两个串联臂并匹配两端后，孔仍让电磁场进入右腔。下方两图的电场取相同切面与色标。下面报告 4 GHz、G3、无噪、仅按五个已见波选取初值的结果。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>几何干预</th>
+<th style="text-align: right;">五态拟合</th>
+<th style="text-align: right;">p 留出波</th>
+<th style="text-align: right;">q 留出波</th>
+<th style="text-align: right;">裸导纳误差</th>
+<th style="text-align: right;">可行根</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>封墙且标准共面</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>隔墙开 8×3 mm 孔</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">0.580%</td>
+<td style="text-align: right;">2.181%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>封墙，标准整体前移 2 mm</td>
+<td style="text-align: right;">&lt;10⁻⁹%</td>
+<td style="text-align: right;">79.61%</td>
+<td style="text-align: right;">55.77%</td>
+<td style="text-align: right;">31.895%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>不同标准落在不同焊盘</td>
+<td style="text-align: right;">34.62%</td>
+<td style="text-align: right;">32.72%</td>
+<td style="text-align: right;">54.73%</td>
+<td style="text-align: right;">80.78%（拒绝）</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>开孔的证据最有辨别力。</strong> 五态、第六态代回和 p 侧新负载都接近舍入误差，仍然解错。开孔改变了裸件参考环境，若按开孔下的独立匹配环境重算，误差仍有 1.297%。再把全部六态、两激励的 q 端电压和电流拼成矩阵，允许任意固定复导纳做最小二乘，仍有 1.309% 无法解释。接插件向右送入 822.82 mW 时，孔中有 9.74 mW 净功率向左。两者解释了为何只换一个固定参考值不够。</p>
+<p><strong>四态也会中招。</strong> 在 G1 和 G2 将新增固定 LC 放到并联位置，沿用原有限开关的两档标量标准和串臂，独立求新增态。18 组无噪和 18 组含噪均能排除另一支。G2、4 GHz、无噪时，封墙裸导纳误差小于 \(10^{-9}\%\)，开孔为 2.287%，整组移位为 32.332%。这直接否定了“有分支证书就证明裸 DUT 正确”。额外 LC 按理想已知增量接入，未给该新增开关单独建寄生模型。<a href="evidence/hybrid_field.csv">四态场结果</a></p>
+<p>G1 到 G2 在 4 GHz 的独立裸导纳变化 16.26%，G2 到只加密垂向的 G3 变化 2.67%。开孔的裸导纳误差依次约 2.84%、2.29%、2.18%。证据支持该参考面失效机制，精确百分数仍依赖网格。1 GHz 时开孔和封墙含噪的 q 留出误差很接近，不能仅靠低频一次测量确定阈值。<a href="em3d/index.html">场量、网格、功率与噪声</a> · <a href="em3d/reference.csv">全表</a></p>
+<h2 id="6">6　哪些结论可以写进论文</h2>
+<ol>
+<li>在每频静态、全波矩阵可读的合同里，五态对一般 \(n\ge2\) 前端既充分又必要。互易二口有具体的四态电路及有条件的偏频排支办法。没有依据把所有四态概括成欠定。</li>
+<li>扫描内漂移控制取决于误差是否随时间平滑。恒速假设可检验，重复状态一致不能证明没有与负载绑定的误差。</li>
+<li>省通道和校准前端是两种不同的识别权限。十六口实验有第四口换接，未知十六口全耦合前端没有因此得到普遍解。</li>
+<li>在位校准最需要追加的是器件侧验证。优先制作两口带可替换隔板的测试券，交替做同面和跨面外测，并在独立裸件参考下比对。当前证据还不能给出实板结论。</li>
+</ol>
+<p><a href="paper.html">论文修改与台架步骤</a> · <a href="evidence/times.csv">计算时间</a> · <a href="handoff.html">完整数据与一键复现</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/paper_c_interventions_20261215/REPORT_ZH.md">Markdown 原文</a>　·　<a href="./handoff.html">复算与交接</a>　·　<a href="./../experiment_handbook/">实验手册</a></footer></body></html>

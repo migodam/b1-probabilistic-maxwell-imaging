@@ -490,3 +490,9 @@ P2-v2 合成开发首版的行优先复权右乘遗漏转置，开发第一轮�
 ## Pillar 2　校准与验证条件
 
 S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清洁双波各 3/8。换接增益不能从旧开域倍率外推。VV 初版校准干预的估网和反演空网络不一致，五组重算，留档 data/errata。主盲测无此问题。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)
+
+
+<!-- PAPER_C_INTERVENTIONS_20261215 -->
+## Paper C · 保持连接的最少校准干预
+
+一般前端至少五态。已知互易存在四态例外。无源排支不能验证跨面隔离。四口表征的时变对照计监测与额外物理标准，状态锁定时全部失败。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)

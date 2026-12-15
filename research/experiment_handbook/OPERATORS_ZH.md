@@ -368,3 +368,9 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Pillar 2　有耗三态、特征模与端口换接
 
 可检秩用指定材料尺度及噪声白化。离散三支路、反馈上界、几何先验及表面复核均有独立入口。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)
+
+
+<!-- PAPER_C_INTERVENTIONS_20261215 -->
+## Paper C · 保持连接的最少校准干预
+
+从 pc15_rfcore、pc15_certificate、pc15_velocity、pc15_access 及 pc15_yee 进入。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)

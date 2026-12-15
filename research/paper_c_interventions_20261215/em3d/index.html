@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三维场 · Paper C · 在位测量的最少干预</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch;text-wrap:balance}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:min(660px,100%);width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;width:100%;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 研究</a>　/　Active Multiport Calibration　/　2026-12-15</div><nav><a href="../index.html">主文</a><a href="../theory.html">定理与反例</a><a href="../protocol.html">点评与设计</a><a href="index.html" aria-current="page">三维场</a><a href="../paper.html">论文修改</a><a href="../handoff.html">数据与复现</a></nav></header>
+<main><h1 id="c4">C4　隔墙、开孔与焊盘移位的三维场验证</h1>
+<p><strong>五个并联波拟合得准，仍可能解错第六态对应的裸器件。</strong> 在 4 GHz 上，正控与每个主要反例只改变一处几何条件。隔墙封闭且标准共面时，无噪导纳误差为 \(4.47\times10^{-12}\)%。隔墙开孔后，五态、串联态和同侧留出波仍可同时拟合到舍入精度，裸导纳误差却达到 2.181%，另一侧的留出波也偏离 0.58%。即使隔墙完好，把五个标准整体前移 2 mm 也能使裸导纳误差达到 31.89%。这两类失败都能通过本例的无源根筛选。</p>
+<p>以下是一个合成屏蔽微带装置的机制检验。G1、G2、G3 为逐步加密的三套网格，主表用 G3。三个频点、几何、网格、扰动均为配对条件，不能计为独立器件。本文没有天线、开放空间、辐射边界、实体开关板或商用求解器交叉验证。</p>
+<h2 id="1">1　正负对照</h2>
+<p><a href="reference.csv">主表</a> 逐行保留全频和网格。下表为 4 GHz 无噪复波，全部按相对于参考矩阵的 Frobenius 范数百分比，五态联合计算。p 是并联标准的声明端，q 是接插件另一侧的器件端。两次外测分别只在 p 或 q 增加已知网络，真波都未用于拟合或选根。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>几何</th>
+<th style="text-align: right;">五态</th>
+<th style="text-align: right;">第六态代回</th>
+<th style="text-align: right;">裸导纳</th>
+<th style="text-align: right;">裸散射</th>
+<th style="text-align: right;">留出 p</th>
+<th style="text-align: right;">留出 q</th>
+<th style="text-align: right;">可行根数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>封墙同面</td>
+<td style="text-align: right;">1.05e-12</td>
+<td style="text-align: right;">6.65e-14</td>
+<td style="text-align: right;">4.47e-12</td>
+<td style="text-align: right;">7.62e-12</td>
+<td style="text-align: right;">1.32e-12</td>
+<td style="text-align: right;">3.59e-12</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>开孔同面</td>
+<td style="text-align: right;">1.06e-12</td>
+<td style="text-align: right;">1.55e-13</td>
+<td style="text-align: right;">2.181</td>
+<td style="text-align: right;">3.347</td>
+<td style="text-align: right;">9.97e-13</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>封墙整组移位</td>
+<td style="text-align: right;">1.51e-12</td>
+<td style="text-align: right;">6.41e-14</td>
+<td style="text-align: right;">31.89</td>
+<td style="text-align: right;">50.16</td>
+<td style="text-align: right;">79.61</td>
+<td style="text-align: right;">55.77</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>封墙分散 †</td>
+<td style="text-align: right;">34.62</td>
+<td style="text-align: right;">1.22e-13</td>
+<td style="text-align: right;">80.78</td>
+<td style="text-align: right;">213.1</td>
+<td style="text-align: right;">32.72</td>
+<td style="text-align: right;">54.73</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>第六态参与解码，其代回误差没有独立验证力。分散焊盘的 4 GHz 结果标 †，因没有可行根，表内保留最小耗散特征值最大的失败端点，不能作为成功解。图表采用追加的多初值诊断。<a href="results.csv">原始 SVD、单初值辛拟合与多初值全部结果</a>及<a href="endpoint_replay.csv">逐个端点重跑</a>可直接对照。</p>
+<p>前三行中三种算法的裸导纳误差在表列精度下一致。封墙与开孔的辛拟合雅可比条件数分别为 13.45、13.44，条件数也未暴露旁路。分散焊盘的五态残差从原始 SVD 的 155.79% 降到单初值的 71.44%、多初值的 34.62%，三者均没有可行根。该行单初值触及 18 步上限，雅可比条件数 \(8.95\times10^8\)，多初值将其降至 41.43 仍未修复几何失配。</p>
+<p><img alt="三维场解的截面电场" src="field_sections.svg" /></p>
+<p><strong>图 1</strong>　<a href="field_sections.pdf">矢量 PDF</a>。A 为顶视图。蓝块为输入 a、并联 p、裸端 q、末端 t 的电接触，绿色与紫色空框为偏移位置。中部短虚线为可切换接插件。B–D 将两条串联臂完全移除，p、q 各接 50 Ω。B 为开孔下从 a 到 q 的最大单项波传输。C、D 为仅激励第一输入时从复边电压直接得到的 \(|E_z|\)，同一色标，低于 −80 dB 截断，浅蓝线代表金属。封墙工况的接收侧场为零。</p>
+<h3 id="_1">孔会改变参考，也会形成额外通路</h3>
+<ol>
+<li><strong>参考改变。</strong> 固定 q 焊盘的位置、宽度和电压定义，比较独立右半腔的 \(U_0\) 和整板保留孔、拆去串联臂、a 与 p 匹配、从 q 激励得到的 \(U_{\rm env}\)。二者相差 3.018%。即使改用后者评分，开孔解与它仍相差 1.297%。右腔边界确实变了，不能把全部误差归于串扰。装置没有天线，不能从这里推定天线重装或辐射环境改变时的误差。</li>
+<li><strong>导纳随状态改变。</strong> 从每次实际场解提取 \(V_{q,k}\) 与 \(I_{q,k}=(V_{p,k}-V_{q,k})/Z_k\)，这里 \(Z_k\) 为接插件的实际 Ω 值。每态两列激励横拼成 \(V,I\in\mathbb C^{2\times12}\)。任意固定复导纳的残差下界由最小二乘直接给出
+   \[
+   \rho_q=\min_{Y\in\mathbb C^{2\times2}}\frac{\|I-YV\|_F}{\|I\|_F}
+     =\frac{\|I-IV^\dagger V\|_F}{\|I\|_F}.
+   \]
+   这是放开互易和无源的最有利情形。开孔的 \(\rho_q\) 为 1.309%，设计矩阵条件数 1.22。若按每态单独求 \(50 I_{q,k}V_{q,k}^{-1}\)，相对 OFF 的最大变化是 3.993%。因此用同一 q 电压电流定义替换一个常数导纳，仍无法解释六态。</li>
+<li><strong>流过孔的真实功率。</strong> 加回接插件并设为 OFF 标准、第一通道 1 W 入射。接插件向右送入 822.8 mW，孔截面的净有功通量为 -9.737 mW，负值表示向左。孔中存在反向能流，不能把拆掉接插件时测得的隔离度直接换成工作态附加损耗。封墙移位的 \(\rho_q\) 仍接近舍入误差，解码失效来自标准与接插件参考面不重合。</li>
+</ol>
+<p><a href="field_audit.csv">逐态场核验</a> 给出了每列功率、表观导纳和条件数。<a href="auxiliary_audit.csv">补充场核验</a> 独立检查了环境参照。上面的场归因用过完整场和右腔解，只能离线执行。</p>
+<p><img alt="配对噪声下的误差" src="plane_errors.svg" /></p>
+<p><strong>图 2</strong>　<a href="plane_errors.pdf">矢量 PDF</a>。G3 的含噪拟合和两种外测。每频率六个复波矩阵上三角的每个独立元素加绝对 RMS \(10^{-4}\) 的圆高斯扰动并对称复制。同一频率跨干预与网格共享扰动，种子为 \(20261215+100 f_{\rm GHz}\)。外测对照未加噪的完整场波。频率位置略作水平错开以显示重合点。空心菱形为未找到无源根时直接依赖解码的失败端点。p 预测只依赖图表。1 GHz 的开孔与封墙 q 留出误差各为 0.05832% 和 0.04486%，4 GHz 为 0.5333% 和 0.07666%。一次低频观测不足以建立通用通过阈值。若能额外安排一次负载检验，建议跨过串联臂在 q 加载。p 留出只检验同侧图表，在此开孔反例上无力判别第六态是否仍对应指定的裸器件。</p>
+<h2 id="2">2　生成器与估计器相互独立</h2>
+<h3 id="_2">三维场离散</h3>
+<p>屏蔽盒 24×12×4 mm，底面公共地。1 mm 有损基板的 \(\epsilon_r=3.5(1-j\,0.014)\)，上为空气。\(z=1\) mm 放置两条零厚度 PEC 带，宽 2 mm，中心间距 4 mm，两段各长 9 mm。屏蔽隔墙位于 \(x=12\) mm。开孔工况去掉其中 \(2&lt;y&lt;10,0&lt;z&lt;3\) mm 的金属。各 1×2 mm 焊盘采用对偶的分布间隙电压和电流。输入由垂直间隙等效连接。末端两线接带互耦的无源 RLC。具体尺寸、负载和干预见<a href="protocol.html">冻结合同</a>与<a href="contacts.py">开关元件</a>。</p>
+<p>采用 \(e^{j\omega t}\) 和 RMS 波幅。复边电压矩阵记为 \(e\)，\(C\) 为取向边到面的离散旋度。对每个状态完整重建并求解</p>
+<p>\[
+\left[\frac{C^T M_\nu C}{j\omega}+j\omega M_\epsilon+
+\sum_i B_iY_iB_i^T+\frac{PP^T}{50}\right]e
+=\frac{2P}{\sqrt{50}},\qquad W=\frac{P^Te}{\sqrt{50}}-I_2 .
+\]</p>
+<p>\(M_\nu\) 的面系数为法向步长除以 \(\mu_0\) 与面面积的乘积。\(M_\epsilon\) 的边系数为介电常数乘对偶面积再除以边长，界面切向边用体积分数平均。金属切向边删去，保留三个场分量。\(P\) 和 \(B_i\) 给出对偶的源及元件端口。电压沿地到焊盘的竖向路径取负线积分，再按梯形权重在焊盘上平均。串联元件以 \(B=P_p-P_q\) 耦合两个间隙。每态重新分解稀疏复矩阵，独立求两个入射。<strong>校准波的生成没有调用端口变换或组装已提取的 S 参数。</strong> 开关、短接插件和端部元件为集总电流项，未解析封装、引脚或触点内部场。</p>
+<p><a href="yee.py">电磁求解器</a> 配合<a href="acquire_em.py">采集器</a>。实际场互耦由独立上游半腔验证，p 匹配时 G3 4 GHz 的输入 \(S_{21}\) 为 -27.63 dB。裸 DUT 在分离出的右半腔解两种边界条件，分别为入射波 Norton 激励和单位端电压约束增广系统，后者直接给出导纳。另从 \(H_f=-(Ce)_f/(j\omega\mu_0 A_f)\) 得到面磁场，在隔墙两侧平均后积分 \(\operatorname{Re}(E_yH_z^*-E_zH_y^*)\)。核对右半腔介质与终端耗散是否等于截面通量及接插件输入功率之和。隔离态和 q 外测均扣掉端接功率。</p>
+<h3 id="_3">在线部分</h3>
+<p><a href="estimate_em.py">估计器</a> 仅读取六个输入波、并联相对 OFF 增量、两种串联值及外测设计。开关有 \(R_{\rm on}=1.6\ \Omega\)、\(L=0.55\) nH、\(C_{\rm off}=40\) fF 和 1 nS 关断漏导。串联两臂分别直通、带 24.9 Ω，选一路时保留另一路关断寄生。前五态使用直通臂，按 OFF、50 Ω 一档、两档、28/112 Ω 非等值标号、82 Ω 互连桥切换。第六态把并联恢复 OFF 并改选电阻臂。移位时整组并联向上游移 2 mm。分散时标号、桥分别前移 2、4 mm，标量臂留在 p。两类偏差均未告诉估计器。</p>
+<p>归一导纳 \(U=50Y\)，归一阻抗 \(z=Z/50\)。前五态以 \(\Phi(X)=(AX+B)(CX+D)^{-1}\) 表示，\(X\) 为并联增量。齐次 SVD 后保留未约束端点，再投影到 \(M^TJM=-2J\)，使用 \(M\operatorname{cay}(-JH)\) 更新，其中 \(H=H^T\)。若 \(E=\sqrt{2}\begin{bmatrix}X\\I\end{bmatrix}(CX+D)^{-1}\)，导数是 \(E^THE\)，拟合仅用上三角。原单初值最多 18 步。粗网格 4 GHz 分散焊盘的五态残差达 87.47%，当时尚未读出外测或裸端评分。追加四组由标量与标号构造的起点，连同原起点各最多 60 步，按五态波最小残差选取。该追加为开发诊断，未证明失配工况取得全局最小值。</p>
+<p>令 \(F_z(U)=(I+zU)^{-1}U\)，\(x_0=\Phi^{-1}(W_{\rm off})\)，将 \(h=x_0-\Phi^{-1}(W_{\rm series})\) 按普通转置对称化。若参考面条件成立，则 \(h=F_{z_A}(U)-F_{z_B}(U)\)。写 \(T=F_{z_A}(U)\)、\(r=z_B-z_A\)，得 \(T^2-hT-h/r=0\)。在本例简单谱下枚举两个特征值各自的正负平方根，\(U=F_{-z_A}(T)\)。仅按可观测方程残差低于 \(10^{-8}\) 和耗散最小特征值至少 \(-10^{-10}\) 筛选，若有并列按预置顺序选取。两次外测分别由</p>
+<p>\[
+\widehat W_p=\Phi(x_0+\Delta U_p),\qquad
+\widehat W_q=\Phi\bigl(x_0+F_{z_A}(U+\Delta U_q)-F_{z_A}(U)\bigr)
+\]</p>
+<p>得到。所有预测先封存再<a href="score_em.py">离线评分</a>。裸导纳、几何干预名称、留出真波和场量均不参与选根。泄漏与功率解释属于见过粗网格后的离线诊断。</p>
+<h2 id="3">3　离散敏感性和预算</h2>
+<p>同一网格内每组干预都与该网格上独立的右半腔比较。下面均为开孔工况，前三列误差或残差为百分比。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>网格步长 mm</th>
+<th style="text-align: right;">裸导纳误差 4 GHz</th>
+<th style="text-align: right;">q 外测误差 4 GHz</th>
+<th style="text-align: right;">最优固定导纳残差 1 / 2.5 / 4 GHz</th>
+<th style="text-align: right;">断开接插件传输 4 GHz，dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1　1×1×0.5</td>
+<td style="text-align: right;">2.84</td>
+<td style="text-align: right;">0.7363</td>
+<td style="text-align: right;">0.2482 / 0.6548 / 1.35</td>
+<td style="text-align: right;">-46.5</td>
+</tr>
+<tr>
+<td>G2　0.5×0.5×0.5</td>
+<td style="text-align: right;">2.287</td>
+<td style="text-align: right;">0.6093</td>
+<td style="text-align: right;">0.2473 / 0.6574 / 1.325</td>
+<td style="text-align: right;">-44.25</td>
+</tr>
+<tr>
+<td>G3　0.5×0.5×1/3</td>
+<td style="text-align: right;">2.181</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.2455 / 0.6526 / 1.309</td>
+<td style="text-align: right;">-43.98</td>
+</tr>
+</tbody>
+</table></div>
+<p>4 GHz 裸导纳本身从 G1 到 G2 的相对变化达 16.26%，G2 到 G3 为 2.668%，均以后一个网格为分母。三套网格均出现同向失效。G3 只加密竖向，不能据此声称绝对导纳已收敛或误差数值能外推到实板。</p>
+<p>324 个常规场的归一 Maxwell 残差最大 3.22e-13，矩阵功率闭合误差最大 6.56e-15，互易相对误差最大 4.35e-14，最大散射奇异值 0.5585。截面功率闭合差至多 7.33e-15 W。27 个附加场中，单位电压与波激励给出的裸导纳最大相对差 6.15e-12%，拆臂正反传输的转置差范数最大 7.89e-16。这验证的是离散场方程及其读出的一致性。</p>
+<h3 id="_4">同机时间</h3>
+<p>Apple M4、24 GB。每个场系统一次分解后算两列入射。每网格每频率为 4 种布局 ×（6 个拟合状态 + 2 个外测）加 1 组裸端、1 组上游及 2 组隔离，总计 36 个常规系统，另有 3 个附加场。下列六态与两外测为每套网格 12 种频率和布局组合的中位秒数，计端接装配、全场分解、回代和端口读出，不含批量写盘和共享几何初始化。估计器时间为同一网格 24 个无噪或有噪输入的中位毫秒数，计初始化到两外测预测和诊断，排除读写与评分。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>网格</th>
+<th style="text-align: right;">整板最大边数</th>
+<th style="text-align: right;">六态秒</th>
+<th style="text-align: right;">两外测秒</th>
+<th style="text-align: right;">108 场批时之和，秒</th>
+<th style="text-align: right;">9 场附加求解，秒</th>
+<th style="text-align: right;">SVD / 单起点 / 多起点，ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td style="text-align: right;">5526</td>
+<td style="text-align: right;">0.6574</td>
+<td style="text-align: right;">0.224</td>
+<td style="text-align: right;">12.76</td>
+<td style="text-align: right;">2.764</td>
+<td style="text-align: right;">0.5972 / 0.8696 / 14.79</td>
+</tr>
+<tr>
+<td>G2</td>
+<td style="text-align: right;">23426</td>
+<td style="text-align: right;">14.26</td>
+<td style="text-align: right;">4.697</td>
+<td style="text-align: right;">246.7</td>
+<td style="text-align: right;">29.54</td>
+<td style="text-align: right;">0.6366 / 0.9667 / 10.81</td>
+</tr>
+<tr>
+<td>G3</td>
+<td style="text-align: right;">36583</td>
+<td style="text-align: right;">77.32</td>
+<td style="text-align: right;">25.35</td>
+<td style="text-align: right;">1302</td>
+<td style="text-align: right;">143.2</td>
+<td style="text-align: right;">0.5652 / 0.8215 / 7.576</td>
+</tr>
+</tbody>
+</table></div>
+<p>批时间含几何和写盘，附加时间仅含求解与端口读出。G1、G2 串行，G3 三频并行，每进程单线程。<a href="acquisition_clock.csv">按原机批日志落盘时间与所记时长还原</a>，从第一批到最后一批常规场经过约 848 秒，进程 CPU 时间之和 956.4 秒，九批历时之和 1561.3 秒。另 27 个附加解求解历时之和 175.6 秒，部分重合。各进程记录的最高驻留量最大 928.9 MiB，非并发总量。计入 CPU 之和的是完整批次。原串行进程在 G3 第一频交接后另有约 7 秒退出时间，与并行批次重合，未形成重复记录。未计先导试算、额外重放、图表和文字整理。</p>
+<p>G2 4 GHz 开孔串联态单独重解耗时 4.20 秒，23,426 维，重放的全部复边电压与端口矩阵相对差均为 0。216 个端点在同机从合法输入重跑，最大相对差 0%。全部互易端点的十个切向方向以步长 \(10^{-6}\) 中心差分核验，最大相对差 1.37e-06，出现在上述分散焊盘的病态单初值端点。</p>
+<p><a href="batch_timing.csv">原始批时间</a> · <a href="field_index.csv">逐态资源</a> · <a href="auxiliary.csv">额外场求解</a> · <a href="cost.csv">成本表</a> · <a href="grid_changes.csv">网格变化</a> · <a href="OBSERVATIONS.csv">完整观测 ID</a> · <a href="replay.html">复现和数据字典</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/paper_c_interventions_20261215/em3d/EM_ZH.md">Markdown 原文</a>　·　<a href="../handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

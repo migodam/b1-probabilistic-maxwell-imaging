@@ -472,3 +472,9 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Pillar 2　静态天线几何与可检材料秩
 
 查 tap_tcm_ 前缀及 20261213 后缀。四组材料分列，498 条观测视图。[主文](../tap_tcm_hardware_codesign_flagship_20261213/index.html) · [切片](../tap_tcm_hardware_codesign_flagship_20261213/explore.html) · [复现](../tap_tcm_hardware_codesign_flagship_20261213/handoff.html)
+
+
+<!-- PAPER_C_INTERVENTIONS_20261215 -->
+## Paper C · 保持连接的最少校准干预
+
+从 paper_c_rf_20261215、paper_c_loss_20261215、paper_c_switch_20261215、paper_c_em3d_20261215 和 paper_c_hybrid_20261215 查原始读数。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)
