@@ -490,3 +490,9 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Paper A · 虚拟端口阻尼与频序对照
 
 旧主组和 320 条件按原 ID 重放。新三带是 8 件材料的配对。双球 289 个初值只算一件。 [报告](../tap_highq_port_damping_flagship_20261213/vpd_evidence/index.html) · [复算](../tap_highq_port_damping_flagship_20261213/vpd_evidence/handoff.html)
+
+
+<!-- PaperB_observability_20261216 -->
+## Paper B　边元复核与十件盲测
+
+新材料和装配各十个，另列已知球与空场的独立三维求解。 [研究结果](../paper_b_observability_p0p1_validation_20261216/index.html) · [复现](../paper_b_observability_p0p1_validation_20261216/handoff.html)

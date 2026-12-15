@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper B　数据、运行和交接 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="index.html">研究结论</a><a href="theory.html">推导</a><a href="em/index.html">独立场解</a><a href="tables.html">数值表</a><a href="explore.html">材料与复波</a><a href="freeze.html">冻结</a><a aria-current="page" href="handoff.html">复现</a></nav><main><h1 id="paper-b">Paper B　数据、运行和交接</h1>
+<p><a href="index.html">主报告</a> · <a href="freeze.html">冻结</a> · <a href="tables.html">数值表</a> · <a href="theory.html">推导</a> · <a href="explore.html">三维与复波</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-observability-20261216">下载页</a></p>
+<h2 id="1">1　先看结论的适用范围</h2>
+<p>工作点、单位、四频、每频 20 的驻留和非负码集合均已锁定。S2 的局部秩分离在多种离散场解重现。增强边元加密层在球背景消元后 67 对 57，单侧压低两种标定功率后 58 对 57。没有获得跨离散器的绝对谱收敛，也没有在第二求解器上重选时序配平。盲测是独立新形状、独立装配、16³ 到 8³ 的积分全波仿真。绝对制造精度或新器件表现仍需独立数据。</p>
+<p>十件材料和十台制造偏差现在都已曝光。此后重跑属于复现。如果改变布局选择、阈值、材料先验或频率顺序，应另记为同批探索。任何后续独立检验应先锁定修改再使用新的材料与装配。首轮冻结的可追溯记录见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/commit/28b10f061">本地提交</a>、证据包的 <code>logs/freeze.log</code>、<code>logs/draws.txt</code> 和 <code>locked_predictions.json</code>。</p>
+<h2 id="2">2　最短复算路径</h2>
+<p>以现有项目根目录作为解压位置，或使用一个空目录。下载页的 <strong>paper-b-study.zip</strong> 含项目相对路径 <code>research/paper_b_observability_p0p1_validation_20261216/</code> 和 <code>.artifacts/paper_b_observability_p0p1_validation_20261216/</code>。后者是点号开头的数据目录，移动研究时需保留。可选 <strong>paper-b-edge-fields.zip</strong> 将 144 份场系数放入同一棵目录下的 <code>em/fields/</code>，用于逐单元重放。不依赖其他未发布的母工程数据。代码仓库网页可以直接看图表，运行最短复算需主包。</p>
+<p>建议 Python 3.13、可编译 C++17 的系统编译器和单线程 BLAS。原机为 Apple M4 24 GB，Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。网格和排序依赖见<a href="em/requirements.txt">独立场版本</a>。按已有环境安装相应依赖。以下命令假设已解压，且当前目录为项目根。</p>
+<pre><code>study=research/paper_b_observability_p0p1_validation_20261216
+python3 -m venv .venv-paper-b
+export PYTHON=&quot;$PWD/.venv-paper-b/bin/python&quot;
+&quot;$PYTHON&quot; -m pip install -r &quot;$study/requirements.txt&quot;
+sh &quot;$study/reproduce.sh&quot; replay</code></pre>
+<p><strong>本轮已实际运行 <code>replay</code>。</strong> 它不重做盲测。先读封存索引，直接从有限制造偏差与开路阻抗重算全部带噪观测，再从各端点阻抗重算原波、判定和投影恒等式，读取已保存的 H/O 复波核算评分。随后复算总谱与奇谱、证明变量对应的最大项、完整重扫主表使用的全码上限并重抽 10,000 次。输出进入 <code>replay_tables/</code> 与 <code>field_tables/</code>。同机六份再生成表与原表有效数值相同，含 50 行汇总、500 行逐件、528 行成对、24 行相关、82 行延长和 35 行复扫。重放只重新计复扫的时间。不同数值库在并列码或临近阈值时可有浮点差异。</p>
+<ul>
+<li><code>sh &quot;$study/reproduce.sh&quot; figures</code> 用已存数组和表重画九套 PDF，在工作数据目录内写新图和交互页。</li>
+<li><code>JOBS=2 sh &quot;$study/reproduce.sh&quot; fresh</code> 按相同种子生成并重求全部场解、估计、统计和图，默认使用同级加 <code>_repeat</code> 的目录。多次执行会复用该目录已存在的昂贵矩阵与预测。需要隔离运行时，可预先指定未使用过的绝对路径 <code>PAPER_B_WORK</code>。安装 Gmsh、PyMetis 和编译器后再执行。原机数值库版本与构网差异会影响逐位重复。先从存档网格重放的入口见<a href="em/replay.html">场解复算</a>。</li>
+<li>本轮实际从头分阶段运行了正演、求解、场网格、统计与复核，并行时先后启动 5 个采集进程和 2 个常驻反演进程。另以相同估计函数并行算装配 7 及 8 至 10，主队列复用已存在端点。原日志及补充队列存于主包。<code>fresh</code> 汇编了这些步骤，未再用这个串联入口从空目录重复整场实验。原始耗时以首轮明细为准。</li>
+<li>重放单个场解可执行 <code>PB_EM_PYTHON=&quot;$PYTHON&quot; sh &quot;$study/em/reproduce_em.sh&quot; one S1 L2p 3000 sphere</code>。更换编号时使用下表中的文件层名。若另解压全场包，可设 <code>PB_EM_OUTPUT</code> 为独立输出目录并运行 <code>check</code>。该过程重组功率、材料、机械与四例重新分解，费用见<a href="em/index.html">场解报告</a>。</li>
+</ul>
+<h2 id="3">3　归档对应与已知差异</h2>
+<p>母稿位于 <code>research/paper_b_static_pltcm_tap/paper_b_pltcm_codesign.tex</code>。原设计路径为 <code>research/paper_b_pltcm_robust_design_20261213/</code>，原硬件路径为 <code>research/tap_tcm_hardware_codesign_flagship_20261213/</code>。保留这些原路径的可追溯性，独立解压后只运行本目录中的副本。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>本目录入口与数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何、开关、驻留</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/extract.py">提取与逐项对应</a> 读母工程的 <code>data/candidates.json</code>、高精度方案、<code>data/literal/plan.json</code>，以及原硬件的几何、辅助与早期方案。冻结结果在 <a href="locked/designs.json">designs.json</a>、<a href="data/schedules.csv">schedules.csv</a></td>
+</tr>
+<tr>
+<td>原模型</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/src">源文件</a> 含保留目录结构的 <code>common_b.py</code>、<code>fit_b.py</code>、<code>joint_bound.py</code>、几何切线、原积分核、无源拟合及微分。主拟合沿用 <code>fit_b.py</code> 调用的同一 <code>v.solve</code>，新批次用新只读加载器</td>
+</tr>
+<tr>
+<td>可选母档比对</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/record_design.py">record_design.py</a> 只在旁边具备完整原始母档时运行，本轮对照了几何、时序、四频微分和 16³ 参考数据。六套有对应归档的标称装配导数逐项一致</td>
+</tr>
+<tr>
+<td>旧时序与主时序</td>
+<td><a href="data/previous_schedule.csv">旧时序完整秩</a> 与 <a href="data/metrics.csv">主表</a>。同一 S2 旧表球秩 77，消元 63、软化 67。共同候选池为 76、63、66。S1 两套球秩都为 40。主盲测仅用标记 <code>plan</code> 的时序</td>
+</tr>
+<tr>
+<td>全码载荷</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/spectra.py">端口组装与谱</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/certificates.py">全码</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/joint_search.py">共享装配混合</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/all_states.py">二次型重扫</a>。<code>locked/deriv_*.npz</code> 为 S1 已有几何微分，<code>empty_mixture.npz</code> 为原空场证明矩阵。<code>original_*.npz</code> 仅用来重放早期时序</td>
+</tr>
+<tr>
+<td>独立电磁</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/em">场程序</a>、<a href="em/design.html">构网与增补记录</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/charge.py">静电修正</a>、<a href="data/charge_derivatives.csv">差商</a>、<a href="data/echo16.csv">支路功率</a></td>
+</tr>
+<tr>
+<td>采集与求解</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/generate.py">生成器</a> 负责物体、误差与扣空。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/nominal.py">标称切线</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/estimate.py">估计器</a> 只需标称模型与带噪输入。 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/evaluate.py">封存后评分</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/analysis_tables.py">交叉重抽</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/diagnostics.py">逐频诊断</a> 处理评分侧数据</td>
+</tr>
+<tr>
+<td>独立复核</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216/verify.py">验证脚本</a>、<a href="data/fields_checks.csv">场复核</a>、<a href="data/blind_checks.csv">带噪波及端点复核</a>、<a href="data/inverse_checks.csv">切线验证</a>、<a href="data/rescan.csv">全码复扫</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>原三层文件 L1、L2、L3 对应图 P1、P2、P3。增强层 L2p、L2r、L4 对应 E2、E2r、E3。静电修正 C1、C2、C2r、C3 使用同名文件。图中 Integral 对应数值表的 RWG。几何标签只用 S1、R1、R3、S2、S2&#42;、G1、G2、G3。带星号布局在文件系统写为 <code>S2star</code>。两阶段条目使用 S1 的同一无源拟合输入。</p>
+<h2 id="4">4　数组与统计单位</h2>
+<p><a href="data/observations.csv">观测索引</a> 与项目<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-observability-20261216/research/experiment_handbook/README.md">实验手册</a>登记 940 个观测 ID。新材料族 <code>pb_observability_20261216</code> 有 680 条主动波与 20 条离线留出，另有 <code>pb_field_20261216</code> 的 240 个已知空场或标定球参考条件。编号 00 为标称，01 到 10 为十套误差。每个布局或频点都是配对条件。新物体只有十件，既有球不重复计数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>工作目录内的路径</th>
+<th>内容与访问边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>legal/*.npz</code></td>
+<td>68 组带噪扣空主动波，<code>y</code> 维数 10×4×20×10。首维按材料 1 至 10 排列</td>
+</tr>
+<tr>
+<td><code>nominal/*.npz</code></td>
+<td>标称球实切线 1600×120、奇异值和分段计时。列随四频共享</td>
+</tr>
+<tr>
+<td><code>truth/inputs.npz</code></td>
+<td>细格真值 10×16×16×16，归一化位置、倾角、实阻、相位和复噪声。采集与离线用</td>
+</tr>
+<tr>
+<td><code>waves/*.npz</code></td>
+<td>每批十个 12×12 开路阻抗、空场、互易和方程残差。含唯一公共 3.60 GHz 外频批</td>
+</tr>
+<tr>
+<td><code>pred/</code>、<code>extended/</code></td>
+<td>512 维端点 <code>x</code>、四频阻抗 <code>z</code>、白化原残差 <code>raw</code>、逐步轨迹 <code>hist</code>、停止原因、分段计数和时间。标称累进与阻尼另存 <code>stage_x</code></td>
+</tr>
+<tr>
+<td><code>held/reference.npz</code>、<code>held/pred/</code>、<code>held/extended/</code></td>
+<td>细网 H、O 和精确投影，全部端点用公共 S1 重算的 H、O。只在写定预测后产生</td>
+</tr>
+<tr>
+<td><code>em/mesh/</code>、<code>em/S*.npz</code></td>
+<td>8 套网格及 240 套端口矩阵。空场与 8³ 球保存 <code>z</code>、<code>dz</code>、<code>dg</code>，分别为十二口、512 材料列和 48 机械列。16³ 球用于功率对照。<code>meshPilot/</code> 保留早期反例</td>
+</tr>
+<tr>
+<td><code>spectra/</code></td>
+<td>各层实雅可比、上三角主动波、十二口和奇谱。上界子目录存投影、共同补偿矩阵、迭代轨迹、混合及极值码。<code>input_S1_*.npz</code> 可直接从已保存系数重扫原积分上限</td>
+</tr>
+<tr>
+<td><code>em/fields/</code></td>
+<td>另包 144 份体场与片电流系数。<a href="em/PACK_FILES.csv">场文件清单</a> 仅收独立场六层。另 96 个局部修正结果见<a href="data/corrected_fields.csv">明细</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>data/results.csv</code> 的 <code>strategy</code> 是策略，<code>method</code> 是实际读取的估计。未触发切换时两行共用一个解。<code>rms</code> 一律指表中末点原物理残差。触发根据同一条件的 <code>zero</code> 行判定。<code>total_sec</code> 和 <code>total_calls</code> 包含触发前的直接解，<code>sec</code> 与 <code>nfev</code> 是末次拟合。<code>all_estimates.csv</code> 一行一份实际求解，含延长。<code>per_target.csv</code> 的标称逐件区间留空，因为每件只有一个标称条件。<code>pairs.csv</code> 的 <code>paired_median</code> 是逐件差中位数，<code>median_gap</code> 是总体中位数之差，<code>all_wins</code> 等列计逐次交叉结果。<code>both</code> 指 H 和 O 误差同时不超过 0.10。</p>
+<h2 id="5">5　失效与实现记录</h2>
+<ul>
+<li>晚期收紧上界仅改变数学证明，见<a href="data/all_bounds.csv">完整上限</a>和<a href="data/uniform_information.csv">原始层松弛</a>。两档较粗边元在消元后仍不能判定。整数上限的余量小，不能直接转移到其他场解。</li>
+<li>加密过程曾出现细长空气元和近零体积元，处理过程见<a href="em/design.html">场设计记录</a>。S1 为半域，首次附加差商误用了非镜像材料方向，已改为镜像对称方向并重算，S2 仍用全域方向。该差商不独立验证 S1 奇子空间。C 系列为事后误差归因，未参与盲测。</li>
+<li>初次复用原全码代码时它还从原目录读取极值项，适配后让枚举与复核都使用当前场系数。旧时序早期只算已知装配，S2 的占位装配矩阵在第一次旧时序容差计算前已换为该时序自身归档切线，并用旧档三套谱重核。已知装配的矩阵不受影响。</li>
+<li><a href="data/costs.csv">实测时间</a>按求解分项累加。正演含装配和场求解，不计噪声打包。反演不含共享模型载入，包含实际无源估网。额外静电修正的计时从补偿块准备后开始。机器并发，峰值指进程驻留量。另见<a href="em/costs.csv">基础场计时</a>。失败先导、等待、文件写盘、整理和作图未合入算法时间。</li>
+<li>论文图 <a href="figures/layouts.pdf">布局</a>、<a href="figures/rank_bounds.pdf">上限</a>、<a href="figures/spectra.pdf">谱</a>、<a href="figures/convergence.pdf">收敛</a>、<a href="figures/paired.pdf">交叉盲测</a>、<a href="figures/materials.pdf">十件切面与体视图</a>、<a href="figures/initialization.pdf">初值</a>、<a href="figures/damping.pdf">阻尼</a>和<a href="figures/frequency.pdf">逐频</a>均用英文矢量元素。交互页按需在浏览器内绘制，显示数组用单精度，原始数值包保留双精度。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-observability-20261216">复算包</a></footer></body></html>

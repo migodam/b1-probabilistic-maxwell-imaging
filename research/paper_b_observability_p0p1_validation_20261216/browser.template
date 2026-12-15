@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper B · 三维材料与原波</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7fa;color:#16354c;margin:0;font:16px/1.6 system-ui,sans-serif}main{max-width:1100px;padding:2.3vw;margin:auto}h1{color:#163F6B;font-size:clamp(23px,3vw,36px);letter-spacing:-.02em;margin:14px 0 2px}h3{margin:0;font-size:16px;text-align:center}a{color:#0D7A67}section{background:white;border:1px solid #dfe8ed;border-radius:12px;margin:1em 0;padding:1.4vw}
+nav,header,form,.stats{display:flex;flex-wrap:wrap;gap:1em;align-items:center}nav{justify-content:space-between}nav b{letter-spacing:.16em;font-size:12px;color:#163F6B}label{display:grid;font-size:13px;color:#536f81;flex:1}select{font:inherit;font-size:15px;color:#163f6b;border:1px solid #b9cfdb;border-radius:5px;background:white;padding:7px}input{min-width:74px;width:100%;accent-color:#0D7A67}.stats{justify-content:space-between;background:#163f6b;color:#fff;padding:1em;border-radius:8px;font-size:13px}.stats b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:1.3vw}.views canvas,canvas{width:100%}.slice{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:11px}.slice canvas{image-rendering:pixelated}.waves{display:grid;grid-template-columns:1fr 1fr;gap:2em}.key{width:150px;height:10px;background:linear-gradient(90deg,#F2F6F9,#BBDDD5,#0D7A67,#163F6B,#C98A2C,#C44536);display:inline-block}header{justify-content:space-between}p,small{font-size:14px;color:#486678}small{display:block;margin:8px 0}.chip{color:#C44536}h2{font-size:18px;margin:0 0 .5em}
+@media(max-width:680px){main{padding:12px}section{padding:13px}.waves{grid-template-columns:100%}.views h3{font-size:12px}.slice{grid-template-columns:1fr}.stats{gap:10px}.stats b{font-size:16px}}
+</style>
+<main><nav><b>PAPER B   /   MATERIAL OBSERVABILITY</b><a href="./index.html">返回报告 ↗</a></nav>
+<h1>三维材料与留出复波</h1><p>逐件查看 48 次预算的全部 1,760 个结果。标称为同一无偏差装置，装配 1 至 10 各自跨目标、跨方法共享。显示值用单精度，评分以双精度表为准。</p>
+<section><form>
+<label>目标<select id="obj"></select></label><label>装配<select id="ass"></select></label><label>布局或基线<select id="lay"></select></label><label>估计方法<select id="alg"></select></label>
+</form><small id="note"></small><div class="stats" id="stats"></div></section>
+<section><header><h2>材料对比度 χ</h2><small>0　<i class="key"></i>　4</small></header><div class="views" id="views"></div>
+<form><label>旋转方位<input id="angle" type="range" min="0" max="360" value="34"></label><label>切片编号（共 16 层）<input id="slice" type="range" min="1" max="16" value="9"></label><label>体视图显示下限<input id="threshold" type="range" min="5" max="300" step="5" value="30"></label></form><small id="desc"></small>
+</section><section><h2>公共标称 S1 的扣空波</h2><p><span style="color:#163F6B">● 细网真值</span>　　 <span class="chip">● 预测</span>　连线连接同一端口对。每轴为复反射系数，横轴实部，纵轴虚部。</p><div class="waves"><div><h3>H  ·  3.00 GHz  /  隐藏八口</h3><canvas id="h"></canvas></div><div><h3>O  ·  3.60 GHz  /  全十二口</h3><canvas id="o"></canvas></div></div></section>
+<a href="data/results.csv">完整数值表</a>　<a href="data/per_target.csv">逐件汇总</a>　<a href="handoff.html">复现说明</a></main>
+<script>
+const ref=@@META@@,table=@@DATA@@,$=k=>document.getElementById(k),val=k=>$(k).value, decode=z=>new Float32Array(Uint8Array.from(atob(z),x=>x.charCodeAt(0)).buffer);
+const names={zero:'零初值',switched:'残差切换',sphere:'标定球',continuation:'逐频累进',VPD:'虚拟阻尼',restart:'四段重启'},layouts=['S1','R1','R3','S2','S2*','G1','G2','G3','Virtual VNA'];
+function opts(k,arr){let a=val(k);$(k).replaceChildren(...arr.map(([v,t])=>new Option(t,v)));if(arr.some(([v,t])=>String(v)===String(a)))$(k).value=a}
+opts('obj',ref.map((_,k)=>[k+1,(k+1)+' · '+(k<3?'偏心核壳':k<5?'含腔':k<8?'分体':'不规则')]));opts('ass',Array.from({length:11},(_,k)=>[k,k?'装配 '+k:'标称']));
+$('views').innerHTML=['真值 16³','正交投影 8³','恢复 8³'].map((t,i)=>'<div><h3>'+t+'</h3><canvas id="v'+i+'"></canvas><div class="slice">'+['XY','XZ','YZ'].map((s,j)=>'<div><canvas id="s'+i+j+'"></canvas>'+s+'</div>').join('')+'</div>').join('');
+function choices(){opts('lay',layouts.filter(n=>val('ass')==='0'||!['R3','G3'].includes(n)).map(n=>[n,n]));strategy()}
+function strategy(){opts('alg',Object.entries(names).filter(([s])=>table[[val('lay'),s,val('obj'),val('ass')].join('|')]));render()}
+const palette=['F2F6F9','BBDDD5','0D7A67','163F6B','C98A2C','C44536'].map(s=>s.match(/../g).map(a=>parseInt(a,16)))
+function color(x,scale=1){let t=Math.min(4.99999,x*1.25),i=Math.floor(t),r=t-i;return 'rgb('+palette[i].map((v,j)=>Math.round((v*(1-r)+palette[i+1][j]*r)*scale)).join(',')+')'}
+function ctx(k,w,h=w){let c=$(k);c.width=w;c.height=h;return c.getContext('2d')}
+function view(i,q,n){
+let t=+val('angle')*Math.PI/180,p=.48,ct=Math.cos(t),st=Math.sin(t),cp=Math.cos(p),sp=Math.sin(p),d=[-st*cp,-ct*cp,sp],k=+val('slice')-1,lim=+val('threshold')/100;
+let get=([x,y,z])=>Math.min(x,y,z)<0||Math.max(x,y,z)>=n?0:q[(x*n+y)*n+z],proj=([x,y,z])=>[300+454*((x/n-.5)*ct-(y/n-.5)*st),275-454*((x/n-.5)*st*sp+(y/n-.5)*ct*sp+(z/n-.5)*cp)]
+let c=ctx('v'+i,600,549),faces=[]
+for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++){
+let a=[x,y,z],w=get(a);if(w<lim)continue;
+for(let h=0;h<3;h++){let u=[...a];u[h]+=Math.sign(d[h]);if(get(u)>=lim)continue;
+let b=[...a];b[h]+=+(d[h]>0);let depth=b.reduce((s,v,j)=>s+d[j]*(v+(j===h?0:.5)),0)
+let poly=[[0,0],[1,0],[1,1],[0,1]].map(([m,r])=>{let b1=[...b];b1[(h+1)%3]+=m;b1[(h+2)%3]+=r;return proj(b1)})
+faces.push([depth,poly,color(w,.73+.27*Math.abs(d[h]))])}}
+for(let [z,poly,col] of faces.sort((a,b)=>a[0]-b[0])){c.fillStyle=c.strokeStyle=col;c.beginPath();poly.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill();c.stroke()}
+for(let j=0;j<3;j++){c=ctx('s'+i+j,16);for(let x=0;x<16;x++)for(let y=0;y<16;y++){
+let a=[[x,y,k],[x,k,y],[k,x,y]][j];c.fillStyle=color(get(a.map(z=>Math.floor(z*n/16))));c.fillRect(x,15-y,1,1)}}
+}
+function wave(id,a,b){let c=ctx(id,720,610);let m=Math.max(...a.map(Math.abs),...b.map(Math.abs));let f=v=>258*v/m;c.translate(360,290);c.strokeStyle='#ccdce4';c.lineWidth=1.8;
+for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(-258,129*i);c.lineTo(258,129*i);c.moveTo(129*i,-258);c.lineTo(129*i,258);c.stroke()}
+c.font='20px sans-serif';c.fillStyle='#42627B';c.textAlign='center';for(let l of [-1,0,1]){c.fillText((l*m).toFixed(3),l*258,291);c.fillText((l*m).toFixed(3),-307,7-l*258)}
+for(let i=0;i<a.length;i+=2){c.strokeStyle='#92acb7';c.beginPath();c.moveTo(f(a[i]),-f(a[i+1]));c.lineTo(f(b[i]),-f(b[i+1]));c.stroke();for(let t of [a,b]){c.fillStyle=t===a?'#163F6B':'#C44536';c.beginPath();c.arc(f(t[i]),-f(t[i+1]),t===a?6.5:4.4,0,Math.PI*2);c.fill()}}}
+function render(){let r=table[[val('lay'),val('alg'),val('obj'),val('ass')].join('|')],u=ref[+val('obj')-1];
+$('note').textContent=val('alg')==='switched'?(r.trigger?'原始 RMS > 1.25，执行协方差加权重算。':'直接估计保留，未触发重算。'):'各次估计使用同一份配对带噪主动波。';
+$('stats').innerHTML=[['相对 L²','rel'],['投影下限','floor'],['IoU','IoU'],['H 误差','H'],['O 误差','O'],['末点 RMS','rms'],['反演用时 / s','total_sec']].map(([k,x])=>'<span>'+k+'<b>'+r[x].toFixed(3)+'</b></span>').join('');
+[decode(u.x),decode(u.p),decode(r.x)].forEach((q,i)=>view(i,q,i?8:16));$('desc').textContent='当前第 '+val('slice')+' 层，体视图 χ ≥ '+(+val('threshold')/100).toFixed(2)+'。显示下限不影响按 0.30 计算的 IoU。';for(let k of ['h','o'])wave(k,decode(u[k]),decode(r[k]))}
+$('ass').onchange=choices;$('lay').onchange=strategy;for(let k of ['angle','slice','threshold','alg','obj'])$(k).oninput=render;
+choices();$('lay').value='S2*';strategy();
+</script></html>

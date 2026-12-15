@@ -386,3 +386,9 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Paper A · 虚拟端口阻尼与频序对照
 
 新增冻结权重、数据选频、腔体子空间场、有限端口方向界和独立 Yee 离散。 [报告](../tap_highq_port_damping_flagship_20261213/vpd_evidence/index.html) · [复算](../tap_highq_port_damping_flagship_20261213/vpd_evidence/handoff.html)
+
+
+<!-- PaperB_observability_20261216 -->
+## Paper B　全码秩与共享装配误差
+
+加密增强边元在校准球消元后，S2 为 67，S1 上限 57。双标定功率单侧压低后为 58。 [研究结果](../paper_b_observability_p0p1_validation_20261216/index.html) · [复现](../paper_b_observability_p0p1_validation_20261216/handoff.html)

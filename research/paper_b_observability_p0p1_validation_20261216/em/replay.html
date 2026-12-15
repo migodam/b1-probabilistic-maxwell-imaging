@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算独立场解 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="../index.html">研究结论</a><a href="../theory.html">推导</a><a href="../em/index.html">独立场解</a><a href="../tables.html">数值表</a><a href="../explore.html">材料与复波</a><a href="../freeze.html">冻结</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">复算独立场解</h1>
+<p>见<a href="index.html">场方法与结果</a>和<a href="design.html">事先设计及后续计算</a>。几何只读上级的 <code>locked/designs.json</code> 中 S1、S2 的 <code>geometry</code>。两种球均用原论文给定的固定数值积分，不读取任何额外材料或噪声。生成计算与对照分开。所有场计算均用双精度，长度单位是 3 GHz 自由空间波长。测试机器为 24 GB Apple M4，Python 3.13.13，依赖版本见 <a href="requirements.txt">requirements.txt</a>。若从归档四面体起步，不需要 Gmsh。</p>
+<h2 id="_2">入口</h2>
+<p>在项目根目录执行。下载后的 <code>PB_EM_STORE</code> 应指向直接包含 <code>mesh/</code> 和矩阵文件的目录。<code>PB_EM_OUTPUT</code> 可指向任意可写的复算表目录，省略时输出到源文件目录。外部复算可用独立 Python 环境安装上述依赖，不需要父程序模块。归档 <code>npz</code> 均用 <code>allow_pickle=False</code> 打开。</p>
+<pre><code>em=research/paper_b_observability_p0p1_validation_20261216/em
+export PB_EM_PYTHON=Gaussian/.venv_nn/bin/python
+export PB_EM_STORE=&quot;$PWD/.artifacts/paper_b_observability_p0p1_validation_20261216/em&quot;
+export PB_EM_OUTPUT=&quot;$PB_EM_STORE/checked&quot;
+sh &quot;$em/reproduce_em.sh&quot; summary
+sh &quot;$em/reproduce_em.sh&quot; one S1 L2p 3000 sphere</code></pre>
+<ul>
+<li><code>summary</code> 仅检查归档的矩阵、几何、材料、无源性、互易性和 S1 奇偶性，生成文件清单和汇总成本。不需要场向量和稀疏分解。</li>
+<li><code>one</code> 从归档四面体重新全分解求一个频率和背景，比较 <code>z</code>、<code>dz</code>、<code>dg</code>。顺序为几何、场层、MHz、背景。背景可选 <code>empty</code>、<code>sphere</code>、<code>sphere16</code>，末项只对照 <code>z</code>。在增强层采用独立完整稀疏分解，可对照批量程序的分块复算。参见 <a href="direct_replay.csv">direct_replay.csv</a>。</li>
+<li><code>check</code> 还需全套 <code>fields/</code>。它从边系数重放功率、场方程、片电流关系、材料及机械微分，并单独完成四个完整分解对照。</li>
+<li><code>from_mesh</code> 从八组标称网格出发，重新生成全部波阻抗、导数和复场，再执行 <code>check</code> 与 <code>summary</code>。若已下载完整矩阵，请复制 <code>mesh/</code> 至独立场目录后运行，以保留原始记录。</li>
+<li><code>generate</code> 连同四面体一起重新生成。Gmsh 版本、几何内核及浮点差异可能改变单元划分。默认逐例单线程求解，峰值内存随并发进程数增加。下面示例使用另一个存储位置。</li>
+</ul>
+<pre><code>export PB_EM_STORE=&quot;$PB_EM_STORE/rebuilt&quot;
+export PB_EM_OUTPUT=&quot;$PB_EM_STORE/tables&quot;
+sh &quot;$em/reproduce_em.sh&quot; generate</code></pre>
+<h3 id="_3">单独核对网格</h3>
+<p>下例在另一个目录重新生成八套四面体并逐数组比较，排除计时等元数据。先让 <code>PB_EM_STORE</code> 指向收到的原网格和矩阵所在目录。若使用随运行目录安装的 Gmsh，可将其库目录加入 <code>PYTHONPATH</code>。</p>
+<pre><code>repeat=&quot;$PB_EM_STORE/repeat_mesh&quot;
+PB_EM_STORE=&quot;$repeat&quot; &quot;$PB_EM_PYTHON&quot; -B &quot;$em/em_mesh.py&quot; --level L1 L2 L3 L2r
+&quot;$PB_EM_PYTHON&quot; -B &quot;$em/em_replay.py&quot; --compare-grids &quot;$repeat/mesh&quot; --out &quot;$PB_EM_OUTPUT&quot;</code></pre>
+<p><a href="mesh_replay.csv">同机网格重放记录</a> 中每套有 14 组待比数组。另一个系统若得到不同的四面体，可直接复用存档网格来隔离网格器差别。</p>
+<h2 id="_4">文件说明</h2>
+<p><a href="PACK_FILES.csv">清单</a> 给出相对 <code>PB_EM_STORE</code> 的路径、用途、字节数。<code>mesh</code> 加 <code>ports</code> 共 152 个文件，63,835,844 字节，构成小型复算包。<code>field</code> 的 144 个文件合计 1,665,242,597 字节，为可由网格重新求解的完整场，若发布包未含这些大数组，用 <code>from_mesh</code> 重算。<code>L2p</code> 复用 <code>L2</code> 网格，<code>L4</code> 复用 <code>L3</code>，<code>L2r</code> 使用独立近域加密网格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mesh/S1_L2.npz</code> 等</td>
+<td><code>xyz</code> 三维节点，<code>tet</code> 四面体，<code>wall</code> 外壁三角形，<code>foil</code> 各电阻片细三角形，<code>mirror</code> 镜面。<code>cell</code> 标记末尾 ROI 四面体所属的八阶体素。<code>ctr,v,w,move</code> 为实际条带中心、长轴、宽轴和以参考波长归一的平移向量。</td>
+</tr>
+<tr>
+<td><code>S1_L2p_3000_sphere.npz</code> 等</td>
+<td><code>z</code> 为 12×12 开路阻抗，<code>dz</code> 为 512×12×12 逐格材料导数，<code>dg</code> 为 48×12×12 机械导数。<code>x</code> 为 512 个实对比度。<code>meta</code> 是 JSON 字符串，含装配、求解与检验信息。<code>sphere16</code> 只输出 <code>z</code> 和 4096 格 <code>x</code> 及元数据。</td>
+</tr>
+<tr>
+<td><code>fields/</code> 下同名文件</td>
+<td><code>E</code> 为每端 1 A 开路激励下的场系数，<code>j</code> 为条带面电流通量。每列对应一个端口。S1 只存上半场。<code>E</code> 是正文采用的反号场，增强层的附加系数排在普通边之后。</td>
+</tr>
+<tr>
+<td><a href="matrix_metrics.csv">matrix_metrics.csv</a></td>
+<td>各工况原场方程残差、功率、端口读出误差、网格自由度、峰值和成本。<code>build_s</code> 同一场层四频共享，若单列成每条记录请勿逐行重复相加。</td>
+</tr>
+<tr>
+<td><a href="mesh.csv">mesh.csv</a>、<a href="ports.csv">ports.csv</a></td>
+<td>空气首层、单元质量、网格计时、阻抗各部分对角贡献。长度为参考波长，阻抗单位 Ω。</td>
+</tr>
+<tr>
+<td><a href="derivative_checks.csv">derivative_checks.csv</a>、<a href="analytic_modes.csv">analytic_modes.csv</a></td>
+<td>3 GHz 微分核验及矩形腔光滑试验场的插值结果。</td>
+</tr>
+<tr>
+<td><a href="volume_pairs.csv">volume_pairs.csv</a></td>
+<td>同一场空间中 8³、16³ 球给出的阻抗差。以 16³ 的全阻抗及扣空阻抗作两种分母。</td>
+</tr>
+<tr>
+<td><a href="costs.csv">costs.csv</a></td>
+<td>每套场空间、布局的独立求解与共享准备成本。附加重放由单独表格记录。</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>em_fem.py</code> 的 <code>System</code> 与 <code>em_enrich.py</code> 的 <code>Enriched</code> 构造复算算子。<code>a.nodal</code> 是实际节点，<code>a.tet</code> 每行按节点号递增。六条局部边按 <code>np.triu_indices(4,1)</code> 排列，低号到高号。<code>a.ix</code> 的 −1 表示镜面删除的切向边，使用零系数。<code>a.ig</code> 是增强层梯度索引。<code>a.T</code> 和 <code>a.R</code> 分别为场与通量的交叉质量、含片电阻的通量质量。<code>a.B.T @ j</code> 应等于 12 阶单位阵。<code>dz</code> 的空间顺序为 x、y、z，z 变化最快。<code>dg[4*r:4*r+4]</code> 依次对应第 r 条带的归一法向、切向、高度、角度。机械单位与主文一致，平移为 0.30 mm，角度为 1°。隐藏条带的切向导数按距面中心的距离参数，负侧方向随之反向。每一背景的 <code>dg</code> 是该背景的原始阻抗导数，下游按各自实际负载电流组成波导数后再扣空。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-observability-20261216">复算包</a></footer></body></html>

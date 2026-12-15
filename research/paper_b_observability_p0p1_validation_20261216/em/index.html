@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贴体三维 Maxwell 边元复核 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="../index.html">研究结论</a><a href="../theory.html">推导</a><a aria-current="page" href="../em/index.html">独立场解</a><a href="../tables.html">数值表</a><a href="../explore.html">材料与复波</a><a href="../freeze.html">冻结</a><a href="../handoff.html">复现</a></nav><main><h1 id="maxwell">贴体三维 Maxwell 边元复核</h1>
+<p><strong>平滑腔模算得准，仍可能严重低估条带附近的电场储能。</strong> S1 的 3 GHz 第一口空腔自电抗，普通最低阶边元从粗到细为 −81.30、−75.81、−64.06 Ω。保持第二层的场网格、原规模 14×2 面电流和中心线馈电不变，只给条带周围增加二次标量函数的梯度，自电抗变为 −177.99 Ω。进一步把同一面电流上的场迹从每边二等分加密成三等分，并缩小近片空气单元，得到 −188.37 Ω。相对原文存档（<code>paper_b_pltcm_robust_design_20261213/data/joint/input_3.0.npz</code> 的 <code>z0[0,0]</code>）的 −207.42 Ω，误差仍为 9.19%。<strong>这些结果能辨认离散误差的主要来源，尚不能宣称绝对阻抗收敛。</strong></p>
+<p>本节独立求解 S1、S2 的固定硬件。每套几何只用原四频、空场和原标定球。十二口开路阻抗、512 个材料微分和 48 个机械微分直接交给上级分析程序。电路、码表、可辨方向数、上界和实验判定均在其后计算。几何、球及基准均来自已曝光的既有结果，两个结构各是一个设计，网格、频率和同一球的两种体积分辨率不构成新对象。<a href="design.html">计算设计和追加依据</a> · <a href="replay.html">运行和存档说明</a></p>
+<h2 id="_1">一　源项、物理边界和可比性</h2>
+<p>几何从上级目录的 <code>locked/designs.json</code> 中只读取 S1、S2 的 <code>geometry</code>。长度以 3 GHz 自由空间波长 \(\lambda_0\) 表示。腔体为 \(0.76\times0.66\times0.56\)，ROI 为中心边长 \(0.24\) 的立方体，十二条电阻片均为 \(0.30\times0.024\)。S1 为平顶，S2 的屋面为四个精确平面，在中心下折 \(0.009\)。保留逐带位置、有限宽度、真实倾角和条带法向，不把带片换成偶极子。</p>
+<p>使用 \(e^{+j\omega t}\)，\(k=2\pi f/(3\ {\rm GHz})\)，\(\eta=376.730313668\ \Omega\)。腔壁用 \(R_s=0.15\ \Omega/\square\) 的内侧表面阻抗，不另求外部辐射区。原积分方程在自由空间中求闭合薄壁的面电流。两者的外侧透射与再辐射处理有差异。条带则保留两侧空气和同值片电阻。中心线电压激励的对偶量是整条宽度上的总电流。零厚度中线并无额外任意缝宽或预配电抗。原文的工作负载和功率波归一由上级程序施加。</p>
+<p>网格用 Gmsh 的实体与内嵌曲面生成，本文自己组装四面体矢量边元。细面三角形完整贴合金属，每个粗片三角形分成 4 个或 9 个场迹三角形。面电流按粗三角形上的最低阶 Raviart–Thomas 通量基表示，基函数跨边法向连续，外周没有流出的边自由度。这个面电流空间与常用三角形 RWG 的局部形状相关。体场求解、介质质量矩阵、壁面边界和馈电约束独立实现，未导入原积分方程的核、场、金属矩阵或负载。14×2 表示各条带长宽方向的面电流网格数。原网格用交替对角线，本求解器在算域内使用一致对角线，S1 下半域由镜面对称给出。两者馈电中线、边数和外形相同，面三角化不完全相同。</p>
+<h3 id="_2">端口方程</h3>
+<p>令 \(N_{ij}=\lambda_i\nabla\lambda_j-\lambda_j\nabla\lambda_i\)，其中 \(\lambda_i\) 是四面体重心坐标。取 \(K=\int(\nabla\times N)^T(\nabla\times N)\)、\(M(x)=\int(1+x)N^TN\)，壁上 \(G=\int N_t^T N_t/R_s\)。面积积分和体积积分在实际单元中用仿射基的矩准确计算。记通量基为 \(F\)，\(R=R_s\int F^TF\)，\(T=\int N_t^TF\)，\(B\) 在中心线上沿长轴取正通量。令 \(Q\) 表示物理电场的反号系数，\(J\) 为片电流。施加十二组单位电压得到</p>
+<p>\[
+A=\frac{K}{jk\eta}+\frac{jk}{\eta}M(x)+G,\qquad
+\begin{bmatrix}A&amp;-T\\-T^T&amp;-R\end{bmatrix}
+\begin{bmatrix}Q\\J\end{bmatrix}
+=\begin{bmatrix}0\\-B\end{bmatrix}.
+\]</p>
+<p>取 \(V=(B^TJ)^{-1}\)、\(E=QV\)、\(J_I=JV\)，则 \(B^TJ_I=I_{12}\)。S2 中 \(Z=V\)。S1 的带轴竖直且馈线位于对称面，空腔和中心球在镜射下不变。反射使每个端口电流方向同时反向，线性与唯一性使切向电场关于赤道为奇、法向为偶。用上半域、赤道零切向场和中线半通量基求解，\(Z=2V\)。这利用了已知对称，S1 奇导数恰为零不能当成独立数值发现。S2 算完整腔体。</p>
+<p>记 \(\alpha\) 在 S1 为 2、在 S2 为 1。将单位电流方程 \(T^TE+RJ_I=BV\) 左乘 \(J_I^H\)，用 \(TJ_I=AE\) 和 \(B^TJ_I=I\)，得到 \(V=E^HA^HE+J_I^HRJ_I\)。于是离散能量式为</p>
+<p>\[
+Z=\alpha\{J_I^H RJ_I+E^H [G+j(K/(k\eta)-k M(x)/\eta)]E\}.
+\]</p>
+<p>因端口、基取向和体矩一致，归档矩阵无需事后对称化或电阻平移。复矩阵互易与微分使用普通转置，能量才用共轭转置。增强空间沿用同样方程。按支撑域排序后保留球区自由度，消去其余自由度只需每频一次完整分解。若显式导出三角因子需要较大存储，程序对球另行全分解。每次都在原场方程和全部 12 列单位电流上验算。</p>
+<h2 id="_3">二　如何分辨体场、薄片和材料积分误差</h2>
+<p>普通场用最低阶 Nédélec 第一族。保持四面体固定时，增强空间对距有限条带最近距离不超过 \(0.024\lambda_0\) 的边中点，增加 \(\nabla(\lambda_i\lambda_j)\)，剔除触及外壁和 ROI 的边。单元间共享边函数的标量迹，因此切向连续，其旋度恰为零。在自身边上，原基和新基的切向线元分别为 \(1\) 与 \(1-2t\)，在其他边上为零。用 \(1,1-2t\) 作两个矩，得到 \(\operatorname{diag}(1,1/3)\)，故增补不会引入线性相关。它细化的是局部电势和电储能表示，磁场的改变由重新耦合求解产生。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层</th>
+<th style="text-align: right;">空气远区尺寸参数</th>
+<th style="text-align: right;">贴带尺寸参数</th>
+<th style="text-align: right;">每带面电流</th>
+<th style="text-align: right;">场迹细分</th>
+<th>局部梯度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">10×1</td>
+<td style="text-align: right;">2</td>
+<td>无</td>
+</tr>
+<tr>
+<td>L2</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">14×2</td>
+<td style="text-align: right;">2</td>
+<td>无</td>
+</tr>
+<tr>
+<td>L3</td>
+<td style="text-align: right;">0.048</td>
+<td style="text-align: right;">0.0075</td>
+<td style="text-align: right;">18×3</td>
+<td style="text-align: right;">2</td>
+<td>无</td>
+</tr>
+<tr>
+<td>L2p</td>
+<td style="text-align: right;">同 L2</td>
+<td style="text-align: right;">同 L2</td>
+<td style="text-align: right;">14×2</td>
+<td style="text-align: right;">2</td>
+<td>有</td>
+</tr>
+<tr>
+<td>L4</td>
+<td style="text-align: right;">同 L3</td>
+<td style="text-align: right;">同 L3</td>
+<td style="text-align: right;">18×3</td>
+<td style="text-align: right;">2</td>
+<td>有</td>
+</tr>
+<tr>
+<td>L2r</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">0.0065</td>
+<td style="text-align: right;">14×2</td>
+<td style="text-align: right;">3</td>
+<td>有</td>
+</tr>
+</tbody>
+</table></div>
+<p>尺寸参数为网格器的目标值。实际首层法向高度取每个贴片三角形所在相邻四面体的对面顶点到片平面的距离。长边和端部的首层距离取每条周界边的相邻四面体中，非该金属片顶点到该边线段的最小距离。<a href="mesh.csv">网格表</a> 给出中位数和 5%、95% 分位。L2r 重生成非结构空气网格，远区尺寸参数、壁面划分与 ROI 控制不变，不保证远区节点逐点相同。</p>
+<p>下表为 3 GHz 空场第一口的对角电抗，另列按参考波长归一的贴带空气首层法向高度中位数。L2p 与 L2、L4 与 L3 各自共用同一物理网格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层</th>
+<th style="text-align: right;">S1 首层高度</th>
+<th style="text-align: right;">S2 首层高度</th>
+<th style="text-align: right;">S1 自电抗 Ω</th>
+<th style="text-align: right;">S2 自电抗 Ω</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td style="text-align: right;">0.02841</td>
+<td style="text-align: right;">0.02636</td>
+<td style="text-align: right;">-81.30</td>
+<td style="text-align: right;">-76.51</td>
+</tr>
+<tr>
+<td>L2</td>
+<td style="text-align: right;">0.01637</td>
+<td style="text-align: right;">0.01637</td>
+<td style="text-align: right;">-75.81</td>
+<td style="text-align: right;">-70.79</td>
+</tr>
+<tr>
+<td>L3</td>
+<td style="text-align: right;">0.01175</td>
+<td style="text-align: right;">0.01190</td>
+<td style="text-align: right;">-64.06</td>
+<td style="text-align: right;">-62.28</td>
+</tr>
+<tr>
+<td>L2p</td>
+<td style="text-align: right;">0.01637</td>
+<td style="text-align: right;">0.01637</td>
+<td style="text-align: right;">-177.99</td>
+<td style="text-align: right;">-163.70</td>
+</tr>
+<tr>
+<td>L4</td>
+<td style="text-align: right;">0.01175</td>
+<td style="text-align: right;">0.01190</td>
+<td style="text-align: right;">-177.52</td>
+<td style="text-align: right;">-161.20</td>
+</tr>
+<tr>
+<td>L2r</td>
+<td style="text-align: right;">0.01048</td>
+<td style="text-align: right;">0.01049</td>
+<td style="text-align: right;">-188.37</td>
+<td style="text-align: right;">-174.68</td>
+</tr>
+</tbody>
+</table></div>
+<p>S1 在 2.70 GHz 的粗网格 L1 给出第一口 \(393.60-892.20j\) Ω，L2r 为 \(0.88-161.39j\) Ω。两组线性系统与功率恒等式各自都能通过数值检查。近共振位置的变化会显著放大端口差异，不宜用一层低残差来证明已得到物理极限。</p>
+<p><a href="ports.csv">每口储能分解</a> 使用独立单元累加。先按四面体重心到最近馈线线段的距离取 \(0.024\lambda_0\) 内的馈线近区，余下离任一电阻片不超过同样距离的单元为其余带区。把 ROI 单列，最后归入其余空气。表中电抗为磁能项减去电能项，单位 Ω，不能把这几项解释为互相独立的元件。S1 第一口 3 GHz 的 L2 至 L2p 中，馈线近区从 −19.77 到 −47.65 Ω，其余带区从 −44.18 到 −101.99 Ω，其余空气从 −9.48 到 +16.73 Ω，ROI 从 −2.37 到 −45.08 Ω。局部改变带来全场再分配。</p>
+<p>在同一 S1 网格上取矩形理想导体腔解析试验场 \(E_z=\sin(m\pi(x+0.38)/0.76)\sin(n\pi(y+0.33)/0.66)\)，以边线积分插值。把试验向量代入体积矩阵的 Rayleigh 商，\(m=n=1\) 时的解析频率为 3.010103 GHz，L1、L2、L3 频差分别为 −0.1281%、−0.0682%、−0.0232%。见<a href="analytic_modes.csv">光滑模式表</a>。此检查只针对既有体网格上的光滑场插值，不是带十二条电阻片和损耗后的共振频率，也不适用于 S2 折顶。增强层使用相同的线积分试验场和零附加系数，所以该指标不随局部增补而变。</p>
+<h3 id="_4">材料和机械微分</h3>
+<p>原标定球半径 \(0.075\lambda_0\)，内部相对介电对比度 1.5。每个体素取 7³ 个等距子点的填充率。ROI 在 8³ 网格上的每个体素由六个贴合四面体覆盖。主结果中每格材料均匀，\(q=jk/\eta\)，固定单位电流下</p>
+<p>\[
+\partial_{x_v}Z=-q E^T M_v E,\qquad M_v=\int_v N^TN .
+\]</p>
+<p>为说明符号，先固定 \(T,R,B\)，对单位电流方程求微分。由 \(AE=TJ_I\) 与 \(A^T=A\) 得
+\[
+J_I^TT^T\dot E=E^TT\dot J_I-E^T\dot A E.
+\]
+另一方面，\(\dot V=J_I^TT^T\dot E+J_I^TR\dot J_I\)。代入后含 \(\dot J_I\) 的项合并为 \(V^TB^T\dot J_I=0\)，余下 \(\dot Z=-\alpha E^T\dot A E\)。完整区域的单格介质变化满足 \(\dot A=qM_v\)。</p>
+<p>对 S1，原始全域任一单格扰动可拆成镜射平均和奇部。奇部端口导数为零，偶部上半格权重为 \(1/2\)，刚好抵消半域阻抗的倍数，故单格公式不需额外乘 2。在独立的 16³ 标定球检查中，每个母四面体再拆成八个子四面体，在分块常数上积分原场基的乘积。不增减场自由度，不把 16³ 阻抗与 8³ 导数混用。对两种球还检查有限差公式 \(Z(x)-Z(0)=-\alpha q E(0)^T[M(x)-M(0)]E(x)\)。</p>
+<p><a href="volume_pairs.csv">同一网格两种球积分的 48 对结果</a> 中，以 Frobenius 范数计算，\(\|Z_8-Z_{16}\|/\|Z_{16}\|\) 为 0.0078% 至 0.4679%。改用扣空响应 \(\|Z_{16}-Z_0\|\) 作分母，范围变为 0.0556% 至 7.7769%，最大值在 S1、L3 的 3.50 GHz。限于三个梯度增强层时，扣空相对差为 0.0941% 至 0.8534%。这里仅改变球在单元内的积分，未改变空气、条带、馈线或介质区的场空间，两组结果仍有共同的场离散误差。</p>
+<p>机械列依原参数顺序，每条带的法向、侧向、高度按 0.30 mm，转角按 1° 归一。隐藏带侧向参数在面中心的两侧取各自向外的方向。刚性速度在带上精确给定，到条带距离 \(d\) 处按 \(\max(1-d^2/0.041^2,0)^2\) 衰减，其他条带、壁面和 ROI 节点固定。每个四面体采用仿射速度插值。对形变梯度 \(C\)，设 \(L=C+C^T-\operatorname{tr}(C)I\)。协变映射下旋度双线性型的一阶度量为 \(L\)，电场质量型为 \(-L\)。带上刚性运动使 \(T,R,B\) 的一阶变化为零。因此</p>
+<p>\[
+\dot Z=-\alpha E^T
+ \left[\frac{1}{jk\eta}\int (\nabla\times N)^T L(\nabla\times N)
+ -q\int N^T L N\right]E .
+\]</p>
+<p>S1 的高度和倾角各 12 列由镜射反号而为零。上述导数属于指定的离散形变延拓，改变空气网格或延拓可改变它。3 GHz 在两背景上用独立四点体积分重算逐格材料列，用局部度量 \((I\pm hC)\) 的正负差商复核所有非零机械列，\(h=2\times10^{-5}\)。不生成额外硬件、装配抽样或探测目标。</p>
+<h2 id="_5">三　可核查的误差与成本</h2>
+<p>144 个工况全部保存，包括 96 个空腔或 8³ 球和 48 个同场网格 16³ 球。单位电流下场方程重放的最大相对差为 1.95e-11，片电流关系为 1.52e-12，端口电流归一化为 3.99e-15。阻抗的最大互易相对差为 2.21e-12，耗散矩阵最小特征值至少为 0.12327 Ω，耗散等式的最大相对差为 1.72e-10，十二个自阻抗的单元能量重组最大相对差为 7.15e-12。</p>
+<p>同一背景的材料导数用两种积分重算，3 GHz 全部 24 对中的最大相对差为 2.74e-16。机械导数与局部度量差商的整体最大相对差为 3.57e-11，逐个非零列为 2.41e-10。S1 为 24 个非零机械列，S2 为 48 个。16³ 分块与原质量矩阵的均匀重组最大相对差为 1.09e-15，两个球与对应空场的有限差恒等式最大相对差为 4.18e-11。另对四组增强层的 3 GHz 标定球重新给全矩阵排序、独立分解，\(Z\)、材料微分和机械微分相对差最大分别为 8.89e-13、1.60e-12、1.43e-12。</p>
+<h3 id="_6">同机费用</h3>
+<p>Apple M4，24 GB，每次稀疏分解限单线程。表中为各层四频、三种背景离散的场空间准备、全场分解、复用分块、回代、导数与主要数值检查。标准层每态完整分解，增强层按频率共享外域消元，另补的 L2p 的 16³ 球逐频完整分解，因此表中耗时不能单独衡量某种基函数的运行效率。网格生成、归档写出和独立重复核验另计。单独求解 16³ 球时，逐例耗时包括读入配对空场的时间。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层</th>
+<th style="text-align: right;">S1 场维数</th>
+<th style="text-align: right;">S2 场维数</th>
+<th style="text-align: right;">S1 经过秒</th>
+<th style="text-align: right;">S1 CPU 秒</th>
+<th style="text-align: right;">S2 经过秒</th>
+<th style="text-align: right;">S2 CPU 秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td style="text-align: right;">11144</td>
+<td style="text-align: right;">27378</td>
+<td style="text-align: right;">5.88</td>
+<td style="text-align: right;">3.98</td>
+<td style="text-align: right;">35.24</td>
+<td style="text-align: right;">23.55</td>
+</tr>
+<tr>
+<td>L2</td>
+<td style="text-align: right;">20119</td>
+<td style="text-align: right;">51737</td>
+<td style="text-align: right;">11.78</td>
+<td style="text-align: right;">7.32</td>
+<td style="text-align: right;">78.93</td>
+<td style="text-align: right;">54.18</td>
+</tr>
+<tr>
+<td>L3</td>
+<td style="text-align: right;">33655</td>
+<td style="text-align: right;">90275</td>
+<td style="text-align: right;">19.64</td>
+<td style="text-align: right;">14.99</td>
+<td style="text-align: right;">151.40</td>
+<td style="text-align: right;">124.82</td>
+</tr>
+<tr>
+<td>L2p</td>
+<td style="text-align: right;">29257</td>
+<td style="text-align: right;">72566</td>
+<td style="text-align: right;">10.99</td>
+<td style="text-align: right;">10.35</td>
+<td style="text-align: right;">64.47</td>
+<td style="text-align: right;">60.77</td>
+</tr>
+<tr>
+<td>L4</td>
+<td style="text-align: right;">51803</td>
+<td style="text-align: right;">132891</td>
+<td style="text-align: right;">17.93</td>
+<td style="text-align: right;">14.76</td>
+<td style="text-align: right;">119.24</td>
+<td style="text-align: right;">86.86</td>
+</tr>
+<tr>
+<td>L2r</td>
+<td style="text-align: right;">59131</td>
+<td style="text-align: right;">157971</td>
+<td style="text-align: right;">27.08</td>
+<td style="text-align: right;">17.93</td>
+<td style="text-align: right;">175.47</td>
+<td style="text-align: right;">103.53</td>
+</tr>
+</tbody>
+</table></div>
+<p>场计算分项合计经过 718.0 秒、CPU 523.0 秒。八份网格初次生成合计 14.3 秒，其中 L3 一处空气薄单元的后处理时间未单列。<a href="mesh_replay.csv">八套网格同机重新生成</a> 另用 9.8 秒，各套的节点、单元、金属面等共 14 项数组逐项相同。最高进程驻留量 3313 MiB。全场回读另用 44.1 秒，3 GHz 微分独立检查的逐例计时和为 20.1 秒，四个单独全分解对照为 21.2 秒。单机另有并行研究作业。以上分项不包括先导网格、外层命令切换、归档写出和较早的部分检查。</p>
+<p><a href="matrix_metrics.csv">矩阵、求解残差与各态时间</a> · <a href="derivative_checks.csv">微分核对</a> · <a href="direct_replay.csv">独立完整分解重放</a> · <a href="costs.csv">成本表</a> · <a href="PACK_FILES.csv">文件清单</a></p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-observability-20261216/research/paper_b_observability_p0p1_validation_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-observability-20261216">复算包</a></footer></body></html>

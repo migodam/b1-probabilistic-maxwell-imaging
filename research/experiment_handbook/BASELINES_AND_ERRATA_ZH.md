@@ -508,3 +508,9 @@ S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清�
 ## Paper A · 虚拟端口阻尼与频序对照
 
 原硬件切换用 Split，纯 VPD 另跑。单频余弦翻正、有限步成功区域与最终自由体素恢复应分列。亮块阈值的必要性针对所有 H 的统一保证。 [报告](../tap_highq_port_damping_flagship_20261213/vpd_evidence/index.html) · [复算](../tap_highq_port_damping_flagship_20261213/vpd_evidence/handoff.html)
+
+
+<!-- PaperB_observability_20261216 -->
+## Paper B　时序和初值
+
+同一 S2 早期时序与共同候选池时序的球秩分别为 77、76。两者消元后均为 63。独立场的双回波等式失配，绝对谱尚未收敛。G3 逐频改善，四口虚拟阻尼未恢复。 [研究结果](../paper_b_observability_p0p1_validation_20261216/index.html) · [复现](../paper_b_observability_p0p1_validation_20261216/handoff.html)
