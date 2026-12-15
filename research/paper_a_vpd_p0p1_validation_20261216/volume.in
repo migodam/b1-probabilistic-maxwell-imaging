@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper A · 材料与留出波</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px 3vw 52px;color:#163F6B;max-width:1460px;font:15px/1.63 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif}a{color:#0D7A67}header,nav,#selectors,.sliders{display:flex;gap:12px;flex-wrap:wrap;align-items:center}header{justify-content:space-between;padding-bottom:16px;border-bottom:2px solid #163F6B}h1{font-size:26px;margin:13px 0 4px}p{color:#52687D;margin:.5em 0}label{display:flex;align-items:center;gap:7px}select,button{padding:8px 12px;font:inherit;border:1px solid #cbd6e1;color:#163F6B;background:white;border-radius:5px}button{cursor:pointer}#selectors{padding:15px 0}button:hover,select:hover{border-color:#0D7A67}input{accent-color:#0D7A67;width:112px}.sliders{margin:8px 0 14px}#scale{display:flex;align-items:center;margin-left:auto;gap:10px;font-size:12px}#scale i{width:144px;height:11px;background:linear-gradient(90deg,#fff,#D9E6F0,#163F6B,#0D7A67,#C98A2C,#C44536);outline:1px solid #cbd6e1}
+.panel{overflow:auto;border-block:1px solid #d8e2eb}#grid{display:grid;min-width:924px;text-align:center;align-items:center;gap:9px 6px;padding:13px 0}.header{min-height:48px;font-weight:650;line-height:1.35}.header small{display:block;font-size:12px;color:#52687D;margin-top:5px}canvas{width:100%;aspect-ratio:1;display:block;outline:1px solid #e1e9ef}canvas.slice{image-rendering:pixelated}b.good{color:#0D7A67}b.miss{color:#C44536}.left{font-weight:650;text-align:left;font-size:13px}output{min-width:42px;font-size:12px;font-variant-numeric:tabular-nums}.key{font-size:12px;font-variant-numeric:tabular-nums}.count{font-weight:650}.accent{margin-top:13px;color:#163F6B}
+</style></head><body>
+<header><strong>Paper A　/　虚拟端口阻尼</strong><nav><a href="index.html">报告</a><a href="freeze.html">预注册</a><a id="pdf">当前十二页图册</a><a href="handoff.html">复算</a></nav></header>
+<h1>在同一切面查看材料与留出波</h1>
+<p>三组各六件。选定一件后，各列同时移动切面。所有评分使用原始分辨率，色标固定为介电对比度 0–12。</p>
+<div id="selectors">
+<label>装置<select id="tag"></select></label>
+<label>输入<select id="mode"></select></label>
+<label>带<select id="band"><option>II</option><option>III</option></select></label>
+<label>目标<select id="id"></select></label>
+<button id="next">下一件</button><button id="reset">回到中心</button></div>
+<div class="sliders" id="controls"><div id="scale">0<i></i>12</div></div>
+<div class="panel"><div id="grid"></div></div>
+<p class="accent">绿色表示四项均达到标准，红色表示至少一项未达到。Rel-L2 &lt; 0.50，IoU &gt; 0.50，H1 与 H2 均 &lt; 0.30。结果按原始精度判定。</p>
+<p>切面坐标以 ROI 中心为零。真值 16³，估计 8³，层间不插值。体视图仅画 χ ≥ 0.30 的体素外表面。H1 为两个开路接收口，H2 为带外频率的 16×16 原波。细网格真值仅在预测锁定后用于评分。</p>
+<script>
+const data=___DATA___;
+const $=s=>document.getElementById(s), tag=$('tag'), id=$('id'), mode=$('mode'), band=$('band'),grid=$('grid');
+const lab={DBIM:'DBIM-LM',Reverse:'Rev-Hop',Frozen:'Fixed-12',VPD:'VPD-12',Probe:'Data-Driven VPD',SDBIM:'S-DBIM-LM',True:'细网格真值'};
+const names={yee:'Y · Yee 80',y60:'Y · Yee 60',yie:'Y · 同物积分正演',long:'E · 长腔',twin:'E · 原腔配对',ideal:'H · 名义',phase1:'H · 相位 1°',phase2:'H · 相位 2°',phase5:'H · 相位 5°',edge02:'H · 尺寸 0.2 mm',edge05:'H · 尺寸 0.5 mm',cu:'H · 铜壁',surf300:'H · 表面耗散 Q≈300',strip:'H · 有限短带',combo:'H · 联合扰动'};
+const modes={raw:'未校正',cal:'扣空校正',base:'名义空腔'}, fam={elbow:'立体 L',eccentric:'偏心核壳',pockets:'双空腔',crossed:'交叉穿孔'};
+const opt=(node,k,v)=>node.add(new Option(v,k));
+for(let t in names)opt(tag,t,names[t]);
+const pos=[8,8,8];
+const group=t=>['yee','y60','yie'].includes(t)?'Y':['long','twin'].includes(t)?'E':'H';
+function set(){let v=id.selectedIndex,m=mode.value,g=group(tag.value);mode.length=0;id.length=0;
+for(let k of (g=='Y'?['cal']:g=='E'?['base']:['cal','raw']))opt(mode,k,modes[k]);
+if([...mode.options].some(o=>o.value==m))mode.value=m;
+for(let j=1;j<=6;j++){let o=g+'0'+j;opt(id,o,o+' · '+fam[data.orig[o].family]+' · ε′ '+data.orig[o].eps)}
+id.selectedIndex=Math.max(v,0);show()}
+for(let j=0;j<3;j++){let c=document.createElement('label');c.innerHTML='XYZ'[j]+'<input aria-label="'+('XYZ'[j])+'" type="range" min="0" max="15" value="8" id="p'+j+'"><output id="o'+j+'"></output>';$('controls').insertBefore(c,$('scale'));$('p'+j).oninput=e=>{pos[j]=+e.target.value;show()}}
+const volume=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const rgb=x=>{let t=Math.min(254.9999,Math.max(0,x*255/12));return data.rgb[Math.round(t)]};
+function cell(s,cl=''){let r=document.createElement('div');r.className=cl;r.innerHTML=s;grid.appendChild(r)}
+function draw(a,d){let n=Math.round(Math.cbrt(a.length)),m=d===3?440:n,c=document.createElement('canvas');c.width=c.height=m;c.className=d<3?'slice':'solid';let p=c.getContext('2d');grid.appendChild(c);
+let at=(i,j,k)=>a[(n*i+j)*n+k];
+if(d<3){let z=Math.floor(pos[2-d]*n/16);for(let i=0;i<n;i++)for(let j=0;j<n;j++){let v=d==0?at(i,j,z):d==1?at(i,z,j):at(z,i,j);p.fillStyle=rgb(v);p.fillRect(i,n-1-j,1,1)}return}
+let faces=[],project=q=>[220+207*(.86*(q[0]/n-.5)-.76*(q[1]/n-.5)),220-207*(-.42*(q[0]/n-.5)-.50*(q[1]/n-.5)+1.02*(q[2]/n-.5))];
+for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)if(at(i,j,k)>=.30){
+for(let l=0;l<3;l++){let q=[i,j,k];q[l]++;if(q[l]<n&&at(...q)>=.30)continue;
+let pts=[0,1,3,2].map(s=>{let r=q.slice();r[(l+1)%3]+=s&1;r[(l+2)%3]+=s>>1;return project(r)});
+faces.push([.775*i+.877*j+.749*k,l,pts])}}
+if(!faces.length){p.textAlign='center';p.font='32px sans-serif';p.fillStyle='#52687D';p.fillText('空支撑',220,235)}
+for(let [z,l,pts] of faces.sort((a,b)=>a[0]-b[0])){p.beginPath();for(let q of pts)p.lineTo(...q);p.closePath();p.strokeStyle=p.fillStyle=['#208C83','#176961','#349F94'][l];p.fill();p.stroke()}}
+function show(){let t=tag.value,o=id.value,B=band.value,m=mode.value;
+$('pdf').href='figures/atlas_'+t+'_'+m+'.pdf';
+for(let j=0;j<3;j++)$('o'+j).textContent=((pos[j]+.5-8)*30/16).toFixed(2)+' mm';
+let entries=[{m:'True',v:data.orig[o].v},...data.recon[[t,B,m,o].join('-')]],a=entries.map(e=>volume(e.v));
+grid.innerHTML='';grid.style.gridTemplateColumns='92px repeat('+entries.length+',1fr)';cell('');for(let e of entries)cell('<b class="'+(e.m=='True'?'':e.ok?'good':'miss')+'">'+lab[e.m]+'</b><small>'+(e.m=='True'?'16³':e.m=='Probe'?'Δ = '+e.peak:e.ok?'四项通过':e.fail)+'</small>','header');
+for(let d=0;d<4;d++){cell(['XY','XZ','YZ','三维支撑'][d],'left');for(let v of a)draw(v,d)}
+for(let [k,u] of [['rel','Rel-L2'],['iou','IoU'],['h1','H1'],['h2','H2']]){cell(u,'left');for(let e of entries){if(e.m=='True'){cell('—');continue}let v=e[k],ok=k=='iou'?v>.5:v<(k=='rel'?.5:.3);cell('<b class="'+(ok?'good':'miss')+'">'+v.toFixed(4)+'</b>','key')}}}
+tag.onchange=set;id.onchange=band.onchange=mode.onchange=show;$('next').onclick=()=>{id.selectedIndex=(id.selectedIndex+1)%6;show()};$('reset').onclick=()=>{for(let j=0;j<3;j++)$('p'+j).value=pos[j]=8;show()};set()
+</script></body></html>

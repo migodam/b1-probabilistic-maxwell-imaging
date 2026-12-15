@@ -1,0 +1,899 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主报告 · Paper A</title>
+<style>
+:root{--navy:#163F6B;--teal:#0D7A67;--red:#C44536;--gold:#C98A2C;--ink:#20374d;--muted:#52687D;--line:#d6e1eb}
+*{box-sizing:border-box}body{margin:auto;color:var(--ink);font:17px/1.87 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;background:white}a{color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:var(--red)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 5vw 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}header strong{font-size:16px;letter-spacing:1px}nav{display:flex;gap:8px 20px;flex-wrap:wrap}nav a{font-size:15px;text-decoration:none}nav a[aria-current]{color:var(--navy);font-weight:750;border-bottom:2px solid var(--gold)}.page{width:min(100% - 52px,1060px);margin:36px auto 88px}main{overflow-wrap:break-word}h1,h2,h3,h4,strong{color:var(--navy)}h1,h2,h3{line-height:1.43;scroll-margin-top:28px}h1{font-size:clamp(28px,3.1vw,40px);margin:.4em 0 .7em;max-width:25em;letter-spacing:-.5px}h2{font-size:clamp(22px,2.3vw,27px);border-top:2px solid var(--navy);padding-top:20px;margin:54px 0 17px}h3{font-size:21px;margin:33px 0 12px}p{margin:.75em 0 1em}p img{display:block;max-width:100%;width:100%;height:auto;margin:20px 0}li{margin:.42em 0}ul,ol{padding-left:1.35em}blockquote{font-size:17.5px;margin:1.1em 0;padding:9px 20px;border-left:4px solid var(--gold);background:#f6f8fa}blockquote p{margin:.3em 0}
+.note,footer{font-size:14px;color:var(--muted)}.note{font-weight:650;letter-spacing:.08em;color:var(--teal)}footer{border-top:1px solid var(--line);margin-top:4em;padding:25px 0}.wide{overflow-x:auto;margin:16px 0 20px}table{border-collapse:collapse;border-top:2px solid var(--navy);border-bottom:1px solid var(--navy);font-size:15px;line-height:1.48;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}th,td{padding:9px 12px;text-align:left}th{color:var(--navy);border-bottom:1px solid var(--navy);white-space:nowrap;background:#f1f5f8}tr:nth-child(even){background:#f6f9fb}tr:hover{background:#e9f4ee}td:first-child,th:first-child{font-weight:550}code,pre{font: .89em/1.65 "SFMono-Regular",Consolas,monospace;color:var(--navy);background:#f2f6f9}code{padding:.13em .32em;overflow-wrap:anywhere}pre{padding:14px;overflow-x:auto}pre code{font-size:1em;padding:0}mjx-container[display=true]{overflow:auto hidden;max-width:100%;padding:6px 0}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;color:var(--navy)}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px;padding:15px 0;line-height:1.4}.list a{font-size:14px}input{width:100%;padding:12px;border:1px solid #b1c7da;font:inherit;border-radius:4px}
+@media(max-width:680px){.page{width:calc(100% - 32px);margin-top:20px}body{font-size:16px}nav{gap:4px 13px}nav a{font-size:14px}th,td{padding:7px 9px}h2{margin-top:35px}table{font-size:14px}}
+@media print{.page{margin:0;width:100%}header,footer,nav{display:none}body{font-size:10pt}h1{font-size:20pt}h2,h3{break-after:avoid}h2{font-size:15pt}p img,table{break-inside:avoid}th,td{font-size:8pt;padding:3px}a{text-decoration:none}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head><body><header><strong>Paper A　/　高 Q 腔逆散射</strong><nav><a href="index.html" aria-current="page">报告</a><a href="volume.html">三维切片</a><a href="archive.html">图表与数组</a><a href="theory.html">推导</a><a href="freeze.html">预注册</a><a href="handoff.html">复算</a></nav></header><div class="page"><div class="note">INV_SLAM　 ·　 3D MAXWELL　 /　 2026-12-16</div><main><h1 id="高-Q-腔三维逆散射中的虚拟端口阻尼能迁移多远">高 Q 腔三维逆散射中的虚拟端口阻尼能迁移多远</h1>
+<p><strong>Paper A　独立正演、非理想仪器和跨腔复核</strong>　|　2026 年 12 月 16 日　|　全波数值实验</p>
+<p><a href="volume.html">交互三切面与三维支撑</a>　·　<a href="archive.html">全部图表</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216">原始波、回调和源码</a>　·　<a href="handoff.html">复算交接</a></p>
+<p><strong>在首模附近的受限频带，虚拟端口阻尼（VPD）有跨求解器的收益，但六件材料中仍有四件没有恢复到规定精度。</strong> 用独立 Yee 差分生成观测、积分方程做 512 维自由体素反演时，VPD-12 的相对材料误差中位数为 0.522，逆向跳频为 1.118。VPD-12 有五件能预测两组留出波，只有两件同时满足材料、形状和两组端口要求。换成混合频带后，VPD、逆向跳频和子空间基线都达到 4/6。两个频带的差距不同，单独报告受限带会高估优势。</p>
+<p>在另一座 124 × 88 × 82 mm 腔的受限频带，固定峰值和数据选峰分别通过 3/6、4/6，同批三种基线均为 0/6。<strong>数据选峰只多救回一件</strong>。同物原腔对照还显示，长腔的带外预测反而更差。</p>
+<p><strong>空场校正的效果取决于误差来源。</strong> 混合带的 5° 相位扰动下，扣空让 VPD-12 从 0/6 恢复到 5/6。换成铜壁时，同样的校正使 5/6 降至 0/6。短带与联合扰动两组，所有方法在两个频带均无一件通过。仅靠名义立方体电流口和空场加性修正，不能支撑向真实天线直接迁移的主张。</p>
+<blockquote>
+<p>这些结论适用于本次仿真的频点、模型和六件一组的独立材料。Yee 60→80 格扣空回波的中位变化达到 19% 左右，远高于注入噪声的 0.1%。本轮验证了跨离散的回收能力，未证明噪声精度下的连续场收敛，也没有实测数据。</p>
+</blockquote>
+<h2 id="1-怎样判断成功">1　怎样判断成功</h2>
+<p><a href="freeze.html">冻结记录</a>先于新材料生成和计算。算法来自 <a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/tap_highq_port_damping_flagship_20261213/vpd_evidence/">Paper A 母研究</a>，稿件、源文件和补充时间顺序见<a href="handoff.html">交接</a>。母研究已有同族积分方程反演和已知球形的差分试验，不能区分自由体素结果对同核生成数据的依赖。这里分别改变正演离散、仪器和已知腔体。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th style="text-align: right;">独立件数</th>
+<th>生成端与逆端</th>
+<th>标定及主要对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-P0-1，Y</td>
+<td style="text-align: right;">6</td>
+<td>三维 Yee 频域差分 → 积分方程</td>
+<td>只扣空场，六种方法</td>
+</tr>
+<tr>
+<td>A-P0-2，H</td>
+<td style="text-align: right;">6</td>
+<td>名义条件及九种非理想条件 → 名义积分模型</td>
+<td>同一组带噪原波，原始与扣空各五种方法</td>
+</tr>
+<tr>
+<td>A-P1-1，E</td>
+<td style="text-align: right;">6</td>
+<td>长腔细网格积分 → 已知尺寸的粗网格积分</td>
+<td>按新首模定频，五种方法</td>
+</tr>
+</tbody>
+</table></div>
+<p>三组共 <strong>18 件</strong>。每组按件号排列为立体 L、偏心核壳、双空腔、交叉穿孔、立体 L、偏心核壳。设计峰值相对介电常数依次为 9、12、9、12、12、9。核壳是两档材料，其余形体另有空间起伏。每件独立抽取姿态与形状参数，同一家族的分布已知。30 mm 中心区的真值是 16³ 个单元平均值，单元边长 1.875 mm，每元取 125 点。核壳内核及纹理的峰值以实际网格值另报。算法仅估计 8³ 个实对比度，每元边长 3.75 mm。未给反演器形状、内部结构、支撑或峰值。<a href="tables/materials.csv">材料表</a>含种子、实际峰值与表示极限。</p>
+<p><strong>观测。</strong> 各带使用 6 个频点，每频 16×16 个复收发读数。原箱 100 × 107.5 × 95 mm，名义 \(Q=300\)。频率按该箱的 \(f_{110}\) 折算，尺寸误差和非理想条件仍使用原定频率。</p>
+<ul>
+<li>II 带取 0.997、1.002、1.007、1.012、1.017、1.022 倍首模。</li>
+<li>III 带取 0.997、1.022、1.067、1.100、1.185、1.246 倍首模。</li>
+<li>H1 是同带两个开路接收口对 16 个发射口的 192 个复数。H2 是 1.318 倍首模的完整 16×16 响应。两带共用同一 H2 真值。</li>
+<li>训练及两项留出分别在复高斯方向上按扣空回波范数的 \(10^{-3}\) 定标。不同带和仪器共享同件的标准噪声方向。每带的训练噪声按带整体归一，共用频点不作为独立重复。空场校准读数无噪且无漂移。主报无噪留出，逐件表也保留带噪和总波归一结果。</li>
+</ul>
+<p><strong>计分。</strong> 连续对比度相对误差在 8³ 与 16³ 的公共细分上积分，无插值平滑或真值投影。两边各自在原生网格以 \(\chi\ge0.30\) 划支撑，按体积算 IoU。H1、H2 取原物理预测与真仪器读数之差的 Frobenius 范数，除以真仪器该通道的扣空回波范数。校准臂先将仪器空场差加回预测。四项同时达标须满足</p>
+<p>\[\mathrm{Rel\mbox{-}L2}&lt;0.50,\qquad
+\mathrm{IoU}&gt;0.50,\qquad H1&lt;0.30,\qquad H2&lt;0.30 .\]</p>
+<p>表中连续量是六件各自得分的中位数。双波和四项按同一件的未舍入数值判定，分母均为 6。用四列中位数作联合判定会错算。每批三件，同一方法每条件两批，表内秒数为两批实测求解时间之和。</p>
+<p><strong>冻结求解。</strong> 统一 \(x_0=0.025\)，盒约束 \([0,12]\)，平滑 TV 权重 0.0016。VPD-12 与在线选峰各跑六段，每段最多 10 步，峰值依次乘 1、0.45、0.18、0.063、0.015、0。选峰在初始全 1 方向的变换切线上，取六频实余弦最小值最大的候选，集合为 \(\{0,0.25,0.5,1,1.5,3,6,12\}\)。每次选择计入 45 秒上限。Rev-Hop 从高频逐次加入低频。Fixed-12 固定初始左右权重，保留同一退火日程。DBIM-LM 直接跑物理目标。Y 组选用稿件的三维 S-DBIM-LM，在失真接收算子上按相对奇异值 \(10^{-3}\) 截断，保持相同数据项、体素数和 TV。</p>
+<p>优化阶段作互易平均。所有候选均回到全带、未互易平均的物理训练数据上打分。选择时只用预算内已完成物理复核的候选，包含可能没有被当前 LM 步接受的试探点。主实验各组的所有方法先保存估计与未见通道预测，再由独立评分进程读取标签。无跨件训练、交叉验证或依据测试结果回调参数。</p>
+<h2 id="2-数学核对">2　数学核对</h2>
+<p>设 \(T\) 为匹配后的物理响应，\(L_A=(I-ihA)^{-1}\)，\(D_h(A)=L_A A\)。在相应逆存在时，</p>
+<p>\[D_h(A)-D_h(B)=L_A(A-B)L_B,\qquad
+D'_h(A)[E]=L_AEL_A,\qquad D_{-h}(D_h(A))=A .\]</p>
+<p>端口映射可逆，故没有凭空增加可用读数。动态双侧权改变了搜索中的导数。若 \(U\) 是观测、\(T_0\) 是统一初值预测，Fixed-12 和 VPD-12 的初始变换残差一致，但对任一材料方向，二者的动态减固定切线等于 \(L_{T_0}J(L_{T_0}-L_U)\)。这是本次固定权重对照所检验的差别。互易场积取转置，实标量误差梯度使用共轭内积。<a href="theory.html">逐式推导</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>核对内容</th>
+<th style="text-align: right;">最大误差或残差</th>
+<th>约束范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>端口差分恒等式与逆映射</td>
+<td style="text-align: right;">7.06×10⁻¹³，1.19×10⁻¹³</td>
+<td>Y 两网格、两带、8 个阻尼值</td>
+</tr>
+<tr>
+<td>解析导数与中心差分</td>
+<td style="text-align: right;">2.54×10⁻⁸</td>
+<td>步长 10⁻⁵，方向取两网格响应差</td>
+</tr>
+<tr>
+<td>动态与固定初始残差</td>
+<td style="text-align: right;">5.03×10⁻¹⁴</td>
+<td>Y 组，峰值 12</td>
+</tr>
+<tr>
+<td>物理空间差分旋度重代入</td>
+<td style="text-align: right;">3.49×10⁻¹³ 以内</td>
+<td>三种网格的独立体源</td>
+</tr>
+<tr>
+<td>六壁解析旋度迹与表面积分</td>
+<td style="text-align: right;">8.37×10⁻¹⁵ 以内</td>
+<td>低阶、三频</td>
+</tr>
+<tr>
+<td>条带功率恒等式</td>
+<td style="text-align: right;">7.83×10⁻¹⁵ 以内</td>
+<td>正式条带与联合条件</td>
+</tr>
+<tr>
+<td>相位扰动的逐通道恒等式</td>
+<td style="text-align: right;">3.17×10⁻¹⁵ 以内</td>
+<td>H 组三档、收发与留出</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/math_vpd.csv">端口恒等式</a>　·　<a href="tables/endpoint_checks.csv">误差分解和回放</a>　·　<a href="figures/01_equations.pdf">数学核对图 PDF</a></p>
+<p><img alt="Numerical checks of the identities" src="figures/01_equations.svg" /></p>
+<h2 id="3-A-P0-1-独立差分正演">3　A-P0-1　独立差分正演</h2>
+<p>先对独立开发件比较 40、60、80 格，再固定 <strong>80×86×76</strong> 主网格。采用交错电场边和 PEC 边界，按对偶体积投影材料与电流。旋度矩阵的正交变换保留所有允许的离散模态，在非零材料边上解全波极化电流。正演与逆算共享几何和端口定义，正演没有调用逆端的积分核。主网格 66 个加载系统最多含 17,443 条非零材料边，最差列方程残差小于 \(4.96\times10^{-10}\)，互易相对差小于 \(1.46\times10^{-11}\)。<a href="yee.html">差分离散及边界检验</a></p>
+<h3 id="3-1-六种方法的主结果">3.1　六种方法的主结果</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>带</th>
+<th>方法</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">双波</th>
+<th style="text-align: right;">四项</th>
+<th style="text-align: right;">求解 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>II</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.9968</td>
+<td style="text-align: right;">0.9951</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.880</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">1.1178</td>
+<td style="text-align: right;">0.0088</td>
+<td style="text-align: right;">0.5294</td>
+<td style="text-align: right;">1.0735</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11.559</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Fixed-12</td>
+<td style="text-align: right;">1.1508</td>
+<td style="text-align: right;">0.0073</td>
+<td style="text-align: right;">0.4748</td>
+<td style="text-align: right;">0.8852</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.415</td>
+</tr>
+<tr>
+<td>II</td>
+<td>S-DBIM-LM</td>
+<td style="text-align: right;">0.6555</td>
+<td style="text-align: right;">0.5255</td>
+<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">0.3826</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">19.353</td>
+</tr>
+<tr>
+<td>II</td>
+<td>VPD-12</td>
+<td style="text-align: right;">0.5215</td>
+<td style="text-align: right;">0.6409</td>
+<td style="text-align: right;">0.0217</td>
+<td style="text-align: right;">0.1214</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">13.150</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Data-Driven VPD</td>
+<td style="text-align: right;">0.5215</td>
+<td style="text-align: right;">0.6409</td>
+<td style="text-align: right;">0.0217</td>
+<td style="text-align: right;">0.1214</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">15.236</td>
+</tr>
+<tr>
+<td>III</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">1.1140</td>
+<td style="text-align: right;">0.1391</td>
+<td style="text-align: right;">0.1922</td>
+<td style="text-align: right;">0.2873</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.167</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">0.4427</td>
+<td style="text-align: right;">0.6694</td>
+<td style="text-align: right;">0.0229</td>
+<td style="text-align: right;">0.0592</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.438</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Fixed-12</td>
+<td style="text-align: right;">1.0388</td>
+<td style="text-align: right;">0.2714</td>
+<td style="text-align: right;">0.1398</td>
+<td style="text-align: right;">0.1851</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">13.780</td>
+</tr>
+<tr>
+<td>III</td>
+<td>S-DBIM-LM</td>
+<td style="text-align: right;">0.4361</td>
+<td style="text-align: right;">0.7076</td>
+<td style="text-align: right;">0.0197</td>
+<td style="text-align: right;">0.0459</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">19.597</td>
+</tr>
+<tr>
+<td>III</td>
+<td>VPD-12</td>
+<td style="text-align: right;">0.4333</td>
+<td style="text-align: right;">0.7057</td>
+<td style="text-align: right;">0.0190</td>
+<td style="text-align: right;">0.0399</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.491</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Data-Driven VPD</td>
+<td style="text-align: right;">0.4337</td>
+<td style="text-align: right;">0.7057</td>
+<td style="text-align: right;">0.0191</td>
+<td style="text-align: right;">0.0399</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.720</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/Y_results.csv">逐件得分</a>　·　<a href="tables/Y_paired.csv">配对差值</a>　·　<a href="figures/04_yee.pdf">方法对照 PDF</a>　·　<a href="figures/atlas_yee_cal.pdf">全部十二页三切面和实体图</a></p>
+<p><img alt="Yee transfer across six methods" src="figures/04_yee.svg" /></p>
+<p>II 带 VPD-12 对 Rev-Hop 的六件材料误差全部降低，配对差中位数为 −0.571。四项通过只增加 Y01、Y06 两件，精确双侧配对检验 \(p=0.50\)。S-DBIM-LM 是较强的非 VPD 对照，II 带有两件双波达标，III 带四项数追平。III 带 VPD-12 的 IoU 中位数还略低于 S-DBIM-LM。数据选峰在 II 带六次全取 12，III 带只为 Y01 选 6。两种 VPD 在这里没有通过数差别。</p>
+<p>Y01 是预先编号的第一件，图中每列保持其原生网格。其余件可在<a href="volume.html">联动切面</a>按 X、Y、Z 逐层查看。</p>
+<p><img alt="Y01 three central planes and three-dimensional support" src="figures/atlas_yee_cal_sample.svg" /></p>
+<h3 id="3-2-初值方向与材料误差">3.2　初值方向与材料误差</h3>
+<p>离线用真值的等体积粗格均值减初值构成方向，只用于分析梯度。II 带 DBIM、Fixed-12、VPD-12 的负梯度方向余弦中位数依次为 −0.583、+0.246、+0.478。固定双侧与动态双侧在六件上都转正，前者四项通过数仍为零。单独检验初始梯度符号不足以预测终点。<a href="tables/Y_directions.csv">逐频分解</a>　·　<a href="tables/Y_start_and_end.csv">起点与终点</a>　·　<a href="figures/11_direction_limits.pdf">方向图 PDF</a></p>
+<p><img alt="Initial direction and endpoint limitations" src="figures/11_direction_limits.svg" /></p>
+<p><strong>材料失败的反例。</strong> Y04 交叉穿孔在 II 带 H1、H2 只有 0.0277、0.0714，Rel-L2 却为 0.6465。混合带六件都通过双波，Y03 双空腔和 Y04 仍因材料误差 0.5455、0.5777 而失败。它们在 8³ 空间的最佳可能材料误差分别为 0.4197、0.3910，仍有过线空间。Y02 在 II 带同时错过材料与带外标准，Y05 只错过材料标准。<a href="tables/Y_failures.csv">失败清单</a></p>
+<p>VPD-12 从 II 到 III 带的目标内部相对误差中位数由 0.469 降至 0.353，预测支撑体积与真实体积之比由 1.502 降至 1.293。背景对比度均方根仍为 1.228 和 1.234。对比度相对误差下降主要体现在目标内部，外围残留值得在稿件中保留。</p>
+<h3 id="3-3-离散误差的实际边界">3.3　离散误差的实际边界</h3>
+<p>60→80 网格的扣空回波相对变化按 80 格归一，II、III 带分别为 0.1950、0.1891，带外 H2 为 0.0771。开发件追加 80→100、100→120 的 II 带变化为 0.0396、0.1389，未呈现单调收敛。两档正式网格的 30 项跨级读数全部超过相应噪声。按频点分别取首奇异值，II 带这些首项占差异总能量的 99.37%–99.91%。这说明误差具有很强的端口相关性。<a href="tables/yee_mesh_summary.csv">网格数据</a>　·　<a href="figures/02_mesh_limits.pdf">网格限制 PDF</a></p>
+<p><img alt="Mesh dependence of measured port signals" src="figures/02_mesh_limits.svg" /></p>
+<p><a href="supplement.html">评分前补充设计</a>要求全部六法在 60×64×57 重做。72 个件、带和方法组合的四项结论均保持不变。将 80 格估计按 60 格留出波重评也无四项翻转。VPD-12 两档重建的相对差中位数仍有 8.26% 和 7.20%。双波结论会变，例如 II 带 S-DBIM-LM 由 60 格的 3/6 降至 80 格的 2/6。<a href="tables/yee_paired_mesh.csv">网格配对</a>　·　<a href="figures/atlas_y60_cal.pdf">60 格图册</a></p>
+<p>按优化中的逐频等权规则，将变换前后两档响应差除以各自同尺度的 80 格回波。II 带中位数从 0.1459 降至动态 0.0587，初值固定权重为 0.1250。III 带依次为 0.1175、0.0676、0.0946。此处同一变换也作用于分母，逐频等权与整带范数会给出不同数值。该现象支持动态度量压低部分相干误差的解释，未证明它是成功的唯一原因。<a href="tables/yee_transformed_data.csv">逐峰值读数</a>　·　<a href="tables/Y_initial_checks.csv">初值固定对照</a>　·　<a href="figures/03_grid_shift.pdf">PDF</a></p>
+<p><img alt="Two-sided damping and mesh differences" src="figures/03_grid_shift.svg" /></p>
+<h3 id="3-4-事后同物归因">3.4　事后同物归因</h3>
+<p>在查看 Y 的成绩后，追加同六件 16³ 积分正演，沿用同一噪声方向、标定与六种算法。<a href="attribution.html">补充说明</a>专门记录了暴露时间。按细网格积分读数归一，80 格 Yee 的扣空回波中位差为 II 带 0.3596、III 带 0.3204。60 格对应 0.5273、0.4811。方向相同的几何定义和小的方程残差无法消除这些物理离散差异。</p>
+<p>用同族积分正演生成 Y 的测量时，II 带 VPD-12 相对误差中位数为 0.5281，Rev-Hop 为 1.0914，四项数分别为 1/6 和 0/6。使用独立 Yee 后两者为 2/6 和 0/6。III 带两法在两种正演下均为 4/6。72 个配对结果里共有四处改变。Y06 的 II 带两种 VPD 从积分数据的未通过转为 Yee 数据通过。Y02 的 III 带 DBIM-LM 和 Fixed-12 则都从通过转为未通过。<a href="tables/YI_summary.csv">积分对照汇总</a> · <a href="tables/solver_changes.csv">变化记录</a></p>
+<p>Y06 揭示了一个容易忽略的混杂因素。积分数据得到的 VPD-12 估计有 0.4973 的材料误差，只因 H2 为 0.3228 失效。保持该估计不动，改用 Yee 的留出参考，H2 变为 0.2325，四项即通过。反过来，Yee 输入得到的估计在两种留出参考上都通过。下表固定 VPD-12 和 II 带。括号中先列双波数，再列四项数。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>产生训练数据的模型</th>
+<th style="text-align: right;">按 Yee 留出评分</th>
+<th style="text-align: right;">按积分留出评分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yee 80</td>
+<td style="text-align: right;">（5，2）</td>
+<td style="text-align: right;">（4，2）</td>
+</tr>
+<tr>
+<td>16³ 积分模型</td>
+<td style="text-align: right;">（6，2）</td>
+<td style="text-align: right;">（4，1）</td>
+</tr>
+</tbody>
+</table></div>
+<p>两套数据都保留了受限带内 VPD-12 对逆向跳频的连续误差优势。多通过一件同时取决于训练波和评分参考，不能解释为差分数据天然更利于反演。</p>
+<p><a href="tables/solver_swap.csv">参考互换</a>　·　<a href="tables/solver_paired.csv">逐件配对</a>　·　<a href="tables/solver_response.csv">响应差</a>　·　<a href="figures/atlas_yie_cal.pdf">积分对照图册</a>　·　<a href="figures/12_solver_pairs.pdf">归因图 PDF</a></p>
+<p><img alt="Same-object acquisition model comparison" src="figures/12_solver_pairs.svg" /></p>
+<h2 id="4-A-P0-2-非理想仪器">4　A-P0-2　非理想仪器</h2>
+<h3 id="4-1-改变的物理量">4.1　改变的物理量</h3>
+<p>十个条件使用同一组六件 H。基准是 PEC 壁、均匀背景损耗 \(1+i/300\) 和边长 9.4 mm 的立方体电流口。逆端始终使用此模型。所有扰动在采集端施加。</p>
+<ul>
+<li><strong>有限导电壁。</strong> 空气体域去掉均匀背景耗散，六壁施加 Leontovich 边界。母算法用 \(e^{-i\omega t}\)，故使用题给正时间号公式的共轭 \(Z_s=(1-i)\sqrt{\omega\mu_0/(2\sigma)}\)。表面响应与介质电流双向耦合。铜电导率 \(5.8\times10^7\) S/m 对应裸腔复极点 \(Q=22914.54\)。为分离线宽变化，另取等效导电表面 \(9941.372\) S/m，得到 \(Q=299.95\)，首模仍下移 3.412 MHz。两种壁面都不代表装上端口与材料后的总 Q。<a href="wall.html">六壁场解和复极点</a></li>
+<li><strong>有限短带。</strong> 18 个中心馈电的短带偶极子均含两片 4.5 × 1.8 × 0.35 mm 金属臂和 0.4 mm 馈隙。各臂 96 段自响应，向外耦合用 8 段，保留臂、介质、端口和探针互耦。名义空场在首模点按 50 Ω 匹配，电感品质因数 40，含理想变压器。使用轴向电流近似，未建模横向电流、引线或平衡器。<a href="strip.html">天线与匹配网络</a></li>
+<li><strong>尺寸。</strong> 三边各抽一次均匀误差方向，两个档位按相同方向缩放。±0.2 mm 档实际偏差为 (+0.1011,+0.0586,+0.1051) mm，±0.5 mm 档为 (+0.2528,+0.1465,+0.2626) mm。首模分别偏移 −0.238 和 −0.595 个名义线宽。端口与目标区随中心平移。<a href="tables/geometry_modes.csv">频率和几何</a></li>
+<li><strong>相位。</strong> 18 条链路各抽一次均匀方向，按 ±1°、±2°、±5° 缩放，最大实际绝对值分别约 0.986°、1.972°、4.930°。在含直接反射的散射参数上，接收、发射两端各乘本端的相位因子。相位不随频率和采集次序改变。<a href="tables/phase_draw.csv">逐端数值</a></li>
+<li><strong>联合。</strong> 等效耗散壁、有限短带、0.5 mm 档和 5° 档一起施加，匹配网络不再调节。它考查的是多项失配同时出现的情形，不能单独量出每个因素的交互效应。</li>
+</ul>
+<h3 id="4-2-为什么同样的空腔校正有时会放大误差">4.2　为什么同样的空腔校正有时会放大误差</h3>
+<p>同一带噪观测分别按原始输入和 \(S_{\rm cal}=S_{\rm obs}-S_{*,b}+S_{n,b}\) 处理。下标 \(*\)、\(n\) 指实际仿真装置和名义模型，\(b\) 指空腔。设空腔差为 \(b\)，同一细网格材料的回波差为 \(d\)，则校正减少的平方模型误差为</p>
+<p>\[\|b+d\|_F^2-\|d\|_F^2=\|b\|_F^2+2\mathrm{Re}\langle b,d\rangle_F.\]</p>
+<p>相位扰动后扣空只留下目标回波的旋转，幅度上限为 \(2\sin\theta\) 倍目标回波。5° 档此界为 0.1743。尺寸与壁面变化会同时移动空腔和加载极点，第二项可能为负，且绝对值足以使扣空后的偏差更大。下表将装置的<strong>无噪前向偏差</strong>都除以名义细网格回波，比较相同材料的两个模型。反演留出分母使用真仪器读数，不能直接拿下表判定反演成功。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">II 原始</th>
+<th style="text-align: right;">II 扣空</th>
+<th style="text-align: right;">III 原始</th>
+<th style="text-align: right;">III 扣空</th>
+<th style="text-align: right;">H2 回波变化，dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>相位 1°</td>
+<td style="text-align: right;">0.1573</td>
+<td style="text-align: right;">0.0152</td>
+<td style="text-align: right;">0.2095</td>
+<td style="text-align: right;">0.0156</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>相位 2°</td>
+<td style="text-align: right;">0.3146</td>
+<td style="text-align: right;">0.0305</td>
+<td style="text-align: right;">0.4190</td>
+<td style="text-align: right;">0.0311</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>相位 5°</td>
+<td style="text-align: right;">0.7861</td>
+<td style="text-align: right;">0.0762</td>
+<td style="text-align: right;">1.0468</td>
+<td style="text-align: right;">0.0778</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>尺寸 0.2 mm</td>
+<td style="text-align: right;">0.1637</td>
+<td style="text-align: right;">0.1971</td>
+<td style="text-align: right;">0.1802</td>
+<td style="text-align: right;">0.2157</td>
+<td style="text-align: right;">+0.01</td>
+</tr>
+<tr>
+<td>尺寸 0.5 mm</td>
+<td style="text-align: right;">0.4414</td>
+<td style="text-align: right;">0.5067</td>
+<td style="text-align: right;">0.5063</td>
+<td style="text-align: right;">0.5959</td>
+<td style="text-align: right;">+0.04</td>
+</tr>
+<tr>
+<td>等效耗散表面</td>
+<td style="text-align: right;">0.2891</td>
+<td style="text-align: right;">0.3572</td>
+<td style="text-align: right;">0.3166</td>
+<td style="text-align: right;">0.3968</td>
+<td style="text-align: right;">+0.03</td>
+</tr>
+<tr>
+<td>铜壁</td>
+<td style="text-align: right;">0.3933</td>
+<td style="text-align: right;">0.4819</td>
+<td style="text-align: right;">0.3894</td>
+<td style="text-align: right;">0.4599</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>短带</td>
+<td style="text-align: right;">8.9759</td>
+<td style="text-align: right;">2.1785</td>
+<td style="text-align: right;">17.2538</td>
+<td style="text-align: right;">1.6361</td>
+<td style="text-align: right;">−11.88</td>
+</tr>
+<tr>
+<td>联合</td>
+<td style="text-align: right;">8.7666</td>
+<td style="text-align: right;">2.2227</td>
+<td style="text-align: right;">17.2075</td>
+<td style="text-align: right;">1.7892</td>
+<td style="text-align: right;">−11.81</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/instrument_bias.csv">逐件装置偏差</a>　·　<a href="tables/instrument_response.csv">回波幅相及正交分量</a>　·　<a href="figures/07_instrument_bias.pdf">前向偏差 PDF</a></p>
+<p><img alt="Raw and corrected instrument error" src="figures/07_instrument_bias.svg" /></p>
+<h3 id="4-3-五种方法的反演结果">4.3　五种方法的反演结果</h3>
+<p>下表只摘两种 VPD 以方便比较。每格为四项通过件数，两侧依次为原始和扣空。下图同时展示 DBIM-LM、Rev-Hop、Fixed-12、VPD-12 和 Data-Driven VPD。全部 200 行条件汇总和 1,200 个反演终点另附，包含两种校准、全部未过线件与留出误差。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">II VPD-12</th>
+<th style="text-align: right;">II 数据选峰</th>
+<th style="text-align: right;">III VPD-12</th>
+<th style="text-align: right;">III 数据选峰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名义</td>
+<td style="text-align: right;">1 → 1</td>
+<td style="text-align: right;">1 → 1</td>
+<td style="text-align: right;">5 → 5</td>
+<td style="text-align: right;">5 → 5</td>
+</tr>
+<tr>
+<td>相位 1°</td>
+<td style="text-align: right;">0 → 1</td>
+<td style="text-align: right;">0 → 1</td>
+<td style="text-align: right;">0 → 5</td>
+<td style="text-align: right;">0 → 5</td>
+</tr>
+<tr>
+<td>相位 2°</td>
+<td style="text-align: right;">0 → 1</td>
+<td style="text-align: right;">0 → 1</td>
+<td style="text-align: right;">0 → 5</td>
+<td style="text-align: right;">0 → 5</td>
+</tr>
+<tr>
+<td>相位 5°</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 5</td>
+<td style="text-align: right;">0 → 5</td>
+</tr>
+<tr>
+<td>边长 0.2 mm</td>
+<td style="text-align: right;">3 → 0</td>
+<td style="text-align: right;">3 → 0</td>
+<td style="text-align: right;">4 → 5</td>
+<td style="text-align: right;">4 → 5</td>
+</tr>
+<tr>
+<td>边长 0.5 mm</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+</tr>
+<tr>
+<td>等效耗散壁</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">1 → 0</td>
+</tr>
+<tr>
+<td>铜壁</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">1 → 0</td>
+<td style="text-align: right;">5 → 0</td>
+<td style="text-align: right;">5 → 0</td>
+</tr>
+<tr>
+<td>有限短带</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+</tr>
+<tr>
+<td>联合</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+<td style="text-align: right;">0 → 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/H_summary.csv">条件汇总</a>　·　<a href="tables/H_results.csv">逐件数据</a>　·　<a href="tables/hardware_cal_minus_raw.csv">同件扣空减原始</a>　·　<a href="figures/08_hardware_joint.pdf">四项 PDF</a>　·　<a href="figures/09_hardware_waves.pdf">双波 PDF</a></p>
+<p><img alt="Joint imaging passes by instrument and method" src="figures/08_hardware_joint.svg" /></p>
+<p><img alt="Held-out responses by instrument and method" src="figures/09_hardware_waves.svg" /></p>
+<p><strong>名义与相位。</strong> 名义 II 带 VPD-12 对 Rev-Hop 六件均降低相对材料误差，配对差中位数为 −0.562。四项只多通过 H06，精确双侧配对检验为 1.0。III 带 VPD-12 有 5 件通过，Rev-Hop 有 4 件。只要加入最低 1° 档的未校正相位，所有五法两带都失去双波通过。扣空后 III 带在 1°、2°、5° 三档均恢复名义四项数。5° 档 VPD-12 的 Rel-L2、IoU、H1 和 H2 中位数为 0.460、0.716、0.076、0.111，但同档 II 带的 Rel-L2 达到 0.611。两种 VPD 在 H 组各条件下的 240 个逐件四项判定都相同，在线选峰没有额外救回材料。</p>
+<p><strong>尺寸。</strong> 只看总数会误判容差。II 带原始输入下，VPD-12 的四项数在 0、0.2、0.5 mm 三档为 1、3、1。起点的 H06 在 0.5 mm 失效，最后留下的是起点失败的 H05。III 带原始 0.5 mm 档的双波有 6/6，材料却为 0/6，Rel-L2 中位数 0.633。扣空后该档 H1 升至 0.545，双波也变为 0/6。沿此方向，初次个体损失和总数损失是不同的量。</p>
+<p><strong>壁面。</strong> 在铜壁 III 带，VPD-12 原始输入下的材料、双波、四项数为 5、6、5，扣空后变为 2、0、0。H2 中位数虽从 0.179 降至 0.078，H1 却从 0.074 升至 0.366。等效耗散壁 III 带的原始与扣空输入分别为 1/6 和 0/6。铜和等效表面在带外的回波强度改变的中位数按两位小数舍入均不超过 0.03 dB。不能用回波强度或裸腔 Q 单独解释成败。</p>
+<p><strong>把训练输入和留出校正拆开。</strong> <a href="tables/reference_plane_summary.csv">补充复评</a>将每份材料预测按两种输出参考面各打一次分。以下只列 VPD-12 在 III 带的四项数，第一和第四个结果列是主研究，其余两列用于归因。这里的原始输出直接用名义模型预测，校正输出则加回仪器空场差。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">原始输入和原始输出</th>
+<th style="text-align: right;">原始输入和校正输出</th>
+<th style="text-align: right;">校正输入和原始输出</th>
+<th style="text-align: right;">校正输入和校正输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>相位 5°</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>铜壁</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>等效耗散壁</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>有限短带</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>5° 档仅在评分端扣空没有带回成功件，仅在训练端扣空也仍错过带外波。铜壁下，连同一份原始输入得到的好解，仅改变输出参考面就从 5 件降到 0 件。加性空场改正对留出验证本身有实质影响，不能把所有变化都归给优化器。<a href="tables/reference_planes.csv">逐件参考面交叉结果</a></p>
+<p><strong>短带失配。</strong> 短带及联合条件下，五法不论是否扣空都没有任何双波成功件。短带 III 带扣空后，VPD-12 的六个最低物理训练残差候选均为零对比度，H2 的整波相对误差均小于 0.001，但以目标回波为分母时恰为 1。未校正的同档 H2 中位数约为 2540，空腔差已远超带外微弱的目标信号。大数值保留在原表中。</p>
+<p>短带两带的在线选择都取 12。扣空后 II 带 VPD-12 起始负梯度对真方向的六个余弦都为正，中位数 0.282，仍全部失败。III 带六个方向都为负，中位数 −0.237。前者给出初始转正但全波目标不一致的反例，后者说明依赖初值全 1 方向的选峰规则本身也有失效范围。<a href="tables/H_start_and_end.csv">起点与终点配对</a>　·　<a href="figures/atlas_strip_cal.pdf">短带扣空三切面与支撑</a></p>
+<p><strong>表示误差与失配。</strong> 封存后用真值的体积平均构造材料 Rel-L2 最优的 8³ 分片常数场。H 六件的该误差中位数为 0.331。把它们直接送入名义模型，III 带名义条件只有 2/6 双波通过，有限短带扣空后为 0/6，H2 中位数为 6.16。这个已知真值的诊断说明，最佳材料近似也可能有很差的端口拟合。它没有给出波形误差下界，也未参加任一方法的候选选择。<a href="tables/offline_mean_summary.csv">离线参考</a> · <a href="tables/offline_mean_detail.csv">逐件诊断</a></p>
+<h3 id="4-4-失效边界和恢复现象">4.4　失效边界和恢复现象</h3>
+<p>按预注册，首先找出在名义条件已经通过的件中，首次失去四项通过的测试档。另找双波通过数首次低于三件的相邻测试区间。若名义条件已经不足三件，则无法把起点失效归因于制造偏差。档位按容差上限命名，同一方向上的离散采样只给观测区间。六件材料共用同一套仪器，因此不构成制造良率估计。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>频带</th>
+<th>输入</th>
+<th>方法</th>
+<th style="text-align: right;">相位首失，°</th>
+<th style="text-align: right;">相位双波不足三件，°</th>
+<th style="text-align: right;">尺寸首失，mm</th>
+<th style="text-align: right;">尺寸双波不足三件，mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>II</td>
+<td>原始</td>
+<td>VPD-12</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">(0, 1]</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">未见</td>
+</tr>
+<tr>
+<td>II</td>
+<td>原始</td>
+<td>数据选峰</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">(0, 1]</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">未见</td>
+</tr>
+<tr>
+<td>II</td>
+<td>扣空</td>
+<td>VPD-12</td>
+<td style="text-align: right;">5.0</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">(0.2, 0.5]</td>
+</tr>
+<tr>
+<td>II</td>
+<td>扣空</td>
+<td>数据选峰</td>
+<td style="text-align: right;">5.0</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">(0.2, 0.5]</td>
+</tr>
+<tr>
+<td>III</td>
+<td>原始</td>
+<td>VPD-12</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">(0, 1]</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">未见</td>
+</tr>
+<tr>
+<td>III</td>
+<td>原始</td>
+<td>数据选峰</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">(0, 1]</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">未见</td>
+</tr>
+<tr>
+<td>III</td>
+<td>扣空</td>
+<td>VPD-12</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">(0.2, 0.5]</td>
+</tr>
+<tr>
+<td>III</td>
+<td>扣空</td>
+<td>数据选峰</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">未见</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">(0.2, 0.5]</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="figures/13_instrument_tolerances.pdf">双波误差随测试档位变化 PDF</a></p>
+<p><img alt="Phase and dimensional tolerances" src="figures/13_instrument_tolerances.svg" /></p>
+<p><a href="tables/hardware_intervals.csv">五法首次失效及双波区间</a>　·　<a href="tables/hardware_paths.csv">全部 240 条逐件路径</a>　·　<a href="tables/H_failures.csv">未达标分项</a>　·　<a href="figures/10_failure_modes.pdf">失败分解 PDF</a></p>
+<p><img alt="Which corrected criteria are missed" src="figures/10_failure_modes.svg" /></p>
+<p><strong>短带的额外限制。</strong> 首模点的空场最差对角反射仅约 \(5.3\times10^{-13}\)，在 H2 频点却达到 0.99324，最差回波损耗只剩 0.059 dB。扣空消去直接反射仍无法再造名义模型的照明场。金属臂 96→144 段后开发件的扣空 S 最大仍变动 1.04%，高于注入噪声。这里每个条件都维持 60 dB 相对回波噪声，实际固定噪底的设备可能更不利。结果不能外推至宽带已匹配的实体天线或实物加工极限。</p>
+<h2 id="5-A-P1-1-更换腔体后的冻结迁移">5　A-P1-1　更换腔体后的冻结迁移</h2>
+<p>已知盒体从 100 × 107.5 × 95 mm 改到 124 × 88 × 82 mm。首模由 2.047240 GHz 变为 2.088720 GHz。其后第一个不同频率的模从原箱的 011 变为长腔的 101，相对频率由 1.02855 增至 1.04923，间隔由 8.57 增至 14.77 个名义线宽。保持端口相对腔中心的位置和极化，目标域不缩放。该实验给定新腔几何和谐振尺度，未要求算法识别未知尺寸。<a href="tables/frequencies.csv">实际频率</a></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>带</th>
+<th>方法</th>
+<th style="text-align: right;">Rel-L2</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">双波</th>
+<th style="text-align: right;">四项</th>
+<th style="text-align: right;">求解 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>II</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">0.9998</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.9910</td>
+<td style="text-align: right;">0.9801</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11.568</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">1.0463</td>
+<td style="text-align: right;">0.0578</td>
+<td style="text-align: right;">0.3372</td>
+<td style="text-align: right;">0.6925</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11.824</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Fixed-12</td>
+<td style="text-align: right;">1.0331</td>
+<td style="text-align: right;">0.1143</td>
+<td style="text-align: right;">0.2537</td>
+<td style="text-align: right;">0.8168</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.644</td>
+</tr>
+<tr>
+<td>II</td>
+<td>VPD-12</td>
+<td style="text-align: right;">0.5043</td>
+<td style="text-align: right;">0.6643</td>
+<td style="text-align: right;">0.0060</td>
+<td style="text-align: right;">0.2315</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">13.250</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Data-Driven VPD</td>
+<td style="text-align: right;">0.4925</td>
+<td style="text-align: right;">0.6643</td>
+<td style="text-align: right;">0.0060</td>
+<td style="text-align: right;">0.2193</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.394</td>
+</tr>
+<tr>
+<td>III</td>
+<td>DBIM-LM</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.988</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">0.5086</td>
+<td style="text-align: right;">0.6799</td>
+<td style="text-align: right;">0.0092</td>
+<td style="text-align: right;">0.1631</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">13.184</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Fixed-12</td>
+<td style="text-align: right;">1.1044</td>
+<td style="text-align: right;">0.0286</td>
+<td style="text-align: right;">0.3928</td>
+<td style="text-align: right;">0.7681</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.739</td>
+</tr>
+<tr>
+<td>III</td>
+<td>VPD-12</td>
+<td style="text-align: right;">0.4592</td>
+<td style="text-align: right;">0.6975</td>
+<td style="text-align: right;">0.0067</td>
+<td style="text-align: right;">0.1505</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.298</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Data-Driven VPD</td>
+<td style="text-align: right;">0.4592</td>
+<td style="text-align: right;">0.6975</td>
+<td style="text-align: right;">0.0067</td>
+<td style="text-align: right;">0.1505</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.519</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/E_results.csv">逐件数据</a>　·　<a href="tables/E_paired.csv">配对统计</a>　·　<a href="figures/05_extended.pdf">方法图 PDF</a>　·　<a href="figures/atlas_long_base.pdf">长腔十二页图册</a></p>
+<p><img alt="Performance in the extended cavity" src="figures/05_extended.svg" /></p>
+<p>II 带 VPD-12 相对 Rev-Hop 在六件上都降低了连续误差，四项新增 3 件、丢失 0 件，精确双侧 \(p=0.25\)。数据选峰为 6、6、12、12、12、6。偏心核壳 E02 在峰值 6 时 Rel-L2 从 0.5183 降至 0.4911，H2 从 0.2550 降至 0.1679。相对 Rev-Hop 四项新增 4 件，\(p=0.125\)。III 带全部选 12，四项通过均为 4/6。两带中的 E03 和 E04 都未恢复到材料标准。E03 在混合带的 H2 也仍有 0.3046。<a href="tables/E_failures.csv">逐件失败</a>　·　<a href="tables/peak_selection.csv">所有候选峰值的最差频点余弦</a></p>
+<p><strong>把样本难度固定。</strong> 在评分前追加同一组六件 E 的原腔对照，两个腔分别按自己的首模定频。II 带 VPD-12 从原腔 2/6 到长腔 3/6，增加 E01。数据选峰从 2/6 到 4/6。VPD-12 的双波数却由 5 降至 4，H2 中位数从 0.119 附近增至 0.232。III 带 VPD-12 两个腔均 4/6，Rev-Hop 从原腔 4/6 变为长腔 3/6。原腔 E05 的 II 带 Rel-L2 仅比 0.50 低约 0.00013，整数通过数对这样的边界件十分敏感。两个箱体的变化同时涉及场型与模间距，仅凭该配对不能建立模间距与成像质量的单调关系。</p>
+<p><a href="tables/box_pairs.csv">逐件跨腔差异</a>　·　<a href="tables/E0_summary.csv">原腔对照</a>　·　<a href="figures/atlas_twin_base.pdf">原腔十二页图册</a>　·　<a href="figures/06_geometry_pairs.pdf">原腔与长腔 PDF</a></p>
+<p><img alt="Changing the cavity for the same objects" src="figures/06_geometry_pairs.svg" /></p>
+<h2 id="6-时间-内存和复算边界">6　时间、内存和复算边界</h2>
+<p>全部 512 批都达到设定的迭代步数，未发生求解超时。最长一批 15.480800 s，45 s 是相同的预算上限，不能解释为每法用满 45 s。所有 1,536 份估计都由保存的回调重选并重算得分。全表最大训练方程残差为 1.59×10⁻⁹ 以内，独立七频回放的最大方程残差为 9.32×10⁻¹⁴ 以内，复算原物理训练误差与候选记录的最大绝对差小于 7.27×10⁻¹²。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>计算范围</th>
+<th style="text-align: right;">三件批次</th>
+<th style="text-align: right;">估计数</th>
+<th style="text-align: right;">求解 s</th>
+<th style="text-align: right;">共享装配 s</th>
+<th style="text-align: right;">保存计时 s</th>
+<th style="text-align: right;">留出重解 s</th>
+<th style="text-align: right;">回放装配 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三项主实验</td>
+<td style="text-align: right;">444</td>
+<td style="text-align: right;">1332</td>
+<td style="text-align: right;">4077.419796</td>
+<td style="text-align: right;">40.950725</td>
+<td style="text-align: right;">10.589860</td>
+<td style="text-align: right;">85.503141</td>
+<td style="text-align: right;">43.695937</td>
+</tr>
+<tr>
+<td>两个评分前补充及事后积分对照</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">204</td>
+<td style="text-align: right;">465.138911</td>
+<td style="text-align: right;">9.335555</td>
+<td style="text-align: right;">1.737862</td>
+<td style="text-align: right;">9.070879</td>
+<td style="text-align: right;">8.873817</td>
+</tr>
+<tr>
+<td>全部</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1536</td>
+<td style="text-align: right;">4542.558707</td>
+<td style="text-align: right;">50.286281</td>
+<td style="text-align: right;">12.327721</td>
+<td style="text-align: right;">94.574021</td>
+<td style="text-align: right;">52.569754</td>
+</tr>
+</tbody>
+</table></div>
+<p>NVIDIA L4 运行 352 批，累计求解 2288.264182 s，Tesla T4 运行 160 批，累计 2254.294525 s。反演峰值活动显存为 2539.07 MB，最高进程常驻集为 1829.74 MiB。各条件内所有算法使用同一设备。33,232 次批量候选提交均在限时内。这里的秒数对应实际墙钟计时段，包含同一方法下所有已评估的候选。并发设备的累计工作秒数有重叠。</p>
+<p>离线参考面交叉复评另用 1.929969 s，最优材料表示回放用 29.665581 s。积分生成的单进程峰值最高 3546.97 MiB。按取得的数据保留逐项原始精度，正文秒数舍入至六位。<a href="tables/cost_totals.csv">总计</a>　·　<a href="tables/analysis_costs.csv">评分及诊断</a>　·　<a href="tables/dispatch_costs.csv">独立调度与失败重试</a></p>
+<p>正演、几何装配、求解和评分分别计时。下表给出按工况累计的正演计时段，存在并行任务，不能相加充作从提交到结束的自然经过时间。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>生成或复核工作</th>
+<th style="text-align: right;">实测秒数</th>
+<th>计时口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yee 初始开发与另两档加密</td>
+<td style="text-align: right;">22.112007，230.964798</td>
+<td>Mac，另有显式旋度检查 2.126110 s</td>
+</tr>
+<tr>
+<td>Yee 80 与 60</td>
+<td style="text-align: right;">234.663493，67.258503</td>
+<td>Tesla T4，含设备准备的总时间 302.125141 s</td>
+</tr>
+<tr>
+<td>H 名义积分</td>
+<td style="text-align: right;">646.602774</td>
+<td>六件累计，三个相位条件复用</td>
+</tr>
+<tr>
+<td>H 两档尺寸</td>
+<td style="text-align: right;">402.345873，395.375313</td>
+<td>各六件累计，十二个作业并行经过 210.397299 s</td>
+</tr>
+<tr>
+<td>H 两种导电壁</td>
+<td style="text-align: right;">1452.106048</td>
+<td>每件两种电导率共用一次 PEC 核，按六次双条件计费</td>
+</tr>
+<tr>
+<td>H 短带与联合</td>
+<td style="text-align: right;">861.503113，1006.595796</td>
+<td>各六件累计，另计共用电路与细网装配 61.154186 s</td>
+</tr>
+<tr>
+<td>E 长腔与同物原腔</td>
+<td style="text-align: right;">490.171252，527.840188</td>
+<td>各六件累计，原腔并行经过 109.249509 s</td>
+</tr>
+<tr>
+<td>Y 同物积分正演</td>
+<td style="text-align: right;">147.078854</td>
+<td>事后六件累计</td>
+</tr>
+<tr>
+<td>装置读数、噪声与空场处理</td>
+<td style="text-align: right;">1.477116</td>
+<td>15 个输入标签累计，不重复计收发批次</td>
+</tr>
+</tbody>
+</table></div>
+<p>六壁空腔和开发件分别另用 3.716942、2.458858 秒。短带空场选网、开发件网格比较、独立细分积分分别为 17.411005、179.824193、0.530074 秒。Yee 80 正演的峰值活动显存估算 7196.86 MiB，含 PyTorch 峰值与 CuPy 活跃缓冲，不含驱动和保留池。积分正演最多 4770 个体积及端口系数，基本全波求解仅在生成端移除对比度精确为零的格元。反演保留 512 个体素、每频 1536 个场分量。壁面 504 个表面系数，短带局部 3474 个电流和馈隙系数。内存按每进程峰值报告，并行作业的峰值不能直接相加。</p>
+<p><a href="tables/costs_by_device.csv">分设备费用</a>　·　<a href="tables/costs_by_method.csv">逐方法费用</a>　·　<a href="tables/generation_costs.csv">正演计时</a>　·　<a href="tables/wall_forward.csv">双壁面共享计时</a>　·　<a href="tables/costs_forward.csv">正演总计</a>　·　<a href="handoff.html">原始计时段说明</a></p>
+<h2 id="7-对-Paper-A-稿件的判断">7　对 Paper A 稿件的判断</h2>
+<ol>
+<li><strong>可写的结果</strong>是受限带内存在跨离散与跨腔的改善。应同时给出相对最强非 VPD 方法的差距、四项通过数、失败件和混合带并列。每组只有六件。配对检验按独立体模计算，未对多重比较作校正。所有数值只描述本组。</li>
+<li><strong>机制的证据</strong>是初始残差相等、动态与固定导数不同、逐频加权后网格扰动降低及最终误差差异。全局收敛、唯一性和任意高 Q 腔的优势都未由本实验推出。在线选峰有单件增益，其额外计算和失败同样要计入。</li>
+<li><strong>实物迁移的主要缺口</strong>是目标存在时的端口照明与传播模型。加性扣空只测得无目标时的偏置。从条带结果推向实物前，应先用实际有限天线的多频空载数据与已知独立标定件核准耦合模型，另外测量校准漂移和噪底。当前结果不可写成硬件验证。</li>
+<li><strong>材料恢复的主要缺口</strong>是弱可见的内部结构。双空腔与交叉穿孔的例子表明，留出预测和粗支撑相似仍允许较大的对比度误差。两项端口和两项材料标准应继续分开列出，并保留真正的联合通过数。</li>
+</ol>
+<p><a href="freeze.html">预注册</a>　·　<a href="theory.html">理论与符号</a>　·　<a href="observations.csv">观测登记</a>　·　<a href="handoff.html">复算交接</a></p></main><footer>数值仿真　·　<a href="REPORT_ZH.md">本页源文件</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/paper_a_vpd_p0p1_validation_20261216">项目源码</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216">带数据复现包</a>　·　<a href="../experiment_handbook/">实验手册</a></footer></div></body></html>

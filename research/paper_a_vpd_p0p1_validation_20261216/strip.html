@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>有限天线 · Paper A</title>
+<style>
+:root{--navy:#163F6B;--teal:#0D7A67;--red:#C44536;--gold:#C98A2C;--ink:#20374d;--muted:#52687D;--line:#d6e1eb}
+*{box-sizing:border-box}body{margin:auto;color:var(--ink);font:17px/1.87 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;background:white}a{color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:var(--red)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 5vw 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}header strong{font-size:16px;letter-spacing:1px}nav{display:flex;gap:8px 20px;flex-wrap:wrap}nav a{font-size:15px;text-decoration:none}nav a[aria-current]{color:var(--navy);font-weight:750;border-bottom:2px solid var(--gold)}.page{width:min(100% - 52px,1060px);margin:36px auto 88px}main{overflow-wrap:break-word}h1,h2,h3,h4,strong{color:var(--navy)}h1,h2,h3{line-height:1.43;scroll-margin-top:28px}h1{font-size:clamp(28px,3.1vw,40px);margin:.4em 0 .7em;max-width:25em;letter-spacing:-.5px}h2{font-size:clamp(22px,2.3vw,27px);border-top:2px solid var(--navy);padding-top:20px;margin:54px 0 17px}h3{font-size:21px;margin:33px 0 12px}p{margin:.75em 0 1em}p img{display:block;max-width:100%;width:100%;height:auto;margin:20px 0}li{margin:.42em 0}ul,ol{padding-left:1.35em}blockquote{font-size:17.5px;margin:1.1em 0;padding:9px 20px;border-left:4px solid var(--gold);background:#f6f8fa}blockquote p{margin:.3em 0}
+.note,footer{font-size:14px;color:var(--muted)}.note{font-weight:650;letter-spacing:.08em;color:var(--teal)}footer{border-top:1px solid var(--line);margin-top:4em;padding:25px 0}.wide{overflow-x:auto;margin:16px 0 20px}table{border-collapse:collapse;border-top:2px solid var(--navy);border-bottom:1px solid var(--navy);font-size:15px;line-height:1.48;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}th,td{padding:9px 12px;text-align:left}th{color:var(--navy);border-bottom:1px solid var(--navy);white-space:nowrap;background:#f1f5f8}tr:nth-child(even){background:#f6f9fb}tr:hover{background:#e9f4ee}td:first-child,th:first-child{font-weight:550}code,pre{font: .89em/1.65 "SFMono-Regular",Consolas,monospace;color:var(--navy);background:#f2f6f9}code{padding:.13em .32em;overflow-wrap:anywhere}pre{padding:14px;overflow-x:auto}pre code{font-size:1em;padding:0}mjx-container[display=true]{overflow:auto hidden;max-width:100%;padding:6px 0}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;color:var(--navy)}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px;padding:15px 0;line-height:1.4}.list a{font-size:14px}input{width:100%;padding:12px;border:1px solid #b1c7da;font:inherit;border-radius:4px}
+@media(max-width:680px){.page{width:calc(100% - 32px);margin-top:20px}body{font-size:16px}nav{gap:4px 13px}nav a{font-size:14px}th,td{padding:7px 9px}h2{margin-top:35px}table{font-size:14px}}
+@media print{.page{margin:0;width:100%}header,footer,nav{display:none}body{font-size:10pt}h1{font-size:20pt}h2,h3{break-after:avoid}h2{font-size:15pt}p img,table{break-inside:avoid}th,td{font-size:8pt;padding:3px}a{text-decoration:none}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head><body><header><strong>Paper A　/　高 Q 腔逆散射</strong><nav><a href="index.html">报告</a><a href="volume.html">三维切片</a><a href="archive.html">图表与数组</a><a href="theory.html">推导</a><a href="freeze.html">预注册</a><a href="handoff.html">复算</a></nav></header><div class="page"><div class="note">INV_SLAM　 ·　 3D MAXWELL　 /　 2026-12-16</div><main><h1 id="A-P0-2-短带偶极子与-50-Ω-实际参考面的仿真">A-P0-2　短带偶极子与 50 Ω 实际参考面的仿真</h1>
+<h2 id="要检验的硬件误差">要检验的硬件误差</h2>
+<p>空场的加性改正可以消去端口直接反射和空腔串扰。细导体造成的照明变化、耦合电流重排及有损匹配网络的频外失配会作用在目标回波上。这一条件固定名义空场匹配器，仅让数据生成端换用有限长度天线。材料、反演端口及目标评分规则见<a href="freeze.html">预注册</a>。</p>
+<p>两种采集分别记为 <code>strip</code> 和 <code>combo</code>。前者沿用名义腔和 Q=300 体损耗。后者按 <code>specimens.edges(0.5)</code> 改三边，平移至实际腔中心，体背景无损，六壁施加等效表面电导率 9941.372 S/m，参考的无天线名义腔首模 Q 约 300。固定频率和同一组电感、变压器。组合中的 5° 上限端口相位扰动由公共采集层在本模块输出后施加。两者均保留最初的开路 2 接收口。</p>
+<h2 id="1-离散电磁方程">1　离散电磁方程</h2>
+<p>每根偶极子的几何中心和轴向沿用 <code>field.ports()</code>。总长 9.4 mm，由两片 4.5 × 1.8 × 0.35 mm 理想导体和 0.4 mm 中心馈隙组成。宽向为极化轴的下一个循环坐标轴。采用轴向电流近似，电流沿带长分段求解，横截面内均匀。馈隙电流横贯整个截面。全阵列保留互耦，开路偶极子的金属臂仍可感生电流。矩形脉冲的三轴归一化积分逐轴调用同一封闭腔 Ewald 核，保留纵向项和自反应。此近似不分辨边缘电流拥挤、横向极化、引线、平衡器和基板散射，匹配器还含理想变压器。它给出合成有限馈源压力测试，无实物参数辨识或宽带打样证据。</p>
+<p>取时间因子 \(e^{-i\omega t}\)。记 \(K=k_0^2(\nabla\times\nabla\times-k_0^2\epsilon_b)^{-1}\) 在单位 \(L^2\) 向量脉冲上的矩阵。导体、馈隙和介质分别以 \(a,g,v\) 标记。电流产生的电场为 \(iKj/(\omega\epsilon_0)\)。导体上切向电场的检验值为零，故</p>
+<p>\[K_{aa}j_a+K_{av}j_v+K_{ag}j_g=0,\qquad
+\widehat K_{uv}=K_{uv}-K_{ua}K_{aa}^{-1}K_{av}.\]</p>
+<p>后式的两个下标均可为介质或馈隙。对比电流 \(j_v=-i\omega\epsilon_0 X E_v\)，因而对所有馈隙单位脉冲同时解</p>
+<p>\[J=(I-X\widehat K_{vv})^{-1}X\widehat K_{vg},\qquad
+Z=-\frac{i\ell_g}{\omega\epsilon_0 A}
+(\widehat K_{gg}+\widehat K_{gv}J).\]</p>
+<p>其中 \(A\) 是条带横截面积，\(\ell_g\) 是馈隙长度，均按 SI 制。1 A 轴向电流对应馈隙归一脉冲系数 \(\sqrt{\ell_g/A}\)，端口电压是馈隙内负电场的截面平均线积分，系数再乘一次。所得 \(Z\) 单位为 Ω。介质离散仍用原生 16³ 体积分，去掉对比度精确为零的格元只用于正演。每个频率重代入消元前的介质和臂方程，另检验互易性及阻抗耗散。</p>
+<h3 id="局部细网格与互耦">局部细网格与互耦</h3>
+<p>每臂 96 等分，局部共 3474 个导体和馈隙系数。近场自作用按各天线的细网格直接计算。向外互耦使用每臂 8 个区间和馈隙，共 306 个系数。各组 12 个细格按 \(1/\sqrt{12}\) 加权组成矩阵 \(P\)。本地臂矩阵为 \(A_0\)，臂到馈隙向量为 \(b\)，自项为 \(c\)。若外部场只通过 \(P^T\) 注入，消去局部细节后的精确块为</p>
+<p>\[U=(P A_0^{-1}P^T)^{-1},\quad q=P A_0^{-1}b,\quad
+\begin{bmatrix} U &amp; Uq \\ q^TU &amp; c-b^T A_0^{-1}b+q^TUq \end{bmatrix}.\]</p>
+<p>这是由 \(j_a=-A_0^{-1}(b j_g+P^T e)\)、\(j_c=Pj_a\) 解出外加场 \(e\) 并代回馈隙方程得到的结果。端口自阻抗在这一步精确保留。天线之间、介质与天线之间及有限导电墙反应均使用 8 区间的耦合近似。该处截断引起的物理误差须用加密网格判断。</p>
+<h2 id="2-匹配器和开路测量">2　匹配器和开路测量</h2>
+<p>参考阻抗 \(Z_0=50\) Ω。由天线到外线，先用理想变压器把阻抗乘 1/4，串入 \(Q_L=40\) 的电感，再由变比 \(n_i\) 调整。频响为</p>
+<p>\[Z_u=N\left[ Z/4+\operatorname{diag}\{\omega L_i(1/Q_L-i)\}\right]N,\qquad N=\operatorname{diag}(n_i).\]</p>
+<p>仅在名义空场 \(f_{110}=2.047240426\) GHz 设计一次。记第 \(i\) 口在其余收发口接 50 Ω、开路探针保持开路时从天线侧看到的阻抗为 \(R_i+iX_i\)。对探针取其他全部收发端匹配时的驱动点值。利用 \(L_i=X_i/(4\omega_0)\)、\(n_i=\sqrt{4Z_0/(R_i+X_i/Q_L)}\) 与阵列终端自洽迭代，得到 <a href="tables/strip_network.csv">18 路网络表</a>。实际使用 14.052–14.175 nH 电感，串联损耗跟随频率，变比约 2.276–3.031。电感等效模型未纳入自谐振和生产公差。匹配条件只在空场设计频率成立，宽带返回损耗见数值结果。</p>
+<p>记收发块为 \(m\)，开路探针为 \(h\)，输入以入射电压归一。令 \(C=2(Z_{u,mm}+Z_0I)^{-1}\)，则</p>
+<p>\[S=Z_{u,mm}C-I,\qquad V_{oc}/V^+=Z_{u,hm}C,\qquad
+I-S^*S=Z_0 C^*\operatorname{Herm}(Z_{u,mm}) C.\]</p>
+<p>最后一个等式由 \(Z_{u,mm} C=2I-Z_0 C\) 直接展开。以此检查功率平衡。为对接母程序，文件中的训练块写成 \((S-\mathrm{ZERO}\,I)/\mathrm{GAIN}\)，开路块写成 \((V_{oc}/V^+)/[(1+R)\mathrm{GAIN}]\)。母程序有 \(R=0.005\)，\(h_0=0.1\)，\(\mathrm{GAIN}=-2ih_0/(1+R)\)。其开路电压归一响应正好是 \(-2ih_0T_{hm}\)，所以后一式保留相同测量标度。这里没有额外的按目标归一或幅相拟合。</p>
+<h3 id="为什么空场不能重建端口照明">为什么空场不能重建端口照明</h3>
+<p>记 \(A_x=Z_{u,mm}(x)+Z_0 I\)，\(B_x=Z_{u,hm}(x)\)，\(\delta A=A_x-A_0\)。由两次解的逆矩阵差公式 \(A_0^{-1}-A_x^{-1}=A_0^{-1}\delta A A_x^{-1}\)，</p>
+<p>\[S_x-S_0=2 Z_0 A_0^{-1}\delta A A_x^{-1},\qquad
+\frac{V_{oc,x}-V_{oc,0}}{V^+}
+=2(B_x-B_0-B_0A_0^{-1}\delta A)A_x^{-1}.\]</p>
+<p>两侧因子仍含真实硬件的负载和相位，\(\delta A\) 本身也包含导体臂与介质互耦。空场相减去除了加性背景，不能保证有限带与体素口具有相同的目标响应。以上恒等式不对任一反演算法排序。</p>
+<h2 id="3-数学核查与离散误差">3　数学核查与离散误差</h2>
+<p><a href="tables/strip_cubes.csv">立方退化</a>在三个频率下与原程序最大差异为 \(1.56\times10^{-14}\)。进一步将 0.4 × 1.8 × 0.35 mm 的物理馈隙严格分成 8 × 36 × 7 个边长 0.05 mm 的立方电流格，加上另两个正交探针，用原立方程序提高 Ewald 阶数计算全部 2070 脉冲，再按体积加权压回三个端口。<a href="tables/strip_subdivision.csv">独立细分积分</a>给出最大馈隙自项绝对误差 \(5.56\times10^{-15}\)，全矩阵与互项相对误差分别不超过 \(6.32\times10^{-14}\)、\(2.34\times10^{-13}\)。这些数字检查积分和归一化，导体离散误差由下面的网格对照另测。</p>
+<p><a href="tables/strip_setup.csv">端口自洽求解</a>中局部消元的最大相对偏差 \(7.00\times10^{-16}\)。名义空场设计频率最差对角反射 \(5.31\times10^{-13}\)，16 口散射矩阵的最大奇异值为 0.8770，功率平衡绝对残差 \(2.23\times10^{-15}\)。对角匹配与阵列相干反射是不同的量。</p>
+<h2 id="4-数值对照和失败范围">4　数值对照和失败范围</h2>
+<p><a href="tables/strip_empty.csv">空场逐频结果</a>说明这组短天线的窄带限制。下表为 16 口中最差的回波损耗 \(-20\log_{10}\max_i|S_{ii}|\)，单位 dB。数值小意味着大部分入射功率被原端口反射。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>空场硬件</th>
+<th style="text-align: right;">0.997</th>
+<th style="text-align: right;">1.002</th>
+<th style="text-align: right;">1.022</th>
+<th style="text-align: right;">1.246</th>
+<th style="text-align: right;">1.318</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短带</td>
+<td style="text-align: right;">19.771</td>
+<td style="text-align: right;">23.325</td>
+<td style="text-align: right;">4.466</td>
+<td style="text-align: right;">0.0885</td>
+<td style="text-align: right;">0.0590</td>
+</tr>
+<tr>
+<td>联合</td>
+<td style="text-align: right;">18.479</td>
+<td style="text-align: right;">20.757</td>
+<td style="text-align: right;">4.144</td>
+<td style="text-align: right;">0.0840</td>
+<td style="text-align: right;">0.0546</td>
+</tr>
+</tbody>
+</table></div>
+<p>带外频率两个硬件的最差 \(|S_{ii}|\) 达 0.99324 和 0.99373。端口相位扰动不改变上表幅度。H2 的真实扣空分母也会随激励减弱。遇到带外预测失败时，需要同时讨论匹配网络和名义反演模型的差异，不能将其全归因于体素算法或推至宽带天线。</p>
+<p><a href="tables/strip_mesh.csv">金属网格对照</a>单独使用 6³ 网格内的偏心两层长方体，未使用任何 H 组材料或反演结果。固定名义电路，检查 0.997、1.022、1.318 三频。表中每个相对量以加密结果为分母，<code>diff_S</code> 与 <code>diff_H1</code> 都先扣各自空场。这里的带外探针差只用于网格诊断。固定每臂 96 个局部区间后，分别考察投影到 4、8、16 个互耦区间时的变化，再固定 8 个互耦区间考察 48、96、144 个局部区间的变化。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>固定电路下的加密</th>
+<th style="text-align: right;">三频最大扣空 S 相对变化</th>
+<th style="text-align: right;">三频最大扣空探针相对变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短带互耦 4→8</td>
+<td style="text-align: right;">0.4863%</td>
+<td style="text-align: right;">0.4069%</td>
+</tr>
+<tr>
+<td>短带互耦 8→16</td>
+<td style="text-align: right;">0.1232%</td>
+<td style="text-align: right;">0.1032%</td>
+</tr>
+<tr>
+<td>联合互耦 4→8</td>
+<td style="text-align: right;">0.4831%</td>
+<td style="text-align: right;">0.4004%</td>
+</tr>
+<tr>
+<td>联合互耦 8→16</td>
+<td style="text-align: right;">0.1224%</td>
+<td style="text-align: right;">0.1015%</td>
+</tr>
+<tr>
+<td>短带局部 48→96</td>
+<td style="text-align: right;">5.4734%</td>
+<td style="text-align: right;">4.7685%</td>
+</tr>
+<tr>
+<td>短带局部 96→144</td>
+<td style="text-align: right;">1.0372%</td>
+<td style="text-align: right;">0.9333%</td>
+</tr>
+</tbody>
+</table></div>
+<p>提高 Ewald 积分等级后，两类扣空原波最大相对差为 \(2.33\times10^{-12}\) 以内。金属臂离散仍超过 60 dB 对应的 0.1% 噪声尺度。特别是 96→144 时阻抗变化约 0.062%，但 0.997 倍频处固定电路的总 S 相对变化已有 2.46%。本组有明确的前向离散不确定性，不能作为低于该尺度的性能差异或实际制造精度的证明。</p>
+<h2 id="5-计费与复算">5　计费与复算</h2>
+<p><a href="tables/strip_preliminary.csv">空场选网记录</a>合计 17.411005 s，包括均匀和余弦分格、阵列和单天线。两个条件的局部细网和匹配准备合计 61.154186 s。<a href="tables/strip_mesh_time.csv">开发体网格对照</a>耗时 179.824193 s，包含立方退化、分项计算与中间表落盘。馈隙积分再核算独立耗时 0.530074 s。磁盘缓存只存无目标的仪器量。两次独立进程可以并行，分项之和不等于用户等待时间。</p>
+<p><a href="tables/strip_costs.csv">逐材料计算</a>覆盖生成材料、读取仪器量及逐频装配和求解，计至最终压缩保存前。<a href="tables/strip_validation.csv">逐频方程核查</a>保留峰值常驻内存及残差。每个文件的 <code>Z</code> 和 <code>Z0</code> 是匹配网络前有物体和空腔的 18×18 阻抗，<code>T</code> 和 <code>T0</code> 是匹配网络后等待公共采集层处理的 18×16 无噪声响应。两条件的 H01 由同一台 Mac 分进程运行，余下对象按主报告的设备分配。</p>
+<p>在本研究的全新复算目录执行以下命令。两个 <code>--cases</code> 列表可按对象拆分，各共享同一份准备输出。已有波文件会跳过。可选 <code>preliminary</code> 子命令只将空场选网复演表写入指定工作目录。</p>
+<pre><code class="language-bash">work=/path/to/work
+python strip.py setup --work &quot;$work&quot;
+python strip.py subdivision --work &quot;$work&quot;
+python strip.py check --work &quot;$work&quot;
+python strip.py strip --work &quot;$work&quot; --cases 1 2 3 4 5 6
+python strip.py combo --work &quot;$work&quot; --cases 1 2 3 4 5 6
+python strip.py summary
+</code></pre></main><footer>数值仿真　·　<a href="STRIP_ZH.md">本页源文件</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/paper_a_vpd_p0p1_validation_20261216">项目源码</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216">带数据复现包</a>　·　<a href="../experiment_handbook/">实验手册</a></footer></div></body></html>

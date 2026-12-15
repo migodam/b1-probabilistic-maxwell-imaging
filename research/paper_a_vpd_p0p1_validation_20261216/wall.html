@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六壁阻抗 · Paper A</title>
+<style>
+:root{--navy:#163F6B;--teal:#0D7A67;--red:#C44536;--gold:#C98A2C;--ink:#20374d;--muted:#52687D;--line:#d6e1eb}
+*{box-sizing:border-box}body{margin:auto;color:var(--ink);font:17px/1.87 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;background:white}a{color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:var(--red)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 5vw 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}header strong{font-size:16px;letter-spacing:1px}nav{display:flex;gap:8px 20px;flex-wrap:wrap}nav a{font-size:15px;text-decoration:none}nav a[aria-current]{color:var(--navy);font-weight:750;border-bottom:2px solid var(--gold)}.page{width:min(100% - 52px,1060px);margin:36px auto 88px}main{overflow-wrap:break-word}h1,h2,h3,h4,strong{color:var(--navy)}h1,h2,h3{line-height:1.43;scroll-margin-top:28px}h1{font-size:clamp(28px,3.1vw,40px);margin:.4em 0 .7em;max-width:25em;letter-spacing:-.5px}h2{font-size:clamp(22px,2.3vw,27px);border-top:2px solid var(--navy);padding-top:20px;margin:54px 0 17px}h3{font-size:21px;margin:33px 0 12px}p{margin:.75em 0 1em}p img{display:block;max-width:100%;width:100%;height:auto;margin:20px 0}li{margin:.42em 0}ul,ol{padding-left:1.35em}blockquote{font-size:17.5px;margin:1.1em 0;padding:9px 20px;border-left:4px solid var(--gold);background:#f6f8fa}blockquote p{margin:.3em 0}
+.note,footer{font-size:14px;color:var(--muted)}.note{font-weight:650;letter-spacing:.08em;color:var(--teal)}footer{border-top:1px solid var(--line);margin-top:4em;padding:25px 0}.wide{overflow-x:auto;margin:16px 0 20px}table{border-collapse:collapse;border-top:2px solid var(--navy);border-bottom:1px solid var(--navy);font-size:15px;line-height:1.48;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}th,td{padding:9px 12px;text-align:left}th{color:var(--navy);border-bottom:1px solid var(--navy);white-space:nowrap;background:#f1f5f8}tr:nth-child(even){background:#f6f9fb}tr:hover{background:#e9f4ee}td:first-child,th:first-child{font-weight:550}code,pre{font: .89em/1.65 "SFMono-Regular",Consolas,monospace;color:var(--navy);background:#f2f6f9}code{padding:.13em .32em;overflow-wrap:anywhere}pre{padding:14px;overflow-x:auto}pre code{font-size:1em;padding:0}mjx-container[display=true]{overflow:auto hidden;max-width:100%;padding:6px 0}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;color:var(--navy)}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px;padding:15px 0;line-height:1.4}.list a{font-size:14px}input{width:100%;padding:12px;border:1px solid #b1c7da;font:inherit;border-radius:4px}
+@media(max-width:680px){.page{width:calc(100% - 32px);margin-top:20px}body{font-size:16px}nav{gap:4px 13px}nav a{font-size:14px}th,td{padding:7px 9px}h2{margin-top:35px}table{font-size:14px}}
+@media print{.page{margin:0;width:100%}header,footer,nav{display:none}body{font-size:10pt}h1{font-size:20pt}h2,h3{break-after:avoid}h2{font-size:15pt}p img,table{break-inside:avoid}th,td{font-size:8pt;padding:3px}a{text-decoration:none}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head><body><header><strong>Paper A　/　高 Q 腔逆散射</strong><nav><a href="index.html">报告</a><a href="volume.html">三维切片</a><a href="archive.html">图表与数组</a><a href="theory.html">推导</a><a href="freeze.html">预注册</a><a href="handoff.html">复算</a></nav></header><div class="page"><div class="note">INV_SLAM　 ·　 3D MAXWELL　 /　 2026-12-16</div><main><h1 id="六个有限电导腔壁的场解与数值边界">六个有限电导腔壁的场解与数值边界</h1>
+<p>本节只讨论壁面损耗的正演与独立核验。反演仍使用 <a href="freeze.html">冻结页</a> 中的名义 PEC 加均匀体损耗。所有正演均在空气体域令 \(\epsilon_b=1\)，只有目标内部保留规定损耗。六面使用同一 Leontovich 表面阻抗。理想铜与额外表面耗散分别取 \(\sigma=5.8\times10^7\) 和 \(9941.3720\ \mathrm{S/m}\)。第二个数由名义腔的空场首模能量公式确定，仅代表达到相近线宽的等效损耗表面。它不能解释成实际铜板，也不能代表接缝、粗糙度、端口辐射与外部损耗的实测值。</p>
+<h2 id="1-表面条件与无源性">1　表面条件与无源性</h2>
+<p>母程序取 \(e^{-i\omega t}\)。令 \(n\) 从腔内指向金属，真空波阻抗为 \(\eta_0\)，\(h=\eta_0 H\)。长度单位固定为 0.1 m，\(k=0.1\omega/c\)。与题意中正时间号互为共轭，负时间号下采用</p>
+<p>\[Z_s=(1-i)\sqrt{\pi f \mu_0/\sigma},\quad z=Z_s/\eta_0,\quad
+E_t= z h_t\times n,\quad
+d=n\times E=\frac{z}{ik}(\nabla\times E)_t .\]</p>
+<p>此处 \(f\) 为 Hz，程序接口输入 GHz。<a href="https://www.slac.stanford.edu/pubs/slacpubs/11750/slac-pub-11860.pdf#page=3">SLAC-PUB-11860，第 3 页</a> 采用同一时间号、法向与 Leontovich 关系。上式阻抗的量纲用 SI。它描述局部、均匀、厚于趋肤深度的良导体极限。下文只求解这条表面条件，不解析金属内部和尖角的微观边界层。</p>
+<p>记 \(A=\nabla\times\nabla\times-k^2\)，\(P\) 表示对各归一化电流基的展开。PEC 开路响应为 \(G_0=k^2P^T A_{\rm PEC}^{-1}P\)，用原 Ewald 核计算，包括纵向及分布自项。取所有面的正交实切向基 \(q_j\)，把 \(d\) 与切向旋度投到相同基上。设 \(V_j\) 为 \(A V_j=0\) 且 \(n\times V_j=q_j\) 的场，定义</p>
+<p>\[K_{rj}=\int_{\partial\Omega}q_r\cdot\nabla\times V_j\,dS,\qquad
+C_{ji}=-\int_\Omega V_j\cdot P_i\,dV .\]</p>
+<p>对 \(W_i=A_{\rm PEC}^{-1} P_i\)，将 \(V_j\cdot A W_i-W_i\cdot A V_j\) 体积分，PEC 的 \(n\times W_i=0\) 使对应表项消失，余项为 \(-\int q_j\cdot\nabla\times W_i\)。故 \(C\) 就是 PEC 解的旋度迹。体源系数 \(s\) 产生 \(k^2 W s+Vd\)，相应迹为 \(k^2Cs+Kd\)，代回上式得到</p>
+<p>\[(I+izK/k)d=-izkCs,\qquad
+G_z=G_0+izk C^T (I+izK/k)^{-1} C .\]</p>
+<p>在实频避开 PEC 极点时 \(K\) 实对称。对任一实特征值 \(\kappa\)，有</p>
+<p>\[\Im\frac{i k z}{1+i z\kappa/k}=\frac{k\Re z}{|1+i z\kappa/k|^2}\ge0 .\]</p>
+<p>所以 \(G_z^T=G_z\)，且 \((G_z-G_z^*)/(2i)\) 半正定，此处星号表示共轭转置。这个判断只保证表面 Galerkin 系统的互易和无源，不保证截断误差很小。对体素和端口间的所有块施加同一修正，在此基础上才消去材料极化电流和匹配端口。</p>
+<h2 id="2-无需截断法向模态的实现场">2　无需截断法向模态的实现场</h2>
+<p>在坐标轴 \(a\) 的面上写 \(n=s\hat a\)，\(s=\pm1\)。选 \(l,b\) 为另两轴，记 \(p_j=m_j\pi/L_j\)，\(S_j,C_j\) 为归一化正弦、余弦函数。\(C_j\) 在零次取 \(L_j^{-1/2}\)，非零次归一化因子均为 \((2/L_j)^{1/2}\)。面基 \(q=\hat l S_l C_b\) 取 \(m_l=1,\dots,N\) 和 \(m_b=0,\dots,N\)，遍历两种极化与六面，共 \(12N(N+1)\) 项。</p>
+<p>令 \(\gamma^2=k^2-p_l^2-p_b^2\)，\(u=\sin(\gamma r)/\sin(\gamma L_a)\)，正面激励时 \(r=x_a\)，负面时 \(r=L_a-x_a\)。取 \(D=s\epsilon_{lab}\)，对应真空延拓为</p>
+<p>\[V_b=D S_l C_b u,\qquad V_a=-D\frac{p_b}{\gamma^2}S_l S_b u',\qquad V_l=0 .\]</p>
+<p>撇号表示对 \(x_a\) 的导数。由 \(u''=-\gamma^2 u\) 可见 \(\nabla\cdot V=0\)，各分量又满足 Helmholtz 方程，因此满足 Maxwell 旋度方程。输入面的 \(n\times V=q\)，其余五面的切向电场为零。三个旋度分量为</p>
+<p>\[(\nabla\times V)_l=s(1+p_b^2/\gamma^2)u'S_l C_b,\qquad
+(\nabla\times V)_b=-s\frac{p_l p_b}{\gamma^2}u'C_l S_b,\qquad
+(\nabla\times V)_a=-s p_l u C_l C_b .\]</p>
+<p>沿相同法向的测试项，两个切向整数必须分别相等。测试极化 \(r'\) 与源极化 \(l\) 的块为 \((k^2\delta_{r'l}-p_{r'}p_l)/(\gamma\sin(\gamma L_a))\)，同面再乘 \(\cos(\gamma L_a)\)。对另一法向 \(d\) 的面测试，共同切向整数必须相等。沿 \(a\) 的投影用分部积分得到</p>
+<p>\[\int S_a u=-\frac{s p_a C_a(x_{a,s})}{p_a^2-\gamma^2},\qquad
+\int C_a u'=-\frac{s \gamma^2 C_a(x_{a,s})}{p_a^2-\gamma^2}.\]</p>
+<p>其中 \(x_{a,s}\) 为源面坐标。将上述两式代入旋度分量，交叉面元素等于
+\((p_{r'}p_l-k^2\delta_{r'l}) C_a(x_{a,s}) C_d(x_{d,t})/(|p|^2-k^2)\)。
+合并两个面标签即得三个整数。\(C\) 直接对矩形脉冲积分，任一轴上的正弦或余弦因子在中心取值再乘宽度平方根及 \(\sin(pw/2)/(pw/2)\)，法向取 \(p=\gamma\)。这样六面互耦及倏逝场均参与线性求解。程序限定避开裸腔极点的给定实频，未对极点处分开相消的大量做数值补救。</p>
+<h2 id="3-空腔品质因数如何定义">3　空腔品质因数如何定义</h2>
+<p>此处的 \(Q\) 为<strong>没有实体加载端口与目标时的壁损耗品质因数</strong>。以首模 \(E=\hat z S_x S_y/\sqrt{L_z}\) 为例，\(k_0^2=p_x^2+p_y^2\)。归一化旋度在六个面上的平方积分为</p>
+<p>\[U=4p_x^2/L_x+4p_y^2/L_y+2k_0^2/L_z,\qquad
+Q^{(1)}=\frac{\eta_0 k_0^3}{(\Re Z_s) U}.\]</p>
+<p>前两项分别包含两面，每一面的非零阶余弦边值平方为 \(2/L\)。第三项含两端面的全部横向旋度分量。将平均电磁储能乘角频率，除以 \(\frac12\Re Z_s\int |H_t|^2\)，并用 \(\nabla\times E=ik_0 h\)，即得一阶 \(Q^{(1)}\)。等效表面用 \(Q^{(1)}=300\) 解出 \(\sigma\)，两种表面均按 \(\sqrt f\) 更新。</p>
+<p>独立复极点检验将 \(K=u u^T/(k^2-k_0^2)+K_0\)，其中 \(u\) 是上述首模的切向旋度迹，\(u^T u=U\)。对表面矩阵用秩一行列式恒等式，非平凡解条件为</p>
+<p>\[k^2-k_0^2+\frac{i z(k)}{k}u^T(I+iz(k) K_0/k)^{-1}u=0.\]</p>
+<p>从一阶解迭代复频并检验原齐次方程，报告 \(Q=-\Re k/(2\Im k)\)。这个量与装上介质及匹配线路后的总线宽有区别。</p>
+<h2 id="4-数学核对与网格敏感性">4　数学核对与网格敏感性</h2>
+<ul>
+<li><a href="tables/wall_identity.csv">恒等式核对</a> 取面阶 \(N=3\)，在 \(0.997,1.022,1.318\) 倍首模处直接将解析场投回六面。每面 \(32\times32\) Gauss 积分得到边界输入单位阵相对误差不超过 \(5.06\times10^{-15}\)，旋度迹矩阵与解析交叉面公式的差异不超过 \(8.37\times10^{-15}\)。另对 18 个口按 PEC 体模逐个累加法向整数，直接计算 \(C\)。用 512 与 4096 作末项，三频相对差异最大值从 \(5.66\times10^{-6}\) 降至 \(8.64\times10^{-8}\)。正式计算用解析延拓。</li>
+<li><a href="tables/wall_resonance.csv">复极点</a> 取 \(N=6\)。铜在首模处 \(\Re Z_s=11.805\) mΩ，趋肤深度 1.461 μm。其裸腔极点为 \(2.047195755-0.0000446702 i\) GHz，\(Q=22914.54\)。等效表面为 901.657 mΩ 和 111.56 μm，极点 \(2.043828342-0.003406963 i\) GHz，\(Q=299.95\)。额外表面损耗将首模实部下移约 3.412 MHz，单靠匹配 \(Q\) 无法消除此频偏。</li>
+<li><a href="tables/wall_empty.csv">空腔阶数效应</a> 按 \(N=3,6,8\) 逐级求解 11 频、18 口。\(N=6\) 有 504 个边界系数，增加到 864 后，铜与等效表面的空腔匹配响应 \(T_0\) 最大相对差异分别为 \(1.43\times10^{-10}\) 和 \(1.77\times10^{-7}\)。表中相邻阶差归一到后一个阶数。所有 \(N=6\) 空腔原核虚部最小特征值大于 \(5.2\times10^{-9}\)，16 口 \(S\) 的最大奇异值低于 0.991。</li>
+<li><a href="tables/wall_loaded.csv">加载阶数效应</a> 仅用母研究中已经公开的开发形状 −1，按 \(6^3\) 体网、每元 \(5^3\) 采样，检验上述三频的匹配及开路读数。\(N=6\) 对 8 的扣空场最大相对差异为铜 \(3.46\times10^{-11}\) 和等效表面 \(1.71\times10^{-7}\)。这项试验不增加测试样本数，也不约束全部正式体模、频率、端口与网格的最坏误差。</li>
+</ul>
+<h2 id="5-复算与成本">5　复算与成本</h2>
+<p>在本目录运行以下命令。第一步以存档开发件和空腔验证公式及阶数，第二步从冻结种子生成两种壁损耗的正式正演。已有成对输出时跳过该材料。若需全量重算，可在新目录仅复制本目录源文件及 source 子目录后执行。</p>
+<pre><code class="language-bash">export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python walls.py verify loaded
+python walls.py generate
+</code></pre>
+<p><a href="tables/wall_forward.csv">六件逐频正演</a> 的每件两种金属共享无体损耗的 PEC 核。按每件首条铜记录的 <code>pair_wall_s</code> 求和，得到精确双工况程序用时，起点在读取材料生成器之后，终点在全部两种壁损、体内求解、匹配、误差检查与进度输出之后，另行归档的压缩、文件写入与传输排除。相同件号、频率的 <code>shared_pec_s</code> 只计一次。每个 npz 文件的 <code>wall</code> 各分摊一半准备与建核时间，其余为本表面下的单独步骤，不作为双工况总计。空腔与恒等式验证用时 3.716942 s，开发件阶数验证 2.458858 s。两者单列。</p></main><footer>数值仿真　·　<a href="WALL_ZH.md">本页源文件</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/paper_a_vpd_p0p1_validation_20261216">项目源码</a>　·　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216">带数据复现包</a>　·　<a href="../experiment_handbook/">实验手册</a></footer></div></body></html>

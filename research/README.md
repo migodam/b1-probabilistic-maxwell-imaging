@@ -292,3 +292,7 @@ P0-Q通过，限定为QUALIFIED_DISCRETE_FULLWAVE；原两墙体8项完整观测
 ## 3D Maxwell 强散射统一盲测
 
 同一物理合同比较 T4 状态求解、Fresnel 暗室原波和双留出薄壳。 [研究报告](paper2_unified_benchmark_20261208/index.html) · [英文图注](paper2_unified_benchmark_20261208/FIGURE_CAPTIONS.md) · [数据与复算](paper2_unified_benchmark_20261208/handoff.html)
+
+## Paper A　独立 Yee、非理想装置和跨腔成像
+
+高 Q 腔内 512 个自由材料参数，三组各六件，含不收敛与仪器失配的边界。 [报告](paper_a_vpd_p0p1_validation_20261216/index.html) · [切片](paper_a_vpd_p0p1_validation_20261216/volume.html) · [复算](paper_a_vpd_p0p1_validation_20261216/handoff.html)
