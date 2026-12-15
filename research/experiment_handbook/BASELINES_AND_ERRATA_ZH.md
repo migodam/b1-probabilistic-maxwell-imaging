@@ -496,3 +496,10 @@ S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清�
 ## Paper C · 保持连接的最少校准干预
 
 一般前端至少五态。已知互易存在四态例外。无源排支不能验证跨面隔离。四口表征的时变对照计监测与额外物理标准，状态锁定时全部失败。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)
+
+
+<!-- PAPER_B_PLTCM_20261213 -->
+
+## Paper B　控制组和频率定义
+
+式 (17) 纸面 H 在 3 GHz，旧实现四频，历史赢家不同。S1 空场每频 20 上界 45，频间可重分配时为 47。B2 更换分解后重算，B1 纠正 D、E 标签并保留初版。双配平不保证未知介质等回波。 [主文](../paper_b_pltcm_robust_design_20261213/index.html) · [逐件体视图](../paper_b_pltcm_robust_design_20261213/explore.html) · [复现](../paper_b_pltcm_robust_design_20261213/handoff.html)

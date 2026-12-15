@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开算前冻结的设计与比较 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+
+main{max-width:1100px}
+h1{max-width:28ch}
+nav strong{font-size:.84rem} nav{column-gap:1.1rem}
+.scroll{margin:1.4rem 0}
+th,td{max-width:37ch;white-space:normal;min-width:5.5em}
+td:nth-child(1),th:nth-child(1){min-width:7.5em}
+table tr td p{margin:.2em 0}
+td:has(code){min-width:10em}
+blockquote{margin:1.7em 0 2em;padding:.4em 1.15em;border-left:4px solid #00786a;background:#edf6f4}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PAPER B</strong><a href="index.html">研究结果</a><a href="review.html">点评整理</a><a href="theory.html">推导</a><a href="bounds/index.html">跨腔证书</a><a href="pairs/index.html">材料对</a><a href="projection/index.html">公差校正</a><a href="explore.html">逐件看图</a><a href="handoff.html">复算</a></nav><main><h1 id="_1">开算前冻结的设计与比较</h1>
+<p>数据和判据沿用 <a href="../tap_tcm_hardware_codesign_flagship_20261213/">父实验</a>。<a href="data/parents.csv">父观测全集</a>中首批 tap13_01…08 与确认批 confirm13_01…08 已公开，称为历史配对重放。两个批次各四种材料形状，原作者项目 Inv_SLAM 生成。无训练。不能用材料或留出的结果筛选硬件。母文 PDF 第 4 页式 (17) 在 3 GHz 取 H，原 choose.py 在四频取 H，两者分列。</p>
+<h2 id="b1">B1 随机破缺的检验</h2>
+<p>固定 S1、S2 和去屋顶的 S2，另按种子 13121501 抽 128 套。R 40 套只在 S1 错高和倾斜。G 32 套允许侧带内移、倾斜、错高。M 32 套锁定 S2 横向布阵再随机改变错高、倾斜和屋顶。L 24 套为 S2 邻域随机扰动。后两族带有 S2 的设计信息，独立于反演成绩，不能用来声称从零随机即可成功。机械盒统一，净距至少 0.009 λ，宽长、损耗、四驱八寄生、Q50 和工作频率不变。以抽取顺序定义可行随机对照，不按成像结果取中位设计。</p>
+<p>第一阶段用 876 RWG、6³、四频、母研究共同 20 个探测码、单位驻留，报告各自回波。每一候选算校准球下式 (17) 两个版本、D、E、最大化最近带中心距离、未加载 TCM 的有效模式数。D 取全空间 log det(I+M)，E 主项取 27 维低频余弦子空间最小特征值，全空间最小值另列。TCM 取未加载 X u=λ R u、R 归一化，按四馈口激励投影模方除以 1+λ² 加权，用平方和参与率逐频平均，近重根合组。R、G、M、L 全体共用同一候选池。首轮不把回波不等的原始排名当作配平结论。</p>
+<p>第二阶段以 S1 原四频双功率目标为硬约束。每个准则按粗筛排序依次尝试强候选，优先每项前 2 个，保留失败和复用。另按序尝试 R 的前三个可行随机对照及 G、M、L 的首个可行对照。用 1968 RWG、16³ 球、全 6561 态凸包和原选码程序每频 20 码配平。无解时列出不适用性，不改变功率或缩小噪声。所有已入选可行阵列按同一 8³ 球与空场复算。每准则在晋级的公共可行池再排序，另列旧 S2 和平顶。TCM 以粗层准则晋级。主问题为等回波下局部秩与逐件材料误差两项能否同时优于随机、普通信息设计。若不支持，收窄主张。报告未加权的平衡前端点、内外误差和共同留出，材料主指标为配对相对 L²，IoU 为辅。按实际受试独立材料计数，装配抽样和算法不增加件数。</p>
+<h2 id="b4">B4 鲁棒性</h2>
+<p>用空场扣除后的已知球差分构造扰动方向，在公共可行池比较名义、有限制造情形最弱方向及硬件误差子空间消元。未见装配四档 ±0.05 / 0.10 / 0.30 / 0.50 mm，几何随机数配对，附加角度、ESR 与相位联合误差，另列分项试验。设计用扰动与复核抽样分开。数值资源按完整 3D 复算成本分段，先做多次装配的全波复核，再在代表样本上独立细网验证，标明不同精度。零初始化、有界材料和同一原始迭代预算。去切空间反演单独以论文原首批 ±0.3 mm 带噪波检验。B2、B3 和投影诊断各有独立冻结说明。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-pltcm-robust-20261213">复算包</a></footer></body></html>

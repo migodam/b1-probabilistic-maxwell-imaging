@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper B 实验交接与复算 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+
+main{max-width:1100px}
+h1{max-width:28ch}
+nav strong{font-size:.84rem} nav{column-gap:1.1rem}
+.scroll{margin:1.4rem 0}
+th,td{max-width:37ch;white-space:normal;min-width:5.5em}
+td:nth-child(1),th:nth-child(1){min-width:7.5em}
+table tr td p{margin:.2em 0}
+td:has(code){min-width:10em}
+blockquote{margin:1.7em 0 2em;padding:.4em 1.15em;border-left:4px solid #00786a;background:#edf6f4}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PAPER B</strong><a href="index.html">研究结果</a><a href="review.html">点评整理</a><a href="theory.html">推导</a><a href="bounds/index.html">跨腔证书</a><a href="pairs/index.html">材料对</a><a href="projection/index.html">公差校正</a><a href="explore.html">逐件看图</a><a aria-current="page" href="handoff.html">复算</a></nav><main><h1 id="paper-b">Paper B 实验交接与复算</h1>
+<p><a href="index.html">主报告</a> · <a href="review.html">点评整理</a> · <a href="theory.html">逐行推导</a> · <a href="explore.html">交互看图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213">固定版本代码</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-pltcm-robust-20261213">复算包</a></p>
+<h2 id="1">1　最短复核路径</h2>
+<p>下载复算包并保留 <code>research</code> 下的两个同级目录。<code>paper_b_pltcm_robust_design_20261213</code> 包含本轮数据和脚本。<code>tap_tcm_hardware_codesign_flagship_20261213</code> 是父研究，提供有限带与腔体 RWG 核、反演、标准件、材料、既有噪声及端口波。无需私有会话、原稿文件、在线服务或 GPU。中文正文在 Markdown 和 HTML 中均可阅读，离线无 MathJax 时可读 Markdown。交互图的数组和脚本全部内嵌。</p>
+<p>在本轮目录运行。实跑平台为 Mac mini、M4、24 GB、Python 3.13.13、NumPy 2.5.3、SciPy 1.18.1、Matplotlib 3.11.1。C++17 用于 Galerkin 积分核。数值实验采用双精度，每个进程 BLAS 单线程。Linux 具备动态库分支，未在该平台重复测量。</p>
+<pre><code>python3 -m venv /tmp/paperb-env
+export PYTHON=/tmp/paperb-env/bin/python
+&quot;$PYTHON&quot; -m pip install -r requirements.txt
+bash reproduce.sh --witness
+bash reproduce.sh --verify</code></pre>
+<ul>
+<li><code>--witness</code> 不需要重做体积正演。读取高保真阻抗、标定球、计划、三份证书，直接核对 18 套双配平与全态余谱最大值。可用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/verify_b.py">verify_b.py</a> 检查算法。式中的 \(X,D\) 是共同试探矩阵，与逆解初值无关。</li>
+<li><code>--verify</code> 在新缓存上完整实跑。除上述复核，独立从各 12 口矩阵生成主动差分，重加逐实轴噪声，核对原目标残差、每件材料、清洁 H 和 O。依次复核软权、已知球初值、第二批装配、跨腔整数证明、难分对和投影分支。<a href="data/replay.txt">本轮数值复读输出</a> 含被复现的旧分解故障示例。该示例的误差属于故障路径，不是正式证书残差。</li>
+<li><code>--figures /绝对路径/新图目录</code> 从保存数组重画主图与交互体视图。三个专题提供独立图与复算入口。</li>
+<li><code>--all</code> 在新的独占目录重算长流程，保留父实验和本轮对照输入。建议在外置盘预留 15 GB 以上，机器紧张时减小并发。全流程按阶段执行过，分支调度并行并复用完成项。未把合并命令再从零串行跑一遍。浮点库、编译器和局部优化器的差异可能改变贪心顺序或迭代停止点。</li>
+</ul>
+<pre><code>JOBS=2 bash reproduce.sh --all /absolute/path/paper-b-rerun
+bash bounds/reproduce.sh --verify
+bash pairs/reproduce.sh --verify
+bash projection/reproduce.sh --arrays</code></pre>
+<p>全流程分阶段按 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/reproduce.sh">总入口</a> 顺序执行。主设计阶段以 <code>PB_OUT</code> 为数值输出，以 <code>PB_SCR</code> 为可重建缓存。投影分支的 <code>P6_SCR</code> 与主实验分开，<code>PB_PROJ</code> 指向它，<code>PB_PROJ_DATA</code> 指向该分支输出。延续单个中断阶段时沿用相同输出根和同一布局，不改变模型后继续读旧缓存。若换设备、单位或候选种子，请为该实验新建目录。B3 首个配平随机对照由 <a href="pairs/inputs/matched.json">存档几何与码表</a> 指定，用于防止重跑时改变统计对象。</p>
+<h2 id="2">2　哪些数据可以进入求解器</h2>
+<p><a href="data/parents.csv">父观测 498 条</a> · <a href="data/observations.csv">本轮 778 条</a> · <a href="../experiment_handbook/index.html">实验手册</a>。作者项目生成并公开首批 <code>tap13_01</code> 至 <code>08</code> 及确认批 <code>confirm13_01</code> 至 <code>08</code>。新生成的布局和装配已用于本轮判读。未经重新冻结的后续试验不得将这些材料称作未曝光确认。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>数据与合法输入</th>
+<th>离线评价和恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名义两批 128 + 40 条</td>
+<td><code>data/legal/new</code> 和 <code>confirm</code>，每个布局的 <code>y[j]</code> 含四频各 20 码、四口上三角 10 个复波</td>
+<td><code>data/waves</code> 或母研究 <code>data/offline/waves</code> 的 16³ 阻抗仅供模拟和核验</td>
+</tr>
+<tr>
+<td>同格装配 384 条</td>
+<td><code>data/legal/条件/布局/编号.npz</code> 的 <code>y[0]</code>，与名义第一批共用噪声方向</td>
+<td><code>data/stress</code> 的位姿、电路和真阻抗只供离线使用</td>
+</tr>
+<tr>
+<td>跨格装配共 56 条</td>
+<td>原 S2 的 <code>projection/data/lots/legal.npz</code> 八件，另有 <code>data/transfer/legal</code> 六种新计划的 48 条</td>
+<td>八个标准化装配方向与第二批一一配对。S2 复用完整网络，主动读出重新生成</td>
+</tr>
+<tr>
+<td>有限对 170 条</td>
+<td>17 对公开构造，给定二选一备选，允许选码</td>
+<td><code>pairs/data</code> 的原波、双端阻抗、方向、交叉读数、迭代历史和误差证书</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一编号、装置、条件的不同反演权重和初值共用同一测量。无任何一次把离线评分用真值、投影材料、留出或真实装配用作估计输入。标定球为已知标准件。未使用内容相似的其他论文测量。</p>
+<h2 id="3">3　脚本与结果的对应关系</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>计算入口</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何、晋级与计划</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/common_b.py">采样与指标</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/pool_b.py">粗筛</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/promote.py">晋级</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/fast.py">刚体块复用</a></td>
+<td><a href="data/pool.csv">抽样池</a> · <a href="data/trials.csv">晋级记录</a> · <a href="data/balanced.csv">主池</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/data/high">计划目录</a></td>
+</tr>
+<tr>
+<td>历史候选和选择敏感性</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/check_design.py">换分解复核</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/literal.py">历史重放</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/rescue.py">修复可行性</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/modal_retest.py">模态复算</a></td>
+<td><a href="data/legacy.csv">旧定义复算</a> · <a href="data/literal/plan.json">补充计划</a> · <a href="data/tcm.csv">模态参与率</a></td>
+</tr>
+<tr>
+<td>误差切线及全码上界</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/rugged.py">反设计</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/joint_bound.py">上界</a></td>
+<td><a href="data/robust.csv">17 套比较</a> · <a href="data/stress_picks.json">选型</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/data/joint">证书矩阵</a></td>
+</tr>
+<tr>
+<td>原始反演</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/acquisition.py">模拟</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/stress_gen.py">装配生成</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/fit_b.py">估计</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/score_b.py">计分</a></td>
+<td><a href="data/samples.csv">主表</a> · <a href="data/continued.csv">延长结果</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/data/reads">预测复波</a></td>
+</tr>
+<tr>
+<td>同波交叉与初值补充</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/cross_fit.py">软权</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/cross_score.py">配对</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/start_fit.py">球初值</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/start_score.py">离线方向</a></td>
+<td><a href="data/cross/samples.csv">软权</a> · <a href="data/cross/gate.csv">门控</a> · <a href="data/starts/samples.csv">起点</a> · <a href="data/starts/diagnosis.csv">方向检验</a></td>
+</tr>
+<tr>
+<td>跨格装配</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/transfer_gen.py">生成</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/transfer_fit.py">拟合</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/transfer_score.py">评价</a></td>
+<td><a href="data/transfer/summary.csv">分组</a> · <a href="data/transfer/samples.csv">逐件</a> · <a href="data/transfer/continued.csv">延长</a></td>
+</tr>
+<tr>
+<td>专题</td>
+<td><a href="bounds/index.html">跨腔</a> · <a href="pairs/index.html">非线性两点</a> · <a href="projection/index.html">原计划装配</a></td>
+<td>各自的 <code>data</code>、<code>reproduce.sh</code>、冻结条件与核验程序</td>
+</tr>
+<tr>
+<td>展示与登记</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/graphics_b.py">设计图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/outcomes.py">成像图</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/viewer.py">交互</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/render_b.py">报告</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/register_b.py">手册</a></td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/figures">主图 SVG 与 PDF</a> · <a href="explore.html">可旋转体视图</a> · <a href="data/observations.csv">逐件观测索引</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>data/fits</code> 保存每件最优原目标材料 <code>x</code>、四频 12 口阻抗 <code>z</code>、白化主动残差 <code>raw</code>、迭代历史 <code>hist</code>、停止标记及费用。历史列依次为目标、残差平方、正则、阻尼、接受指示、非零体元、状态残差与原始残差范数。触顶重放保存在 <code>continuations</code> 或专题的 <code>long</code>，主表仍用 48 次。同一件条件门控不另算作一次估计。缩写 <code>E</code> 在硬件设计指弱方向准则，在成像的后缀指原始扣空，<code>S</code> 指标准球软化，<code>G</code> 指依据原始训练 RMS 的门控。</p>
+<h2 id="4">4　实测计算开销</h2>
+<p><a href="data/costs.csv">分项账表</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/costs.py">汇总程序</a> · <a href="data/overlap.csv">并行重合记录</a>。机器共享，表中墙秒按各项时钟求和，反映计算任务量，不能当作从开始到交付的经过时间。峰值按最大单进程 RSS 计，不代表并发总内存。主求解成本包括读取标称模型的准备时间。已有母研究数据的首次生成费用另见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/tap_tcm_hardware_codesign_flagship_20261213/HANDOFF_ZH.md">母研究交接</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th style="text-align: right;">分项墙秒</th>
+<th style="text-align: right;">有记录的 CPU 秒</th>
+<th style="text-align: right;">峰值 MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主设计、全态共同误差、各类新波、976 次拟合及 46 次延长</td>
+<td style="text-align: right;">14,109.13</td>
+<td style="text-align: right;">10,341.76</td>
+<td style="text-align: right;">2,418.0</td>
+</tr>
+<tr>
+<td>跨腔、连续调谐及证书复核</td>
+<td style="text-align: right;">919.14</td>
+<td style="text-align: right;">641.59</td>
+<td style="text-align: right;">829.4</td>
+</tr>
+<tr>
+<td>有限材料对与交叉读出</td>
+<td style="text-align: right;">805.34</td>
+<td style="text-align: right;">550.19</td>
+<td style="text-align: right;">1,102.2</td>
+</tr>
+<tr>
+<td>原码本公差、224 次拟合及 4 次延长</td>
+<td style="text-align: right;">1,027.62</td>
+<td style="text-align: right;">688.65</td>
+<td style="text-align: right;">1,275.9</td>
+</tr>
+<tr>
+<td>另计四个重合前向频点、一次装配、一次拟合和 B3 前期试算</td>
+<td style="text-align: right;">216.42</td>
+<td style="text-align: right;">157.60</td>
+<td style="text-align: right;">已计入各项峰值</td>
+</tr>
+<tr>
+<td>有记录项合计</td>
+<td style="text-align: right;">17,077.65</td>
+<td style="text-align: right;">12,379.79</td>
+<td style="text-align: right;">2,418.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一项中部分日志只保留墙秒，评分 CPU、早期中断任务、编译、画图、重复核验和打包也未统一计时，合计仅为留存项。六个重合端点的产生是并发处理相遇，唯一保留的结果参与评分，重合计算不增加材料数。</p>
+<p>主阵列粗筛 876 边、6³，主模型 1,968 边、8³ 反演，标定和名义真值 16³。投影分支另有细金属对照。两次完整组装对刚体复用的材料导数相对差小于 \(9.44\times10^{-13}\)。新缓存验证的主动带噪波复数最大绝对差小于 \(5.46\times10^{-15}\)，主表留出相对误差的最大重算差小于 \(2.17\times10^{-13}\)。这些是离散求解和实现一致性，不能据此声称连续场达到同样精度。</p>
+<h2 id="5">5　更正与已知限制</h2>
+<ul>
+<li>初次汇总将 D 与 E 的细层赢家覆盖为粗筛第一名。材料评分前修正为 G013 和 G024，保留<a href="data/errata/picks_before_label_fix.json">原始标签</a>、<a href="data/picks.json">更正标签</a>和 G031、M030 端点。程序曾出现行列式浮点警告，另用正定分解复算选码。病态最小奇异值读 <code>recheck.csv</code>，不从 Gram 矩阵的截断零判断。</li>
+<li>B2 发现本机一次 SciPy Cholesky 调用返回的非目标三角区有残留，直接当三角矩阵相乘会污染结果。旧五条和综合脚本分离保留，改用显式三角或 NumPy 分解验证 Gram，另一路遍历全部状态。B3 另以 SVD 路线计算。见<a href="bounds/data/audit.json">跨腔复核</a>和<a href="pairs/data/check.json">两点复核</a>。该故障结论只限定到此环境和路径。</li>
+<li>公差每条带 3 个位置与 1 个倾角，加 12×3 支路 ESR 和相位，共 120 个量。没有对腔体整体尺寸、接缝、介质损耗模型、温漂或随机供电另建误差列。每件材料只配一个实际模拟误差方向，不能分离材料难度与装配难度。较大 RMS 也可能源于局部求解停滞。上述边界均保留在主结论。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-pltcm-robust-20261213">复算包</a></footer></body></html>

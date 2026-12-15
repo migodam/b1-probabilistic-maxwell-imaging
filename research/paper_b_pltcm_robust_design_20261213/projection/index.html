@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打开材料奇模，也打开了装配误差通道 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+
+main{max-width:1100px}
+h1{max-width:28ch}
+nav strong{font-size:.84rem} nav{column-gap:1.1rem}
+.scroll{margin:1.4rem 0}
+th,td{max-width:37ch;white-space:normal;min-width:5.5em}
+td:nth-child(1),th:nth-child(1){min-width:7.5em}
+table tr td p{margin:.2em 0}
+td:has(code){min-width:10em}
+blockquote{margin:1.7em 0 2em;padding:.4em 1.15em;border-left:4px solid #00786a;background:#edf6f4}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PAPER B</strong><a href="../index.html">研究结果</a><a href="../review.html">点评整理</a><a href="../theory.html">推导</a><a href="../bounds/index.html">跨腔证书</a><a href="../pairs/index.html">材料对</a><a aria-current="page" href="../projection/index.html">公差校正</a><a href="../explore.html">逐件看图</a><a href="../handoff.html">复算</a></nav><main><h1 id="_1">打开材料奇模，也打开了装配误差通道</h1>
+<p><strong>在同一组模拟装配偏差下，S2 对 S1 的材料误差优势随估计方式翻转。</strong> 只扣除各自模拟实机空场时，S2 的相对 L² 误差 8 件均更差。两机各自按已知球的装配灵敏度做方差软加权后，S2 的 8 件均更好。S2 自身的中位误差从 2.030 降至 0.568，原四项绝对门槛仍只有 1 件通过。标称模型匹配时，软加权使同一批 S2 的 8 件都变差。这个反例提示，应先判断模型是否失配。</p>
+<p><img alt="灵敏度谱、真实材料与装配误差能量留存、按材料配对的标称和扰动终点" src="data/projection.svg" /></p>
+<p>图中左列在标准球处展开。中列是真正被测目标、装配差与热噪声经同一算子后的能量比例，按对数轴绘制。右列细线为逐件模拟装配结果，粗线为中位数。后续八台独立装配的门控检验另列。</p>
+<h2 id="1">1　为什么要在扣空模型上求导</h2>
+<p>母研究 <a href="../../tap_tcm_hardware_codesign_flagship_20261213/">Pillar 2</a> 的空场扣除给出 \(y=\Delta S(x,\theta)+n\)，其中 \(\Delta S(x,\theta)=S(x,\theta)-S(0,\theta)\)。若直接对空腔的 \(\Delta S\) 求装配导数，就会得到恒为零的切线。这里取已知半径 \(0.075\lambda_0\)、对比度 1.5 的中心标定球，按 8³ 体元取体积分数。几何误差的影响随目标而变，所以再对空扣初解重算一次切线，检验固定标定球的局限。</p>
+<p>同一件材料有 S1 和 S2、标称和原 <code>tol100</code> 四组带噪数据。<code>tol100</code> 是原项目一组固定的几何与电路联合扰动。每台装置 12 条金属带，单条 3 个安装坐标各 ±0.30 mm，倾角 ±1°，每口 3 个支路的串联等效电阻误差 ±10%、相位 ±1°。同一支路参数跨频率共享。同物体与同一装配的重复条件都做配对，不外推到制造良率。前三节只涉及首批 8 件已曝光模拟材料。</p>
+<p>四频 \(2.70,3.00,3.15,3.50\) GHz、每频 20 码。对 4 个驱动口上三角的 10 个独立复数观测逐码乘 \(\sqrt{w}/0.0004\)，把全部实部和虚部依次堆叠成 1600 维实向量。记白化材料导数为 \(J\)、装配与电路导数为 \(B\)。\(B\) 的列对应半量程归一化后的无量纲误差，48 列机械量、72 列电路量。若误差独立均匀分布在 \([-1,1]\)，每列参数方差为 \(1/3\)。</p>
+<p><a href="freeze.html">冻结方案</a> · <a href="data/parents.csv">原观测索引</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/fit.py">在线实现</a> · <a href="data/samples.csv">逐件结果</a></p>
+<h2 id="2">2　如何压制误差而不改变材料参数化</h2>
+<p>对给定残差 \(r\)，先把附加项写成 \(r+B\eta\)。无先验时最小范数解为 \(\eta_*=-B^\dagger r\)。代回后得到 \(\|(I-BB^\dagger)r\|^2\)。有方差约束时取二次罚 \(3\|\eta\|^2\)，正规方程给出</p>
+<p>\[
+\eta_*=-(B^TB+3I)^{-1}B^Tr,\qquad
+\min_\eta\bigl(\|r+B\eta\|^2+3\|\eta\|^2\bigr)
+=r^T(I+BB^T/3)^{-1}r.
+\]</p>
+<p>最后一步用 \((I+BB^T/3)[I-B(B^TB+3I)^{-1}B^T]=I\) 直接验证。代价只用了均匀误差的二阶矩，未对均匀分布精确边缘化，也未施加绝对硬界。令 \(B=U\,{\rm diag}(s_i)V^T\)，左因子为 \(W=I-U\,{\rm diag}(a_i)U^T\)，实际求解中同时替换 \(r\mapsto Wr\) 和 \(J\mapsto WJ\)，从而 \(M_{x|\theta}=J^TW^TWJ\)。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>记号</th>
+<th>误差导数展开点</th>
+<th>\(a_i\)</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>无</td>
+<td>0</td>
+<td>原始主动扣空反演</td>
+</tr>
+<tr>
+<td>H</td>
+<td>已知球</td>
+<td>\(\mathbf 1_{s_i&gt;10^{-6}s_1}\)</td>
+<td>硬投影，丢弃可见误差子空间</td>
+</tr>
+<tr>
+<td>S</td>
+<td>已知球</td>
+<td>\(1-(1+s_i^2/3)^{-1/2}\)</td>
+<td>方差软化</td>
+</tr>
+<tr>
+<td>A</td>
+<td>同件 E 估计</td>
+<td>同 S</td>
+<td>先付出 E 的反演与导数重算，再固定权重从零重解</td>
+</tr>
+</tbody>
+</table></div>
+<p>每次使用相同的 \(0\le x_i\le4\)、平滑绝对差正则、零初始、上限 48 次评估。H、S、A 均在完整非线性正演上保留固定的 \(W\)。没有在线读取真装配、标称目标的无噪波、材料真值或留出。在失配实验中，A 只用同一条失配观测的 E 估计。A 的权重依赖观测，不可将其简单算作预先固定策略或声称达到独立高斯信息界。</p>
+<h3 id="21-48">2.1　用互易伴随计算 48 个几何方向</h3>
+<p>以 \(Z\) 表示裸金属阻抗，\(P\) 为端口馈电矩阵，\(F\) 为金属到体网格的场，\(G\) 为体积自由空间算子，\(X\) 为重复三分量的对比度对角阵，\(q=jk/\eta_0\)。给定单位口电流的列组，消去体场之后有</p>
+<p>\[
+(Z-qF^TLF)j_x=PZ_p(x),\qquad P^Tj_x=I,\qquad
+L=X(I-GX)^{-1}=(I-XG)^{-1}X=L^T .
+\]</p>
+<p>由于固定电流使 \(P^T\,{\rm d}j_x=0\)，左乘 \(j_x^T\) 可消掉电流导数。单条金属带刚体位移或倾转保持端口索引、馈电方向和带内自阻抗不变，\(G,X\) 此处固定，于是</p>
+<p>\[
+{\rm d}Z_p(x)=j_x^T({\rm d}Z)j_x
+-q\big[( {\rm d}Fj_x)^T XE_x+(XE_x)^T{\rm d}Fj_x\big],\qquad
+E_x=(I-GX)^{-1}Fj_x .
+\]</p>
+<p>令 \(j_0=Z^{-1}P(P^TZ^{-1}P)^{-1}\)，反演端的体积回代直接给出 \(E_x\)，再由 \(j_x=j_0+q(I-j_0P^T)Z^{-1}F^TXE_x\) 得到带电流。只需为移动带的互阻抗行和场列做 \(10^{-4}\) 归一化步长的中心差分，互阻抗的另一半由转置补全。近远积分分支固定在标称位置。上式中的转置均为普通转置。每码有 \(i=2\sqrt{50}(Z_p+L_c)^{-1}P_A\)，驱动口入射相位为零时</p>
+<p>\[
+{\rm d}S_c=\tfrac12 i^T({\rm d}Z_p+{\rm d}L_c)i .
+\]</p>
+<p>分别计算有物体与空场的导数并相减。被动口相位使用 \(\Gamma=(z-50)/(z+50)\)，由 \(\Gamma\mapsto\Gamma e^{j\phi}\) 得 \(\mathrm{d}z/\mathrm{d}\phi=j(z^2-50^2)/100\)，\(\phi\) 以弧度计。驱动口相位给每条差分波乘收发两端相位因子。实白化后才使用欧氏投影。</p>
+<h3 id="22">2.2　镜像同时控制两个切空间</h3>
+<p>S1 的激励与观测对垂直反射保持不变。令 \(R\) 为材料垂直反射，\(D\) 翻转带高度和倾角两组误差的符号，其余参数不变。反射翻转所有口电压参考方向，双端测得的波比不变，故 \(\Delta S(Rx,D\theta)=\Delta S(x,\theta)\)。在球背景和 \(\theta=0\) 处分别求导得到 \(JR=J\) 和 \(BD=B\)。这同时消掉奇材料扰动与 24 个高度、倾角误差方向。S1 数值上这 24 列的最大白化范数为 \(1.204\times10^{-7}\)。S2 高度和倾角两组的最小列范数分别为 2.768 和 12.377。对非对称目标，S1 的同一消去结论不再自动成立。</p>
+<p>下面的可检秩按 \(0.1\sqrt{512}\) 乘以 \(WJ\) 后奇异值达到 1 的数量计，能量为 \(\|WJ\|_F^2/\|J\|_F^2\)。此处均在<strong>标定球</strong>展开。原文 37 和 67 对应空背景，两表不能混用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>装置</th>
+<th style="text-align: right;">误差数值秩</th>
+<th style="text-align: right;">E 秩 / 奇秩</th>
+<th style="text-align: right;">H 秩 / 奇秩</th>
+<th style="text-align: right;">S 秩 / 奇秩</th>
+<th style="text-align: right;">H 能量</th>
+<th style="text-align: right;">S 能量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">40 / 0</td>
+<td style="text-align: right;">34 / 0</td>
+<td style="text-align: right;">36 / 0</td>
+<td style="text-align: right;">3.79%</td>
+<td style="text-align: right;">6.79%</td>
+</tr>
+<tr>
+<td>S2</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">77 / 45</td>
+<td style="text-align: right;">63 / 35</td>
+<td style="text-align: right;">67 / 37</td>
+<td style="text-align: right;">7.44%</td>
+<td style="text-align: right;">11.21%</td>
+</tr>
+</tbody>
+</table></div>
+<p>H 仅去掉 S1 的 6% 和 S2 的 7.5% 数据维数，却损失 96.21% 和 92.56% 的总材料导数能量。材料灵敏度集中在很少几个强方向，因而仍可保留不少过阈方向。\(0\preceq W^TW\preceq I\) 推出同一装置同一展开点的有效信息不可能超过名义值，失配时改善来自误差偏差的削弱。</p>
+<h2 id="3">3　全波端点是否改善</h2>
+<p>固定 1968 条 RWG 边。16³ 参考场上模拟测量，反演用 8³ 自由体元，直接按分片常值重叠在细网评分。内部为真值 \(\chi\ge0.30\)，内部相对误差只计该区，背景列为其余区域 RMS，体积比按同一阈值。共同留出使用 S1 名义结构的 3 GHz 隐藏八口和 3.6 GHz 全十二口，分别取 36 和 78 个互易上三角复差分波，按清洁真值波范数计相对误差。它们测量恢复出的材料在共同装置上的预测能力。这里的 H 波与方法 H 分属观测和估计两个记号。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>模拟装配</th>
+<th>方法</th>
+<th style="text-align: right;">材料 L²</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">体积比</th>
+<th style="text-align: right;">H 波</th>
+<th style="text-align: right;">带外波</th>
+<th style="text-align: right;">双波过门</th>
+<th style="text-align: right;">四项过门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>E</td>
+<td style="text-align: right;">1.0183</td>
+<td style="text-align: right;">0.7417</td>
+<td style="text-align: right;">0.3473</td>
+<td style="text-align: right;">0.3221</td>
+<td style="text-align: right;">1.398</td>
+<td style="text-align: right;">0.0310</td>
+<td style="text-align: right;">0.0676</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>H</td>
+<td style="text-align: right;">0.6406</td>
+<td style="text-align: right;">0.5395</td>
+<td style="text-align: right;">0.1415</td>
+<td style="text-align: right;">0.5366</td>
+<td style="text-align: right;">1.220</td>
+<td style="text-align: right;">0.0170</td>
+<td style="text-align: right;">0.0318</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>S</td>
+<td style="text-align: right;">0.6319</td>
+<td style="text-align: right;">0.5298</td>
+<td style="text-align: right;">0.1430</td>
+<td style="text-align: right;">0.5360</td>
+<td style="text-align: right;">1.223</td>
+<td style="text-align: right;">0.0091</td>
+<td style="text-align: right;">0.0235</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>A</td>
+<td style="text-align: right;">0.6332</td>
+<td style="text-align: right;">0.5308</td>
+<td style="text-align: right;">0.1433</td>
+<td style="text-align: right;">0.5297</td>
+<td style="text-align: right;">1.245</td>
+<td style="text-align: right;">0.0087</td>
+<td style="text-align: right;">0.0230</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>E</td>
+<td style="text-align: right;">2.0296</td>
+<td style="text-align: right;">1.2421</td>
+<td style="text-align: right;">0.7123</td>
+<td style="text-align: right;">0.1330</td>
+<td style="text-align: right;">0.488</td>
+<td style="text-align: right;">0.0605</td>
+<td style="text-align: right;">0.1007</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>H</td>
+<td style="text-align: right;">0.5956</td>
+<td style="text-align: right;">0.5229</td>
+<td style="text-align: right;">0.1145</td>
+<td style="text-align: right;">0.6115</td>
+<td style="text-align: right;">1.172</td>
+<td style="text-align: right;">0.0507</td>
+<td style="text-align: right;">0.0649</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>S</td>
+<td style="text-align: right;">0.5683</td>
+<td style="text-align: right;">0.4768</td>
+<td style="text-align: right;">0.1210</td>
+<td style="text-align: right;">0.6265</td>
+<td style="text-align: right;">1.213</td>
+<td style="text-align: right;">0.0302</td>
+<td style="text-align: right;">0.0434</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>A</td>
+<td style="text-align: right;">0.5921</td>
+<td style="text-align: right;">0.5029</td>
+<td style="text-align: right;">0.1239</td>
+<td style="text-align: right;">0.6154</td>
+<td style="text-align: right;">1.276</td>
+<td style="text-align: right;">0.0188</td>
+<td style="text-align: right;">0.0342</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>表内连续值均为中位数，最后两列为每 8 件中的通过数。双波要求两项各不高于 0.10。四项再交材料 L² ≤ 0.45 和 IoU ≥ 0.65。S2 的 S 相比 E，四指标在 8 件上都严格改善，只有 <code>tap13_08</code> 过四项门。若留出真值改为一次带噪波，S2 的 S 只有 2 件过双波门。</li>
+<li>S2 的 S 相比 H，材料 L² 逐件 8 胜。相比 A，S 的材料 6 胜，但 H 波和带外误差中位数更高。重算目标相关切线的收益随任务变化。S1 的 S 与 H 相比，背景 RMS 和 IoU 中位数也没有同步改善。</li>
+<li>用完整拟合复波衡量，S2 的 S 反而把白化原残差从 4.571 增至 6.692。它容许拟合残差在疑似装配误差方向上变大。加权后按 \(\sqrt{\mathrm{tr}(W^TW)}\) 归一，S 的残差为 1.087。选择估计器时只能看初次 E 的原残差，不能混用不同度量。</li>
+<li>标称模型是重要反例。S1 的 E、H、S、A 误差为 0.6075、0.6472、0.6400、0.6389，S2 分别为 0.5016、0.5999、0.5593、0.5573。两台的 S 相比 E 均为 0 胜。S2 四项通过数从 E 的 3 降至 S 的 1。盲目压低误差方向的权重会损失可用材料信息。</li>
+</ul>
+<p><a href="data/summary.csv">完整汇总和胜负</a> · <a href="data/audit.npz">原始波与投影分量</a> · <a href="data/sections.svg">三切面矢量原图</a></p>
+<p><img alt="8 件原始分辨率的切面与阈值支撑体积" src="data/sections.svg" /></p>
+<h3 id="31">3.1　真正被去掉的量</h3>
+<p>用配对同噪声的测量消去热噪声。记标称对象差分无噪主动波为 \(m\)，真实失配影响为 \(g=\Delta S(x,\theta)-\Delta S(x,0)\)。二者均已白化。只在离线评价阶段按件计算 \(\|Wv\|^2/\|v\|^2\) 后取中位数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>装置及权重</th>
+<th style="text-align: right;">真实材料 \(m\)</th>
+<th style="text-align: right;">工差项 \(g\)</th>
+<th style="text-align: right;">热噪声</th>
+<th style="text-align: right;">工差白化范数变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 H</td>
+<td style="text-align: right;">1.07%</td>
+<td style="text-align: right;">11.53%</td>
+<td style="text-align: right;">94.17%</td>
+<td style="text-align: right;">153.0 → 51.9</td>
+</tr>
+<tr>
+<td>S1 S</td>
+<td style="text-align: right;">3.58%</td>
+<td style="text-align: right;">11.99%</td>
+<td style="text-align: right;">95.49%</td>
+<td style="text-align: right;">153.0 → 53.0</td>
+</tr>
+<tr>
+<td>S1 A</td>
+<td style="text-align: right;">4.27%</td>
+<td style="text-align: right;">12.15%</td>
+<td style="text-align: right;">95.57%</td>
+<td style="text-align: right;">153.0 → 53.2</td>
+</tr>
+<tr>
+<td>S2 H</td>
+<td style="text-align: right;">0.71%</td>
+<td style="text-align: right;">0.20%</td>
+<td style="text-align: right;">93.15%</td>
+<td style="text-align: right;">265.6 → 12.2</td>
+</tr>
+<tr>
+<td>S2 S</td>
+<td style="text-align: right;">3.33%</td>
+<td style="text-align: right;">0.39%</td>
+<td style="text-align: right;">94.65%</td>
+<td style="text-align: right;">265.6 → 16.4</td>
+</tr>
+<tr>
+<td>S2 A</td>
+<td style="text-align: right;">4.89%</td>
+<td style="text-align: right;">0.44%</td>
+<td style="text-align: right;">94.96%</td>
+<td style="text-align: right;">265.6 → 17.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>S2 球软权保留的真实材料白化范数中位数为 206.8，硬投影为 93.7。球软权把工差项压到了白化热噪声典型范数 \(\sqrt{1600}=40\) 以下，同时保留多于硬投影的材料能量。S1 的工差剩余范数仍约 53，且占比高于材料。指标仅描述能量覆盖，不能单凭两种能量的比值推断某个材料方向或具体图像必然改善。</p>
+<h2 id="4">4　从同一台装配到八台不同装配</h2>
+<p>首批解封后，S2 标称 E 的原残差 RMS 为 0.990 至 1.020，原装配扰动下为 2.340 至 6.630。由此提出补充门控 G，先运行 E，若其训练白化残差 \(\|r_E\|/40&gt;1.25\) 则改用 S，否则沿用 E。<a href="checkpoint.html">补充冻结</a> 在新增装配数据生成前写入，后续不改门限。阈值来自首批经验，无法由热噪声单独 给出对任意离散误差和反演先验都有效的失配检验。</p>
+<p>补充复用 <code>confirm13_01</code> 到 <code>confirm13_08</code> 的 8 件已曝光材料和原 S2 标称带噪波，另生成 8 台独立装配，一台对应一件，保持同件标称测量的热噪声。各自的几何与电路扰动在四频间固定。每台均用原名义 S2 等回波设计的驻留，不根据实际装配重配平。确认组没有参与首批阈值选择，但材料来自已发表队列。此处改变的是装配实现，不能把频点或同件的两种装配计成更多独立样本。<strong>每件只落到一台新装配，硬件抽样和材料难度仍有混杂。</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>确认组 S2</th>
+<th>方法</th>
+<th style="text-align: right;">材料 L²</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H 波</th>
+<th style="text-align: right;">带外波</th>
+<th style="text-align: right;">双波过门</th>
+<th style="text-align: right;">四项过门</th>
+<th style="text-align: right;">8 件拟合墙秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标称</td>
+<td>E</td>
+<td style="text-align: right;">0.5100</td>
+<td style="text-align: right;">0.4225</td>
+<td style="text-align: right;">0.1057</td>
+<td style="text-align: right;">0.6874</td>
+<td style="text-align: right;">0.0039</td>
+<td style="text-align: right;">0.0130</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">15.37</td>
+</tr>
+<tr>
+<td>标称</td>
+<td>S</td>
+<td style="text-align: right;">0.5627</td>
+<td style="text-align: right;">0.4941</td>
+<td style="text-align: right;">0.1142</td>
+<td style="text-align: right;">0.6335</td>
+<td style="text-align: right;">0.0166</td>
+<td style="text-align: right;">0.0273</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.25</td>
+</tr>
+<tr>
+<td>标称</td>
+<td>G</td>
+<td style="text-align: right;">0.5100</td>
+<td style="text-align: right;">0.4225</td>
+<td style="text-align: right;">0.1057</td>
+<td style="text-align: right;">0.6874</td>
+<td style="text-align: right;">0.0039</td>
+<td style="text-align: right;">0.0130</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">15.37</td>
+</tr>
+<tr>
+<td>八台新装配</td>
+<td>E</td>
+<td style="text-align: right;">2.0642</td>
+<td style="text-align: right;">1.2514</td>
+<td style="text-align: right;">0.6794</td>
+<td style="text-align: right;">0.1448</td>
+<td style="text-align: right;">0.0543</td>
+<td style="text-align: right;">0.0876</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">28.32</td>
+</tr>
+<tr>
+<td>八台新装配</td>
+<td>S</td>
+<td style="text-align: right;">0.5995</td>
+<td style="text-align: right;">0.5118</td>
+<td style="text-align: right;">0.1233</td>
+<td style="text-align: right;">0.6042</td>
+<td style="text-align: right;">0.0144</td>
+<td style="text-align: right;">0.0318</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">14.02</td>
+</tr>
+<tr>
+<td>八台新装配</td>
+<td>G</td>
+<td style="text-align: right;">0.5995</td>
+<td style="text-align: right;">0.5118</td>
+<td style="text-align: right;">0.1233</td>
+<td style="text-align: right;">0.6042</td>
+<td style="text-align: right;">0.0144</td>
+<td style="text-align: right;">0.0318</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42.34</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>门控在两端工作，中间区间尚未验证。</strong> 确认组 E 的白化 RMS 在标称下为 0.974–1.010，在新装配下为 2.323–9.449。G 在标称下全部保留 E，在新装配下全部采用 S。这批条件没有靠近阈值的样本，无法确认 1.25 的最优性。G 在工差下多付出一次 E，墙秒列按实际所选路径计。研究复核同时计算了未选的 S，完整费用另列。</p>
+<ul>
+<li>8 台新装配配对 8 件确认材料。相比 E，G 的材料 L² 和 IoU 均 8 胜，四指标同时 7 胜。<code>confirm13_06</code> 的 H 波从 0.03264 升至 0.03688，材料误差仍达 0.7555。唯一满足全部绝对门槛的 <code>confirm13_07</code> 为 L² 0.4482、IoU 0.6667。改用一次带噪留出，G 只有 1 件过双波门。标称对照中 S 的材料 L² 仍然 0 胜。</li>
+<li>与首批同一台装配的中位 0.39% 相比，8 台新装配采用 S 后剩余的工差能量中位数为 1.03%。这说明误差抑制幅度有变化，不能由单个装配的结果指定普遍残余比例。初次 E 触顶的 <code>confirm13_04</code> 从零延长至 65 次，材料误差由 1.921 升至 2.055，触发条件不变。</li>
+</ul>
+<p><a href="data/lots/decisions.csv">原 RMS 与门控决定</a> · <a href="data/lots/summary.csv">完整确认和边界表</a> · <a href="data/lots/samples.csv">逐件配对</a> · <a href="data/lots/confirm.svg">全部确认组三切面</a></p>
+<p><img alt="确认门控与未匹配金属网格的影响" src="data/lots/gate.svg" /></p>
+<p><img alt="确认组八件与新装配的同尺度图" src="data/lots/confirm.svg" /></p>
+<h2 id="5">5　半幅偏差及金属网格失配</h2>
+<p>沿用已解封的 <code>tap13</code> 首批八件。<code>tol50</code> 中位置、倾角、支路损耗与相位都沿原抽样方向减半。<code>fine</code> 的高保真生成使用 3492 条 RWG 边，反演仍用标称 1968 边。S 在这两项中都保留同一全幅公差权重。前者和主报告中只改变位置量程的扫描有不同合同，后者检查离散失配。没有为两项专门训练切线。下表箭头从 E 指向 S。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>材料 L²</th>
+<th>内部</th>
+<th>背景</th>
+<th>IoU</th>
+<th>H 波</th>
+<th>带外波</th>
+<th style="text-align: right;">四指标同胜</th>
+<th>四项过门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 半幅</td>
+<td>0.758 → 0.621</td>
+<td>0.601 → 0.540</td>
+<td>0.187 → 0.128</td>
+<td>0.408 → 0.557</td>
+<td>0.0156 → 0.0062</td>
+<td>0.0417 → 0.0224</td>
+<td style="text-align: right;">7</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td>S2 半幅</td>
+<td>1.538 → 0.560</td>
+<td>1.057 → 0.474</td>
+<td>0.499 → 0.116</td>
+<td>0.227 → 0.644</td>
+<td>0.0322 → 0.0215</td>
+<td>0.0549 → 0.0347</td>
+<td style="text-align: right;">8</td>
+<td>0 → 1</td>
+</tr>
+<tr>
+<td>S1 细金属</td>
+<td>1.116 → 0.627</td>
+<td>1.041 → 0.543</td>
+<td>0.204 → 0.128</td>
+<td>0.426 → 0.568</td>
+<td>0.0299 → 0.0073</td>
+<td>0.0494 → 0.0181</td>
+<td style="text-align: right;">7</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td>S2 细金属</td>
+<td>2.362 → 0.723</td>
+<td>1.366 → 0.615</td>
+<td>0.843 → 0.155</td>
+<td>0.123 → 0.426</td>
+<td>0.0695 → 0.0143</td>
+<td>0.1288 → 0.0311</td>
+<td style="text-align: right;">8</td>
+<td>0 → 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>四种条件中 S 相比各自 E 的材料 L² 都是 8 胜。比较采用同一 S 策略的两台装置，S2 在半幅下胜 S1 共 8 件，细金属失配下只胜 2 件。特别是细金属 S2 的双波通过数由 0 变成 8，四项通过数仍为 0。<strong>装配切线可以缓和某些离散误差，不能替代金属网格收敛，更不能保证硬件排名跨模型成立。</strong></p>
+<p><img alt="两档边界的八件三切面与体积比" src="data/lots/boundary.svg" /></p>
+<h2 id="6">6　数值复核、费用和复现</h2>
+<p><strong>导数自检。</strong> 在 3.15 GHz 对两台装置分别整机重组装，采用独立归一化随机方向与 ±\(3\times10^{-5}\) 步长。几何单独的相对差不超过 \(3.40\times10^{-8}\)，电路单独不超过 \(1.64\times10^{-9}\)，全部 120 个方向联合不超过 \(1.22\times10^{-8}\)，材料方向不超过 \(1.64\times10^{-9}\)。随机向量上硬投影幂等差不超过 \(5.86\times10^{-16}\)，软因子满足 \((I+BB^T/3)W^2r=r\) 的相对差不超过 \(1.11\times10^{-12}\)。最初编写 C 接口时纠正过体网格坐标的内存顺序，发现后在产生正式导数和拟合之前停止并全量重算。接口调试未计入下表。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/geometry.py">几何伴随</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/strip.cpp">互阻抗积分</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/tangent.py">电路与方向验证</a> · <a href="data/fd_S1.json">S1 差分</a> · <a href="data/fd_S2.json">S2 差分</a> · <a href="data/assembly.json">八次组装</a></p>
+<p><strong>首批实测费用。</strong> Mac 上单进程单线程 BLAS，另有其他任务并行。下表是各调用耗时之和，含各自运行期的系统竞争，不含文档、作图和数组复读。新启动的不同进程取最大驻留内存 753.73 MiB。拟合阶段在同组中共用 E，统计总成本时只算一次。单独部署 A 必须加 E 的费用，表中逐件 <code>wall_with_E</code> 已计。以 S2 的首批工差为例，E、H、S、A 全 8 件拟合的合计墙秒分别为 16.15、16.94、15.07、39.83，另计公共预计算。首批 128 个终点 125 个按相对目标变化、3 个按步长停止，最多 25 次，未用满 48，最大状态方程相对残差 \(4.38\times10^{-14}\) 以下。原 32 个 E 估计与旧数组的相对差均为零。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th style="text-align: right;">墙秒</th>
+<th style="text-align: right;">CPU 秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名义物理组装</td>
+<td style="text-align: right;">32.22</td>
+<td style="text-align: right;">30.81</td>
+</tr>
+<tr>
+<td>48 个几何方向的互作用差分</td>
+<td style="text-align: right;">68.59</td>
+<td style="text-align: right;">66.30</td>
+</tr>
+<tr>
+<td>重装配方向复核</td>
+<td style="text-align: right;">17.59</td>
+<td style="text-align: right;">16.09</td>
+</tr>
+<tr>
+<td>加载和构造标定球权重、计算谱</td>
+<td style="text-align: right;">10.63</td>
+<td style="text-align: right;">2.69</td>
+</tr>
+<tr>
+<td>标称 64 次拟合</td>
+<td style="text-align: right;">115.03</td>
+<td style="text-align: right;">90.56</td>
+</tr>
+<tr>
+<td>装配扰动 64 次拟合</td>
+<td style="text-align: right;">114.51</td>
+<td style="text-align: right;">84.22</td>
+</tr>
+<tr>
+<td>评分及留出</td>
+<td style="text-align: right;">15.20</td>
+<td style="text-align: right;">12.70</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">373.78</td>
+<td style="text-align: right;">303.37</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/cost.csv">首批阶段费用</a> · <a href="data/lots/cost.csv">补充费用</a> · <a href="data/lots/acquisition.csv">全部装配记录</a> · <a href="data/lots/audit.json">补充数值核验</a></p>
+<p><strong>补充实测费用与边界。</strong> 新增 32 个装配频点的前向 424.04 墙秒、231.05 CPU 秒。使用上层 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/fast.py">分块装配</a> 复用刚体自块，公开的 <a href="../data/assembly.csv">原算子配对</a> 在 S2、3 GHz 的材料导数相对差约 \(9.43\times10^{-13}\)。确认组 32 次拟合 68.95 墙秒，补充边界 64 次拟合 128.74 墙秒，4 次延长另用 22.99 墙秒。连同封装、加载和离线评分，补充合计 653.84 墙秒、385.28 CPU 秒、峰值 1275.92 MiB。既有观测生成与名义装配缓存不重复计费。两部分合计 1027.62 墙秒、688.65 CPU 秒，224 次正式拟合加 4 次预算重放，16 个门控读出由已有终点复用。</p>
+<p>96 个补充拟合中 90 个按目标变化停止、1 个按步长停止。S2 细网的第 5 件 E 在 17 次后连续拒绝，保留该端点，不作为收敛证据。另有 4 个 E 用满预算，分别在延长至 59、62、65、74 次后停止，<a href="data/lots/extension.csv">延长复算</a> 中的材料相对误差都高于原值，最大差约 0.135。原 40 个可对照的 E 补充端点相对差均为零。按 12 口阻抗和支路信息独立重组装配主动波，带噪包相对差 \(6.24\times10^{-15}\) 以下。新生成的最大状态残差 \(4.16\times10^{-14}\) 以下，互易差 \(2.36\times10^{-14}\) 以下。独立数组复读覆盖首批 128 和补充 112 行，首批最大尺度差约 \(1.22\times10^{-13}\)，补充表的材料、波、门控选择和计费与归档字段一致。</p>
+<h3 id="_2">如何复算</h3>
+<p>完整工作区下进入本目录。上一层需有本轮 <code>fast.py</code>、<code>common_b.py</code>。与上一层并列的母研究目录 <code>tap_tcm_hardware_codesign_flagship_20261213</code> 提供公式实现、原观测与原终点。独立下载时可从 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-tcm-hardware-codesign-20261213">Pillar 2 原始发布包</a> 还原该目录。按其 <code>requirements.txt</code> 建立 Python 环境，全波重建还需 C++17 编译器。默认缓存位于工作区的 <code>.artifacts/paper_b_pltcm_robust_design_20261213/projection</code>，请只在本研究专用缓存里复现。</p>
+<pre><code>export PYTHON=&quot;/path/to/python&quot;
+bash reproduce.sh --arrays
+export P6_SCR=&quot;$PWD/../../../.artifacts/replicate_projection/cache&quot;
+bash reproduce.sh --full &quot;$PWD/../../../.artifacts/replicate_projection/run&quot;</code></pre>
+<p><code>--arrays</code> 读取终点和留出复波，复核材料、功率分量、门控选择、重算波包和汇总。<code>--full</code> 在新输出目录重装配、拟合、生成新装配确认波、评分与作图。数据生成和评分各有独立入口，<code>fit.py</code> 与 <code>lots_fit.py</code> 不导入真值生成器。分段实跑了长流程，未把整条长命令再次从头串行执行。复算时浮点舍入和线程库可能改变停止次数。各类路径以本目录为基准。</p>
+<ul>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/reproduce.sh">主控脚本</a> 调用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/fit.py">主估计</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/offline.py">离线评分</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/readback.py">主表数组复核</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/plot.py">主图</a>。</li>
+<li>补充使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/generate_lots.py">独立装配生成</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/lots_fit.py">门控估计</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/lots_score.py">补充评分</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/lot_verify.py">补充数组复核</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213/projection/lot_plot.py">补充图</a>。<a href="data/lots/parents.csv">复用的旧观测</a> 与 <a href="data/lots/observations.csv">新增 8 条观测</a> 单列，新增仅有 <a href="data/lots/legal.npz">主动扣空带噪包</a> 的 <code>y</code> 字段进入解算。<code>lotNN_FFFF.npz</code> 保存线性端口响应、空基准、硬件与代价，可复算原测量。</li>
+<li>原标定球的完整误差切线及主奇异谱在 <a href="data/sphere_S1.npz">S1</a> 与 <a href="data/sphere_S2.npz">S2</a>。<code>data/fits/</code> 中每次拟合有材料、复阻抗、原残差、历史、停止原因和费用。<code>data/audit.npz</code> 按主表行序保存两组留出预测以及四组原功率和左奇异向量坐标，顺序为标称对象波、工差变化、热噪声与原残差。补充终点及门控的留出预测按 <a href="data/lots/samples.csv">补充逐件表</a> 行序存于 <a href="data/lots/pred.npz">补充复波</a>。</li>
+</ul></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-pltcm-robust-20261213">复算包</a></footer></body></html>

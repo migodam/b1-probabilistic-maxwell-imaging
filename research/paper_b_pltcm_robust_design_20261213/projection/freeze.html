@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B4 实验冻结　未知装配如何影响材料反演 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#152f48;--link:#03665e;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#b7451a}a:focus-visible{outline:2px solid #b7451a}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#223e58}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+
+main{max-width:1100px}
+h1{max-width:28ch}
+nav strong{font-size:.84rem} nav{column-gap:1.1rem}
+.scroll{margin:1.4rem 0}
+th,td{max-width:37ch;white-space:normal;min-width:5.5em}
+td:nth-child(1),th:nth-child(1){min-width:7.5em}
+table tr td p{margin:.2em 0}
+td:has(code){min-width:10em}
+blockquote{margin:1.7em 0 2em;padding:.4em 1.15em;border-left:4px solid #00786a;background:#edf6f4}
+</style></head>
+<body><nav aria-label="研究目录"><strong>PORT–MAXWELL　/　PAPER B</strong><a href="../index.html">研究结果</a><a href="../review.html">点评整理</a><a href="../theory.html">推导</a><a href="../bounds/index.html">跨腔证书</a><a href="../pairs/index.html">材料对</a><a href="../projection/index.html">公差校正</a><a href="../explore.html">逐件看图</a><a href="../handoff.html">复算</a></nav><main><h1 id="b4">B4 实验冻结　未知装配如何影响材料反演</h1>
+<p><strong>问题。</strong> 已扣除实机空场时，几何及电路误差能否通过已知标定球的误差切空间被消去？投影带走了多少材料信号？更换展开点能否改善？本实验用几何不变的两台名义装置，区分同一观测上加权策略的差异。</p>
+<ul>
+<li>数据取作者项目 Inv_SLAM 的已曝光八件合成介质 tap13_01 至 tap13_08。数据族 tap_tcm_new_20261213，完整 ID 见 <a href="data/parents.csv">配对表</a>。读取原 S1/S2、标称 main 及 tol100 的同一组扣空、带噪主动复波，仅用 y，不读取真装配参数、实际空网络和留出。标称与失配、四种估计均属配对，失配是一组固定实现，不能当作八组独立工差。原始细体网 16³，解网 8³，金属均 1968 RWG。</li>
+<li>各假设使用标称硬件模型，每频 20 个三态码，配平驻留按原设计，四频共 800 个复数。逐码乘 sqrt(w)/0.0004，先全实后全虚。按名义硬件计算 12 带各自的法向、切向、垂直位移和倾角，加 12×3 支路的 ESR 与相位，用量程为 ±0.30 mm、±1°、±10%、±1° 的无量纲参数。从模型求模拟灵敏度，不读取装配生成种子或已知误差。几何项用单带中心差分及互易伴随，电路项用端口解析或中心差分。用独立方向与重组装检查。</li>
+<li>E 为原 empty。H 在标定球上取实白化导数 B，剔除大于 10⁻⁶ 倍首奇异值的方向，等价于这些方向使用无信息先验。S 保留所有列，用各归一化误差独立、方差 1/3 的线性二阶矩加权。A 在 E 的终点重算一次 B 后固定，同 S，再从零解。每件均运行这四臂，不按评分择优。改动只在残差和材料导数左乘同一固定算子，原非负箱、正则、停止、原始复波诊断均保留。</li>
+<li>各次用母研究 48 次正演评估预算，A 另付首次 E 的成本。触顶的单项另从零延至 144 次观察，不替代正式终点。按材料配对，主要判读失配后整体相对 L²、内部、背景、支撑 IoU 和固定 S1 标称 3 GHz 八口与 3.6 GHz 十二口的隐波差。并看标称代价、真实材料变化主导的复波在投影下的保留、实际工差效应覆盖度。原联合门为 L²≤0.45、IoU≥0.65、两项共同留出各≤0.10。先形成所有终点，再开始离线评分。只讨论该失配实例，不做泛化概率推断。</li>
+</ul></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-pltcm-robust-20261213/research/paper_b_pltcm_robust_design_20261213">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-pltcm-robust-20261213">复算包</a></footer></body></html>

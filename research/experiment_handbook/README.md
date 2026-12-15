@@ -478,3 +478,10 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Paper C · 保持连接的最少校准干预
 
 从 paper_c_rf_20261215、paper_c_loss_20261215、paper_c_switch_20261215、paper_c_em3d_20261215 和 paper_c_hybrid_20261215 查原始读数。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)
+
+
+<!-- PAPER_B_PLTCM_20261213 -->
+
+## Paper B　静态天线、可检秩与加工误差
+
+五个数据族共 778 条视图。沿用原 16 件公开材料，另有 17 对构造，不累加重复条件。 [主文](../paper_b_pltcm_robust_design_20261213/index.html) · [逐件体视图](../paper_b_pltcm_robust_design_20261213/explore.html) · [复现](../paper_b_pltcm_robust_design_20261213/handoff.html)

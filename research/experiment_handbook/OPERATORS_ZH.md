@@ -374,3 +374,10 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Paper C · 保持连接的最少校准干预
 
 从 pc15_rfcore、pc15_certificate、pc15_velocity、pc15_access 及 pc15_yee 进入。 [研究](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/handoff.html)
+
+
+<!-- PAPER_B_PLTCM_20261213 -->
+
+## Paper B　全码上限与误差切空间
+
+固定设备的装配误差跨频、跨码共享。消去这组未知参数后，原 S1 标定球局部最多 48，原 S2 可达 63。另有离散跨腔与连续调谐证书。 [主文](../paper_b_pltcm_robust_design_20261213/index.html) · [逐件体视图](../paper_b_pltcm_robust_design_20261213/explore.html) · [复现](../paper_b_pltcm_robust_design_20261213/handoff.html)
