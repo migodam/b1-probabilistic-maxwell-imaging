@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立离散检验的物理方程 · Pillar 3 · 全波金属腔与虚拟端口阻尼</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:max-content;width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{max-width:38ch;padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　<a href="../">Pillar 3</a>　/　Paper A</div><nav><a href="index.html">结论</a><a href="review.html">评议整理</a><a href="theory.html">理论</a><a href="design.html">设计</a><a href="basin.html">双球</a><a href="yee.html" aria-current="page">独立差分</a><a href="subspace.html">电流对照</a><a href="resolution.html">网格</a><a href="handoff.html">复算</a><a href="landscape.html">选初值看轨迹 ↗</a><a href="sections.html">三频带切片 ↗</a></nav></header>
+<main><h1 id="_1">独立离散检验的物理方程</h1>
+<p><a href="index.html">总报告</a> · <a href="basin.html">双球几何</a> · <a href="tables/yee.csv">数值表</a></p>
+<p>沿用相同金属盒、有限电流口和端口波定义。这里只复用几何与标定常数。新程序 <code>yee.py</code> 不调用 <code>dyad.operators</code>、<code>field.match</code> 或其积分矩阵。新解用 Yee 边格点的全三维频域离散，验证的是数值离散的独立性。没有实物测量，两个程序也没有独立的天线模型或标定误差。</p>
+<h2 id="_2">空腔</h2>
+<p>令三个方向长度为 \(L_j\)，分成 \(N_j\) 段，\(h_j=L_j/N_j\)。\(i\) 向电场分量放在 \(i\) 向边中点，其余两向落在内部节点。PEC 令壁面切向场为零。沿分量方向用胞心余弦，沿垂直方向用节点正弦，均作离散正交归一。正弦零阶恒为零。差分一个正弦或余弦给出半步错位的余弦或负正弦，因子为</p>
+<p>\[
+ k_{h,j}=2\sin(m_j\pi/(2N_j))/h_j,\qquad 0\le m_j&lt;N_j .
+\]</p>
+<p>令 \(k\) 为无量纲真空波数。离散旋度的平方在此基中为 \(|k_h|^2I-k_h k_h^T\)，零阶中不存在的分量自动置零。横向投影除以 \(|k_h|^2/k^2-\epsilon_b\)，纵向投影除以 \(-\epsilon_b\)，合并得</p>
+<p>\[
+ G_{ij}^{(h)}=\frac{k^2\delta_{ij}-k_{h,i}k_{h,j}/\epsilon_b}
+ {|k_h|^2-k^2\epsilon_b},\qquad \epsilon_b=1+i/Q.
+\]</p>
+<p>保留整个离散网格的频谱。每个矩形电流脉冲与边上对偶体积按交叠体积除以两体积几何均值作投影。作用于电极的矩阵列由正交正弦、余弦变换及其逆产生。两个球内按边中心判材料，球外对比度电流严格为零。对非零电流块使用积化和差公式把每对轴向基的乘积化为坐标和、差的余弦或半格正弦，由八个镜像组合计算。为核对符号，对固定随机向量另用全网格变换求解，表中 <code>product</code> 给出相对差。</p>
+<h2 id="_3">介质、电极与判读</h2>
+<p>取内部块 \(G\)、端口到体域块 \(B\)、端口块 \(Z\)，后者加上相同的 \(I/3\)。独立解 \(W=(I-GX)^{-1}B\)，\(X\) 包括已知频率损耗。组装 \(Z+B^TXW\) 再物理匹配，变换导数使用双侧场。对每个网格从头取目标 \((5,11)\) 与起点 \((.025,.025)\)，测量和切线在这个网格上一致求得。这里单独比较<strong>无噪初始方向</strong>，不计算同网格反演通过率。标定后空腔误差与扣空变化误差分别相对独立 20³ Ewald 双球结果归一。细化差中混合了 Yee 色散、球面格化和电流分布投影。高 Q 下即使符号相同也必须同时列波差。</p>
+<h2 id="_4">检视格点偏差之后的跨程序反演</h2>
+<p>初次独立验证发现空腔差不可忽略。追加一项诊断，从相同的 \((.025,.025)\) 起点，将各 Yee 格点的无噪读数直接交给 9³ 积分方程反演。并列两种合同。原始合同使用 \(U=T^\text{Yee}\)，校正合同仅替换可空测的背景 \(U=T^\text{Yee}-T_b^\text{Yee}+T_b^\text{VIE}\)。后者假定可以空腔校准，未校正材料相关误差。两种预测分别以对应原端口参考比较，分母始终取同一 Yee 扣空响应。沿用四段各六次两参数 LM 及双球主门。此检验只用一个新起点，单独给出全部 9 个网格与频带组合。另分开对角与互端口误差，避免空腔自响应分母过小掩盖绝对量。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tap_highq_port_damping_flagship_20261213/vpd_evidence/YEE_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

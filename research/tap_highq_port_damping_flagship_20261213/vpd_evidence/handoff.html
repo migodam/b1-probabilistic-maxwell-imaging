@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper A　复算与交接 · Pillar 3 · 全波金属腔与虚拟端口阻尼</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:max-content;width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{max-width:38ch;padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　<a href="../">Pillar 3</a>　/　Paper A</div><nav><a href="index.html">结论</a><a href="review.html">评议整理</a><a href="theory.html">理论</a><a href="design.html">设计</a><a href="basin.html">双球</a><a href="yee.html">独立差分</a><a href="subspace.html">电流对照</a><a href="resolution.html">网格</a><a href="handoff.html" aria-current="page">复算</a><a href="landscape.html">选初值看轨迹 ↗</a><a href="sections.html">三频带切片 ↗</a></nav></header>
+<main><h1 id="paper-a">Paper A　复算与交接</h1>
+<p><a href="index.html">补充报告</a> · <a href="landscape.html">双球交互图</a> · <a href="sections.html">全部三带切片</a> · <a href="design.html">实验预设</a> · <a href="observations.csv">观测编号</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/main/research/tap_highq_port_damping_flagship_20261213/vpd_evidence">源文件</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/tap-highq-port-damping-20261213/paper-a-vpd-evidence.zip">下载本轮复现包</a></p>
+<h2 id="1">1　保留原始结果的复算路径</h2>
+<p>解压 <code>paper-a-vpd-evidence.zip</code> 后，在同时含有 <code>research</code> 和 <code>.artifacts</code> 的目录中执行。压缩包包含依赖的上层程序、历史原始输入、本次采集和新预测、物理评分与交互展示。原全波研究的其余输出另见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-highq-port-damping-20261213">同一发布页</a>。所有原始端口波与材料为合成数据。</p>
+<p>只看结果可以直接打开 <code>vpd_evidence/index.html</code>。双球和切片页可离线使用。公式排版使用网页端 MathJax，也附原始 Markdown。轻量复算需要 Python、NumPy、SciPy、Matplotlib 与 Python-Markdown。表格统计、双球、独立差分均无需 GPU。密集三维反演建议在云端用 PyTorch CUDA，16³ 优先 L4。实际云端环境为 Python 3.13.18、NumPy 2.4.6、SciPy 1.16.3、PyTorch 2.14.1+cu130，CUDA 13.0。无需把包内所有历史程序再跑一遍。</p>
+<pre><code class="language-bash">d=research/tap_highq_port_damping_flagship_20261213/vpd_evidence
+python -m pip install numpy scipy matplotlib Markdown
+bash &quot;$d/pipeline.sh&quot; report
+</code></pre>
+<p>这个入口读取现有评分，重算配对数、噪声核对、费用与替代网格，并重建图、主表和网页。正文保留此次研究的判断和文中读数。换机全新运行的逐项数值应以该次生成的 CSV 为准。新工作目录保留原包，解算与评分分进程执行。</p>
+<pre><code class="language-bash">d=research/tap_highq_port_damping_flagship_20261213/vpd_evidence
+dest=&quot;$(pwd)/replay_A&quot;
+bash &quot;$d/pipeline.sh&quot; workspace &quot;$dest&quot;
+p=&quot;$dest/$d/pipeline.sh&quot;
+bash &quot;$p&quot; balls
+bash &quot;$p&quot; generate
+bash &quot;$p&quot; train
+bash &quot;$p&quot; score
+bash &quot;$p&quot; report
+</code></pre>
+<p>完整重跑需事先安装适合设备的 PyTorch。<code>workspace</code> 复制程序、历史输入及对照表，在新位置从空白的本轮数组开始。它拒绝覆盖已有目标位置。训练入口跳过已有预测，崩溃后可从完成的批次接续。要独立比较另一机器，另建目的目录。<code>bundle</code> 使用新文件名写入本轮数据根目录，已有同名包时拒绝覆盖。</p>
+<h2 id="2">2　数据、版本和信息隔离</h2>
+<p>程序目录为 <code>research/tap_highq_port_damping_flagship_20261213/vpd_evidence</code>。数据根目录为 <code>.artifacts/tap_highq_port_damping_flagship_20261213</code>。以下以 A 表示数据根、D 表示其下的 <code>vpd_evidence</code>。Astra 负责物理假设、比较和判读，Sol 参与双球、标准几何与电流基线的实现。本组原始观测由 Inv_SLAM 团队生成，归档后均属已曝光。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>程序和数据</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前一轮曝光样本</td>
+<td><code>A/obs_primary</code>、<code>A/obs_phase</code> 及<a href="../observations.csv">原编号</a></td>
+<td>加载同一份带噪 S。机内没有重新抽取噪声</td>
+</tr>
+<tr>
+<td>三带新样本</td>
+<td><code>acquire.py</code>，<code>D/obs_bands</code>，<code>D/truth_bands</code></td>
+<td>前者输入六频训练波、频率、Q、噪声级。后者的 x、T、T0、band_ix、log 和生成参数仅用于生成与评分</td>
+</tr>
+<tr>
+<td>物理候选</td>
+<td><code>compare.py</code>，<code>D/fit_组名</code> 的 npz 和 json</td>
+<td>states 为所有候选，clock 三列为阶段、步号和已用秒数，raw 为原始训练波误差，idx 选出每行可用时限内最低误差，x 为入选材料</td>
+</tr>
+<tr>
+<td>全波复核</td>
+<td><code>readout.py</code>，<code>D/grade_组名</code></td>
+<td>核对候选、时限、物理残差和原始训练波，重算未驱动两接收 H1 和带外 H2。前缀按截至当时已完成的原波审计选解</td>
+</tr>
+<tr>
+<td>材料与损耗</td>
+<td><code>objects3.py</code>、<code>resolution_score.py</code></td>
+<td>原生格交叠积分。fine_rel、fine_iou、fine_inside、fine_background、fine_volume 依次为相对误差、IoU、内部相对误差、背景 RMS 和估计对真支撑体积比。rel、iou 是投影后诊断</td>
+</tr>
+<tr>
+<td>方向判据</td>
+<td><code>local.py</code>，<code>tables/*_direction.csv</code></td>
+<td>tone 从零数，−1 代表全带。delta=0 的 VPD 即原始目标。cosine 与 mean_true 读真值，plus_mean、minus_mean 的计算不读真值</td>
+</tr>
+<tr>
+<td>双球与差分</td>
+<td><code>D/balls</code>、<code>D/yee</code></td>
+<td>利用一件已知支撑检查机制。训练交互页展示前 24 步，追加 24 步另存。跨程序单一初值是事后检验</td>
+</tr>
+<tr>
+<td>标准目标</td>
+<td><code>D/std</code> 的 obs、truth、fit8、fit12、fit16 和 audit</td>
+<td>真值和留出波分离，先粗解再各自转入两个细网格。score 重做全波复核，tables 仅读既有复核</td>
+</tr>
+<tr>
+<td>追加试验</td>
+<td><code>D/switched</code>、<code>D/smallshift</code>、<code>D/challenge</code> 与 <code>D/lower</code></td>
+<td>纯 VPD 四口、峰值敏感性、起频和电流方法、受限带双峰值。均使用已曝光的输入，无新增独立样本</td>
+</tr>
+</tbody>
+</table></div>
+<p>三带采集以每物体的 13 个频率合并求场，随后拆分为三套六频训练矩阵、一组公共 H2。g6、g8 用 T4 电流直接解，其余六件在 Colab CPU 用两进程、每进程单线程的 SciPy LU。运行 <code>acquire.py --only 6 8</code> 后由 <code>acquire.py --cpu</code> 补齐其余真值并生成训练包。实际首次三带反演只向训练设备传输带噪包。48 批均封存后才提供真值给读出进程。旧组与事后实验使用相同的程序隔离，不声称未知测试。脚本复现为逻辑隔离，不需要为已公开数据重新建立权限系统。</p>
+<p>所有频带的主评分均使用清洁留出波。附带的 H1_noisy、H2_noisy 用独立噪声作敏感性诊断，重排频率后附带噪声按该行频序生成，不用它判门。T 和 T0 是匹配加载后、S 直接项之前的响应，T0 仅含空腔。分母取真值相对空腔之差的范数。H1_total 和 H2_total 保留总波尺度。首轮 12 件和三带 24 个观测的逐频互易噪声均小于所用界，最大比为 0.356 以内。<a href="tables/noise_bound.csv">核对结果</a></p>
+<h2 id="3">3　成本边界</h2>
+<p>同一组的时间上限等同。LM 类、子空间法和 CIE-I 的步数及停止条件分别保留。计时从读取训练数据和预处理开始，含线上选频、选增量、各次正演、更新和原波审计。公共核构建只按组及频率和 Q 各记一次。保存和终点离线评分另列。包内状态记录每次审计时刻。质量比较只用时限内的已审计候选。批时间不能再乘以物体数。下表是各项累计秒数，未折算货币。并行运行设备与批次不同，不能将其相加当成实际经过时间。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>主计算</th>
+<th>设备</th>
+<th style="text-align: right;">批数</th>
+<th style="text-align: right;">上限秒/批</th>
+<th style="text-align: right;">标定</th>
+<th style="text-align: right;">反演</th>
+<th style="text-align: right;">记录的离线复核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 件非电流臂</td>
+<td>L4</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: right;">234.91</td>
+<td style="text-align: right;">24.98</td>
+</tr>
+<tr>
+<td>12 件电流对照</td>
+<td>L4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">343.87</td>
+<td style="text-align: right;">13.31</td>
+</tr>
+<tr>
+<td>原相图五臂</td>
+<td>T4</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">2.71</td>
+<td style="text-align: right;">777.48</td>
+<td style="text-align: right;">31.04</td>
+</tr>
+<tr>
+<td>相图峰值 1.5</td>
+<td>T4</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">2.20</td>
+<td style="text-align: right;">314.59</td>
+<td style="text-align: right;">12.38</td>
+</tr>
+<tr>
+<td>三带八臂</td>
+<td>L4</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">4.56</td>
+<td style="text-align: right;">406.84</td>
+<td style="text-align: right;">41.09</td>
+</tr>
+<tr>
+<td>标准体 8³</td>
+<td>L4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1.83</td>
+<td style="text-align: right;">53.65</td>
+<td style="text-align: right;">按件见表</td>
+</tr>
+<tr>
+<td>细化 12³</td>
+<td>L4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">8.87</td>
+<td style="text-align: right;">34.59</td>
+<td style="text-align: right;">按件见表</td>
+</tr>
+<tr>
+<td>细化 16³</td>
+<td>L4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">44.59</td>
+<td style="text-align: right;">256.64</td>
+<td style="text-align: right;">按件见表</td>
+</tr>
+<tr>
+<td>纯 VPD 四口</td>
+<td>T4</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1.54</td>
+<td style="text-align: right;">287.48</td>
+<td style="text-align: right;">未独立计时</td>
+</tr>
+</tbody>
+</table></div>
+<p>前述九组反演合计 2710.04 秒。其后另在 L4 运行 22 批受限带对照和 8 批低增量敏感性，反演分别 210.33、57.20 秒，标定 8.67、2.67 秒，离线复核 3.38、1.36 秒，均沿用 45 秒上限。各组合计反演 2977.56 秒，未重复计入六起频所复用的主表首末两臂。无超时，CIE-I 的迭代限额和系数停止分列。16³ 细化的实测 PyTorch 峰值分配约 12685 MB。双球采集、地形和 24 步合计 196.48 秒，追加物理精修 78.48 秒，独立 Yee 方向核对 30.93 秒，标准体采集 42.01 秒。三带真值逐物体求解秒数合计 1755.19，含 CPU 多进程重叠。一次性编译、传输、队列、全局读出核初始化、部分离线分析和制图没有完整分项计时。四口旧 Split 和相图旧 DBIM 等不计入本轮反演。它们的<a href="../evidence/phase_timing.csv">旧机时</a>和<a href="../evidence/hardware_timing.csv">切换费用</a>在原档。</p>
+<p><a href="tables/costs.csv">各组合计</a> · <a href="tables/primary_clock.csv">主组</a> · <a href="tables/currents_clock.csv">电流</a> · <a href="tables/phase_clock.csv">相图</a> · <a href="tables/smallshift_clock.csv">低增量</a> · <a href="tables/bands_clock.csv">三带</a> · <a href="tables/acquisition.csv">真值</a> · <a href="tables/other_time.csv">其他测量</a> · <a href="tables/extra_clock.csv">三带事后对照</a> · <a href="tables/low_band_clock.csv">受限带增量复测</a></p>
+<h2 id="4">4　后续复用</h2>
+<p>保留主门、曝光史、装置参数和反例。H2 很低时也必须审查材料。当前结论限于给定端口和校准模型。真实腔测量、未知损耗的联合反演和新的外部分布对象仍需要独立数据。归档保留研究证据，未包含私人对话、评议所附的论文原件或云端会话记录。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tap_highq_port_damping_flagship_20261213/vpd_evidence/HANDOFF_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

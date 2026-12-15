@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高 Q 腔反演中，端口阻尼何时胜过换频序 · Pillar 3 · 全波金属腔与虚拟端口阻尼</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:max-content;width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{max-width:38ch;padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　<a href="../">Pillar 3</a>　/　Paper A</div><nav><a href="index.html" aria-current="page">结论</a><a href="review.html">评议整理</a><a href="theory.html">理论</a><a href="design.html">设计</a><a href="basin.html">双球</a><a href="yee.html">独立差分</a><a href="subspace.html">电流对照</a><a href="resolution.html">网格</a><a href="handoff.html">复算</a><a href="landscape.html">选初值看轨迹 ↗</a><a href="sections.html">三频带切片 ↗</a></nav></header>
+<main><h1 id="q">高 Q 腔反演中，端口阻尼何时胜过换频序</h1>
+<p><strong>Paper A 补充实验</strong>　<a href="review.html">评议与取舍</a> · <a href="theory.html">可操作的局部判据</a> · <a href="landscape.html">点选双球初值</a> · <a href="design.html">预定规则</a> · <a href="handoff.html">复算</a> · <a href="../index.html">上轮原报告</a></p>
+<p><strong>先说结论。</strong> 在同一高 Q 合成腔的 8 件新材料上，限制到首模附近六频时，虚拟端口阻尼（VPD）的材料误差中位数为 <strong>0.521</strong>，逆序续频为 <strong>1.085</strong>。VPD 在 8 件上都降低材料误差与带外误差。严格联合通过只有 <strong>2/8 对 0/8</strong>，双侧配对检验 \(p=0.50\)。放回离峰频率后，两者同过 <strong>5/8</strong>。仅用较高的六频，普通 DBIM 也过 <strong>5/8</strong>。<a href="sections.html">逐件换频带看切片</a></p>
+<p><strong>梯度翻正能说明什么？</strong> 在受限带，共同初始残差下，动态变换和冻结双侧权重都把全带余弦从负翻正，冻结臂最终联合 0/8。另一件双球的单频试验中，动态和冻结又都能在 24 步内让 289 个初值全部过门。证据支持在特定带宽下用动态变换改善下降方向与恢复精度。当前数据无法证明普遍扩大无限步吸引域，也没有证明高 Q 腔内只能使用这一种方法。</p>
+<p>本轮从评议中提取五项可反驳的问题。旧 12 件和 320 条件均为曝光重放。新三带同物体配对，不合并样本数。标准体独立报告。所有新数据为三维全波数值实验，未获得物理腔测量。频带定义、阈值、盲测隔离和事后实验见<a href="design.html">实验设计</a>。</p>
+<h2 id="1">1　相同缺口，哪一步改变了方向</h2>
+<p>若材料使窄共振越过工作频率，起点处的切线可能指向目标响应的反侧。频率续推可以从较安全的失谐量起步。虚拟端口阻尼（VPD）在原实频上对预测与实测使用同一精确变换。低于腔体首个横向本征频率仍可有受迫响应，因此“无论如何都不能退到低频”不成立。真正要检验的是，当给定测量带找不到安全起点，改变端口残差能否提供可复验的好处。</p>
+<p>令 \(T\) 为匹配后从 S 矩阵还原的总端口响应，\(U\) 为同一参考面的观测，\(L_T=(I-i\Delta T)^{-1}\)。两侧变换的差恒等于 \(L_T(T-U)L_U\)。冻结左侧在起点 \(T_i\)，保持右侧、归一化和日程不变，起点的残差逐元素相同。在材料方向 \(a\) 上，两种导数为</p>
+<p>\[
+ J_{\rm fixed}[a]=L_{T_i}J[a]L_U,\qquad J_{\rm VPD}[a]=L_{T_i}J[a]L_{T_i}.
+\]</p>
+<p>把这两条切线与目标缺口分别作实内积，才知道是否朝真值下降。对单一可见秩一扰动，真实弦是切线的复数倍。任何固定复线性频内加权都无法改正这个倍数实部的负号。多通道不共线时固定加权也可能奏效。<a href="theory.html">推导、反例及有限端口噪声界</a></p>
+<p><img alt="逐物体的符号、全带与噪声界" src="figures/weights.svg" /></p>
+<p>在 12 件既有高对比物体上，单频 \(1.022f_{110}\)、均匀起点，原负梯度与真材增量的余弦中位数为 <strong>−0.617</strong>。增量 1.5 的固定权重为 <strong>−0.620</strong>，仍是 0/12 朝向真值。同增量动态 VPD 达 <strong>+0.614</strong>，12/12 翻正。把增量改成 12，固定臂有 3/12 翻正，VPD 仍为 12/12，中位数 +0.457。全六频逐频归一后原来已有 8/12 正向，同增量 1.5 时两个变换都达到 12/12。单频诊断不能替代全带反演。</p>
+<p><strong>不用知道形状能否判号？</strong> 对给定数据，逐体素算出半负梯度及其噪声半径，在盒约束下按系数排序，求某个最小平均对比度以上所有介质的最坏内积。给定平均对比度至少 0.5、各体素在 [0,12]，用 60 dB 的噪声界，在上述单频对全部 12 份数据都能给出原物理与冻结 1.5 必为反向、动态 1.5 必为正向的充分条件。对应临界均值在 12 份数据中的最大值分别为 0.0347、0.0364 和 0.2154。离线核实这批真材均值最小为 0.839。条件针对给定数据及模型下的方向集合，不保证任意介质产生的另一份测量也满足，未用质量作反演约束。单观测通道投影界在动态 1.5 时仅能认证 6/12，未决的 6 件不能据此判负。<a href="tables/primary_direction.csv">逐项结果</a> · <a href="tables/primary_signals.csv">汇总</a> · <a href="figures/weights.pdf">PDF</a></p>
+<h2 id="2">2　有限预算下的成功区域，延长之后还剩多少</h2>
+<p>在 30 mm 成像盒内放两个已知位置和半径的球，只估计两个实对比度。真值为 (5,11)，20³ 细格开路电流生成并物理匹配，9³ 匹配场反演。Q=1000、60 dB。图的上排为实际求解的 61×61 目标值等高线。下排从 17×17 等面积格心出发，走完 24 次 LM 试探，末六次增量为零。按末点两参数误差小于 20%、原波误差小于 10% 判成功。星形为真值，曲线为同一左下格心的示例。固定臂每个起点有自身权重，等高线只对应图示起点。</p>
+<p><img alt="双球地形、轨迹与最终成功区域" src="figures/basin.svg" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>频率除以首模频率</th>
+<th style="text-align: right;">普通 LM</th>
+<th style="text-align: right;">动态 1.5</th>
+<th style="text-align: right;">冻结 1.5</th>
+<th style="text-align: right;">动态 12</th>
+<th style="text-align: right;">冻结 12</th>
+<th style="text-align: right;">逆序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.9975</td>
+<td style="text-align: right;">244</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">无频序</td>
+</tr>
+<tr>
+<td>0.9975 和 0.999</td>
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">288</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">289</td>
+</tr>
+<tr>
+<td>0.9975 和 1.185</td>
+<td style="text-align: right;">284</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">288</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">289</td>
+</tr>
+</tbody>
+</table></div>
+<p>看过这些结果后，再为三臂统一追加 24 步原方程。普通 LM 分别增至 <strong>283、288、284</strong>，两条峰值 12 路径仍全部通过。单频多出的 45 个起点中，39 个通过延时追回。其余 6 个停在盒边，半平方目标的单位步投影梯度范数均小于 \(10^{-7}\)。动态 VPD 单频 24 步终点接近 (4.792,9.241)，仍有约 14.7% 的系统误差。这个实验支持早期加速和有限步成功面积扩大，也给出固定权重足够的反例。它只有一件已知几何，不能据此声称无限步吸引域在所有未知形状上都扩大。</p>
+<p><a href="landscape.html">交互查看全部初值与轨迹</a> · <a href="basin.html">双球合同</a> · <a href="tables/basin.csv">24 步</a> · <a href="tables/polish.csv">48 步</a> · <a href="figures/basin.pdf">PDF</a></p>
+<h2 id="3">3　谁能替代动态变换</h2>
+<h3 id="31-12-13">3.1　同一批 12 件的 13 种反演</h3>
+<p>以下全为合成全波 PEC 腔，等效体损耗 Q=300。六频 16×16 匹配端口、60 dB 同一份带噪观测。16³ 真值、8³ 自由体素，已知损耗率，统一 TV 和盒。腔内电场用<a href="../dyad.html">全波并矢积分</a>求解，真值先解开路极化电流再闭合匹配口，反演先加载再解总场。腔体边长为 100、107.5、95 mm，成像盒边长 30 mm，首模频率约 2.047 GHz。除多初值按预算重启外，均从均匀对比度 0.025 起步。每批 4 件，同一台 Colab L4 每臂上限 45 秒，计入投影、材料更新和原物理复核。每次按当时已完成的<strong>未互易平均原始训练波最小残差</strong>选解，不用真值、H1 或 H2。电流法的额外参数和重启规则见<a href="subspace.html">对照细节</a>。这批已经曝光，属配对重放。</p>
+<p>VPD 取增量 \(12(1,0.45,0.18,0.063,0.015,0)\)，每段从上一段材料重启 LM，六频同时参与。冻结臂各段在同一原始均匀起点计算左权重。逆序与升序各段加一个频率，普通 DBIM 连走 60 步。多起点从 0.025、0.5、2 各走 20 步，所有方法 TV 系数为 0.0016。材料空间和物理预测相同，电流法另外优化内部辅助量。此处的“仅重置”取六段全频零增量。</p>
+<p>联合门同时要求未投影细格相对误差低于 0.50、体积 IoU 高于 0.50、两路未驱动接收 H1 和带外 \(1.318f_{110}\) 的 H2 扣空误差各低于 0.30。IoU 在各自原生网格以对比度 0.30 定支撑，然后按体素交叠体积积分。表列中位数，背景为支撑外对比度 RMS。末列为三批实际秒数之和，不含公共标定和离线评分。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">联合</th>
+<th style="text-align: right;">双波</th>
+<th style="text-align: right;">材料</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">合计秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM–LM</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.1595</td>
+<td style="text-align: right;">0.0713</td>
+<td style="text-align: right;">0.4092</td>
+<td style="text-align: right;">0.4303</td>
+<td style="text-align: right;">0.9939</td>
+<td style="text-align: right;">2.3733</td>
+<td style="text-align: right;">23.83</td>
+</tr>
+<tr>
+<td>仅重置 LM</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.1368</td>
+<td style="text-align: right;">0.0687</td>
+<td style="text-align: right;">0.4203</td>
+<td style="text-align: right;">0.4983</td>
+<td style="text-align: right;">0.9943</td>
+<td style="text-align: right;">2.1997</td>
+<td style="text-align: right;">25.35</td>
+</tr>
+<tr>
+<td>三起点 LM</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5693</td>
+<td style="text-align: right;">0.7236</td>
+<td style="text-align: right;">0.0143</td>
+<td style="text-align: right;">0.0551</td>
+<td style="text-align: right;">0.4983</td>
+<td style="text-align: right;">1.2774</td>
+<td style="text-align: right;">25.14</td>
+</tr>
+<tr>
+<td>逆序续频</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5305</td>
+<td style="text-align: right;">0.7200</td>
+<td style="text-align: right;">0.0116</td>
+<td style="text-align: right;">0.0539</td>
+<td style="text-align: right;">0.4680</td>
+<td style="text-align: right;">0.9632</td>
+<td style="text-align: right;">26.30</td>
+</tr>
+<tr>
+<td>自适应频序</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5528</td>
+<td style="text-align: right;">0.6950</td>
+<td style="text-align: right;">0.0138</td>
+<td style="text-align: right;">0.0719</td>
+<td style="text-align: right;">0.4822</td>
+<td style="text-align: right;">1.0920</td>
+<td style="text-align: right;">26.45</td>
+</tr>
+<tr>
+<td>冻结 12</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.9858</td>
+<td style="text-align: right;">0.3098</td>
+<td style="text-align: right;">0.1472</td>
+<td style="text-align: right;">0.1844</td>
+<td style="text-align: right;">0.8820</td>
+<td style="text-align: right;">1.2667</td>
+<td style="text-align: right;">27.11</td>
+</tr>
+<tr>
+<td>腔体 S-DBIM–LM</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5224</td>
+<td style="text-align: right;">0.7396</td>
+<td style="text-align: right;">0.0099</td>
+<td style="text-align: right;">0.0450</td>
+<td style="text-align: right;">0.4676</td>
+<td style="text-align: right;">1.0230</td>
+<td style="text-align: right;">38.44</td>
+</tr>
+<tr>
+<td>CIE-I</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5776</td>
+<td style="text-align: right;">0.6725</td>
+<td style="text-align: right;">0.0276</td>
+<td style="text-align: right;">0.0643</td>
+<td style="text-align: right;">0.4997</td>
+<td style="text-align: right;">1.1144</td>
+<td style="text-align: right;">101.43</td>
+</tr>
+<tr>
+<td>同重启 CIE-I</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5843</td>
+<td style="text-align: right;">0.6646</td>
+<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">0.0714</td>
+<td style="text-align: right;">0.5117</td>
+<td style="text-align: right;">1.1377</td>
+<td style="text-align: right;">101.78</td>
+</tr>
+<tr>
+<td>VPD+CIE-I</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5853</td>
+<td style="text-align: right;">0.6725</td>
+<td style="text-align: right;">0.0308</td>
+<td style="text-align: right;">0.0712</td>
+<td style="text-align: right;">0.5143</td>
+<td style="text-align: right;">1.1616</td>
+<td style="text-align: right;">102.21</td>
+</tr>
+<tr>
+<td>VPD 1.5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5295</td>
+<td style="text-align: right;">0.7184</td>
+<td style="text-align: right;">0.0103</td>
+<td style="text-align: right;">0.0426</td>
+<td style="text-align: right;">0.4675</td>
+<td style="text-align: right;">1.0606</td>
+<td style="text-align: right;">26.55</td>
+</tr>
+<tr>
+<td>VPD 12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5060</td>
+<td style="text-align: right;">0.7329</td>
+<td style="text-align: right;">0.0109</td>
+<td style="text-align: right;">0.0343</td>
+<td style="text-align: right;">0.4460</td>
+<td style="text-align: right;">0.9846</td>
+<td style="text-align: right;">27.15</td>
+</tr>
+<tr>
+<td>数据选增量</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5061</td>
+<td style="text-align: right;">0.7332</td>
+<td style="text-align: right;">0.0109</td>
+<td style="text-align: right;">0.0343</td>
+<td style="text-align: right;">0.4469</td>
+<td style="text-align: right;">0.9901</td>
+<td style="text-align: right;">27.03</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>材料比过线件数更能区分方法。</strong> VPD 对逆序和腔体 S-DBIM–LM 的材料误差、H2 各为 12/12 更低。材料逐件差中位数分别为 −0.0244 和 −0.0178。S-DBIM–LM 的 IoU 与 H1 总体中位数更好。VPD 对逆序、S-DBIM–LM 和 CIE-I 均只多过第 9 件，双侧精确配对检验均为 \(p=1\)。对固定 12 的不一致数为 3 胜 0 负，\(p=.25\)。与 DBIM 的 5 胜 0 负为 \(p=.0625\)。这些描述性比较不支持把一种方法宣称为普遍赢家。</p>
+<p><strong>第 9 件的证据很薄。</strong> 固定同一 VPD 预测，换用已有 20³ 参考，材料误差从 0.4959 升到 0.5373，H2 从 0.0631 升到 0.1851。该件 13 臂均未过门。20³ 只复评了第 7、9 件。另用 12³ 参考评全部 12 件，VPD、逆序、S-DBIM、CIE-I 分别为 6、4、4、3 件。不可把重评分当重新拟合或新增独立样本。<a href="tables/alternate.csv">固定预测逐件表</a></p>
+<p><img alt="配时的材料误差与留出波" src="figures/speed.svg" /></p>
+<p>3 秒时 VPD、S-DBIM、逆序、CIE-I 分别过 5、4、1、0 件。改按前 30 次原方程核验分别为 5、5、1、1 件。加速部分与每次核验成本有关。所有方法本轮均在步数或自身停止条件内结束。原始训练残差与七频复算的最大绝对差为 \(5.67\times10^{-13}\) 以内。<a href="tables/primary.csv">每件原表</a> · <a href="tables/primary_pairs.csv">配对结果</a> · <a href="tables/primary_prefix.csv">时间和次数前缀</a> · <a href="figures/speed.pdf">PDF</a></p>
+<p><strong>组合反例。</strong> VPD+CIE-I 与同重启的零阻尼 CIE-I 各过 2 件，单次 CIE-I 过 5 件。两个重启臂全部 12 件均选择了后段物理材料。此处没有观察到叠加收益。把 1.5 作为 VPD 起始峰值时单频余弦更好，主组却只过 5 件。局部余弦峰值不能直接当作最优延续日程。</p>
+<h3 id="32">3.2　四种形状的完整配对相图</h3>
+<p>另取原相图四个已曝光形状。每形状在峰值相对介电常数 4、6、9、12 和 40、50、60、70 dB、无噪下配对，每 Q 共 80 行。12³ 真值、6³ 反演，T4 每 20 行 30 秒、六段各六步。保留原 T4 上的 DBIM、升序与 CIE-I，另在同一台新 T4 上重做 VPD 和四个对照。新旧 VPD 的逐条件通过集合一致。下表为联合通过行数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Q</th>
+<th style="text-align: right;">DBIM</th>
+<th style="text-align: right;">升序</th>
+<th style="text-align: right;">逆序</th>
+<th style="text-align: right;">自适应频序</th>
+<th style="text-align: right;">冻结 12</th>
+<th style="text-align: right;">CIE-I</th>
+<th style="text-align: right;">VPD 12</th>
+<th style="text-align: right;">数据选增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">69</td>
+</tr>
+<tr>
+<td>100</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr>
+<td>300</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">65</td>
+</tr>
+<tr>
+<td>1000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">65</td>
+</tr>
+<tr>
+<td>联合合计</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">208</td>
+<td style="text-align: right;">204</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">265</td>
+<td style="text-align: right;">267</td>
+</tr>
+<tr>
+<td>仅看双波</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">154</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">223</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">320</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="四种 Q 的联合结果及逐条件相对逆序差" src="figures/phase.svg" /></p>
+<p>VPD 对逆序为 57 行独赢、0 行独输，分别在四个形状上多过 24、9、20、4 行。差异随 Q 升高而加大，但在 Q=1000、峰值 4 的五个噪声条件中两者通过数相同。80 格 × 4 形状的统计量不能当作 320 件独立材料来计算显著性。VPD 和自适应选频的两项盲波在全部 320 行过门，后者仍有 116 行联合失败。<a href="tables/phase.csv">逐行</a> · <a href="tables/phase_shapes.csv">四形状分列</a> · <a href="tables/phase_cells.csv">每个条件</a> · <a href="figures/phase.pdf">PDF</a></p>
+<p><strong>如何从实测端口选增量。</strong> 在起点只计算一次全波场，令 \(a=\mathbf1\)。对 \(\Delta=0,.25,.5,1,1.5,3,6,12\)，逐频计算 \(J_\Delta a\) 和变换后数据缺口的实余弦，取最差频率的余弦最大者，平分选小值。沿原六段比例退到零。它利用起点全域偏低这个假设，和真实材料方向有偏差。自适应选频则在每段当前点用无变换的同一余弦挑尚未加入的频率。二者均不消费新测量。主组数据选增量前 3 件选 6，其余选 12，仍为 6/12。相图选 12、6、3、1.5、1 的次数依次为 186、72、47、5、10。相对固定峰值 12，仅在 Q=1000、40 dB 的分层孔体峰值 6 和双空腔峰值 4 多过两行，两行均选 6。H2 总中位数却从 0.0339 变为 0.0361。</p>
+<p><strong>降低峰值能否挽救冻结权重？</strong> 见到峰值 12 的结果后，用 1.5 重做同一组配对。四个 Q 从低到高，动态 1.5 通过 66、54、45、47 行，冻结 1.5 通过 57、28、23、0 行。动态 1.5 合计 212，104 行独赢，0 行独输。两者仅看双波分别为 320 和 210。峰值 12 的动态路径包含 1.5 的全部通过行，另多 53 行。冻结 12 仍有一处独赢。在 Q=30、40 dB、峰值 12 的分层孔体上，冻结的材料误差为 0.49814，动态为 0.50019。这两种阻尼不能穷尽固定权重的选择。<a href="tables/smallshift.csv">1.5 逐行</a> · <a href="tables/small_q.csv">按 Q</a> · <a href="tables/phase_pairs.csv">峰值 12 所有配对</a></p>
+<h2 id="4">4　换一批几何，再改变允许测量的频带</h2>
+<h3 id="41">4.1　预定的新样本主比较</h3>
+<p>每种几何各生成两件新材料，依次为折角体、双空腔体、偏心高核和交叉穿孔。第 1 至 4 件峰值 \(\epsilon_r=9\)，第 5 至 8 件峰值为 12。几何分布沿用上轮，自由体素反演不见几何。空腔 Q=300，60 dB，16³ 独立真值到 8³ 反演。生成时对每件 13 个不同频率求全波场，最大方程相对残差 \(4.71\times10^{-14}\) 以内。各带使用相同标准噪声方向，按该带扣空场能量定标。频率比例均相对首个空腔本征频率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>带</th>
+<th>可用六频</th>
+<th>对照目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I 偏高</td>
+<td>1.067，1.100，1.135，1.160，1.185，1.246</td>
+<td>绕开首模附近区段</td>
+</tr>
+<tr>
+<td>II 受限</td>
+<td>0.997，1.002，1.007，1.012，1.017，1.022</td>
+<td>只在首模附近改变起点</td>
+</tr>
+<tr>
+<td>III 混合</td>
+<td>0.997，1.022，1.067，1.100，1.185，1.246</td>
+<td>恢复原有离峰选择</td>
+</tr>
+</tbody>
+</table></div>
+<p>评议中的交互示意未给出可复算的频点，以上为本轮自行明确的定义。测量带改变同时影响信息和数值条件。方法间只作带内严格配对，跨带绝对差不全归因于跳周。每带每法每批 4 件上限 45 秒，L4 共 48 批。所有预测封存后才提供评分数据。按原物理核验重算的入选训练误差与日志差至多 \(2.46\times10^{-13}\)。</p>
+<p><img alt="三频带全体逐件门和材料误差" src="figures/bands.svg" /></p>
+<ul>
+<li><strong>II 带为预定主比较。</strong> VPD 对逆序有 2 件独赢、0 件独输，2 件成功均为峰值 9 的折角和双空腔。峰值 12 的四件均未过门。VPD 双波过 6/8，逆序 0/8。逐件材料差中位数为 −0.542，H2 中位数为 0.207 对 1.003。8 件的材料误差全部降低，未校正的双侧符号检验为 \(2/2^8=0.0078125\)。它是辅助连续指标，不能代替预定联合门。</li>
+<li><strong>I 带</strong>的 VPD、冻结、DBIM、升序与数据选增量都是同 5 件过门。DBIM 材料误差 0.450 还略低于 VPD 的 0.453。</li>
+<li><strong>III 带</strong>的 VPD 与逆序为同 5 件过门，材料误差 0.428 对 0.476，H2 为 0.039 对 0.076。逆序在这批材料上已足以追平通过数。VPD 的材料与 H2 在三带中各自都逐件低于逆序，三次重复来自同 8 件，不能作 24 次独立检验。</li>
+</ul>
+<p><strong>起始方向和终点的分歧。</strong> II 带原始全带余弦中位数 −0.627，8 件均反向。取峰值 12，冻结与动态分别为 +0.288 和 +0.487，全部转正，冻结最终连双波都没有通过。取 1.5，冻结与动态分别为 −0.630 和 +0.601，定理 2 的平均值至少 0.5 的充分条件在八份数据上均能逐份判定两种符号。逐个看单频，1.002 和 1.007 的原始余弦均为正，其余四频均负。自适应频序对八件都先选了 1.002，最终联合仍为零。在该测量带里，“所有单频都反向”这一解释被直接排除。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>频带</th>
+<th>方法</th>
+<th style="text-align: right;">联合</th>
+<th style="text-align: right;">双波</th>
+<th style="text-align: right;">材料</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">合计秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I</td>
+<td>DBIM–LM</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4500</td>
+<td style="text-align: right;">0.7157</td>
+<td style="text-align: right;">0.0375</td>
+<td style="text-align: right;">0.0500</td>
+<td style="text-align: right;">0.4106</td>
+<td style="text-align: right;">1.1866</td>
+<td style="text-align: right;">16.73</td>
+</tr>
+<tr>
+<td>I</td>
+<td>升序续频</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4691</td>
+<td style="text-align: right;">0.7512</td>
+<td style="text-align: right;">0.0595</td>
+<td style="text-align: right;">0.0580</td>
+<td style="text-align: right;">0.4325</td>
+<td style="text-align: right;">1.1231</td>
+<td style="text-align: right;">17.16</td>
+</tr>
+<tr>
+<td>I</td>
+<td>逆序续频</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.5008</td>
+<td style="text-align: right;">0.7062</td>
+<td style="text-align: right;">0.0655</td>
+<td style="text-align: right;">0.0592</td>
+<td style="text-align: right;">0.4654</td>
+<td style="text-align: right;">0.9955</td>
+<td style="text-align: right;">17.57</td>
+</tr>
+<tr>
+<td>I</td>
+<td>自适应频序</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4993</td>
+<td style="text-align: right;">0.7379</td>
+<td style="text-align: right;">0.0633</td>
+<td style="text-align: right;">0.0624</td>
+<td style="text-align: right;">0.4602</td>
+<td style="text-align: right;">1.1044</td>
+<td style="text-align: right;">17.74</td>
+</tr>
+<tr>
+<td>I</td>
+<td>冻结 12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4696</td>
+<td style="text-align: right;">0.7389</td>
+<td style="text-align: right;">0.0432</td>
+<td style="text-align: right;">0.0479</td>
+<td style="text-align: right;">0.4281</td>
+<td style="text-align: right;">1.0607</td>
+<td style="text-align: right;">18.20</td>
+</tr>
+<tr>
+<td>I</td>
+<td>三起点 LM</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4990</td>
+<td style="text-align: right;">0.7147</td>
+<td style="text-align: right;">0.0727</td>
+<td style="text-align: right;">0.0634</td>
+<td style="text-align: right;">0.4618</td>
+<td style="text-align: right;">1.0802</td>
+<td style="text-align: right;">17.02</td>
+</tr>
+<tr>
+<td>I</td>
+<td>VPD 12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4531</td>
+<td style="text-align: right;">0.7486</td>
+<td style="text-align: right;">0.0390</td>
+<td style="text-align: right;">0.0459</td>
+<td style="text-align: right;">0.4103</td>
+<td style="text-align: right;">1.0909</td>
+<td style="text-align: right;">18.33</td>
+</tr>
+<tr>
+<td>I</td>
+<td>数据选增量</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4764</td>
+<td style="text-align: right;">0.7075</td>
+<td style="text-align: right;">0.0471</td>
+<td style="text-align: right;">0.0518</td>
+<td style="text-align: right;">0.4346</td>
+<td style="text-align: right;">1.1334</td>
+<td style="text-align: right;">18.15</td>
+</tr>
+<tr>
+<td>II</td>
+<td>DBIM–LM</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.0003</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.9961</td>
+<td style="text-align: right;">0.9893</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0.1455</td>
+<td style="text-align: right;">14.43</td>
+</tr>
+<tr>
+<td>II</td>
+<td>升序续频</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.0006</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.9970</td>
+<td style="text-align: right;">0.9910</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">0.2225</td>
+<td style="text-align: right;">15.41</td>
+</tr>
+<tr>
+<td>II</td>
+<td>逆序续频</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.0847</td>
+<td style="text-align: right;">0.0014</td>
+<td style="text-align: right;">0.4403</td>
+<td style="text-align: right;">1.0027</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">1.8763</td>
+<td style="text-align: right;">15.20</td>
+</tr>
+<tr>
+<td>II</td>
+<td>自适应频序</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.0729</td>
+<td style="text-align: right;">0.0146</td>
+<td style="text-align: right;">0.4006</td>
+<td style="text-align: right;">0.9882</td>
+<td style="text-align: right;">0.9998</td>
+<td style="text-align: right;">2.2179</td>
+<td style="text-align: right;">15.96</td>
+</tr>
+<tr>
+<td>II</td>
+<td>冻结 12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.0978</td>
+<td style="text-align: right;">0.0207</td>
+<td style="text-align: right;">0.4331</td>
+<td style="text-align: right;">0.8176</td>
+<td style="text-align: right;">1.0099</td>
+<td style="text-align: right;">2.1175</td>
+<td style="text-align: right;">16.29</td>
+</tr>
+<tr>
+<td>II</td>
+<td>三起点 LM</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.9291</td>
+<td style="text-align: right;">0.3521</td>
+<td style="text-align: right;">0.1195</td>
+<td style="text-align: right;">1.0216</td>
+<td style="text-align: right;">0.8574</td>
+<td style="text-align: right;">1.8510</td>
+<td style="text-align: right;">16.06</td>
+</tr>
+<tr>
+<td>II</td>
+<td>VPD 12</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.5210</td>
+<td style="text-align: right;">0.6797</td>
+<td style="text-align: right;">0.0184</td>
+<td style="text-align: right;">0.2071</td>
+<td style="text-align: right;">0.4808</td>
+<td style="text-align: right;">1.2169</td>
+<td style="text-align: right;">17.42</td>
+</tr>
+<tr>
+<td>II</td>
+<td>数据选增量</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.5210</td>
+<td style="text-align: right;">0.6797</td>
+<td style="text-align: right;">0.0184</td>
+<td style="text-align: right;">0.2071</td>
+<td style="text-align: right;">0.4808</td>
+<td style="text-align: right;">1.2169</td>
+<td style="text-align: right;">17.76</td>
+</tr>
+<tr>
+<td>III</td>
+<td>DBIM–LM</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9949</td>
+<td style="text-align: right;">0.1400</td>
+<td style="text-align: right;">0.2577</td>
+<td style="text-align: right;">0.4472</td>
+<td style="text-align: right;">0.9766</td>
+<td style="text-align: right;">1.1857</td>
+<td style="text-align: right;">15.99</td>
+</tr>
+<tr>
+<td>III</td>
+<td>升序续频</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.0121</td>
+<td style="text-align: right;">0.0049</td>
+<td style="text-align: right;">1.0379</td>
+<td style="text-align: right;">0.9791</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">1.0909</td>
+<td style="text-align: right;">15.74</td>
+</tr>
+<tr>
+<td>III</td>
+<td>逆序续频</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.4759</td>
+<td style="text-align: right;">0.6847</td>
+<td style="text-align: right;">0.0260</td>
+<td style="text-align: right;">0.0758</td>
+<td style="text-align: right;">0.4303</td>
+<td style="text-align: right;">1.1603</td>
+<td style="text-align: right;">17.46</td>
+</tr>
+<tr>
+<td>III</td>
+<td>自适应频序</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4895</td>
+<td style="text-align: right;">0.6991</td>
+<td style="text-align: right;">0.0137</td>
+<td style="text-align: right;">0.0664</td>
+<td style="text-align: right;">0.4361</td>
+<td style="text-align: right;">1.3560</td>
+<td style="text-align: right;">17.51</td>
+</tr>
+<tr>
+<td>III</td>
+<td>冻结 12</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.9962</td>
+<td style="text-align: right;">0.1841</td>
+<td style="text-align: right;">0.1884</td>
+<td style="text-align: right;">0.2692</td>
+<td style="text-align: right;">0.9585</td>
+<td style="text-align: right;">2.2256</td>
+<td style="text-align: right;">18.10</td>
+</tr>
+<tr>
+<td>III</td>
+<td>三起点 LM</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.5563</td>
+<td style="text-align: right;">0.6462</td>
+<td style="text-align: right;">0.0542</td>
+<td style="text-align: right;">0.0981</td>
+<td style="text-align: right;">0.4960</td>
+<td style="text-align: right;">1.7358</td>
+<td style="text-align: right;">16.72</td>
+</tr>
+<tr>
+<td>III</td>
+<td>VPD 12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4276</td>
+<td style="text-align: right;">0.7475</td>
+<td style="text-align: right;">0.0113</td>
+<td style="text-align: right;">0.0393</td>
+<td style="text-align: right;">0.3706</td>
+<td style="text-align: right;">1.2580</td>
+<td style="text-align: right;">17.80</td>
+</tr>
+<tr>
+<td>III</td>
+<td>数据选增量</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.4275</td>
+<td style="text-align: right;">0.7475</td>
+<td style="text-align: right;">0.0113</td>
+<td style="text-align: right;">0.0396</td>
+<td style="text-align: right;">0.3706</td>
+<td style="text-align: right;">1.2578</td>
+<td style="text-align: right;">18.08</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="tables/bands.csv">逐件数据</a> · <a href="tables/bands_pairs.csv">逐对胜负</a> · <a href="tables/bands_direction.csv">完整初始方向</a> · <a href="tables/bands_signals.csv">按频统计</a> · <a href="tables/bands_prefix.csv">预算前缀</a> · <a href="figures/bands.pdf">矢量 PDF</a></p>
+<h3 id="42">4.2　两件偏心高核为什么都没过门</h3>
+<p>这两件都保留在图中。按每格自身中心截取盒中心正侧的三张正交切片，不平滑。色标统一为实对比度 0 到 12。Vol 为整盒内超过支撑阈值的体积分数。VPD 在两件上都找到了主体，中心高核与外壳仍明显混在一起。</p>
+<p><img alt="第 3 件偏心高核的三切面" src="figures/sections03.svg" /></p>
+<p>第 3 件的材料误差 0.477，IoU 0.718，H1 仅 0.0038，H2 却达到 0.3055，超出 0.30。第 7 件材料误差 0.505，H2 为 0.3054，两项均未过门。该件真值体积占 32.9%，VPD 估为 45.9%。即便 H1 很低，仍可能高估体积并抹平内部对比度。</p>
+<p><img alt="第 7 件偏心高核的三切面" src="figures/sections07.svg" /></p>
+<p><a href="sections.html">交互核对全部 8 件和 8 臂</a> · <a href="figures/sections03.pdf">第 3 件 PDF</a> · <a href="figures/sections07.pdf">第 7 件 PDF</a></p>
+<h3 id="43">4.3　看过结果后，改变起频或删除正向单频</h3>
+<p><strong>把六个起频逐个试完。</strong> 每次先选一个频点，以后按离首频的距离从近到远加入，等距先加较低频。首末两个起点沿用升序与逆序。每条轨迹有相同的 60 步上限。6 个顺序 × 8 件的每条轨迹完成后，都没有通过双波门，材料误差的全组最小值为 0.972。每件用六次训练原波残差的最小值选解，得到联合 0/8、材料误差中位数 1.113，反演总耗时 92.40 秒。单一动态 12 路径为 17.42 秒。六次总时长超过单臂预算，专为给频序更多机会。这里只穷举首频，同一首频后并未试遍所有排列。</p>
+<p><img alt="每个起频、两类电流与动态权重" src="figures/restricted.svg" /></p>
+<p><strong>把挑战扩大到场估计与电流。</strong> 同一 II 带用相同 45 秒上限重跑，腔体 S-DBIM–LM 与 CIE-I 材料误差中位数分别为 0.651 与 0.712，H2 为 0.492 和 0.572，双波通过 1 与 0 件，联合各 0 件。VPD 12 在八件上对这两法的材料误差、H2 均更低。相对于换首频，两种电流路径都已明显接近材料，但仍低于本组 VPD 的精度。此处比较的是同腔适配。<a href="tables/start_pool.csv">六个起点</a> · <a href="tables/start_selected.csv">按训练波选解</a> · <a href="tables/start_paired.csv">新增方法配对</a> · <a href="figures/restricted.pdf">PDF</a></p>
+<p><strong>删掉两个正向单频。</strong> 保留 II 带第 1、4、5、6 频，沿用原始噪声，实际子带 SNR 为 57.90–61.16 dB。该子集的选择看过真值，专用于检验机制。对八份数据均有如下可验证的边界。若平均对比度至少为 1.1，则从原始均匀点出发，任意非负且非零的四频标量组合，原模型和冻结 1.5 都不能使真方向成为下降方向。动态 1.5 对其中七份能保证所有组合正向，另一份判据未决。离线核实这八件的最小均值为 1.475，动态 1.5 实际 32 个单频都正向。<a href="theory.html">推论与证明</a> · <a href="tables/four_bound.csv">逐件认证下界</a></p>
+<p>四频下 DBIM、升序、逆序的材料误差中位数均为 1.000，冻结 12 为 1.091，四法双波全失。动态 12 的材料误差中位数 0.524，H2 为 0.210，双波通过 6/8，联合通过 2/8。删频仍有方向与材料收益，但没有更多物体过线。<a href="tables/extra.csv">四频结果与电流对照</a> · <a href="tables/four_pairs.csv">四频配对</a> · <a href="tables/four_snr.csv">有效信噪比</a></p>
+<p><strong>最好的初始余弦没有带来最好的成像。</strong> 把起始峰值从 12 降到 1.5，在六频和四频都复测。动态 1.5 的材料误差分别为 0.619、0.618，双波过 4、3 件，联合均为 0。冻结 1.5 的两组双波和联合均为 0。四频上动态 1.5 对全部真方向都朝向正确一侧，最后没有一件材料过门。这个反例使局部符号定理的边界非常明确。它不能决定后续阻尼幅度和退出速度。<a href="tables/low_band.csv">逐件</a> · <a href="tables/low_summary.csv">汇总</a></p>
+<h2 id="5">5　标准目标与空间分辨率</h2>
+<p>用 20³ 独立真值生成三维 Austria 变体、三种间隔的双球、分层空心球、高低对比度混合体、同一实部的损耗失配和双穿孔结构。8 行合计五种结构对照。训练端假设虚部系数为 \(0.004x\)，其中第 7 行真实损耗分区取 \(0.075x\) 与 \(0.026x\)。评估实部和波形，不同时估计损耗。</p>
+<p><strong>8³ 上三种算法都过不了材料门。</strong> 即使允许用真值构造最优体素均值，八行的相对误差仍在 0.506–0.672。所有算法各自联合 0/8。DBIM、逆序、VPD 的真实材料误差中位数为 0.705、0.724、0.755，双波分别过 7、8、8 行，H2 中位数为 0.067、0.065、0.075。损耗失配令 VPD 在同一实部上的误差由 0.670 升至 0.779，H2 由 0.050 升至 0.094。小波形残差仍允许较大材料偏差。</p>
+<p><img alt="标准几何和三算法对照" src="figures/standard.svg" /></p>
+<p>间隙取 7.5、3.75、1.875 mm 时，VPD 沿轴的谷峰比分别为 0.089、0.259、1.025。按对比度 0.30 的支撑和六邻域连通性，20³ 参考的分量数为 2、2、1，反演为 2、1、1。最窄间隙连离散参考自己也未保留。三维 Austria 环和双穿孔条的参考隧道数分别为 1 和 2，VPD 都给出 0。<a href="resolution.html">原始定义和拓扑</a> · <a href="figures/standard.pdf">PDF</a></p>
+<p><strong>网格能表达，数据拟合仍可能选不到。</strong> 从各自选中的 8³ 材料分别转入 12³ 与 16³，在原方程上做 12 次独立体素更新。每件每臂每档上限 180 秒。细格没有沿用几何参数。表中的 VPD 和 DBIM 指粗解来源。每档均与同一份 20³ 参考交叠积分。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th style="text-align: right;">反演边长</th>
+<th style="text-align: right;">最小可能误差</th>
+<th style="text-align: right;">VPD 误差</th>
+<th style="text-align: right;">DBIM 误差</th>
+<th style="text-align: right;">VPD IoU</th>
+<th style="text-align: right;">VPD H1</th>
+<th style="text-align: right;">VPD H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>间隙 3.75 mm</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">0.730</td>
+<td style="text-align: right;">0.693</td>
+<td style="text-align: right;">0.430</td>
+<td style="text-align: right;">0.0108</td>
+<td style="text-align: right;">0.0772</td>
+</tr>
+<tr>
+<td>同上</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.529</td>
+<td style="text-align: right;">0.747</td>
+<td style="text-align: right;">0.705</td>
+<td style="text-align: right;">0.485</td>
+<td style="text-align: right;">0.0020</td>
+<td style="text-align: right;">0.0967</td>
+</tr>
+<tr>
+<td>同上</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.489</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.688</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">0.0020</td>
+<td style="text-align: right;">0.0800</td>
+</tr>
+<tr>
+<td>分层球壳</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.506</td>
+<td style="text-align: right;">0.623</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.0035</td>
+<td style="text-align: right;">0.0313</td>
+</tr>
+<tr>
+<td>同上</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.417</td>
+<td style="text-align: right;">0.621</td>
+<td style="text-align: right;">0.647</td>
+<td style="text-align: right;">0.709</td>
+<td style="text-align: right;">0.0065</td>
+<td style="text-align: right;">0.0506</td>
+</tr>
+<tr>
+<td>同上</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">0.623</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.0027</td>
+<td style="text-align: right;">0.0661</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="三档网格与分辨率" src="figures/mesh.svg" /></p>
+<p>在球壳的 16³ 网格上，最优投影完整保留内腔，两条反演都把它填满。两臂虽走完全部 12 步，最小训练波都落在转入细格的第 0 步。这说明表示误差已不足以解释失败。尚无法区分局部更新、正则、选点和有限端口可见性各占多少。<a href="tables/resolution.csv">全部材料、体积与拓扑</a> · <a href="figures/mesh.pdf">PDF</a></p>
+<h2 id="6">6　换掉正演程序后，方向与波形还一致吗</h2>
+<p>为检查同一积分程序造成的偏差，另写三维 Yee 边差分的频域旋度求解器。对一件双球，保持几何、损耗及电极合同，使用 40×43×38、60×64×57 和 80×86×76 的整腔网格。无噪条件核对方向，不将同格模拟称为独立反演。离散镜像求和与全网格正交变换交叉复核的最大相对差低于 \(9\times10^{-16}\)。最高分辨率下，在 0.9975 和 0.999 倍首模，普通起点余弦均约 −0.942，动态 1.5 分别变为 +0.943 和 +0.942，固定 1.5 均约 −0.942。三档网格在这两个频率都复现方向差异。1.185 倍首模时，三者在三档网格上都为正。</p>
+<p><img alt="独立 Yee 差分方向和背景误差" src="figures/yee.svg" /></p>
+<p><strong>绝对波仍有偏差。</strong> 最高档三个频点的扣空散射变化与 20³ 积分真值的相对差为 3.38%、4.72%、3.83%。对应空腔 T 块相对差为 8.11%、5.96%、71.53%。最后一个频点的对角差范数 0.165，互端口差范数 0.00185。空腔总 S 的相对差仅 0.83%，直接项会掩盖这个问题。有限格点、阶梯球面与电极投影的影响尚未分离。</p>
+<p><strong>事后跨程序检验。</strong> 对每个 Yee 网格给出的三类带宽，从同一个 \((.025,.025)\) 起点用 9³ 积分方程反演。无噪，保持双球材料与原波双门。未经校正，普通 LM 0/9，动态 12 与冻结 12 都为 7/9。只用可测空腔替换背景后，三者为 0/9、8/9、3/9。最高档的受限双频中，校正后冻结 12 的初始余弦 +0.983，原波误差仅 4.04%，参数误差却达 31.4%。动态 12 对应 3.20% 和 8.28%。同一几何的 9 个条件不能支持跨装置统计结论。<a href="yee.html">独立算子</a> · <a href="tables/background.csv">空场差异</a> · <a href="tables/yee.csv">方向</a> · <a href="tables/transfer.csv">跨程序逐行</a></p>
+<h2 id="7">7　四口表的归属与边界</h2>
+<p>稿件四口表的历史运行用的是 Split，前段端口阻尼、后段软电流。此次在原测量上重新运行纯 VPD，五种读法各 12 件。单时隙四口和 16 口轮换的测量算子不同，闲置端口均保持物理匹配。轮换按仿射平面分块。每隙单独变换四阶子块，与先拼完整 16 阶矩阵再变换的结果一般不同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>采样及处理</th>
+<th style="text-align: right;">VPD 联合</th>
+<th style="text-align: right;">VPD 双波</th>
+<th style="text-align: right;">VPD 材料</th>
+<th style="text-align: right;">VPD H1</th>
+<th style="text-align: right;">VPD H2</th>
+<th style="text-align: right;">旧 Split 联合</th>
+<th style="text-align: right;">旧 Split 双波</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定四口</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.5669</td>
+<td style="text-align: right;">0.0258</td>
+<td style="text-align: right;">0.3762</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>10 隙</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5278</td>
+<td style="text-align: right;">0.0124</td>
+<td style="text-align: right;">0.0511</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>12 隙</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5297</td>
+<td style="text-align: right;">0.0127</td>
+<td style="text-align: right;">0.0514</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>20 隙各自变换</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5289</td>
+<td style="text-align: right;">0.0116</td>
+<td style="text-align: right;">0.0472</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>20 隙先拼接</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.5083</td>
+<td style="text-align: right;">0.0107</td>
+<td style="text-align: right;">0.0342</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table></div>
+<p>对纯 VPD，固定四口从旧表的 0 件改为 1 件，20 隙先拼接从 6 件改为 5 件。后者的第 9 件误差约 0.50026，在严格门外。归档 Split 保留。新旧在 T4 与 L4 上执行，只作终点评分对照。三种轮换隙数在本样本均为 5/12，不能据此认定 10 隙为最低要求。轮换仍需 16 个可切换物理位置和可靠匹配。<a href="tables/switched.csv">纯 VPD 逐件</a> · <a href="tables/coverage.csv">两种方法汇总</a></p>
+<h2 id="8">8　适用性与论文取舍</h2>
+<p>论文应保留一条可证伪的主线。失谐量改变时，切线与缺口的实内积可能变号。改变频率与改变阻尼都能在标量模型中移开这条边界。只有带内可观测且能够加载的部分才可能受益。完整端口变换可逆，不增加 Fisher 信息。本文使用变换后的平方损失改变搜索过程，余下材料差距仍受有限孔径、模型误差和约束影响。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>稿件主张</th>
+<th>本轮可支持的表述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改变残差几何</td>
+<td>同初始残差、不同切线。有限端口多模态存在可测充分条件，不能从高 Q 单独推出反向</td>
+</tr>
+<tr>
+<td>压过频率续推</td>
+<td>受限带的材料和带外误差在新八件上逐件降低。开放更多频点时，逆序可追平联合门</td>
+</tr>
+<tr>
+<td>扩大正确吸引域</td>
+<td>双球上扩大有限步成功区域，额外物理精修追回多数差距，冻结权重也能达到相同面积</td>
+</tr>
+<tr>
+<td>解决高对比成像</td>
+<td>受限带峰值 12 仍为 0/4。主体位置、材料、拓扑与外推必须分开判读</td>
+</tr>
+<tr>
+<td>需要辅助电流</td>
+<td>本组未见 VPD 与 CIE-I 叠加产生额外联合收益。软电流和其他电流法保留独立归属</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>外推限制。</strong> 所有新证据来自三维 PEC 盒、等效体损耗与理想电流口。没有实物金属腔，也未覆盖未知馈线误差。严格暗模不改变端口波，增大虚拟负载不能使其可辨。开放域沿用<a href="../index.html">历史对照</a>，Fresnel 的 TwoCubes 与 CubeSpheres 在既有 210 秒对照中没有一致净收益。本轮没有重新采集或重跑这两件，不将不同方法的旧数字计入 VPD 成绩。</p>
+<p><a href="review.html">评议落实表</a> · <a href="theory.html">理论与反例</a> · <a href="observations.csv">观测编号</a> · <a href="handoff.html">机器、计时与复算</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/tap-highq-port-damping-20261213/paper-a-vpd-evidence.zip">复现数据包</a></p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tap_highq_port_damping_flagship_20261213/vpd_evidence/REPORT_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

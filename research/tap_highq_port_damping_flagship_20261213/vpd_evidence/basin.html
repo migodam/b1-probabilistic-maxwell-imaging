@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A1　两球材料平面上，初始梯度翻正会扩大有限步吸引域吗 · Pillar 3 · 全波金属腔与虚拟端口阻尼</title><style>
+:root{color-scheme:light;--ink:#192e40;--teal:#006f69;--paper:#fff;--rule:#d6e1e8}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.82 system-ui,-apple-system,"PingFang SC",sans-serif}
+header,main,footer{width:min(1160px,100%);margin:auto;padding:20px clamp(15px,4vw,50px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+nav a{text-decoration:none}nav [aria-current]{border-bottom:2px solid var(--teal);font-weight:700}
+main{background:var(--paper);padding-bottom:42px}
+.crumb{font-size:13px;margin-bottom:10px;color:#546573;letter-spacing:.04em}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3{line-height:1.42;letter-spacing:.008em}
+h1{font-size:clamp(1.7rem,3.1vw,2.5rem);margin:14px 0 20px;max-width:32ch}
+h2{font-size:1.35rem;margin-top:2em;border-top:1px solid var(--rule);padding-top:1.15em}
+h3{font-size:1.1rem;margin:1.6em 0 .7em}
+table{border-collapse:collapse;min-width:max-content;width:100%;font-variant-numeric:tabular-nums;font-size:.925rem;line-height:1.52}
+th,td{max-width:38ch;padding:.55rem .65rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:#e9f1f5}tbody tr:nth-child(even){background:#f6f8fa}
+pre,.scroll,mjx-container[display="true"]{overflow-x:auto;max-width:100%;padding:4px 0}
+pre{background:#102c40;color:#eff8ff;padding:15px 20px;line-height:1.5}
+code{font: .9em/1.5 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto;margin:24px auto 16px}
+footer{color:#546573;font-size:14px}li{margin:.38em 0}p{overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--teal);margin:1em 0;padding:.2em 1.2em;background:#f3f8f8}
+@media print{header,footer{display:none}body{background:white}a{color:inherit}table,figure,img{break-inside:avoid}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><header><div class="crumb"><a href="../../">B1 Maxwell</a>　/　Port–Maxwell　/　<a href="../">Pillar 3</a>　/　Paper A</div><nav><a href="index.html">结论</a><a href="review.html">评议整理</a><a href="theory.html">理论</a><a href="design.html">设计</a><a href="basin.html" aria-current="page">双球</a><a href="yee.html">独立差分</a><a href="subspace.html">电流对照</a><a href="resolution.html">网格</a><a href="handoff.html">复算</a><a href="landscape.html">选初值看轨迹 ↗</a><a href="sections.html">三频带切片 ↗</a></nav></header>
+<main><h1 id="a1">A1　两球材料平面上，初始梯度翻正会扩大有限步吸引域吗</h1>
+<p>本试验在生成两球波之前确定以下规则。上轮 <code>p3pec13_fullwave_20261213</code> 已曝光，保存的是未知复杂形状的自由体素解，不能在一个可解释、真参数已知的二维物理参数平面上直接比较吸引域。因此补充 <strong>1 件</strong> 预先指定几何的两球目标。多初值、配对频带只用于测量这一件的面积比例。由 Inv_SLAM 的 Sol 按现有全波腔模型生成，与零形状先验主组分开报告。</p>
+<h2 id="_1">物理和测量</h2>
+<p>沿用上层 <code>field.py</code> 的 PEC 全波并矢、16 个匹配端口和损耗律。取空腔 \(Q=1000\)。30 mm 立方重建盒中，两球中心相对盒心的位移以盒边长为单位，分别为 \((-2,-1,0)/9\) 和 \((2,0,1)/9\)。半径为 \((57/(4\pi))^{1/3}/9\) 倍盒边长，约 5.518 mm。未知数为两球实对比度 \(x=(\chi_1,\chi_2)\in[0,12]^2\)，预定真值 \((5,11)\)。几何是已知条件。</p>
+<p>两种网格都取格心二值。20³ 真值每球 208 个格，取开路极化电流解后再匹配，Ewald 精度档 1。9³ 反演每球 19 个格，先匹配再解总场，Ewald 精度档 0。每球离散体积相差约 0.24%，两种表面的格化不同。由于球外极化电流严格为零，可精确删除体外电流行列，球内仍保留每格三个分量、完整互作用及纵向自项。反演的 \(3\times38\) 个场分量与旧模型的 114 个截断模完全不同。体积一致不保证有限网格的极化率或响应一致。</p>
+<p>三频依次为 \(f/f_{110}=0.9975,0.999,1.185\)。逐频在有序复 S 矩阵上加入相对扣空信号 60 dB 的定长圆复高斯噪声，PCG64 种子从 36121571 依次递增。频带 <code>single</code> 仅含第一频，<code>narrow</code> 含前两频，<code>escape</code> 含第一和第三频。各臂和各频带使用相同的相应频点。各频原始观测 ID 为 <code>vpd_a1_balls_f0</code>、<code>vpd_a1_balls_f1</code>、<code>vpd_a1_balls_f2</code>。这里检验有无可供起步的离共振频率，不把首个横模当成受迫响应的硬截止。</p>
+<h2 id="_2">优化和判读</h2>
+<p>令 \(U\) 为观测经匹配标定和互易平均后的矩阵，\(T_0\) 为空腔，\(T(x)\) 为预测。记 \(L_T=(I-i\Delta T)^{-1}\)。逐频优化残差分别为</p>
+<p>\[
+ E_\Delta=L_{T(x)}(T(x)-U)L_U,\qquad
+ E_\Delta^{\rm fixed}=L_{T(x_0)}(T(x)-U)L_U.
+\]</p>
+<p>两臂对同一频点均用 \(\|L_{T_0}(T_0-U)L_U\|_F\) 作分母，每频等权取归一平方和的平均。固定权重在每次换 \(\Delta\) 后由<strong>同一个原初值</strong>重新计算。导数分别为 \(L_{T(x)}T'(x)L_{T(x)}\) 与 \(L_{T(x_0)}T'(x)L_U\)，所以初值处残差相同也可能有不同的下降方向。另存未归一的各频残差平方和，便于检查度量。动态目标按全平面绘制，固定权重的平面图限定为从最低两坐标格心起步的权重。</p>
+<ul>
+<li>用 \(17\times17\) 等面积小方格的中心作均匀初值。目标函数等高线另在含边界的 \(61\times61\) 网格计算。所有点都解全波方程。</li>
+<li>所有方法均用四段投影 LM，每段六个候选。重置系数 0.3，按 \(J^*J\) 实部的平均对角线缩放，下降才接受，系数分别乘 0.43 或 5.5。两维盒约束子问题取内部解与四边上约束极小点中最优者。</li>
+<li>峰值 \(0,1.5,12\) 乘日程 \((1,.2,.04,0)\)，两档非零峰值分别与相同日程的固定权重配对。双频另设从较高频起步两段、再两段使用双频的无阻尼 Reverse。主比较配平 LM 试探次数，记录实际耗时。初值的场与导数公共缓存。共同末段强制回原物理量。只取第 24 次试探后的接受状态，不以标签或轨迹中的最优点挑解。</li>
+<li>主门为终点两维参数相对二范数误差小于 0.20 且未互易平均的全带扣空原波相对二范数误差小于 0.10。再单列两门、起始负梯度指向真值比例，以及末段的无阻尼归一平方目标小于或等于参考网格最低值 1.05 倍的比例。参考网格最低值只是一项可复核的标尺，可能高于真实极小值。</li>
+<li>这里的面积指预算内、在该均匀格点上的经验比例。几何模型、网格差异、噪声、迭代预算和成功门限都影响它。不能把方向翻正、逼近原波极小值、恢复真参数或无限步动力系统的吸引域相互替代。</li>
+</ul>
+<h2 id="_3">复算和数组</h2>
+<p>从项目根运行，指定一个空输出目录。</p>
+<pre><code class="language-bash">python research/tap_highq_port_damping_flagship_20261213/vpd_evidence/basin.py --out results
+</code></pre>
+<p><code>packets.npz</code> 保存观测、真值、空腔、频率和网格。反演只读测量和物理设置，真材只用于离线分析。<code>summary.csv</code> 按频带、方法列出通过数、误差与时间。<code>&lt;频带&gt;.npz</code> 保存二维数组及轨迹。坐标数组为 <code>axis</code> 与 <code>start_axis</code>，图像的倒数第二维为纵坐标 \(\chi_2\)，最后一维为横坐标 \(\chi_1\)。<code>surface</code> 和 <code>unscaled</code> 的第一维按 <code>surface_names</code> 排列。各方法的 <code>trajectory</code> 为方法 × 25 × 17 × 17 × 2，0 对应初值。<code>passed</code>、<code>cosine</code>、<code>chi_rel</code>、<code>raw_rel</code>、<code>physical</code>、<code>near</code> 均为方法 × 17 × 17，名称读 <code>names</code>。预测与轨迹在评分前另存。</p>
+<h2 id="24">看过 24 步结果之后的延长试验</h2>
+<p>单频下部分 LM 末点仍在移动，不能将有限预算差都解释成吸引域。以原 24 步各自末点出发，对 LM、VPD12 与 Fixed12 再统一做 24 次零阻尼物理 LM，仍为四段各六步。每个起点均续算，不作事后筛选。保存 48 步时的双门通过数、盒边驻点的投影梯度及最终原波。这是同一目标的事后敏感性检验。</p></main><footer><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/main/research/tap_highq_port_damping_flagship_20261213/vpd_evidence/BASIN_ZH.md">Markdown 原文</a>　·　<a href="handoff.html">复算与交接</a>　·　<a href="../../experiment_handbook/">实验手册</a></footer></body></html>

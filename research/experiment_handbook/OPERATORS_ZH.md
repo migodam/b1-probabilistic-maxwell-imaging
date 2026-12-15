@@ -381,3 +381,8 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Paper B　全码上限与误差切空间
 
 固定设备的装配误差跨频、跨码共享。消去这组未知参数后，原 S1 标定球局部最多 48，原 S2 可达 63。另有离散跨腔与连续调谐证书。 [主文](../paper_b_pltcm_robust_design_20261213/index.html) · [逐件体视图](../paper_b_pltcm_robust_design_20261213/explore.html) · [复现](../paper_b_pltcm_robust_design_20261213/handoff.html)
+
+<!-- VPD_PAPER_A_EVIDENCE -->
+## Paper A · 虚拟端口阻尼与频序对照
+
+新增冻结权重、数据选频、腔体子空间场、有限端口方向界和独立 Yee 离散。 [报告](../tap_highq_port_damping_flagship_20261213/vpd_evidence/index.html) · [复算](../tap_highq_port_damping_flagship_20261213/vpd_evidence/handoff.html)

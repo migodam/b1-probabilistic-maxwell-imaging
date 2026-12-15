@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两个介质球的吸引域 · Paper A</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7f7;color:#122f43;font:16px/1.65 system-ui,-apple-system,"PingFang SC",sans-serif;margin:0}main{max-width:1150px;margin:auto;padding:24px}
+a{color:#00695f}h1{font:700 clamp(26px,4vw,42px)/1.35 system-ui;margin:16px 0 8px}p{max-width:76ch}nav{font-size:14px}
+label{margin:0 14px 14px 0;display:inline-block}select,button{border:1px solid #b9ccd5;border-radius:5px;padding:8px 10px;background:#fff;color:#193a53;font:inherit}button{cursor:pointer}button:focus-visible,canvas:focus-visible{outline:3px solid #e49e28}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:20px}.item{background:white;border:1px solid #dee8ea;padding:16px;border-radius:6px;min-width:0}
+canvas{width:100%;display:block;max-width:500px;margin:auto;cursor:crosshair}
+h2{font-size:19px;margin:0;text-align:center}small,.note{color:#506577;font-size:14px}.stats{display:flex;gap:20px;flex-wrap:wrap;margin:12px auto 18px;font-variant-numeric:tabular-nums}.stats span{font-size:14px;display:block;color:#526777}.stats b{display:block;font-size:21px;color:#006c67}.stats div{padding-right:12px}
+label input{vertical-align:middle;accent-color:#006c67;width:180px}
+@media(max-width:700px){.panel{grid-template-columns:1fr}main{padding:14px}.item{padding:8px} .stats{gap:10px}}
+</style></head><body><main>
+<nav><a href="index.html">Paper A 补充实验</a>　 /　 <a href="basin.html">双球合同</a></nav>
+<h1>同一对介质球，初值落在哪里才会成功？</h1>
+<p>选择频带与方法，点击任一图，查看从同一个格心出发的 24 步轨迹。使用原始全波计算的离散结果，横轴与纵轴为两球的实对比度。橙色星标是真值 (5,11)。</p>
+<label>频带 <select id="band"><option value="single">单频 0.9975</option><option value="narrow">受限双频 0.9975 + 0.999</option><option value="escape">混合双频 0.9975 + 1.185</option></select></label>
+<label>方法 <select id="method"></select></label><label>第 <b id="it">24</b> 步 <input id="step" type="range" min="0" max="24" value="24"></label>
+<div class="panel">
+<div class="item"><h2 id="surface-title">首段物理目标</h2><canvas width="840" height="840" id="map" tabindex="0" aria-label="二维目标函数，用方向键选择起点"></canvas><div class="note" id="guide"></div></div>
+<div class="item"><h2 id="pass-title">通过区域</h2><canvas width="840" height="840" id="pass" tabindex="0" aria-label="初值格心的最终成功与否，用方向键选择初值"></canvas><div class="note">青色通过，浅红未过。以最终无虚拟阻尼末点判定，参数相对误差 &lt;20%，原波相对误差 &lt;10%。</div></div></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<button id="prev">上一个 LM 失手点</button> <button id="next">下一个 LM 失手点</button>
+<p class="note">白色圆点为所选起点，黑点为当前步。可用方向键移动。初始余弦为负仅表明梯度反向。所有面积基于一件已知双球几何，289 个起点不计为独立物体。显示量经舍入，统计按原数组计算。</p>
+</main>
+<script>
+const atlas=/*ATLAS*/null;
+const get=s=>document.getElementById(s), choices={'LM':'普通 LM','VPD1.5':'VPD 1.5','VPD12':'VPD 12','Fixed1.5':'固定权重 1.5','Fixed12':'固定权重 12','Reverse':'逆序'};
+let index=0; const screen=(v,i)=>i===0?85+v*60:755-v*60;
+function select(){let prev=get('method').value,a=atlas[get('band').value];get('method').innerHTML=a.names.map(n=>'<option value="'+n+'">'+choices[n]+'</option>').join('');get('method').value=a.names.includes(prev)?prev:'LM';draw()}
+function circle(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill();c.lineWidth=3;c.strokeStyle='#10293c';c.stroke()}
+function axes(c){
+ c.strokeStyle='#506577';c.lineWidth=1;c.strokeRect(85,35,720,720);c.fillStyle='#183448';c.font='24px system-ui';c.textAlign='center';
+ for(let i=0;i<=12;i+=2){c.fillText(i,screen(i,0),790);c.fillText(i,57,screen(i,1)+9)}
+ c.fillText('χ₁',448,828);c.fillText('χ₂',22,398);
+}
+function path(c,t,k){c.beginPath();for(let i=0;i<=k;i++){let [x,y]=t[i][index].map(x=>x/1000);c.lineTo(screen(x,0),screen(y,1))}
+ c.lineWidth=9;c.strokeStyle='#fff';c.stroke();c.strokeStyle='#172b43';c.lineWidth=4;c.stroke();
+ for(let i of [0,k]){let [x,y]=t[i][index].map(v=>v/1000);circle(c,screen(x,0),screen(y,1),i?7:11,i?'#111c27':'#fff')}
+ c.font='bold 43px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#763914';c.strokeText('★',385,110);c.fillStyle='#ffc447';c.fillText('★',385,110)}
+function draw(){
+ let a=atlas[get('band').value],m=a.names.indexOf(get('method').value),k=+get('step').value,t=a.path[m];get('it').textContent=k;
+ let isfixed=m===3||m===4,ir=m==5;
+ let z=a.maps[ir?0:m],lo=Math.min(...z.flat()),hi=Math.max(...z.flat());
+ get('surface-title').textContent=ir?'双频合并后的物理目标':isfixed?'固定权重示例 · 左下格心':'首段归一化目标';
+ get('guide').textContent='由深蓝至明黄为目标下降，每图单独取 log₁₀ 范围 ['+lo.toFixed(2)+', '+hi.toFixed(2)+']。'+(isfixed?'每个起点的固定权重各异，背景只对应左下角起点。':ir?'逆序前 12 步只用较高频。':'');
+ get('pass-title').textContent='24 步终点通过 '+a.passed[m].reduce((p,q)=>p+q,0)+' / 289';
+ for(let u=0;u<2;u++){
+ let c=get(u?'pass':'map').getContext('2d');c.clearRect(0,0,840,840);let n=u?17:61;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if(u){c.fillStyle=a.passed[m][17*y+x]?'#6bbdb1':'#f5c5ad';c.fillRect(85+x*720/n,755-(1+y)*720/n,720/n-1,720/n-1)}
+  else{let v=(hi-z[y][x])/(hi-lo),p=[[19,42,77],[24,116,145],[65,181,160],[248,222,107]],j=Math.min(2,Math.floor(v*3));c.fillStyle='rgb('+p[j].map((s,i)=>Math.round(s+(p[j+1][i]-s)*(v*3-j))).join(',')+')';c.fillRect(85+Math.max(0,x*12-6),755-Math.min(720,y*12+6),x===0||x===60?6:12,y===0||y===60?6:12)}
+ } axes(c);path(c,t,k)}
+ const label=q=>'('+q.map(x=>(x/1000).toFixed(2)).join(', ')+')';
+ let rows=[['初值',label(t[0][index])],['当前参数',label(t[k][index])],['初始余弦',a.cosine[m][index].toFixed(3)],['最终参数误差',(100*a.chi_rel[m][index]).toFixed(2)+'%'],['最终原波误差',(100*a.raw_rel[m][index]).toFixed(2)+'%'],['终点',a.passed[m][index]?'通过':'未过']];
+ get('stats').innerHTML=rows.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')
+}
+for(const key of ['map','pass']){const el=get(key);el.onclick=ev=>{let box=el.getBoundingClientRect(),x=(ev.clientX-box.x)*840/box.width,y=(ev.clientY-box.y)*840/box.height,clamp=v=>Math.min(16,Math.max(0,Math.floor(v*17/720)));index=clamp(x-85)+17*clamp(755-y);draw()};el.onkeydown=e=>{let v={ArrowUp:17,ArrowDown:-17,ArrowLeft:-1,ArrowRight:1}[e.key];if(v){e.preventDefault();index=Math.min(288,Math.max(0,index+v));draw()}}}
+function miss(d){let lm=atlas[get('band').value].passed[0];for(let j=0;j<289;j++){index=(index+d+289)%289;if(!lm[index])break}draw()}
+get('band').onchange=select;get('method').onchange=draw;get('step').oninput=draw;get('prev').onclick=()=>miss(-1);get('next').onclick=()=>miss(1);select();miss(1)
+</script></body></html>

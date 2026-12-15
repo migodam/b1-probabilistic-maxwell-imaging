@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三频带材料切片 · Paper A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f8f8;color:#142f44;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1190px;margin:auto;padding:22px}nav,small,p{font-size:14px;color:#506979}a{color:#006e64}
+h1{font-size:clamp(24px,4vw,36px);margin:20px 0 4px;line-height:1.3}p{max-width:82ch;margin:10px 0 18px}
+section{background:white;border:1px solid #d6e2e4;padding:15px;border-radius:8px;margin:10px 0}
+label{display:inline-block;margin:6px 18px 6px 0;font-size:14px}input{vertical-align:middle;accent-color:#147b71}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #bdcdd2;border-radius:5px;padding:5px}button{cursor:pointer}
+#grid{overflow:auto}table{width:100%;table-layout:fixed;border-spacing:6px;text-align:center;font-variant-numeric:tabular-nums}
+th{font-size:14px}th:first-child{width:74px;text-align:right;padding-right:6px}td{min-width:0}
+canvas{display:block;width:100%;border:1px solid #cad9d8;aspect-ratio:1;image-rendering:pixelated}
+tr.stat{font-size:14px}tr.stat td{background:#f1f6f6}td.miss{color:#aa3428}td.pass{color:#006658;font-weight:700}
+i{display:inline-block;background:linear-gradient(90deg,#f7f8f5,#b2dbcf,#409698,#275880,#491e70,#b9414e,#ed9c30);width:165px;height:12px;vertical-align:middle;border-radius:2px}
+@media(max-width:800px){main{padding:12px}section{padding:9px}table{min-width:635px}th:first-child{width:52px}input[type=range]{width:105px}}
+</style></head>
+<body><main><nav><a href="index.html">返回实验报告</a>　·　<a href="landscape.html">双球初值图</a>　·　<a href="tables/bands.csv">完整逐件表</a></nav>
+<h1>同一物体，换一个可测频带</h1>
+<p>8 件新材料，Q = 300，60 dB。每列均在原网格显示。选物体与频带，移动滑块查看同一空间位置。切片值用统一色标，表中误差和门限按整个体积或全部留出波计算。</p>
+<section>
+<label>物体 <select id="obj"></select></label>
+<label>频带 <select id="band"><option value="1">I　偏高</option><option value="2" selected>II　近首模</option><option value="3">III　混合</option></select></label>
+<label>第 2 列 <select id="a"></select></label><label>第 3 列 <select id="b"></select></label><label>第 4 列 <select id="c"></select></label><br>
+<label>x <input type="range" min="0" max="15" value="8" id="x"><span id="vx"></span></label><label>y <input type="range" min="0" max="15" value="8" id="y"><span id="vy"></span></label><label>z <input type="range" min="0" max="15" value="8" id="z"><span id="vz"></span></label>
+<button type="button" id="reset">回到中心</button>　<small>对比度　0 <i></i> 12</small>
+<div id="grid"></div>
+</section>
+<p>几何参数和真值只用于生成与离线评分。xyz 坐标以盒中心为原点，滑块读数为 mm。达到 0.30 对比度的体素计入体积分数。联合门要求材料误差小于 0.50，IoU 大于 0.50，隐藏接收 H1、带外 H2 各小于 0.30。结果以原始数组评分，交互图对显示值取五位小数。</p></main>
+<script>
+const cases=/*CASES*/null;
+const pick=k=>document.getElementById(k), titles={DBIM:'DBIM',Reverse:'逆序',Frozen:'冻结 12',Hop:'升序',Adaptive:'自适应频序',Multi:'三起点',Probe:'数据选增量',VPD:'VPD 12'};
+const add=(k,v,n)=>{const o=document.createElement('option');o.value=v;o.textContent=n;pick(k).appendChild(o)};
+for(let j=1;j<=8;j++)add('obj',j,'0'+j+'　'+['折角','双空腔','偏心核','交叉孔'][(j-1)%4]+'　ε = '+(j<=4?9:12));
+pick('obj').value='7';
+for(const k of 'abc')for(const m in titles)add(k,m,titles[m]);
+pick('a').value='DBIM';pick('b').value='Reverse';pick('c').value='Frozen';
+const cols=['f7f8f5','b2dbcf','409698','275880','491e70','b9414e','ed9c30'].map(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)));
+function color(v){
+  const t=Math.min(6,Math.max(0,v/2)),i=Math.min(5,Math.floor(t));
+  return 'rgb('+cols[i].map((a,j)=>Math.round(a+(t-i)*(cols[i+1][j]-a))).join(',')+')';
+}
+function show(){
+ const z=cases[pick('obj').value],q=z.b[pick('band').value],ms=['a','b','c'].map(k=>pick(k).value).concat('VPD');
+ const pos=Array.from('xyz',k=>{let x=+pick(k).value;pick('v'+k).textContent=((x+.5-8)*30/16).toFixed(2);return x});
+ const row=(name,v)=>'<tr class="stat"><th>'+name+'</th>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ let html='<table>'+row('切面',['真值 16³',...ms.map(m=>titles[m])]);
+ for(let i=0;i<3;i++)html+=row(['yz','xz','xy'][i],Array.from({length:5},(_,j)=>'<canvas id="s'+i+j+'"></canvas>'));
+ html+=row('占比',[q.VPD.true_volume,...ms.map(m=>q[m].estimated_volume)].map(v=>(100*v).toFixed(1)+'%'));
+ for(const [name,key] of [['材料','fine_rel'],['IoU','fine_iou'],['H1','H1'],['H2','H2']])
+   html+=row(name,['—',...ms.map(m=>q[m][key].toFixed(4))]);
+ html+='<tr><th>联合</th><td>—</td>'+ms.map(m=>q[m].passed?'<td class="pass">通过</td>':'<td class="miss">未过</td>').join('')+'</tr></table>';
+ pick('grid').innerHTML=html;
+ [z.x,...ms.map(m=>q[m].x)].forEach((v,j)=>{
+   const n=j?8:16;
+   for(let i=0;i<3;i++){
+     const e=pick('s'+i+j);e.width=e.height=n;const ctx=e.getContext('2d');
+     for(let h=0;h<n;h++)for(let w=0;w<n;w++){
+       const p=[w,h];p.splice(i,0,Math.floor(pos[i]*n/16));
+       ctx.fillStyle=color(v[(p[0]*n+p[1])*n+p[2]]);ctx.fillRect(w,n-1-h,1,1);
+     }
+   }
+ });
+}
+for(const k of ['obj','band',...'abcxyz'])pick(k).oninput=show;
+pick('reset').onclick=()=>{for(const k of 'xyz')pick(k).value='8';show()};show();
+</script></body></html>

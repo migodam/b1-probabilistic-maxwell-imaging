@@ -2,6 +2,8 @@
 
 **Pillar 3 · 数值研究 · 2026 年 12 月 13 日**　[定理与证明](THEORY_ZH.md) · [逐件切片及相图](viewer.html) · [全波核](DYAD_ZH.md) · [预定方案](FORMAL_ZH.md) · [复现与交接](HANDOFF_ZH.md) · [完整数据包](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tap-highq-port-damping-20261213)
 
+[Paper A 新增对照](vpd_evidence/index.html) · [双球初值与轨迹](vpd_evidence/landscape.html) · [三频带切片](vpd_evidence/sections.html)　新增纯 VPD 四口结果，原表保留 Split 归属。
+
 ## 摘要
 
 在三维矩形 PEC 腔里，把同一组测量与预测同时换到较强的端口耗散参考，**能在固定频率上翻正材料梯度**。在首模频率的 1.022 倍处，12 件独立高对比物体全部翻正。数据切线余弦中位数从 −0.637 变为 +0.911，材料负梯度余弦从 −0.617 变为 +0.457。使用全部六频并逐频归一时，原有 8 件已经朝向真材，翻正的是余下 4 件。

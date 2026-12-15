@@ -485,3 +485,8 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Paper B　静态天线、可检秩与加工误差
 
 五个数据族共 778 条视图。沿用原 16 件公开材料，另有 17 对构造，不累加重复条件。 [主文](../paper_b_pltcm_robust_design_20261213/index.html) · [逐件体视图](../paper_b_pltcm_robust_design_20261213/explore.html) · [复现](../paper_b_pltcm_robust_design_20261213/handoff.html)
+
+<!-- VPD_PAPER_A_EVIDENCE -->
+## Paper A · 虚拟端口阻尼与频序对照
+
+旧主组和 320 条件按原 ID 重放。新三带是 8 件材料的配对。双球 289 个初值只算一件。 [报告](../tap_highq_port_damping_flagship_20261213/vpd_evidence/index.html) · [复算](../tap_highq_port_damping_flagship_20261213/vpd_evidence/handoff.html)
