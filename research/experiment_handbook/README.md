@@ -501,3 +501,9 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Paper A　跨求解器、非理想仪器和跨腔复核
 
 用 vpd16_yee_20261216、vpd16_device_20261216 和 vpd16_box_20261216 查询 18 件材料的 840 个视图。60 与 80 格、原腔与长腔、原始与扣空均为件内条件。 [报告](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_a_vpd_p0p1_validation_20261216/) · [交接](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_a_vpd_p0p1_validation_20261216/handoff.html) · [原波与模型](https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216)
+
+
+<!-- PaperB_absolute_20261216 -->
+## Paper B　严格双回波下的全码秩
+
+已曝光的空腔与标定球。最细增强边元消元后 S2 实得 61，S1 全码至多 51。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)

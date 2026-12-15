@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从片电流到十二口阻抗的受控场实验 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与证书</a><a aria-current="page" href="../fem/index.html">场方程</a><a href="../fem/checks.html">数值核验</a><a href="../freeze.html">检验设计</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">从片电流到十二口阻抗的受控场实验</h1>
+<p><strong>在 S2 的 3.50 GHz 空腔上，把近片静电修正换成动态修正，修正块的相对变化只有 0.1865%，十二口阻抗却改变 13.83%。</strong> 第一口自电抗移了 18.14 Ω。用两组实际单位电流解可以逐项重组这段变化。源宽、壁面和外区网格另有独立影响。下面说明哪些因素能单独识别，哪些仍受共同离散误差限制。</p>
+<p><a href="checks.html">数值核验</a> · <a href="design.html">设计及追加依据</a> · <a href="replay.html">复算与归档</a></p>
+<h2 id="1">1　控制量和源项</h2>
+<p>只取 Paper B 已曝光的 S1 与 S2、2.70、3.00、3.15、3.50 GHz。空场和半径 \(0.075\lambda_0\)、内部介质对比度 1.5 的同一个标定球构成两种物理背景。8³ 与 16³ 只改变同一球在有限元质量矩阵中的积分，前者提供 512 个均匀体素导数，后者提供双回波配平用阻抗。所有结果来自数值求解。两个结构、多个频率和多个网格均不增加独立材料数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>与基准的唯一主动差别</th>
+<th>四频三种背景积分的布局</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D2、D2r、D3</td>
+<td>沿用上轮 C2、C2r、C3 的场与通量空间，把逐片静电项改为动态真空反应</td>
+<td>S1、S2</td>
+</tr>
+<tr>
+<td>F2、F2r、F3</td>
+<td>与同号 D 的场方程、损耗、近片块完全相同，中心线电压换成有限宽均匀电压</td>
+<td>S1、S2</td>
+</tr>
+<tr>
+<td>W2、W2r、W3</td>
+<td>同号 D 的外壁改成理想电导体，条带方阻仍为 0.15 Ω</td>
+<td>S1、S2</td>
+</tr>
+<tr>
+<td>D4、D5、D6、D7</td>
+<td>从 D2 开始，外区目标长度由 0.067 依次减到 0.048、0.035、0.025、0.021</td>
+<td>S1、S2</td>
+</tr>
+<tr>
+<td>A2、A5、A6、A7</td>
+<td>同号 D 的四面体不动，只将片电流宏三角形改为原论文的交替对角线</td>
+<td>S1、S2</td>
+</tr>
+</tbody>
+</table></div>
+<p>参考波长 \(\lambda_0=c/(3\,{\rm GHz})\)。腔内尺寸 \(0.76\times0.66\times0.56\)、条带尺寸 \(0.30\times0.024\) 均以其归一。S2 的四面折顶、片姿态和倾角照用存档。条带长轴为 \(u\)，宽轴为 \(v\)。D2、D2r 及外区加密组的片通量均用 14×2 矩形剖分。每个矩形分成两个 RT0 三角形，以公共边的法向积分为自由度。D2 与外区加密组将每条通量边二等分后生成三维一阶 Nédélec 场迹，贴带目标长度 0.010。D2r 用三等分和 0.0065。D3 为 18×3、二等分、0.0075，外区目标 0.048。D2r 取上轮同名几何上的一阶场，与 C2r 一致。旧 L2r 另含二次标量梯度，不能直接把它的差异都归到自作用。</p>
+<p>D4 到 D7 重用 D2 的片电流和场迹三角形、局部长度目标、标定球和端口。每套重新生成的网格均逐个比较片三角形和 ROI 四面体的三维顶点，坐标取到 \(10^{-10}\lambda_0\) 时相同。附近的自由空气节点及补丁边界仍会变。这个系列能检验远区网格控制参数的影响，尚不足以把误差唯一分配给某一个空气四面体。<a href="mesh.csv">网格实值</a>列出贴带首层实际法向距离。</p>
+<h2 id="2">2　开路单位电流解</h2>
+<p>时间约定 \(e^{+j\omega t}\)，\(k=2\pi f/(3\,{\rm GHz})\)，\(\eta=376.730313668\,\Omega\)。体场基为 \(N\)，面通量基为 \(F\)。记 \(K\) 为旋度刚度，\(M(x)\) 为带 \(1+x\) 权重的体质量，\(G\) 为外壁切向场质量除以方阻。壁面只解内侧。片电阻 \(R=0.15\int F^TF\)，耦合阵 \(T=\int N_t^TF\)，\(X\) 为新增的实对称反应块。令 \(E\) 为物理电场的反号系数，\(J\) 是十二组单位端口电流的片通量，\(V\) 为求解域对应的端口电压。定义</p>
+<p>\[
+A=\frac{K}{jk\eta}+\frac{jk}{\eta} M(x)+G,\quad
+\mathcal D=\begin{bmatrix}A&amp;-T\\-T^T&amp;-R-jX\end{bmatrix},\qquad
+\mathcal D\binom E J=\binom{0}{-BV},\quad B^TJ=I_{12}.
+\]</p>
+<p>实际先用 \(V=I\) 求场 \(E_0,J_0\)，再取 \(V=(B^TJ_0)^{-1}\)，右乘归一化。S2 算完整腔体，\(\alpha=1\)。S1 的竖直片和馈源关于赤道镜像。端口电流同时反号，赤道的切向场为零。只解上半域并取 \(\alpha=2\)，故 \(Z=\alpha V\)。互易性使用普通转置。由 \(TJ=AE\) 左乘片电流方程得到复功率核验</p>
+<p>\[
+Z=\alpha\left\{J^H(R+jX)J+E^H\left[G+j\left(\frac K{k\eta}-\frac{k M(x)}{\eta}\right)\right]E\right\}.
+\]</p>
+<p>只改虚对称项不增加人为耗散。重新求解会改变实际电流和壁面场，因此端口电阻仍能变化。理想壁的 W 支路把壁面切向边严格删除。有限宽 F 支路取 \(a=0.30/(2\cdot14)\)，以 \((2a)^{-1}\int_{|u|\leq a} F_u\,du\,dv\) 替代 \(u=0\) 上的线通量。半域按 \(a^{-1}\) 积分上半区。激励和电流读出都用同一个 \(B\)。</p>
+<h2 id="3">3　怎样去掉局部离散反应</h2>
+<p>孤立真空中，\(Q=-E_{\rm phys}\) 的连续方程为 \((\nabla\times\nabla\times-k^2)Q=jk\eta J_s\)。对一片上的单个通量基 \(J_s\)，令 \(\rho=\nabla_s\!\cdot J_s\)，取格林核的实部 \(g_k(r)=\cos(kr)/(4\pi r)\)。有</p>
+<p>\[
+\operatorname{Im} Q=\eta k\,g_k*J_s+\frac{\eta}{k}\nabla(g_k*\rho).
+\]</p>
+<p>全片外周没有出流。测试电荷项时分部积分使其带负号。令 \(L_k\) 和 \(C_k\) 为以 \(g_k\) 积分的电流点积和散度乘积双线性阵，连续片电抗为 \(X_c(k)=\eta k L_k-\eta C_k/k\)。S1 中源片连同下半镜像一起产生势，上半片测试。关于赤道反射，纵向电流偶、横向电流奇、散度奇。镜射通量使中线两侧的法向流连续，不增加中心线伪电荷。</p>
+<p>在原四面体上选择距该片小于 \(0.041\lambda_0\) 的节点。与其中至少一节点相接的自由边为 \(I\)，同这些边直接耦合的其余自由边为 \(B_e\)。赤道切向边已在全域编号前排除。局部问题是单片真空问题，消去其他条带、球和外壁的物理作用。其他片的几何对网格的影响仍存在。用原单元矩阵形成 \(H=K-k^2 M(0)\)。把虚部按 \(k/\eta\) 缩放，外缘有向边 \(a_e\to b_e\) 的给定系数为</p>
+<p>\[
+U_e=k^2\int_{a_e}^{b_e}(g_k*J_s)\cdot d\ell
+       +(g_k*\rho)(b_e)-(g_k*\rho)(a_e).
+\]</p>
+<p>势差按端点直接相减，保留离散无旋性。对每一单位面通量列计算</p>
+<p>\[
+H_{II}Y=k^2T_I-H_{IB_e}U,\quad
+X_h(k)=\frac{\eta}{k}\operatorname{sym}(T_I^TY),\quad
+X=X_c(k)-X_h(k),\qquad
+\operatorname{sym}(P)=(P+P^T)/2.
+\]</p>
+<p>局部边界是插值的解析势，原始 \(T_I^TY\) 可有小的非对称。将该偏差单列，补偿取对称部分。每片只生成一个对角块。全腔互耦、壁电流效应、球反馈仍由同一三维场解给出。此操作保留动态电抗，未替换电阻、片间互阻或真空辐射实部。不同片的外缘可邻近甚至重叠，该操作也没有把全域划成互不相交的子腔。</p>
+<h3 id="_2">连续奇异积分</h3>
+<p>共面三角形 \(T,U\) 上，\(r=|x-y|\)。把 \(\cos(kr)/r\) 展成 \(p=-1,1,\ldots,21\) 的幂级数。片内和镜像内 \(kr&lt;2.21\)，首个遗漏余项由 \((kr)^{24}/24!\) 控制。二维有 \(\Delta_x r^{p+2}=(p+2)^2 r^p\)，当 \(p=-1\) 时小圆周上的通量趋于零。再用 \(\nabla_x r=-\nabla_y r\)，得</p>
+<p>\[
+\iint_{T,U} r^p=-\frac{1}{(p+2)^2}
+\sum_{e,f} n_e\cdot n_f \iint_{e,f} r^{p+2}.
+\]</p>
+<p>对仿射向量点积 \(b=(x-a)\cdot(y-d)\)，把混合导数分别移到 \(b\) 与边界。以 \(q=p+2\) 记</p>
+<p>\[
+q^2\iint_{T,U} b\,r^p =
+-\sum_{e,f} n_e\cdot n_f\iint_{e,f} b\,r^q
++\sum_e\iint_{e,U} n_e\cdot(x-a)r^q
++\sum_f\iint_{T,f} n_f\cdot(y-d)r^q
+-2\iint_{T,U}r^q.
+\]</p>
+<p>第二、三项中的片积分用 \(\nabla_y\cdot((y-x)r^q)=(q+2)r^q\) 再转成边积分。内层线段按垂足坐标作解析原函数递推，外层用 26 点 Gauss。独立核对用重合三角形的差坐标六扇区和分离三角形直接面积积分。<a href="reaction.cpp">积分程序</a>不导入原积分方程的阻抗或场。</p>
+<h3 id="_3">对角线重叠积分</h3>
+<p>原论文面电流宏矩形按 \((i+j)\bmod 2\) 切换对角线。S1 上半域的第一个 \(i=7\)。A 系列保持 Whitney 场迹的原三角形，在通量对角线处切开与其相交的场迹三角形。子三角形上用重心插值取 Whitney 迹和 RT0 通量，精确积出二次的交叉项和电阻项。节点载荷按子面积和原迹重心坐标独立重组，再检查负梯度作用与片电荷的一致性。连续片反应、镜像、通量取向和中心线掩模全部随通量剖分改变。详见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/overlay.py">共同剖分</a>。</p>
+<h2 id="4">4　材料和结构导数</h2>
+<p>在固定单位电流下，\(M_v=\int_v N^TN\)。对材料单格 \(v\) 的阻抗导数为 \(-\frac{jk}{\eta}E^TM_vE\)。S1 中单格变化的镜像偶部在上半域贡献一半，抵消 \(\alpha=2\)，奇部对端口导数为零。不同背景还检查精确有限差</p>
+<p>\[
+Z(x)-Z(0)=-\frac{jk\alpha}{\eta}E(0)^T [M(x)-M(0)]E(x).
+\]</p>
+<p>每带的机械列依次为法向、侧向、高度、倾角，平移单位 0.30 mm，角度 1°。保留旧参数在隐藏条带两侧取向相反的侧向约定。刚性速度在条带外按 \(\max(1-d^2/0.041^2,0)^2\) 衰减，其他片、ROI 和壁面固定。几何形变中冻结网格连接关系和每个补丁的内外边号。设单元速度梯度为 \(C\)，则 \(P=C+C^T-\operatorname{tr}(C)I\)。协变映射使旋度型取 \(P\)，电场质量型取 \(-P\)。条带的刚体运动使 \(T,R,B\) 的一阶变化为零，连续真空同片块不随刚体运动改变。</p>
+<p>设 \(Z_I=H_{II}^{-1}T_I\)，对局部方程求导再用 \(H_{II}^T=H_{II}\)，得到</p>
+<p>\[
+\dot X=\frac{\eta}{k}\operatorname{sym}\left[
+Z_I^T\big(\dot H_{II}Y+\dot H_{IB_e}U+H_{IB_e}\dot U\big)\right].
+\]</p>
+<p>\(\dot U\) 对变化后的源片和外缘位置用步长 \(2\times10^{-5}\) 的中心差商。每次同时保留自身运动与邻片引起的局部网格和边界变化。最终</p>
+<p>\[
+\dot Z=-\alpha E^T\dot A E+j\alpha\sum_s J_s^T\dot X_s J_s .
+\]</p>
+<p>这里 \(J_s\) 是单位端口电流下第 \(s\) 片的通量行。程序先乘两个背景的实际端口电流，再求局部灵敏度，免去保存所有机械方向的稠密片矩阵。S1 高度和倾角共 24 列由镜射反号给出解析零值。机械差商复核只包含镜对称允许的 S1 参数。更换补丁成员或网格拓扑时，此离散导数不保证连续。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>

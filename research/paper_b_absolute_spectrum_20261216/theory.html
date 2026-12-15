@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从条带反应到全码上界 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="index.html">研究结果</a><a aria-current="page" href="theory.html">推导与证书</a><a href="fem/index.html">场方程</a><a href="fem/checks.html">数值核验</a><a href="freeze.html">检验设计</a><a href="handoff.html">复现</a></nav><main><h1 id="_1">从条带反应到全码上界</h1>
+<p><a href="index.html">研究报告</a> · <a href="fem/index.html">边元与机械微分</a> · <a href="handoff.html">重放说明</a></p>
+<p>以下 \(T\) 表互易转置，\(H\) 表共轭转置。两者分别用于复对称场方程与实功率、误差范数。采用 \(e^{+j\omega t}\)，长度单位为 3 GHz 自由空间波长，\(k=2\pi f/3\)，\(f\) 以 GHz 计。所有比较均在端口原坐标做，未按输出拟合整体增益、相位或频偏。</p>
+<h2 id="1">1　如何比较不同的场表示</h2>
+<p>面积分离散采用 <a href="https://doi.org/10.1109/TAP.1982.1142818">Rao、Wilton 与 Glisson 的三角片电流</a>。体场使用 <a href="https://doi.org/10.1007/BF01396415">Nédélec 型旋度协调元</a>。把片上通量未知量统一为一个有向边上的积分。对同一个几何三角形，按顶点坐标匹配基函数，再按共边的通量方向赋正负号，得稀疏映射 \(P\)。S1 的下半域按镜像法延续，轴向电流为偶、横向电流为奇。半域系数 \(\alpha=2\)，全域 \(\alpha=1\)。因而同一块电抗与两个完整端口向量分别比较</p>
+<p>\[
+ P^T X_{\rm int}P/\alpha \quad\text{与}\quad X_{\rm local},
+ \qquad P^T b_{\rm int}\quad\text{与}\quad b_{\rm FE}.
+\]</p>
+<p>\(P\) 由几何与符号唯一给定。中心线用穿线电流。有限宽源定义为全宽 \(0.30/14\) 的带状均匀轴向电场，其线积分为 1，接收使用同一个泛函。每个 RT0 基函数在三角形内仿射，因此裁剪多边形后按子三角形面积乘重心值即得精确积分。A 系列另外把每个跨宏面斜线的场三角形裁开，对 Whitney 与片电流乘积用精确二次矩。变更斜线时场网格、端口、片宽和介质不动。<a href="data/strip_reaction.csv">逐片复核</a>保留两种源的误差。</p>
+<p>将无载腔的场及壁电流消去后写作 \(K I=BZ,\ B^TI=I_{12}\)。这里 \(I\) 是依次注入十二个单位端口电流的片解，\(K\) 对称。在同一个通量空间、同一端口下有</p>
+<p>\[
+ Z_1-Z_0=I_0^T(K_1-K_0)I_1 .
+\]</p>
+<p>第一项由 \(I_0^TB=I_{12}\) 化简，第二项由 \(K_0I_0=BZ_0\) 的转置化简。令 \(\mathcal B\) 保留 12 个同片对角块，\(I_0^T\mathcal B(K_1-K_0)I_1\) 就是同片反应差的贡献。余项为异片贡献。各块在腔内已经包含壁面和介质返回，所以同片项不等同于局部真空自项。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/bridge.py">分块计算</a>对每个激励逐片单独求解并收缩。两个贡献可强烈相消，单项范数可能超过总差。同一恒等式下的介质导数为
+\[
+ \partial_{\chi_v}Z=-\frac{jk}{\eta}\int_{V_v}E^T E\,{\rm d}V .
+\]
+式中 \(E\) 的三行是空间分量，十二列是单位端口电流。扣空只减常数，材料导数不减去空腔的材料导数。装配参数影响两次观测，必须对两者都求导。</p>
+<h2 id="2">2　局部真空、边界与网格色散</h2>
+<p>局部真空的连续电抗由 \(\cos(kR)/(4\pi R)\) 的电流与电荷双积分给出。独立地在片邻域内以该源的解析势施加外缘迹，求离散真空自作用。只将二者的<strong>对称电抗差</strong>加回整腔的电流方程。实部仍由片耗散与腔壁负责。这里没有用全腔积分解、端口数据或谱做参数辨识。局部计算与面元法共享自由空间物理核和片空间，分别编写求积和装配代码。该检验对整腔场离散独立，无法独立排除两端共有的片模型误差。公式、半域缩放、势的符号、机械微分与差商在<a href="fem/index.html">场方程</a>及<a href="fem/checks.html">核验</a>。</p>
+<p>积分外壁为双侧阻性薄片，边元以单侧表面阻抗封腔。分别把两种墙改为 PEC，保持片电阻不动。对任一读出 \(Y\) 计算
+\[
+ \delta_{\rm wall}=[Y_{\rm FE}(R_s)-Y_{\rm FE}(0)]-[Y_{\rm int}(R_s)-Y_{\rm int}(0)] .
+\]
+它给出两个离散模型对开关壁耗散的响应差，含与场离散的交互。另对无介质腔的两个表面电流总和做球面远场积分。若 \(F(\hat s)\) 为去掉径向分量的电流傅里叶变换，则外辐射等效电阻为 \(\eta k^2\int \|F\|^2{\rm d}\Omega/(16\pi^2)\)，按十二次单位电流平均。程序同时以输入实功减片、壁焦耳热复核。对 PEC 闭腔，外场的连续解为零。离散的 \(F_0\) 仍可非零，故分别记录 \(\|F_0\|^2,\ \|F_R-F_0\|^2\) 和交叉项。<a href="data/radiation.csv">辐射数据</a>不把三者简单相减解释成真实透射率。</p>
+<p>对无条带 PEC 腔求 \(K u_i=\lambda_i M u_i\)，令 \(u_i^TMu_j=\delta_{ij}\)。\(M\) 同时包含当前背景。积分腔另求裸壁电抗矩阵零特征值对应的实频，记录实部残差，不能把该频率称为有耗加载极点。对边元粗网只把前三个特征值移到细网的值。S1 在对称半域只移一个。把 \(V=Mu\) 扩零到片未知量，取 \(C={\rm diag}(\lambda_{\rm fine}-\lambda_{\rm coarse})/(jk\eta)\)。给定原耦合矩阵 \(D\) 和右端 \(b\)，新解由</p>
+<p>\[
+ Y=D^{-1}b,\quad R=D^{-1}V,\quad
+ Y'=Y-R(I+C V^TR)^{-1}C V^TY
+\]</p>
+<p>给出。左乘 \(D+VCV^T\) 即可验证，再将端口归一为单位电流。对导数保持该人为修正固定。<a href="data/mode_shift.csv">移频对照</a>只检验裸腔低阶频移是否足以解释整腔变化，未用来调整主结果。</p>
+<p>材料区独立对照保留 512 个 \(\chi_v\)，加入内边的 \(\nabla(\lambda_i\lambda_j)\)。这里 \(\lambda_i\) 是重心坐标。仅保留支撑完全在材料区内且外表面切向迹为零的边，故不增空气与金属未知量，旋度项为零。新旧基的混合质量矩阵逐四面体精确积分。16³ 球的每个子四面体分别积分，子矩阵和须等于母矩阵。另一侧把原 8³ 的每个对比度复制到八个子体素，再解细网体积分方程并按链式法则相加八个子导数。该对照维持相同的材料场与扰动空间。16³ 几何标定球始终另算。</p>
+<h2 id="3">3　为何小电抗差能放大成大谱差</h2>
+<p>令 \(L_c\) 为含真实损耗的十二口对角负载，\(U\) 选择四个主动端口，\(Z_0^{\rm ref}=50\,\Omega\)。记
+\[
+ I_m=2\sqrt{50}(Z_m+L_c)^{-1}U,\qquad S_m=I_4-\sqrt{50}U^T I_m.
+\]
+下标 \(m\) 标记离散模型。相减并左乘加载矩阵，得到
+\[
+ \Delta I=-(Z_1+L_c)^{-1}\Delta Z\,I_0,\qquad
+ \Delta S=\tfrac12 I_0^T\Delta Z I_1.
+\]
+小的加载最小奇异值允许大放大，还要看误差与激励的方向。\(Q_m=\partial_{\chi_v}Z_m\)，\(J_m=I_m^T Q_m I_m/2\)，逐项加减得到
+\[
+ 2\Delta J=(\Delta I)^TQ_0 I_0+ I_1^T(Q_1-Q_0)I_0 + I_1^T Q_1\Delta I .
+\]
+把 \(\Delta Z\) 精确分为实部、公共对角电抗、去均值对角电抗、互电抗，代回第一、三项。中间一项保留开路导数差。对每个白化分量 \(J_k\) 报告 \(\operatorname{Re}\langle\Delta J,J_k\rangle_F/\|\Delta J\|_F^2\)。有符号投影和为 1，负数表示抵消。这是代数分摊，不能当成独立方差占比。<a href="data/channels.csv">五项</a>采用这一顺序。<a href="data/effects.csv">成对效应</a>的两项分摊则把替换 \(Q,I\) 的两种次序平均。两种分摊都重组同一个总差。</p>
+<h2 id="4">4　严格双回波的可行与不可行证明</h2>
+<p>第一项 \(p_1\) 是移去共同无损调谐电抗后首返四口矩阵的 16 元平均平方模，沿用原电路的串联电阻和三档电感。第二项 \(p_2\) 用 16³ 标定球减空场，取四口上三角 10 元的平均平方模。各频分别除以原目标 \(p^\star\) 得 \(y_c\)。取 \(u=w/20\)，每频 \(\sum u=1\)。在 20 个固定不同码上，令 \(l=0.035/20\)，则
+\[
+ \sum u_c y_c=l\sum y_c+(1-20l)\sum v_c y_c,\qquad v_c\ge0,\quad\sum v_c=1 .
+\]
+因此用平移、缩小后的二维凸包即可判定守住最小驻留是否可达。原表若有四个布局与频率组合的目标在包外，则任何同时可行的共同支持至少要换四处。构造恰换四处即达到此下限。该下限只算与原表不同的码位数。</p>
+<p>跨模型共用驻留时，把两布局的所有条件写成 \(Au=b\)，其中 \(u=(u_1,u_2)\) 属两个独立单纯形。对任意向量 \(v\)，
+\[
+ v^Tb \le \max_c (v^TA_1)_c+\max_c (v^TA_2)_c .
+\]
+因为每组均为凸组合。若表中左侧减右侧为正，所有码和任意非负时间都不可行。\(\|v\|_1\le1\) 时此差还是最小无穷范数残差下界。程序先解最小残差线性规划，再对保存的 \(v\) 重扫全码。若凸包可行而没有构造出 20 码，单列为支持未解，不把搜索失败当成不可能。状态选择只用回波量与旧驻留。固定支持后的目标是驻留改动平方和最小。</p>
+<h2 id="5">5　已知与未知装配的全码证书</h2>
+<p>实材料向量按 RMS 0.1 缩放，每个复数拆成实虚两行分别除以 \(0.0004\)，每个状态再乘 \(\sqrt{w}\)。设 \(A\) 为四频堆叠的材料矩阵，\(B\) 为同一 120 维装配扰动的扣空导数，含 48 个机械、72 个电路列。硬消元为 \(J=(I-BB^\dagger)A\)。给定任意实矩阵 \(X\) 及 \(\lambda\ge0\)，对每个实向量 \(z\)，
+\[
+ \|Jz\|^2=\min_y\|Az+By\|^2
+ \le \min_y(\|Az+By\|^2+\lambda\|y\|^2)
+ \le \|(A+BX)z\|^2+\lambda\|Xz\|^2 .
+\]
+故取 \(\lambda=3\) 得到的上界也适用于硬消元。已知装配直接取 \(X=0\)。令 \(P\) 有 \(r\) 个正交列，\(R=I-PP^T\)，\(k\) 个右奇异方向达到 1。对这些方向在 \(R\) 上的投影平方和至少为 \(k-r\)。逐方向展开 \(\|JR\|_F^2\) 得
+\[
+ k\le r+\|JR\|_F^2\le r+\lambda\|XR\|_F^2+
+ 20\sum_f\max_{c\in\{0,1,2\}^8}\|(A_{fc}+B_{fc}X)R\|_F^2 .
+\]
+\(A_{fc},B_{fc}\) 取单位驻留。最后一步只用非负性和各频总驻留不超过 20，因而允许 S1 违反配平条件，所给上界更宽。四频共扫描 26,244 项。\(P,X\) 从全码均匀平均信息矩阵构造，截断阶数 12–100 中取最紧的有效上界。选取只影响紧度。S2 直接计算实矩阵的实际秩，不对 S1 做抽样。S2 硬消元保守地扣除全部 120 个左方向，另由 QR 复核。</p>
+<p><a href="data/bounds.csv">逐态最大值</a>用投影后复矩阵的 QR 因子计算。对核心模型再以 \(M(R_0R_0^H)M^H\) 的迹独立重算，这里 \(R_0\) 为压缩的导数尾矩阵。以 \(\lfloor U+10^{-6}\rfloor\) 作整数上限，另给出 S2 的 \(\sigma_{\lfloor U+10^{-6}\rfloor+1}\)。<a href="data/trace_check.csv">复算表</a>与<a href="data/rank_check.csv">阈值邻域</a>用于检查数值余量。定理对给定离散算子严格成立，所报数值为双精度交叉核算，不含区间算术舍入证明，也不界定连续模型误差。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>

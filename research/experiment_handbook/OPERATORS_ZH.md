@@ -392,3 +392,9 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Paper B　全码秩与共享装配误差
 
 加密增强边元在校准球消元后，S2 为 67，S1 上限 57。双标定功率单侧压低后为 58。 [研究结果](../paper_b_observability_p0p1_validation_20261216/index.html) · [复现](../paper_b_observability_p0p1_validation_20261216/handoff.html)
+
+
+<!-- PaperB_absolute_20261216 -->
+## Paper B　片反应与全码秩
+
+固定场网格重排面电流剖分，区分近片自反应、外区色散与材料区极化。两项校准功率分别约束。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>片反应、馈线、腔壁和网格各改变了多少 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与证书</a><a href="../fem/index.html">场方程</a><a aria-current="page" href="../fem/checks.html">数值核验</a><a href="../freeze.html">检验设计</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">片反应、馈线、腔壁和网格各改变了多少</h1>
+<p><a href="index.html">方法与推导</a> · <a href="replay.html">复算入口</a> · <a href="reaction.pdf">图的矢量 PDF</a></p>
+<p><strong>改变近片表示会显著影响自电抗，壁面耗散主要反映在端口电阻，远区网格对扣空量和材料导数的影响也能单独观测。</strong> 本节给出配对参考条件下的场解差异。量级是两种离散模型之间的差，不能直接当作对实验真值的误差。统一采用 Frobenius 范数，四频汇总把相同物理量沿频率堆叠后再求范数。</p>
+<p><img alt="左图展示动态反应引起的第一口电抗变化，右图展示馈电和墙面对端口矩阵的影响" src="reaction.svg" /></p>
+<p>图中蓝色为 S1，橙色为 S2。左图取预设的两个空场端点，舍入后省略低于 \(2\times10^{-6}\) Ω 的积分差。右图每行含 72 组配对，纵向轻微错开以显示重合值，黑短线是合并中位数。实部与虚部分别用同一量的有损壁值归一。图中频率、场层和球的不同积分均为条件重算。</p>
+<h2 id="1">1　先检验三种物理差异是否能够由各自的项重组</h2>
+<p><strong>静电到动态。</strong> 两边的场算子、单位电流、壁电阻和馈线一致。设 \(y=(E,J)^T\) 表示分块列向量，\(\mathcal D\) 为<a href="index.html">端口方程</a>中的复对称矩阵。由 \(B^T J_C=B^T J_D=I\)，</p>
+<p>\[
+y_C^T(\mathcal D_D-\mathcal D_C)y_D
+=-V_D+V_C=-jJ_C^T(X_D-X_C)J_D,
+\]</p>
+<p>即 \(Z_D-Z_C=j\alpha J_C^T(X_D-X_C)J_D\)。式中转置均不取共轭。各项沿相同的两端电流收缩。下表每列使用同一个总解对，不能把单项解释成单独重新求解时的增益。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>空场第一口，单位 Ω</th>
+<th style="text-align: right;">S1，3.00 GHz</th>
+<th style="text-align: right;">S2，3.50 GHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静电层 C2 的电抗</td>
+<td style="text-align: right;">−215.44368</td>
+<td style="text-align: right;">−108.05573</td>
+</tr>
+<tr>
+<td>连续向量势</td>
+<td style="text-align: right;">+121.15326</td>
+<td style="text-align: right;">+182.46492</td>
+</tr>
+<tr>
+<td>电荷延迟项</td>
+<td style="text-align: right;">−14.34144</td>
+<td style="text-align: right;">−19.89823</td>
+</tr>
+<tr>
+<td>减去原局部离散动态增量</td>
+<td style="text-align: right;">−95.48932</td>
+<td style="text-align: right;">−144.42356</td>
+</tr>
+<tr>
+<td>静电基准求积变更</td>
+<td style="text-align: right;">−0.00000190</td>
+<td style="text-align: right;">−0.00000093</td>
+</tr>
+<tr>
+<td>电抗变化合计</td>
+<td style="text-align: right;">+11.32251</td>
+<td style="text-align: right;">+18.14314</td>
+</tr>
+<tr>
+<td>动态层 D2 的电抗</td>
+<td style="text-align: right;">−204.12117</td>
+<td style="text-align: right;">−89.91259</td>
+</tr>
+<tr>
+<td>反应修正块相对差</td>
+<td style="text-align: right;">0.1363%</td>
+<td style="text-align: right;">0.1865%</td>
+</tr>
+<tr>
+<td>十二口阻抗相对差</td>
+<td style="text-align: right;">4.518%</td>
+<td style="text-align: right;">13.834%</td>
+</tr>
+</tbody>
+</table></div>
+<p>连续向量势的大部分被原离散动态响应抵消，剩余部分仍能改变第一口电抗。按原 18 点规则重算静电端口，和存档 C2 最大相对差为 \(1.91\times10^{-12}\)。以上重组的完整端口增量最大相对差为 \(1.31\times10^{-11}\)。<a href="patch_trace.csv">两组分解</a> · <a href="local_blocks.csv">原始逐片规模及未对称化缺陷</a></p>
+<p><strong>窄线到有限宽度。</strong> 写 \(\Delta B=B_F-B_D\)。两个激励作用在同一个场矩阵上，互易性给出 \(J_F^TB_D Z_D=Z_F B_F^T J_D\)。分别代入两组单位电流约束，得到</p>
+<p>\[
+Z_F-Z_D=-J_F^T\Delta B\, Z_D-Z_F\Delta B^T J_D.
+\]</p>
+<p><strong>有损壁到理想电导壁。</strong> 将理想壁解 \(E_W\) 的已删除切向行填零。它代回有损壁方程只在这些行留下反作用 \(w=AE_W-TJ_W\)，其他行残差为求解精度。由 \(y_D^T\mathcal D_D y_W=y_W^T\mathcal D_D y_D\) 得</p>
+<p>\[
+Z_W-Z_D=\alpha E_D^T w .
+\]</p>
+<p>两个恒等式均在 2、2r、3 三层，S1、S2 两个布局，四频与三种背景积分上逐项检查。相对于对应端口差的最大重组误差分别为 \(2.33\times10^{-11}\) 和 \(1.39\times10^{-9}\)。<a href="feed_wall.csv">72 组逐项数据</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>比较量</th>
+<th style="text-align: right;">最小相对差</th>
+<th style="text-align: right;">中位数</th>
+<th style="text-align: right;">最大相对差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有限宽源对窄源的复阻抗</td>
+<td style="text-align: right;">11.70%</td>
+<td style="text-align: right;">18.72%</td>
+<td style="text-align: right;">50.96%</td>
+</tr>
+<tr>
+<td>理想壁对有损壁的复阻抗</td>
+<td style="text-align: right;">0.0731%</td>
+<td style="text-align: right;">0.2237%</td>
+<td style="text-align: right;">4.644%</td>
+</tr>
+<tr>
+<td>两壁只比较实部</td>
+<td style="text-align: right;">9.27%</td>
+<td style="text-align: right;">48.56%</td>
+<td style="text-align: right;">91.22%</td>
+</tr>
+<tr>
+<td>两壁只比较虚部</td>
+<td style="text-align: right;">0.000131%</td>
+<td style="text-align: right;">0.001205%</td>
+<td style="text-align: right;">0.434%</td>
+</tr>
+</tbody>
+</table></div>
+<p>这一区分解释了为何只看复阻抗的整体误差容易漏掉损耗差。有限宽源在这里是对单位电压与其对偶电流的完整替换。两种求解器若本来采用相同窄源，这种灵敏度本身不能作为它们差异的原因。</p>
+<h2 id="2">2　固定片几何，检验场网格与面剖分</h2>
+<p>下表用同一 8³ 球工作点，四列分别给出全阻抗、去掉对角的互阻、同模型球减空场和材料导数。分母始终取“对”字之后的层。\(dZ\) 包含全部 512 列，未叠加载荷或白化。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>布局与层</th>
+<th style="text-align: right;">全阻抗</th>
+<th style="text-align: right;">互阻</th>
+<th style="text-align: right;">扣空阻抗</th>
+<th style="text-align: right;">\(dZ\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1，D2 对 C2</td>
+<td style="text-align: right;">7.04%</td>
+<td style="text-align: right;">4.28%</td>
+<td style="text-align: right;">2.71%</td>
+<td style="text-align: right;">3.95%</td>
+</tr>
+<tr>
+<td>S2，D2 对 C2</td>
+<td style="text-align: right;">6.97%</td>
+<td style="text-align: right;">4.78%</td>
+<td style="text-align: right;">8.02%</td>
+<td style="text-align: right;">6.87%</td>
+</tr>
+<tr>
+<td>S2，D4 对 D2</td>
+<td style="text-align: right;">1.44%</td>
+<td style="text-align: right;">1.82%</td>
+<td style="text-align: right;">19.81%</td>
+<td style="text-align: right;">9.91%</td>
+</tr>
+<tr>
+<td>S2，D5 对 D4</td>
+<td style="text-align: right;">1.08%</td>
+<td style="text-align: right;">1.19%</td>
+<td style="text-align: right;">7.00%</td>
+<td style="text-align: right;">6.41%</td>
+</tr>
+<tr>
+<td>S2，D6 对 D5</td>
+<td style="text-align: right;">0.69%</td>
+<td style="text-align: right;">0.83%</td>
+<td style="text-align: right;">3.11%</td>
+<td style="text-align: right;">4.48%</td>
+</tr>
+<tr>
+<td>S2，D7 对 D6</td>
+<td style="text-align: right;">0.22%</td>
+<td style="text-align: right;">0.35%</td>
+<td style="text-align: right;">0.47%</td>
+<td style="text-align: right;">1.61%</td>
+</tr>
+<tr>
+<td>S1，D7 对 D6</td>
+<td style="text-align: right;">0.16%</td>
+<td style="text-align: right;">0.17%</td>
+<td style="text-align: right;">0.14%</td>
+<td style="text-align: right;">0.46%</td>
+</tr>
+<tr>
+<td>S1，A7 对 D7</td>
+<td style="text-align: right;">1.74%</td>
+<td style="text-align: right;">3.49%</td>
+<td style="text-align: right;">3.76%</td>
+<td style="text-align: right;">3.65%</td>
+</tr>
+<tr>
+<td>S2，A7 对 D7</td>
+<td style="text-align: right;">2.25%</td>
+<td style="text-align: right;">3.68%</td>
+<td style="text-align: right;">3.76%</td>
+<td style="text-align: right;">3.73%</td>
+</tr>
+</tbody>
+</table></div>
+<p>外区加密时 S2 的扣空增量明显减小。即使在最后一层，保持场网格不变而仅替换面电流对角线仍使 S2 的材料导数变化 3.73%。比较原论文的交替剖分时需要使用 A，或把积分方程也改到 D 的通量剖分。相邻网格的增量不等于连续极限误差。首层空气高度和局部边界也未逐点固定。<a href="paired.csv">102 行配对结果</a> · <a href="mesh.csv">网格</a> · <a href="overlay.csv">交替剖分复核</a></p>
+<h2 id="3">3　误差控制和反例</h2>
+<ul>
+<li>以直接面积积分核对分离三角形，以相对位移六个扇区内的独立 Duffy 型积分核对重合三角形。180 条标量或向量核对的最大相对差为 \(5.50\times10^{-8}\)，重合三角形最大为 \(2.36\times10^{-9}\)。<a href="pairs.csv">奇异积分对照</a></li>
+<li>把两个指定端点的边界线求积从 3 点提高到 6 点，三角形从 7 点提高到 5×5 点，连续片边积分从 26 点提高到 42 点，阻抗相对改变 \(1.60\times10^{-7}\) 至 \(1.86\times10^{-7}\)。若把局部半径从 0.041 改为 0.034 或 0.050，端口改变 0.388% 到 0.760%。截断邻域选择带来的误差大于积分阶次的影响。<a href="probes.csv">高阶与局部半径</a></li>
+<li>在二档网格额外以无量纲波数 0.05 和纯静电边界验证局部渐近符号。缩放后的离散局部反应与负静电矩阵最大相对差 \(8.24\times10^{-7}\)。全组 1,056 个局部反应块的方程残差至多 \(8.51\times10^{-13}\)。插值边界下局部矩阵的相对非对称量可达 \(9.68\times10^{-4}\)，对此显式取对称部分。全腔互易性不能单独证明局部边界精确。<a href="local_patches.csv">局部方程和符号</a> · <a href="local_summary.csv">各层汇总</a></li>
+<li>交替对角线积分程序先退回统一对角线，与旧场装配的 \(T,R\) 最大相对差 \(1.71\times10^{-15}\)。交替时独立重组宏三角形电阻项的最大相对差 \(5.09\times10^{-12}\)。有限宽馈线另按轴向切片积分，最大相对差 \(3.97\times10^{-16}\)。</li>
+<li>全部 408 个场均重新读取并代回方程。最大场残差 \(1.36\times10^{-11}\)、归一电流误差 \(6.80\times10^{-15}\)、阻抗互易误差 \(7.48\times10^{-12}\)、有功平衡误差 \(6.03\times10^{-10}\)、复功率重组误差 \(1.12\times10^{-11}\)。耗散矩阵最小特征值最低为 0.1642 Ω。以场重算 272 组材料导数，最大相对差 \(1.64\times10^{-14}\)。两个指定工况的 D、F、W 球背景还各做独立全分解，并直接求解一个指定材料方向的线性化场方程，与导数收缩的最大相对差 \(2.86\times10^{-12}\)。<a href="matrices.csv">逐场</a> · <a href="replayed.csv">从边系数重放</a></li>
+<li>D2r、D5、D6、D7、A5、A6、A7 共有 112 组 48 列机械导数。D2r、D5、A5 在指定频率分别重建正负刚体位移、倾斜、局部边界及全腔场，以 \(2\times10^{-4}\) 为归一差商步长。十二个配对中，完整导数最大相对差 \(3.22\times10^{-7}\)。遗漏邻片变化会变成 0.37% 至 4.53%，只含原体场为 2.43% 至 8.05%。这些差商检验一个预设线性组合，未逐列对所有 112 组另行扰动。S1 高度及倾角为解析零列。<a href="shape_validation.csv">差商</a> · <a href="shape_cases.csv">背景逐例</a> · <a href="shape_patches.csv">邻片和外缘</a></li>
+</ul>
+<h2 id="4">4　实际计算费用</h2>
+<p>Apple M4，24 GB，单个求解进程限一个计算线程，各频率、不同布局或辅助核查可并发。下列是任务分项经过时间之和，不代表从首条命令到最后一条命令的日历时长。进程历史峰值最高 7,318 MiB。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">经过时间</th>
+<th>计时边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新建八套外区网格</td>
+<td style="text-align: right;">8.6 秒</td>
+<td>旧三档网格复用</td>
+</tr>
+<tr>
+<td>22 组布局与局部反应计算</td>
+<td style="text-align: right;">107.1 秒</td>
+<td>含片对积分、各频局部求解，CPU 106.0 秒</td>
+</tr>
+<tr>
+<td>112 次全腔分解及配对读出</td>
+<td style="text-align: right;">707.5 秒</td>
+<td>含共享准备、回代、材料导数和基本残差，CPU 696.2 秒</td>
+</tr>
+<tr>
+<td>同上，连同打包写出</td>
+<td style="text-align: right;">846.8 秒</td>
+<td>包含上一行，CPU 829.7 秒</td>
+</tr>
+<tr>
+<td>14 组布局与机械列</td>
+<td style="text-align: right;">167.6 秒</td>
+<td>每组四频、空与 8³ 球共享局部微分</td>
+</tr>
+<tr>
+<td>6 组独立正负几何重算</td>
+<td style="text-align: right;">95.3 秒</td>
+<td>每组同时核对两背景</td>
+</tr>
+<tr>
+<td>逐场重新读取</td>
+<td style="text-align: right;">49.7 秒</td>
+<td>逐频计时，未计重新准备系统</td>
+</tr>
+</tbody>
+</table></div>
+<p>分解费用按 D、F 共用一次计算，W 单独计算。机械列、静电与高阶及半径诊断分别计量，表中不合并成单项端到端时间。额外数值核查、制图和先导等待不在主场分解行内。<a href="timings.csv">去重成本</a> · <a href="field_costs.csv">稀疏分解明细</a></p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>

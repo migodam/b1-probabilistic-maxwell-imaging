@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper B　复算、审读与后续交接 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="index.html">研究结果</a><a href="theory.html">推导与证书</a><a href="fem/index.html">场方程</a><a href="fem/checks.html">数值核验</a><a href="freeze.html">检验设计</a><a aria-current="page" href="handoff.html">复现</a></nav><main><h1 id="paper-b">Paper B　复算、审读与后续交接</h1>
+<p><a href="index.html">中文结果</a> · <a href="theory.html">公式</a> · <a href="freeze.html">检验顺序</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">本轮下载</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-observability-20261216">上轮归档</a></p>
+<h2 id="1">1　最短复核路径</h2>
+<p>下载 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/paper-b-absolute-spectrum-20261216/paper-b-absolute.zip">paper-b-absolute.zip</a>，在空目录解压，保留 <code>research/</code> 和隐藏目录 <code>.artifacts/</code> 的相对位置。主包已包括前轮必要的模型、原时序、网格、算子、名义装配导数，本轮端口与材料矩阵、局部反应、机械微分、功率表、分离方向、投影矩阵与逐码代价。<strong>复核主要结论只需主包。</strong> 仅需重新渲染表格、图或网页时也不需要完整电场。</p>
+<p>在解压根目录、可用 Python 3.13 和 C++17 编译器的环境执行</p>
+<pre><code>study=research/paper_b_absolute_spectrum_20261216
+python3 -m venv .venv
+export PYTHON=&quot;$PWD/.venv/bin/python&quot;
+&quot;$PYTHON&quot; -m pip install -r &quot;$study/requirements.txt&quot;
+bash &quot;$study/run.sh&quot; verify</code></pre>
+<ul>
+<li><code>verify</code> 对保存的 20 个核心上界重新枚举全部码，改用尾矩阵 Gram 迹公式。对 S2 的核心方案改用 QR 消元。它从发布的码表整数逐位解码，以原始复阻抗复算 204 组回波，并复核 331 个全码分离证书。CSV 中开关码必须保留八个字符和前导零。</li>
+<li><code>tables</code> 从保存的场阵列更新统计、证书核验、五项差分、图和网页，复用已完成的场求解、时序、谱和投影缓存。希望重新做时序搜索时可在新的解压副本、独立数据目录中执行下一项。</li>
+<li><code>fresh</code> 在本轮数据目录的 <code>rebuilt/</code> 中重做原积分、动态场、局部检验、细体素、增强场、时序和上界，再输出表图。已完成的重算可以续跑。归档的上轮对照保持只读。不是同机时，建议先用冻结网格，Gmsh 版本及点序会影响重网格结果。大规模解使用稀疏分解，保持单线程数值库并按顺序执行。新算的 CSV 和图会写回当前解压副本的研究目录。</li>
+</ul>
+<p>要从原始电场重放 408 个有限元方程和两个独立端口响应恒等式，另把 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/paper-b-absolute-spectrum-20261216/fields-2700.zip">2.70</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/paper-b-absolute-spectrum-20261216/fields-3000.zip">3.00</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/paper-b-absolute-spectrum-20261216/fields-3150.zip">3.15</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/paper-b-absolute-spectrum-20261216/fields-3500.zip">3.50 GHz</a> 四个文件解压至相同根目录。各含 102 个主分支和 12 个材料区增强分支的电场。详见<a href="fem/replay.html">有限元复算说明</a>。</p>
+<pre><code>sh &quot;$study/fem/reproduce_fem.sh&quot; check
+sh &quot;$study/fem/reproduce_fem.sh&quot; one S2 A7 3500 sphere</code></pre>
+<p>本轮分别执行了数值求解、分项重放和全表复核。另从解压至独立目录的主包执行了核验入口。有限元另以不同消元路径直接复算两个指定工况并重放 408 个方程。材料区增强在 .025 档另外以两次直接分解核对共用分解，阻抗及导数最大相对差 \(9.45\times 10^{-12}\) 以内。未将所有阶段再从零串行跑第二遍。</p>
+<h2 id="2">2　读表索引</h2>
+<p>同一频率的 S1、S2 和所有网格均配对。数据源为 Huijie Zheng 项目中 2026-12-13 的原腔体、待测布局和四频电路，经 2026-12-16 前轮冻结并只读复用。完整来源为 <code>research/paper_b_static_pltcm_tap/paper_b_pltcm_codesign.tex</code>、<code>research/paper_b_pltcm_robust_design_20261213/</code> 中的布局、时序及上界实现、<code>research/tap_tcm_hardware_codesign_flagship_20261213/</code> 中的积分场实现，以及 <code>research/paper_b_observability_p0p1_validation_20261216/</code> 中的锁定快照和边元。新目录不写回母稿和前轮求解器。只用公开的参考介质，未访问新盲测真值。完整编号位于 <a href="data/observations.csv">observations.csv</a>，数据族为 <code>pb_absolute_20261216</code>，对应上轮 <code>pb_field_20261216</code>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>入口与约定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复核原时序的绝对谱</td>
+<td><a href="data/metrics.csv">metrics.csv</a>、<a href="data/spectra.csv">spectra.csv</a>、<a href="data/effects.csv">effects.csv</a>。GHz=0 在表中表示原四频堆叠。相对量分母为 reference。S1 的零奇谱不作相对除法。</td>
+</tr>
+<tr>
+<td>判断回波是否可达</td>
+<td><a href="data/echo_domain.csv">echo_domain.csv</a> 的 all_margin 为全部状态的归一化功率包支持裕量，负值表示在包外。minimum_margin 对原 20 码扣除最低驻留。<a href="data/intersection.csv">intersection.csv</a> 为两布局是否有共同目标。</td>
+</tr>
+<tr>
+<td>重新分配时间</td>
+<td><a href="data/schedule.csv">schedule.csv</a> 给出逐行实际命令。<a href="data/echo_check.csv">echo_check.csv</a> 要求 complete=1 才能用作四频证据。<a href="data/balance.csv">balance.csv</a> 同时保留失败方案。</td>
+</tr>
+<tr>
+<td>复核共同支持</td>
+<td><a href="data/common_codes.csv">common_codes.csv</a> 列替换的码，<a href="data/transfer.csv">transfer.csv</a> 给各模型固定支持与替换后裕量，<a href="data/common_power.csv">common_power.csv</a> 给实际两项功率和最长驻留。</td>
+</tr>
+<tr>
+<td>核对全码上限</td>
+<td><a href="data/bounds.csv">bounds.csv</a> 的编号是零基三进制码，最左端端口为最高位。<a href="data/strict.csv">strict.csv</a> 给 S1 上限与 S2 实际秩，<a href="data/achieved.csv">achieved.csv</a> 包括 S1 的时序实得值。used 指产生上界的公式，assembly 指比较目标。</td>
+</tr>
+<tr>
+<td>定位残余误差</td>
+<td><a href="data/channels.csv">channels.csv</a>、<a href="data/mode_shift.csv">mode_shift.csv</a>、<a href="data/wall_difference.csv">wall_difference.csv</a>、<a href="data/radiation.csv">radiation.csv</a>、<a href="fem/shape_validation.csv">微分复核</a>。</td>
+</tr>
+<tr>
+<td>查看所有程序耗时</td>
+<td><a href="data/costs.csv">主要场分解</a>、<a href="fem/timings.csv">单次成本</a>、<a href="fem/checks.html">局部反应和原始场</a>、<a href="data/integral.csv">积分设定</a>。共用同一次因子分解的工况不能重复累加。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_1">模型与时序命名</h3>
+<ul>
+<li><strong>RWG</strong> 为母稿原积分腔。<strong>Match</strong> 为同向片剖分的积分腔，S1 下半域镜射。<strong>Mgap、Mpec、Mquad</strong> 在此基础上各自换成带状源、理想墙或较高阶求积。<strong>Wall</strong> 系列仅改墙，<strong>Strip</strong> 系列仅改金属片。</li>
+<li><strong>L、C</strong> 是上轮场和静电修正。<strong>D、F、W</strong> 分别为动态自反应、有限带宽源和理想墙。<strong>A</strong> 保持原交替片电流。<strong>P6、P7</strong> 对 A6、A7 增加区域内二次势，分别增加 1,428 个半域或 3,032 个全域自由度。场文件 <code>enhanced/</code> 中的 Q6、Q7 对应汇总标识 P6、P7。<code>em/Q6_*</code> 单独存储一次独立双分解校验，不重复用作主要结果。<strong>V16、VM16</strong> 为原、同向积分腔细体积算子。</li>
+<li><strong>history</strong> 对应所有指定模型分别命中原目标。<strong>within</strong> 对应每个模型内两个布局相等，允许各模型的共同值不同。<strong>anchor</strong> 在此基础上固定首个模型的原目标。<strong>common</strong> 强制各模型和两布局都达到相同的新值。多模型联立时同一布局的开关码和时间完全相同。</li>
+<li><strong>Shared</strong> 对应跨模型共享支持、分模型标定时间。名称中的前三个模型用来确定共同开关码，末尾是求解该表时间的模型。<strong>Limit4</strong> 为单次不超过 4 的补充试验。两者均命中原绝对目标。所有求解采用双精度。阈值、支撑及可达性解释详见<a href="theory.html">证明</a>。</li>
+</ul>
+<h2 id="3">3　费用与研究边界</h2>
+<p>同机 Apple M4、24 GB，Python 3.13，四频独立任务可并行。下列为各任务经过时间之和，不代表总墙钟时间。主要场分解 112 组累计约 839 秒，另加按次准备时间和写出后按有限元表口径约 847 秒。局部反应 22 组约 107 秒，机械微分约 168 秒，12 个差商约 95 秒。积分法 56 个共享装配组约 338 秒。增强分解 16 组约 266 秒，进程峰值约 8.13 GiB。这些数字不包含全部复核、作图、打包或网络传输。上界文件中的时间为对应背景开始至该公式完成的累计时间。</p>
+<p>可引用的结果是固定片空间与指定噪声下，两个原布局在多套离散内的严格分离，以及共同驻留不可行的分离方向。本轮未更新论文主稿。若继续做实物检验，优先冻结有限馈隙和端口参考面，逐频比较互阻和扣空复波，再决定是否可从离散证书外推。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>

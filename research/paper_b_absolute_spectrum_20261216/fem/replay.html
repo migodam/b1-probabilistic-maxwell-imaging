@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算独立边元、局部反应与装配导数 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a href="../index.html">研究结果</a><a href="../theory.html">推导与证书</a><a href="../fem/index.html">场方程</a><a href="../fem/checks.html">数值核验</a><a href="../freeze.html">检验设计</a><a href="../handoff.html">复现</a></nav><main><h1 id="_1">复算独立边元、局部反应与装配导数</h1>
+<p><a href="index.html">方法</a> · <a href="checks.html">数值核验</a> · <a href="ARCHIVE.csv">本轮文件清单</a> · <a href="PRIOR_FILES.csv">上轮只读依赖</a> · <a href="OBSERVATIONS.csv">观测编号</a></p>
+<p>全部工况取自已公开的 S1、S2 与同一个标定球。原始实验属于 Paper B 已曝光的数值参考族。新的 408 个端口记录以 <code>pb_absolute_20261216</code> 登记，空场为 <code>pb_reference_empty</code>，球为 <code>pb_reference_sphere</code>。完整编号例如 <code>pb_reference_sphere/S2/A7/3500/sphere16/ports</code>。机械微分、外缘局部求解、数值差商和相同球的不同积分不能单列为新物体。</p>
+<h2 id="_2">最短路径</h2>
+<p>从项目根运行，保留 <code>research/</code> 和 <code>.artifacts/</code> 的相对位置。版本见 <a href="requirements.txt">requirements.txt</a>。同机用 Python 3.13.13、C++17 编译器和单线程数值库。已有网格时无须调用 Gmsh。复算图表使用 Matplotlib。复算单个端口矩阵只需要上轮对应源文件与网格、本轮的 <code>local/</code> 反应块、当前端口文件。A5、A6、A7 等层还需同号 D 网格。重算已有反应块的端口读出不需要先编译 C++。</p>
+<pre><code>fem=research/paper_b_absolute_spectrum_20261216/fem
+export PYTHON=Gaussian/.venv_nn/bin/python
+sh &quot;$fem/reproduce_fem.sh&quot; summary
+sh &quot;$fem/reproduce_fem.sh&quot; one S1 D2 3000 sphere
+sh &quot;$fem/reproduce_fem.sh&quot; one S1 A2 3000 sphere</code></pre>
+<p>外部环境可将 <code>PYTHON</code> 换成已安装依赖的解释器绝对路径。<code>one</code> 的参数依次为布局、层、MHz、<code>empty</code> 或 <code>sphere</code> 或 <code>sphere16</code>。它用新的消元排序完整求解所有 12 端口，再与阻抗存档比较。空场和 8³ 球额外解一组指定介质方向的线性化场方程。<code>summary</code> 对已具备两布局四频三背景的层汇总，检查上轮依赖、几何、无源性、互易性、能量、材料数组、导数尺寸和奇偶性。拿到全量端口包时应为 408 行。若只具备部分层，请查看命令实际行数。</p>
+<p>本轮已实际执行两个单例、汇总和完整的 <code>check</code> 串联入口。全部 408 个场重新代回离散方程，20 张表共 4,739 行。排除重新计时与进程内存列后，与分阶段版本逐项相同。全套生成、局部反应、独立求解与差商按阶段运行。以下串联入口便于按相同条件重建，未再从零重复整套耗时的计算。</p>
+<h2 id="_3">可选的完整重建</h2>
+<pre><code>sh &quot;$fem/reproduce_fem.sh&quot; check
+sh &quot;$fem/reproduce_fem.sh&quot; fresh</code></pre>
+<ul>
+<li><code>check</code> 读取完整场向量，做原场方程核验、两个固定端点的静电与动态全分解、连续奇异积分、馈宽与外壁互易恒等式核验。已有完整场时使用。若没有 <code>fields/</code>，可通过 <code>from_mesh</code> 或 <code>fresh</code> 重建。</li>
+<li><code>fresh</code> 默认使用独立的 <code>.artifacts/paper_b_absolute_spectrum_20261216/fem_rebuilt/</code>。保留原 L2、L2r、L3 网格，重新生成 D4 至 D7 空气网格。随后求 D、F、W、A 和指定层机械微分。面网格、球和传感器位置不依赖原场矩阵。C2 等静电端口只在最后核对时读取。</li>
+<li><code>from_mesh</code> 执行同一流程但直接读取本轮八个新增网格。可把已有 <code>mesh/</code> 复制到新目录，用 <code>FEM_OUT</code> 指定该目录后运行。计算已完成的主场会按文件和日志跳过。需要完全独立的重算时应使用新的工作目录。</li>
+<li><code>PB_BASE_DATA</code> 可指定上轮 <code>.artifacts/paper_b_observability_p0p1_validation_20261216</code>。<code>PB_EM_STORE</code> 可直接指定其中的 <code>em/</code>。<code>FEM_SOURCE</code> 是上轮场源目录。<code>PB_ABSOLUTE</code> 是本轮工作根。<code>FEM_OUT</code> 直接覆盖本轮 <code>fem/</code> 路径，优先级最高。<code>FEM_TABLES</code> 指向复算明细，默认在工作目录下的 <code>checked/</code>。<code>FEM_BUILD</code> 可指定小型动态库的编译目录。上轮依赖共 85 个文件、33,284,413 字节，包含六个 Python 源、几何、六个网格与 72 个静电端口。</li>
+<li>只重建一档时可以依次运行 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/outer.py">outer.py</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/reaction.py">reaction.py</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/full.py">full.py</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/mechanical.py">mechanical.py</a>。D2、D2r、D3 复用上轮网格，不运行 <code>outer.py</code>。例如 D7 使用 <code>--grids 7 --layouts S2 S1</code>，全场脚本另加 <code>--modes D</code>。同网格交替对角线用 <code>alternate.py --grids 7 --layouts S2 S1 --stages local full dg</code>。独立核对正负几何位移时才加 <code>fd</code>。这些命令均通过上述 Python 解释器运行。</li>
+<li>图用 <code>&quot;$PYTHON&quot; &quot;$fem/figure.py&quot;</code> 从本目录两个固定数值表重绘 <a href="reaction.svg">SVG</a> 和 <a href="reaction.pdf">PDF</a>。</li>
+</ul>
+<h2 id="_4">数组和证据</h2>
+<p><a href="ARCHIVE.csv">归档索引</a> 的 <code>file</code> 相对本轮 <code>fem/</code> 数据目录。这里列的是场验证文件，外部积分方程、谱和配平另由上级报告给出。408 个 <code>fields</code> 文件合计 5,100,489,789 字节，可由网格生成。其他 772 个文件合计 329,939,063 字节。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>相对位置</th>
+<th>内容及读取方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>S2_D2_3500_sphere.npz</code> 等</td>
+<td><code>z</code> 为 12×12 开路阻抗，<code>current</code> 为每口 1 A 的片通量。<code>dz</code> 为 512×12×12 体素导数，z 轴变化最快。<code>x</code> 为对应球的实对比度或空场。16³ 只有阻抗、材料、通量和能量等量，无 8³ 导数。</td>
+</tr>
+<tr>
+<td>同一文件的 <code>loss_strip</code>、<code>loss_wall</code>、<code>patch</code>、<code>magnetic</code>、<code>electric</code></td>
+<td>已经包含全域倍数。前两项加上虚数单位乘以后三项的“片修正加磁项减电项”应得到 <code>z</code>。<code>meta</code> 为 JSON 字符串。</td>
+</tr>
+<tr>
+<td><code>fields/</code> 下同名文件</td>
+<td><code>E</code> 为反号电场的有向边系数。S1 只存上半域。W 的理想壁切向边填零。</td>
+</tr>
+<tr>
+<td><code>local/S2_D2.npz</code> 等</td>
+<td><code>continuous</code> 为四频连续片电抗，<code>discrete</code> 为同频同片局部离散电抗，<code>dynamic</code> 为前者减后者，<code>static</code> 是同积分精度的纯静电极限修正。后三者按频率、片号、行、列排列。频率顺序为 2700、3000、3150、3500 MHz。<code>central</code> 和 <code>wide</code> 是窄馈与宽馈通量向量。</td>
+</tr>
+<tr>
+<td><code>dg/</code> 下同名文件</td>
+<td><code>dg</code> 为 48×12×12，分项 <code>bulk</code>、<code>own</code>、<code>neighbor</code> 依次为原场几何、该片局部修正与邻片对局部修正的变化。按每带法向、侧向、高度、倾角排列，每单位是 0.30 mm 或 1°。<code>offset</code> 文件保存独立差商两端。</td>
+</tr>
+<tr>
+<td><code>identities/</code></td>
+<td><code>reaction</code> 文件保存静电状态电流和连续向量势、延迟电荷、局部离散项及积分阶次重组。其余 72 个文件为读出权重两项及理想壁反作用。</td>
+</tr>
+<tr>
+<td><code>log/</code></td>
+<td>每次共用分解的一组时间与稀疏规模。<code>timings.csv</code> 汇总时只收一次实际共享准备费用。按每份端口文件重复累加准备时间会高估费用。</td>
+</tr>
+</tbody>
+</table></div>
+<p>全部 NPZ 数组用 <code>numpy.load(path,allow_pickle=False)</code> 读取。每个场工况的组织与校验见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/audit.py">audit.py</a>。同机用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/verification.py">verification.py</a> 与 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216/fem/identity.py">identity.py</a> 分别核对局部求积和三种端口恒等式。</p></main>
+<footer><a href="../../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>

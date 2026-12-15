@@ -152,3 +152,9 @@ phaseflow_gate1_20261203 复用官方 Fresnel 全带与真实掩码、Cayley 合
 ## 2／4 端口 VNA 合成板波
 
 每种口数三件独立 RLC 耦合电路，已曝光。温漂、寄生、频点和外载按同件配对。`pmhw09_n2`、`pmhw09_n4` 给出观测版本、合法波和隔离的盲评分。H-1 到 H-4 尚待台架，勿把仿真数据标作实物。 [数据及源](https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/port_maxwell_hardware_bench_20261209/reproduce.html)
+
+
+<!-- PaperB_absolute_20261216 -->
+## Paper B　场解辨析
+
+pb_absolute_20261216 记录 824 个矩阵工况，沿用原参考球和空场，不增加盲测件。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)

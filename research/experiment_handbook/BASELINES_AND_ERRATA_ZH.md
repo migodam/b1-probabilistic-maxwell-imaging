@@ -514,3 +514,9 @@ S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清�
 ## Paper B　时序和初值
 
 同一 S2 早期时序与共同候选池时序的球秩分别为 77、76。两者消元后均为 63。独立场的双回波等式失配，绝对谱尚未收敛。G3 逐频改善，四口虚拟阻尼未恢复。 [研究结果](../paper_b_observability_p0p1_validation_20261216/index.html) · [复现](../paper_b_observability_p0p1_validation_20261216/handoff.html)
+
+
+<!-- PaperB_absolute_20261216 -->
+## Paper B　严格双回波
+
+幅度缩小不足以证实两项等式。原剖分与材料区增强后 S2 球背景全谱差 2.90%，完整导数差 10.70%。可共用码表，驻留须另行标定。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)

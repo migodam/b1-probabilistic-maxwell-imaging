@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper B　绝对谱的偏差来自哪里，双回波配平后还剩多少可观测方向？ · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>PAPER B　/　2026.12</strong><a aria-current="page" href="index.html">研究结果</a><a href="theory.html">推导与证书</a><a href="fem/index.html">场方程</a><a href="fem/checks.html">数值核验</a><a href="freeze.html">检验设计</a><a href="handoff.html">复现</a></nav><main><h1 id="paper-b">Paper B　绝对谱的偏差来自哪里，双回波配平后还剩多少可观测方向？</h1>
+<p><strong>原先 270.50% 的 S2 球背景奇异谱差已降至 2.90%。严格匹配原双回波目标后，最细增强边元中，S2 实得 75 个方向，S1 任意切换至多 54 个。消去 120 个装配参数后是 61 对至多 51。</strong> 这组结果使用跨模型共同的开关码、分别标定的驻留时间。若还要求两台求解器用完全相同的驻留，2.70 GHz 就出现不可行证书。</p>
+<p><strong>原偏差的主要来源是近片自电抗离散误差经加载网络放大。</strong> 解决这一项后，条带剖分、空气色散与介质极化的误差才显出来。最细增强边元的十二口复波差为 1.34%，完整材料雅可比仍差 10.70%，不能由 2.90% 的谱差推出方向一致或连续极限已证。这里的“突破”只对文中逐个明确的离散模型成立。</p>
+<p><a href="freeze.html">检验设计</a> · <a href="theory.html">推导和证书</a> · <a href="fem/index.html">边元求解</a> · <a href="fem/checks.html">数值复核</a> · <a href="handoff.html">复现包和交接</a></p>
+<h2 id="1">1　同一个问题，两条求解路线</h2>
+<p>母稿 <em>Certified Material Observability Limits</em> 在 2.70、3.00、3.15、3.50 GHz 比较 S1 和 S2。S1 有赤道镜面对称，S2 同时改变屋面与条带位置和方向。每次激励四个主动端口，其余八口各有 4.7、8.2、10 nH 三档，沿用原来的开关电阻、自谐振和 \(X/50\) 损耗。每频有 \(3^8=6561\) 个码，实际选 20 个不同码，总驻留 20，单码至少 0.035。噪声为每实轴 \(0.0004/\sqrt w\)。材料方向按全域 RMS 对比度 0.1 白化，奇异值不小于 1 的方向计入有效秩。</p>
+<p>本轮只使用<strong>一个已曝光的标定球和空腔</strong>。8³ 球为 512 维材料微分工作点。16³ 球用于双回波的第二项，未用低分辨率球替代。频率、网格、初值都不增加独立材料计数。没有新盲测、重新挑选布局、改动逆问题或实体台架数据。沿用<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_b_observability_p0p1_validation_20261216/">上一轮场解与盲测</a>，新的观测登记见<a href="data/observations.csv">824 个参考工况</a>。</p>
+<p>积分路线重建原 RWG–VSIE，以介质优先的消元顺序求同一个耦合系统。空腔与 16³ 标定球的十二口阻抗相对原存档差均小于 \(3\times10^{-13}\)，合并机械和电路列的差不超过 \(1.28\times10^{-12}\)。边元路线从贴体四面体、Whitney 边元、有限宽片电流与腔壁条件出发。局部真空反应单独编写求积程序，不导入积分腔的自阻抗。两路共享几何、面电流空间、端口读出和物理常数，因而仍可能共享理想薄片或馈电的建模偏差。<a href="data/parent.csv">端口对照</a> · <a href="data/parent_tangent.csv">装配导数对照</a></p>
+<h2 id="2">2　绝对谱与波形能吻合到哪里</h2>
+<p>下表一律固定旧主时序。每个量使用自己的四频堆叠范数，分母为原积分模型同一量的范数。\(S_{12}\) 表全十二口矩阵，\(S_A\) 表接好八个负载后的四口复波。扣空为球与空腔主动波之差，\(Z'\) 为单位电流下的开路材料导数。\(J\) 按实际十个上三角通道堆叠，谱的比较保留全部 512 个奇异值，奇谱保留上下镜射差空间的 256 个值。没有重新归一化谱峰。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>S2 标定球，误差 %</th>
+<th style="text-align: right;">十二口</th>
+<th style="text-align: right;">主动波</th>
+<th style="text-align: right;">扣空</th>
+<th style="text-align: right;">开路导数</th>
+<th style="text-align: right;">完整 \(J\)</th>
+<th style="text-align: right;">全谱</th>
+<th style="text-align: right;">奇谱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上轮加密边元 L2r</td>
+<td style="text-align: right;">36.67</td>
+<td style="text-align: right;">58.27</td>
+<td style="text-align: right;">269.37</td>
+<td style="text-align: right;">36.98</td>
+<td style="text-align: right;">346.11</td>
+<td style="text-align: right;">270.50</td>
+<td style="text-align: right;">108.55</td>
+</tr>
+<tr>
+<td>上轮局部静电 C2r</td>
+<td style="text-align: right;">11.23</td>
+<td style="text-align: right;">22.58</td>
+<td style="text-align: right;">60.11</td>
+<td style="text-align: right;">22.54</td>
+<td style="text-align: right;">55.07</td>
+<td style="text-align: right;">12.11</td>
+<td style="text-align: right;">15.98</td>
+</tr>
+<tr>
+<td>动态反应、原片网格 A2</td>
+<td style="text-align: right;">9.47</td>
+<td style="text-align: right;">13.31</td>
+<td style="text-align: right;">63.46</td>
+<td style="text-align: right;">26.41</td>
+<td style="text-align: right;">67.05</td>
+<td style="text-align: right;">37.71</td>
+<td style="text-align: right;">13.92</td>
+</tr>
+<tr>
+<td>外区加密 A5</td>
+<td style="text-align: right;">3.15</td>
+<td style="text-align: right;">4.47</td>
+<td style="text-align: right;">21.20</td>
+<td style="text-align: right;">12.71</td>
+<td style="text-align: right;">21.77</td>
+<td style="text-align: right;">6.91</td>
+<td style="text-align: right;">5.82</td>
+</tr>
+<tr>
+<td>外区加密 A6</td>
+<td style="text-align: right;">2.06</td>
+<td style="text-align: right;">3.46</td>
+<td style="text-align: right;">14.56</td>
+<td style="text-align: right;">9.60</td>
+<td style="text-align: right;">15.67</td>
+<td style="text-align: right;">4.20</td>
+<td style="text-align: right;">8.41</td>
+</tr>
+<tr>
+<td>外区加密 A7</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">2.37</td>
+<td style="text-align: right;">11.04</td>
+<td style="text-align: right;">8.71</td>
+<td style="text-align: right;">12.93</td>
+<td style="text-align: right;">3.48</td>
+<td style="text-align: right;">7.90</td>
+</tr>
+<tr>
+<td>材料区增强 P6</td>
+<td style="text-align: right;">1.95</td>
+<td style="text-align: right;">3.68</td>
+<td style="text-align: right;">14.06</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">14.32</td>
+<td style="text-align: right;">3.90</td>
+<td style="text-align: right;">6.10</td>
+</tr>
+<tr>
+<td>材料区增强 P7</td>
+<td style="text-align: right;"><strong>1.34</strong></td>
+<td style="text-align: right;"><strong>2.42</strong></td>
+<td style="text-align: right;"><strong>9.87</strong></td>
+<td style="text-align: right;"><strong>2.80</strong></td>
+<td style="text-align: right;"><strong>10.70</strong></td>
+<td style="text-align: right;"><strong>2.90</strong></td>
+<td style="text-align: right;"><strong>5.38</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A2、A5、A6、A7 的外区目标边长分别为 \(0.067,0.035,0.025,0.021\) 倍参考波长。条带固定为 14×2，切向场迹与材料区四面体固定，非结构空气点随重网格改变。P6、P7 在对应网格上只增加材料区内部的二次标量势梯度，不增加 512 个材料参数。图中 FE+ 指这一增强。</p>
+<p><img alt="原始尺度的谱和外区网格扫描" src="figures/convergence.svg" /></p>
+<p><a href="figures/convergence.pdf">图 1 PDF</a> · <a href="data/effects.csv">所有背景及逐频误差</a> · <a href="data/spectra.csv">每个奇异值</a> · <a href="data/metrics.csv">秩、奇秩及信息指标</a></p>
+<p><strong>三个交叉检查限定了结论。</strong> 第一，P7 的 S1 球背景十二口、完整导数和全谱差分别为 0.46%、2.68%、0.42%，奇秩为零。S2 空腔相应差为 1.31%、9.78%、3.24%，奇谱差为 6.83%。第二，P7 相对 P6 的 S2 球背景十二口、完整导数、全谱和奇谱变化为 0.83%、5.50%、1.26%、1.42%。第三，把积分体素细分但严格保持同一 512 维材料场，积分谱本身移动 1.91%，P7 对此细体积分参照的谱差为 4.57%。两条路线都有离散误差。A6 的奇谱比 A5 更差，P7 的开路导数也比 P6 略差。当前证据支持误差显著收窄，不给出渐近收敛阶。</p>
+<h2 id="3">3　逐项寻找原因</h2>
+<h3 id="31">3.1　馈电和片剖分必须分开</h3>
+<p>将两种三角片基按几何和边通量方向映射。中心线的单位电流掩模一致，有限带宽源的积分向量也在数值精度内一致。原两路都用中心线。另把源换成宽 \(0.30/14\) 倍参考波长的均匀带，接收同步改动。固定同向剖分时，S2 球背景十二口波在积分法中改变 43.50%，在边元中改变 42.68%。馈电很重要，但原差异不能解释成一端用了有限宽、另一端用了中心线。物理缝隙、电缆和连接器尚未标定。<a href="fem/feed_wall.csv">两种端口的独立重组</a></p>
+<p>同样的 14×2 个矩形不保证相同的离散电流。母稿交替使用两种对角线，前轮边元在同一半域使用同向对角线。积分法只换对角线就使 S2 球背景全谱移动 <strong>17.02%</strong>。在最细场网格上只换对角线，边元全谱也移动 <strong>16.23%</strong>。同向细网格 D7 对母稿的谱差还有 19.05%，对相同剖分的积分解只差 3.95%。因此主对照将原交替片基与既有场三角形求交后积分，保留原来的场网格。单独把同向片网格从 14×2 改为 18×3 又使积分谱改变 20.43%。<strong>本轮检验锁定原片空间，尚未把片宽方向或无限窄馈线推到连续极限。</strong> <a href="data/free_strip.csv">孤立条带加密</a></p>
+<h3 id="32">3.2　近片纵场少算了自电抗，接入负载后又被放大</h3>
+<p>固定真空辐射实部与片电阻，只换条带自身的离散电抗。在 S2 最细原剖分的 12 片、四频中，孤立阻抗误差中位数由约 80.2 Ω 降至静电修正的 9.5 Ω，再降至动态修正的约 \(1.6\times10^{-4}\) Ω。此处最后一步直接代入独立积分的连续真空自反应，检验的是局部求积与基映射的一致性。不能由此推断整腔阻抗达到相同精度。</p>
+<p>回到全腔，S2 在 3.50 GHz 空场只从静电换为完整动态反应，修正块改变 0.1865%，十二口阻抗改变 13.83%。第一口电抗增加 18.14 Ω，由连续向量势约 +182.46 Ω、连续延迟电荷约 −19.90 Ω 和离散动态近场约 −144.42 Ω 抵消后得到。提高近奇异求积阶次对同向积分腔的四频全谱仅改变 0.0012%。<a href="fem/patch_trace.csv">逐项重组</a> · <a href="data/strip_reaction.csv">局部误差</a> · <a href="data/reaction_split.csv">整腔同片及异片收缩</a></p>
+<p><img alt="孤立条带、空腔模与加载误差的频率分布" src="figures/mechanism.svg" /></p>
+<p><a href="figures/mechanism.pdf">图 2 PDF</a> · <a href="fem/reaction.pdf">静电与动态修正详图</a></p>
+<h3 id="33">3.3　双侧薄片与单侧阻抗壁</h3>
+<p>分别把两路的腔壁方阻从 0.15 Ω 降到零，保留条带电阻。以同向剖分 2r 为例，S2 球背景十二口相对差在原墙和理想导体墙下为 9.03% 与 9.11%。两套离散的开关壁面响应之差只占原参照范数 0.18%，全谱对应为 1.50%。单独的阻抗实部则明显依赖壁损，不能把结论扩大到损耗估计。<a href="data/wall_difference.csv">壁面双差</a></p>
+<p>对外辐射独立积分。在 S2、3.50 GHz 空腔，壁网格从每边 8 格到 12 格，理想导体的数值泄漏由约 0.00146 Ω 降至 0.00016 Ω。阻性薄片与理想壁的<strong>远场差的平方范数</strong>折算约为 0.00015 Ω，壁面本身耗散约 0.54 Ω。泄漏、真实传输和相干交叉项分别记录。墙网格每边从 10 到 12 格，S2 球背景全谱移动 0.16%。在这组工况下，薄壁差不足以解释原大偏差。<a href="data/radiation.csv">守恒及外辐射</a></p>
+<h3 id="34">3.4　腔模频移只解释一部分，剩余误差主要在互电抗与介质响应</h3>
+<p>去掉全部条带和负载，S2 的第三个 PEC 空腔模从粗网 3.51844 GHz 移至 3.52664 GHz，墙面积分解每边 10 格给出 3.52686 GHz。放回标定球，该裸模从 3.46975 移至 3.47785 GHz。3.50 GHz 位于两背景的相邻谐振区。在粗网场方程中仅把前三个模的特征值移至细网值，其余不动。S2、3.50 GHz 球背景粗细网间全谱差由 86.50% 降至 65.66%。裸模频移有作用，不能包办全部差异。<a href="data/modes.csv">无条带模态</a> · <a href="data/air_modes.csv">含球模态</a> · <a href="data/mode_shift.csv">移频反事实</a></p>
+<p>原加密边元的雅可比误差中，公共对角电抗项沿总差的有符号投影为 117.7%，其他项存在抵消。到 P7，这一项变成 −3.0%，互电抗项为 72.9%，开路材料导数项为 32.9%。3.50 GHz 仍占四频雅可比平方差的约 59.5%。材料区加入梯度自由度后，开路导数差从 8.71% 降至 2.80%。这些相互独立的控制说明，继续拟合一个全局串联电抗无法消除剩余互耦和内部场误差。<a href="data/channels.csv">加载导数的精确分解</a> · <a href="data/concentration.csv">各码贡献与最小奇异值</a></p>
+<h2 id="4">4　先判断双回波是否可达</h2>
+<p>分别对白化前的首返功率和 16³ 球扣空功率做驻留平均，要求四个频点各自命中两项历史目标。每项相对偏差限为 \(10^{-9}\)。没有缩小发射功率、改变噪声或少用驻留。原论文每频完整码集对应一个二维凸包，固定码且有驻留下限时要平移、缩小该凸包。</p>
+<ul>
+<li><strong>照搬历史码与时间。</strong> P7 的 S2 在 3.50 GHz 两项功率为原目标的 1.0013 与 1.0793 倍，后者仍偏高 7.93%。不能直接使用原时间表声称已经配平。</li>
+<li><strong>换驻留、尽量保留原码。</strong> A2、A5 的 S2 在 3.50 GHz 即使用全码也无法达到原目标。A6、A7、P6、P7 的四频都可达。五套核心模型共同使用一套每布局每频 20 码的表时，原表有四个布局与频率组合落在可行域外。替换其中各一个码即可，故最少换 <strong>4 / 160</strong> 个码位。选择只看两项回波和原驻留，未使用材料谱、真值或秩。P6、P7 直接复用了依据积分与 A6、A7 确定的码表。</li>
+<li><strong>连驻留也跨求解器固定。</strong> 在 2.70 GHz，即使放宽到每套模型内部 S1 和 S2 各自等功率，积分模型与 P7 仍不可同时满足。对两模型归一化功率用同一分离方向，S1 投影最大 0.007733，S2 最小 0.013042，间隔 0.005310。任意非负驻留的凸组合都不能消除间隔。相反，P6 与 P7 可共用一份完整方案实现模型内等功率，消元后分别为 60 对至多 50、60 对至多 51。这一行不要求两个模型都命中历史绝对值。</li>
+</ul>
+<p><img alt="单模型达标与跨求解器不可行的分离方向" src="figures/strict_power.svg" /></p>
+<p><a href="figures/strict_power.pdf">图 3 PDF</a> · <a href="data/echo_domain.csv">逐频可行域</a> · <a href="data/balance.csv">分离方向及线性规划</a> · <a href="data/common_codes.csv">最少换码位置</a> · <a href="data/transfer.csv">换码前后裕量</a></p>
+<h2 id="5">5　严格配平后的全码秩检验</h2>
+<p>S1 每频允许全部 6,561 个码和任意非负驻留，只要求总量不超过 20，甚至免除回波等式。S2 用构造的实际时序。每格为 <strong>S2 实得 / S1 全码整数上限</strong>。120 列包括每片三平移和一倾角、每片三档的电阻和相位。使用跨频共同的一组扰动，对扣空后的联合矩阵投影。空腔的扣空装配导数为零。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>物理模型</th>
+<th style="text-align: right;">空腔</th>
+<th style="text-align: right;">球，已知装配</th>
+<th style="text-align: right;">球，消去装配</th>
+<th style="text-align: right;">消元后超过上限的首个奇异值</th>
+<th style="text-align: right;">单码限 4 后消元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>母稿积分</td>
+<td style="text-align: right;">68 / 48</td>
+<td style="text-align: right;">76 / 52</td>
+<td style="text-align: right;">62 / 48</td>
+<td style="text-align: right;">2.289</td>
+<td style="text-align: right;">63 / 48</td>
+</tr>
+<tr>
+<td>A6 原片，外区 .025</td>
+<td style="text-align: right;">65 / 52</td>
+<td style="text-align: right;">73 / 54</td>
+<td style="text-align: right;">59 / 52</td>
+<td style="text-align: right;">1.435</td>
+<td style="text-align: right;">60 / 52</td>
+</tr>
+<tr>
+<td>A7 原片，外区 .021</td>
+<td style="text-align: right;">64 / 52</td>
+<td style="text-align: right;">71 / 54</td>
+<td style="text-align: right;">56 / 50</td>
+<td style="text-align: right;">1.457</td>
+<td style="text-align: right;">59 / 50</td>
+</tr>
+<tr>
+<td>P6 材料区增强 .025</td>
+<td style="text-align: right;">68 / 51</td>
+<td style="text-align: right;">76 / 54</td>
+<td style="text-align: right;">62 / 50</td>
+<td style="text-align: right;">1.785</td>
+<td style="text-align: right;">62 / 50</td>
+</tr>
+<tr>
+<td>P7 材料区增强 .021</td>
+<td style="text-align: right;">66 / 50</td>
+<td style="text-align: right;">75 / 54</td>
+<td style="text-align: right;">61 / 51</td>
+<td style="text-align: right;">1.756</td>
+<td style="text-align: right;">61 / 51</td>
+</tr>
+</tbody>
+</table></div>
+<p>前四个结果列为最少换码方案。每一行都按该模型标定球独立重求驻留，即使在同一列也不借用别的模型的 S1 上限。这里统一使用投影迹上界，原积分空腔另有上一轮更紧的混合上界 45，故这里的 48 较宽。</p>
+<p><img alt="五套物理离散的全码上限与实际秩" src="figures/rank.svg" /></p>
+<p><a href="figures/rank.pdf">图 4 PDF</a> · <a href="data/strict.csv">逐项秩与阈值</a> · <a href="data/schedule.csv">所有实际时序</a> · <a href="data/common_power.csv">回波原值</a> · <a href="data/bounds.csv">全码上界与极值码</a></p>
+<p><strong>附加的工程对照。</strong> 换码最少的方案在 A7 有单个状态占用 13.22 / 20，等效状态数 \(400/\sum w_c^2\) 最低仅 2.10。看到这一集中现象后，增加单码最多 4 的敏感性试验。五套模型共同换 9 个码位，重新标定驻留，等效状态数最低 7.50，五行仍严格突破。此试验未做换码最少性主张。若仪器限制单次曝光，优先考虑<a href="data/capped.csv">限时表</a>。</p>
+<p><strong>反例和数值边界。</strong> 较早的静电修正 C3 也可命中两项历史目标，但消元后仅为 59，对应上限 61，没有认证突破。这不能证明 S1 实际能达到 61。表内的双精度检查包括从 CSV 回读的 204 组已完成方案与频点组合，最大配平偏差 \(8.89\times10^{-16}\)。20 个核心上界分别采用 QR 与迹重算全部 26,244 项，最大单位状态差 \(3.23\times10^{-15}\) 以内。另对 S2 扣除装配的结果用 QR 独立计算。<a href="theory.html">推导</a> · <a href="data/trace_check.csv">全码重算</a> · <a href="data/rank_check.csv">实际秩重算</a> · <a href="data/replay.csv">功率重算</a></p>
+<h2 id="6">6　论文可以说到哪一步</h2>
+<p>原先的绝对谱失配已定位到三个可以独立改变的因素。局部自电抗误差首先经负载放大，其次为不匹配的片电流离散，余下还包括三维场网格与极化表示。两套具有不同体场表示的求解器，在严格双回波、固定时间与给定 120 维装配模型下，都支持 S2 超出 S1 全码秩上限。<strong>该结论允许按硬件标定重分配驻留。</strong> 若论文要求一张固定时间表同时适配积分和有限元计算，必须同时写出无解反例。</p>
+<p>本轮没有将离散上界变成连续 Maxwell 上界，没有证明不同模型的全部材料奇异向量一致，也没有证明实物馈电、薄壁或器件公差已经准确测量。下一项最直接的检验是在有实测依据的有限馈隙和片边缘上同时加密两条路线，独立验证端口互阻及留出频点，再决定是否能作物理台架外推。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/paper-b-absolute-spectrum-20261216/research/paper_b_absolute_spectrum_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">复算包</a></footer></body></html>
