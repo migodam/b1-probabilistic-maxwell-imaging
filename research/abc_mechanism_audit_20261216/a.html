@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A1　两条初始梯度都朝向真值，为什么第一步已经分开 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a href="index.html">结论与写法</a><a aria-current="page" href="a.html">A · 更新方向</a><a href="b.html">B · 全码秩</a><a href="c1.html">C1 · 标准容差</a><a href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a href="handoff.html">复算</a></nav><main><h1 id="a1">A1　两条初始梯度都朝向真值，为什么第一步已经分开</h1>
+<p><strong>六件材料在 Band II 上给出了同号反例。</strong> Fixed 和 VPD 的初始负梯度与真值方向的余弦全为正。解带阻尼、尚未施加盒约束的方程后，Fixed 六件都转负，VPD 六件都为正。再施加约束并缩步，实际接受方向的余弦中位数分别是 <strong>+0.073 与 +0.809</strong>。把两步截短到相同长度，后者仍在六件上都更接近真值。后续每步更新权重的对照追回了大部分终点差距。</p>
+<p><a href="data/A_steps.csv">逐步数据</a> · <a href="data/A_events.csv">关键事件</a> · <a href="data/A_endpoints.csv">各件返回点</a> · <a href="data/A_paired.csv">配对差值</a> · <a href="data/A_same_point.csv">同点切线</a> · <a href="data/A_refresh.csv">重冻控制</a></p>
+<p><img alt="Initial direction and step decomposition" src="figures/A_decomposition.svg" /></p>
+<p><a href="figures/A_decomposition.pdf">首步分解 PDF</a> · <a href="figures/A_objects.pdf">逐件起点、首步和终点 PDF</a></p>
+<h2 id="_1">一　观测、目标和时序</h2>
+<p>原研究由 Huijie Zheng 与 Inv_SLAM 项目生成。本轮复用<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_a_vpd_p0p1_validation_20261216/">独立 Yee 数据</a>中已曝光的 Y01 至 Y06，同件两频带配对，独立材料数 6。读取 <code>vpd16_yee_20261216</code> 的 12 个训练视图，例如 <code>a16_Y01_yee_II_cal</code>。使用原 Yee 80 网格、16³ 真值、空腔校正训练波和原 60 dB 噪声。各训练矩阵为 16 × 16。频率用 \(f_{110}\) 归一。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>频带</th>
+<th>六个训练频率</th>
+<th>H1</th>
+<th>H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>II</td>
+<td>0.997、1.002、1.007、1.012、1.017、1.022</td>
+<td>六频的两个留出接收端</td>
+<td>1.318 的原 16 端口</td>
+</tr>
+<tr>
+<td>III</td>
+<td>0.997、1.022、1.067、1.100、1.185、1.246</td>
+<td>同上</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<p>逆网格 8³，初值 0.025，实数盒 \([0,12]\)，相邻体素差用平滑绝对值，平滑半径 0.06，TV 按边取平均后乘 0.0016。DBIM 在物理目标上连续试探 60 步。Fixed-12 即 <code>Frozen</code> 和 VPD-12 每段 10 步，\(\Delta=12(1,0.45,0.18,0.063,0.015,0)\)。频权为每频变换后目标减变换后空腔的 Frobenius 范数的倒数，再除以 \(\sqrt6\)。初始阻尼每段重设 0.3。母稿单频 1.022、\(\Delta=1.5\) 的 −0.620 与 +0.614 仅引作历史问题，未运行该条件，未与六频计数合并。</p>
+<p>沿 <code>invert.py</code> 定位到原 <code>source/vpd_evidence/compare.py</code>、<code>optimizer.py</code>、<code>fast.py</code> 和 <code>score.py</code>。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_paths.py">代码副本入口</a>只向新拟合复制前向程序和训练输入。Fixed 的左权始终基于最初 \(T(x_0)\)，在新段按新 \(\Delta\) 重算。右权基于对称化观测 \(U\)。原始审计量 <code>raw</code> 使用未对称化的已校正读数 \(O\)，取全频 \(\|T-O\|_F/\|O-T_{\rm empty}\|_F\)。该量不含 TV，只有它用于物理返回。</p>
+<h3 id="_2">还原一次更新</h3>
+<p>对试探前的当前点 \(x\)，令 \(d=P_8 x_{\rm true}-x\)。所有余弦只在离线计算。实化后的加权导数和残差为 \(Z,y\)，梯度一半为 \(g=Z^Ty+\nabla{\rm TV}/2\)，\(H=Z^TZ+Q_{\rm TV}/2\)，\(Q_{\rm TV}\) 沿用原滞后权重。自由步为</p>
+<p>\[
+p_0=-(H+\rho I)^{-1}g,\qquad \rho=\lambda\max(10^{-12},{\rm tr}(H)/512).
+\]</p>
+<p>程序先固定越界且负梯度朝外的变量，重解自由块并截断为 \(p\)。另算对角近似的投影步。两候选各按二次模型在 \([0,1]\) 上求最优缩放，选预测下降较多者，每步只提交一次新前向。这里无多次试探的线搜索。段内目标严格下降才接受并将阻尼乘 0.43，否则保留当前点并乘 5.5，限制在 \([10^{-6},10^9]\)。</p>
+<p><strong><code>submit</code> 先于局部接受。</strong> 每一试探都能更新物理返回，只要场解合格、未超过 45 秒且 <code>raw</code> 严格下降。段首重置局部比较基准，保留全局最优。逐件查回 <code>best</code>、<code>idx</code>、<code>train</code> 和最终 <code>x</code> 全部一致。Band II 的 Y05 由 DBIM 返回第 4 行被局部目标拒绝的试探点，行号从零开始。取相邻试探点相减会给出错误的更新量。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_paths.py">事件重建</a>与<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_recover.py">只读回放</a>共 2,316 行，其中 2,160 次试探。<code>before/current/returned</code> 为各自存档行号，<code>raw/aux</code> 为本次试探的值，三类评分分别带 <code>trial_</code>、<code>current_</code>、<code>return_</code> 前缀。余弦参照提交前的当前点。<code>active_fraction</code> 为活动集重解比例，<code>box_fraction</code> 为接受后落在边界的比例。段首、拒绝及方向长度为零的情形查 <code>reason</code> 和 NA。113 次试探位移为零，另 43 次在零与 \(10^{-12}\) 之间，极短步方向不作机制解释。</p>
+<h2 id="_3">二　从首步到物理返回</h2>
+<p>下表为 Band II 六件的中位数。投影列给出活动集重解候选，DBIM 六件实际都选了对角候选。另两法六件都选活动集候选。首步三法均被接受。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align: right;">负梯度余弦</th>
+<th style="text-align: right;">自由步余弦</th>
+<th style="text-align: right;">投影候选余弦</th>
+<th style="text-align: right;">接受步余弦</th>
+<th style="text-align: right;">接受步范数</th>
+<th style="text-align: right;">缩放</th>
+<th style="text-align: right;">活动比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBIM</td>
+<td style="text-align: right;">−0.583</td>
+<td style="text-align: right;">−0.104</td>
+<td style="text-align: right;">+0.017</td>
+<td style="text-align: right;">−0.547</td>
+<td style="text-align: right;">0.542</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">48.83%</td>
+</tr>
+<tr>
+<td>Fixed</td>
+<td style="text-align: right;">+0.246</td>
+<td style="text-align: right;">−0.365</td>
+<td style="text-align: right;">+0.073</td>
+<td style="text-align: right;">+0.073</td>
+<td style="text-align: right;">2.748</td>
+<td style="text-align: right;">0.241</td>
+<td style="text-align: right;">1.17%</td>
+</tr>
+<tr>
+<td>VPD</td>
+<td style="text-align: right;">+0.478</td>
+<td style="text-align: right;">+0.803</td>
+<td style="text-align: right;">+0.809</td>
+<td style="text-align: right;">+0.809</td>
+<td style="text-align: right;">11.903</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Band III 上 Fixed 从 +0.223 经 −0.390 到 +0.088，VPD 从 +0.356 经 +0.791 到 +0.797。在 Band II 的首个 VPD 试探，材料已改善，物理残差中位却从 1.017 升至 1.113。此刻物理返回仍是初值。</p>
+<p><img alt="Accepted and returned paths" src="figures/A_trajectory.svg" /></p>
+<p><a href="figures/A_trajectory.pdf">轨迹 PDF</a>。横轴计同一批训练前向，含段首重算和 Fixed 的一次额外初始求场。以下以试探序号对齐。每格是当前点 / 截至该刻的物理返回。中位数逐列独立取。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Band II 试探</th>
+<th style="text-align: right;">Fixed 原生相对 L²</th>
+<th style="text-align: right;">VPD 原生相对 L²</th>
+<th style="text-align: right;">VPD 训练残差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">0.995 / 0.996</td>
+<td style="text-align: right;">0.886 / 0.996</td>
+<td style="text-align: right;">1.113 / 1.017</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">0.994 / 0.996</td>
+<td style="text-align: right;">0.790 / 0.790</td>
+<td style="text-align: right;">0.968 / 0.968</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">0.994 / 0.996</td>
+<td style="text-align: right;">0.612 / 0.605</td>
+<td style="text-align: right;">0.380 / 0.159</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align: right;">1.027 / 0.997</td>
+<td style="text-align: right;">0.457 / 0.462</td>
+<td style="text-align: right;">0.109 / 0.040</td>
+</tr>
+<tr>
+<td>60</td>
+<td style="text-align: right;">1.142 / 1.151</td>
+<td style="text-align: right;">0.553 / 0.522</td>
+<td style="text-align: right;">0.015 / 0.014</td>
+</tr>
+</tbody>
+</table></div>
+<p>VPD 六段末的当前点联合通过数为 4、4、4、1、0、0，物理返回为 4、4、4、3、2、2。Y02 首段返回至最终返回的材料误差由 0.454 升到 0.523，H2 从 0.130 升到 0.308。Y05 的材料误差从 0.465 升至 0.520。<strong>训练残差越小，材料和留出波未必越好。</strong> 这些标签仅用于解释原结果，不能用来改选停止时刻。</p>
+<h3 id="163">原生 16³ 评分</h3>
+<p>真值与分片常数估计在联合网格上积分。内部取相对 L²，背景取绝对 RMS。IoU 用各自网格阈值 \(\chi\ge0.30\)。任意 8³ 估计的正交投影相对误差下界中位为 0.31894。H1、H2 使用独立无噪留出波，校正空场差，按目标减空场的波幅归一。另存未校正和加噪值。波形通过要求两者各小于 0.30，联合通过再要求原生相对 L² 小于 0.50 且 IoU 大于 0.50。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>带</th>
+<th>方法</th>
+<th style="text-align: right;">相对 L²</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">内部</th>
+<th style="text-align: right;">背景</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">波 / 联合（各 6 件）</th>
+<th style="text-align: right;">拒步总数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>II</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">142</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Fixed</td>
+<td style="text-align: right;">1.151</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">1.006</td>
+<td style="text-align: right;">2.310</td>
+<td style="text-align: right;">0.475</td>
+<td style="text-align: right;">0.885</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">63</td>
+</tr>
+<tr>
+<td>II</td>
+<td>VPD</td>
+<td style="text-align: right;">0.522</td>
+<td style="text-align: right;">0.641</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">1.228</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.121</td>
+<td style="text-align: right;">5 / 2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>II</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">1.118</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: right;">1.890</td>
+<td style="text-align: right;">0.529</td>
+<td style="text-align: right;">1.073</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">245</td>
+</tr>
+<tr>
+<td>III</td>
+<td>DBIM</td>
+<td style="text-align: right;">1.114</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">2.005</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">0.287</td>
+<td style="text-align: right;">3 / 0</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Fixed</td>
+<td style="text-align: right;">1.039</td>
+<td style="text-align: right;">0.271</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">2.393</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">0.185</td>
+<td style="text-align: right;">6 / 1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>III</td>
+<td>VPD</td>
+<td style="text-align: right;">0.433</td>
+<td style="text-align: right;">0.706</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">1.234</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.040</td>
+<td style="text-align: right;">6 / 4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>III</td>
+<td>Rev-Hop</td>
+<td style="text-align: right;">0.443</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">1.145</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.059</td>
+<td style="text-align: right;">6 / 4</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rev-Hop 复算原存返回评分与拒步，未新增逐步场回放。Band III 的 Y01 上它的材料误差比 VPD 低约 0.0026。较宽频带下，不能据中位数宣称唯一优势。</p>
+<p><img alt="Object-level signs and endpoints" src="figures/A_objects.svg" /></p>
+<h2 id="_4">三　同一预测点，只换导数</h2>
+<p>令 \(L_Z=(I-i\Delta Z)^{-1}\)，\(\mathcal D(Z)=L_Z Z\)，\(E=\mathcal D(U)-\mathcal D(T)\)。将两边分别乘以 \(I-i\Delta T\) 和 \(I-i\Delta U\)，直接得到 \(E=L_T(U-T)L_U\)。又由 \(L_Z=I+i\Delta\mathcal D(Z)\) 得 \(L_T-L_U=-i\Delta E\)。对预测的原始导数 \(J[v]\)，</p>
+<p>\[
+J_d[v]=L_TJ[v]L_T,\qquad J_r[v]=L_TJ[v]L_U,\qquad
+J_d[v]-J_r[v]=-i\Delta L_TJ[v]E .
+\]</p>
+<p>动态臂差分 \(\mathcal D(T(x))\)，重冻臂在差分两侧固定当前的两权，仅差分 \(T(x)\)。同点有同一残差，后者在离开初值后与原 Fixed 不同。这里没有用留出波选方向。</p>
+<p>共 6 件 × 2 带 × 3 点，均取 \(\Delta=12\)。首段末检查点是已接受点，每次从 \(\lambda=0.3\) 开始。每点两条切线、两种加载共 144 行。首种取各自 \(\rho\)，第二种共用动态臂的绝对 \(\rho\)。双精度下残差相对差最大 \(9.73\times10^{-13}\)，式 (13) 相对缺陷最大 \(6.33\times10^{-13}\)。每点固定一条种子 20261216 的实单位方向，中心差分相对步长 \(10^{-4},10^{-5},10^{-6}\) 下最大相对差分别为 \(9.40\times10^{-8},2.50\times10^{-8},2.79\times10^{-7}\)。<a href="data/A_same_summary.csv">同点汇总</a>中 <code>physical</code> 是原始全频残差平方，<code>physical_tv</code> 为 \(\Delta=0\) 的逐频归一目标加 TV，<code>dynamic</code> 为共同动态目标加 TV。降幅为步前减步后。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Band II 检查点，原加载</th>
+<th style="text-align: right;">切线相对差中位</th>
+<th style="text-align: right;">动态 / 重冻步后 L²</th>
+<th style="text-align: right;">动态赢材料</th>
+<th style="text-align: right;">动态赢原物理</th>
+<th style="text-align: right;">动态赢共同动态目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初值</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.88649 / 0.99548</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>Fixed 首段末</td>
+<td style="text-align: right;">0.823</td>
+<td style="text-align: right;">0.91735 / 1.02552</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>VPD 首段末</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">0.45672 / 0.45658</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>初值改为共用加载，材料为 0.88649 / 0.99523，动态仍胜 6 件。走到 VPD 首段末，差值已经很小，重冻一步六件的材料误差都略低。此处的试探未进入原轨迹，未模拟下一段阻尼变化。</p>
+<h3 id="_5">两个事后诊断</h3>
+<ol>
+<li><a href="data/A_equal_length.csv">只比较方向</a>。将两个盒内试探同时限制到较短一步的长度 \(\ell\)。对单位方向 \(u\)，投影空间中的平方距离变化为 \(\ell^2-2\ell u^Td\)，原生细网格中正交投影余项抵消。Band II 起点原加载下两臂 L² 为 0.97029 / 0.99548，共用加载为 0.97120 / 0.99523。两次都是动态六胜，步长也贡献了原始差距。</li>
+<li><a href="data/A_curvature.csv">交换梯度与曲率</a>。若 \(H=V{\rm diag}(\mu)V^T\)，则 \(d^Tp_0=\sum_j (v_j^Td)(-v_j^Tg)/(\mu_j+\rho)\)。正负分量权重发生变化，初始梯度余弦的符号并不决定自由步。Band II 初值共用加载时，以动态、重冻为梯度的列顺序，动态曲率给出自由步余弦 +0.803、−0.318，重冻曲率给出 +0.219、−0.361。两者都会影响幅度。交叉组合只用于离线分解，没有运行混合优化器。</li>
+</ol>
+<h2 id="a1c">四　A1c 每步重冻还剩多少差距</h2>
+<p>首步后六件均未联合通过，按冻结条件只在 Band II 加做。每步从相同的动态残差出发，Refresh 对当前接受点用 \(J_r\)，VPD 用 \(J_d\)。两者均用真正动态目标验收，Refresh 使用的导数是局部代理。训练完成再锁定预测并评分。每臂各两批，每批 3 件，独享 45 秒。实际都走完 66 次六频前向，60 次试探，0 次拒步。45 秒、同前向前缀和全程重合。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同机方法</th>
+<th>当前点 L² 中位（试探 10 / 20 / 60）</th>
+<th style="text-align: right;">物理返回 L²</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th style="text-align: right;">波形 / 联合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPD</td>
+<td>0.457 / 0.454 / 0.553</td>
+<td style="text-align: right;">0.52154</td>
+<td style="text-align: right;">0.641</td>
+<td style="text-align: right;">0.02173</td>
+<td style="text-align: right;">0.12144</td>
+<td style="text-align: right;">5 / 2</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>0.971 / 0.529 / 0.568</td>
+<td style="text-align: right;">0.55875</td>
+<td style="text-align: right;">0.603</td>
+<td style="text-align: right;">0.02221</td>
+<td style="text-align: right;">0.16498</td>
+<td style="text-align: right;">4 / 1</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/A_refresh.csv">逐件对照</a> 和 <a href="data/A_refresh_steps.csv">试探轨迹</a> 表明 VPD 的返回 L²、H2 各六胜，配对降低中位数为 0.03075 和 0.05247。H1 在四件上更差。只取最后当前点，VPD 的 L² 五胜一负。Y06 的 H2 分别为 0.172 和 0.303，造成联合判定差异。对照支持初期切线影响后续路径，同时表明动态目标下的逐步重冻能追回大部分差距。无法将 Fixed 到 Refresh 的改善全部归因于更新频率，两者的验收函数也变了。</p>
+<h2 id="_6">五　可复核程度与计算费用</h2>
+<p><a href="data/A_replay_checks.csv">回放核对</a> 中原返回分数差为 0，初始余弦最大绝对差 \(2.63\times10^{-11}\)，原始残差与段内目标最大绝对差分别为 \(1.09\times10^{-9}\)、\(2.19\times10^{-10}\)。返回点的预测波最大相对差为 \(3.53\times10^{-9}\)。已接受位移直接取存档，原自由步、投影和活动集由本机回放估算。2,160 个试探的重建位移绝对差中位 \(8.65\times10^{-10}\)，95 分位 0.000203。4 步超过 0.01，均在 III 带。</p>
+<p><a href="data/A_precision.csv">逐例双精度复核</a> 保留了最差的两个不同现象。Y06 Fixed 第 16 行有一个活动指标改变，改用双精度后相对差从 2.135% 降到 0.0319%。Y01 VPD 第 5 行的 1.568% 差异仍在，夹角 0.898°。Band II 两臂首步双精度复算相对差最大 \(3.72\times10^{-5}\)。不把历史未存的自由步当成精确记录。</p>
+<p><a href="data/A_boundary.csv">舍入顺序</a>与<a href="data/A_switch.csv">单体素反事实</a>进一步把波动定位到活动集。对标出的四个试探，将实导数按行分成 1、2、3、4、6、8、12 或 16 块，单精度累加 Gram 矩阵，分别正序和逆序。Y06 的第 59 个变量在双精度下低于下界 \(1.40\times10^{-6}\)，各单精度版本均回到了盒内。保持双精度矩阵只改这一项的活动状态，差异复现为 2.1385%。Y01 的各版本均未自行翻转。对自由步距相应边界小于 0.001 的五个变量逐个改变活动状态，仅改变编号 95 的状态，可使相对差由 1.568% 降至 0.00951%。另外四项均使差异增大。编号从零开始。该结果给出与旧位移相容的机制，旧设备的掩码没有保存，无法确认当时确实如此。没有以反事实结果替换任何存档值。</p>
+<ul>
+<li><a href="data/A_cost.csv">原拟合与回放</a>。旧 L4 三主方法的 12 个批次拟合时间合计 75.88 秒，772 次提交，另有 4 次 Fixed 预计算。新 M4 的逐行离线七频场回放合计 229.28 秒，另计建场约 0.79 秒，进程峰值约 1,101 MiB。不可两机比速。</li>
+<li>同点试探双精度两带各 175 次六频前向，两个并发进程用时 131.58、129.85 秒，峰值各 574、568 MiB。所有诊断均另计。</li>
+<li><a href="data/A_refresh_cost.csv">同机配对</a>。M4 单进程 4 个场求解线程，数学库各单线程，复单精度分解与双精度残差修正，非零源列很少时消去零源列再恢复全部场导数。两批 VPD 为 19.87 与 19.27 秒，Refresh 为 21.87 与 21.21 秒，峰值 1,147 MiB。完整记录后用原规则取时间前缀，未发生超时。首批恢复和启动失败见<a href="logs/A_issues.txt">日志</a>。</li>
+</ul>
+<h2 id="_7">六　预先指定的三件图像</h2>
+<p>相同色标、三切面及阈值体积。Y01 联合通过，Y03、Y04 留出波通过而材料失败。每个物体都有独立矢量文件。</p>
+<p><a href="figures/A_Y01.pdf">Y01 PDF</a> · <a href="figures/A_Y03.pdf">Y03 PDF</a> · <a href="figures/A_Y04.pdf">Y04 PDF</a></p>
+<p><img alt="Y01" src="figures/A_Y01.svg" /></p>
+<p><img alt="Y03" src="figures/A_Y03.svg" /></p>
+<p><img alt="Y04" src="figures/A_Y04.svg" /></p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

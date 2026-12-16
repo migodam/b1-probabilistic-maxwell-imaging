@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C2　哪一侧的留出读数能识别开窗旁路 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a href="index.html">结论与写法</a><a href="a.html">A · 更新方向</a><a href="b.html">B · 全码秩</a><a href="c1.html">C1 · 标准容差</a><a aria-current="page" href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a href="handoff.html">复算</a></nav><main><h1 id="c2">C2　哪一侧的留出读数能识别开窗旁路</h1>
+<p><strong>在这一个 G3 屏蔽双微带模型上，4 GHz 的器件侧验证能稳定发现指定开窗。</strong> 原接收噪声下，封墙、开窗、焊盘移位各 1,000 次，q 侧报警 8、1,000、1,000 次，p 侧分别为 14、9、1,000 次。到 1 GHz，q 侧对开窗只报 56 次。报警本身也不能区分移位和开窗。</p>
+<p><a href="figures/C2_detection.pdf">矢量 PDF</a> · <a href="data/C2_reference.csv">网格与旧噪声</a> · <a href="data/C2_null.csv">独立封墙阈值</a> · <a href="data/C2_rates.csv">全部检出、漏检与区间</a></p>
+<p><img alt="Aperture response and detection at three frequencies" src="figures/C2_detection.svg" /></p>
+<p>上排是原噪声档 q 侧留出相对残差的经验分布，竖线来自另一批封墙噪声。下排的误差棒给定该阈值下的 Wilson 95% 区间。横轴是三个离散噪声档。</p>
+<h2 id="1">1　先核对网格和旧波形</h2>
+<p><a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_c_interventions_20261215/em3d/">原电磁模型</a>由 Inv_SLAM 项目生成。仅一件合成装置，布局、频率、噪声和网格在件内配对。原稿的 G3 对应 <code>vertical</code>，网格 0.5 × 0.5 × 1/3 mm。文件名含 <code>fine</code> 的 G2 是 0.5 mm 立方格。两者对 8 × 3 mm 开窗的预测有可测差别。按 <a href="freeze.html">追加冻结</a>，G2 用于核对版本，G3 用于检验 0.580% 的主张。原模型的 3 个频率 × 3 种构型 × 2 个网格 × 有噪或无噪共 36 行，复算最大差 \(1.43\times10^{-14}\) 个百分点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>4 GHz 开窗</th>
+<th style="text-align: right;">q 无噪残差</th>
+<th style="text-align: right;">裸导纳无噪误差</th>
+<th style="text-align: right;">旧噪声 q 残差</th>
+<th style="text-align: right;">旧噪声裸导纳误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G2</td>
+<td style="text-align: right;">0.609315%</td>
+<td style="text-align: right;">2.2872%</td>
+<td style="text-align: right;">0.5611%</td>
+<td style="text-align: right;">2.3138%</td>
+</tr>
+<tr>
+<td>G3</td>
+<td style="text-align: right;">0.579960%</td>
+<td style="text-align: right;">2.1811%</td>
+<td style="text-align: right;">0.5333%</td>
+<td style="text-align: right;">2.2097%</td>
+</tr>
+</tbody>
+</table></div>
+<p>原实验同频的训练噪声跨构型、网格共享，外测波无噪。无共享仪器漂移。新实验逐构型独立重放，同时保存只给训练加噪的对照。没有新增场网格或独立实物。</p>
+<h2 id="2">2　估计与检验</h2>
+<p>六个训练波包括五个并联状态和串联切换。对每个 2 × 2 散射矩阵的上三角给独立圆对称复高斯噪声，下三角按普通转置复制。绝对复 RMS 取 \(m\,10^{-4}\)。主对照中 p、q 的独立验证负载也各加同档噪声。<code>SeedSequence(20261216)</code> 的派生索引依次为频率、噪声、阶段、构型、用途。校准与评估、训练与两验证通道使用不同随机流。</p>
+<p>复用 <code>estimate_em.estimate(..., &#x27;multi&#x27;)</code>。先从五个并联状态估计变换，再用串联变化枚举四根，按原无源判据选择。拟合器没有 p、q 的留出读数或裸端参考。每阶段全部预测封存后，离线计算</p>
+<p>\[
+e_s=100\frac{\|\widehat W_s-W_s^{\rm val}\|_F}{\|W_s^{\rm val}\|_F},\quad
+s\in\{p,q\},\qquad
+e_U=100\frac{\|\widehat U-U_{\rm bare}\|_F}{\|U_{\rm bare}\|_F}.
+\]</p>
+<p>每频每档使用 1,000 次独立封墙样本，各平面分别取 \(e_s\) 的经验第 99 百分位，线性插值。所有 9 个条件的阈值先存档，随后才运行评估。仅单一可行根且严格超过阈值计报警。分母始终为该条件的 1,000 次，失败、多根和非无源解单列。此次校准 9,000 次、评估 27,000 次全部是唯一可行根，另外三类均为 0。区间只包含给定阈值的二项抽样波动，不含阈值估计、装配和离散误差。</p>
+<h2 id="3">3　频率与检测边界</h2>
+<p>每列 p/q 同列相对次序不变。阈值和导纳误差为百分数，误报与检出为每 1,000 次的计数。移位在每行两面均为 1,000 次检出。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">GHz</th>
+<th style="text-align: right;">噪声倍率</th>
+<th style="text-align: right;">阈值 p / q (%)</th>
+<th style="text-align: right;">封墙误报 p / q</th>
+<th style="text-align: right;">开窗检出 p / q</th>
+<th style="text-align: right;">开窗裸导纳中位误差 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0412 / 0.0448</td>
+<td style="text-align: right;">9 / 2</td>
+<td style="text-align: right;">9 / 523</td>
+<td style="text-align: right;">0.394</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0817 / 0.0904</td>
+<td style="text-align: right;">5 / 7</td>
+<td style="text-align: right;">6 / 56</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.1678 / 0.1749</td>
+<td style="text-align: right;">11 / 16</td>
+<td style="text-align: right;">10 / 20</td>
+<td style="text-align: right;">0.456</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0430 / 0.0629</td>
+<td style="text-align: right;">9 / 9</td>
+<td style="text-align: right;">8 / 1000</td>
+<td style="text-align: right;">1.072</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0851 / 0.1311</td>
+<td style="text-align: right;">7 / 5</td>
+<td style="text-align: right;">8 / 1000</td>
+<td style="text-align: right;">1.076</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.1662 / 0.2518</td>
+<td style="text-align: right;">14 / 13</td>
+<td style="text-align: right;">8 / 780</td>
+<td style="text-align: right;">1.094</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0570 / 0.0721</td>
+<td style="text-align: right;">9 / 6</td>
+<td style="text-align: right;">7 / 1000</td>
+<td style="text-align: right;">2.182</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.1069 / 0.1456</td>
+<td style="text-align: right;">14 / 8</td>
+<td style="text-align: right;">9 / 1000</td>
+<td style="text-align: right;">2.185</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.2188 / 0.2897</td>
+<td style="text-align: right;">20 / 7</td>
+<td style="text-align: right;">7 / 1000</td>
+<td style="text-align: right;">2.187</td>
+</tr>
+</tbody>
+</table></div>
+<p>原档噪声强度下，4 GHz 的 q 侧开窗残差中位数 0.5862%，明显超过封墙阈值 0.1456%。检出率区间 99.62% 至 100%，误报率区间 0.41% 至 1.57%。1 GHz 的相应检出率区间 4.34% 至 7.20%，误报率区间 0.34% 至 1.44%。若只给训练加噪，该频率的开窗检出将为 181/1000。基于无噪验证负载容易高估可检测性。q 侧报警后并未纠正导纳，4 GHz 的开窗裸导纳误差仍约 2.18%。p 侧在此开窗下接近其误报水平，移位时两侧均能指示异常。</p>
+<h2 id="4">4　复算与计算费用</h2>
+<ul>
+<li><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c2_noise.py">重放</a> 按校准和评估分两阶段生成 <code>.artifacts/abc_mechanism_audit_20261216/c2/</code>。每个 <code>p_ijkl.npz</code> 内有六态带噪输入、两面预测、裸导纳估计、求根状态与迭代记录。对应 <code>metrics_ijkl.npz</code> 保存五种离线误差。四位下标从 0 开始，依次为 1、2.5、4 GHz 中的频率，0.5、1、2 中的倍率，校准或评估，封墙、开窗或移位。<code>validation_noise=0</code> 仅在训练加噪，<code>1</code> 为主对照。</li>
+<li>Apple M4，两进程各单线程，complex128。主重放实历 110.95 秒，各条件生成与拟合 CPU 合计 212.71 秒，单工作进程峰值 41.44 MiB，0 超时。<a href="data/C2_cost.csv">主计时</a> 中步数只针对最终选中的起点。<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c2_account.py">另一次逐初值计数</a> 直接读取同一批保存波形，无新抽样。共 180,000 个初值、4,234,962 次波函数调用、20,886,810 个二口状态块、3,946,962 次迭代试探、1,365,420 次拒步。实历 145.05 秒，与原存三项预测的最大差为零。<a href="data/C2_all_starts.csv">总计数</a></li>
+<li>仍未运行多装配、温漂、仪器重复性与裸器件台架对照。此处的第 99 百分位不能作为其他装置的仪器限值。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

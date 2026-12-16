@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三篇论文的补实验交接与复算 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a href="index.html">结论与写法</a><a href="a.html">A · 更新方向</a><a href="b.html">B · 全码秩</a><a href="c1.html">C1 · 标准容差</a><a href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a aria-current="page" href="handoff.html">复算</a></nav><main><h1 id="_1">三篇论文的补实验交接与复算</h1>
+<p><a href="index.html">结论与英文写法</a> · <a href="a.html">A1</a> · <a href="b.html">B1</a> · <a href="c1.html">C1</a> · <a href="c2.html">C2</a> · <a href="freeze.html">冻结</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/download/abc-mechanism-audit-20261216/abc-replay.zip">复算包 abc-replay.zip</a></p>
+<h2 id="_2">入口与存放</h2>
+<p>下载复算包，在空目录解压。保留 <code>research/</code> 和隐藏目录 <code>.artifacts/</code> 同级。项目中本轮目录为 <code>research/abc_mechanism_audit_20261216/</code>，简称 P。相应数组目录为 <code>.artifacts/abc_mechanism_audit_20261216/</code>，简称 W。网页及 Git 源码含报告、参数、表、日志、图和脚本。数值复算还需要 Release 中的输入和数组。</p>
+<p>使用 Python 3.13、NumPy、SciPy、PyTorch 和 Matplotlib。网页渲染另需 Markdown。见<a href="requirements.txt">精确版本</a>及<a href="data/environment.json">设备和种子</a>。在解压根目录运行以下命令。已有对应环境时只需后两行。</p>
+<pre><code>python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r research/abc_mechanism_audit_20261216/requirements.txt
+P=research/abc_mechanism_audit_20261216
+bash &quot;$P/run.sh&quot; verify</code></pre>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/run.sh">统一入口</a>调用<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/bundle.py">隔离复算</a>。默认使用 CPU，数学库单线程，拟合按 4 个场求解线程，C2 按 2 个进程。可用 <code>PYTHON</code> 变量指向其他已安装依赖的 Python。程序按清单把输入和本次代码复制到新根，调用的所有数值脚本只写新副本。默认 verify 在 W 内建临时副本，完成后回收。保留复算产物或重新计算时给出一个尚不存在的目录。</p>
+<pre><code>bash &quot;$P/run.sh&quot; verify &quot;$PWD/replayed_tables&quot;
+bash &quot;$P/run.sh&quot; fresh &quot;$PWD/recomputed_study&quot;</code></pre>
+<ul>
+<li><strong>verify</strong> 使用封存预测和场回放，重算 A 的三条轨迹、各返回评分与同点汇总，重建 B 的开关命令、回波、界、谱与方向，重算 C1 评分和 C2 阈值、误报、检出，绘制十组图。<a href="logs/verify.log">本机实跑</a>通过，详见<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/check_results.py">核验项</a>。该路径不重做训练或全波建场。</li>
+<li><strong>fresh</strong> 从相同的已曝光输入复做本轮数值过程，保留原存 A 三法及 Rev-Hop 的历史状态，重做 A1c、只读场回放、同点双精度、位移误差诊断、B 全码与截断、C1 和 C2。它不调用上游研究的批量运行器。原始作业按各分项执行，未再整套执行第二遍 fresh。各设备浮点、时间前缀及绘图时间可有差异。若单批未在 45 秒内走完，只解读 <code>45s</code> 的付费前缀，<code>equal</code> 为共同次数，<code>full</code> 为完整轨迹。</li>
+<li><code>freeze_inputs.py</code>、<code>add_inputs.py</code> 和 <code>b_provenance.py</code> 记录原工作树内的文稿定位与冻结，复算无需调用。未打包论文 LaTeX、私有任务书、外部计算服务配置或历史整套仿真。网页从 Markdown 经 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/render.py">render.py</a> 生成。<code>register_study.py</code> 给出本轮登记过程。</li>
+</ul>
+<h2 id="_3">观测与证据来源</h2>
+<p>本轮以原始作者及 Inv_SLAM 项目已公开研究为来源，按已曝光对象做事后分析。实验设计与裁决由 Astra 负责，Sol 协作实现 B1、C1，汇总时重新读取数组、逐件计数和复算。未改论文，未将报告发送给第三方评阅。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>清单</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="data/observations.csv">原 160 条观测</a> · <a href="data/added_observations.csv">追加 18 条</a></td>
+<td>A 含 12 个训练视图及 36 个离线视图。B 为 48 个场矩阵条件。C1 采用 36 条原记录、10 条历史对照。C2 的两个网格共 36 个视图。</td>
+</tr>
+<tr>
+<td><a href="data/derived_observations.csv">派生观测</a></td>
+<td><code>abc_lc_20261216</code> 的 756 个元件与器件条件，<code>abc_ports_20261216</code> 的 36 个重放批次。仍分别只有 12 对器件及 1 个模型。</td>
+</tr>
+<tr>
+<td><a href="data/input_manifest.csv">冻结输入</a> · <a href="data/added_inputs.csv">追加输入</a> · <a href="data/B_inputs.csv">B</a> · <a href="data/C1_inputs.csv">C1</a></td>
+<td>档案相对路径、字节数和任务书要求的输入 BLAKE2b-128。不同表允许列出同一原始文件。</td>
+</tr>
+<tr>
+<td><a href="data/B_provenance.csv">原稿图表定位</a> · <a href="data/manifest.csv">复算包文件表</a></td>
+<td>前者供已有原稿的作者查图表来源。后者按上游输入、实验数组、报告与源码分组，不计文件表自身。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>上游公开研究</strong>　<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-a-vpd-p0p1-20261216">A 的 2026-12-16 数据</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-b-absolute-spectrum-20261216">B 的绝对谱和双回波</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/paper-c-interventions-20261215">C 的干预实验</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/tmtt-active-calibration-20261213">历史五态与器件来源</a>。未附带第三方原始器件文件。历史五组为已有级联计算的派生记录。</p>
+<h2 id="_4">分项追溯</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>输入与数值入口</th>
+<th>先锁定的结果与独立复核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1a</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_paths.py">事件顺序</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_recover.py">场回放</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_device.py">投影</a></td>
+<td>W 下 <code>a/run/trace_*.npz</code> 与原 A 库 <code>data/fit</code>、<code>data/replay</code>。由 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_scores.py">a_scores.py</a> 以 <code>states[before]</code> 为参照，独立核对 <code>best,idx,x</code>。</td>
+</tr>
+<tr>
+<td>A1b</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_same.py">双精度同点</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_length.py">等长</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_curvature.py">曲率</a></td>
+<td><code>a/same/</code> 的 36 个 NPZ 及两带未评分表。双精度和混合精度差异见 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_precision.py">a_precision.py</a>、<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_boundary.py">a_boundary.py</a>。</td>
+</tr>
+<tr>
+<td>A1c</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_cpu.py">配对拟合</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_device.py">切线</a></td>
+<td><code>a/run/locked.json</code> 锁定四个拟合批，<code>predictions.json</code> 锁定四批留出预测，离线 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/a_scores.py">评分</a>。<code>fit_</code> 为完整轨迹，<code>prefix_</code> 保留预算，<code>pred_</code> 保存各预算波形。</td>
+</tr>
+<tr>
+<td>B1</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_run.py">全重算</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_cuts.py">旧截断</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_compare.py">阈值和迁移</a></td>
+<td><code>b/s1_costs.npz</code>、<code>s1_cuts.npz</code>、各模型的右奇异基及 <code>cross.npz</code>。可直接运行 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_verify.py">b_verify.py</a>。</td>
+</tr>
+<tr>
+<td>C1</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c1_run.py">生成与拟合</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c1_score.py">独立评分</a></td>
+<td><code>c/legal</code> 仅替换第四态，<code>c/fits.lock.json</code> 锁定五路线预测后在 <code>c/scores</code> 留存离线数组。判据见<a href="c1_design.html">设计</a>。</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c2_noise.py">波形和重放</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c2_account.py">逐初值计数</a></td>
+<td><code>c2/phase0.json</code> 和 <code>null.csv</code> 先于 <code>phase1.json</code>。<code>p_ijkl.npz</code> 中仅 <code>training</code> 为拟合输入，另存求解状态、预测。四位索引依次为频率、噪声、阶段和构型。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">计时、异常和保留范围</h2>
+<p><a href="data/timing.csv">计时总表</a>逐阶段列出边界。A 主对照引用原 NVIDIA L4 档案，同机续程用 Apple M4。其余为 M4、24 GB。历史建场、原布局搜索、开发调试、首次缓存和发布均不计入算法比较。不同机器和并发进程的墙钟不能相减或累加成单次研究耗时。</p>
+<ul>
+<li>A 的 <a href="data/A_cost.csv">历史与本机回放</a>、<a href="data/A_same_cost.csv">同点两带</a>、<a href="data/A_refresh_cost.csv">续程</a> 独立计费。原始设备记录中 <code>first_over_s</code> 在无超时时曾填入末次提交秒数，汇总表将末次时间单列，未超时记 NA。<a href="logs/A_issues.txt">两次启动异常与恢复</a>和<a href="data/A_precision.csv">四个步差</a>保留。外部训练数据传输未获自动审批，未上传训练包。两臂全在本机完成。</li>
+<li>B 的 <a href="data/B_timing.csv">耗时</a> 含每频全码、投影、绘图和逐码复核。旧最坏码的并列或极近值见 <a href="b.html">B1 说明</a>。失败的固定投影比较保留为 <a href="data/B_fixed_nonseparation.csv">11 项明细</a>。</li>
+<li>C1 的 <a href="data/C1_cost_totals.csv">分路总表</a> 与 <a href="data/C_sweep_cost.csv">预估开销</a> 区分算法用时和读数成本。C2 的 <a href="data/C2_cost.csv">原始计时</a> 只含最终选中起点的试探数，<a href="data/C2_all_starts.csv">全部起点</a> 为同一批训练波的再次计算，不增加独立重放次数。两个绘图日志去除了本机字体缓存路径。</li>
+<li>所有决策仅限原先暴露的数字实验。独立计量、实际切换时间、硬件温漂及新对象上的泛化留待单独研究。</li>
+</ul></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

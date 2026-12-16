@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B1　63 大于 52 的余量有多大，两套模型看见了哪些方向 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a href="index.html">结论与写法</a><a href="a.html">A · 更新方向</a><a aria-current="page" href="b.html">B · 全码秩</a><a href="c1.html">C1 · 标准容差</a><a href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a href="handoff.html">复算</a></nav><main><h1 id="b1-63-52">B1　63 大于 52 的余量有多大，两套模型看见了哪些方向</h1>
+<p><strong>同一颗参考球上，改变检测阈值，S2 仍能超过 S1 的全码上界。</strong> 取旧档中逐一复核的证书，在预设的八个点上，原 RWG 时序消去共享装配误差后，实得计数比已知装配的 S1 上界至少多 7，比同样消元的 S1 上界至少多 10。采用共用码、分别标定驻留的 P7 时序，这两个最小差值为 5 和 7。结论只涵盖给定离散模型、采集预算和八个扫点。</p>
+<p><strong>方向迁移取决于时序。</strong> 在共同候选池旧表上固定全部开关码与驻留，消元后两套模型的前 61 维子空间最大主角为 25.28°。两个方向的迁移均保住 61 维，最弱响应仅为 1.010 和 1.088 倍噪声。改用单次驻留上限 4 的分模型配平表，最大主角升至 46.96°，双向都只保住 60 维。这一反例限制了能从计数推出的结论。</p>
+<p><a href="data/B_plan_map.csv">方案与原稿逐行对应</a> · <a href="data/B_summary.csv">四频汇总</a> · <a href="data/B_threshold.csv">八个阈值</a> · <a href="data/B_subspace.csv">材料子空间</a> · <a href="data/B_timing.csv">计时</a> · <a href="freeze.html">冻结</a></p>
+<p><img alt="八个离散阈值下的 S2 实得与 S1 计数上界" src="figures/B_gap.svg" /></p>
+<p><a href="figures/B_gap.pdf">阈值图 PDF</a>。上半图的阶梯连接八个离散实得值，虚线连接向下取整的最紧上界。下半图的 Fixed 仅用各公式在 1σ 时存下的投影，All 也用原搜索表中的所有截断维数。两者都保持 S2 不变。每个数为实得减上界。红格表示该组证书没有分开两者。</p>
+<h2 id="1">1　数字对应的具体采集表</h2>
+<p>本轮复用 Huijie Zheng 与 Inv_SLAM 项目已公开检查的三维腔体模型。RWG 是原表面与体积积分法，P7 是增强边元在外域网格尺度 \(0.021\lambda_0\) 下的离散。两种模型各保留 S1 对称布局、S2 非对称布局、2.70、3.00、3.15、3.50 GHz 的空腔、8³ 参考球和 16³ 参考球。前者用于基线，8³ 用于微分，16³ 用于第二回波的功率标定。材料对比度 1.5，球半径 \(0.075\lambda_0\)，基准波长取 3 GHz。两种体素分辨率代表同一物体。<a href="data/B_observations.csv">48 条观测 ID</a> 属于 <code>pb_absolute_20261216</code>，例如 <code>pb_reference_sphere/S2/P7/2700/sphere/ports</code>。这次事后机制检验的独立物体数为 <strong>1</strong>。没有重跑历史成像盲测，也没有把其十个目标和十组装配的组合计入样本。</p>
+<p>S2 下表各计数均取四频合并、阈值 1σ。已知装配、完全消元、软先验三列分别用 \(A\)、\((I-P_B)A\) 和 \(L=3I\) 的等效算子。表中末个与下个奇异值均为完全消元列的边界。单个频率没有这一组四频秩。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>原稿位置或用途</th>
+<th>模型和时序 ID</th>
+<th style="text-align: right;">空腔</th>
+<th style="text-align: right;">球已知</th>
+<th style="text-align: right;">球消元</th>
+<th style="text-align: right;">球软先验</th>
+<th style="text-align: right;">末个达标 / 首个未达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表 I、图 2</td>
+<td>RWG <code>locked_original</code></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">1.039715 / 0.932396</td>
+</tr>
+<tr>
+<td>图 1、表 IV</td>
+<td>RWG <code>locked_plan</code></td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">1.000177 / 0.929967</td>
+</tr>
+<tr>
+<td>单模型历史目标重配</td>
+<td><code>RWG_history</code></td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">1.000177 / 0.929967</td>
+</tr>
+<tr>
+<td>单模型历史目标重配</td>
+<td><code>P7_history</code></td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">1.040657 / 0.987542</td>
+</tr>
+<tr>
+<td>表 III、图 4 的分模型配平</td>
+<td><code>Shared_RWG_A6_A7_RWG</code></td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">1.042902 / 0.999081</td>
+</tr>
+<tr>
+<td>表 III、图 4 的分模型配平</td>
+<td><code>Shared_RWG_A6_A7_P7</code></td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">1.042165 / 0.987416</td>
+</tr>
+<tr>
+<td>表 III 末列</td>
+<td><code>Limit4_RWG</code></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">1.011504 / 0.939371</td>
+</tr>
+<tr>
+<td>表 III 末列</td>
+<td><code>Limit4_P7</code></td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">1.049245 / 0.995951</td>
+</tr>
+</tbody>
+</table></div>
+<p>原始档案 <code>locked/designs.json</code> 中的 <code>original</code> 是早期表，<code>plan</code> 是候选池重选表。原图 1 生成程序读取 <code>balanced.csv</code>，其 S2 行为 68、76。原图 2 使用 <code>projection/data/sphere_S2</code>，三列为 77、63、67。两份旧表都保留，检查记录见<a href="data/B_provenance.csv">图表来源</a>。<code>RWG_history</code> 与 <code>locked_plan</code> 码字相同，驻留有约 \(10^{-11}\) 的差别。<code>P7_history</code> 另选了码。Shared 两行之间、Limit4 两行之间分别共用码，各自求驻留。名称里的 A6、A7 来自当初选取支持集的模型，本次未运行这两套场。</p>
+<p>四个主动端口从零起编号 1、4、7、10，另八口各取 0、1、2。每频 20 个不同码，驻留和为 20，单次最低 0.035。沿用母库 <a href="https://www.coilcraft.com/en-us/products/rf/ceramic-core-chip-inductors/0402-%281005%29/0402dc/">Coilcraft 0402DC</a> 的 4.7、8.2、10 nH 对应自谐振典型值及 <a href="https://www.skyworksinc.com/-/media/FB11B5131DC84F2BA277057427922AF1.pdf">Skyworks SMP1345</a> 的导通电阻量级。仿真支路为 \(1.5+X/50+jX\) Ω，\(X=2\pi f L/[1-(f/f_{\rm SRF})^2]\)，自谐振频率分别为 12.7、8.3、7.4 GHz。未用实物误差统计替换这些参数。</p>
+<p>第一个功率取原损耗支路参考面的一次返回，平均四乘四矩阵的 16 个模平方。第二个功率取 16³ 球减空腔的 10 个独立复读数的模平方均值。两者均按 \(\sum_c w_{fc}p_c/20\) 合成，再除原冻结目标减 1。<a href="data/B_echo.csv">回波表</a> 给出实际功率、原目标和带符号相对误差。上表八组方案的两布局两功率最大绝对相对误差为 \(2.40\times10^{-12}\) 以内。把 <code>locked_plan</code> 原封不动移到 P7，S2 在 3.50 GHz 的第二功率偏高 7.9316%。把 <code>locked_original</code> 移到 P7，S2 的最大偏差为 6.1227%。这两组只做固定命令的方向检验，未列入配平比较，另存<a href="data/B_threshold_unbalanced.csv">未配平阈值表</a>。</p>
+<p><a href="data/B_schedule.csv">逐码表</a> 的 <code>code</code> 为八字符三进制串，保留前导零，最左为最高位。按文本读取或用整数 <code>code_index</code> 重建。<code>B_plan_map.csv</code> 含每频 S1、S2 码字和权重各自的 BLAKE2b-128，另含 S2 四频整体摘要。码字按频率递增、原时隙顺序、端口顺序转为连续 uint8 数值字节，权重按相同次序转为小端 IEEE float64 字节。两个摘要分别计算，无分隔符。</p>
+<h2 id="2">2　固定全频装配切空间，只移动检测线</h2>
+<p>使用 \(e^{+j\omega t}\)，参考阻抗 50 Ω。四主动口选择矩阵记为 \(P\)。对给定开路矩阵 \(Z\) 和对角负载 \(\mathcal L_c\)，</p>
+<p>\[
+I_c=2\sqrt{50}(Z+\mathcal L_c)^{-1}P,\qquad
+S_c=I_4-\sqrt{50}P^T I_c,\qquad
+dS_c=\tfrac12 I_c^T (dZ) I_c.
+\]</p>
+<p>最后一个等式来自互易性和逆矩阵微分，反应积取普通转置。每个复矩阵取上三角，先堆全部实部再堆虚部。每个实、虚分量的噪声标准差为 \(\sigma/\sqrt{w_{fc}}\)，\(\sigma=4\times10^{-4}\)。材料单位向量乘 \(0.10\sqrt{512}\) 对应对比度 RMS 0.10。装配微分用球响应减空腔响应，含 48 列机械变化、72 列支路电阻与相位变化。四频统一堆叠后 \(A\in\mathbb R^{1600\times512}\)、\(B\in\mathbb R^{1600\times120}\)。没有逐码或逐频投影。</p>
+<p>旧 RWG 两套时序直接读存档 \(A,B\)，另由开路阻抗与微分独立构造。它们之间最大相对差 \(1.28\times10^{-12}\)。其余方案从相同格式端口矩阵构造。对 \(B=U\Sigma V^T\)，消元时保留相对奇异值大于 \(10^{-6}\) 的左向量 \(U_r\)，令 \(A_{\rm eff}=A-U_r(U_r^TA)\)。S2 一律保留 120 列。S1 对称性使 24 个高度与倾角方向消失，旧表实际秩用 96 列。相对容差 \(10^{-4},10^{-6},10^{-8}\) 下，带列主元 QR 和 SVD 均复现 120 与 96。降到 \(10^{-10}\) 时，RWG 的 S1 对称残差也会被计入，例如早期表 SVD 与 QR 分别给 107、113。S1 上界计算始终代入完整 120 列。S2 最小与最大装配奇异值之比至少 \(4.16\times10^{-4}\)，QR 与 SVD 消元后绝对谱最大差 \(2.85\times10^{-13}\)。<a href="data/B_rank_tolerance.csv">秩容差</a> · <a href="data/B_projection.csv">投影核对</a> · <a href="data/B_full_rank.csv">历史实得与新值</a></p>
+<h3 id="21">2.1　证书在不同阈值下如何使用</h3>
+<p>令 \(F_L\) 的二次型为 \(\min_v\{\|Au+Bv\|^2+v^TLv\}\)。对任意固定 \(X\)，代入 \(v=Xu\) 得到</p>
+<p>\[
+F_L\preceq (A+BX)^T(A+BX)+X^TLX.
+\]</p>
+<p>以 \(\Pi_\tau\) 表示 \(F_L\) 在特征值至少 \(\tau^2\) 的谱投影。对 \(0\preceq D\preceq I,\ Q=I-D\)，用 \(\Pi_\tau\preceq I\) 和 \(\tau^2\Pi_\tau\preceq F_L\)，分别与 \(D,Q\) 作迹内积，得</p>
+<p>\[
+r_\tau=\mathrm{tr}(D\Pi_\tau)+\mathrm{tr}(Q\Pi_\tau)
+\leq \mathrm{tr}D+\tau^{-2}\mathrm{tr}(QF_L).
+\]</p>
+<p>每频代价是非负权重的和，总驻留为 20。用该频最坏码代替每项得到 S1 的全码上界</p>
+<p>\[
+U_\tau=\mathrm{tr}D+
+\frac{\mathrm{tr}(QX^TLX)+20\sum_f\max_c
+\|(A_{fc}+B_{fc}X)Q^{1/2}\|_F^2}{\tau^2}.
+\]</p>
+<p>这里 \(A_{fc},B_{fc}\) 按单位驻留白化。已知装配固定 \(X=0\)。改变阈值只缩放尾项。S2 用同一 \(A_{\rm eff}\) 的奇异值重数，不改变噪声、权重或先验。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>S1 球上界，\(\tau=1\)</th>
+<th style="text-align: right;">已知</th>
+<th style="text-align: right;">原 \(L=0\) 证书</th>
+<th style="text-align: right;">原 \(3I\) 证书</th>
+<th style="text-align: right;">固定 \(3I\) 的 \(D,X\) 后用 \(L=0\) 评价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RWG</td>
+<td style="text-align: right;">52.196692</td>
+<td style="text-align: right;">48.939084</td>
+<td style="text-align: right;">48.905999</td>
+<td style="text-align: right;">48.771958</td>
+</tr>
+<tr>
+<td>P7</td>
+<td style="text-align: right;">54.539098</td>
+<td style="text-align: right;">51.181518</td>
+<td style="text-align: right;">51.221856</td>
+<td style="text-align: right;">51.123802</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>S1_U_native</code> 沿用各公式自身投影。旧库 <code>strict.csv</code> 比较消元时还允许用已知或软先验上界，<code>S1_U_archive</code> 对应 RWG 48.905999、P7 51.181518。进一步，\(L=0\) 代入任何 \(X\) 均合法，包括原先按 \(3I\) 选定的 \(X\)。因此最后一列可直接删去 \(3\|XQ^{1/2}\|_F^2\)。两种模型在 1σ 时的整数上限都不变。空腔另算。RWG 的单投影给 48.921138，历史混合矩阵给 45.524886，分别向下取整为 48、45。空腔证书不能用于球。</p>
+<h3 id="22">2.2　为何保留固定投影的失败</h3>
+<p>完整存档含 16 个最终证书，其中球背景 12 个、空腔 4 个。球背景还留下 828 行截断维数及其原目标值，包含重复代际的记录。这里按旧公式用均匀混合 Fisher 矩阵、旧 \(X\) 和原先的先验构造有序特征基，再依次取已有前缀。新库为 12 至 100 维，两代旧 RWG 表为 22 至 70 维。<strong>先核对每行原值，再把各行固定到所有阈值。</strong> 没有按新阈值重新优化 \(X\) 或另找时序。</p>
+<p>只用各公式在 1σ 胜出的投影，八组配平表、八个扫点、两种 S1 上界的 128 个差中，有 11 个非正。原 RWG 在 0.5σ 时为 \(76-82=-6\)，P7 Shared 在 2σ 时为 \(49-49=0\)。加入已存的其他截断维数后，原 RWG 在 0.5σ 的已知上界采用 52 维投影，变为 63。P7 在 2σ 采用 40 维投影，变为 44。128 个差均转为或保持正数，最小已知差 2、消元差 4，均发生在补充的 <code>P7_history</code>。保留软先验原罚项时也没有失去分离。0.9、1、1.1 三点没有触发新搜索。<a href="data/B_fixed_nonseparation.csv">固定投影未分离的 11 项</a> · <a href="data/B_archived_cuts.csv">旧截断维数复算</a> · <a href="data/B_threshold.csv">全部阈值与两种上界</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">阈值</th>
+<th style="text-align: right;">RWG 原表实得</th>
+<th style="text-align: right;">S1 已知 / 消元上限</th>
+<th style="text-align: right;">差距</th>
+<th style="text-align: right;">P7 Shared 实得</th>
+<th style="text-align: right;">S1 已知 / 消元上限</th>
+<th style="text-align: right;">差距</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">63 / 61</td>
+<td style="text-align: right;">13 / 15</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">64 / 62</td>
+<td style="text-align: right;">11 / 13</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">56 / 53</td>
+<td style="text-align: right;">13 / 16</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">58 / 54</td>
+<td style="text-align: right;">8 / 12</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">54 / 50</td>
+<td style="text-align: right;">11 / 15</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">56 / 52</td>
+<td style="text-align: right;">8 / 12</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">52 / 48</td>
+<td style="text-align: right;">11 / 15</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">54 / 51</td>
+<td style="text-align: right;">7 / 10</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">50 / 47</td>
+<td style="text-align: right;">11 / 14</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">53 / 49</td>
+<td style="text-align: right;">6 / 10</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">48 / 46</td>
+<td style="text-align: right;">11 / 13</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">51 / 48</td>
+<td style="text-align: right;">7 / 10</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">46 / 44</td>
+<td style="text-align: right;">9 / 11</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">48 / 45</td>
+<td style="text-align: right;">6 / 9</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">44 / 41</td>
+<td style="text-align: right;">7 / 10</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">44 / 42</td>
+<td style="text-align: right;">5 / 7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>量级核验。</strong> 在 1σ，原 RWG 的第 53、49 个消元奇异值是 1.67650、2.29448。P7 Shared 的第 55、52 个值为 1.44846、1.75555。即使末个达标值贴线，超过各自整数上限所需的方向也有额外余量。已配平扫点中，距阈值最近的奇异值相差 0.00017715，出自 RWG 候选池表及其近同权重的重配表。所取实上界距下一整数最近为 0.0046444。对奇异值检测线和实上界各自施加 \(\pm10^{-6}\)，所有 128 个差保持不变。</p>
+<p>每张投影证书按 \(D=P(P^TP)^{-1}P^T\) 定义，满列秩时精确满足 \(0\preceq D\preceq I\)。重正交化后双精度本征值的越界量在 \(1.56\times10^{-15}\) 以内。空腔混合矩阵按前轮 \((D+10^{-10}I)/(1+2\times10^{-10})\) 处理，最小本征值约 \(10^{-10}\)，最大距 1 约 \(8.24\times10^{-10}\)。每项每频重扫 \(3^8=6561\) 码，另用完整 512 列核对极大点。16 份存档最终原值的最大绝对差为 \(1.77\times10^{-12}\)，828 行原始截断上界的最大差为 \(1.47\times10^{-9}\) 以内。最初要求最坏码编号逐一相等时，检查停在 RWG 已知装配旧表。逐码对照显示，旧表有编号的 1176 个截断与频率组合中，113 处出现极近的码互换，新极大值超过原码的代价最多 \(9.72\times10^{-12}\)。新旧编号均保留。离散场误差、微分、加载系统求解、尾矩阵因子化和近并列最大值都会影响末位。上述残差和容差扫描属于数值检查，无法给出完整的浮点舍入误差界。<a href="data/B_certificates.csv">投影与 PSD</a> · <a href="data/B_maxima.csv">最终投影最大项</a> · <a href="data/B_cut_maxima.csv">逐截断最坏码与旧码对照</a></p>
+<h2 id="3">3　材料方向的双向检验</h2>
+<p><img alt="S2 前 k 维子空间的主角和跨模型最小响应" src="figures/B_subspace.svg" /></p>
+<p><a href="figures/B_subspace.pdf">方向图 PDF</a>。浅色两行严格固定命令。Shared 和 Limit 4 两行仅共用码，History 行连码字也不同。后三行同时包含采集差异。</p>
+<p>两模型的材料坐标均为 \(0.03(i-3.5,j-3.5,k-3.5)\lambda_0\)，零基展开顺序 \(64i+8j+k\)。边元把四面体微分按相同索引相加。S1 下半域使用镜射。逐频核对 S2 的 48 种立方体轴置换及反转，原顺序的开路微分差为 2.41% 至 3.31%，其余变换中最小也有 8.13%。本轮没有拟合坐标变换。<a href="data/B_coordinates.csv">坐标核对</a></p>
+<p>令 \(V_R,V_P\) 为两套消元算子的前 \(k\) 个材料右奇异向量，主角余弦由 \(V_R^TV_P\) 的奇异值给出。投影差报告 \(\|V_RV_R^T-V_PV_P^T\|_2\)、Frobenius 范数及后者除以 \(\sqrt{2k}\)。把 \(V_R\) 带入 P7 时计算 \(A_{{\rm eff},P}V_R\) 的最小奇异值和至少为 1 的奇异值个数，反向同理。该个数允许在迁入的子空间内重新组合方向。下表中括号内为达标数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时序</th>
+<th style="text-align: right;">\(k\)</th>
+<th style="text-align: right;">主角中位 / 最大，度</th>
+<th style="text-align: right;">投影差 2 范数</th>
+<th style="text-align: right;">RWG → P7</th>
+<th style="text-align: right;">P7 → RWG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>早期固定</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2.80 / 10.91</td>
+<td style="text-align: right;">0.189</td>
+<td style="text-align: right;">15.008 (20)</td>
+<td style="text-align: right;">15.785 (20)</td>
+</tr>
+<tr>
+<td>早期固定</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">2.76 / 19.32</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">3.547 (40)</td>
+<td style="text-align: right;">3.884 (40)</td>
+</tr>
+<tr>
+<td>早期固定</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">3.20 / 25.42</td>
+<td style="text-align: right;">0.429</td>
+<td style="text-align: right;">0.9937 (61)</td>
+<td style="text-align: right;">1.0371 (62)</td>
+</tr>
+<tr>
+<td>候选池固定</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2.84 / 23.13</td>
+<td style="text-align: right;">0.393</td>
+<td style="text-align: right;">14.490 (20)</td>
+<td style="text-align: right;">15.164 (20)</td>
+</tr>
+<tr>
+<td>候选池固定</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">2.73 / 19.06</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">3.557 (40)</td>
+<td style="text-align: right;">3.842 (40)</td>
+</tr>
+<tr>
+<td>候选池固定</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">3.21 / 25.28</td>
+<td style="text-align: right;">0.427</td>
+<td style="text-align: right;">1.0103 (61)</td>
+<td style="text-align: right;">1.0884 (61)</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">3.45 / 25.83</td>
+<td style="text-align: right;">0.436</td>
+<td style="text-align: right;">1.0070 (61)</td>
+<td style="text-align: right;">1.0744 (61)</td>
+</tr>
+<tr>
+<td>Limit 4</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">3.54 / 46.96</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.9900 (60)</td>
+<td style="text-align: right;">0.9961 (60)</td>
+</tr>
+<tr>
+<td>History</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">3.72 / 78.76</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.9003 (56)</td>
+<td style="text-align: right;">1.2906 (57)</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="data/B_subspace.csv">全部截断与谱隙</a> · <a href="data/B_transfer.csv">逐个迁移奇异值</a> · <a href="data/B_pairing.csv">配对方式和原谱差</a>。候选池固定表 \(k=61\) 的截断处绝对谱隙分别为 0.0810 和 0.0693。相对谱隙按 \((s_k-s_{k+1})/s_k\) 计算。附加检查把小于 2% 的相邻间隔视作近簇，向下扩展到两侧均分开的完整簇，仍保留规定的 \(k\)。Limit 4 的 61 处 RWG 相对谱隙仅 1.565%，扩到 62 后最大主角 79.11°，双向达标 60、61。History 的 40 处扩到 41 后双向均过线。2% 是事后敏感性检查，不用于更换主表维数。</p>
+<p>原稿的 <strong>2.90%</strong> 对应候选池固定码与驻留、已知装配的全谱相对差，分母为 RWG 谱的二范数。同一条件下完整雅可比的 Frobenius 相对差为 <strong>10.70%</strong>。完全消元后变成 5.28% 和 12.30%。Shared 的消元谱相差 4.50%，采集权重已变。因此计数的分离可以复现，材料子空间一般仍有方向差异。</p>
+<h2 id="4">4　复算和引用边界</h2>
+<p>使用统一归档解压后的项目根目录，保留 <code>research/</code> 与 <code>.artifacts/</code> 的相对位置。依赖为 Python、NumPy、SciPy、Matplotlib，实际版本见<a href="data/environment.json">环境</a>。脚本自设单线程 BLAS，确定性线性代数，不抽新噪声。下列三条依次为只读核验、端到端重算、仅重绘矢量图。重算覆盖解压副本中本轮 B 的派生表和数组。历史库只读。</p>
+<pre><code>P=research/abc_mechanism_audit_20261216
+PYTHON=python3
+&quot;$PYTHON&quot; -B &quot;$P/b_verify.py&quot;
+&quot;$PYTHON&quot; -B &quot;$P/b_run.py&quot;
+&quot;$PYTHON&quot; -B &quot;$P/b_plot.py&quot;</code></pre>
+<p>独立环境把 <code>PYTHON</code> 换成已装依赖的解释器。<a href="data/B_inputs.csv">91 个上游输入</a> 与统一 <code>input_manifest.csv</code>、<code>observations.csv</code> 共同用于核验。<code>b_provenance.py</code> 仅在具备<a href="data/B_provenance.csv">另列的十个原稿和原库文件</a>时用于核对图表来源。原 P7 库独立复算入口为 <code>bash research/paper_b_absolute_spectrum_20261216/run.sh verify</code>，需完整上游归档和单独副本。本轮没有调用会改写上游表格的旧脚本。</p>
+<p><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_run.py">主程序</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_model.py">加载与微分</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_bounds.py">证书</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_cuts.py">截断重放</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_spectra.py">四频读出</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_compare.py">阈值和主角</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/b_verify.py">独立核验</a> · <a href="logs/B_run.log">执行记录</a></p>
+<p>数组在 <code>.artifacts/abc_mechanism_audit_20261216/b/</code>。<code>grid.npz</code> 存坐标、材料与单位。<code>{RWG,P7}_{original,plan,history,shared,limit4}_{S1,S2}.npz</code> 存各类谱及装配奇异值，S2 另存 <code>Vt</code>，按行排列消元后的右奇异向量。<code>s1_costs.npz</code> 存 16 份证书全部逐码代价。<code>s1_cuts.npz</code> 存嵌套基、维数、逐频最大值与索引。<code>cross.npz</code> 存主角和跨模型响应。用目标模型的 <code>sphere_removed[:,None] * Vt</code> 乘来源模型前 \(k\) 行 <code>Vt</code> 的转置即可重算限制谱。</p>
+<p>Apple M4、24 GB、单进程，实双精度和复双精度。一次完整回放从脚本开始到最后自查结束，墙钟 <strong>34.102 秒</strong>，进程 CPU <strong>33.446 秒</strong>，峰值 RSS <strong>1538.625 MiB</strong>。全码检查与旧截断复核 25.489 秒，读出与投影 5.962 秒，阈值 0.047 秒，跨模型 0.161 秒，矢量图 1.219 秒，末次自查 0.532 秒。累计 169,000 个 \(12\times12\) 加载网络系统，含重复核对。新增全波场、反演前向、拒步、超时均为零。计时不含历史建场、时序搜索、开发阶段试算、初次字体缓存、打包与发布。<a href="data/B_timing.csv">分阶段计时</a></p>
+<p><strong>可写入英文稿。</strong> On the calibration sphere, at each of eight tested thresholds from 0.5 to 2 noise units, the original RWG schedule and the separately balanced P7 schedule retained at least seven and five more detectable directions, respectively, after joint assembly-error elimination than the corresponding all-code upper bounds for known-assembly S1. With the fixed pool schedule, both 61-dimensional leading subspaces passed the reciprocal 1σ transfer test, with a maximum principal angle of 25.28°.</p>
+<p><strong>应删除的推断。</strong> “The 2.90% spectral discrepancy establishes identical detectable material directions under all schedules and for arbitrary objects.” 局部球切线不能推出一般目标的成像误差、实物可实现性、连续阈值区间或连续场极限。新布局、新球、细化场、盲测和新证书搜索均未运行。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

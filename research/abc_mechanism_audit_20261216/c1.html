@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C1　标称四态放行、差分精度与补测代价 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a href="index.html">结论与写法</a><a href="a.html">A · 更新方向</a><a href="b.html">B · 全码秩</a><a aria-current="page" href="c1.html">C1 · 标准容差</a><a href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a href="handoff.html">复算</a></nav><main><h1 id="c1">C1　标称四态放行、差分精度与补测代价</h1>
+<p><strong>保持相同的接收噪声，四态放行率变化很小，差分误差仍可明显上升。</strong> 在 0 dB 附加损耗下，电容偏高 1% 时，放行数从 835 减到 830。取两次都放行的 830 个频点，差分导纳相对误差超过 1% 的点从 27 个增至 188 个，新增 163 个，消退 2 个。新增点分布在 11/12 对器件上。无源排支控制候选方向，不能由此推出差分误差上限。</p>
+<p><a href="data/C_acceptance.csv">放行和尾部</a> · <a href="data/C_common.csv">共同放行点</a> · <a href="data/C_fixture.csv">逐件结果</a> · <a href="data/C_sweep_cost.csv">读数成本</a> · <a href="figures/C_tradeoff.pdf">矢量 PDF</a> · <a href="c1_design.html">冻结补充</a></p>
+<p><img alt="Four-state release rates and the tails of relative admittance error" src="figures/C_tradeoff.svg" /></p>
+<h2 id="1">1　原表复核和干预</h2>
+<p>原研究由 Inv_SLAM 团队生成，数据已曝光。本次只做事后机制检查。目标为差分导纳 \(\Delta U=U_{\rm target}-U_{\rm base}\)。12 对独立有损线前端与二端口谐振器各含 81 个频点，范围为 0.5 至 4 GHz。接收噪声为原有的同一组复噪声，逐矩阵元 RMS 为 \(10^{-4}\)。同一对的 0、6、15 dB 附加单程匹配衰减仅将无噪反射波乘 \(10^{-a/10}\)。频率和重复偏差按件配对。下列频点比例只描述固定条件下的样本。</p>
+<p>旧档的 36 个观测为 <code>paper_c_loss_20261215</code> 族的 <code>new_00_00</code> 至 <code>new_11_15</code>，即 12 个器件编号与三档损耗的笛卡尔积。沿用 <code>prospective.py</code> 的 610121 至 610132 号随机流、四节点电路和频率网格，复用 <code>fixed_lc.py</code>、<code>certificate.py</code> 与 <code>rfcore.py</code>。名义标准下，重放的无噪波、带噪波、三路原预测、两支图表、排支下界和逐件百分位数与原档最大绝对差均为 0。从存档波相减提取噪声与原随机流的最大相对差为 \(1.75\times10^{-13}\) 以内。四个拟合状态对称化后的实测接收扰动谱范数最大为 \(3.332\times10^{-4}\)，超过 \(6\times10^{-4}\) 的频点为 0/2916。<a href="data/C_anchor.csv">36 件次复核</a> · <a href="data/C1_replay.csv">标准波回放</a></p>
+<p>每频三公共并联标准为 \(0,0.58I,1.16I\)。第四标准用 \(e^{+j\omega t}\) 约定，导纳以 50 Ω 归一。12 对试验的 \(f_0=\sqrt{0.5\times4}\) GHz，名义 \(C_0=1.057872\) pF，\(L_0=11.972291\) nH。稿件图 3 示意为 2 GHz、0.748 pF、8.47 nH。令 \(s=f/f_0\)，实际矩阵为</p>
+<p>\[
+Y_\delta=
+\begin{pmatrix}
+0.95+j0.47s(1+\delta_C)&amp;-0.47\\
+-0.47&amp;0.95-j0.47/[s(1+\delta_L)]
+\end{pmatrix}.
+\]</p>
+<p>每次只改一个元件，同一元件在整个频带保持偏差。扫描 \(0,\pm0.1,\pm0.5,\pm1,\pm2,\pm5\)%，两轴共用零点，合计 21 种条件。其实部特征值恒为 0.48 与 1.42，保持严格耗散。只用节点方程重求该标准的波，叠加原噪声。其余标准和目标读数不动。校验方法是将无噪零偏下的真实图表用隐藏标签定向，再从 \(W(Y)=(AY+B)(CY+D)^{-1}\) 消去共同项。右乘新分母直接得到</p>
+<p>\[
+\bigl(W(Y_\delta)-W(Y_0)\bigr)\,(CY_\delta+D)=\bigl(A-W(Y_0)C\bigr)\,(Y_\delta-Y_0).
+\]</p>
+<p>此式在全部 61,236 个配对位置复算的标准波变化与独立节点求解最大谱范数差为 \(1.0811\times10^{-15}\)。这里的 \(C\) 为图表分块。小电容误差进入 \(j0.47s\delta_C\)，小电感误差进入 \(j0.47\delta_L/[s(1+\delta_L)]\)。前端和频率都会改变扰动进入波形的大小。</p>
+<h2 id="2">2　分支与读数判据</h2>
+<p>用原算法的三个辛 Gauss–Newton 更新及原回溯。四态以复合散射谱范数较小者为首选。另一支的谱范数下界须严格大于 \(1+10^{-9}\)，首选支谱范数须不超过 1，扰动半径取 \(\epsilon=6\times10^{-4}\)。其余全部补测。原函数返回的行列式辅助量不用于决定放行。例为 0 dB、C 偏高 5% 时，775 个点满足另一支下界要求，其中一处首选支不满足要求，最终放行 774 个。</p>
+<p>五条路线从各自可用的读数独立求解和计时，均另读一次目标 OFF。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>实际测量和模型</th>
+<th style="text-align: right;">每频读数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原五态 <code>ring</code></td>
+<td>三公共态、对角标签、电阻桥</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>强制四态 <code>forced4</code></td>
+<td>三公共态、实际 LC 波，按名义 LC 计算</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>按需补测 <code>adaptive</code></td>
+<td>先执行四态判据，仅对未放行点加入对角标签，继续用名义 LC</td>
+<td style="text-align: right;">5 或 6</td>
+</tr>
+<tr>
+<td>常测混合五态 <code>mixed5</code></td>
+<td>每点都读三公共态、对角标签、实际 LC 波，按名义 LC 拟合</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>已表征五态 <code>known5</code></td>
+<td>同一混合五态的读数，通用辛拟合使用已知实际标准矩阵</td>
+<td style="text-align: right;">6，另需外部表征</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>known5</code> 使用额外信息，模拟理想独立表征，不含计量不确定度。偏差下没有把原解析四态公式改称已校正。常测混合五态与补测路线在未放行点的输出逐项对齐。原五态不使用 LC，其结果跨所有扫描保持不变。</p>
+<p>所有 756 件次的在线输出、留出预测和标签预测先写入 <code>fits.lock.json</code> 指向的数组。真差分、隐藏标签及独立负载波随后才参与离线评判。差分和留出波相对误差分别用 \(100\|\widehat{\Delta U}-\Delta U\|_F/\|\Delta U\|_F\)、\(100\|\widehat W_h-W_h\|_F/\|W_h\|_F\)。留出负载值已知，留出波不参与估计。</p>
+<p>零偏时用隐藏无噪标签在两支中确定参考 \(E_0\)，\(E\) 为图表右下分块。按母库取另一候选的 \(E_b\) 和 \(H=[u,(-u_2,u_1)^T]\)，其中 \(u=(e^{j\pi/4}\sqrt{s},-e^{-j\pi/4}/\sqrt{s})^T\)。若两列 \(\operatorname{Re}[(E_b H)_k^H(E_0H)_k]\) 的乘积为正，另一候选指向参考方向，首选记错支。1,106 个准用点中错支为 0。15 dB 下无噪双无源点有 325/972，强制四态有 5 个错支，全被退回。</p>
+<p>失配破坏名义标准假设，以下一律称<strong>名义放行</strong>。方向代理要求两支标签预测分别落在两个无噪零偏标签端点的开球内，半径各为端点距离的一半，且两组列内积符号与匹配方向一致。其余记不可判。20 种非零偏差下，0 dB 有 16,435 个重复条件下的放行点，其中 551 个不可判。6 dB 有 5,293 个放行点，其中 605 个不可判。可判放行点中未见明确错向代理。此处无法推断失配下真实错支率为零。</p>
+<h2 id="3">3　误差尾部和反例</h2>
+<p>每行 972 点。超界分母为对应行的名义放行数。1% 和 5% 只作敏感性展示，无仪器合格含义。分母为零时条件统计为 NA。所有正负偏差、逐件中位数、95 分位和最大值见 <a href="data/C_tail.csv">C_tail.csv</a> 和 <a href="data/C_fixture.csv">C_fixture.csv</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>单程损耗</th>
+<th>偏差</th>
+<th style="text-align: right;">放行</th>
+<th style="text-align: right;">超 1%</th>
+<th style="text-align: right;">超 5%</th>
+<th style="text-align: right;">放行误差 95 分位</th>
+<th style="text-align: right;">放行最差</th>
+<th style="text-align: right;">补测后仍超 5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 dB</td>
+<td>精确</td>
+<td style="text-align: right;">835</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.87%</td>
+<td style="text-align: right;">2.46%</td>
+<td style="text-align: right;">0/137</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +0.1%</td>
+<td style="text-align: right;">835</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.90%</td>
+<td style="text-align: right;">2.44%</td>
+<td style="text-align: right;">0/137</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +0.5%</td>
+<td style="text-align: right;">833</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.16%</td>
+<td style="text-align: right;">2.91%</td>
+<td style="text-align: right;">0/139</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +1%</td>
+<td style="text-align: right;">830</td>
+<td style="text-align: right;">188</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.62%</td>
+<td style="text-align: right;">3.64%</td>
+<td style="text-align: right;">0/142</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +2%</td>
+<td style="text-align: right;">818</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.83%</td>
+<td style="text-align: right;">5.13%</td>
+<td style="text-align: right;">0/154</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +5%</td>
+<td style="text-align: right;">774</td>
+<td style="text-align: right;">712</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">6.25%</td>
+<td style="text-align: right;">9.57%</td>
+<td style="text-align: right;">110/198</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>L +1%</td>
+<td style="text-align: right;">833</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.20%</td>
+<td style="text-align: right;">3.08%</td>
+<td style="text-align: right;">0/139</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>L +5%</td>
+<td style="text-align: right;">815</td>
+<td style="text-align: right;">638</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">4.63%</td>
+<td style="text-align: right;">6.93%</td>
+<td style="text-align: right;">0/157</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>精确</td>
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.89%</td>
+<td style="text-align: right;">4.83%</td>
+<td style="text-align: right;">16/701</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>C +0.5%</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.98%</td>
+<td style="text-align: right;">5.20%</td>
+<td style="text-align: right;">15/703</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>L −0.5%</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.92%</td>
+<td style="text-align: right;">5.10%</td>
+<td style="text-align: right;">19/702</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>C +5%</td>
+<td style="text-align: right;">248</td>
+<td style="text-align: right;">238</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">5.20%</td>
+<td style="text-align: right;">9.97%</td>
+<td style="text-align: right;">131/724</td>
+</tr>
+<tr>
+<td>15 dB</td>
+<td>精确</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">751/972</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>小偏差反例。</strong> <code>new_08_06</code> 在 1.375 GHz 的 C +0.5% 与零偏都放行。差分误差从 4.785% 升至 5.197%，独立波误差从 1.490% 升至 1.611%。失配时首选范数 0.65245，另一支下界 9.93986，方向可判且仍与参考一致。四态波相对无噪名义波的最大绝对谱范数误差仅 \(1.830\times10^{-4}\)。这一点即使在波误差半径以内，仍可在差分端越过 5%。该频点的原五态为 1.740%，已表征混合五态为 1.985%。6 dB 的正负 0.1% 偏差均未产生放行误差超过 5% 的点。扫描是离散的，不能把 0.5% 推成通用安全边界。<a href="data/C_examples.csv">放行最差点</a></p>
+<p><strong>补标签的局限。</strong> 0 dB、C +5% 下，774 个名义放行点中有 87 个方向不可判，98 个差分误差超过 5%。未放行的 198 个点即便加标签，仍有 110 个超过 5%，策略共 208/972 超过 5%。继续按名义 LC 拟合时，补标签并未消除标准失配。只比较策略和原五态会混入标准组合差异。</p>
+<p>下表为件内频率中位数再取 12 件中位数，最后一列单列按需补测的留出波。所有路线在所有频点上统计，单位为 %。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>损耗</th>
+<th>偏差</th>
+<th style="text-align: right;">原五态</th>
+<th style="text-align: right;">强制四态</th>
+<th style="text-align: right;">按需补测</th>
+<th style="text-align: right;">常测混合五态</th>
+<th style="text-align: right;">已表征五态</th>
+<th style="text-align: right;">按需留出波</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 dB</td>
+<td>精确</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">0.317</td>
+<td style="text-align: right;">0.310</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.090</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>精确</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">1.265</td>
+<td style="text-align: right;">1.072</td>
+<td style="text-align: right;">1.040</td>
+<td style="text-align: right;">1.040</td>
+<td style="text-align: right;">0.304</td>
+</tr>
+<tr>
+<td>15 dB</td>
+<td>精确</td>
+<td style="text-align: right;">7.650</td>
+<td style="text-align: right;">9.955</td>
+<td style="text-align: right;">8.241</td>
+<td style="text-align: right;">8.241</td>
+<td style="text-align: right;">8.241</td>
+<td style="text-align: right;">2.097</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>C +5%</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">3.078</td>
+<td style="text-align: right;">3.050</td>
+<td style="text-align: right;">2.283</td>
+<td style="text-align: right;">0.262</td>
+<td style="text-align: right;">0.633</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>L +5%</td>
+<td style="text-align: right;">0.245</td>
+<td style="text-align: right;">1.696</td>
+<td style="text-align: right;">1.723</td>
+<td style="text-align: right;">1.268</td>
+<td style="text-align: right;">0.264</td>
+<td style="text-align: right;">0.296</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td>C +5%</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">3.147</td>
+<td style="text-align: right;">2.685</td>
+<td style="text-align: right;">2.503</td>
+<td style="text-align: right;">1.041</td>
+<td style="text-align: right;">0.517</td>
+</tr>
+</tbody>
+</table></div>
+<p>C +5%、0 dB 时，已表征五态在 12/12 件的件内中位数上优于名义混合五态。精确标准、0 dB 时，按需补测相对原五态为 2 胜 10 负。15 dB 时，精确标准全部补测后单点最差仍有 109.456%，反映接收信噪比的限制。<a href="data/C_paired.csv">逐对差值和胜负</a></p>
+<h2 id="4">4　逐点与整段读数</h2>
+<p>若四态放行记 \(I_i=1\)，则逐点计 \(6-I_i\)。整段补测时每件计 \(6-\prod_{i=1}^{81}I_i\) 遍，每遍 81 个读数，保持原决策的估计结果。按整带读回后改用全部五态拟合的效果另见常测混合五态。每档原五态均需 5,832 个频点矩阵读数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>精确标准</th>
+<th style="text-align: right;">逐点均值</th>
+<th style="text-align: right;">逐点节省</th>
+<th style="text-align: right;">触发整段补测</th>
+<th style="text-align: right;">整段均值</th>
+<th style="text-align: right;">整段节省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 dB</td>
+<td style="text-align: right;">5.141</td>
+<td style="text-align: right;">14.32%</td>
+<td style="text-align: right;">8/12</td>
+<td style="text-align: right;">5.667</td>
+<td style="text-align: right;">5.56%</td>
+</tr>
+<tr>
+<td>6 dB</td>
+<td style="text-align: right;">5.721</td>
+<td style="text-align: right;">4.65%</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">6.000</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>15 dB</td>
+<td style="text-align: right;">6.000</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">6.000</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是读数节省，尚未测量硬件换态、扫频、触发和通信开销。0 dB 精确标准下，12 件合计排支与首选无源检查约 34.5 ms CPU，全部条件决策共 2.165 s CPU，已含在按需路线成本中。<a href="data/C_sweep_cost.csv">逐频与整段成本</a></p>
+<h2 id="5">5　两个历史数字的来源</h2>
+<p>另用已曝光的 LibreVNA 三份器件记录、NPL MAT 58 一口记录补匹配口以及 NIST 混响室记录对应的五套互易代理。目标波来自公开实测文件，开关板、前端和噪声均为项目数值级联。两版的五个标准、目标 OFF、已知留出负载、真实差分及留出波最大差均为 0。仅从封存预测重算百分比，均先取每件频率中位数，再取五件中位数，合计 665 点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>归档</th>
+<th>标识与实现</th>
+<th style="text-align: right;">差分中位</th>
+<th style="text-align: right;">留出波中位</th>
+<th style="text-align: right;">差分最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史版</td>
+<td><code>tmtt13_kit_*_reciprocal</code>，<code>classical.py</code> 的 <code>shared-CSp</code>，<code>engine.small_chart</code> 及 <code>_tmtt_intrinsic.gn</code> 按对称化波的上三角残差拟合</td>
+<td style="text-align: right;">0.265240%</td>
+<td style="text-align: right;">0.137636%</td>
+<td style="text-align: right;">3.4968%</td>
+</tr>
+<tr>
+<td>统一版</td>
+<td><code>c1_*_five_1_0</code>，<code>minimum.py</code> 与 <code>rfcore.chart</code> 对完整对称化矩阵作三步辛拟合</td>
+<td style="text-align: right;">0.258500%</td>
+<td style="text-align: right;">0.151064%</td>
+<td style="text-align: right;">3.8089%</td>
+</tr>
+</tbody>
+</table></div>
+<p>实现的初始化、残差权重、最小二乘与停止条件存在差异。保留两版，无法由这两个数单独识别各因素的贡献。它们和上面的 12 个合成器件分开统计。<a href="data/C_history.csv">两版逐件复算</a></p>
+<h2 id="6">6　运行与移交</h2>
+<p>在项目根或复现包的同构根目录中运行。先用 <code>verify</code> 从锁定输出重算全部评分和图。重新拟合时用新的输出目录。</p>
+<pre><code>D=research/abc_mechanism_audit_20261216
+python3 &quot;$D/c1_run.py&quot; verify
+C1_RUN=&quot;$PWD/.artifacts/abc_c1_replay&quot; C1_OUTPUT=&quot;$PWD/research/abc_c1_replay&quot; python3 &quot;$D/c1_run.py&quot; all</code></pre>
+<ul>
+<li><a href="data/C1_inputs.csv">输入清单</a>给出 152 份来源的相对路径与 BLAKE2b-128。数值端使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c1_run.py">c1_run.py</a>，离线端使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c1_score.py">c1_score.py</a>，绘图使用 <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/blob/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216/c1_plot.py">c1_plot.py</a>。<a href="logs/C1_fit.log">原始运行</a> 和 <a href="logs/C1_final.log">离线复核</a> 由两次命令分别记录。</li>
+<li>原始数组位于 <code>.artifacts/abc_mechanism_audit_20261216/c/</code>。<code>fits.lock.json</code> 列出每条路径。<code>legal/偏差/观测.npz</code> 存实际第四波与实际负载，<code>pred/</code> 存每个图表、差分和留出预测，<code>scores/</code> 存频率、误差、判据、代理对应及波扰动。举例 <code>C+0050/new_08_06.npz</code> 指 C +0.5%、6 dB 的第 9 对，零点用 <code>exact+0000</code>，<code>bias_bp</code> 单位为万分之一。<code>proxy</code> 为 0 时支持原方向，1 为错向代理，−1 不可判。精确错支只在零偏数组中给出。</li>
+<li>Apple M4，Python 3.13.13，NumPy 2.5.3，复双精度，数值库单线程。生成第四波历时 0.303 s，拟合至封存历时 35.439 s、CPU 35.189 s，峰值进程驻留 47.09 MiB。离线复核历时 5.858 s，图形与字体缓存另计。计时反映同机并发下的实际运行。</li>
+<li>五条路线的 CPU 合计分别为原五态 5.054 s、强制四态 5.372 s、按需补测 10.963 s、常测混合五态 5.250 s、已表征五态 5.258 s。每条均从独立拟合起算，包含计数回调和留出波正演，不计生成、读取、另存诊断支和写盘。一次前向块指单频的一次现有状态组预测、候选试探、排支预测或留出预测，组内状态数随路线变化。强制四态及按需路线各有 6 个频点迭代耗尽十次回溯，原程序保留上个迭代点。无超时，无删例。<a href="data/C1_fit_cost.csv">逐次前向与拒步</a> · <a href="data/C1_cost_totals.csv">合计</a> · <a href="data/C1_timing_fit.csv">阶段计时</a></li>
+</ul>
+<h2 id="7">7　可写范围</h2>
+<p><strong>建议英文句</strong></p>
+<blockquote>
+<p>Across twelve paired simulated fixtures at zero added loss, a +1% capacitance offset increased the number of differential-admittance errors above 1% from 27 to 188 on the same 830 nominally accepted bins. With exact standards, the read-count saving fell from 14.32% to 5.56% when a single rejected bin required a full additional sweep.</p>
+</blockquote>
+<p><strong>应删除的无条件表述</strong></p>
+<blockquote>
+<p>Passivity-based branch exclusion guarantees accurate four-state calibration with uncharacterized LC tolerances, and a fifth measurement always repairs any remaining error.</p>
+</blockquote>
+<p>原代数结论保留其已知标准、互易性与测量误差前提。未运行实际开关板、独立标准计量、联合元件漂移或裸 DUT 参考实验。不同前端、频带、可重复性和计量协方差下的容差界仍未确定。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

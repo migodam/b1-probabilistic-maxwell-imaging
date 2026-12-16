@@ -520,3 +520,9 @@ S1 每频 20 码的空场秩上限 45，S2、S3 各 67。两批主图像与清�
 ## Paper B　严格双回波
 
 幅度缩小不足以证实两项等式。原剖分与材料区增强后 S2 球背景全谱差 2.90%，完整导数差 10.70%。可共用码表，驻留须另行标定。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)
+
+
+<!-- abc_mechanism_20261216 -->
+## 三篇论文的复算口径
+
+A 的 submit 在段内接受之前，未被接受的试探也可能合法返回。B 的球已知秩 77 和 76 分属原始与候选池时序。C 的 fine 对应 G2，4 GHz 开窗 0.580% 来自 vertical 即 G3。0.265240% 和 0.258500% 来自不同实现。原结果均保留。 [研究结果](../abc_mechanism_audit_20261216/index.html) · [复现](../abc_mechanism_audit_20261216/handoff.html)

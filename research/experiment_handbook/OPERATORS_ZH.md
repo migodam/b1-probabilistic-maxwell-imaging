@@ -398,3 +398,9 @@ tmtt_chart_20261213 提供统一主动校准接口。判明五并联之后是目
 ## Paper B　片反应与全码秩
 
 固定场网格重排面电流剖分，区分近片自反应、外区色散与材料区极化。两项校准功率分别约束。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)
+
+
+<!-- abc_mechanism_20261216 -->
+## 材料更新、全码上限与校准读数
+
+同点重冻、阈值重放、LC 失配与双面留出噪声检查。仅事后分别比较。 [研究结果](../abc_mechanism_audit_20261216/index.html) · [复现](../abc_mechanism_audit_20261216/handoff.html)

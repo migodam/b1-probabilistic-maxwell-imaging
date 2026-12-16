@@ -507,3 +507,9 @@ p3pec13_fullwave_20261213 提供 12 件全波闭腔自由体素、4 件相图和
 ## Paper B　严格双回波下的全码秩
 
 已曝光的空腔与标定球。最细增强边元消元后 S2 实得 61，S1 全码至多 51。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)
+
+
+<!-- abc_mechanism_20261216 -->
+## 三篇论文的配对复核
+
+同向初梯度仍可给出不同更新。S2 在八个扫点超过全码界。标准容差和验证频率限制四态可靠性与旁路判断。 [研究结果](../abc_mechanism_audit_20261216/index.html) · [复现](../abc_mechanism_audit_20261216/handoff.html)

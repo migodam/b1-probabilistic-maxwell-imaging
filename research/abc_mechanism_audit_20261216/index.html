@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三篇论文的补实验　哪些结论经得起配对检验 · Inv_SLAM</title><style>
+:root{color-scheme:light;--ink:#163F6B;--link:#0D7A67;--paper:#f3f6f7;--line:#d7e2e3}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0;background:var(--paper);color:#223749;font:16px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+nav,main,footer{width:min(1170px,100%);margin:auto;padding:clamp(16px,4vw,50px)}
+nav,footer{display:flex;flex-wrap:wrap;column-gap:clamp(10px,1.7vw,24px);align-items:center;padding-block:17px;font-size:.9rem}
+nav strong{margin-right:auto;color:var(--ink);letter-spacing:.13em}
+nav [aria-current]{font-weight:750;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+nav a{text-decoration:none}main{background:white;border-top:4px solid #057f75}a{color:var(--link);text-underline-offset:4px}
+a:hover{color:#C44536}a:focus-visible{outline:2px solid #C44536}
+h1,h2,h3{line-height:1.36;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(1.96rem,4vw,2.84rem);max-width:32ch;letter-spacing:-.025em;margin:0 0 28px}
+h2{margin:2.1em 0 .9em;padding-top:1.15em;border-top:1px solid var(--line);font-size:clamp(1.43rem,2.6vw,1.86rem)}
+h3{margin:1.8em 0 .75em}p,li{overflow-wrap:anywhere}p{margin:1.15em 0}li{margin:.5em 0}strong{color:var(--ink)}
+p img{display:block;width:100%;height:auto;margin:28px auto 14px}p:has(>img:only-child){margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.885rem;font-variant-numeric:tabular-nums;line-height:1.54}
+td,th{padding:.55rem .62rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+td:has(a),td:has(code){white-space:normal;min-width:118px}tr:nth-child(even){background:#f6f9fa}tbody tr:hover{background:#f1f4f5}
+th{color:white;background:#163F6B}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}pre{padding:16px 18px;background:#132d40;color:#e2eff1;line-height:1.65}
+.scroll,pre,mjx-container[display=true]{max-width:100%;overflow:auto}mjx-container[display=true]{padding:8px 0}
+@media (max-width:650px){nav strong{width:100%}nav{line-height:2.35}body{font-size:15px}}
+@media print{body{background:white}nav,footer{display:none}main{width:100%;padding:0}.scroll{overflow:visible}table{font-size:8pt}td,th{padding:3pt;white-space:normal}tr,img{break-inside:avoid}}
+nav,main,footer{max-width:1100px}nav{gap:1.15em;line-height:1.5}nav strong{font-size:.83rem}main>p:first-of-type{font-size:1.06rem}thead th{font-weight:550}td{font-variant-numeric:tabular-nums}h1,h2{letter-spacing:-.02em}p img{max-height:75vh;object-fit:contain}h3{margin-top:2rem}a{text-decoration-thickness:1px}strong{font-weight:650}main>blockquote{margin:2rem 0;padding:.1rem 1.3rem;background:#edf6f3;border-left:4px solid #0D7A67}</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head>
+<body><nav aria-label="研究目录"><strong>INV_SLAM　/　2026.12</strong><a aria-current="page" href="index.html">结论与写法</a><a href="a.html">A · 更新方向</a><a href="b.html">B · 全码秩</a><a href="c1.html">C1 · 标准容差</a><a href="c2.html">C2 · 旁路</a><a href="freeze.html">设计</a><a href="handoff.html">复算</a></nav><main><h1 id="_1">三篇论文的补实验　哪些结论经得起配对检验</h1>
+<p><strong>A 的分离已经出现在第一次求解更新方向时。B 在预定的八个阈值上都保住了计数优势。C 的四态准用不能担保差分精度，器件侧开窗检测也明显依赖频率。</strong> 这四项是原始数据曝光后的机制检验。三份 LaTeX 原稿均保留。下面的英文句供作者选用，列为应删的句子概括越界推断，不代表原稿逐字引文。</p>
+<p><a href="freeze.html">冻结与更正</a> · <a href="handoff.html">数据和复算</a> · <a href="data/timing.csv">逐阶段计时</a> · <a href="logs/verify.log">复算记录</a> · <a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">完整归档</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>检验</th>
+<th>独立单位</th>
+<th>原档锚点</th>
+<th>本轮新增证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="a.html">A1 更新方向</a></td>
+<td>6 件介质</td>
+<td>Band II 两臂负梯度余弦均为正</td>
+<td>重建 2,316 行，36 个同点检查，6 件配对重冻续程</td>
+</tr>
+<tr>
+<td><a href="b.html">B1 全码秩</a></td>
+<td>1 颗参考球</td>
+<td>原 RWG 消元 63，S1 已知上界 52</td>
+<td>四频全码复扫，8 个阈值，双向材料子空间迁移</td>
+</tr>
+<tr>
+<td><a href="c1.html">C1 标准公差</a></td>
+<td>12 对合成前端和器件</td>
+<td>三档准用 835、271、0，各 972 点</td>
+<td>21 种元件条件，5 条测量策略，逐点与整段成本</td>
+</tr>
+<tr>
+<td><a href="c2.html">C2 双面留出</a></td>
+<td>1 个三维微带设计</td>
+<td>G3 开窗 4 GHz 无噪残差 0.579960%</td>
+<td>9,000 次独立封墙定阈，27,000 次条件评估</td>
+</tr>
+</tbody>
+</table></div>
+<p>频率、网格、算法、几何扰动、同物噪声和时序在单位内配对。所有结果均沿用 Inv_SLAM 项目已生成的输入。算法选择阶段没有读取本轮用于评价的真值或独立验证波。C1 在需要第五次标准测量时才向按需路线提供相应标签读数。C1 的已表征对照另外获得实际标准矩阵。</p>
+<h2 id="a1">A1　固定权重也转正后，方向和返回点各起什么作用</h2>
+<p><strong>原主张。</strong> 虚拟端口阻尼能改变高 Q 反演的初始方向。历史单频示例给出异号结果。独立 Yee 六频数据允许检验同号时会发生什么。</p>
+<p><strong>旧档重建。</strong> 两带共 12 组同物训练观测，8³ 反演对 16³ 真值。按原调用顺序拆开试探、接受、物理返回。Band II 的材料相对 L² 中位数为 Fixed 1.151、VPD 0.522，留出波通过 0/6 与 5/6，联合通过 0/6 与 2/6。Band III 的 VPD 与 Rev-Hop 都联合通过 4/6。旧文件的返回行、材料和分数已核对。</p>
+<p><strong>新增检查。</strong> 在 Band II，负梯度、未加盒约束的 LM 步、实际接受步三种余弦中位数，Fixed 依次为 +0.246、−0.365、+0.073，VPD 为 +0.478、+0.803、+0.809。同点重算时，两臂向量残差相对差小于 \(10^{-12}\)。共用绝对加载及等长截断后，首步 VPD 在六件上仍都更接近真值。等长和交换曲率属于事后诊断。</p>
+<p><img alt="Step directions from the same starting point" src="figures/A_decomposition.svg" /></p>
+<p><strong>后续路径与反例。</strong> 满足条件后执行 A1c，仅在 Band II 改用每步重冻导数并以相同动态目标验收。两臂均走完各自的 45 秒内共 66 次前向，均无拒步。逐步重冻的返回中位 L² 为 0.559，VPD 的 0.522 在六件上均更低。但 H1 有四件更差，在 VPD 首段末再做同点试探，六件上反而是重冻一步的材料误差略低。VPD 首段末可合法返回的联合通过数为 4/6，最终降至 2/6。不能根据离线评分回改停止时刻。</p>
+<p><strong>最强可写英文句</strong></p>
+<blockquote>
+<p>On six previously evaluated Band II materials, both initial negative gradients aligned with the truth direction, yet the median cosine of the first accepted update was 0.073 with fixed weights and 0.809 with VPD. With the same dynamic acceptance objective and forward budget, VPD returned a lower material error than per-step refreezing on all six materials.</p>
+</blockquote>
+<p><strong>应删或收窄</strong></p>
+<blockquote>
+<p>A positive initial gradient alignment explains recovery, and the dynamic tangent improves every subsequent step.</p>
+</blockquote>
+<p><strong>限制和未决。</strong> Band III 四个试探的重建位移绝对差超过 0.01。活动集对舍入敏感，旧设备未记录自由步掩码。直接采用存档位移与返回点，未把近似重建充作原始值。未运行单频复刻、320 格、额外 Q 或天线、首段交换和新材料盲测。</p>
+<p><a href="a.html">完整 A1</a> · <a href="figures/A_trajectory.pdf">轨迹 PDF</a> · <a href="figures/A_objects.pdf">逐件图</a> · <a href="data/A_steps.csv">逐步表</a> · <a href="data/A_same_point.csv">同点表</a> · <a href="data/A_refresh.csv">配对续程</a> · <a href="data/A_precision.csv">位移精度</a>。复算包中的 <code>a/run/trace_*.npz</code> 保存回放量，<code>a/same/*.npz</code> 保存同点导数所需的场、差分和步向量，<code>a/run/fit_*.npz</code>、<code>pred_*.npz</code> 为新拟合与封存预测。各数组目录相对于 <code>.artifacts/abc_mechanism_audit_20261216/</code>。</p>
+<h2 id="b1">B1　改变检测阈值后，秩突破和方向迁移是否同时成立</h2>
+<p><strong>原主张和原档定位。</strong> 对一颗标定球，四频每频总驻留 20、两回波分别配平，S2 消去共用的 120 列装配扰动后仍能超过 S1 的全码上界。表 I 的球已知装配 77 属于早期时序，图 1 与表 IV 的 76 属于候选池重选表。表 III 的同码分配平为 RWG 62、P7 61，驻留上限 4 为 63、61。两模型共用切换码时仍须分别求驻留。</p>
+<p><strong>新增阈值证据。</strong> 对四频整体投影一次，沿用冻结场、噪声及 S2 时序。每频检查 6,561 个码，只把证书尾项除以 \(\tau^2\)。校回 16 份最终证书和 828 行历史截断值，逐阈值取可用的最小上界。下表差距为实得减向下取整后的上界。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时序</th>
+<th style="text-align: right;">1σ 的 S2 消元</th>
+<th style="text-align: right;">S1 已知 / 消元上界</th>
+<th style="text-align: right;">八个扫点最小差距，已知 / 消元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原 RWG</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">52 / 48</td>
+<td style="text-align: right;">+7 / +10</td>
+</tr>
+<tr>
+<td>共用码、独立配平 P7</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">54 / 51</td>
+<td style="text-align: right;">+5 / +7</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Threshold dependence of achieved ranks and upper bounds" src="figures/B_gap.svg" /></p>
+<p><strong>反例。</strong> 若只保留 1σ 优胜投影，128 项比较中有 11 项未分离。恢复已存在的其他合法截断维数后，128 项差距全部为正。只在 \(\tau=0.5,0.75,0.9,1,1.1,1.25,1.5,2\) 上作此判断。相同候选池旧码与旧驻留的前 61 维最大主角 25.28°，双向均有 61 维达标。这个旧驻留在 P7 端不满足原双回波等式。另用限 4 且分别配平的方案，最大主角 46.96°，双向均仅保住 60 维。原 2.90% 是固定旧表已知装配的全谱差，消元后同表为 5.28%。</p>
+<p><strong>最强可写英文句</strong></p>
+<blockquote>
+<p>On the calibration sphere, after joint removal of assembly sensitivities, S2 exceeded the known-assembly all-code bound for S1 by at least seven directions in the original RWG model and five in the separately balanced P7 model at each of eight tested thresholds from 0.5 to 2 noise units.</p>
+</blockquote>
+<p><strong>应删或收窄</strong></p>
+<blockquote>
+<p>The 2.90% spectral discrepancy proves that both field models detect the same material directions under any switching schedule.</p>
+</blockquote>
+<p><strong>限制和未决。</strong> 结论限于球附近的离散材料切线。双精度残差和双侧 \(10^{-6}\) 复核没有给出区间算术意义的舍入证明。未运行连续阈值证明、增密有限元、重新搜索布局、盲测重放。0.9、1、1.1 均分离，未触发新证书搜索。</p>
+<p><a href="b.html">完整 B1</a> · <a href="data/B_plan_map.csv">逐行时序</a> · <a href="data/B_threshold.csv">阈值表</a> · <a href="data/B_subspace.csv">子空间</a> · <a href="figures/B_gap.pdf">分离图</a> · <a href="figures/B_subspace.pdf">主角图</a>。数组 <code>b/s1_costs.npz</code>、<code>b/s1_cuts.npz</code>、<code>b/*_S2.npz</code>、<code>b/cross.npz</code> 给出逐码代价、原截断维数、谱、右基和迁移结果。</p>
+<h2 id="c1">C1　四态名义放行能否控制差分导纳误差</h2>
+<p><strong>原主张和原档复核。</strong> 精确 LC 标准与有界读数误差下能用无源性排除另一支。按件配对复用原噪声，12 对器件 × 81 频点在 0、6、15 dB 的原准用各为 835、271、0。合计 1,106 个准用点的明确错支为 0，全部 2,916 点的接收扰动超过 \(6\times10^{-4}\) 的计数为 0。15 dB 强制四态出现 5 个错支，原规则均拒绝。</p>
+<p><strong>新增容差与成本。</strong> 仅改第四态的 C 或 L，偏差为 ±0.1%、±0.5%、±1%、±2%、±5%，同件跨频一致。包含零偏共 61,236 个配对位置。0 dB、C +1% 时，在前后均名义放行的 830 个频点上，差分误差超过 1% 的计数由 27 变到 188，其中新增 163、消退 2。新增点遍及 11/12 对器件。放行变化很小，尾部恶化显著。失配时离线方向对应有不可判项，不能按零错支处理。</p>
+<p><img alt="Component offset and accepted error tails" src="figures/C_tradeoff.svg" /></p>
+<p><strong>反例和对照。</strong> 6 dB 的一对器件在 1.375 GHz，C +0.5% 时仍被放行，误差由 4.785% 升至 5.197%。0 dB、C +5% 时，放行中 98/774 超过 5%，补读标签后仍有 110/198 超过 5%。已知实际标准的混合五态将该条件的逐件中位数再取中位从名义混合五态 2.283% 降至 0.262%。这个对照假设获得额外表征信息。1% 和 5% 仅用来展示尾部。</p>
+<p>精确标准下，0 dB 逐频补测节省 14.32%，按整段扫频补测仅节省 5.56%。6 dB 对应 4.65% 和 0%。历史 0.265240% 和 0.258500% 来自同五套实测代理上不同的目标函数与实现，两版均保留，未用二者相减解释单一算法收益。</p>
+<p><strong>最强可写英文句</strong></p>
+<blockquote>
+<p>Across twelve paired simulated fixtures at zero added loss, a +1% capacitance offset increased the number of differential-admittance errors above 1% from 27 to 188 among the same 830 nominally accepted frequency bins.</p>
+</blockquote>
+<p><strong>应删或收窄</strong></p>
+<blockquote>
+<p>Four-state branch exclusion guarantees differential accuracy with uncharacterized LC standards, and a fifth reading always repairs any remaining error.</p>
+</blockquote>
+<p><strong>限制和未决。</strong> 保留精确标准下的代数结论。未运行联合元件漂移、实体开关板、独立标准计量或裸 DUT 台架参考。五套历史代理仅器件数据源自 LibreVNA、NPL 和 NIST 实测，开关与前端为数值级联。读数节省不能当作仪器时间节省。</p>
+<p><a href="c1.html">完整 C1</a> · <a href="data/C_acceptance.csv">放行</a> · <a href="data/C_common.csv">共同比较</a> · <a href="data/C_tail.csv">条件尾部</a> · <a href="data/C_sweep_cost.csv">整段费用</a> · <a href="figures/C_tradeoff.pdf">图 PDF</a>。<code>c/fits.lock.json</code> 指向各偏差下的 <code>c/legal/</code>、<code>c/pred/</code> 和 <code>c/scores/</code> 配对数组。</p>
+<h2 id="c2-0580">C2　0.580% 的开窗异常能否从重复读数中分辨</h2>
+<p><strong>触发原因与旧档核对。</strong> 为判断能否保留双参考面检测建议而执行。G3 是 <code>vertical</code>，4 GHz 开窗的 q 侧无噪残差 0.579960%。<code>fine</code> 是 G2，对应 0.609315%。在重放前追加锁定 G3，两个网格的无噪与旧噪声均保留。</p>
+<p><strong>新增检验。</strong> 复用一套屏蔽双微带几何的三种构型。每频每档先用独立的 1,000 次封墙读数确定两平面各自的第 99 百分位，锁定后另测封墙、开窗、移位各 1,000 次。三频三档共 36,000 次均为唯一可行根。训练、p 和 q 验证噪声独立。下表为原噪声档，分母每格 1,000。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">GHz</th>
+<th style="text-align: right;">p 封墙误报</th>
+<th style="text-align: right;">p 开窗检出</th>
+<th style="text-align: right;">q 封墙误报</th>
+<th style="text-align: right;">q 开窗检出</th>
+<th style="text-align: right;">q 移位检出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+<tr>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Hold-out residuals and detection rates" src="figures/C2_detection.svg" /></p>
+<p><strong>反例。</strong> 4 GHz 的 q 侧开窗检出率条件区间为 99.62% 至 100%，封墙误报率区间为 0.41% 至 1.57%。1 GHz 的 q 侧开窗仅 56/1,000，若留出波保持无噪则为 181/1,000。移位也会触发报警。4 GHz 开窗的裸导纳误差中位数仍约 2.18%。</p>
+<p><strong>最强可写英文句</strong></p>
+<blockquote>
+<p>For the simulated G3 aperture at 4 GHz and nominal receiver noise, an independently calibrated q-side threshold flagged 1,000 of 1,000 aperture trials and 8 of 1,000 closed-wall trials. At 1 GHz it flagged only 56 of 1,000 aperture trials.</p>
+</blockquote>
+<p><strong>应删或收窄</strong></p>
+<blockquote>
+<p>Dual-plane validation reliably identifies bypass leakage across the band at a guaranteed 1% instrument false-alarm rate.</p>
+</blockquote>
+<p><strong>限制和未决。</strong> 频率依赖和移位混淆均保留。区间仅描述固定几何、条件阈值下的 Monte Carlo 波动。未运行多几何、装配、共同温漂和真实仪器重复性实验。</p>
+<p><a href="c2.html">完整 C2</a> · <a href="data/C2_reference.csv">原始网格</a> · <a href="data/C2_null.csv">封墙阈值</a> · <a href="data/C2_rates.csv">误报和检出</a> · <a href="figures/C2_detection.pdf">图 PDF</a>。<code>c2/p_*.npz</code> 保存带噪训练波和预测，<code>c2/metrics_*.npz</code> 保存两种留出噪声口径与裸导纳误差。</p></main>
+<footer><a href="../experiment_handbook/index.html">Maxwell 逆散射实验手册</a>
+<a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/tree/abc-mechanism-audit-20261216/research/abc_mechanism_audit_20261216">研究源码</a><a href="https://github.com/migodam/b1-probabilistic-maxwell-imaging/releases/tag/abc-mechanism-audit-20261216">复算包</a></footer></body></html>

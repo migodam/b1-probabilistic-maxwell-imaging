@@ -158,3 +158,9 @@ phaseflow_gate1_20261203 复用官方 Fresnel 全带与真实掩码、Cayley 合
 ## Paper B　场解辨析
 
 pb_absolute_20261216 记录 824 个矩阵工况，沿用原参考球和空场，不增加盲测件。 [研究结果](../paper_b_absolute_spectrum_20261216/index.html) · [复现](../paper_b_absolute_spectrum_20261216/handoff.html)
+
+
+<!-- abc_mechanism_20261216 -->
+## 标准偏差与两面验证
+
+abc_lc_20261216 和 abc_ports_20261216 复用 12 对器件与一个微带模型。A、B 复用原观测 ID。 [研究结果](../abc_mechanism_audit_20261216/index.html) · [复现](../abc_mechanism_audit_20261216/handoff.html)
