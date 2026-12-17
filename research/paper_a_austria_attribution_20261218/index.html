@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Austria 的中孔为何消失，怎样才能找回来 · Inv_SLAM</title><style>
+*{box-sizing:border-box}
+:root{--navy:#163F6B;--teal:#0D7A67;--red:#C44536;--gold:#C98A2C;--ink:#1d354a;--line:#d5e1e5;--paper:#f6f8f9}
+html{scroll-padding-top:10px;background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.78 -apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC',system-ui,sans-serif}
+main,nav,footer{width:min(1136px,100%);margin:0 auto;padding:clamp(14px,3.5vw,50px)}
+main{background:#fff;border-top:4px solid var(--navy);padding-top:1em}
+nav{display:flex;gap:.75rem 1.45rem;align-items:center;flex-wrap:wrap;font-size:.92em;padding-top:1.25rem;padding-bottom:1.25rem}
+nav strong{letter-spacing:.12em;margin-right:auto}
+nav a{color:var(--navy);text-decoration:none}
+nav a[aria-current]{font-weight:750;color:var(--teal);border-bottom:2px solid}
+h1,h2,h3,strong{color:var(--navy)}
+h1{font-size:clamp(1.55em,3vw,2.02em);line-height:1.38}
+h2{font-size:1.33em;border-top:1px solid var(--line);padding-top:.85em;margin-top:1.75em}
+h3{font-size:1.12em;margin-top:1.6em}
+a{color:var(--teal);text-underline-offset:.23em}a:hover{color:var(--red)}
+p,li{overflow-wrap:anywhere;max-width:65em}
+li{margin:.28em 0}
+hr{border:0;border-bottom:1px solid var(--line)}
+.scroll,.equation{overflow:auto;margin:1.2em 0;max-width:100%}
+table{border-collapse:collapse;font-size:.91em;font-variant-numeric:tabular-nums;width:100%}
+th{color:#fff;background:var(--navy);white-space:nowrap}
+td,th{text-align:left;padding:.45em .85em;min-width:4em;border-bottom:1px solid var(--line)}
+td{white-space:nowrap}
+td.long{white-space:normal;min-width:15em}
+tr:nth-child(even){background:var(--paper)}
+code{font:.9em ui-monospace,monospace;background:#edf4f4;padding:.12em .3em;white-space:pre-wrap}
+pre{background:#f0f4f6;overflow:auto;padding:1rem;line-height:1.4}
+pre code{white-space:pre;background:none}
+blockquote{margin:1em 0;border-left:3px solid var(--gold);padding:.12em 1.2em;background:#f9f7f3}
+img{display:block;width:100%;max-width:960px;height:auto;margin:1em auto}
+footer{font-size:.85em;color:#4f6679;padding-top:1em}
+math{font-family:'STIX Two Math','Cambria Math',math;font-size:1.02em}
+.cover{font-weight:600;letter-spacing:.14em;color:var(--teal);font-size:.77em;margin-top:1rem}
+details{margin:1em 0}
+@media print{nav,footer{display:none}main{padding:0}body{font-size:10pt}h1,h2,h3{break-after:avoid}img,tr{break-inside:avoid}.scroll{overflow:visible}td{white-space:normal}}
+a[id]{display:block;scroll-margin-top:55px}h2{font-size:1.68em;line-height:1.42;margin-top:1.6em}nav{padding:18px 2%;position:sticky;top:0;background:rgba(246,248,249,.98);z-index:3;border-bottom:1px solid #d5e1e5}
+button,.copybar a{font:inherit;font-size:14px;cursor:pointer;color:#0D695B;background:white;border:1px solid #9fc8c1;padding:.38em .88em;border-radius:5px;text-decoration:none}.copybar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 18px}.copybar button{color:#fff;background:#0d7465}.copybar span{font-size:13px;color:#536579}
+@media(max-width:700px){nav{position:static;padding:10px 0;gap:.42em .87em}nav strong{width:100%}h2{font-size:1.32em}body{font-size:15px}main{padding:16px}.scroll{font-size:14px}th{white-space:nowrap}}@media print{.copybar,nav{display:none}.scroll{overflow:visible;font-size:8pt}img{max-width:96%;max-height:85vh}}
+</style></head>
+<body><nav aria-label="主要章节"><strong>PAPER A　/　INV_SLAM</strong><a href="#bore">中孔</a><a href="#dynamics">迭代谱</a><a href="#path">长程</a><a href="#ai">采样</a><a href="#next">研究问题</a><a href="#tables">数据</a></nav><main><div class="cover">MAXWELL　/　2026.12.18　·　研究记录</div><h1 id="austria">Austria 的中孔为何消失，怎样才能找回来</h1><div class="copybar"><button id="copy">复制完整分析与公式</button><a href="analysis.md">Markdown 阅读版</a><a href="#next">待解问题</a><span id="feedback" role="status">正文可直接交给 GPT Pro</span></div>
+<p><strong>Paper A 机制分析与下一步研究问题</strong>　2026 年 12 月 18 日 · 三维高 Q 闭腔 · Huijie Zheng / Inv_SLAM</p>
+<p><strong>先给结论。</strong> 只给六频端口波、允许 8,000 个独立材料体素变化时，当前算法尚未可靠恢复 Austria 中孔。把问题限定为一个有同心可填充区的圆柱和两个对称球，同样的六频波就能支持一次有条件的突破。独立 Yee 观测上从完全实心的初值出发，解出空心，材料相对 L² 从联合体素解的 <strong>0.6026 降到 0.3434</strong>，校正后的未参与反演的第七频误差从 <strong>4.35% 降到 2.26%</strong>。原先固定的两个阈值都通过，孔径仍偏小，两球分离仍不正确。已曝光的同一件匹配模型对照为 0.0904。额外先验、额外计算与方法本身的效应必须分开。</p>
+<p><img alt="参考、自由体素与两个已知形状族的三切面和两档阈值" src="figures/anatomy_yee.svg" /></p>
+<p>上图前 3 列为同色标连续对比度，后 2 列只是分割。最下两行均加了形状限制，一行锁实，一行允许内部介质自行改变。Neck 表示完整三维体积上两个阈值的瓶颈格数，不是二维切片估计。图中体积取主阈值 0.30。</p>
+<h2 id="_1">读者可以直接从这里进入</h2>
+<ul>
+<li><a href="#bore">τ、自由体素与新结构辨识</a>　改滑块改变了什么，真正重建能恢复到哪一步。</li>
+<li><a href="#dynamics">VPD 的谱、方向与因果反例</a>　为什么谱半径超过 1 仍会走对，低于 1 也会走错。</li>
+<li><a href="#evidence">观测极限、模型偏差与旧三步结果</a>　模板能区分，为什么自由反演会丢孔。</li>
+<li><a href="#path">七件长程、分频、小波、网络后置</a>　停止时刻、同秒比较与反例。</li>
+<li><a href="#ai">表征坍缩、采样和冲突梯度</a>　哪些结论有数据支持，哪些属于类比。</li>
+<li><a href="#next">论文定位与进一步推导任务</a>　建议优先攻击的数学难点。</li>
+<li><a href="#tables">专题全文与逐项证据</a>　可核对每组结论的表和来源。</li>
+</ul>
+<p>这份长文按问题整理已有分析与反例。正文中的关键数字和公式不依赖外部图片或私有目录。原始训练波和留出波没有嵌入网页。</p>
+<h3 id="_2">共同的测量模型</h3>
+<p>采用归档的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>i</mi><mi>&#x003C9;</mi><mi>t</mi></mrow></msup></mrow></math> 相量，PEC 矩形腔体，Q=300、60 dB 是主比较。16 个驱动接收端口，2 个附加接收，六个训练频率加一个整频留出。主试验在 30 mm 立方 ROI 上用标称 VIE 求逆。独立 Yee 生成的波和匹配 VIE 生成的波是两个条件，均为合成观测。七件独立 Yee 材料包括 Austria、弯折、偏心和有空穴或交叉的三维物体。全部曾曝光，主文尚无独立新盲测、实体硬件或现实目标泛化保证。</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>X</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mo>diag</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B1;</mi><mi>f</mi></msub><mi>x</mi><mo>&#x02297;</mo><msub><mrow><mn mathvariant="bold">1</mn></mrow><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003B1;</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><mn>0.004</mn><mi>i</mi><msub><mi>f</mi><mrow><mn>110</mn></mrow></msub><mo>&#x0002F;</mo><mi>f</mi><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>W</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><msub><mi>G</mi><mi>f</mi></msub><msub><mi>X</mi><mi>f</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msub><mi>B</mi><mi>f</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>T</mi><mi>f</mi></msub><mo>&#x0003D;</mo><msub><mi>D</mi><mi>f</mi></msub><mo>&#x0002B;</mo><msubsup><mi>B</mi><mi>f</mi><mi>T</mi></msubsup><msub><mi>X</mi><mi>f</mi></msub><msub><mi>W</mi><mi>f</mi></msub><mo>&#x0002E;</mo></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math> 为材料实对比度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>f</mi></msub></mrow></math> 为空腔端口响应。互易条件 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>G</mi><mi>f</mi><mi>T</mi></msubsup><mo>&#x0003D;</mo><msub><mi>G</mi><mi>f</mi></msub></mrow></math> 给出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><msub><mi>T</mi><mi>f</mi></msub><mo>&#x0003D;</mo><msubsup><mi>W</mi><mi>f</mi><mi>T</mi></msubsup><mi>&#x003B4;</mi><msub><mi>X</mi><mi>f</mi></msub><msub><mi>W</mi><mi>f</mi></msub></mrow></math>。这里用普通转置做互易，用厄米转置及实部做实内积。六频每频 136 个复对称独立条目，实堆叠为 1,632 行，对应 8,000 个材料未知量。单点导数至少有 6,368 维核，这本身不证明指定中心孔处于核内，也不证明非线性解不唯一。H1 指六频额外接收，H2 指第七频完整接收，均不用于在线选点。</p>
+<p><a id="bore"></a></p>
+<h2 id="austria_1">Austria 的中孔究竟能不能恢复</h2>
+<h3 id="_3">τ 的用途</h3>
+<p>网页上 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi></mrow></math> 表示材料分割阈值，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C7;</mi><mo>&#x02265;</mo><mi>&#x003C4;</mi></mrow></math> 的格子计入介质，其他格子计入空气。改动它只改变显示、IoU 和连通性等分割指标。求解器不读取这个滑块。已封存的连续 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C7;</mi></mrow></math>、相对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math> 和真实端口预测保持不变。若另有把阈值放进水平集或二值先验的算法，那需要重算材料和电磁波，属于新算法。</p>
+<p>参考材料是生成观测时的已知设计在各自网格上的表示。两版名义几何相同，20³ 离散参考的相对差达 2.72%。独立 Yee 和匹配 VIE 的参考在 0.30 下最窄处分别有 26、30 条体素不相交的穿越路径，在 4.00 下均为 38。离线判定要求中心空气在真实孔柱内通过六邻接到达上下端，环厚内不能沿 26 邻接漏到外缘，材料整体至少有一个隧道。瓶颈按最小点割计，不能等同于连续孔径。4.00 是该基准真实峰值 8 的一半，不能据此给未知实物设置阈值。</p>
+<h3 id="_4">先用自由体素反证图像好看就足够</h3>
+<p>独立 Yee 上 Joint 将壁均值减孔均值从原 VPD 的 −0.378 改至 +2.346，参考为 +5.898。旧 42 条记录在原两阈值都未通过。对 252,492 个阈值区间的事后扫描中，Joint 末点 Yee 主中心通过区间为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0.585902</mn><mo>&#x0002C;</mo><mn>1.016686</mn><mo stretchy="false">]</mo></mrow></math>，匹配版为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1.485065</mn><mo>&#x0002C;</mo><mn>2.009233</mn><mo stretchy="false">]</mo></mrow></math>。两版没有交集。Yee 四个最近中心同时通过时瓶颈只有 5–6 格。</p>
+<p>这次只从原 Joint 出发，用无部位信息的 3D 滤波和两相锐化构造守恒提案。固定提案作近端中心，用全波 Jacobian 做三次盒内修正，另用原材料作近端中心做同预算对照。保持原六频误差和联合风险均不增加才接纳。下表给未选择的真实试点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Yee 自由体素</th>
+<th style="text-align: right;">L²</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">训练原波</th>
+<th style="text-align: right;">校正 H1</th>
+<th style="text-align: right;">校正 H2</th>
+<th>孔 0.30 / 4.00</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint</td>
+<td style="text-align: right;">0.6026</td>
+<td style="text-align: right;">0.6401</td>
+<td style="text-align: right;">0.817%</td>
+<td style="text-align: right;">0.316%</td>
+<td style="text-align: right;">4.352%</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>直接锐化</td>
+<td style="text-align: right;">0.6443</td>
+<td style="text-align: right;">0.6884</td>
+<td style="text-align: right;">20.828%</td>
+<td style="text-align: right;">17.031%</td>
+<td style="text-align: right;">23.245%</td>
+<td>是 / 否</td>
+</tr>
+<tr>
+<td>锐化后保护三步</td>
+<td style="text-align: right;">0.6451</td>
+<td style="text-align: right;">0.6113</td>
+<td style="text-align: right;">1.184%</td>
+<td style="text-align: right;">0.360%</td>
+<td style="text-align: right;">5.450%</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>原材料重拟三步</td>
+<td style="text-align: right;">0.6124</td>
+<td style="text-align: right;">0.6237</td>
+<td style="text-align: right;">0.884%</td>
+<td style="text-align: right;">0.245%</td>
+<td style="text-align: right;">5.013%</td>
+<td>是 / 否</td>
+</tr>
+</tbody>
+</table></div>
+<p>锐化和仅重拟所得的窄孔在阈值刚超过 0.30991 和 0.30866 时就会侧漏。匹配版的重拟比锐化后保护更好，L² 为 0.6002 对 0.6031，两种方案都没开孔。六个新增末点全部被训练条件拒绝，实际返回 Joint。该实验累计 338.8 秒，含 16 个第七频预测。它只检验这个有限步实现。</p>
+<h3 id="_5">加入形状先验后，实心与空心能否区分</h3>
+<p>这一支利用了已经知道的 Austria 形状类别。假定存在轴向圆柱和对称双球，材料共享峰值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>。圆柱外半径为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math>，同心圆芯半径为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math>，芯部填充率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x02208;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math>。在内部和外部几何不重叠时，圆柱贡献为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x003C7;</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">l</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mi>K</mi><mspace width="0.167em" /><msub><mn>1</mn><mrow><mo stretchy="false">&#x0007C;</mo><mi>z</mi><mo>&#x02212;</mo><msub><mi>z</mi><mn>0</mn></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><mi>h</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mn>1</mn><mrow><mi>&#x003C1;</mi><mo>&#x02264;</mo><mi>R</mi></mrow></msub><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo><msub><mn>1</mn><mrow><mi>&#x003C1;</mi><mo>&#x02264;</mo><mi>r</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
+<p>离散实现分别对柱、芯、双球作体积平均，分数相加后裁至 [0,1]，重叠格采用这个近似。允许中心完全实心。连续参数共 11 个，包括共同横向原点和高度、柱心纵向位置、半厚、外半径、两球行位置与半间距、球半径、整体对比度、芯半径比例、填充率。锁定实心对照只去掉末两项。没有把真值尺寸、真实对比度、孔位置评分或 H1/H2 输入拟合。但方向、对称关系、结构数、可同心分区以及单一介质均已知。不能把类内辨识当作未知拓扑的通用成像。</p>
+<p>训练波来自同一 20³ Joint 观测。先在其材料上拟合实心初值，再用未加载六频复对称波的实堆叠构造 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>f</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>r</mi><mi>f</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">[</mo><mn>6</mn><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>f</mi></msub><mo>&#x0002B;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math> 做有界阻尼 Gauss–Newton。把物理导数右乘体素体积平均对几何参数的导数，所有候选用实际非线性波接受或拒绝。第一次接触实心时，对半径的导数为零，对填充率的导数仍可非零，后续才可移动内边界。看到低幅度的训练轨迹后追加第二个高幅度种子，用 Joint 体素的 99.9% 分位定初始幅度，先在体素拟合阶段允许中心调整。选点规则在读取这批留出和材料得分之前固定。实心家族和自由填充家族各跑两个起点，在各自内部按训练 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math> 选最低者。所有拟合放开 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>。没有把两个种子平均，也没有在两个观测之间挑一种较好的结果。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>已知形状族，粗体为各族内按训练选中</th>
+<th style="text-align: right;">六频 F</th>
+<th style="text-align: right;">训练原波</th>
+<th style="text-align: right;">L²</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">H2</th>
+<th>孔 0.30 / 4.00</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yee 原 Joint</td>
+<td style="text-align: right;">0.002599</td>
+<td style="text-align: right;">0.00817</td>
+<td style="text-align: right;">0.6026</td>
+<td style="text-align: right;">0.6401</td>
+<td style="text-align: right;">0.00316</td>
+<td style="text-align: right;">0.04352</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>Yee <strong>实心锁定，常规起点</strong></td>
+<td style="text-align: right;">0.003324</td>
+<td style="text-align: right;">0.00978</td>
+<td style="text-align: right;">0.6728</td>
+<td style="text-align: right;">0.6231</td>
+<td style="text-align: right;">0.00366</td>
+<td style="text-align: right;">0.05175</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>Yee 实心锁定，高幅起点</td>
+<td style="text-align: right;">0.003327</td>
+<td style="text-align: right;">0.00958</td>
+<td style="text-align: right;">0.6722</td>
+<td style="text-align: right;">0.6265</td>
+<td style="text-align: right;">0.00450</td>
+<td style="text-align: right;">0.05108</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>Yee <strong>自由填充，常规起点</strong></td>
+<td style="text-align: right;">0.003005</td>
+<td style="text-align: right;">0.00877</td>
+<td style="text-align: right;"><strong>0.3434</strong></td>
+<td style="text-align: right;"><strong>0.8364</strong></td>
+<td style="text-align: right;">0.00121</td>
+<td style="text-align: right;">0.02264</td>
+<td>是 / 是</td>
+</tr>
+<tr>
+<td>Yee 自由填充，高幅起点</td>
+<td style="text-align: right;">0.003104</td>
+<td style="text-align: right;">0.01003</td>
+<td style="text-align: right;">0.5202</td>
+<td style="text-align: right;">0.7408</td>
+<td style="text-align: right;">0.00424</td>
+<td style="text-align: right;">0.02747</td>
+<td>否 / 是</td>
+</tr>
+<tr>
+<td>VIE 原 Joint</td>
+<td style="text-align: right;">0.002899</td>
+<td style="text-align: right;">0.00341</td>
+<td style="text-align: right;">0.6276</td>
+<td style="text-align: right;">0.6262</td>
+<td style="text-align: right;">0.00171</td>
+<td style="text-align: right;">0.04377</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>VIE <strong>实心锁定，常规起点</strong></td>
+<td style="text-align: right;">0.003286</td>
+<td style="text-align: right;">0.01006</td>
+<td style="text-align: right;">0.6450</td>
+<td style="text-align: right;">0.6801</td>
+<td style="text-align: right;">0.00118</td>
+<td style="text-align: right;">0.03888</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>VIE 实心锁定，高幅起点</td>
+<td style="text-align: right;">0.003288</td>
+<td style="text-align: right;">0.00855</td>
+<td style="text-align: right;">0.6440</td>
+<td style="text-align: right;">0.6800</td>
+<td style="text-align: right;">0.00088</td>
+<td style="text-align: right;">0.03912</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>VIE 自由填充，常规起点</td>
+<td style="text-align: right;">0.003146</td>
+<td style="text-align: right;">0.00700</td>
+<td style="text-align: right;">0.5536</td>
+<td style="text-align: right;">0.7104</td>
+<td style="text-align: right;">0.00443</td>
+<td style="text-align: right;">0.02972</td>
+<td>否 / 否</td>
+</tr>
+<tr>
+<td>VIE <strong>自由填充，高幅起点</strong></td>
+<td style="text-align: right;">0.002920</td>
+<td style="text-align: right;">0.00308</td>
+<td style="text-align: right;"><strong>0.0904</strong></td>
+<td style="text-align: right;"><strong>0.9891</strong></td>
+<td style="text-align: right;">0.00268</td>
+<td style="text-align: right;">0.00849</td>
+<td>是 / 是</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两版原阈值都通过，四个并列中心也都通过。</strong> 这次改变了反演变量和材料，原阈值保持不变。独立 Yee 的常规种子从完全填实出发，中心填充率到 0，内半径估计 4.44 mm，外半径 9.65 mm，对比度 5.35。真实名义设计分别是 5.25、9.375 mm 和 8。原阈值下瓶颈分别 19 与 30 格，仍小于参考的 26 与 38。0.30 下材料体积为 2,139.8 mm³，参考 1,876.5。内部相对误差从 0.5625 降到 0.3287，背景 RMS 从 0.3359 降到 0.1631。匹配版所选芯部填充率 0.0021，内半径 5.33 mm，对比度 7.65，瓶颈 30、38 格。低幅初值则陷在部分填充，说明这个先验内仍有不同解。</p>
+<p><strong>有三个必须保留的反例。</strong> 其一，Yee 所选类内解比原 Joint 的材料误差降低 43.0%，校正 H2 降低 48.0%，训练原波却增加 7.35%，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math> 增加 15.61%。若把它当成原自由体素后端并沿用双训练验收，它会被拒绝。其二，匹配版 H1 从 0.00171 升至 0.00268，实心锁定也能把这个指标做得更小。其三，Yee 在 4.00 下仍只有一个连通材料分量，参考为三个。中心孔过关不等于两个球也分开或所有材料值准确。未经空场校正，Yee 的第七频相对误差在 Joint 与选中类内解上分别约 16.125 与 16.123 倍，不能与 0.04352、0.02264 混列。</p>
+<p>在同一台本机 CPU 上，8 条拟合的进程墙钟累计 1,876 秒，另有第七频核验约 22 秒，未计原 T4 的 Joint 求解。独立 Yee 和匹配版两个自由填充起点各合计 574 和 492 秒。三条达连续三次小变化，另外五条到 18 次上限，不能宣称全部数值收敛。两条入选自由填充路径各 15、17 次试探。同条件比较只支持这套先验下的有限预算结果，未排除实心家族另有更好极小值。</p>
+<p><img alt="匹配模型的相同结构竞争" src="figures/anatomy_vie.svg" /></p>
+<p><a id="dynamics"></a></p>
+<h2 id="m-q-austria">机制档案 M　高 Q 闭腔的迭代谱、方向、速度与 Austria 错解</h2>
+<p><strong>给后续推导的约束。</strong> 双边虚拟端口加载（VPD）能在近共振起点纠正材料方向，却不保证整个路径、终点或局部拓扑更好。下面三件事须分开证明。固定材料的电流迭代能否收敛，扰动初值的两条反演路径会否靠近，有限材料步是否更接近真值。现有原始数组对把三者等同的说法都有反例。</p>
+<p><strong>来源和口径。</strong> M 指仓库 <code>research/paper_a_austria_micro_20261217/</code>，A 指 <code>research/paper_ab_highq_evidence_20261217/</code>。下文 M 表均在 M 的 <code>data/</code>，表名省略 .csv。Huijie Zheng 与 Inv_SLAM 存档的三维 PEC 闭腔仿真，沿用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>i</mi><mi>&#x003C9;</mi><mi>t</mi></mrow></msup></mrow></math>、已知损耗及实对比度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>x</mi><mo>&#x02264;</mo><mn>12</mn></mrow></math>。M 的 49 个已曝光观测条件含六件历史 Yee 各两带、一件 Austria（环加双球）的匹配 VIE III 与独立 Yee II/III/IV、三件后增材料各三带、四个几何各三档 Q 两个峰值。仅首步消融覆盖全部。主组 Q=300、60 dB，II 近共振，III 混合，IV 高频。取六频 16×16 训练波，H1 留两个接收，H2 留第七频，按相应空场对齐。Yee 是独立测量生成器，反演仍用标称 VIE。原波误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>T</mi><mo>&#x02212;</mo><mi>O</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi></msub><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>O</mi><mo>&#x02212;</mo><mi>D</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi></msub></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math> 是匹配空场。按当时完成物理复验的未加载、未对称平均原波选最小，允许辅助目标拒绝的试点。L² 为原生网格体积交叠的材料相对误差。真值、留出、干预仅供封存后复核。以下是历史固定预算，勿与后来长程末点混算。</p>
+<h3 id="m1-1">M1　四个矩阵与接近 1 的反例</h3>
+<p>固定 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02297;</mo><msub><mn mathvariant="bold">1</mn><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math>，损耗系数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math>，端口加载 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math>。记 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>Z</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>i</mi><mi>h</mi><mi>Z</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>G</mi><mi>h</mi></msub><mo>&#x0003D;</mo><mi>G</mi><mo>&#x0002B;</mo><mi>i</mi><mi>h</mi><mi>B</mi><msub><mi>L</mi><mi>D</mi></msub><msup><mi>B</mi><mi>T</mi></msup></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>h</mi></msub><mo>&#x0003D;</mo><mi>B</mi><msub><mi>L</mi><mi>D</mi></msub></mrow></math>。互易使用普通转置，能量使用厄米内积。四个谱分别属于端口级数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mi>h</mi><mi>T</mi></mrow></math>、场迭代 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x0003D;</mo><mi>&#x003B1;</mi><msub><mi>G</mi><mi>h</mi></msub><mi>V</mi></mrow></math>、移位电流迭代 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mn>6</mn></msub></mrow></math>、材料更新 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mi>D</mi><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。由 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mo>&#x0003D;</mo><msub><mi>B</mi><mi>h</mi></msub><mo>&#x0002B;</mo><mi>&#x003B1;</mi><msub><mi>G</mi><mi>h</mi></msub><mi>V</mi><mi>W</mi></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>V</mi><mi>W</mi></mrow></math> 得</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>R</mi><msub><mi>B</mi><mi>h</mi></msub><mo>&#x0002B;</mo><msub><mi>T</mi><mn>6</mn></msub><mi>q</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>R</mi><mo>&#x0003D;</mo><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><mn>6</mn><mi>V</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>T</mi><mn>6</mn></msub><mo>&#x0003D;</mo><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><msub><mi>G</mi><mi>h</mi></msub><mo>&#x0002B;</mo><mn>6</mn><mi>I</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><mn>6</mn><mi>V</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><msub><mi>T</mi><mn>6</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>I</mi><mo>&#x02212;</mo><mi>&#x003B1;</mi><mi>V</mi><msub><mi>G</mi><mi>h</mi></msub><mo>&#x0002E;</mo></mrow></math></div>
+<p>电流误差为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>T</mi><mn>6</mn><mi>n</mi></msubsup><mo stretchy="false">&#x00028;</mo><msub><mi>q</mi><mn>0</mn></msub><mo>&#x02212;</mo><msub><mi>q</mi><mo>&#x0002A;</mo></msub><mo stretchy="false">&#x00029;</mo></mrow></math>。对任意初值收敛等价于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>T</mi><mn>6</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003C;</mo><mn>1</mn></mrow></math>，六频取最大。场有唯一解只要求 1 不在该谱中，逆范数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><msub><mi>&#x003C3;</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><msub><mi>T</mi><mn>6</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math>。LM 实际求解全波方程。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mn>6</mn></msub></mrow></math> 也不能替代 CIE-I 联合更新的全状态导数。Y01 II 首步端口半径最大 24.96，最大 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>L</mi><mi>T</mi></msub><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub></mrow></math> 仅 0.972。VPD 第三步首频 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi><mo stretchy="false">&#x00028;</mo><mi>K</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1.935</mn></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>K</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0.863</mn></mrow></math>，材料 0.738→0.606。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同一匹配 Austria，8³</th>
+<th style="text-align: right;">最大电流半径</th>
+<th style="text-align: right;">最大电流谱范数</th>
+<th style="text-align: right;">从零起算 50 步最坏相对电流误差</th>
+<th style="text-align: right;">材料 L²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPD 第四段首步，h=0.756</td>
+<td style="text-align: right;">0.94618</td>
+<td style="text-align: right;">0.96296</td>
+<td style="text-align: right;">0.03254</td>
+<td style="text-align: right;">0.819097→0.819244</td>
+</tr>
+<tr>
+<td>第六段首步，h=0</td>
+<td style="text-align: right;">1.02454</td>
+<td style="text-align: right;">1.21597</td>
+<td style="text-align: right;">3.181</td>
+<td style="text-align: right;">0.825775→0.825570</td>
+</tr>
+<tr>
+<td>无加载从头第六步</td>
+<td style="text-align: right;">1.11226</td>
+<td style="text-align: right;">1.26480</td>
+<td style="text-align: right;">192.81</td>
+<td style="text-align: right;">0.93545→0.91330</td>
+</tr>
+<tr>
+<td>无加载从头第八步</td>
+<td style="text-align: right;">1.14877</td>
+<td style="text-align: right;">1.31832</td>
+<td style="text-align: right;">925.97</td>
+<td style="text-align: right;">0.88842→0.89872</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两行的原波分别下降、上升，材料恰好反向。其材料更新半径为 12.90、1.014，谱范数 28.50、8.22。第三行首频 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><msub><mi>T</mi><mn>6</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0.150</mn></mrow></math>。80 个不同状态频点的直接电流解最大回代残差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.61</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math>。</p>
+<h3 id="m2">M2　首步方向怎样翻转</h3>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>O</mi><mo>&#x0002B;</mo><msup><mi>O</mi><mi>T</mi></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi mathvariant="script">D</mi><mi>h</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>L</mi><mi>T</mi></msub><mi>T</mi></mrow></math>。有限残差为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo>&#x02212;</mo><mi>U</mi><mo stretchy="false">&#x00029;</mo><msub><mi>L</mi><mi>U</mi></msub></mrow></math>，微分为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>T</mi></msub><msup><mi>T</mi><mi>&#x02032;</mi></msup><mo stretchy="false">[</mo><mi>v</mi><mo stretchy="false">]</mo><msub><mi>L</mi><mi>T</mi></msub></mrow></math>。其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mo>&#x0003D;</mo><mi>P</mi><mi>y</mi><mo>&#x02212;</mo><mi>x</mi></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math> 为真实材料 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math> 到反演格的正交投影。以变换后的观测与变换后空场之差的范数乘频数平方根，取倒数作权，取加权切线和负残差的实内积。只换正权不改变单频符号。Y01 II 最低音 2.04110 GHz 的复内积相角 125.72°→25.04°，贡献 −1.759→+0.477，六音总和 −1.499→+2.912。均匀增材方向也从 −0.827 转至 +1.617。</p>
+<p>在六件 II 的共同 8³ 均匀初值 0.025、LM 系数 0.3、相同 TV 与盒约束下，首步朝真实修正的余弦中位依次为无加载 −0.5475、只改权 −0.5475、只加载保留物理权 +0.6046、二者合用 +0.8092。冻结混合因子近似切线 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>T</mi></msub><msup><mi>T</mi><mi>&#x02032;</mi></msup><mo stretchy="false">[</mo><mi>v</mi><mo stretchy="false">]</mo><msub><mi>L</mi><mi>U</mi></msub></mrow></math> 仅 +0.0733，测量点逆噪声映射加物理权 +0.1219。Austria 四个条件首步两法均为正，后期丢孔需另解。72 个实际阶段首步的接受判定均重放一致。六种观测各两法六段，取其中三种观测的 36 个入口统计实际更新，32 次半径大于 1 中 24 次改善、8 次退步，小于 1 的两次各一胜一负，另两次拒步。步间相关，不能估计总体成功率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Y01 II 同起点</th>
+<th style="text-align: right;">无加载</th>
+<th style="text-align: right;">加载 12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加权实 Jacobian 谱范数 / F 范数</td>
+<td style="text-align: right;">0.2723 / 0.2761</td>
+<td style="text-align: right;">0.1132 / 0.3703</td>
+</tr>
+<tr>
+<td>第 20 / 100 奇异值</td>
+<td style="text-align: right;">0.00590 / 0.0000865</td>
+<td style="text-align: right;">0.02739 / 0.001167</td>
+</tr>
+<tr>
+<td>稳定秩 F 范数平方除谱范数平方 / 最大单频平方份额</td>
+<td style="text-align: right;">1.028 / 63.16%</td>
+<td style="text-align: right;">10.696 / 18.05%</td>
+</tr>
+<tr>
+<td>含 TV 的半目标真 Hessian 最小特征值</td>
+<td style="text-align: right;">−0.003094</td>
+<td style="text-align: right;">+0.000461</td>
+</tr>
+<tr>
+<td>更新半径 / 最大奇异值</td>
+<td style="text-align: right;">0.385 / 0.420</td>
+<td style="text-align: right;">1.244 / 1.678</td>
+</tr>
+<tr>
+<td>位移余弦 / 首步 L²，初值 0.99589</td>
+<td style="text-align: right;">−0.553 / 0.99949</td>
+<td style="text-align: right;">+0.796 / 0.88106</td>
+</tr>
+<tr>
+<td>原波，初值 1.01908</td>
+<td style="text-align: right;">1.00087</td>
+<td style="text-align: right;">1.11560</td>
+</tr>
+</tbody>
+</table></div>
+<p>在预测与观测一致处，若对噪声与导数用同一可逆实线性映射 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math>，则 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>A</mi><mi>J</mi><msup><mo stretchy="false">&#x00029;</mo><mi>T</mi></msup><mo stretchy="false">&#x00028;</mo><mi>A</mi><mi>&#x003A3;</mi><msup><mi>A</mi><mi>T</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>A</mi><mi>J</mi><mo>&#x0003D;</mo><msup><mi>J</mi><mi>T</mi></msup><msup><mi>&#x003A3;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>J</mi></mrow></math>，限互易有效空间、固定权和正定协方差。Gram 复原最大相对差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.14</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>15</mn></mrow></msup></mrow></math>。49 条件中加载后噪声与信号范数比的增幅中位 23.12 倍，范围 4.75–163.01 倍。有限噪声一阶近似误差最大 1.54%。谱变平不证明物理信息增加。</p>
+<h3 id="m3">M3　有限步、非正规性和裁剪边界</h3>
+<p>令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x02212;</mo><mi>P</mi><mi>y</mi></mrow></math>，位移 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>p</mi><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>e</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><mi>cos</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002C;</mo><mo>&#x02212;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。投影误差正交，非零步改善恰当且仅当 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>c</mi><mo>&#x0003E;</mo><mi>a</mi></mrow></math>。局部微扰增益 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B3;</mi><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>M</mi><mi>x</mi></msub><mi>e</mi><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>e</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math> 与实际误差比可相反。取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>P</mi><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>P</mi><mi>y</mi></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>P</mi><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>M</mi><mi>x</mi></msub><mi>e</mi></mrow></math>，则 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mo>&#x0002B;</mo></msup><mo>&#x0003D;</mo><msub><mi>M</mi><mi>x</mi></msub><mi>e</mi><mo>&#x0002B;</mo><mi>b</mi><mo>&#x0002B;</mo><msub><mi>r</mi><mi>n</mi></msub></mrow></math>。Y01 II 无加载 / 加载的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B3;</mi></mrow></math> 为 0.236 / 1.277，线性项与其余项的余弦 +0.783 / −0.829，实际投影误差比 1.004 / 0.872。加载时初始误差能量 56.73% 落在扩大方向，仍因有限项相消而改善。</p>
+<p>求导必须包含 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x0003D;</mo><msup><mi>J</mi><mi>T</mi></msup><mi>J</mi><mo>&#x0002B;</mo><msub><mi>R</mi><mrow><mi>T</mi><mi>V</mi></mrow></msub><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">&#x00028;</mo><msup><mi>J</mi><mi>T</mi></msup><mi>J</mi><mo>&#x0002B;</mo><msub><mi>R</mi><mrow><mi>T</mi><mi>V</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mi>I</mi><mo>&#x0002F;</mo><mn>512</mn></mrow></math> 的变化、残差曲率、TV 权、活动集重解和投影对角候选。设裁剪后方向为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math>、截断线搜比例为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math>，固定选中分支时 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mi>I</mi><mo>&#x0002B;</mo><mi>t</mi><mi>D</mi><mi>d</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x02207;</mo><msup><mi>t</mi><mi>T</mi></msup></mrow></math>，拒步为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>I</mi></mrow></math>。只冻结二次代理给出半径 0.872 / 0.876，掩盖差别。无加载首步负梯度 512 格全负，对角候选全投到零，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>0.87604</mn></mrow></math>，于是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mi>I</mi><mo>&#x02212;</mo><mi>x</mi><mo>&#x02207;</mo><msup><mi>t</mi><mi>T</mi></msup></mrow></math>，局部强收缩把每格带至 0.00310。Reverse 单用最高音甚至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>、L²=1。</p>
+<p>Y01 II VPD 首段十步半径均大于 1，九步改善。第六步 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><mn>0.00890</mn><mo>&#x0002C;</mo><mi>a</mi><mo>&#x0003D;</mo><mn>0.07467</mn></mrow></math>，略朝真值却过长。非正规量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>M</mi><msup><mi>M</mi><mi>T</mi></msup><mo>&#x02212;</mo><msup><mi>M</mi><mi>T</mi></msup><mi>M</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi></msub><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>M</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow></math> 第五步为 1.009。相邻最大输出与下一最大输入奇异向量绝对内积仅 0.0093–0.0793。局部半径乘积 145.76 不构成普遍上界，谱范数乘积上界 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.25</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mn>9</mn></msup></mrow></math>，实际有序积 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mrow><mn>10</mn></mrow></msub><mo>&#x022EF;</mo><msub><mi>M</mi><mn>1</mn></msub></mrow></math> 谱范数 3.682，沿初始修正增益 0.618，L²=0.449。无加载对应 22.651、9.812、1.014。跨裁剪面时沿首步最大方向的十步差商 92.18 对分支预测 19.52。另一次单步扰动从 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math> 缩至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>5</mn></mrow></msup></mrow></math> 回到同面，偏差从 1.10% 降至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.35</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>。勿将单支导数当作全局界。</p>
+<h3 id="m4">M4　早到、重启与共同后端</h3>
+<p>旧 T4 以三件一批计时。六件 III 中，VPD、S-DBIM、Refresh、Reverse 仅共同四件达到 L²&lt;0.50，Y03、Y04 始终未达。对照耗时除以 VPD 再取配对中位为 2.08、2.04、5.05，S-DBIM 的复验次数比仅 1.21。若看原波到 10%，S-DBIM 用时仅为 VPD 的 0.26 倍。8³ Austria 四测量中 VPD 原波均最优，材料均由 CIE-I 最优。Yee III 原波到 10% 用时 1.40 对 17.26 秒，入选材料却是 0.826 对 0.785。</p>
+<p>同初值、同六频、每段都重置 LM 0.3，逐段 10 次试探另付起点评估，VPD 依次加载 12、5.4、2.16、0.756、0.18、0。零加载全程重置是控制。66 次后 II 材料中位 VPD / 控制为 0.522 / 1.000，III 为 0.432 / 1.104，等秒均 6/6 胜。控制中 803 次接受有 378 次原波变差，全部在按功率占比加权改为每频归一再等权后已显示改善。VPD 自身 II 的前 20 次至 66 次，原波 0.0196→0.0137，材料 0.454→0.522，H2 六件全退，中位 0.0585→0.1214。联合通过（另需 IoU&gt;0.50、H1/H2&lt;0.30）4→2。不能照抄事后第 20 次停机。</p>
+<p>由 T4 的 45 秒原波选点起，本机统一追加无加载全频 LM+TV 100 次。52 条共接受 4706/5200 次。II 中位 VPD、S-DBIM、Reverse 为 0.523、0.647、1.118，VPD 六件均胜，但均在追加前八次入选，取末接受则 0.589。III 中位为 0.430、0.433、0.427，各联合通过 4/6，VPD 减 Reverse 的配对中位 −0.0058，95% 重抽区间 [−0.0149,+0.0091]，未证等效或到驻点。匹配 Austria 的 VPD 原波 0.0767→0.0127，H1/H2 同降，材料 0.829→0.929，与 Reverse 的波距离 0.01183→0.00577，材料距离 0.123→0.503。模型相同也会背离。</p>
+<p>四几何重复 Q 扫描在 Q=1000、峰值 12 时 VPD 对 S-DBIM 为 0.5123 对 0.5116。后增三件 III 由 Reverse、IV 由 CIE-I 领先，三件 8³ 投影下限已超 0.50。不能断言高 Q 保证优势。T4 原 96 批训练合计 1955.82 秒。M4 重置与延长分项和 681.09、1354.53 秒，异机不拼接计速。</p>
+<h3 id="m5-203-austria">M5　20³ Austria 的真值干预与观测极限</h3>
+<p>旧 A4 共 16 个条件×9 路，8,000 个自由实变量，不给几何先验。每路 13 个全波检查点含初始点，对应 LM 12 次试探或电流类 44 次辅助更新。T4 精修 3124.1 秒。原波入选相对初始材料 110 条改善、32 条恶化、2 条保留。5³ 只作右预条件，复验始终使用 20³ 真实离散方程，1872 次逐源场残差上限 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.98</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>8</mn></mrow></msup></mrow></math>。同一 VPD 粗解按体积交叠转入 20³，六件 II / III 中位初始 0.535 / 0.465，接物理 LM 后 0.547 / 0.473，接 VPD 后 0.521 / 0.472。III 的 CIE-I 接 LM 完整预算为 0.534，计入粗解后各臂至少尝试一次的共同时间窗内为 0.594，该臂只来得及尝试一步。</p>
+<p>Austria 匹配 VIE 的 8³ 投影误差 0.6587，20³ 为零。四条件 36 路 468 点原波入选最佳 0.7652，真值挑选最佳 0.7489，给真值最优全图增益仍 0.7199，纠正含孔与双球间桥的全部特征区仍 0.6509，只剩环壁误差也有 0.5487。匹配版环壁与双球沿真值增益中位 0.303、0.121。阈值 0.30 下 246 点能检出双球两侧，全部无正间隙。278 个接受且原波下降的 LM 步中，78 个材料变坏，71 个方向本就错，任意正缩步均无效，64 个坏步还改善 H1。</p>
+<p>精确异点互易式为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>T</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mi>W</mi><mi>x</mi><mi>T</mi></msubsup><mi>&#x003B1;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mi>y</mi></msub><mo>&#x02212;</mo><msub><mi>V</mi><mi>x</mi></msub><mo stretchy="false">&#x00029;</mo><msub><mi>W</mi><mi>y</mi></msub></mrow></math>，这里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>G</mi><mi>&#x003B1;</mi><msub><mi>V</mi><mi>x</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>B</mi></mrow></math>。按环壁、球、孔、球间、其余五区拆出共同端点场的对称化贡献 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Z</mi><mi>j</mi></msub></mrow></math>，相消率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>Z</mi><mi>j</mi></msub><msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi></msub><mo>&#x0002F;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>Z</mi><mi>j</mi></msub><msub><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi></msub></mrow></math>。另做逐区替换时须重解场。匹配 VPD 入选点相消率 94.09%，孔与其余余弦 −0.970，CIE→LM 也有 93.67%。只修孔，材料 0.789→0.738，原波 0.0977→0.4932，H1 0.144→0.027，H2 0.090→0.165。全图向真值走一半，无噪训练误差仍升至 0.14974。沿直线起点导数却为 −0.306，整步切线预测误差为实际波差的 9.77 倍。未证严格局部极小或所有路径有障碍。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>VPD 错解与真值</th>
+<th style="text-align: right;">匹配 III</th>
+<th style="text-align: right;">Yee II</th>
+<th style="text-align: right;">Yee III</th>
+<th style="text-align: right;">Yee IV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>五区相消率</td>
+<td style="text-align: right;">94.1%</td>
+<td style="text-align: right;">98.0%</td>
+<td style="text-align: right;">92.2%</td>
+<td style="text-align: right;">71.6%</td>
+</tr>
+<tr>
+<td>错解 / 真值用标称算子的原波误差</td>
+<td style="text-align: right;">.098 / .001</td>
+<td style="text-align: right;">.072 / .067</td>
+<td style="text-align: right;">.079 / .063</td>
+<td style="text-align: right;">.202 / .316</td>
+</tr>
+<tr>
+<td>有限波差除以噪声半径</td>
+<td style="text-align: right;">97.7</td>
+<td style="text-align: right;">36.5</td>
+<td style="text-align: right;">112.7</td>
+<td style="text-align: right;">292.6</td>
+</tr>
+<tr>
+<td>真值处强奇异方向数 / 覆盖的实际材料误差能量</td>
+<td style="text-align: right;">80 / 0.91%</td>
+<td style="text-align: right;">74 / 0.90%</td>
+<td style="text-align: right;">81 / 1.24%</td>
+<td style="text-align: right;">179 / 45.75%</td>
+</tr>
+</tbody>
+</table></div>
+<p>六频互易实 Jacobian 尺寸 1632×8000，强方向定义为单位右奇异向量放大至材料 RMS 0.1 后响应超过整包噪声半径。匹配版改为单分量尺度则 201 方向覆盖 4.47%，改在错解处用整包尺度覆盖 9.54%。上述数据不能把弱方向判为精确零空间。IV 虽有更多强方向，跨模型偏差反使错解更合波。A3X 另一反例中，III 等积分搭桥的 Yee80 与 VIE 模板差分方向余弦 0.9931，模板中心偏移仍使 Yee 真端在任何指定 60 dB 定长噪声方向下误选搭桥。匹配模板 12 组均可辨。二选一可辨不等于自由反演能找到候选。</p>
+<h3 id="m6">M6　复核索引与待解问题</h3>
+<p>M 的 inputs 收录 49 个观测 ID。Austria 为 <code>vpd_a4_s01_Q300_S60_F16</code> 与 <code>vpd_a4_s01_yee_{II,III,IV}_cal</code>，Y01 II 为 <code>a16_Y01_yee_II_cal</code>。预登记见 DESIGN_ZH、PREFIX_FREEZE_ZH、RESET_FREEZE_ZH、TAIL_FREEZE_ZH，附录 HANDOFF_ZH 和 logs/audit.json 区分历史轨迹、重放、额外试探和局部导数。M1 查 <code>CURRENT_ZH.md</code> 和 current_blocks、six_tones、current6、feedback、ports。M2–3 查 <code>RADIUS_ZH.md</code> 和 stage、work_tone、signs、noise、bias、floor_branch、rotation、ordered、finite、fd_switch。M4 查 <code>SPEED_ZH.md</code>、<code>RESET_ZH.md</code>、<code>TAIL_ZH.md</code> 和 speed_material_pairs、speed_hit_pairs、speed_stages、reset_summary、reset_reweight、tail_summary、tail_pairs_summary。M5 查 <code>PATH_ZH.md</code>、<code>PHYSICS_ZH.md</code> 和 path_accepted、path_optimistic、intervention、secant、spectral20。A 查 <code>A4_ZH.md</code>、<code>A3X_ZH.md</code> 及 data/A4_results.csv、data/A4_common.csv、data/A3X_pairs.csv。历史复核入口 <code>bash research/paper_a_austria_micro_20261217/run.sh verify</code>。全部端点均已曝光。</p>
+<p>待突破的是只用合法训练波，能否判别何时卸载、何时继续会加重材料偏差，以及如何用独立观测打破壁孔补偿，同时控制离散模型偏移。候选规则至少应面对上述负例，并在未见材料上同时检查达到时间、原生材料、固定拓扑与留出预测。</p>
+<p><a id="evidence"></a></p>
+<h2 id="austria_2">Austria 历史证据｜端口能否看见孔，三步补偿为何不能外推</h2>
+<p><strong>限定两个结论。</strong> 预先给定正确与错误的两份几何时，原端口在匹配仿真中足以辨别指定的填孔。对 8,000 个未知材料体素自由反演，混合带早期重新分配频率权重确实改善了连续材料，但既未恢复中心通孔，也未带来这套算法的长期精度提升。后续延长实验已直接推翻“三步改善会继续保持”的推断。</p>
+<p>本节将三个归档分别记作 A、B、C。A 为 <code>research/paper_ab_highq_evidence_20261217</code>，B 为 <code>research/paper_a_austria_compensation_20261217</code>，C 为 <code>research/paper_a_vpd_tone_convergence_20261217</code>。以下表名均位于对应目录的 <code>data/</code>，省略扩展名 <code>.csv</code>。资料由 Huijie Zheng 与 Inv_SLAM 生成，均为已曝光仿真。除明确标出的跨材料对照，全部 Austria 结果只算一件 s01。</p>
+<h3 id="_6">观测和量纲</h3>
+<p>金属闭腔 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi><mo>&#x0003D;</mo><mn>300</mn></mrow></math>，30 mm 立方成像域，负时间相量。未知量为无量纲实对比度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>&#x003C7;</mi><mo>&#x02264;</mo><mn>12</mn></mrow></math>，复对比度为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mn>0.004</mn><mi>i</mi><msub><mi>f</mi><mrow><mn>110</mn></mrow></msub><mo>&#x0002F;</mo><mi>f</mi><mo stretchy="false">&#x00029;</mo><mi>&#x003C7;</mi></mrow></math>。训练使用六个频点的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>16</mn><mo>&#x000D7;</mo><mn>16</mn></mrow></math> 复波。III 带为 2.0411、2.0923、2.1844、2.2520、2.4260、2.5509 GHz。H1 留出同六频两个额外接收口，H2 留出完整第七频 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>16</mn><mo>&#x000D7;</mo><mn>16</mn></mrow></math> 读数。60 dB 表示整包噪声范数为扣空信号的 0.001 倍。测量或预测误差是各自散射波联合 Frobenius 范数比，材料 L² 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mover accent="true"><mi>&#x003C7;</mi><mo>&#x0005E;</mo></mover><mo>&#x02212;</mo><msub><mi>&#x003C7;</mi><mo>&#x0002A;</mo></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>&#x003C7;</mi><mo>&#x0002A;</mo></msub><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math>。下文无百分号者均为比值或原量，壁孔差为指定环壁均值减孔柱均值。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x0003D;</mo><mn>0.30</mn></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4.00</mn></mrow></math> 只在材料评分时判定 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C7;</mi><mo>&#x02265;</mo><mi>&#x003C4;</mi></mrow></math>，不进入反演。</p>
+<p>VPD 表示虚拟端口阻尼，在求解中可逆改变端口表示。CIE-I 用电流和材料交替更新。LM 指带阻尼的最小二乘迭代。匹配积分模型 VIE 观测 ID 为 <code>vpd_a4_s01_Q300_S60_F16</code>。独立差分 Yee 为 <code>vpd_a4_s01_yee_II_cal</code>、<code>vpd_a4_s01_yee_III_cal</code>、<code>vpd_a4_s01_yee_IV_cal</code>，同用 VIE 反演。设原目标、空场与名义空场分别为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo>&#x0002C;</mo><mi>D</mi><mo>&#x0002C;</mo><msub><mi>D</mi><mn>0</mn></msub></mrow></math>，Yee 校准目标为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo>&#x02212;</mo><mi>D</mi><mo>&#x0002B;</mo><msub><mi>D</mi><mn>0</mn></msub></mrow></math>，误差分母仍用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>T</mi><mo>&#x02212;</mo><mi>D</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math>。同一连续几何的旧子格采样与新体积积分产生不同材料数组，各自按原参考评分。来源见 B 的 observations、C 的 long_tones。</p>
+<h3 id="_7">指定形状判别、网格差和自由重建</h3>
+<p>A 的 A3_pairs 共四件材料、33 对条件。给定两模板 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>y</mi><mn>1</mn></msub></mrow></math>，若间隔超过两倍最大噪声半径，最近模板对所有允许噪声方向都正确。匹配精细 VIE 的最小安全倍数为 21.68。改用 8³ 模板判精细波，31/33 对的两端平衡误判率达 50%。Yee 真端对精细 VIE 模板有 17/33 组偏向错形，后者只测真端。s01 III 填孔再缩放以保持对比度积分时，精细 VIE 的训练、H1、H2 波差分别为 18.92%、3.63%、10.18%。直接填孔的局部导数响应有 1156.6 个训练噪声半径，投掉共同强度、外缘强度、三向位移和损耗六个干扰切向后仅剩 8.92 个。该投影允许无界系数，完整填孔仍须非线性重算。</p>
+<p>A3X_pairs、A3X_projection 追加同件四种错形的两端 Yee 求场。用匹配 Yee80 模板，三带共 12 对均有确定性分离保证。III 等积分搭桥的 Yee80 与守恒 20³ VIE 结构响应余弦达 0.99312，但用 VIE 判 Yee 真端必错。设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>v</mi><mi>i</mi></msub></mrow></math> 是预测模板，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></math> 是对应无噪真实波，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mo>&#x0003D;</mo><msub><mi>v</mi><mrow><mn>1</mn><mo>&#x02212;</mo><mi>i</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>v</mi><mi>i</mi></msub></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>2</mn><mo>Re</mo><mi>&#x027E8;</mi><mi>&#x003B4;</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>v</mi><mi>i</mi></msub><mi>&#x027E9;</mi><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003B4;</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x0003D;</mo><mn>2</mn><msub><mi>&#x003C1;</mi><mi>i</mi></msub><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003B4;</mi><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C1;</mi><mi>i</mi></msub></mrow></math> 是噪声半径。到本模板与另一模板的平方距离差除以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x003B4;</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math> 落在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>b</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x02212;</mo><mi>r</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>r</mi><mo stretchy="false">]</mo></mrow></math>。此处 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1.38481</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>r</mi><mo>&#x0003D;</mo><mn>0.02686</mn></mrow></math>，下端仍为正。故结构差方向相近时，沿判别轴的模板偏移仍可主导结论。</p>
+<p>II、III、IV 带真端 Yee60 到 Yee80 的波变化依次为 9.58%、7.55%、22.34%，守恒 VIE20 对 Yee80 的差为 6.71%、6.29%、31.63%，均按 Yee80 信号归一。旧、新 VIE 几何积分改变真端波仅 0.51%–0.61%。A3_discrepancy 中 III 的 6.59% 使用旧采样及精细 VIE 分母，勿与 6.29% 混用。这里 Yee60、Yee80 指空间网格档位，二者都按 60 dB 噪声评测。两档网格未证明连续极限，不能将失配唯一归咎于某一求解器。</p>
+<p>A4_native_floors 以体积交叠正交平均求表示下限。独立 Yee 的 6³、8³、16³、20³ 最低相对 L² 依次为 0.79061、0.65778、0.47025、0，匹配版分别为 0.79099、0.65870、0.47043、0。20³ 的零只相对于存档材料。8³ 最佳投影仍有一条隧道。A4_results 取 budget=full，A4_structure 校核。旧 VIE、Yee II 和 III 各九条原路径均无中心通孔，IV 的 VPD 退火虽有一条全域隧道，孔内贯穿空气柱比例为零，参考为 68.4%。后续 C 允许弯曲通道，要求双端六邻接、环厚内无 26 邻接侧漏、全域至少一条隧道，避免以全局计数代替孔位置。</p>
+<h3 id="_8">同一起点的三步有限更新</h3>
+<p>B 的 chain_results 从 A4 已按训练波选定的 VPD 退火和 CIE-I 接 LM 材料起步，后续共用盒约束岭更新，不使用孔位、支撑或额外 TV。以扣空波 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 的联合范数归一对称实化残差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math> 和导数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>J</mi></mrow></math>，解
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>min</mo><mrow><mo>&#x02212;</mo><mi>x</mi><mo>&#x02264;</mo><mi>v</mi><mo>&#x02264;</mo><mn>12</mn><mo>&#x02212;</mo><mi>x</mi></mrow></msub><munder><mo>&#x02211;</mo><mi>f</mi></munder><msubsup><mi>b</mi><mi>f</mi><mn>2</mn></msubsup><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>r</mi><mi>f</mi></msub><mo>&#x02212;</mo><msub><mi>J</mi><mi>f</mi></msub><mi>v</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>v</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003BB;</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup><mo fence="false" stretchy="false">&#x02016;</mo><mo>diag</mo><mo stretchy="false">&#x00028;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mi>J</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002E;</mo></mrow></math></div>
+原权重 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math>，等频 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>Y</mi><mo fence="false" stretchy="false">&#x02016;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msqrt><mn>6</mn></msqrt><mo fence="false" stretchy="false">&#x02016;</mo><mo>sym</mo><msub><mi>Y</mi><mi>f</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo stretchy="false">&#x00029;</mo></mrow></math>。这是幅度权，二次损失中须平方。每步材料 RMS 上限 0.10，复核整包原始波，24 次试探均通过。此处“原权重”特指追加的盒岭对照，不能等同于继续跑原 VPD。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>III 带、起点</th>
+<th style="text-align: right;">起点 L²</th>
+<th style="text-align: right;">三步原权 / 等频 L²</th>
+<th style="text-align: right;">原权 / 等频 H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匹配 VPD</td>
+<td style="text-align: right;">0.78894</td>
+<td style="text-align: right;">0.79598 / 0.71780</td>
+<td style="text-align: right;">0.11020 / 0.07652</td>
+</tr>
+<tr>
+<td>匹配 CIE</td>
+<td style="text-align: right;">0.77207</td>
+<td style="text-align: right;">0.81074 / 0.72358</td>
+<td style="text-align: right;">0.12963 / 0.06958</td>
+</tr>
+<tr>
+<td>独立 VPD</td>
+<td style="text-align: right;">0.78373</td>
+<td style="text-align: right;">0.77168 / 0.68888</td>
+<td style="text-align: right;">0.17776 / 0.06586</td>
+</tr>
+<tr>
+<td>独立 CIE</td>
+<td style="text-align: right;">0.76521</td>
+<td style="text-align: right;">0.75775 / 0.68497</td>
+<td style="text-align: right;">0.17910 / 0.06746</td>
+</tr>
+</tbody>
+</table></div>
+<p>相较同预算原权，等频四组的 L² 和 H2 均改善，H1、整包训练误差及 IoU 均更差。四起点描述性中位数分别为 L² 0.78383→0.70334、H2 0.15369→0.06852、H1 0.01772→0.08139、原波 0.01674→0.06237、IoU 0.55139→0.50365。两路并池若只选原波最低值，四组都会选回原权。Yee III 的 VPD 壁孔差从起点 −1.029 变至 +0.226，参考 +5.898，四个等频末点仍未打开中心孔。撤去空场校正，该例原权与等频 H2 为 15.986 与 16.116 倍，收益方向反转。</p>
+<h3 id="_9">条件谱、噪声和补偿边界</h3>
+<p>B 的 split 将前三频导数记为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math>、后三频记为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>w</mi></msub></mrow></math>。令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0003D;</mo><msup><mi>F</mi><mo>&#x022A4;</mo></msup><mo stretchy="false">&#x00028;</mo><mi>F</mi><msup><mi>F</mi><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>I</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>F</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x0003D;</mo><mi>I</mi><mo>&#x02212;</mo><mi>P</mi></mrow></math>。限制 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mi>h</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>h</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x02264;</mo><mn>1</mn></mrow></math>，则最大后组线性响应平方为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mrow><mo>max</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>B</mi><mi>w</mi></msub><mi>R</mi><msubsup><mi>B</mi><mi>w</mi><mo>&#x022A4;</mo></msubsup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003BB;</mi></mrow></math>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0002C;</mo><mi>R</mi></mrow></math> 是连续滤波，通常不幂等。Yee III 的后三频仅占扣空总功率 0.01342%。在 VPD 起点上，前、后组稳定秩为 1.069、7.452。条件 Gram 矩阵迹仅保留后组的 1.715%，相应稳定秩升至 12.286。稳定秩是奇异值平方和除以最大奇异值平方，无法指定应当走的方向。</p>
+<p>将等频相对原权的首步位移差按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0002B;</mo><mi>R</mi></mrow></math> 分解，离线的相对材料<strong>平方误差</strong>额外降幅为 −0.00201 加 0.04845，合计 0.04643。balance_change 中，后组占两步驻点方程相减后有符号改权项的 99.89%–99.97%。此分母排除正则改动和求解余项，不能当成材料改善比例。balance_results 中单提第 4、5、6 频分别只改善 2、3、2 个起点，后三频同组提权改善 4/4。balance_offline 固定权重移除已知噪声，等频位移改变 43.6%–50.9%。原先单步无噪声底保护。results 中 Yee IV 的 VPD 等频试探原波虽改善，材料却从 1.05864 恶化到 1.07809。</p>
+<p>先解无约束再裁剪使原权八个起点中七个返回零步。用盒约束对偶求解，八步均通过原波，实际材料只改善两步。反向对照投掉共同复增益和 27 个跨频低阶余弦材料响应，八个试点中七个材料向好，却全因原波恶化被拒。试探收益和在线返回必须分列。消融与三步检验在看过单步结果后追加。</p>
+<p>B 的 THEORY_ZH.md 给出两条界。其一，实际材料步 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math> 的绝对平方误差下降等于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><msup><mi>p</mi><mo>&#x022A4;</mo></msup><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C7;</mi><mo>&#x0002A;</mo></msub><mo>&#x02212;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>p</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math>。沿更新方向的曲率、模型偏差、噪声和盒边界项都带符号。diagnostics 的 final 组若把噪声半径当作全部误差界，32 步中 28 步会报正保证，其中 15 步实际退步。以原权 VPD 单步为例，按归一对偶方向计算的训练预算、曲率、模型差、噪声与边界项均乘 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>3</mn></msup></mrow></math> 后，Yee III 的净余量为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>11.312</mn><mo>&#x02212;</mo><mn>17.028</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>5.226</mn><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>0.047</mn><mo>&#x0002B;</mo><mn>0.560</mn></mrow></math>，未舍入结果 +0.024。匹配 III 余量 −0.494，曲率本身已用尽预算。误差会相消，场迭代谱半径不足以预测材料步正负。conflict_exact 的匹配 III 真值辅助混合场配平预计波变 0.00262，重算达 0.09222。其二，设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mo>&#x0002A;</mo></msub></mrow></math> 是全部相容增量的非空闭凸包，最大可保证的最坏一步下降为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>dist</mo><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><msub><mi>C</mi><mo>&#x0002A;</mo></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math>。固定步的下降对增量仿射，投影最近点的支撑不等式给出下界，代入最近点给出上界。同步映射完整误差域的可逆虚拟端口加载保持此集。未实际求出全凸包。power_results 用耗散功率半空间在匹配零起点给出未归一平方下降下界 0.18461，实际下降 28.099，L² 仍为 0.99920，历史末点未能分离。</p>
+<p>无源曲率外界虽较只用 Q 的界收紧，32 个方向仍未严格分离当前点，这也无法证明材料不可辨识。</p>
+<p>其他检验也有限定。pole_summary 中消去一个跨频共同复增益方向，VIE 判 Yee 两端保证由 6/12 升至 11/12，等频只有 5/12。replay_summary 在 36 条历史路径内重拟增益选点，材料 9 改善、20 不变、7 恶化，无一同时改善材料与两类留出。tag_finite 用名义 VIE 模拟介质片，两假设的插片差分响应间隔 0.000421，小于两次各允许 0.001 范数误差时所需的 0.004。无实体插片测量。B 的 costs 合计 881 个单频场、约 2126 进程秒，含被拒试探和重复存档求场，非并行墙钟。</p>
+<h3 id="_10">后续长程复核修正了什么</h3>
+<p>C 的 extended_results、extended_cost 续接相同 VPD 起点与前三步。Yee 若在整包原波首次拒绝时停，第 21 步已退到 L² 0.96815。若以等频目标回溯延长，新增 404 次试探后三窗稳定，L² 为 1.26845，整包训练最优点也达 1.25880。匹配版稳定末点 1.31644。<strong>三步只证明短程方向有效。</strong></p>
+<p>C 的 long_results 中另设噪声尺度、按相对超额残差加权及受控方向的 Joint，独立 Yee 稳定末点 L² 0.60257，原 VPD 0.71728，CIE→LM 0.66728。Joint 用 372 秒，VPD 用 125 秒，Joint 同秒仍为 0.7476。Joint 双固定阈值均未开孔。C 的 bore20_summary 事后审计给出 Yee 主中心仅在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>0.585902</mn><mo>&#x0002C;</mo><mn>1.016686</mn><mo stretchy="false">]</mo></mrow></math> 通过，匹配版仅在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1.485065</mn><mo>&#x0002C;</mo><mn>2.009233</mn><mo stretchy="false">]</mo></mrow></math> 通过，无法共用阈值。long_pairs 中允许弱频额外虚阻尼的 Weak 对原 VPD，在七个不同 Yee 材料上末点 4 胜 3 负，参照减被测的配对改善中位 0.00070，95% 重采样区间 [−0.01601, 0.03601]，同秒 0 胜 7 负。旧三步、延长盒岭、Joint、Weak 的更新与停止条件不同，不能拼成一条轨迹，或把共用后端的改善归给 VPD 或小波本身。</p>
+<p><a id="path"></a></p>
+<h2 id="_11">六频求解到稳定后，哪些改善保留了下来</h2>
+<h3 id="_12">实际比较的四个终点</h3>
+<p>原数据的信噪比定义在扣空后的整包散射波上。设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0003D;</mo><msub><mi>&#x003F5;</mi><mi>r</mi></msub><mo>&#x02212;</mo><mn>1</mn></mrow></math>，实值盒为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>12</mn><mo stretchy="false">]</mo></mrow></math>，口径是 30 mm 立方域，材料网格与正演器均需说明。训练只使用六频带噪 16×16 矩阵，H1 是同频未驱动接收，H2 是第七频 2.6983 GHz 的互易端口矩阵。所有归一化以相应扣空散射为分母。Yee 版必须按既有标定把预测与观测放在同一参考面。比较七件已经曝光的独立 Yee 材料，Austria 的匹配 VIE 是同一物体的观测对照。先以六频选状态，固定第七频预测，再离线评分。下面四种“好”必须分别回答。</p>
+<ol>
+<li>什么时候首次达到训练波标准，失败的分母有几件。</li>
+<li>固定时间时，已经过实际物理核验的状态能返回到哪里。</li>
+<li>跑到预定稳定后，连续材料和未参与训练的波是否更准。</li>
+<li>在事先给定的阈值上，能否保住需要的拓扑与尺寸。</li>
+</ol>
+<p>上一轮共 69 条 T4 路径，68 条满足三窗实用稳定，另 1 条是固定 12 次的弱频预热。每窗 4 次试探，窗口有接受、材料 RMS 位移及最大接受单步不超过 0.010、原波变化不超过 0.001、目标相对变化平均每次不超过 0.001。停止不证明达到一阶驻点或真解。L4 中断后，主表在同一台 T4 整批重算，旧 L4 和本机对照独立记录。表中计入实际使用的粗解、交接与物理求解，不含离线评分和网络传输。所有配对按独立材料计，95% 区间来自 30,000 次配对重采样。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>20³ 同机方法</th>
+<th style="text-align: right;">七件末点 L² 中位</th>
+<th style="text-align: right;">同秒可返回 L²</th>
+<th style="text-align: right;">H1 中位</th>
+<th style="text-align: right;">H2 中位</th>
+<th style="text-align: right;">秒中位</th>
+<th style="text-align: right;">独立 Austria 末点 L²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPD</td>
+<td style="text-align: right;">0.4531</td>
+<td style="text-align: right;">0.4593</td>
+<td style="text-align: right;">0.01762</td>
+<td style="text-align: right;">0.03066</td>
+<td style="text-align: right;">205.6</td>
+<td style="text-align: right;">0.7173</td>
+</tr>
+<tr>
+<td>电流法预解再 LM</td>
+<td style="text-align: right;">0.4724</td>
+<td style="text-align: right;">0.4729</td>
+<td style="text-align: right;">0.01797</td>
+<td style="text-align: right;">0.03065</td>
+<td style="text-align: right;">214.6</td>
+<td style="text-align: right;">0.6673</td>
+</tr>
+<tr>
+<td>纯 CIE-I</td>
+<td style="text-align: right;">0.5112</td>
+<td style="text-align: right;">0.5317</td>
+<td style="text-align: right;">0.02865</td>
+<td style="text-align: right;">0.05513</td>
+<td style="text-align: right;">379.7</td>
+<td style="text-align: right;">0.7894</td>
+</tr>
+<tr>
+<td>Equal 等频</td>
+<td style="text-align: right;">0.4383</td>
+<td style="text-align: right;">0.4525</td>
+<td style="text-align: right;">0.01746</td>
+<td style="text-align: right;">0.03142</td>
+<td style="text-align: right;">295.1</td>
+<td style="text-align: right;">0.6116</td>
+</tr>
+<tr>
+<td>Joint 六频联合</td>
+<td style="text-align: right;">0.4590</td>
+<td style="text-align: right;">0.4737</td>
+<td style="text-align: right;">0.01673</td>
+<td style="text-align: right;">0.02515</td>
+<td style="text-align: right;">395.2</td>
+<td style="text-align: right;">0.6026</td>
+</tr>
+<tr>
+<td>Order 零加载分频</td>
+<td style="text-align: right;">0.4429</td>
+<td style="text-align: right;">0.4765</td>
+<td style="text-align: right;">0.01688</td>
+<td style="text-align: right;">0.02563</td>
+<td style="text-align: right;">585.2</td>
+<td style="text-align: right;">0.6679</td>
+</tr>
+<tr>
+<td>Weak 允许分频加载</td>
+<td style="text-align: right;">0.4465</td>
+<td style="text-align: right;">0.4820</td>
+<td style="text-align: right;">0.01710</td>
+<td style="text-align: right;">0.02618</td>
+<td style="text-align: right;">557.8</td>
+<td style="text-align: right;">0.6190</td>
+</tr>
+<tr>
+<td>Late 延后至第 12 步</td>
+<td style="text-align: right;">0.4413</td>
+<td style="text-align: right;">0.4561</td>
+<td style="text-align: right;">0.01707</td>
+<td style="text-align: right;">0.02445</td>
+<td style="text-align: right;">475.1</td>
+<td style="text-align: right;">0.6323</td>
+</tr>
+</tbody>
+</table></div>
+<p>七件 VPD 都达到 2% 训练波，首达时间中位 44.0 秒，CIE→LM 88.5 秒，纯 CIE-I 仅两件达到。VPD 末点对纯 CIE-I 的 L² 七胜，对 CIE→LM 仅三胜。两套电流法的初值、优化变量与后端不同。对照新后端时还涉及 TV 是否保留，不能把方法组合的终点差都归给加载。</p>
+<p>Weak 对 VPD 的材料 4 胜 3 负，配对中位改善 0.000698，95% 区间 [−0.01601, 0.03601]。同秒和同试探数两种配平下都是 0 胜。校正 H2 在末点七件全部改善，未经空场校正仅四件改善。Y03 的材料从 0.5129 恶化到 0.5579，校正 H2 仍改善。Weak 对零加载 Order 的材料仅 3 胜，3 件未选过非零加载也发生数值分叉。固定同一批候选方向后，Yee Austria 的四次非零加载均减轻了第 4 频相对零载的损失，也都减少了总目标的下降。</p>
+<h3 id="_13">低功率频率到底贡献什么</h3>
+<p>六频的腔体 Q 都是 300。弱组 W 是 2.252、2.426、2.551 GHz，强组 S 为 2.041、2.092、2.184 GHz。Yee Austria 的 W 仅占整包原始扣空散射功率的 0.01342%。共同平坦初值的 20³ 对照不使用主表的 8³ 预解。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同一 Austria 的分频顺序</th>
+<th style="text-align: right;">L²</th>
+<th style="text-align: right;">训练整包</th>
+<th style="text-align: right;">弱组 RMS</th>
+<th style="text-align: right;">H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只用强组</td>
+<td style="text-align: right;">0.8216</td>
+<td style="text-align: right;">0.01135</td>
+<td style="text-align: right;">0.49621</td>
+<td style="text-align: right;">0.60737</td>
+</tr>
+<tr>
+<td>弱组 12 步后只用强组</td>
+<td style="text-align: right;">0.7572</td>
+<td style="text-align: right;">0.00829</td>
+<td style="text-align: right;">0.21572</td>
+<td style="text-align: right;">0.28260</td>
+</tr>
+<tr>
+<td>弱组 12 步后接回六频</td>
+<td style="text-align: right;">0.6462</td>
+<td style="text-align: right;">0.00863</td>
+<td style="text-align: right;">0.10187</td>
+<td style="text-align: right;">0.05202</td>
+</tr>
+<tr>
+<td>直接六频</td>
+<td style="text-align: right;">0.6228</td>
+<td style="text-align: right;">0.00813</td>
+<td style="text-align: right;">0.10125</td>
+<td style="text-align: right;">0.04973</td>
+</tr>
+</tbody>
+</table></div>
+<p>整包波稍小的强组收尾在 H2 上却差约 5.4 倍。撤掉弱频目标也不消除初值记忆。在线性近似中，若强组一步误差传播为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>S</mi></msub></mrow></math>，预热造成的差异在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 步后为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>M</mi><mi>S</mi><mi>k</mi></msubsup><mi>&#x003B4;</mi><msub><mi>x</mi><mi>W</mi></msub></mrow></math>。强组零空间分量可长期保留。非线性情况下要用沿路径的矩阵乘积。</p>
+<p>8³ 上，预热 60 步再接单峰、强组、全频，七件末点 L² 中位数为 0.7378、0.6254、0.4518。让弱组独立跑到稳定后再联合为 0.4488，对直接六频赢 6 件，但用时从 42.77 增到 81.75 秒，配平总单频场调用仅 5 件有可用对照、赢 2 件。原生 8³ Austria 按训练原波选点，从 VPD60 延长，训练波 0.05230→0.00978，材料 0.82626→0.88527，平方误差增量 0.100993 中背景贡献 0.101182，内部贡献 −0.000190。</p>
+<h3 id="_14">可以推导权重，不能从权重推出结构正确</h3>
+<p>在互易对称子空间取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>f</mi></msub></mrow></math> 为扣空功率，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi></mrow></math> 为单频对称噪声参考能量，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>f</mi></msub><mo>&#x0003D;</mo><msub><mi>P</mi><mi>f</mi></msub><mo>&#x0002B;</mo><mi>&#x003BD;</mi></mrow></math>。令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>r</mi><mi>f</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><msub><mi>E</mi><mi>f</mi></msub></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>u</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>c</mi><mi>f</mi></msub><mo>&#x02212;</mo><mi>&#x003BD;</mi><mo>&#x0002F;</mo><msub><mi>E</mi><mi>f</mi></msub><msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo></msub></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x0003D;</mo><msqrt><mrow><msub><mo>&#x02211;</mo><mi>f</mi></msub><msubsup><mi>u</mi><mi>f</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>6</mn><mo>&#x0002B;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>12</mn></mrow></msup></mrow></msqrt></mrow></math>，联合风险 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A6;</mi><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>f</mi></msub><msub><mi>c</mi><mi>f</mi></msub><mo>&#x0002F;</mo><mn>6</mn><mo>&#x0002B;</mo><mi>R</mi></mrow></math>。对残差平方求导给出</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x003C9;</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn><mo>&#x0002B;</mo><msub><mi>u</mi><mi>f</mi></msub><mo>&#x0002F;</mo><mi>R</mi></mrow><mrow><mn>6</mn><msub><mi>E</mi><mi>f</mi></msub></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+<p>这是给定目标的导数，不能当作材料风险的最优统计权。两次 VPD 试探后在相同材料、盒约束和 RMS 步长上限 0.10 下比较未加载的预计风险下降。受联合目标保护的弱频提案优于下一段 VPD 射线时交接。Austria 第 4 次、其余 6 件第 2 次触发。实际重解时，六频联合方向七件都比优先弱频的方向更快降低这个目标，交接时点不可当成常数。</p>
+<ul>
+<li>Austria 初始三弱频的平方权份额约 6.59%、83.38%、10.02%，末次前为 12.98%、71.87%、15.14%。第 5 频在原 VPD 后段一直处于包级同时噪声半径内。权重份额、残差贡献和干净信息量各自不同。</li>
+<li>208 次后段试探中，第 4–6 频分别主动更新 64、13、47 次，其余 84 次联合。仅第 4 频有 4 次选中非零加载。真正作用是候选选择。</li>
+<li>七件 959 次被接受的优先更新，只有 193 次本频自身下降。766 次回退中 762 次可确定线性模型也预期回退，655 次却改善材料。原规则奖励相对普通联合步少损失，未保证本频优于当前状态。</li>
+<li>追加的 8³ 试验中 1,082 次同时降低本频和总目标，858 次仍让材料变差，842 次连一阶方向都错。网格不同，不能将计数与 20³ 相加。</li>
+</ul>
+<h3 id="_15">小波、噪声和神经网络三条负结果</h3>
+<p>固定物理权后完整保留频率 Haar 等同于正交换基。空间 Haar 可拆分不同尺度。VPD 末点的粗层冲突与细层略同向并存。以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math> 为六频实堆叠加权 Jacobian，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math> 为相应残差，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>S</mi></msub></mrow></math> 是强组局部岭解，弱频的条件增量为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>d</mi><mrow><mi>S</mi><mo>&#x0002B;</mo><mi>W</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>d</mi><mi>S</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>I</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msubsup><mi>A</mi><mi>W</mi><mi>T</mi></msubsup><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>W</mi></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mi>W</mi></msub><msub><mi>d</mi><mi>S</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>无盒、同一岭下直接相减即得。它解释了为什么应检验弱频对强组未解释部分的贡献。Austria 的孔壁差在线性材料项上得到 +0.02427，非线性割线余项抵消 −0.02368。岭从平均对角的 0.3 降到 0.003 时，噪声项达 −0.04695，净收益转负。</p>
+<ol>
+<li>8³ 同起点第一步的未裁剪增量七件都改善材料。延长到稳定后，按尺度收缩、统一收缩、不收缩都输给原 VPD60 起点，H2 却都改善。试探量依次 1,224、1,116、2,503。噪声半径法对同后端赢 6 件，对 VPD60 全负。20³ 按同 TV 对照，半径停用使独立 Austria 的 0.6985 变到 0.7562，匹配版 0.7395 到 0.7566。</li>
+<li>旧精确盒岭的三步改善不能外推。独立 Austria 从 0.7837 到 0.6889，再到稳定的 1.2685。原整包波第一次拒绝时返回第 21 步已经是 0.9682。匹配版从 0.7889 到 0.7178，稳定后 1.3164。切换后端目标、是否保留 TV 和可行边界处理都影响末点。</li>
+<li>已有二维网络权重不能直接处理三维闭腔。实际比较了自拟合三维 Cascade、正交残差与同物理提案的直接短步。T4 七件 VPD 末点的直接固定短步使材料、校正 H1、H2、无噪弱频全部改善，材料配对中位仅 0.000344。未经参考面对齐的 H2 为 3 胜。Cascade 短步四件过训练验收，无噪弱频实际返回为 0 胜 3 平 4 负。这里没有测试经过独立三维数据充分训练的神经先验。</li>
+</ol>
+<p>可追溯原表为 长程档案 C 的 long_results、long_pairs、path_material、path_time、allocation、priority_trials、bank_replay、haar_terms、tv_results、extended_results 与 post_t4_short_results。保留负结果可避免把初始收益、早停或训练波拟合误写成材料收益。</p>
+<p><a id="ai"></a></p>
+<h2 id="_16">表征坍缩的类比哪里成立</h2>
+<h3 id="_17">一个容易混淆的反例</h3>
+<p>在自监督视觉学习中，<a href="https://arxiv.org/abs/2105.04906">VICReg</a> 用方差约束防止不同样本被映到常量，协方差项抑制冗余。<a href="https://arxiv.org/abs/2110.09348">Jing 等人</a> 讨论输出只利用较低维子空间的情况。这里没有训练一个共享编码器。可以比较不同材料的重建是否趋同、不同频率的更新是否共线，以及特定结构方向能否穿过正反演链条。这三件事有不同的矩阵。</p>
+<p>取两个单位梯度，夹角余弦为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math>。Gram 矩阵特征值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002B;</mo><mi>c</mi><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02212;</mo><mi>c</mi></mrow></math>，参与率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math> 对符号不敏感，但相加后的平方范数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。同向冗余和反向抵消可以有完全相同的谱。另有</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>c</mi><mo>&#x0003D;</mo><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>S</mi></msub><mo>&#x0002B;</mo><msub><mi>g</mi><mi>W</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>S</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>W</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>S</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>W</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+<p>若恰在无约束、无其他正则的两项和内点驻点，两支非零梯度必须相反。若有 TV、不同的实际目标和活动盒面，推断要改为相应 KKT 条件。不能仅凭负余弦认定求解器有问题。神经网络中占优特征抑制其他特征的<a href="https://proceedings.neurips.cc/paper/2021/hash/0987b8b338d6c90bbedd8631bc499221-Abstract.html">梯度饥饿研究</a>提供了一条类比，原文的分类损失机理不能直接移植到 Maxwell 方程。</p>
+<p><img alt="跨材料差异、同状态结构响应与两频采样" src="figures/diagnosis.svg" /></p>
+<h3 id="_18">七件材料有没有被重建成一件</h3>
+<p>对七件真实材料做体积正交投影至统一 20³。用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 表示七行真值、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi></mrow></math> 表示同一方法的七行结果，每列均减去七件均值。取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><msup><mi>X</mi><mi>T</mi></msup></mrow></math> 特征值除以总和得到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math>，用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><mi>log</mi><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math> 表示按谱能量的有效秩。中心化后最多六维，不能用七件推断总体分布。再令</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x027E8;</mi><mi>X</mi><mo>&#x0002C;</mo><mi>Y</mi><msub><mi>&#x027E9;</mi><mi>F</mi></msub></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>Y</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><mi>B</mi><mo>&#x0003D;</mo><mi>X</mi><mo>&#x02212;</mo><mi>a</mi><mi>Y</mi><mo>&#x0002C;</mo><mspace width="1em" /><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>X</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>Y</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow></mfrac><mo>&#x0003D;</mo><msup><mi>a</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>B</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>Y</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+<p>这是离线投影分账。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math> 与整体真值变化正交，可能含边缘位移、模型误差和非统一增益，不能都解释为噪声。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>七件末点</th>
+<th style="text-align: right;">样本有效秩</th>
+<th style="text-align: right;">总方差 / 参考</th>
+<th style="text-align: right;">21 对距离比中位数</th>
+<th style="text-align: right;">同真值方向增益 a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参考</td>
+<td style="text-align: right;">4.424</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td>VPD</td>
+<td style="text-align: right;">4.111</td>
+<td style="text-align: right;">0.520</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">0.580</td>
+</tr>
+<tr>
+<td>CIE→LM</td>
+<td style="text-align: right;">4.055</td>
+<td style="text-align: right;">0.534</td>
+<td style="text-align: right;">0.725</td>
+<td style="text-align: right;">0.581</td>
+</tr>
+<tr>
+<td>纯 CIE-I</td>
+<td style="text-align: right;">4.142</td>
+<td style="text-align: right;">0.504</td>
+<td style="text-align: right;">0.773</td>
+<td style="text-align: right;">0.509</td>
+</tr>
+<tr>
+<td>Joint</td>
+<td style="text-align: right;">4.172</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.770</td>
+</tr>
+</tbody>
+</table></div>
+<p>VPD 在 6、3、1.5 mm 三层的方向增益分别为 0.651、0.480、0.402。Joint 分别为 0.824、0.713、0.599。值得警惕的是 Joint 在最细层的方差已经达到参考的 <strong>1.389 倍</strong>，其中沿真值差异方向仅 0.359，正交余量为 1.031。若只要求输出方差更大，错误的纹理也可以满足条件。样本有效秩仍约为 4，数据不支持全体输出趋同。区分度的衰减具有尺度和方向选择性。</p>
+<h3 id="_19">频率方向的谱与跨方法反证</h3>
+<p>在固定材料 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math> 上，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>f</mi></msub><mo>&#x0003D;</mo><msubsup><mi>A</mi><mi>f</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>f</mi></msub></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mi>f</mi></msub></mrow></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> 分别为按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><msqrt><mrow><mn>6</mn><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>f</mi></msub><mo>&#x0002B;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo></mrow></msqrt></mrow></math> 缩放的实对称 Jacobian 和训练残差。用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mi>f</mi><mi>T</mi></msubsup></mrow></math> 组成六行，另将每行归一化以分离方向和幅度。分别观测 20³ 第 12 次物理试探和末点。纯 CIE-I 的第 12 次全波试探对应第 44 次电流更新，所以另存第 12 次电流更新。这里用共同物理梯度比较各方法到达的材料状态，并未把 CIE 内部方向替换为梯度。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>独立 Yee Austria</th>
+<th style="text-align: right;">强弱总余弦变化</th>
+<th style="text-align: right;">逐频单位方向有效秩变化</th>
+<th style="text-align: right;">七件总余弦正转负</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPD</td>
+<td style="text-align: right;">+0.599 → −0.689</td>
+<td style="text-align: right;">2.91 → 3.84</td>
+<td style="text-align: right;">2/7</td>
+</tr>
+<tr>
+<td>CIE→LM</td>
+<td style="text-align: right;">+0.502 → −0.668</td>
+<td style="text-align: right;">3.19 → 4.18</td>
+<td style="text-align: right;">3/7</td>
+</tr>
+<tr>
+<td>Joint</td>
+<td style="text-align: right;">+0.129 → −0.556</td>
+<td style="text-align: right;">2.91 → 3.62</td>
+<td style="text-align: right;">2/7</td>
+</tr>
+<tr>
+<td>纯 CIE-I</td>
+<td style="text-align: right;">−0.195 → +0.616</td>
+<td style="text-align: right;">1.95 → 3.07</td>
+<td style="text-align: right;">0/7</td>
+</tr>
+</tbody>
+</table></div>
+<p>纯 CIE-I 若从第 12 次电流更新计，起点为 −0.728。匹配 VIE Austria 的 VPD 从 +0.230 变成 +0.545。七件 VPD 的单位方向有效秩全部上升。Yee Austria 保留各行幅度的有效秩只从 2.258 变至 2.212。VPD 与 CIE→LM 都已卸载，符号变化没有方法专属性。</p>
+<p>真正依赖虚拟加载的是在完全相同的材料上更换端口变换的反事实。Yee Austria 的 VPD 末点固定共同系数，加载参数从 0 改为 12，余弦从 −0.689 变到 +0.205，弱强梯度范数比升至约 4,398。按加载后散射重新归一，余弦为 +0.494，范数比为 1.72。改变角度与平衡幅度必须分别验证。这里尚未沿这些方向做有限更新。</p>
+<h3 id="_20">为什么波能分辨填孔，重建仍填满</h3>
+<p>在同一个已封存状态下做离线小扰动。取单位向量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math> 表示固定孔壁均值减孔内均值的线性量，设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math> 为未加载全六频加权导数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mi>c</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>A</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mi>F</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>8000</mn></mrow></math>。若合成微小数据变化 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mi>d</mi></mrow></math>，并只允许解一个幅度，即最小化 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>A</mi><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math>，解为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>A</mi><mi>d</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>A</mi><mi>d</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+<p>允许其余材料也拟合时，解为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>I</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mi>d</mi></mrow></math>。投回原方向的幅度为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>q</mi><mo>&#x0003D;</mo><msup><mi>d</mi><mi>T</mi></msup><mi>z</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>A</mi><mi>d</mi><msup><mo stretchy="false">&#x00029;</mo><mi>T</mi></msup><mo stretchy="false">&#x00028;</mo><mi>A</mi><msup><mi>A</mi><mi>T</mi></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>I</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><mi>A</mi><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>写 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mi>A</mi><mi>d</mi><mo>&#x0002C;</mo><mi>C</mi><mo>&#x0003D;</mo><mi>A</mi><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>d</mi><msup><mi>d</mi><mi>T</mi></msup><mo stretchy="false">&#x00029;</mo></mrow></math>，有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><msup><mi>A</mi><mi>T</mi></msup><mo>&#x0003D;</mo><mi>b</mi><msup><mi>b</mi><mi>T</mi></msup><mo>&#x0002B;</mo><mi>C</mi><msup><mi>C</mi><mi>T</mi></msup></mrow></math>。令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><msup><mi>b</mi><mi>T</mi></msup><mo stretchy="false">&#x00028;</mo><mi>C</mi><msup><mi>C</mi><mi>T</mi></msup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>I</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>b</mi></mrow></math>，秩一逆公式给出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>s</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。因 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><msup><mi>C</mi><mi>T</mi></msup></mrow></math> 半正定，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x02264;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>b</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002F;</mo><mi>&#x003BB;</mi></mrow></math>，从而 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>q</mi><mo>&#x02264;</mo><msub><mi>q</mi><mn>1</mn></msub></mrow></math>。其他方向可以解释同样的端口变化，正则化会把重建分摊到它们上面。这个结论同样适用于一般线性化逆问题。它不证明无噪不可辨，也不等于恢复概率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>独立 Yee Austria 末点</th>
+<th style="text-align: right;">只解一个幅度，c=0.3</th>
+<th style="text-align: right;">8,000 自由度，c=0.3</th>
+<th style="text-align: right;">只解一个幅度，c=0.003</th>
+<th style="text-align: right;">8,000 自由度，c=0.003</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPD</td>
+<td style="text-align: right;">18.05%</td>
+<td style="text-align: right;">1.49%</td>
+<td style="text-align: right;">95.66%</td>
+<td style="text-align: right;">7.81%</td>
+</tr>
+<tr>
+<td>CIE→LM</td>
+<td style="text-align: right;">13.31%</td>
+<td style="text-align: right;">1.81%</td>
+<td style="text-align: right;">93.88%</td>
+<td style="text-align: right;">8.84%</td>
+</tr>
+<tr>
+<td>纯 CIE-I</td>
+<td style="text-align: right;">18.50%</td>
+<td style="text-align: right;">1.11%</td>
+<td style="text-align: right;">95.78%</td>
+<td style="text-align: right;">7.01%</td>
+</tr>
+<tr>
+<td>Joint</td>
+<td style="text-align: right;">35.97%</td>
+<td style="text-align: right;">4.50%</td>
+<td style="text-align: right;">98.25%</td>
+<td style="text-align: right;">14.18%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一 VPD 末点、同一总岭 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><mn>0.3</mn></mrow></math>，强组三频只有 0.139%，弱组三频为 1.048%，六频为 1.486%。所有双频组合中最大值出现在第 4 和第 5 频，两者均属弱组，只有 0.709%。这些数字依赖尺度归一、岭与已知孔位置。它们不允许拿真值反过来在线指定频点。最有价值的类比是<strong>特定方向经过一次局部反演后被压低</strong>，而非所有输入的表示同时消失。</p>
+<h3 id="ai">AI 的采样方法能改变什么</h3>
+<p><a href="https://proceedings.mlr.press/v80/katharopoulos18a.html">重要性采样</a>的直接迁移是减少估计方差。若 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub></mrow></math>，以概率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0003E;</mo><mn>0</mn></mrow></math> 取一个频点，估计 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></math>，则</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><mi>g</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi mathvariant="double-struck">E</mi><mo fence="false" stretchy="false">&#x02016;</mo><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><mo>&#x02212;</mo><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>i</mi></munder><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>i</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mo>&#x02212;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math></div>
+<p>柯西不等式给出最优 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0221D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>i</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo></mrow></math>。若强弱各抽一个，两个独立组内分别按模长抽，合计方差是两组方差之和。这个最优性限于组内单次无偏估计。更强的限制是，无盒、固定线性预条件 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math>、固定步长 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B7;</mi></mrow></math> 和材料误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi></mrow></math> 时，</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>e</mi><mo>&#x02212;</mo><mi>&#x003B7;</mi><mi>M</mi><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>e</mi><mo>&#x02212;</mo><mi>&#x003B7;</mi><mi>M</mi><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>&#x003B7;</mi><mn>2</mn></msup><mi mathvariant="double-struck">E</mi><mo fence="false" stretchy="false">&#x02016;</mo><mi>M</mi><mo stretchy="false">&#x00028;</mo><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><mo>&#x02212;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math></div>
+<p>展开平方并利用零均值即得。只靠随机化不能修正全梯度的平均方向。投影、线搜索、非线性迭代、相同算力下更多次更新可能改变结论，必须另做实测。</p>
+<p>另一条迁移来自<a href="https://proceedings.mlr.press/r15/zhang17a.html">行列式点过程小批量采样</a>。两频组合按 Gram 子式 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>i</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>j</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>g</mi><mi>i</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>j</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math> 取样，鼓励大的张成面积。单位行版本只保留角度差异。对每个频点用其包含概率校正，使总梯度估计无偏。每个状态枚举全部组合，共 64 个公共状态和 9,056 个加权事件。对原盒约束的投影切向 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003D;</mo><msub><mi>&#x003A0;</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mover accent="true"><mi>g</mi><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00029;</mo></mrow></math>，离线检查 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>g</mi><mi>T</mi></msup><mi>d</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math> 且 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><msub><mi>x</mi><mo>&#x0002A;</mo></msub><msup><mo stretchy="false">&#x00029;</mo><mi>T</mi></msup><mi>d</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math>。这是线性一阶诊断，未观察的材料不参与任何抽样概率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>七件 VPD 末点，两频</th>
+<th style="text-align: right;">相对方差中位数</th>
+<th style="text-align: right;">材料一阶改善的平均概率</th>
+<th style="text-align: right;">与加权训练同时改善的平均概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均匀无放回</td>
+<td style="text-align: right;">1.826</td>
+<td style="text-align: right;">53.3%</td>
+<td style="text-align: right;">30.5%</td>
+</tr>
+<tr>
+<td>只按方向的行列式</td>
+<td style="text-align: right;">1.691</td>
+<td style="text-align: right;">53.5%</td>
+<td style="text-align: right;">33.5%</td>
+</tr>
+<tr>
+<td>带幅度的行列式</td>
+<td style="text-align: right;">1.242</td>
+<td style="text-align: right;">33.6%</td>
+<td style="text-align: right;">18.6%</td>
+</tr>
+<tr>
+<td>两次按模长有放回</td>
+<td style="text-align: right;">1.232</td>
+<td style="text-align: right;">53.3%</td>
+<td style="text-align: right;">46.4%</td>
+</tr>
+<tr>
+<td>强弱各一，组内均匀</td>
+<td style="text-align: right;">1.511</td>
+<td style="text-align: right;">52.4%</td>
+<td style="text-align: right;">41.3%</td>
+</tr>
+<tr>
+<td>强弱各一，组内按模长</td>
+<td style="text-align: right;">1.067</td>
+<td style="text-align: right;">55.5%</td>
+<td style="text-align: right;">53.6%</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对方差分母为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></math>。最后一种比均匀无放回逐件改善方差，中位降幅 46.6%。按原散射功率只抽一频时，相对方差中位达 1,884，均匀单频仅 4.566。最小方差、最大方向张成面积和最大材料收益不是同一个优化问题。这里所有概率都是借助完整导数计算的，不代表已经节省了正演时间。</p>
+<h3 id="_21">从方向到实际全波一步</h3>
+<p><a href="https://arxiv.org/abs/2001.06782">PCGrad</a> 将冲突任务的梯度分量投影出去。强弱两组的对称版本在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>g</mi><mi>S</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>W</mi></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 时给</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>g</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>c</mi><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>S</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><msub><mi>g</mi><mi>S</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>c</mi><mo>&#x0002F;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>W</mi></msub><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><msub><mi>g</mi><mi>W</mi></msub><mo>&#x0002E;</mo></mrow></math></div>
+<p>因此两组情形仍是自适应重加权。看到方向诊断后追加实际物理复验。从七件 VPD 末点和匹配对照出发，在原盒内沿各方向取预测风险最小的短步，用真实六频求解核验。加权损失和整包原始波都下降才返回，其他保留原解。提前固定一次抽样种子，另存未经接受筛选的全部变化。两种指标的分母不同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>七件</th>
+<th style="text-align: right;">加权风险下降</th>
+<th style="text-align: right;">整包也下降，接受</th>
+<th style="text-align: right;">接受后材料胜 / 平 / 负</th>
+<th style="text-align: right;">接受后材料中位改善</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接全梯度</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 / 7 / 0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>对称 PCGrad</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3 / 3 / 1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>强弱组各归一再相加</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5 / 1 / 1</td>
+<td style="text-align: right;">0.00000034</td>
+</tr>
+<tr>
+<td>强弱各抽一频</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 / 7 / 0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>本批物理重解和第七频预测共 32 条，含匹配版。两个进程累计约 494 秒，另计装配约 20 秒。单次抽样的 0 次接受与前表 53.6% 不矛盾。前表检查全频加权目标与材料的无穷小方向，后表检查有限步和未经对称的端口波。PCGrad 在 Austria 上材料仅改善 0.00000226，孔仍未恢复。一次短步不等于完整长程求解。</p>
+<p><a id="next"></a></p>
+<h2 id="_22">论文定位与下一轮要攻克的问题</h2>
+<h3 id="_23">从审稿角度判断</h3>
+<p>如果论文主张是在近共振下修正局部材料方向、改善到达速度，Austria 是说明边界的必要反例。应把同一状态的相位消融、物理更新、达到指定残差的时间、同预算强基线放在主证据里。VPD 的可逆变换不能凭空增加局部白化信息，单一谱半径也无法判定材料方向。与纯电流法相比的收益不能替代与 CIE→LM 或已有强延拓基线的比较。</p>
+<p>如果主张通用高分辨率成像、普遍更高的终点精度，或不加先验即可恢复空腔，当前证据不支持。最有识别力的对照是同一组波、同一个 Joint 初值，在自由体素、实心类和可变芯类中，训练波更小的自由解未能保孔，类内解反而在独立 Yee 上改善材料与两种留出。这支持继续研究结构自由度与可观测性的关系。不能把它算作 VPD 独立产生的增益。这里是依据现有实验证据作出的审稿风险判断，没有代替合作者给出本人意见。</p>
+<h3 id="_24">给后续独立研究者的任务</h3>
+<p>请优先回答下列问题。允许以反证、不可辨识性或适用范围作为结论。以下都是尚未解决的问题。</p>
+<ol>
+<li><strong>能否在不预知孔的位置和器件类别时，发现值得保护的空间对比方向？</strong> 从六频 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>f</mi></msub><mo>&#x0002C;</mo><msub><mi>r</mi><mi>f</mi></msub></mrow></math> 及合法噪声信息出发，构造不读真值的局部函数族。请明确它和离线孔壁模板的差别。推导在模型差、非线性余项和活动盒面下的可计算上下界。给一个全局谱变好而指定方向变差的反例。</li>
+<li><strong>能否用原观测比较多个物理上合理的材料假设？</strong> 可以借鉴<a href="https://arxiv.org/abs/2209.14687">逆问题后验采样</a>保留多个解释的思想。先考虑低维的、允许实心或空心且不指定位置的候选，记录整体偏差和模型复杂度。确定性双起点不能称作后验样本。没有独立先验训练集时，不要把一幅视觉清晰的图当作测量证据。</li>
+<li><strong>如何验证判别力来自新信息？</strong> 区分已有六频的抽样、增加新的测量频率、虚拟加载与硬件改变。已有数据的无偏抽样只能改变方差与计算分配。若建议新增频点或端口，须先预测它对候选分歧的最坏情况间隔，并与空场标定、离散偏差、接收绝对噪声比较。若只重加权，请说明怎样避免选择噪声或导数已经冲突的模式。</li>
+<li><strong>怎样把这个结果变成公平的否证试验？</strong> 固定先验、自由度、材料盒、初值、训练时钟、额外测量与物理复验次数。用同类实心、偏芯、非圆孔、薄壁、不含孔的分体和不同损耗作独立材料，不依赖 Austria 几何。比较原 VPD、完整 CIE-I、CIE→LM、Joint、同先验同预算的替代初值和等组归一。统计假孔与漏孔、壁厚或瓶颈、材料内部与背景、H1/H2 及时间。对合成训练数据应按独立物体划分。不得用当前七件调整参数后再称它们为盲测。</li>
+<li><strong>先提交一个最小判别式和会推翻它的结果。</strong> 请列出可观测变量、推导、必要假设、完整计算代价，以及若不成立应在哪个正反例上失败。尤其解释为什么旧精确盒岭第 3 步进步但最终恶化、为什么所有主动频下降仍能走错、为什么在 Yee 中已知类别改善了留出波却恶化训练原波。单纯换名称、改变坐标、拼接优化器或只改善训练曲线不能单独回答这些问题。</li>
+</ol>
+<p><a id="tables"></a></p>
+<h2 id="_25">专题记录与逐项证据</h2>
+<p>以下为各阶段原有结果的纯文本汇编，保留原实验的符号与时点，移除了本机跳转和图片。早期探索的失败与后续补正均保留。所有主要结论已写在本页正文，正文中的文档和表名也用于定位研究版本。</p>
+<ul>
+<li><a href="notes/A.txt">A　观测设置、A3 候选、A3X 差分与 A4 原始对照</a></li>
+<li><a href="notes/M.txt">M　VPD 原始机制、谱、速度、重置、物理与路径</a></li>
+<li><a href="notes/B.txt">B　频率补偿、共同增益、极点与干预</a></li>
+<li><a href="notes/C1.txt">C1　长程主表、切换条件、完整推导与小波</a></li>
+<li><a href="notes/C2.txt">C2　原生 8³、预热、撤频、按尺度收缩、同时噪声球</a></li>
+<li><a href="notes/C3.txt">C3　通孔判据、优先反例、双下降与网络后置</a></li>
+<li><a href="notes/D.txt">D　本次定位、实验设计、跨方法实算与无几何锐化</a></li>
+</ul>
+<h3 id="_26">数值复核</h3>
+<ul>
+<li>历史谱与速度　<a href="data/current_blocks.csv">current_blocks</a> · <a href="data/noise.csv">noise</a> · <a href="data/speed_material_pairs.csv">speed_material_pairs</a> · <a href="data/intervention.csv">intervention</a></li>
+<li>三维候选可分性　<a href="data/A3X_pairs.csv">A3X_pairs</a> · <a href="data/A3_pairs.csv">A3_pairs</a></li>
+<li>补偿与反例　<a href="data/chain_results.csv">chain_results</a> · <a href="data/pole_summary.csv">pole_summary</a> · <a href="data/replay_summary.csv">replay_summary</a> · <a href="data/tag_finite.csv">tag_finite</a></li>
+<li>长程汇总　<a href="data/long_groups.csv">long_groups</a> · <a href="data/priority_counts.csv">priority_counts</a> · <a href="data/haar_bore.csv">haar_bore</a> · <a href="data/tv_results.csv">tv_results</a> · <a href="data/early_deep_summary.csv">early_deep_summary</a></li>
+<li>新实验　<a href="data/family_results.csv">family_results</a> · <a href="data/step_results.csv">step_results</a> · <a href="data/step_summary.csv">step_summary</a> · <a href="data/sampling_gain.csv">sampling_gain</a> · <a href="data/sampling_samples.csv">sampling_samples</a> · <a href="data/sampling_summary.csv">sampling_summary</a> · <a href="data/sampling_transfer.csv">sampling_transfer</a> · <a href="data/deblur_results.csv">deblur_results</a> · <a href="data/cross_summary.csv">cross_summary</a></li>
+<li>导出逐件列　<a href="data/long_endpoints.csv">long_endpoints</a></li>
+<li>导出逐件列　<a href="data/gradient_states.csv">gradient_states</a></li>
+<li>导出逐件列　<a href="data/common_cosines.csv">common_cosines</a></li>
+</ul>
+<h3 id="_27">计算方法与资料边界</h3>
+<p>从<a href="https://migodam.github.io/b1-probabilistic-maxwell-imaging/research/paper_a_vpd_p0p1_validation_20261216/">既有项目的 Paper A 验证</a>可回查早期基准。此次只新增已曝光观测的重放与模型比较。下列代码给出使用的计算细节，依赖此前归档的求解器和训练数据，不能仅靠网页独立重建原始电磁波。网页提供数值结果和图，不含受控波形、三维原始参考或账号记录。</p>
+<p><a href="analysis/cross_haar.py">cross_haar</a> · <a href="analysis/sampling.py">sampling</a> · <a href="analysis/gain.py">gain</a> · <a href="analysis/step.py">step</a> · <a href="analysis/transfer.py">transfer</a> · <a href="analysis/deblur_fit.py">deblur_fit</a> · <a href="analysis/deblur_score.py">deblur_score</a> · <a href="analysis/family.py">family</a> · <a href="analysis/audit.py">audit</a></p></main>
+<footer>Inv_SLAM　·　2026 年 12 月 18 日　·　<a href="../../">项目首页</a>　·　<a href="#">回到顶部</a></footer><script>
+document.getElementById('copy').onclick=async function(){
+const label=document.getElementById('feedback');
+try{const r=await fetch('analysis.md');if(!r.ok)throw Error('read');
+const t=await r.text();await navigator.clipboard.writeText(t.replace(/\]\((data|notes|analysis|figures)\//g,']('+new URL('.',location.href).href+'$1/'));label.textContent='已复制全文和公式，附带图表链接'}
+catch(e){label.textContent='请打开 Markdown 阅读版并复制全文'}
+};
+</script></body></html>
